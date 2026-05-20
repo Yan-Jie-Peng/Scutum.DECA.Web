@@ -1,0 +1,728 @@
+<template>
+  <div v-dialogDrag style="height:100%">
+    <SearchToolbar title="存货" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <template #filters>
+        <div class="t-search-out1">
+          <el-input v-model="searchData.InventoryCode" placeholder="存货编码" clearable />
+        </div>
+        <div class="t-search-out1">
+          <el-input v-model="searchData.InventoryName" placeholder="存货名称" clearable />
+        </div>
+        <div class="t-search-out1">
+          <el-input v-model="searchData.InventoryModelNo" placeholder="规格型号" clearable />
+        </div>
+      </template>
+      <template #actions>
+        <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
+          $t("UI.Func_Create_Title")
+        }}</el-button>
+        <el-dropdown>
+          <el-button class="add-action-btn" :disabled="DisabledBtn(suffix+'Add')">
+            Excel
+          </el-button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item @click="importExcel">导入</el-dropdown-item>
+              <el-dropdown-item @click="exportExcel">导出</el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </template>
+    </SearchToolbar>
+    <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
+      <el-table :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+        <el-table-column :label="$t('UI.Ctl_NO_Title')" width="80">
+          <template #default="{$index}">{{ $index + 1 }}</template>
+        </el-table-column>
+        <el-table-column prop="InventoryCode" label="存货编码">
+        </el-table-column>
+        <el-table-column prop="InventoryName" label="存货名称" width="340">
+        </el-table-column>
+        <el-table-column prop="InventoryModelNo" label="规格型号" width="340">
+        </el-table-column>
+        <el-table-column prop="MainUnitName" label="单位">
+        </el-table-column>
+        <el-table-column label="自制件">
+          <template #default="scope">
+            <div>
+              <el-tag :type="scope.row.IsSelf ? 'success' : 'danger'" disable-transitions>{{scope.row.IsSelf  ? "是" : "否"}}</el-tag>
+
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="采购件">
+          <template #default="scope">
+            <div>
+              <el-tag :type="scope.row.IsPurchase ? 'success' : 'danger'" disable-transitions>{{scope.row.IsPurchase  ? "是" : "否"}}</el-tag>
+            </div>
+          </template>
+        </el-table-column>
+        <!-- <el-table-column prop="" label="业务类型">
+          <template #default="scope">
+            <span style="color:red " class="padr">
+              <span v-show="scope.row.IsSelf == true">自制件&nbsp</span>
+              <span v-show="scope.row.IsPurchase == true">采购件&nbsp</span>
+              <span v-show="scope.row.IsSale == true">销售件&nbsp</span>
+              <span v-show="scope.row.IsOutsourcing == true">委外件&nbsp</span>
+            </span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="" label="管理模式">
+          <template #default="scope">
+            <span style="color:red " class="padr">
+              <span v-show="scope.row.HasBatch == true">批次管理&nbsp</span>
+              <span v-show="scope.row.HasGtin== true">Gtin管理&nbsp</span>
+              <span v-show="scope.row.HasShelfLife == true">保质期管理&nbsp</span>
+              <span v-show="scope.row.HasSN == true">序列号管理</span>
+              <span v-show="scope.row.HasPackSpec == true">序列号管理</span>
+            </span>
+          </template>
+        </el-table-column> -->
+        <el-table-column prop="InventoryTypeName" label="存货类型">
+        </el-table-column>
+        <!-- <el-table-column label="属性">
+          <template #default="scope">
+            {{ scope.row.InventoryPropItems }}
+          </template>
+        </el-table-column> -->
+
+        <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <template #default="{row}">
+            <div class="table-set-btn">
+              <el-button text @click="handleEdit(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
+              <el-button text @click="handleDelete( row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <div class="pagination">
+      <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
+    </div>
+    <dialogImport ref="uploadExcel" v-model:visible="importVisible" :loading="loadingExcel" @submitImport="submitImport"></dialogImport>
+  </div>
+</template>
+
+<script>
+import dialogImport from "@/components/common/dialogImport.vue";
+import bus from '@/assets/js/bus'
+export default {
+  name: "",
+  data() {
+    return {
+      loadingExcel: false,
+      suffix: 'BAS.Inventory.',
+      lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',
+      loadingERPSync: false,
+      showDescriptions: true,
+      importVisible: false,
+      OBSUrl: "",
+      InventoryId: "",
+      SearchParamsList: [],
+      loading: true,
+      searchData: {
+        InventoryId: "",
+        InventoryCode: "",
+        InventoryName: "",
+        InventoryModelNo: "",
+        QuickKeyword: "",
+        PageIndex: 1,
+        PageSize: 20
+      },
+      editVisible: false,
+      TotalCount: 0,
+      formData: {},
+      InventoryClassList: [],
+      dataList: [],
+      classItems: [],
+      InventoryTypePropList: [],
+      ruleForm: {},
+      InventoryTypeList: [],
+      UnitGroupList: [],
+      InventoryLabel: [
+        "InventoryCode",
+        " [ ",
+        "InventoryName",
+        " ] ",
+        " [ ",
+        "InventoryExtCode",
+        " ] ",
+      ],
+    };
+  },
+  components: { dialogImport },
+  props: {
+    InventoryClassId: {},
+    InventoryClassList: {}
+  },
+  created() { },
+  computed: {},
+  async mounted() {
+    this.OBSUrl = this.$store.state.OBSUrl;
+    this.InitInventoryClass();
+    await this.getInventoryTypes()
+    this.InitUnitGroup()
+
+    this.InitInventory();
+    this.InitBatchMode()
+  },
+  watch: {},
+  methods: {
+
+    //单位组
+    InitUnitGroup: function () {
+      var doc = this;
+      var url = '/api/MasterData/GetUnitGroupList';
+      var sortFilter = {};
+      return new Promise(resolve => {
+        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+          if (res.status == 200) {
+            doc.UnitGroupList = JSON.parse(res.data).Collection;
+            resolve()
+          }
+        }).catch(e => {
+          resolve()
+        });
+      })
+    },
+    //设备类型
+    getInventoryTypes() {
+      return new Promise(resolve => {
+        this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
+          if (res.status == 200) {
+            let result = JSON.parse(res.data).Collection;
+            this.InventoryTypeList = result;
+            resolve()
+          } else {
+            let str = this.resMessage(res);
+            this.$message.error(str);
+            reject()
+          }
+        })
+      })
+    },
+    getBatchMode(item) {
+      let obj = this.BatchModeList.find(a => {
+        return a.Key == item
+      })
+      if (obj) {
+        return obj.Description
+      }
+    },
+    InitBatchMode() {
+      var doc = this;
+      var url = "/api/SystemMgmt/GetDictionaryByEnumType";
+      var filter = { type: "InventoryBatchMode" };
+      this.$http.get(url, filter).then(res => {
+        if (res.status == 200) {
+          let result = JSON.parse(res.data);
+          this.BatchModeList = result
+          this.BatchModeList.forEach(item => {
+            item.Key = parseInt(item.Key)
+          })
+        }
+      });
+    },
+    getImg(item) {
+      if (item.InventoryImage[0]) {
+        return this.$getPathByFile(item.InventoryImage[0])
+      } else if (item.InventoryTypeIcon) {
+        return this.$store.state.baseFileURL + "DefaultImage/" + item.InventoryTypeIcon
+      }
+    },
+    ERPSync() {
+      let doc = this
+      this.$confirmERPSync(function () {
+        doc.loadingERPSync = true
+        doc.$http.get("/api/ERPSync/InventorySync").then(res => {
+          doc.loadingERPSync = false
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+            doc.InitInventory();
+            doc.$emit("update-inventory")
+            doc.$emit("updateInventoryERPSync")
+          } else {
+            doc.$message.error(doc.resMessage(res))
+            doc.InitInventory();
+            doc.$emit("update-inventory")
+            doc.$emit("updateInventoryERPSync")
+          }
+        }).catch(err => {
+          doc.loadingERPSync = false
+          doc.InitInventory();
+          doc.$emit("update-inventory")
+          doc.$emit("updateInventoryERPSync")
+        })
+      })
+    },
+    K3ERPSyncPurchase() {
+      let doc = this
+      this.$confirmERPSync(function () {
+        doc.loadingERPSync = true
+        let p1 = doc.$http.get("/api/K3ERPSync/PurchaseInventorySync");
+        let p2 = doc.$http.get("/api/K3ERPSync/PurchaseInventory2Sync");
+        Promise.all([p1, p2])
+          .then(([r1, r2]) => {
+            doc.loadingERPSync = false
+            if (r1.status == 200 && r2.status == 200) {
+              let result1 = JSON.parse(r1.data);
+              let result2 = JSON.parse(r2.data);
+              if (result1.length == 0 && result2.length == 0) {
+                doc.$message.success("原材料已全部同步完成")
+              } else {
+                doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+                doc.InitInventory();
+                doc.$emit("update-inventory")
+                doc.$emit("updateInventoryERPSync")
+              }
+            } else if (r1.status != 200) {
+              doc.InitInventory();
+              doc.$emit("update-inventory")
+              doc.$emit("updateInventoryERPSync")
+              doc.$message.error(doc.resMessage(r1.message))
+            } else if (r2.status != 200) {
+              doc.InitInventory();
+              doc.$emit("update-inventory")
+              doc.$emit("updateInventoryERPSync")
+              doc.$message.error(doc.resMessage(r2.message))
+            }
+          })
+          .catch(error => {
+            doc.loadingERPSync = false
+            doc.InitInventory();
+            doc.$emit("update-inventory")
+            doc.$emit("updateInventoryERPSync")
+          });
+      })
+    },
+    K3ERPSyncSelf() {
+      let doc = this
+      this.$confirmERPSync(function () {
+        doc.loadingERPSync = true
+        let p1 = doc.$http.get("/api/K3ERPSync/SelfInventorySync");
+        let p2 = doc.$http.get("/api/K3ERPSync/SelfInventory2Sync");
+        Promise.all([p1, p2])
+          .then(([r1, r2]) => {
+            doc.loadingERPSync = false
+            if (r1.status == 200 && r2.status == 200) {
+              let result1 = JSON.parse(r1.data);
+              let result2 = JSON.parse(r2.data);
+              if (result1.length == 0 && result2.length == 0) {
+                doc.$message.success("产成品已全部同步完成")
+              } else {
+                doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+                doc.InitInventory();
+                doc.$emit("update-inventory")
+                doc.$emit("updateInventoryERPSync")
+              }
+            } else if (r1.status != 200) {
+              doc.InitInventory();
+              doc.$emit("update-inventory")
+              doc.$emit("updateInventoryERPSync")
+              doc.$message.error(doc.resMessage(r1.message))
+            } else if (r2.status != 200) {
+              doc.InitInventory();
+              doc.$emit("update-inventory")
+              doc.$emit("updateInventoryERPSync")
+              doc.$message.error(doc.resMessage(r2.message))
+            }
+          })
+          .catch(error => {
+            doc.loadingERPSync = false
+            doc.InitInventory();
+            doc.$emit("update-inventory")
+            doc.$emit("updateInventoryERPSync")
+          });
+      })
+    },
+    getMolds(row) {
+      let arr = []
+      row.Molds.forEach((item, index) => {
+        arr.push(item.MoldCode)
+      })
+      return arr.join(",")
+    },
+    filters(list) {
+      let doc = this
+      var a = (list).filter(function (a) {
+        return a.InventoryClassId == doc.InventoryClassId;
+      });
+      return a
+    },
+    firstInit() {
+      this.searchData.PageIndex = 1;
+      this.InitInventory();
+    },
+    handleSizeChange(val) {
+      this.searchData.PageSize = val;
+      this.searchData.PageIndex = 1;
+      this.InitInventory();
+    },
+    // 分页导航
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val;
+      this.searchData.PageIndex = val;
+      this.InitInventory();
+    },
+    handleAdd() {
+      // this.$store.commit("DUE_KEEP_ALIVE", ["InventorySet"]); //清除路由缓存
+      bus.$emit('refreshPath', { path: "/InventorySet", params: { name: "新增", InventoryClassId: this.InventoryClassId } })
+    },
+    //编辑
+    handleEdit(row) {
+      // this.$store.commit("DUE_KEEP_ALIVE", ["InventorySet"]); //清除路由缓存
+      bus.$emit('refreshPath', { path: "/InventorySet", params: { id: row.InventoryId } })
+    },
+    handleShow(row) {
+      bus.$emit('refreshPath', { path: "/InventorySet", params: { id: row.InventoryId, show: true } })
+    },
+    //删除
+    handleDelete(row) {
+      var doc = this;
+      doc.$confirmMsg(function () {
+        var url = "/api/MasterData/DeleteInventoryById";
+        doc.$http.get(url, { id: row.InventoryId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.InitInventory();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
+    },
+    //搜索
+    refreshSearch() {
+      this.searchData.PageIndex = 1;
+      this.InitInventory();
+    },
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.InventoryCode = "";
+      this.searchData.InventoryName = "";
+      this.searchData.InventoryModelNo = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.InventoryCode = "";
+      this.searchData.InventoryName = "";
+      this.searchData.InventoryModelNo = "";
+      this.refreshSearch();
+    },
+    changeSelect0(value, label) {
+      this.searchData.PageIndex = 1;
+      this.InitInventory();
+    },
+
+
+    InitInventoryProp() {
+      var url = "/api/InventoryPropTmpl/GetInventoryProps?language=" + this.lang
+      var sortFilter = {
+      }
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          this.InventoryTypePropList = JSON.parse(res.data).Collection;
+        }
+      })
+    },
+    InitInventoryClass: function () {
+      var doc = this;
+      var url = "/api/MasterData/GetInventoryClassList";
+      var sortFilter = {
+        sortConditions: [{ FieldName: "InventoryClassCode", Operator: "ASC" }],
+      }
+      var filters = [];
+      sortFilter.filterConditions = filters
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          // doc.classItems = JSON.parse(res.data);
+          doc.InventoryClassList = JSON.parse(res.data).Collection;
+          // doc.classItems = doc.GetTree(doc.classItems, 0);
+          var a = doc.InventoryClassList.filter(function (a) {
+            return a.IsEndpoint == true;
+          });
+          if (a.length > 0) {
+            // doc.InventoryClassId = a[0].InventoryClassId;
+            // doc.InitInventory();
+          }
+          doc.SearchParamsList = doc.InventoryClassList.filter(function (p) {
+            return (
+              p.InventoryClassName.indexOf("原材料") > -1 ||
+              p.InventoryClassName == "半成品" ||
+              p.InventoryClassName == "产成品" ||
+              p.InventoryClassName == "委外加工"
+            );
+          });
+        }
+      });
+    },
+
+    InitInventory: function () {
+      var doc = this;
+      var url = "/api/MasterData/GetInventoryList";
+      var sortFilter = {
+        pageCondition: {
+          PageIndex: this.searchData.PageIndex,
+          PageSize: this.searchData.PageSize
+        }
+      };
+      var filter = [];
+      if (doc.searchData.QuickKeyword && doc.searchData.QuickKeyword !== "") {
+
+      } else {
+        if (doc.searchData.InventoryCode && doc.searchData.InventoryCode != "") {
+          filter.push({
+            FieldName: "InventoryCode",
+            FieldValues: [doc.searchData.InventoryCode],
+            Operator: "Contains"
+          });
+        }
+        if (doc.searchData.InventoryName && doc.searchData.InventoryName != "") {
+          filter.push({
+            FieldName: "InventoryName",
+            FieldValues: [doc.searchData.InventoryName],
+            Operator: "Contains"
+          });
+        }
+        if (doc.searchData.InventoryModelNo && doc.searchData.InventoryModelNo != "") {
+          filter.push({
+            FieldName: "InventoryModelNo",
+            FieldValues: [doc.searchData.InventoryModelNo],
+            Operator: "Contains"
+          });
+        }
+        if (doc.InventoryClassId != "") {
+          filter.push({
+            FieldName: "InventoryClassId",
+            FieldValues: [doc.InventoryClassId],
+            Operator: "Equals"
+          });
+        }
+        sortFilter.filterConditions = filter;
+        doc.loading = true;
+        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+          doc.loading = false;
+          if (res.status == 200) {
+            doc.TotalCount = JSON.parse(res.data).TotalCount;
+            doc.dataList = JSON.parse(res.data).Collection;
+            doc.dataList.forEach(item => {
+              let obj = this.InventoryTypeList.find(a => {
+                return item.InventoryTypeId == a.InventoryTypeId
+              })
+              if (obj) {
+                item.InventoryTypeName = obj.InventoryTypeName
+              }
+
+            })
+            // doc.showDescriptions = false
+            // doc.$nextTick(function () {
+            //   doc.showDescriptions = true
+            // })
+            // if (doc.dataList.length > 0) {
+            //   doc.dataList.forEach(item => {
+            //     let str = item.InventoryPropItem.map(function (obj) {
+            //       return obj.InventoryPropName + " : " + obj.InventoryPropValue
+            //     })
+            //     item.InventoryPropItems = str.join(" ; ")
+            //   })
+            // }
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      }
+    },
+
+    exportExcel() {
+      var doc = this;
+      var url = "/api/MasterData/GetInventoryList";
+      var sortFilter = {};
+      var filter = [];
+      if (doc.searchData.QuickKeyword && doc.searchData.QuickKeyword !== "") {
+
+      } else {
+        if (doc.searchData.InventoryCode && doc.searchData.InventoryCode != "") {
+          filter.push({
+            FieldName: "InventoryCode",
+            FieldValues: [doc.searchData.InventoryCode],
+            Operator: "Contains"
+          });
+        }
+        if (doc.searchData.InventoryName && doc.searchData.InventoryName != "") {
+          filter.push({
+            FieldName: "InventoryName",
+            FieldValues: [doc.searchData.InventoryName],
+            Operator: "Contains"
+          });
+        }
+        if (doc.searchData.InventoryModelNo && doc.searchData.InventoryModelNo != "") {
+          filter.push({
+            FieldName: "InventoryModelNo",
+            FieldValues: [doc.searchData.InventoryModelNo],
+            Operator: "Contains"
+          });
+        }
+      }
+      if (doc.InventoryClassId != "") {
+        filter.push({
+          FieldName: "InventoryClassId",
+          FieldValues: [doc.InventoryClassId],
+          Operator: "Equals"
+        });
+      }
+      let obj = this.InventoryClassList.find(a => {
+        return a.InventoryClassId == doc.InventoryClassId
+      })
+      sortFilter.filterConditions = filter;
+      this.loadingERPSync = true
+      this.$message.success(doc.$t("UI.Msg_Excel_ExportSuccess"))
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = JSON.parse(res.data).Collection;
+          var aoa = [
+            ['InventoryClassCode', 'InventoryClassName', 'InventoryTypeName', 'InventoryCode', 'InventoryName', 'InventoryModelNo', 'InventoryExtCode', 'InventoryBrand', 'InventoryOrigin', 'UnitGroupCode', 'UnitGroupName', 'MainUnitCode', 'MainUnitName', 'StockUnitCode', 'StockUnitName', 'StartDate', 'EndDate', 'HasBatch', 'BatchMode', 'HasSN', 'HasShelfLife', 'ShelfLifeDays', 'IsSelf', 'IsPurchase', 'IsOutsourcing', 'IsSale', 'Memo'],
+            ['存货分类编码', '存货分类名称', '存货类型', '存货编码', '存货名称', '规格', 'External编码', '品牌', '产地', '单位组编码', '单位组名称', '单位编码', '单位名称', '库存单位编码', '库存单位名称', '启用日期', '停用日期', '批次管理', '批次模式', '序列号管理', '保质期管理', '保质期', '自制件', '采购件', '委外加工', '销售件', '备注']
+          ];
+          for (var i = 0; i < result.length; i++) {
+            // let obj = this.InventoryTypeList.find(a => {
+            //   return result[i].InventoryTypeId == a.InventoryTypeId
+            // })
+            // if (obj) {
+            //   result[i].InventoryTypeName = obj.InventoryTypeName
+            // }
+            // let obj1 = this.UnitGroupList.find(a => {
+            //   return result[i].UnitGroupId == a.UnitGroupId
+            // })
+            // if (obj1) {
+            //   result[i].UnitGroupName = obj1.UnitGroupName
+            // }
+            // console.log(result[i].UnitGroupName)
+            result[i].HasBatch = result[i].HasBatch ? "是" : "否"
+            result[i].HasSN = result[i].HasSN ? "是" : "否"
+            result[i].HasGtin = result[i].HasGtin ? "是" : "否"
+            result[i].HasPackage = result[i].HasPackage ? "是" : "否"
+            result[i].HasShelfLife = result[i].HasShelfLife ? "是" : "否"
+            result[i].IsPurchase = result[i].IsPurchase ? "是" : "否"
+            result[i].IsSale = result[i].IsSale ? "是" : "否"
+            result[i].IsSelf = result[i].IsSelf ? "是" : "否"
+            result[i].IsOutsourcing = result[i].IsOutsourcing ? "是" : "否"
+            let InventoryPropItems = []
+            // result[i].InventoryPropItem.forEach(a => {
+            //   InventoryPropItems.push(a.InventoryPropName + ":" + a.InventoryPropValue)
+            // })
+            let arr = [result[i].InventoryClassCode, result[i].InventoryClassName, result[i].InventoryTypeName, result[i].InventoryCode, result[i].InventoryName, result[i].InventoryModelNo, result[i].InventoryExtCode, result[i].InventoryBrand, result[i].InventoryOrigin, result[i].UnitGroupCode, result[i].UnitGroupName, result[i].MainUnitCode, result[i].MainUnitName, result[i].StockUnitCode, result[i].StockUnitName, this.$moment(result[i].StartDate).format("YYYY-MM-DD"), this.$moment(result[i].EndDate).format("YYYY-MM-DD"), result[i].HasBatch, result[i].BatchMode, result[i].HasSN, result[i].HasShelfLife, result[i].ShelfLifeDays, result[i].IsSelf, result[i].IsPurchase, result[i].IsOutsourcing, result[i].IsSale, result[i].Memo]
+            aoa.push(arr)
+          }
+          var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
+          let excelNmae = "存货" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+          this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
+          this.loadingERPSync = false
+        } else {
+          this.loadingERPSync = false
+          doc.$message.error(doc.resMessage(res));
+        }
+      });
+    },
+    exportTemplate() {
+      var link = document.createElement("a");
+      link.href = this.$store.state.downloadUrl + "/Inventory.xlsx";
+      link.style = "visibility:hidden";
+      link.download =
+        "存货" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    },
+    //导入
+    importExcel() {
+      this.importVisible = true;
+    },
+    submitImport(excelData) {
+      var doc = this;
+      var newExcelData = [];
+      for (var i = 1; i < excelData.length; i++) {
+        excelData[i].StartDate = excelData[i].StartDate ? excelData[i].StartDate : this.$moment().format("YYYY-MM-DD")
+        excelData[i].EndDate = excelData[i].EndDate ? excelData[i].EndDate : this.$moment().format("YYYY-MM-DD")
+        // excelData[i].StartDate = this.$moment(
+        //   new Date(Math.round((excelData[i].StartDate - 25569) * 86400 * 1000))
+        // ).format("YYYY-MM-DD");
+        // excelData[i].EndDate = this.$moment(
+        //   new Date(Math.round((excelData[i].EndDate - 25569) * 86400 * 1000))
+        // ).format("YYYY-MM-DD");
+        excelData[i].HasBatch = excelData[i].HasBatch == "是" ? true : false;
+        excelData[i].HasSN = excelData[i].HasSN == "是" ? true : false;
+        excelData[i].HasGtin = excelData[i].HasGtin == "是" ? true : false;
+        excelData[i].HasPackage = excelData[i].HasPackage == "是" ? true : false;
+        excelData[i].HasShelfLife = excelData[i].HasShelfLife == "是" ? true : false;
+        excelData[i].IsSelf = excelData[i].IsSelf == "是" ? true : false;
+        excelData[i].IsPurchase = excelData[i].IsPurchase == "是" ? true : false;
+        excelData[i].IsSale = excelData[i].IsSale == "是" ? true : false;
+        excelData[i].IsOutsourcing = excelData[i].IsOutsourcing == "是" ? true : false;
+        // let props = excelData[i].InventoryPropItem ? excelData[i].InventoryPropItem : ""
+        // let propItems = this.InventoryTypePropList.filter(a => {
+        //   return a.InventoryPropTemplate.InventoryTypeName == excelData[i].InventoryTypeName
+        // }) 
+        // let arr = props.split(";")
+        // let InventoryPropItem = []
+        // propItems.forEach(a => {
+        //   let obj = arr.find(b => {
+        //     let propName = b.split(":")[0]
+        //     return propName == a.InventoryPropName
+        //   })
+        //   if (obj) {
+        //     InventoryPropItem.push({
+        //       InventoryPropId: a.InventoryPropId,
+        //       InventoryPropCode: a.InventoryPropCode,
+        //       InventoryPropName: a.InventoryPropName,
+        //       InventoryPropValue: obj.split(":")[1] ? obj.split(":")[1] : ""
+        //     })
+        //   }
+        // })
+        // excelData[i].InventoryPropItem = InventoryPropItem
+        newExcelData.push(excelData[i]);
+      }
+      var url = "/api/MasterData/CreateInventoryList";
+      this.loadingExcel = true
+      this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
+        this.loadingExcel = false
+        if (res.status == 200) {
+          doc.$message.success(doc.$t("UI.Msg_Excel_Success"))
+          doc.importVisible = false;
+          doc.InitInventory();
+        } else {
+          doc.$message.error(doc.resMessage(res));
+          doc.$refs.uploadExcel.clearFiles();
+        }
+      });
+    }
+  }
+};
+</script>
+<style scoped>
+/* .description {
+  padding: 10px 0;
+}
+>>> .el-descriptions--small td {
+  border-bottom: none;
+}
+>>> .el-table--enable-row-hover .el-table__body tr:hover > td {
+  background-color: #ffffff;
+}
+>>> .el-table__header {
+  display: none;
+}
+>>> .el-descriptions__table tr .el-descriptions__cell {
+  width: 30%;
+}
+>>> .el-descriptions__table tr .el-descriptions__cell:nth-child(4) {
+  width: 10%;
+} */
+:deep(.el-descriptions__table tr .el-descriptions__cell) {
+  width: 25%;
+  line-height: 18px;
+}
+</style>

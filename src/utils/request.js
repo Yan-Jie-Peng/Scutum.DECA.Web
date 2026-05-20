@@ -1,0 +1,92 @@
+import axios from 'axios'
+import store from '../store'
+import router from '../router'
+import { ElMessage } from 'element-plus';
+let message_401 = 0
+const service = axios.create({
+  baseURL: localStorage.getItem('baseURL'), //根域名
+})
+// IMS
+service.defaults.timeout = 300000//超时时间
+// 设置 post、put 默认 Content-Type
+service.defaults.headers.post['Content-Type'] = 'application/json'
+service.defaults.headers.put['Content-Type'] = 'application/json'
+service.interceptors.request.use(
+  config => {
+    let User = store.state.UserId
+    let Site = store.state.defaultSiteId
+    let token = store.state.token
+    let obj1 = {
+      User: User, // 加请求头
+      Site: Site,
+      Authorization: 'Bearer ' + token,
+    }
+    config.headers = Object.assign({}, obj1, config.headers)
+    // config.headers.Authorization = 'Bearer ' + token
+    if (config.method === 'post' || config.method === 'put') {
+      // post、put 提交时，将对象转换为string
+      // config.data = JSON.stringify(config.data)
+    } else if (config.method === 'get') {
+      // 给GET 请求后追加时间戳， 解决IE GET 请求缓存问题
+      let symbol = config.url.indexOf('?') >= 0 ? '&' : '?'
+      config.url += symbol + 't_=' + Date.now()
+    }
+    return config
+  },
+  error => {
+    console.log(error)
+    return Promise.reject()
+  }
+)
+
+service.interceptors.response.use(
+  response => {
+    if (response.headers && response.headers.authorization) {//生成新的token//////
+      let token = response.headers.authorization
+      service.defaults.headers['Authorization'] = 'Bearer ' + token,
+        store.commit("setToken", token);
+    }
+    if (response.status === 200) {
+      return response.data
+    } else if (response.status === 403) {
+      router.replace({
+        path: '/403',
+      })
+    } else {
+      ElMessage({
+        message: '请求出错',
+        type: 'error',
+      })
+      Promise.reject()
+    }
+  },
+  error => {
+    if (error.toString().indexOf('timeout of') >= 0) {
+      ElMessage({
+        message: '请求超时',
+        type: 'error',
+      })
+    } else if (error.toString().indexOf('401') >= 0) {
+      //401 Unauthorized
+      if (message_401 == 0) {
+        message_401 = message_401 + 1
+        ElMessage({
+          message: '登录失效，请重新登录',
+          type: 'error',
+        })
+      }
+      router.replace('/login')
+    } else {
+      console.log(error)
+      ElMessage({
+        message: '请求出错',
+        type: 'error',
+      })
+    }
+    return Promise.reject()
+  }
+)
+
+export function services() {
+  return service
+}

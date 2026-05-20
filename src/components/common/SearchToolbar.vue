@@ -1,0 +1,159 @@
+<template>
+  <div class="t-search-box search-toolbar">
+    <div class="t-search-input-box t-search-input-box-3-btn">
+      <el-row class="t-search-container search-row-full search-toolbar-row">
+        <div v-if="title" class="panel-title">{{ title }}</div>
+        <slot name="title"></slot>
+        <div class="search-right">
+          <div v-if="showQuick" class="search-toolbar-quick">
+            <el-input :model-value="quickValue" :placeholder="quickPlaceholder" clearable @update:model-value="onQuickValueChange" @keyup.enter="handleQuickEnter" @blur="handleQuickBlur" />
+          </div>
+          <el-popover v-if="showQuery" :visible="popoverVisible" :placement="placement" :width="popoverWidth" trigger="click" :popper-class="popperClass" @update:visible="onPopoverVisibleUpdate">
+            <template #reference>
+              <el-button class="search-toolbar-query-btn" type="danger" plain>{{ queryLabel }}</el-button>
+            </template>
+            <div class="search-toolbar-popover">
+              <div class="search-toolbar-popover-filters">
+                <slot name="filters"></slot>
+              </div>
+              <div class="search-toolbar-popover-footer">
+                <el-button class="search-toolbar-btn-apply" @click="handleApply">{{ applyLabel }}</el-button>
+                <el-button class="search-toolbar-btn-reset" @click="handleReset">{{ resetLabel }}</el-button>
+              </div>
+            </div>
+          </el-popover>
+          <div class="search-toolbar-actions">
+            <slot name="actions"></slot>
+            <el-button v-if="showRefresh" class="search-toolbar-refresh-btn" plain icon="el-icon-refresh" @click="handleRefresh">
+            </el-button>
+          </div>
+        </div>
+      </el-row>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'SearchToolbar',
+  props: {
+    title: {
+      type: String,
+      default: ''
+    },
+    queryLabel: {
+      type: String,
+      default: '高级筛选'
+    },
+    showRefresh: {
+      type: Boolean,
+      default: true
+    },
+    showQuick: {
+      type: Boolean,
+      default: true
+    },
+    showQuery: {
+      type: Boolean,
+      default: true
+    },
+    quickValue: {
+      type: String,
+      default: ''
+    },
+    quickPlaceholder: {
+      type: String,
+      default: '快速查找'
+    },
+    applyLabel: {
+      type: String,
+      default: '确定'
+    },
+    resetLabel: {
+      type: String,
+      default: '重置'
+    },
+    popoverWidth: {
+      type: [Number, String],
+      default: 420
+    },
+    placement: {
+      type: String,
+      default: 'bottom-end'
+    },
+    popperClass: {
+      type: String,
+      default: ''
+    },
+  },
+  data() {
+    return {
+      popoverVisible: false,
+      _advFilterPointerTarget: null
+    }
+  },
+  watch: {
+    popoverVisible(val) {
+      if (val) {
+        this._advFilterPointerTarget = null
+      }
+    }
+  },
+  mounted() {
+    this._onGlobalPointerDown = (e) => {
+      if (!this.popoverVisible) return
+      this._advFilterPointerTarget = e.target
+    }
+    document.addEventListener('pointerdown', this._onGlobalPointerDown, true)
+  },
+  beforeUnmount() {
+    document.removeEventListener('pointerdown', this._onGlobalPointerDown, true)
+  },
+  methods: {
+    isClickOnAuxiliaryFloatingLayer(target) {
+      if (!target || typeof target.closest !== 'function') return false
+      return Boolean(
+        target.closest('.el-select__popper') ||
+        target.closest('.el-picker__popper') ||
+        target.closest('.el-picker-panel') ||
+        target.closest('.el-time-picker__panel') ||
+        target.closest('.el-cascader__dropdown') ||
+        target.closest('.el-autocomplete-suggestion') ||
+        target.closest('.el-dropdown__popper') ||
+        target.closest('.el-popover')
+      )
+    },
+    onPopoverVisibleUpdate(val) {
+      if (
+        val === false &&
+        this.isClickOnAuxiliaryFloatingLayer(this._advFilterPointerTarget)
+      ) {
+        return
+      }
+      this.popoverVisible = val
+    },
+    onQuickValueChange(value) {
+      this.$emit('update:quickValue', value)
+    },
+    handleQuickEnter() {
+      this.$emit('quick-apply')
+    },
+    handleQuickBlur() {
+      this.$emit('quick-blur')
+    },
+    handleApply() {
+      this.$emit('apply')
+      this.popoverVisible = false
+    },
+    handleReset() {
+      this.$emit('reset')
+    },
+    handleRefresh() {
+      this.$emit('refresh')
+    },
+    close() {
+      this.popoverVisible = false
+    }
+  }
+}
+</script>

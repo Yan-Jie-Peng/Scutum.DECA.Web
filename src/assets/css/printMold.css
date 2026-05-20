@@ -1,0 +1,27 @@
+.printOut {
+  position: relative;
+  /*height: 1086px;*/
+  width: 756px;
+  background: #ffffff;
+  box-sizing: border-box;
+}
+
+  .printHead {
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      margin: 10px 0;
+  }
+.qrCodeContainer {
+  position: relative;
+  overflow: auto;
+  float:left;
+  width:100px;
+  margin:10px 10px 10px 10px;
+}
+.qrCodeText {
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}

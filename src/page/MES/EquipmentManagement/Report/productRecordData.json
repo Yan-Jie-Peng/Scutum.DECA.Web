@@ -1,0 +1,73 @@
+{
+        "Stations": [
+          { "StationName": "OP510" }, { "StationName": "OP511" }, { "StationName": "OP512" }, { "StationName": "OP513" }, { "StationName": "OP514" },{ "StationName": "OP515" }, { "StationName": "OP516" }, { "StationName": "OP517" }, { "StationName": "OP518" }, { "StationName": "OP519" }
+        ],
+        "ProductInfos": [
+          {
+            "ProductSN": 11,
+            "StationInfos": [{
+              "StationName": "OP510",
+              "StartDateTime": "2025-10-10 01:00:00",
+              "EndDateTime": "2025-10-10 02:00:00",
+              "AlarmCount": 10,
+              "StationParams": [{
+                "ParamCode": "Magna_PalletNo",
+                "ParamName": "托盘号",
+                "TagFullName": "",
+                "TagValue": "1"
+              }, {
+                "ParamCode": "Magna_CycleTime",
+                "ParamName": "生产节拍",
+                "TagFullName": "",
+                "TagValue": "1.5s"
+              }, {
+                "ParamCode": "Magna_ProductStatus",
+                "ParamName": "产出状态",
+                "TagFullName": "",
+                "TagValue": "1"
+              }, {
+                "ParamCode": "Magna_TotalProduction",
+                "ParamName": "总量",
+                "TagFullName": "",
+                "TagValue": "100"
+              }, {
+                "ParamCode": "Magna_OkProduction",
+                "ParamName": "良",
+                "TagFullName": "",
+                "TagValue": "98"
+              }, {
+                "ParamCode": "Magna_NgProduction",
+                "ParamName": "不良",
+                "TagFullName": "",
+                "TagValue": "2"
+              }, {
+                "ParamCode": "Magna_PartNo",
+                "ParamName": "生产型号",
+                "TagFullName": "",
+                "TagValue": "A1001"
+              }, {
+                "ParamCode": "Magna_Sn",
+                "ParamName": "二维码",
+                "TagFullName": "",
+                "TagValue": "12345"
+              }, {
+                "ParamCode": "Magna_Position",
+                "ParamName": "位置",
+                "TagFullName": "",
+                "TagValue": "left"
+              }, {
+                "ParamCode": "Magna_PenetrationDepth",
+                "ParamName": "压入深度",
+                "TagFullName": "111",
+                "TagValue": ""
+              }, {
+                "ParamCode": "Magna_PenetrationForce",
+                "ParamName": "压入力",
+                "TagFullName": "111",
+                "TagValue": ""
+              }]
+
+            }]
+          }
+        ]
+      }

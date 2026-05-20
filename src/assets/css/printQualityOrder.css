@@ -1,0 +1,53 @@
+.printOut {
+  position: relative;
+  width: 1086px;
+  height: 756px;
+  background: #ffffff;
+  padding: 20px 10px;
+  box-sizing: border-box;
+}
+
+  .printHead {
+      width: 100%;
+      text-align: center;
+      font-size: 20px;
+      margin: 10px 0;
+  }
+  .printOut .el-table{
+border-right: 2px solid #000000;
+border-bottom:  2px solid #000000;
+border: 2px solid #000000;
+border-color: #000000;
+  }
+  .printOut  .el-table th,.printOut  .el-table td{
+    border-bottom:  0.5px solid #333333;
+    border-top:  0.5px solid #333333;
+    border-right:0.5px solid #000000;
+    border-left:0.5px solid #000000;
+  }
+  .printOut  .el-table--scrollable-x .el-table__body-wrapper{
+    overflow-x: hidden;
+  }
+  .printOut .el-input__inner, .printOut .el-textarea__inner {
+      border: 0;
+  }
+      .printOut .el-input__inner{
+          height:20px;
+          line-height:20px;
+          padding:0;
+      }
+      .printOut .el-form-item__label {
+          line-height: 20px;
+      }
+  .printOut .el-input__suffix{
+      display:none;
+  }
+  .printOut .el-form-item__content{
+      line-height:20px;
+      display:flex;
+      align-items:center;
+      min-height:20px;
+  }
+  .printOut .el-form-item{
+      padding:0;
+  }

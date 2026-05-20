@@ -1,0 +1,98 @@
+.printOut {
+  position: relative;
+  width: 1086px;
+  height: 756px;
+  background: #ffffff;
+  padding: 20px 10px;
+  box-sizing: border-box;
+}
+
+.print-title {
+  position: relative;
+  font-size: 18px;
+  color: #000000;
+  font-weight: bold;
+  text-align: center;
+  margin-top: 5px;
+}
+
+.print-code {
+  position: relative;
+  text-align: left;
+  font-size: 15px;
+}
+
+.print-table-head, .print-table-body {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  text-align: center;
+}
+
+  .print-table-head table, .print-table-body table {
+      width: 100%;
+      border: 1px solid #000000;
+      border-top: none;
+      border-right: none;
+  }
+
+  .print-table-head td, .print-table-body td, .print-detail td {
+      font-size: 14px;
+      word-break: break-word;
+      border-right: 1px solid #000000;
+      border-top: 1px solid #000000;
+  }
+
+  .print-table-head td {
+      height: 36px;
+      line-height: 18px;
+  }
+
+  .print-table-head th {
+      height: 22px;
+  }
+
+.print-table-body {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 190px);
+  border: 1px solid #000000;
+  border-top: none;
+  border-right: none;
+  box-sizing: border-box;
+  border-bottom: none;
+}
+
+.print-img {
+  position: relative;
+  width: 377px;
+  height: 100%;
+  float: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-bottom: 1px solid #000000;
+}
+
+  .print-img img {
+      max-width: calc(100% - 20px);
+      max-height: 100%;
+      margin: auto;
+  }
+
+.print-detail {
+  position: relative;
+  float: right;
+  height: 100%;
+  width: calc(100% - 377px);
+}
+
+  .print-detail table {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      font-size: 14px;
+      border-top: none;
+  }
+

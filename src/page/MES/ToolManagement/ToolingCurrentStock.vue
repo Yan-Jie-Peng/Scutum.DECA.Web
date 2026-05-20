@@ -1,0 +1,275 @@
+<template>
+  <div v-dialogDrag>
+    <div class="container">
+      <SearchToolbar title="现存量" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.StorageZoneId" placeholder="存储区" clearable filterable @change="changeSStorageZone">
+              <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.StorageUnitId" placeholder="存储单元" clearable filterable @change="changeSStorageUnit">
+              <el-option v-for="item in SStorageUnitList" :key="item.StorageUnitId" :label="item.StorageUnitName" :value="item.StorageUnitId" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.StorageCellId" placeholder="存储单元格" clearable filterable>
+              <el-option v-for="item in SStorageCellList" :key="item.StorageCellId" :label="item.StorageCellName" :value="item.StorageCellId" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <tooling-select v-model="searchData.ToolingId" :filters="filters"></tooling-select>
+          </div>
+        </template>
+      </SearchToolbar>
+      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
+        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+            <template #default="{$index}">{{ $index + 1 }}</template>
+          </el-table-column>
+          <el-table-column prop="StorageZoneName" label="存储区">
+          </el-table-column>
+          <el-table-column prop="StorageUnitName" label="存储单元">
+          </el-table-column>
+          <el-table-column prop="StorageCellName" label="存储单元格">
+          </el-table-column>
+          <el-table-column prop="ToolingName" label="工具">
+          </el-table-column>
+          <el-table-column prop="Qty" label="数量">
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <div class="pagination">
+        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
+      </div>
+    </div>
+
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'ToolingCurrentStock',
+  data() {
+    return {
+      suffix: 'TLM.ToolingCurrentStock.',
+      activeName: "first",
+      canEdit: false, //是否可编辑
+      loading: false,
+      edit_loading: false, //防止重复提交
+      dialogName: "现存量",
+      importVisible: false, //数据导入
+      searchData: {
+        QuickKeyword: "",
+        StorageZoneId: "",
+        StorageUnitId: "",
+        StorageCellId: "",
+        ToolingId: "",
+        PageIndex: 1,
+        PageSize: 20,
+      },
+      DetailItems: [],
+      tableData: [],
+      ruleForm: {},
+      editVisible: false,
+      TotalCount: 0,
+      formData: {},
+      dialogMOVisible: false,
+      moLoading: false,
+      ToolingList: [],
+      StorageZoneList: [],
+      SStorageUnitList: [],
+      SStorageCellList: [],
+    }
+  },
+  created() { },
+  computed: {},
+  watch: {
+  },
+  async mounted() {
+    this.getData()
+    this.getToolingList()
+    this.getStorageZoneList()
+  },
+  methods: {
+    changeSStorageZone() {
+      this.searchData.StorageUnitId = ""
+      this.searchData.StorageCellId = ""
+      this.SStorageCellList = []
+      if (this.searchData.StorageZoneId) {
+        this.getStorageUnitList(this.searchData.StorageZoneId).then(res => {
+          this.SStorageUnitList = res
+        })
+      } else {
+        this.SStorageUnitList = []
+      }
+    },
+    changeSStorageUnit() {
+      this.searchData.StorageCellId = ""
+      this.SStorageCellList = []
+      let arr = this.SStorageUnitList.filter(a => { return a.StorageUnitId == this.searchData.StorageUnitId })
+      if (arr.length > 0) {
+        this.SStorageCellList = arr[0].StorageCell
+      }
+    },
+    getStorageUnitList(StorageZoneId) {
+      var doc = this;
+      var url = "/api/FactoryModel/GetStorageUnitList";
+      var sortFilter = {};
+      var filters = [];
+      filters.push({ FieldName: "StorageZoneId", FieldValues: [StorageZoneId], Operator: "Equals" })
+      sortFilter.filterConditions = filters;
+      return new Promise((resolve, reject) => {
+        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+          if (res.status == 200) {
+            var result = JSON.parse(res.data).Collection;
+            resolve(result)
+          } else {
+            doc.$message.error(doc.resMessage(res));
+            reject()
+          }
+        });
+      })
+    },
+    getStorageZoneList() {
+      var doc = this;
+      var url = "/api/FactoryModel/GetStorageZoneList";
+      var sortFilter = {};
+      var filters = [];
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = JSON.parse(res.data).Collection;
+          doc.StorageZoneList = result
+        } else {
+          doc.$message.error(doc.resMessage(res));
+        }
+      });
+    },
+    getToolingList() {
+      var doc = this;
+      var url = "/api/ToolingMgmt/GetToolingList";
+      var sortFilter = {};
+      var filters = [];
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = JSON.parse(res.data).Collection;
+          doc.ToolingList = result
+        } else {
+          doc.$message.error(doc.resMessage(res));
+        }
+      });
+    },
+    //修改列表的查询时间
+    changeDate() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    //搜索
+    refreshSearch() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.StorageZoneId = "";
+      this.searchData.StorageUnitId = "";
+      this.searchData.StorageCellId = "";
+      this.searchData.ToolingId = "";
+      this.SStorageUnitList = [];
+      this.SStorageCellList = [];
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.StorageZoneId = "";
+      this.searchData.StorageUnitId = "";
+      this.searchData.StorageCellId = "";
+      this.searchData.ToolingId = "";
+      this.SStorageUnitList = [];
+      this.SStorageCellList = [];
+      this.refreshSearch();
+    },
+    //查询所有状态下的列表数据
+    getData() {
+      var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingCurrentStockId", Operator: "ASC" }],
+        pageCondition: {
+          PageIndex: this.searchData.PageIndex,
+          PageSize: this.searchData.PageSize
+        }
+      };
+      var filters = [];
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+      } else {
+        if (
+          this.searchData.StorageZoneId &&
+          this.searchData.StorageZoneId != ""
+        ) {
+          filters.push({
+            FieldName: "StorageZoneId",
+            FieldValues: [this.searchData.StorageZoneId],
+            Operator: "Equals"
+          });
+        }
+        if (
+          this.searchData.StorageUnitId &&
+          this.searchData.StorageUnitId != ""
+        ) {
+          filters.push({
+            FieldName: "StorageUnitId",
+            FieldValues: [this.searchData.StorageUnitId],
+            Operator: "Equals"
+          });
+        }
+        if (
+          this.searchData.StorageCellId &&
+          this.searchData.StorageCellId != ""
+        ) {
+          filters.push({
+            FieldName: "StorageCellId",
+            FieldValues: [this.searchData.StorageCellId],
+            Operator: "Equals"
+          });
+        }
+        if (
+          this.searchData.ToolingId &&
+          this.searchData.ToolingId != ""
+        ) {
+          filters.push({
+            FieldName: "ToolingId",
+            FieldValues: [this.searchData.ToolingId],
+            Operator: "Equals"
+          });
+        }
+        sortFilter.filterConditions = filters;
+        this.loading = true;
+        this.$http
+          .post("/api/ToolingMgmt/GetToolingCurrentStockList", JSON.stringify(sortFilter))
+          .then(res => {
+            this.loading = false;
+            if (res.status == 200) {
+              let result = JSON.parse(res.data);
+              this.TotalCount = result.TotalCount;
+              this.tableData = result.Collection;
+            } else {
+              let str = this.resMessage(res);
+              this.$message.error(str);
+            }
+          })
+          .catch(e => {
+            this.loading = false;
+          });
+      }
+    },
+  },
+}
+</script>
+
+<style scoped>
+</style>

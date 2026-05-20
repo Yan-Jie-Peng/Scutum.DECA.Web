@@ -1,0 +1,543 @@
+﻿<template>
+  <div v-dialogDrag>
+    <div class="container">
+      <SearchToolbar title="工具档案" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <el-tabs v-model="activeName" @tab-click="clickTab" type="card">
+        <el-tab-pane :label="item.ToolingTypeName" :name="item.ToolingTypeId+''" v-for="item in ToolingTypeList" :key="item.ToolingTypeId">
+          <template #label>
+            {{ item.ToolingTypeName }}
+            <span v-show="item.ToolingTypeId+''==activeName" class="scutum-renyuanguanli scutumfont tab-set" @click="showDialogType(item)"></span>
+          </template>
+          <div v-if="tabClicks.indexOf(item.ToolingTypeId+'')>-1">
+            <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+              <template #filters>
+                <div class="t-search-out1">
+                  <el-input v-model="searchData.ToolingCode" placeholder="编码" clearable />
+                </div>
+                <div class="t-search-out1">
+                  <el-input v-model="searchData.ToolingName" placeholder="名称" clearable />
+                </div>
+              </template>
+              <template #actions>
+                <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+                <el-dropdown>
+                  <el-button class="add-action-btn" :disabled="DisabledBtn(suffix+'Add')">
+                    Excel
+                  </el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item @click="importExcel">导入</el-dropdown-item>
+                      <el-dropdown-item @click="exportExcel">导出</el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+              </template>
+            </SearchToolbar>
+            <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
+              <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
+                <el-table-column :label="$t('UI.Ctl_NO_Title')">
+                  <template #default="{$index}">{{ $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column prop="ToolingCode" label="编码">
+                </el-table-column>
+                <el-table-column prop="ToolingName" label="名称">
+                </el-table-column>
+                <el-table-column prop="Manufacturer" label="制造商">
+                </el-table-column>
+                <el-table-column prop="MfdDate" label="生产日期" :formatter="DateTimeFormat">
+                </el-table-column>
+                <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="120" align="center" fixed="right">
+                  <template #default="{row,$index}">
+                    <div class="table-set-btn">
+                      <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
+                      <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                    </div>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+            <div class="pagination">
+              <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
+            </div>
+          </div>
+        </el-tab-pane>
+        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="ToolingTypeList.length==0&&!loadingType">暂无数据</div>
+      </el-tabs>
+    </div>
+
+    <!-- 编辑弹出框 -->
+    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+      <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item label="工具类型:" prop="ToolingTypeName">
+              <el-select v-model="formData.ToolingTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-option v-for="(item, index) in ToolingTypeList" :key="index" :value="item.ToolingTypeId" :label="item.ToolingTypeName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="工具编码:" prop="ToolingCode">
+              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.ToolingCode">
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="工具名称:" prop="ToolingName">
+              <el-input v-model="formData.ToolingName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="制造商:" prop="Manufacturer">
+              <el-input v-model="formData.Manufacturer" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="生产日期" prop="MfdDate">
+              <el-date-picker v-model="formData.MfdDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" autocomplete="off">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="长度">
+              <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="宽度">
+              <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="高度">
+              <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="currentToolingType.HasLifetime">
+            <el-form-item label="标准工作次数">
+              <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="currentToolingType.ToolingTypeCode=='Injection Mold'">
+            <el-form-item label="穴数" prop="CavityCount">
+              <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12" v-if="currentToolingType.ToolingTypeCode=='Injection Mold'">
+            <el-form-item label="有用穴数" prop="UsefulCavityCount">
+              <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+              <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+    <!-- 工具类型编辑弹出框 -->
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName0" v-model="editVisible0" :close-on-click-modal="false">
+      <el-form ref="formDataType" :model="formDataType" label-width="100px">
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item label="存储区管理:" prop="HasStorage">
+              <el-switch v-model="formDataType.HasStorage"></el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="寿命管理:" prop="HasLifetime">
+              <el-switch v-model="formDataType.HasLifetime"></el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="上下模管理:" prop="NeedSetup">
+              <el-switch v-model="formDataType.NeedSetup"></el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="维保管理:" prop="NeedMaint">
+              <el-switch v-model="formDataType.NeedMaint"></el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveEditType" :loading="edit_loading" class="dialog-footer-sure" v-if="!DisabledBtn(suffix+'Edit')">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button @click="editVisible0 = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+    <dialogImport ref="uploadExcel" v-model:visible="importVisible" @submitImport="submitImport"></dialogImport>
+  </div>
+</template>
+
+<script>
+import dialogImport from "../../../components/common/dialogImport.vue";
+export default {
+  name: 'Tool',
+  data() {
+    return {
+      suffix: 'TLM.Tool.',
+      dialogName0: "",
+      activeName: "0",
+      tabClicks: [],
+      loadingType: false,
+      loading: false,
+      ToolingTypeList: [],
+      searchData: {
+        ToolingCode: "",
+        ToolingName: "",
+        QuickKeyword: "",
+        PageIndex: 1,
+        PageSize: 20
+      },
+      tableData: [],
+      TotalCount: 0,
+      ruleForm: {
+        ToolingCode: [
+          { required: true, message: this.$t('UI.Msg_WorkCenter_Code'), trigger: "change" }
+        ],
+        ToolingName: [
+          { required: true, message: this.$t('UI.Msg_WorkCenter_Name'), trigger: "change" }
+        ],
+        MfdDate: [
+          { required: true, message: "请填写生产日期", trigger: "change" }
+        ],
+        CavityCount: [
+          { required: true, message: "请填写穴数", trigger: "change" }
+        ],
+        UsefulCavityCount: [
+          { required: true, message: "请填写有用穴数", trigger: "change" }
+        ],
+      },
+      editVisible: false,
+      edit_loading: false,
+      dialogName: "",
+      formData: {},
+      formDataType: {},
+      currentToolingType: {},
+      canEdit: false,
+      editVisible0: false,
+      importVisible: false,
+    }
+  },
+  components: { dialogImport },
+  created() { },
+  computed: {},
+  mounted() {
+    this.getToolingTypeList()
+  },
+  methods: {
+    getToolingTypeList: function () {
+      var doc = this;
+      var url = "/api/ToolingMgmt/GetToolingTypeList";
+      var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingTypeId", Operator: "ASC" }],
+      };
+      var filters = [];
+      sortFilter.filterConditions = filters
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.ToolingTypeList = JSON.parse(res.data).Collection;
+          if (doc.ToolingTypeList.length > 0) {
+            doc.activeName = doc.ToolingTypeList[0].ToolingTypeId + ""
+            this.clickTab()
+          }
+        }
+      });
+    },
+    clickTab() {
+      this.$nextTick(function () {
+        if (this.tabClicks.indexOf(this.activeName) == -1) {
+          this.tabClicks.push(this.activeName)
+        }
+        this.$nextTick(function () {
+          this.getData()
+        })
+      })
+    },
+    showDialogType(item) {
+      this.formDataType = JSON.parse(JSON.stringify(item))
+      this.editVisible0 = true
+      this.edit_loading = false
+      this.dialogName0 = this.formDataType.ToolingTypeName
+    },
+    saveEditType() {
+      this.$refs["formDataType"].validate(valid => {
+        if (valid) {
+          let doc = this;
+          let url1 = doc.formDataType.ToolingTypeId
+            ? "/api/ToolingMgmt/UpdateToolingType"
+            : "/api/ToolingMgmt/CreateToolingType";
+          if (this.edit_loading) {
+            return
+          }
+          this.edit_loading = true
+          this.$http.post(url1, JSON.stringify(doc.formDataType)).then(res => {
+            if (res.status == 200) {
+              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.editVisible0 = false;
+              doc.getToolingTypeList();
+            } else {
+              doc.edit_loading = false
+              doc.$message.error(doc.resMessage(res));
+            }
+          });
+        }
+      });
+    },
+    //搜索
+    refreshSearch() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.ToolingCode = "";
+      this.searchData.ToolingName = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.ToolingCode = "";
+      this.searchData.ToolingName = "";
+      this.refreshSearch();
+    },
+    getData() {
+      var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingCode", Operator: "ASC" }],
+        pageCondition: {
+          PageIndex: this.searchData.PageIndex,
+          PageSize: this.searchData.PageSize
+        }
+      };
+      var filters = [];
+      filters.push({
+        FieldName: "ToolingTypeId",
+        FieldValues: [parseInt(this.activeName)],
+        Operator: "Equals"
+      });
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+      } else {
+        if (this.searchData.ToolingCode && this.searchData.ToolingCode !== "") {
+          filters.push({
+            FieldName: "ToolingCode",
+            FieldValues: [this.searchData.ToolingCode],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.ToolingName && this.searchData.ToolingName !== "") {
+          filters.push({
+            FieldName: "ToolingName",
+            FieldValues: [this.searchData.ToolingName],
+            Operator: "Contains"
+          });
+        }
+      }
+      sortFilter.filterConditions = filters;
+      this.loading = true;
+      this.$http
+        .post("/api/ToolingMgmt/GetToolingList", JSON.stringify(sortFilter))
+        .then(res => {
+          this.loading = false;
+          if (res.status == 200) {
+            let result = JSON.parse(res.data);
+            this.TotalCount = result.TotalCount;
+            this.tableData = result.Collection;
+          } else {
+            let str = this.resMessage(res);
+            this.$message.error(str);
+          }
+        })
+        .catch(e => {
+          this.loading = false;
+        });
+    },
+    // 触发搜索按钮
+    handleSearch() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    // 编辑操作
+    handleEdit(index, row) {
+      var doc = this;
+      this.canEdit = true;
+      this.dialogName = this.$t('UI.Func_Update_Title')
+      this.editVisible = true;
+      this.edit_loading = false
+      this.$nextTick(function () {
+        doc.formData = JSON.parse(JSON.stringify(row));
+      });
+    },
+    deleteRow(index, row) {
+      var doc = this;
+      doc.$confirmMsg(function () {
+        var url = "/api/ToolingMgmt/DeleteToolingById";
+        doc.$http.get(url, { id: row.ToolingId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
+    },
+    // 保存编辑
+    saveEdit() {
+      this.$refs["formData"].validate(valid => {
+        if (valid) {
+          let doc = this;
+          let url1 = doc.formData.ToolingId
+            ? "/api/ToolingMgmt/UpdateTooling"
+            : "/api/ToolingMgmt/CreateTooling";
+          if (this.edit_loading) {
+            return
+          }
+          this.edit_loading = true
+          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
+            if (res.status == 200) {
+              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.editVisible = false;
+              doc.getData();
+              doc.$emit("updateList")
+            } else {
+              doc.edit_loading = false
+              doc.$message.error(doc.resMessage(res));
+            }
+          });
+        }
+      });
+    },
+    handleSizeChange(val) {
+      this.searchData.PageSize = val;
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    // 分页导航
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val;
+      this.getData();
+    },
+    //添加
+    handleAdd() {
+      this.currentToolingType = this.ToolingTypeList.find(a => {
+        return a.ToolingTypeId + '' == this.activeName
+      })
+      if (!this.currentToolingType) {
+        this.currentToolingType = {}
+      }
+      this.canEdit = true;
+      this.editVisible = true;
+      this.edit_loading = false
+      this.dialogName = this.$t('UI.Func_Add_Title')
+      this.$forceUpdate();
+      this.$nextTick(function () {
+        this.formData = {
+          ToolingTypeId: this.currentToolingType.ToolingTypeId,
+          Memo: "",
+        };
+        this.$refs.formData.resetFields();
+      });
+    },
+
+    //导出
+    exportExcel() {
+      var doc = this;
+      var url = "/api/ToolingMgmt/GetToolingList";
+      var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingCode", Operator: "ASC" }],
+      };
+      var filters = [];
+      filters.push({
+        FieldName: "ToolingTypeId",
+        FieldValues: [parseInt(this.activeName)],
+        Operator: "Equals"
+      });
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+      } else {
+        if (this.searchData.ToolingCode && this.searchData.ToolingCode !== "") {
+          filters.push({
+            FieldName: "ToolingCode",
+            FieldValues: [this.searchData.ToolingCode],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.ToolingName && this.searchData.ToolingName !== "") {
+          filters.push({
+            FieldName: "ToolingName",
+            FieldValues: [this.searchData.ToolingName],
+            Operator: "Contains"
+          });
+        }
+      }
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = JSON.parse(res.data).Collection;
+          // ToolingTypeList activeName
+          let obj = this.ToolingTypeList.find(a => {
+            return a.ToolingTypeId == this.activeName
+          })
+          var aoa = [
+            ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfdDate', 'Depth', 'Width', 'Height', 'HasLifetime', 'Memo'],
+            ['工具类型', '工具编码', '工具名称', '制造商', '生产日期', '长度', '宽度', '高度', '标准工作次数', '备注']
+          ];
+
+          for (var i = 0; i < result.length; i++) {
+            let arr = [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfdDate, result[i].Depth, result[i].Width, result[i].Height, result[i].HasLifetime, result[i].Memo]
+            aoa.push(arr)
+          }
+          var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
+          let excelName = "工具" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+          this.openDownloadDialog(this.sheet2blob(sheet), excelName);
+        } else {
+          doc.$message.error(doc.resMessage(res));
+        }
+      });
+    },
+    importExcel() {
+      this.importVisible = true;
+    },
+    //导入
+    submitImport(excelData) {
+      var doc = this;
+      var newExcelData = [];
+      for (var i = 1; i < excelData.length; i++) {
+        newExcelData.push(excelData[i]);
+      }
+      var url = "/api/ToolingMgmt/CreateToolingList";
+      this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
+        if (res.status == 200) {
+          doc.$message.success("导入成功");
+          doc.importVisible = false;
+          doc.getData();
+        } else {
+          doc.$message.error(doc.resMessage(res));
+          doc.$refs.uploadExcel.clearFiles();
+        }
+      });
+    }
+  },
+}
+</script>
+
+<style scoped>
+.tab-set {
+  font-size: 20px;
+  display: inline-block;
+  transform: translate(20px, -10px);
+  background: #e2e2e2;
+  padding: 5px;
+}
+</style>

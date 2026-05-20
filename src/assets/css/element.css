@@ -1,0 +1,611 @@
+/* 修改element ui的样式 */
+:root{
+ 
+  --el-color-primary: #8076a3;
+    --el-color-primary-light-1: #ada5cc;
+    --el-color-primary-light-2: #ada5cc;
+    --el-color-primary-light-3: #ada5cc;
+    --el-color-primary-light-4: #ada5cc;
+    --el-color-primary-light-5: #ada5cc;
+    --el-color-primary-light-6: #ada5cc;
+    --el-color-primary-light-7: #d7d5e6;
+    --el-color-primary-light-8: #d9ecff;
+    --el-color-primary-light-9: #f2f1f7;
+    --el-color-primary-light-10: #e2e1ea;
+    --el-color-primary-dark-2:#8076a3;
+}
+.el-textarea{
+    --el-input-border-color:#adb0b8
+}
+.el-input{
+    --el-input-border-color:#adb0b8
+ 
+}
+.el-date-editor{
+  --el-input-border-color:#adb0b8
+}
+/* 按钮 */
+.el-button{
+  border-radius: 4px;
+  border: 1px solid #adb0b8;
+  /* background-color: var( --el-color-primary);
+  color: #fff; */
+
+}
+.el-button:focus{
+  /* color: #333333;
+  border-color: #adb0b8;
+  background-color: #ffffff; */
+}
+.el-button--small{
+height: 28px;
+min-height: 24px;
+padding: 7px 18px;
+font-size: 14px;
+}
+.el-button--small.is-circle{
+  width: 26px;
+}
+.el-button--small[btn-type1]{
+  background-color: #f2f5fc ;
+  color: #333;
+}
+.el-button--info{
+  background-color: #f5f5f6;
+  color: #adb0b8;
+  border-color: #dfe1e6;
+}
+.el-button--info:focus, .el-button--info:hover{
+  background-color: var(--color-theme2) !important;
+    color: #ffffff !important;
+}
+.el-button+.el-button{
+  margin-left: 8px;
+}
+.el-button--text{
+  border-color: transparent;
+  color: var(--color-theme2);
+}
+.el-button--danger,.el-button--success,.el-button--primary,.el-button--warning{
+  /* color: #ffffff; */
+}
+.el-button--danger{
+  border-color:#F56C6C ;
+}
+.el-button--success{
+  border-color:#67C23A ;
+}
+.el-button--primary{
+  border-color:var(--color-theme2)  !important;
+  color: #FFF !important;
+  background-color: #8076a3 !important;
+  border-color: #8076a3 !important;
+}
+.el-button--warning{
+  border-color:#E6A23C ;
+}
+.el-button--info:focus, .el-button--info:hover{
+  background-color: #f5f5f6;
+  color: #adb0b8;
+    border-color: #dfe1e6;
+}
+.el-button--small.is-circle{
+  height: auto;
+}
+.el-button:active{
+  /* border: 1px solid #adb0b8 !important;
+    color: #333333; */
+}
+.el-button.is-link:focus,.el-button.is-link:active,.el-button.is-link{
+  border: none !important;
+}
+.el-button--text:active{
+border: none !important;
+}
+.table-header .el-button--small.is-circle{
+  /* padding: 4px; */
+}
+.table-header .el-button--small{
+  min-height: auto;
+}
+.table-set-btn .el-button:focus,.table-set-btn .el-button:focus-visible,.table-set-btn .el-button:active,.table-set-btn .el-button:visited,.table-set-btn .el-button{
+  border: none;
+  background-color:transparent;
+}
+.dialog-footer .el-button--info:focus{
+  background-color: var(--color-theme1) !important;
+}
+.el-button:focus-visible{
+  outline: none;
+}
+/* input */
+.el-input{
+  line-height: 28px !important;
+  font-size: 14px;
+}
+.el-input__wrapper{
+  border-radius: 4px;
+  line-height: 28px !important;
+  padding: 0 7px;
+  box-sizing: border-box;
+  height: 28px;
+}
+.el-input__inner:not(.multi-select .el-input__inner){
+  height: 28px !important;
+}
+.el-input input::-webkit-input-placeholder {
+  color:#adb0b8;
+  font-size: 14px;
+}
+.el-input input::-moz-input-placeholder {
+  color: #adb0b8;
+  font-size: 14px;
+}
+.el-input input::-ms-input-placeholder {
+  color:#adb0b8;
+  font-size: 14px;
+}
+.el-input--small .el-input__icon{
+  line-height: 28px;
+}
+.el-input__prefix, .el-input__suffix{
+  color: #575d6c;
+}
+.el-input-group__append{
+  border:1px solid #adb0b8;
+  border-left: none;
+  line-height: 26px !important;
+  height: 26px;
+}
+
+.el-input-group__append, .el-input-group__prepend{
+  border-radius: 0 4px 4px 0;
+}
+.el-input-group__prepend{
+  border-radius: 4px 0 0 4px;
+}
+.el-input-group--prepend .el-input-group__prepend .el-select:hover .el-input__wrapper,.el-input-group--prepend .el-input-group__prepend .el-select .el-input.is-focus .el-input__wrapper{
+  box-shadow: none ; 
+}
+.el-form-item--small .el-form-item__label{
+  line-height: 13px;
+   height: 28px; 
+   display: flex;
+   align-items: center;
+   justify-content: flex-end;
+}
+.el-form-item--small .el-form-item__content{
+  line-height: 28px;
+}
+.el-select--small .el-select__wrapper{
+  font-size: 14px;
+    line-height: 28px;
+    min-height: 28px;
+    box-shadow:  0 0 0 1px #adb0b8 inset;
+    border-radius: 4px;
+}
+.el-select__wrapper.is-disabled, .el-select__wrapper.is-disabled:hover{
+  box-shadow:  0 0 0 1px #e4e7ed inset;
+}
+.el-select__wrapper.is-disabled .el-select__selected-item{
+  color:#606266;
+}
+.el-form-item__content .el-cascader--small{
+  width: 100%;
+}
+.el-form-item__content{
+  display: block;
+  flex:1;
+}
+.el-form-item__content .el-input-number{
+  width: 100%;
+  /* height: 28px !important;
+    line-height: 28px !important; */
+}
+.el-slider .el-input-number{
+  width: 130px;
+}
+.el-input-number__decrease, .el-input-number__increase{
+  height: 26px;
+  line-height: 26px;
+  /* top: 2px !important; */
+}
+.el-input-number.is-controls-right[class*=small] [class*=decrease], .el-input-number.is-controls-right[class*=small] [class*=increase]{
+  --el-input-number-controls-height: 13px;
+}
+.el-range-separator{
+  line-height: 20px;
+}
+.el-date-editor.el-input, .el-date-editor.el-input__inner,.el-form-item__content .el-select{
+  width: 100%;
+}
+.el-range-editor--small .el-range-input,.el-range-editor--small .el-range-separator{
+  line-height: 20px;
+  font-size: 14px;
+}
+.el-range-editor--small  .el-input__wrapper{
+  width: 100%;
+  height: 100%;
+}
+.el-date-editor.el-input__wrapper{
+  width: 100%;
+  height: 28px;
+}
+.el-date-editor .el-icon{
+  line-height: 28px;
+}
+.el-input__suffix-inner .el-icon{
+  width: 25px;
+}
+.is-disabled .el-input-group__append{
+  display: none;
+}
+/* textarea */
+.el-textarea__inner{
+  /* border: 1px solid #adb0b8; */
+  border-radius: 4px;
+  min-height: 28px !important;
+    padding: 2px 11px;
+}
+.is-disabled .el-textarea__inner{
+  box-shadow: 0 0 0 1px var(--el-disabled-border-color) inset !important;
+}
+/* select */
+.el-select__popper.el-popper{
+  /* box-shadow: 0 0 0 1px #adb0b8 inset !important; */
+}
+.el-select .el-input .el-select__caret.el-icon{
+  line-height: 29px;
+}
+.el-form-item.is-error .el-input__wrapper{
+  box-shadow: 0 0 0 1px var(--el-color-danger) inset !important;
+}
+/* table */
+.el-table{
+  color: #333333;
+  border-color: #eaeaea !important;
+  /* border-left: 1px solid #eaeaea; */
+  /* --el-table-border-color:auto; */
+  /* border-bottom:1px solid #eaeaea; */
+}
+.el-table th {
+    background-color: #f2f5fc !important;
+    color: #5d6271;
+}
+.el-table__body-wrapper{
+  overflow-x:auto;
+}
+.el-table--border td, .el-table--border th, .el-table__body-wrapper .el-table--border.is-scrolling-left~.el-table__fixed{
+  /* border-right:1px solid #eaeaea */
+}
+.el-table--border .el-table__cell {
+  border-right: 1px solid #eaeaea !important;
+}
+.el-table td.el-table__cell, .el-table th.el-table__cell.is-leaf{
+  border-bottom:1px solid #eaeaea;
+
+}
+.el-table tr td.el-table__cell:nth-of-type(1){
+  /* border-left: 1px solid #eaeaea; */
+}
+.el-table:not(.el-table--border) tr td.el-table__cell:nth-of-type(1){
+  border-left: none;
+}
+.el-table td.el-table__cell .el-input__wrapper{
+  height: 28px !important;
+}
+.el-table--border .el-table__inner-wrapper tr:first-child td:first-child,.el-table--border .el-table__inner-wrapper tr:first-child th:first-child{
+  /* border-left: 1px solid #ffffff */
+}
+.el-table--small{
+  font-size: 14px;
+}
+ .el-table--small th{
+  padding: 0px 0 !important;
+}
+.el-table--small td{
+  padding: 1px 0;
+}
+
+.table-main .el-table--border::before {
+  display: none;
+}
+.table-main .el-table--border::after {
+  display: none;
+}
+.table-main .el-table--border .el-table__inner-wrapper::before {
+  display: none;
+}
+.table-main .el-table--border .el-table__header-wrapper thead tr th.el-table__cell:first-child {
+  border-left: 1px solid #eaeaea;
+}
+.table-main .el-table--border .el-table__body-wrapper tbody tr td.el-table__cell:first-child {
+  border-left: 1px solid #eaeaea;
+}
+.table-main .el-table--border .el-table__border-left-patch {
+  display: none !important;
+}
+/* 暂无数据*/
+.table-main .el-table--border .el-table__body-wrapper .el-table__empty-block {
+  border-left: 1px solid #eaeaea;
+  border-right: 1px solid #eaeaea;
+  border-bottom: 1px solid #eaeaea;
+  box-sizing: border-box;
+  height: auto !important;
+}
+.el-table__fixed-right::before, .el-table__fixed::before{
+  display: none;
+}
+.el-table__header-wrapper tr th.el-table__fixed-right-patch{
+  background: #ffffff !important;
+}
+.el-table__fixed-right-patch{
+  display: none;
+}
+.el-table__header-wrapper tr th.el-table__fixed-right-patch{
+border-right: none !important;
+}
+.el-table__expanded-cell{
+  padding: 20px 50px !important;
+}
+.el-table .el-table__cell{
+  z-index:auto
+}
+/* message */
+.el-message{
+  /* top:60px !important;
+  right: 20px;
+  left:auto;
+  transform:translateX(0); */
+  padding:12px 15px;
+  border-radius: 2px;
+}
+.el-message__content{
+color: #333333 !important;
+}
+.el-message .el-icon-success{
+  color: #51d4ab;
+}
+.el-message--success{
+  background-color:#edfff9;
+  border-color:#51d4ab ;
+}
+.el-message--success .el-message__closeBtn{
+  color: #51d4ab;
+}
+.el-message--error{
+  border-color: #ff6d7b;
+}
+.el-message--warning{
+  border-color: #E6A23C;
+}
+/* dialog */
+.el-dialog__title{
+  color: #000000;
+  margin-left: 4px;
+}
+.el-dialog__header{
+  /* padding-top: 34px; */
+}
+.el-dialog__header:before{
+  position: absolute;
+  height: 24px;
+  width: 4px;
+  left: 0;
+  top: 16px;
+  content: '';
+  background-color:var(--color-theme1) ;
+}
+.el-dialog__footer{
+  text-align: center;
+}
+.el-dialog{
+  max-height: 90%;
+}
+.el-dialog.is-fullscreen{
+    max-height:100%
+}
+/* tab */
+
+.el-tabs__item:before {
+  position: absolute;
+  content: "";
+  left: 0;
+  width: 1px;
+  top: 13px;
+  bottom: 13px;
+  background-color: #dfe1e6;
+}
+.el-tabs--card .el-tabs__item:before,.el-tabs--border-card .el-tabs__item:before {
+  display: none;
+}
+ .el-tabs__nav .el-tabs__item:nth-of-type(2):before {
+  display: none;
+}
+/* tag */
+.el-tag--dark{
+  border-color: unset;
+}
+/* form */
+.el-form-item{
+  display: flex;
+}
+.el-form-item__label{
+  font-size: 14px;
+  flex: 0 0 auto;
+  
+}
+.el-checkbox__label{
+  font-size: 14px;
+}
+.el-form-item--mini.el-form-item, .el-form-item--small.el-form-item{
+  margin-bottom:13px ;
+}
+.el-form-item__error{
+  transform: scale(0.9);
+}
+/* 其余 */
+.el-popover.el-popper{
+  min-width: auto;
+  width: auto !important;
+}
+.el-form-item__content .el-autocomplete{
+  width: 100%;
+  display: block;
+}
+.el-input-group__append{
+  box-shadow: none;
+}
+
+.input-with-select .el-input-group__prepend {
+  background-color: var(--el-fill-color-blank);
+}
+.input-with-select .el-input-group__prepend{
+  position: absolute;
+  right: 1px;
+  width: auto;
+  left: 0px;
+  top:0px;
+  bottom:0px;
+  border-top-left-radius: 2px;
+  border-bottom-left-radius: 2px;
+  box-sizing: border-box;
+  text-align: left;
+  background-color: #ffffff;
+  border-top-right-radius:0;
+  border-bottom-right-radius:0;
+  box-shadow: none;
+  /* padding: 0 64px 0 20px; */
+}
+.input-with-select .el-select{
+  z-index: 0;
+  width: calc(100% + 40px);
+}
+.input-with-select .el-input__wrapper{
+  z-index: -1;
+}
+.input-with-select .el-input__inner{
+  display: none;
+}
+.input-with-select .el-input-group__prepend .el-input__inner{
+  display: block;
+}
+/* //点击查询按钮 */
+.input-with-select .el-input-group__append .el-button:active{
+  border:none !important;
+  background-color: #e9e9e9;
+  border: 1px solid #adb0b8!important;
+  border-right: none;
+}
+.el-form-item.is-error .el-input-group--prepend .el-input-group__prepend .el-select:hover .el-input__wrapper{
+  box-shadow: 0 0 0 1px var(--el-color-danger) inset !important;
+}
+/* //不可编辑的时候 */
+.input-with-select-disabled .el-input-group__prepend .el-input{
+  --el-input-border-color: #eaeaea;
+}
+.input-with-select-disabled .el-input-group__prepend div.el-select .el-input__wrapper{
+  border-color: #eaeaea;
+  background-color: var(--el-disabled-bg-color);
+}
+.input-with-select-disabled .el-input-group__append{
+  border: 1px solid #eaeaea;
+}
+
+.input-with-select .divInput{
+  position:absolute !important;
+}
+ .el-input-group--prepend .el-input-group__prepend .el-select--disabled:hover .el-input__wrapper{
+  box-shadow: 1px 0 0 0 var(--el-disabled-border-color) inset,0 1px 0 0 var(--el-disabled-border-color) inset,0 -1px 0 0 var(--el-disabled-border-color) inset !important;
+}
+.el-descriptions--small .el-descriptions__body .el-descriptions__table .el-descriptions__cell{
+  font-size: 14px;
+}
+.el-dropdown-menu--small .el-dropdown-menu__item{
+  line-height: 28px;
+  font-size: 14px;
+}
+.el-checkbox.el-checkbox--small .el-checkbox__label{
+  font-size: 14px;
+}
+.el-textarea__inner{
+  font-family: 微软雅黑;
+  font-size: 14px;
+}
+.el-form-item__content .el-select__tags{
+  height: 28px;
+}
+.el-icon{
+  /* display: inline-flex; */
+  display: inline;
+}
+/* disabled状态下的input样式 */
+.el-input.is-disabled .el-input__inner,.el-checkbox__input.is-disabled+span.el-checkbox__label,.el-textarea.is-disabled .el-textarea__inner{
+  /* color:#606266 */
+}
+
+/* //table表格过滤 */
+.el-table__column-filter-trigger i {
+  font-size: 18px;
+  font-weight: bold;
+}
+ .el-table-filter__bottom button {
+  padding: 3px 8px;
+}
+ .el-table-filter__bottom button:nth-child(1) {
+  background: #8076a3;
+  color: #fff;
+  border-radius: 5px;
+}
+.el-table-filter__bottom button.is-disabled{
+  background:#b7b1cb;
+}
+/* 穿梭框 */
+.el-transfer__buttons{
+  display: flex;
+  align-items: center;
+}
+.el-transfer{
+  display: flex;
+}
+.el-input-number .el-input__inner{
+  text-align: left;
+}
+.el-input-number__increase ~ .el-input  .el-input__inner{
+  text-align: center;
+}
+.el-input-number.is-without-controls .el-input__wrapper{
+  padding-left: 7px;
+  padding-right: 7px;
+}
+.el-date-table td.today .el-date-table-cell__text{
+    background-color: var(--el-color-primary-light-7);
+}
+.el-date-table td.end-date .el-date-table-cell__text,.el-date-table td.start-date .el-date-table-cell__text{
+  background-color: var(--el-datepicker-active-color);
+}
+.el-table__cell .el-date-editor.el-input{
+height: auto;
+}
+.el-upload-list.is-disabled .el-upload--picture-card{
+  display: none;
+}
+.el-scrollbar__bar.is-horizontal{
+  height:12px
+}
+.el-scrollbar__bar.is-vertical{
+  width: 12px
+}
+.el-input.is-disabled .el-input__inner{
+  color: #606266!important;
+  -webkit-text-fill-color:unset
+}
+.el-textarea.is-disabled .el-textarea__inner{
+  color: #606266!important;
+}
+.el-pagination--small .btn-next, .el-pagination--small .btn-prev, .el-pagination--small .el-pager li,.el-pagination--small button, .el-pagination--small span:not([class*=suffix]){
+  font-size: 15px;
+}
+.el-form-item .el-date-editor.el-input, .el-date-editor.el-input__wrapper{
+height: auto;
+}
