@@ -112,7 +112,7 @@
 
             <template v-if="region.expanded">
               <div class="gantt-row" :class="{ 'drag-hover-row': hoverLineId === line.id }" v-for="line in region.children" :key="line.id" @dragover.prevent="onDragOver($event, line.id)" @drop.stop.prevent="onDrop($event,region.id, line.id,region.name,line.name)">
-                <div class="line-name line-child-name">{{ line.name }}</div>
+                <div class="line-name line-child-name">{{ line.name }} <span v-show="line.WorkCenterSpec">【{{line.WorkCenterSpec}}】</span></div>
 
                 <div class="line-track" :style="{ 
                     '--col-width': colWidth + 'px', 
@@ -209,7 +209,7 @@
           </template>
 
           <!-- 待排订单 -->
-          <template v-if="false">
+          <template v-if="true">
             <div class="section-title">
               <div class="title-left" @click="showMfgOrder" style="cursor:pointer">
                 <span class="title-bar"></span>
@@ -226,7 +226,7 @@
             </div>
 
             <div class="task-list auto-order-list" v-loading="loading1" v-show="visibleMfgOrder">
-              <div class="auto-order-card" v-for="order in allUnscheduledMfgOrders" :key="order.id">
+              <div class="auto-order-card" v-for="order in allUnscheduledMfgOrders" :key="order.id" v-show="hasUnscheduledProcesses(order)">
                 <div class="card-header">订单号: {{ order.MfgOrderNo }}</div>
                 <div class="card-body">
                   <div class="row">产品名称: {{ order.ProductName }}</div>
@@ -234,7 +234,8 @@
                   <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD") }}</div>
 
                   <div class="process-grid">
-                    <div class="grid-item draggable-item" v-for="(process,index) in order.WorkOrderUnscheduledList" :key="index" :draggable="!isItemScheduled(process, order)" :class="{ 'is-dragged': isItemScheduled(process, order) }" @dragstart="onDragStart($event, process, 'sidebar', order)" @dragend="onDragEnd">
+                    <div class="grid-item draggable-item" v-for="(process,index) in order.WorkOrderUnscheduledList" :key="index" v-show="!isItemScheduled(process, order)" draggable="true" @dragstart="onDragStart($event, process, 'sidebar', order)" @dragend="onDragEnd">
+
                       <el-popover trigger="hover" placement="bottom-start">
                         <template #reference>
                           <div style="display:flex;width: 100%;    justify-content: space-between;">
@@ -917,6 +918,12 @@ export default {
         return inMap;
       }
     },
+    // ★ 新增：判断订单下是否还有未排产的工序
+    hasUnscheduledProcesses(order) {
+      if (!order || !order.WorkOrderUnscheduledList || order.WorkOrderUnscheduledList.length === 0) return false;
+      // 只要该订单下有任意一个工序没有被排产（isItemScheduled 返回 false），整个卡片就继续显示
+      return order.WorkOrderUnscheduledList.some(process => !this.isItemScheduled(process, order));
+    },
     showWorkOrder() {
       this.visibleWorkOrder = !this.visibleWorkOrder
     },
@@ -1141,6 +1148,7 @@ export default {
         this.loading1 = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
+          console.log(JSON.parse(res.data))
           let arr = []
           result.forEach(item => {
             item.WorkOrderUnscheduledList = item.WorkOrderUnscheduledList.filter(a => {
@@ -1364,9 +1372,9 @@ export default {
       }
       let availableWidth = 0;
       if (this.$refs.ganttArea) {
-        availableWidth = this.GantAreaWidth - 150; // 减去左侧固定列宽
+        availableWidth = this.GantAreaWidth - 200; // 减去左侧固定列宽
       } else {
-        availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 280 : 0) - 150;
+        availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 280 : 0) - 200;
       }
       if (availableWidth > 0) {
         // 如果均分后小于 40px，强行锁定在 40px（此时允许出现系统滚动条）
@@ -1546,169 +1554,182 @@ export default {
     },
 
     // ==================== 拖拽移动核心引擎 (Drag & Drop) ====================
+    // ==================== 拖拽移动核心引擎 (Drag & Drop) ====================
     onDragStart(e, item, source, parentOrder = null) {
-      // ★ 新增：非手动排产模式下，严禁任何拖拽操作
+      // 非手动排产模式下，严禁任何拖拽操作
       if (this.sidebarMode !== 'manual') {
-        event.preventDefault();
+        e.preventDefault();
         return;
       }
       if (item.draggable === false || this.resizeState.isResizing) return e.preventDefault();
+
       let mouseOffsetX = 0;
-      // 记录鼠标指针在当前拖拽卡片上的相对位置，使拖拽效果更贴手
       if (source === 'gantt') mouseOffsetX = e.clientX - e.currentTarget.getBoundingClientRect().left;
+
+      // ★ 性能优化 1：在拖拽刚开始时，预计算所有拖拽过程中不会变的"常量"。
+      // 杜绝在高速触发的 onDragOver 循环中反复计算
+      const isFromSidebar = source === 'sidebar';
+      const nowMoment = this.$moment();
+      const chartStartMoment = this.$moment(this.DataRangeList[0]).startOf('day');
+      const chartEndMoment = this.$moment(this.DataRangeList[1]).endOf('day');
+
+      let durationMs = 0;
+      let isFutureWorkOrder = false;
+
+      if (isFromSidebar) {
+        if (item.isWorkOrder) {
+          // 工单排产：时间跨度取结束日期减去开始日期
+          let duration = this.$moment(parentOrder.EndDateTime).diff(this.$moment(parentOrder.StartDateTime), 'seconds');
+          durationMs = duration * 1000;
+          isFutureWorkOrder = this.$moment(parentOrder.StartDateTime).isAfter(nowMoment, 'minute');
+        } else {
+          // 订单排产：用各种时间累加
+          let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
+          durationMs = totalTime * 1000;
+        }
+      } else {
+        durationMs = this.$moment(item.endTime).diff(this.$moment(item.startTime), 'milliseconds');
+      }
 
       this.dragState = {
         item: item,
         source: source,
-        mouseOffsetX: event.offsetX,
+        mouseOffsetX: mouseOffsetX,
         parentOrder: parentOrder,
         exactStart: null,
         exactEnd: null,
-        originalTasks: this.scheduledTasks.map(t => ({ ...t }))
+        originalTasks: this.scheduledTasks.map(t => ({ ...t })),
+
+        // -- 以下为极速拖拽引擎的缓存参数 --
+        isFromSidebar,
+        durationMs,
+        isFutureWorkOrder,
+        chartStartTs: chartStartMoment.valueOf(),
+        chartEndTs: chartEndMoment.valueOf(),
+        // 缓存甘特图最外层容器的左侧基准坐标，避免在 Over 循环里查 DOM
+        ganttRectLeft: this.$refs.ganttArea ? this.$refs.ganttArea.getBoundingClientRect().left : 0
       };
+
       e.dataTransfer.effectAllowed = 'move';
       this.handleBackgroundClick();
     },
 
     onDragOver(e, lineId) {
+      // template里已经有 .prevent 这里无需再次 preventDefault()
       e.dataTransfer.dropEffect = 'move';
       this.hoverLineId = lineId;
-      this.lastDragOverTime = Date.now();
 
-      // 判断边缘是否需要触发自动滚动
-      if (this.dragState.source === 'gantt') this.checkAutoScroll(e.clientX);
-      if (!this.dragState.item || !this.timeColumns.length) return;
+      // ★ 性能优化 2：使用 requestAnimationFrame 进行渲染节流 (保证 60fps)
+      // 避免拖拽移动过快时，积压大量的无用计算阻塞主线程
+      if (this._isDraggingFrame) return;
+      this._isDraggingFrame = true;
 
-      const trackRect = e.currentTarget.querySelector('.line-track').getBoundingClientRect();
-      // 减去鼠标相对偏移，获得图块真实的左边界像素
-      let offsetX = e.clientX - trackRect.left - this.dragState.mouseOffsetX;
+      // 从同步事件中解构必须的坐标（防止异步闭包丢失Event上下文）
+      const clientX = e.clientX;
+      const targetTop = e.currentTarget.getBoundingClientRect().top; // 获取当前行高度坐标
 
-      const chartStartMoment = moment(this.DataRangeList[0]).startOf('day');
-      const chartEndMoment = moment(this.DataRangeList[1]).endOf('day');
-      const nowMoment = moment();
-      const isFromSidebar = this.dragState.source === 'sidebar'; // 是否从侧边栏新排产
+      requestAnimationFrame(() => {
+        this._isDraggingFrame = false; // 释放锁，允许下一帧计算
+        this.lastDragOverTime = Date.now();
 
-      // ★ 左侧空气墙：保证 X 轴像素不为负，进而保证不超出左侧物理边界
-      offsetX = Math.max(0, offsetX);
-      let hypotheticalStart = this.pxToTime(offsetX);
+        if (this.dragState.source === 'gantt') this.checkAutoScroll(clientX);
+        if (!this.dragState.item || !this.timeColumns.length) return;
 
-      // 左边界时间限制
-      if (hypotheticalStart.isBefore(chartStartMoment)) {
-        hypotheticalStart = chartStartMoment.clone();
-      }
+        // ★ 性能优化 3：杜绝使用 querySelector 查内部轨道的 DOM。
+        // 通过外层容器缓存基准点 + scrollLeft，以纯数学方式光速算出 offsetX！
+        const ganttArea = this.$refs.ganttArea;
+        const trackLeft = this.dragState.ganttRectLeft + 200 - (ganttArea ? ganttArea.scrollLeft : 0);
+        let offsetX = Math.max(0, clientX - trackLeft - this.dragState.mouseOffsetX);
 
-      // ★ 业务核心：禁止拖入“过去”的时间，防穿透 (新排产无条件拦截，内部拖拽受 limitCurrentTime 限制)
-      if ((isFromSidebar || this.limitCurrentTime) && hypotheticalStart.isBefore(nowMoment)) {
-        hypotheticalStart = nowMoment.clone().startOf('minute');
-      }
+        // 获取基础信息
+        let hypotheticalStart = this.pxToTime(offsetX);
+        let startTs = hypotheticalStart.valueOf(); // 转为时间戳（数字）进行运算极快
+        const nowTs = Date.now();
 
-      // 天级视图的大颗粒度吸附
-      if (this.snapToDay && this.currentScale !== '时') {
-        if (hypotheticalStart.hour() >= 12) hypotheticalStart.add(1, 'day');
-        hypotheticalStart.startOf('day');
-        if (!isFromSidebar) {
-          const origStart = moment(this.dragState.item.startTime);
-          hypotheticalStart.hour(origStart.hour()).minute(origStart.minute()).second(origStart.second());
+        const { chartStartTs, chartEndTs, isFromSidebar, durationMs, isFutureWorkOrder } = this.dragState;
+
+        // 1. 左边界时间限制
+        if (startTs < chartStartTs) startTs = chartStartTs;
+
+        // 2. 禁止拖入过去时间（防穿透）
+        if ((isFromSidebar || this.limitCurrentTime) && startTs < nowTs) {
+          startTs = this.$moment().startOf('minute').valueOf();
+        }
+
+        // 3. 大颗粒度吸附（按天）
+        if (this.snapToDay && this.currentScale !== '时') {
+          let hm = this.$moment(startTs);
+          if (hm.hour() >= 12) hm.add(1, 'day');
+          hm.startOf('day');
+          if (!isFromSidebar) {
+            const origStart = this.$moment(this.dragState.item.startTime);
+            hm.hour(origStart.hour()).minute(origStart.minute()).second(origStart.second());
+          } else {
+            hm.hour(8).minute(0).second(0);
+          }
+          startTs = hm.valueOf();
+        }
+
+        // 4. 吸附后再次防穿透效验
+        if ((isFromSidebar || this.limitCurrentTime) && startTs < nowTs) {
+          startTs = this.$moment().startOf('minute').valueOf();
+        }
+
+        // 计算结束时间戳
+        let endTs = startTs + durationMs;
+
+        // 5. 右边界触顶反推
+        if (!isFromSidebar && endTs > chartEndTs) {
+          endTs = chartEndTs;
+          startTs = endTs - durationMs;
+          if ((isFromSidebar || this.limitCurrentTime) && startTs < nowTs) {
+            startTs = this.$moment().startOf('minute').valueOf();
+          } else if (startTs < chartStartTs) {
+            startTs = chartStartTs;
+          }
+        }
+
+        // 将最终计算出的数字时间戳转回 Moment 给绘图使用
+        hypotheticalStart = this.$moment(startTs);
+        let hypotheticalEnd = this.$moment(endTs);
+
+        const leftPx = this.timeToPx(hypotheticalStart);
+        const widthPx = this.timeToPx(hypotheticalEnd) - leftPx;
+
+        // 构建阴影占位框
+        if (isFromSidebar) {
+          if (isFutureWorkOrder) {
+            this.dragIndicator = null;
+          } else {
+            this.dragIndicator = { left: `${leftPx}px`, width: `2px`, background: '#5a81e6', border: 'none' };
+          }
         } else {
-          hypotheticalStart.hour(8).minute(0).second(0);
+          this.dragIndicator = { left: `${leftPx}px`, width: `${Math.max(widthPx, 16)}px`, background: 'rgba(90, 129, 230, 0.15)', border: '2px dashed #5a81e6' };
         }
-      }
 
-      // 吸附处理后再次验证当前时间墙 
-      if ((isFromSidebar || this.limitCurrentTime) && hypotheticalStart.isBefore(nowMoment)) {
-        hypotheticalStart = nowMoment.clone().startOf('minute');
-      }
+        this.dragState.exactStart = hypotheticalStart;
+        this.dragState.exactEnd = hypotheticalEnd;
 
-      let durationMs = 0;
-      if (isFromSidebar) {
-        // 如果是从右侧拖新工序进来，将秒转换成毫秒跨度
-        if (this.dragState.item.isWorkOrder) {//工单排产，时间跨度取结束日期减去开始日期
-          let duration = this.$moment(this.dragState.parentOrder.EndDateTime).diff(this.$moment(this.dragState.parentOrder.StartDateTime), 'seconds')
-          durationMs = duration * 1000;
-        } else {
-          let totalTime = this.dragState.item.LaborTotalTime + this.dragState.item.SetupTime + this.dragState.item.StandardTotalTime + this.dragState.item.TeardownTime
-          const estH = totalTime//秒
-          durationMs = estH * 1000;
-        }
-      } else {
-        // 内部移动，保留其原始时长的毫秒差值
-        const origStart = moment(this.dragState.item.startTime);
-        const origEnd = moment(this.dragState.item.endTime);
-        durationMs = origEnd.diff(origStart);
-      }
+        // 防溢出 Tooltip 黑窗跟随定位
+        const rawLeftTip = trackLeft + leftPx;
+        const rawRightTip = trackLeft + leftPx + widthPx;
+        const maxW = document.documentElement.clientWidth;
+        const margin = 85;
 
-      let hypotheticalEnd = hypotheticalStart.clone().add(durationMs, 'ms');
+        const isEndOut = endTs > chartEndTs;
+        const hideRightText = isFromSidebar || isEndOut;
 
-      // ★ 修改1：右侧空气墙拦截（侧边栏拖入时允许超出边界，内部拖拽时依然受限回推）
-      if (!isFromSidebar && hypotheticalEnd.isAfter(chartEndMoment)) {
-        hypotheticalEnd = chartEndMoment.clone(); // 尾部锁死边界
-        // 利用总时长，反推它头部应该落在哪
-        hypotheticalStart = hypotheticalEnd.clone().subtract(durationMs, 'ms');
-
-        // （异常情况）如果这根条目长得离谱，反挤导致头部穿越了当前时间或最左侧边界，那就只能强制锁死左侧了
-        if ((isFromSidebar || this.limitCurrentTime) && hypotheticalStart.isBefore(nowMoment)) {
-          hypotheticalStart = nowMoment.clone().startOf('minute');
-        } else if (hypotheticalStart.isBefore(chartStartMoment)) {
-          hypotheticalStart = chartStartMoment.clone();
-        }
-      }
-
-      const leftPx = this.timeToPx(hypotheticalStart);
-      const widthPx = this.timeToPx(hypotheticalEnd) - leftPx;
-      const isFutureWorkOrder = isFromSidebar &&
-        this.dragState.item &&
-        this.dragState.item.isWorkOrder &&
-        moment(this.dragState.parentOrder.StartDateTime).isAfter(moment(), 'minute');
-      // ★ 修改2：样式控制（侧边栏拖入时只显示2px的红色定位竖线，不显示蓝色大虚线框）
-      if (isFromSidebar) {
-        if (isFutureWorkOrder) {
-          this.dragIndicator = null; // 强制隐藏竖线
-        } else {
-          this.dragIndicator = {
-            left: `${leftPx}px`,
-            width: `2px`,
-            background: '#5a81e6',
-            border: 'none'
-          };
-        }
-      } else {
-        // 内部拖拽保持蓝色虚线大框
-        this.dragIndicator = {
-          left: `${leftPx}px`,
-          width: `${Math.max(widthPx, 16)}px`,
-          background: 'rgba(90, 129, 230, 0.15)',
-          border: '2px dashed #5a81e6'
+        this.actionTooltip = {
+          show: !isFutureWorkOrder,
+          leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
+          rightText: hideRightText ? '' : hypotheticalEnd.format('YYYY-MM-DD HH:mm:ss'),
+          leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
+          rightPx: Math.max(margin, Math.min(maxW - margin, rawRightTip)),
+          topPx: targetTop - 5, // 直接使用外层提取的行顶坐标
+          isOverlap: !hideRightText && widthPx < 160,
+          centerPx: Math.max(margin, Math.min(maxW - margin, trackLeft + leftPx + widthPx / 2))
         };
-      }
-
-      this.dragState.exactStart = hypotheticalStart;
-      this.dragState.exactEnd = hypotheticalEnd;
-
-
-      // ====== 防溢出 Tooltip 黑窗跟随定位 ======
-      const rawLeftTip = trackRect.left + leftPx;
-      const rawRightTip = trackRect.left + leftPx + widthPx;
-      const maxW = document.documentElement.clientWidth;
-      const margin = 85;
-
-      // 判断结束日期是否超出了甘特图最大范围
-      const isEndOut = hypotheticalEnd.isAfter(chartEndMoment);
-
-      // ★ 新增逻辑：如果是侧边栏拖拽(isFromSidebar) 或者 结束时间越界，都不显示结束时间
-      const hideRightText = isFromSidebar || isEndOut;
-
-      this.actionTooltip = {
-        show: !isFutureWorkOrder,
-        leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
-        // ★ 根据条件清空结束时间
-        rightText: hideRightText ? '' : hypotheticalEnd.format('YYYY-MM-DD HH:mm:ss'),
-        leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
-        rightPx: Math.max(margin, Math.min(maxW - margin, rawRightTip)),
-        topPx: trackRect.top - 5,
-        // ★ 如果隐藏了右侧文字，自然也不需要合并显示
-        isOverlap: !hideRightText && widthPx < 160,
-        centerPx: Math.max(margin, Math.min(maxW - margin, trackRect.left + leftPx + widthPx / 2))
-      };
+      });
     },
 
     onDrop(e, areaId, lineId, areaName, lineName) {//lineId是生产中心（产线）的id
@@ -1803,7 +1824,7 @@ export default {
         // 不再立刻调接口，而是存入本地变量
         let mapKey = saveData.WorkOrderId || task.id;
         this.changedWorkOrdersMap[mapKey] = saveData;
-        this.$message.success("工单移动已暂存");
+        // this.$message.success("工单移动已暂存");
 
         // ★ 注意：因为不调接口刷新页面了，必须在这里手动结束拖动并更新视图
         this.generateTimeColumns(false);
@@ -1946,7 +1967,7 @@ export default {
       // ★ 强制解除原数组的引用，重新生成一个新数组赋予 scheduledTasks，100% 触发 Vue 的视图更新
       this.scheduledTasks = [...this.scheduledTasks, newTask];
 
-      this.$message.success("排产已暂存");
+      // this.$message.success("排产已暂存");
 
       // 重绘网格以触发渲染
       this.generateTimeColumns(false);
@@ -1993,7 +2014,7 @@ export default {
 
         // 4. 重绘网格，强制刷新
         this.generateTimeColumns(false);
-        this.$message.success("已取消该排产，数据已退回右侧列表");
+        //  this.$message.success("已取消该排产，数据已退回右侧列表");
       }).catch(() => { });
     },
     // ==================== 拉伸尺寸系统 (Resize) ====================
@@ -2125,7 +2146,7 @@ export default {
             // this.saveWorkOrder(saveData)
             let mapKey = saveData.WorkOrderId || task.id;
             this.changedWorkOrdersMap[mapKey] = saveData;
-            this.$message.success("工单时间调整已暂存");
+            //  this.$message.success("工单时间调整已暂存");
           }
         }
 
@@ -2142,7 +2163,7 @@ export default {
       const rect = container.getBoundingClientRect();
 
       // 如果鼠标落入两端的 30px 内，触发自动滚屏
-      if (clientX < rect.left + 150 + this.scrollEdgeZone) this.scrollDirection = -1;
+      if (clientX < rect.left + 200 + this.scrollEdgeZone) this.scrollDirection = -1;
       else if (clientX > rect.right - this.scrollEdgeZone) this.scrollDirection = 1;
       else return this.stopAutoScroll();
 
@@ -2285,7 +2306,7 @@ export default {
             id: item1.AreaId,
             name: item1.AreaName,
             expanded: true,
-            children: arr1.map(a => { return { id: a.WorkCenterId, name: a.WorkCenterName }; })
+            children: arr1.map(a => { return { id: a.WorkCenterId, name: a.WorkCenterName, WorkCenterSpec: a.WorkCenterSpec }; })
           };
           arr0.push(obj);
         });
@@ -2319,6 +2340,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
             this.WorkCenterList = JSON.parse(res.data).Collection
+            console.log(this.WorkCenterList)
             resolve(JSON.parse(res.data).Collection);
           } else {
             this.$message.error(this.resMessage(res));
@@ -2948,7 +2970,7 @@ export default {
       });
 
       if (changedCount > 0) {
-        this.$message.success(`重排成功，已暂存`);
+        // this.$message.success(`重排成功，已暂存`);
         this.scheduledTasks = [...this.scheduledTasks];
         this.generateTimeColumns(false);
       } else {
@@ -3233,8 +3255,8 @@ export default {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 .line-header {
-  width: 150px;
-  min-width: 150px;
+  width: 200px;
+  min-width: 200px;
   position: sticky;
   left: 0; /* 左侧表头固定吸附 */
   top: 0;
@@ -3328,8 +3350,8 @@ export default {
 }
 
 .line-name {
-  width: 150px;
-  min-width: 150px;
+  width: 200px;
+  min-width: 200px;
   position: sticky;
   left: 0; /* 左侧产线固定列 */
   z-index: 20;
@@ -3343,6 +3365,7 @@ export default {
   flex-shrink: 0;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.03);
   font-size: 15px;
+  overflow: hidden;
 }
 
 /* 巧妙的网格系统绘制机制 */

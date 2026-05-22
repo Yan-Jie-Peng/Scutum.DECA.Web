@@ -19,7 +19,7 @@
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column prop="Frequency" label="循环频率" min-width="100px">
+        <el-table-column prop="Frequency" label="播放频率" min-width="100px">
           <template #default="scope">
             <el-input-number v-model="scope.row.Frequency" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :min="0" :disabled="!scope.row.isEdit"></el-input-number>
           </template>
@@ -34,11 +34,11 @@
             <el-color-picker v-model="scope.row.BackColor" :disabled="!scope.row.isEdit" />
           </template>
         </el-table-column>
-        <el-table-column prop="IsShowAlways" label="是否一直显示" min-width="100px">
+        <!-- <el-table-column prop="IsShowAlways" label="是否一直显示" min-width="100px">
           <template #default="scope">
             <el-switch v-model="scope.row.IsShowAlways" :disabled="!scope.row.isEdit"></el-switch>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column align="center" width="100">
           <template #header>
             <el-tooltip content="添加" placement="right">
@@ -72,7 +72,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="循环频率:" prop="Frequency">
+            <el-form-item label="播放频率:" prop="Frequency">
               <el-input-number v-model="formData.Frequency" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
@@ -91,13 +91,13 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-row :gutter="10">
+        <!-- <el-row :gutter="10">
           <el-col :span="24">
             <el-form-item label="是否一直显示:" prop="IsShowAlways">
               <el-switch v-model="formData.IsShowAlways"></el-switch>
             </el-form-item>
           </el-col>
-        </el-row>
+        </el-row> -->
       </el-form>
       <template #footer v-if="!listVisible">
         <span class="dialog-footer">
@@ -134,7 +134,7 @@ export default {
           { required: true, message: "请输入类型名称", trigger: "change" }
         ],
         Frequency: [
-          { required: true, message: "请输入", trigger: "change" }
+          { required: true, message: "请输入播放频率", trigger: "change" }
         ],
       }
     }
@@ -160,6 +160,8 @@ export default {
       this.$refs["formData"].validate(valid => {
         if (valid) {
           let doc = this;
+          doc.formData.ForeColor = doc.formData.ForeColor ? doc.formData.ForeColor : ""
+          doc.formData.BackColor = doc.formData.BackColor ? doc.formData.BackColor : ""
           let url1 = doc.formData.SubtitleTypeId ? '/api/Dashboard/UpdateSubtitleType' : '/api/Dashboard/CreateSubtitleType';
           if (this.edit_loading) {
             return
@@ -206,9 +208,10 @@ export default {
       this.$nextTick(function () {
         this.formData = {
           SubtitleTypeName: '',
-          Frequency: "",
+          Frequency: 80,
           ForeColor: "",
-          BackColor: ""
+          BackColor: "",
+          IsShowAlways: true
         }
         this.$refs.formData.resetFields();
       });
