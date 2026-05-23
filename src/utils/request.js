@@ -3,8 +3,10 @@ import store from '../store'
 import router from '../router'
 import { ElMessage } from 'element-plus';
 let message_401 = 0
+// 优先使用用户登录时保存的地址，无则读取config.js默认配置
+const defaultBaseURL = (window.global_config && window.global_config.API_DOMAIN_URL) || ''
 const service = axios.create({
-  baseURL: localStorage.getItem('baseURL'), //根域名
+  baseURL: localStorage.getItem('baseURL') || defaultBaseURL, //根域名
 })
 // IMS
 service.defaults.timeout = 300000//超时时间

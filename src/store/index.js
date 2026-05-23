@@ -27,7 +27,7 @@ export default createStore({
     OBSUrl: "https://ims-factory.obs.cn-east-3.myhuaweicloud.com/",
     OBSUrlCloud: "https://fd-cloud.obs.cn-east-3.myhuaweicloud.com/",
     keepAlive: [],
-    baseURL: localStorage.getItem('baseURL') ? localStorage.getItem('baseURL') : "",
+    baseURL: localStorage.getItem('baseURL') || (window.global_config && window.global_config.API_DOMAIN_URL) || "",
     baseFileURL: localStorage.getItem('baseURL') ? localStorage.getItem('baseURL') : "",
     // baseURL: process.env.NODE_ENV == "development" ? process.env.VUE_APP_IMS : window.global_config.API_DOMAIN_URL, //ims根域名
     // baseFileURL: process.env.NODE_ENV == "development" ? process.env.VUE_APP_IMS : window.global_config.API_DOMAIN_URL, //图片文件的前缀
