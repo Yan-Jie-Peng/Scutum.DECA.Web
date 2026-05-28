@@ -3,19 +3,19 @@
     <div class="table-main" :style="{height:$store.state.maxTableHeight   +'px'}">
       <el-table :height="$store.state.maxTableHeight " :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
 
-        <el-table-column prop="MoldCode" label="模具编码">
+        <el-table-column prop="MoldCode" :label="$t('UI.模具编码')">
         </el-table-column>
-        <el-table-column prop="MoldName" label="模具名称" min-width="200">
+        <el-table-column prop="MoldName" :label="$t('UI.模具名称')" min-width="200">
         </el-table-column>
-        <el-table-column prop="EquipmentName" label="设备">
+        <el-table-column prop="EquipmentName" :label="$t('UI.设备')">
         </el-table-column>
-        <el-table-column prop="ProductName" label="产品" min-width="200">
+        <el-table-column prop="ProductName" :label="$t('UI.产品')" min-width="200">
         </el-table-column>
-        <el-table-column prop="OrderNO" label="工单号">
+        <el-table-column prop="OrderNO" :label="$t('UI.工单号')">
         </el-table-column>
-        <el-table-column prop="StartDateTime" label="开始时间" :formatter="DateTimeFormatHMS">
+        <el-table-column prop="StartDateTime" :label="$t('UI.开始时间')" :formatter="DateTimeFormatHMS">
         </el-table-column>
-        <el-table-column prop="EndDateTime" label="结束时间" :formatter="DateTimeFormatHMS">
+        <el-table-column prop="EndDateTime" :label="$t('UI.结束时间')" :formatter="DateTimeFormatHMS">
         </el-table-column>
 
       </el-table>
@@ -46,7 +46,7 @@ export default {
       EquipmentId: "",
       WorkOrderId: "",
       dialogBindEquipVisible: false,
-      reason_tz: [{ value: "插单" }, { value: "临时停止生产" }, { value: "交货期延长" }],
+      reason_tz: [{ value: this.$t('UI.插单') }, { value: this.$t('UI.临时停止生产') }, { value: this.$t('UI.交货期延长') }],
       EquipmentHaltDictionaryListChild: [],
       EquipmentHaltDictionaryList: [],
       reasontzMemo: "",
@@ -77,7 +77,7 @@ export default {
       dataList: [],
       classItems: [],
       ruleFormeEuipment: {
-        EquipmentId: [{ required: true, message: '请选择变更设备', trigger: 'change' }]
+        EquipmentId: [{ required: true, message: this.$t('UI.请选择变更设备'), trigger: 'change' }]
       }
     }
   },

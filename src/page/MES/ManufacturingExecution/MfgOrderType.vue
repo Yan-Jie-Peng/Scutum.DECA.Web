@@ -3,19 +3,19 @@
     <div class="">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </div>
       </div>
       <div class="table-main" :style="{ height: 400 + 'px',display:'flex' }">
         <div style="width:250px">
           <el-table height="400" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @row-click="rowClick" :row-style="rowStyle">
-            <el-table-column prop="MfgOrderTypeName" label="类型名称">
+            <el-table-column prop="MfgOrderTypeName" :label="$t('UI.类型名称')">
             </el-table-column>
-            <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+            <el-table-column :label="$t('UI.操作')" width="100" align="center">
               <template #default="{row,$index}">
                 <div class="table-set-btn">
-                  <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                  <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                  <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                  <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
                 </div>
               </template>
             </el-table-column>
@@ -23,19 +23,19 @@
         </div>
         <div style="width:calc(100% - 215px);padding-left:15px">
           <el-table height="400" :data="MfgOrderPropTmpl" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-            <el-table-column :label="$t('UI.Ctl_NO_Title')" width="80">
+            <el-table-column :label="$t('UI.序号')" width="80">
               <template #default="{$index}">{{ $index + 1 }}</template>
             </el-table-column>
-            <el-table-column prop="PropName" label="属性名称">
+            <el-table-column prop="PropName" :label="$t('UI.属性名称')">
             </el-table-column>
-            <el-table-column prop="DataSrcType" label="数据源类型">
+            <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')">
               <template #default="scope">
-                <span v-if="scope.row.DataSrcType=='Input'">文本</span>
-                <span v-if="scope.row.DataSrcType=='Enum'">枚举</span>
-                <span v-if="scope.row.DataSrcType=='Range'">范围</span>
+                <span v-if="scope.row.DataSrcType=='Input'">{{ $t('UI.文本') }}</span>
+                <span v-if="scope.row.DataSrcType=='Enum'">{{ $t('UI.枚举') }}</span>
+                <span v-if="scope.row.DataSrcType=='Range'">{{ $t('UI.范围') }}</span>
               </template>
             </el-table-column>
-            <el-table-column prop="ValueType" label="值类型">
+            <el-table-column prop="ValueType" :label="$t('UI.值类型')">
               <template #default="scope">
                 <!-- {{getValueType(scope.row)}} -->
               </template>
@@ -50,47 +50,47 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="编码:" prop="MfgOrderTypeCode">
-              <el-input v-model="formData.MfgOrderTypeCode" :placeholder="$t('UI.Ctl_InputText_Title')">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="MfgOrderTypeCode">
+              <el-input v-model="formData.MfgOrderTypeCode" :placeholder="$t('UI.输入文本')">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="名称:" prop="MfgOrderTypeName">
-              <el-input v-model="formData.MfgOrderTypeName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="MfgOrderTypeName">
+              <el-input v-model="formData.MfgOrderTypeName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-tabs>
-          <el-tab-pane label="属性模板">
-            <el-table :data="formData.MfgOrderPropTmpl" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-              <el-table-column prop="PropId" label="属性">
+          <el-tab-pane :label="$t('UI.属性模板')">
+            <el-table :data="formData.MfgOrderPropTmpl" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+              <el-table-column prop="PropId" :label="$t('UI.属性')">
                 <template #default="scope">
-                  <el-select v-model="scope.row.PropId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-select v-model="scope.row.PropId" filterable clearable :placeholder="$t('UI.请选择')">
                     <el-option v-for="(item, index) in PropList" :key="index" :value="item.PropId" :label="item.PropName"></el-option>
                   </el-select>
                 </template>
               </el-table-column>
-              <el-table-column prop="Memo" label="备注">
+              <el-table-column prop="Memo" :label="$t('UI.备注')">
                 <template #default="scope">
                   <el-input v-model="scope.row.Memo"></el-input>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="80" fixed="right">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button circle icon="el-icon-plus" @click="addTmpl()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="ItemBtn" icon="el-icon-delete" @click="DeleteTmpl(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -101,8 +101,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -118,11 +118,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: '编码',
+          label: this.$t('UI.编码'),
           value: "MfgOrderTypeCode"
         },
         {
-          label: '名称',
+          label: this.$t('UI.名称'),
           value: "MfgOrderTypeName"
         }
       ],
@@ -137,10 +137,10 @@ export default {
       tableData: [],
       ruleForm: {
         MfgOrderTypeCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         MfgOrderTypeName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -289,7 +289,7 @@ export default {
         var url = "/api/OrderMgmt/DeleteMfgOrderTypeById";
         doc.$http.get(url, { id: row.MfgOrderTypeId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
             doc.$emit("updateList")
           } else {
@@ -307,7 +307,7 @@ export default {
     handleEdit(index, row) {
       var doc = this;
       this.canEdit = true;
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -328,7 +328,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getData();
               doc.$emit("updateList")
@@ -356,7 +356,7 @@ export default {
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

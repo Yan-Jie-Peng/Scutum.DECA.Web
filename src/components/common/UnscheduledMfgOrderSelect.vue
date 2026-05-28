@@ -3,7 +3,7 @@
     <el-popover placement="bottom" :visible="visiblePop">
       <template #reference>
         <div style="height: 100%;" @click="showPop">
-          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName?searchName:placeholder }}</div>
+          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName ? searchName : $t(placeholder) }}</div>
           <i class="el-icon-arrow-down"></i>
         </div>
       </template>
@@ -11,21 +11,19 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('MfgOrderTypeId')>-1" v-model="searchData.MfgOrderTypeId" style="width:130px;margin-right:10px" clearable placeholder="类型">
+            <el-select v-if="filterItems.indexOf('MfgOrderTypeId')>-1" v-model="searchData.MfgOrderTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.InventoryTypeName"></el-option>
             </el-select>
-            <el-input v-if="filterItems.indexOf('MfgOrderNo')>-1" v-model="searchData.MfgOrderNo" placeholder="订单号" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
-            <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" placeholder="产品编码" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
-            <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" placeholder="产品名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-            <div class="search-btn-popover" @click="refreshSearch">
-              查询
-            </div>
+            <el-input v-if="filterItems.indexOf('MfgOrderNo')>-1" v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+            <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+            <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" :placeholder="$t('UI.产品名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+            <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </div>
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
-          <el-table-column label="订单号" prop="MfgOrderNo" width="165"> </el-table-column>
+          <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
           <!-- <el-table-column label="订单状态" prop="MfgOrderStatus" width="80">
             <template #default="{row}">
               <div>
@@ -34,17 +32,17 @@
 
             </template>
           </el-table-column> -->
-          <el-table-column label="订单类型" prop="MfgOrderTypeName" width="135">
+          <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeName" width="135">
           </el-table-column>
-          <el-table-column label="订单日期" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-          <el-table-column label="区域" prop="AreaName" width="120px"> </el-table-column>
+          <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
+          <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
           <!-- <el-table-column label="工序" prop="OperationName"> </el-table-column> -->
-          <el-table-column label="产品编码" prop="ProductCode"> </el-table-column>
-          <el-table-column label="产品名称" prop="ProductName"> </el-table-column>
-          <el-table-column label="规格型号" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
-          <el-table-column label="数量" prop="Qty" width="80"> </el-table-column>
-          <el-table-column label="计划开始时间" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-          <el-table-column label="计划结束时间" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
+          <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+          <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
+          <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
+          <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+          <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
         </el-table>
       </div>
 
@@ -82,7 +80,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "订单号",
+      default: 'UI.订单号',
     },
     filters: {//可以传入额外的查询条件
       default: function () {

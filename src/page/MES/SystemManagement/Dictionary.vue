@@ -5,35 +5,35 @@
         <el-tab-pane :label="item.DictionaryIndexName" :name="index+''" v-for="(item,index) in classItems" :key="item.DictionaryIndexId">
           <DictionaryList type="true" :DictionaryIndexId="item.DictionaryIndexId" :DictionaryIndexList="UnitGroupList"></DictionaryList>
         </el-tab-pane>
-        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">暂无数据</div>
+        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">{{ $t('UI.暂无数据') }}</div>
       </el-tabs>
       <i class="s-iconfont s-icon-shezhi setBtn" v-if="showSetting" style="fontSize:16px;" @click="showClass"></i>
     </div>
 
     <!-- 弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="分类" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.分类')" v-model="editVisible" :close-on-click-modal="false">
       <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible&&listVisible">
-        <el-table-column prop="DictionaryIndexCode" :label="$t('UI.Ctl_DictionaryIndex_Grade_Title')" width="150px">
+        <el-table-column prop="DictionaryIndexCode" :label="$t('UI.等级')" width="150px">
           <template #default="scope">
-            <el-select :disabled="!scope.row.isEdit" v-model="scope.row.DictionaryGrade" :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable style="display:inline-block">
-              <el-option value="System" :label="$t('UI.Ctl_DictionaryIndex_System_Title')"></el-option>
-              <el-option value="User" :label="$t('UI.Ctl_DictionaryIndex_User_Title')"></el-option>
+            <el-select :disabled="!scope.row.isEdit" v-model="scope.row.DictionaryGrade" :placeholder="$t('UI.请选择')" filterable clearable style="display:inline-block">
+              <el-option value="System" :label="$t('UI.系统定义')"></el-option>
+              <el-option value="User" :label="$t('UI.用户定义')"></el-option>
             </el-select>
           </template>
         </el-table-column>
-        <el-table-column prop="DictionaryIndexCode" :label="$t('UI.Ctl_DictionaryIndex_Code_Title')" width="150px">
+        <el-table-column prop="DictionaryIndexCode" :label="$t('UI.编码')" width="150px">
           <template #default="scope">
             <el-input v-model="scope.row.DictionaryIndexCode" :disabled="!scope.row.isEdit">
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column prop="DictionaryIndexName" :label="$t('UI.Ctl_DictionaryIndex_Name_Title')" width="150px">
+        <el-table-column prop="DictionaryIndexName" :label="$t('UI.名称')" width="150px">
           <template #default="scope">
             <el-input v-model="scope.row.DictionaryIndexName" :disabled="!scope.row.isEdit">
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+        <el-table-column prop="Memo" :label="$t('UI.备注')">
           <template #default="scope">
             <el-input v-model="scope.row.Memo" :disabled="!scope.row.isEdit">
             </el-input>
@@ -41,7 +41,7 @@
         </el-table-column>
         <el-table-column align="center" width="100">
           <template #header>
-            <el-tooltip content="添加" placement="right">
+            <el-tooltip :content="$t('UI.添加')" placement="right">
               <el-button circle icon="el-icon-plus" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')"></el-button>
             </el-tooltip>
           </template>
@@ -49,10 +49,10 @@
             <!-- <el-tooltip content="保存" placement="right">
               <el-button circle v-show="scope.row.isEdit" type="success" icon="el-icon-document-checked" @click="handleSave(scope.$index, scope.row)"></el-button>
             </el-tooltip> -->
-            <el-tooltip content="编辑" placement="right">
+            <el-tooltip :content="$t('UI.编辑')" placement="right">
               <el-button circle v-show="!scope.row.isEdit" icon="el-icon-edit-outline" class="itemBtn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
             </el-tooltip>
-            <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+            <el-tooltip :content="$t('UI.删除')" placement="right">
               <el-button circle v-show="!scope.row.isEdit||!scope.row.InventoryClassId" class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')"></el-button>
             </el-tooltip>
             <!-- <el-tooltip content="取消" placement="right">
@@ -64,17 +64,17 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm" v-if="!listVisible">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_DictionaryIndex_Grade_Title')" prop="DictionaryGrade">
-              <el-select v-model="formData.DictionaryGrade" :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable style="display:inline-block">
-                <el-option value="System" :label="$t('UI.Ctl_DictionaryIndex_System_Title')"></el-option>
-                <el-option value="User" :label="$t('UI.Ctl_DictionaryIndex_User_Title')"></el-option>
+            <el-form-item :label="$t('UI.等级')" prop="DictionaryGrade">
+              <el-select v-model="formData.DictionaryGrade" :placeholder="$t('UI.请选择')" filterable clearable style="display:inline-block">
+                <el-option value="System" :label="$t('UI.系统定义')"></el-option>
+                <el-option value="User" :label="$t('UI.用户定义')"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="编码:" prop="DictionaryIndexCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="DictionaryIndexCode">
               <el-input v-model="formData.DictionaryIndexCode">
               </el-input>
             </el-form-item>
@@ -82,7 +82,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="名称:" prop="DictionaryIndexName">
+            <el-form-item :label="$t('UI.名称') + ':'" prop="DictionaryIndexName">
               <el-input v-model="formData.DictionaryIndexName">
               </el-input>
             </el-form-item>
@@ -90,7 +90,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -98,8 +98,8 @@
       </el-form>
       <template #footer v-if="!listVisible">
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -128,13 +128,13 @@ export default {
       formData: {},
       ruleForm: {
         DictionaryGrade: [
-          { required: true, message: "请选择等级", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择等级'), trigger: "change" }
         ],
         DictionaryIndexCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         DictionaryIndexName: [
-          { required: true, message: "请选择名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择名称'), trigger: "change" }
         ]
       }
     }
@@ -168,7 +168,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.listVisible = true;
               doc.InitUnitGroup();
             } else {
@@ -185,7 +185,7 @@ export default {
           var url = '/api/Dictionary/DeleteIndexById';
           doc.$http.get(url, { "ID": row.DictionaryIndexId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.InitUnitGroup();
             }
             else {

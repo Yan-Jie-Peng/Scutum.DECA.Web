@@ -4,38 +4,36 @@
     <div>
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加点位</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加点位') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <!-- <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput> -->
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: 550 + 'px' }">
         <el-table :height="550" :data="tableData" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProcedureModelType" label="程式模型类型">
+          <el-table-column prop="ProcedureModelType" :label="$t('UI.程式模型类型')">
             <template #default="{row}">{{getProcedureModelType(row.ProcedureModelType)}}</template>
           </el-table-column>
-          <el-table-column prop="ProcedureModelId" label="程式模型">
+          <el-table-column prop="ProcedureModelId" :label="$t('UI.程式模型')">
             <template #default="{row}">{{getProcedureModel(row)}}</template>
           </el-table-column>
-          <el-table-column prop="TagName" label="点位">
+          <el-table-column prop="TagName" :label="$t('UI.点位')">
           </el-table-column>
-          <el-table-column prop="InOutType" label="传输类型">
+          <el-table-column prop="InOutType" :label="$t('UI.传输类型')">
             <template #default="{row}">{{getInOutType(row.InOutType)}}</template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="100" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -52,47 +50,47 @@
       <el-form ref="form" :model="formData" label-width="140px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="程式模型类型:" prop="ProcedureModelType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelType" clearable @change="selectModelType()" disabled>
+            <el-form-item :label="$t('UI.程式模型类型') + ':'" prop="ProcedureModelType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelType" clearable @change="selectModelType()" disabled>
                 <el-option v-for="(item) in ProcedureModelTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="程式模型:" prop="ProcedureModelId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelId" clearable v-if="formData.ProcedureModelType==1010" disabled>
+            <el-form-item :label="$t('UI.程式模型') + ':'" prop="ProcedureModelId">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelId" clearable v-if="formData.ProcedureModelType==1010" disabled>
                 <el-option v-for="(item) in ProcedureList" :key="item.ProcedureId" :value="item.ProcedureId" :label="item.ProcedureName">
                 </el-option>
               </el-select>
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1020" disabled>
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1020" disabled>
                 <el-option v-for="(item) in UnitProcedureList" :key="item.UnitProcedureId" :value="item.UnitProcedureId" :label="item.UnitProcedureName">
                 </el-option>
               </el-select>
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1030" disabled>
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1030" disabled>
                 <el-option v-for="(item) in OperationList" :key="item.OperationId" :value="item.OperationId" :label="item.OperationName">
                 </el-option>
               </el-select>
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1040" disabled>
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelId" clearable v-else-if="formData.ProcedureModelType==1040" disabled>
                 <el-option v-for="(item) in PhaseList" :key="item.PhaseId" :value="item.PhaseId" :label="item.PhaseName">
                 </el-option>
               </el-select>
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcedureModelId" clearable v-else disabled>
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcedureModelId" clearable v-else disabled>
 
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="点位:" prop="TagId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.TagId" clearable>
+            <el-form-item :label="$t('UI.点位') + ':'" prop="TagId">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.TagId" clearable>
                 <el-option v-for="(item) in TagList" :key="item.TagId" :value="item.TagId" :label="item.TagName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="传输类型:" prop="InOutType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.InOutType" clearable>
+            <el-form-item :label="$t('UI.传输类型') + ':'" prop="InOutType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.InOutType" clearable>
                 <el-option v-for="(item) in InOutTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
@@ -102,8 +100,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -119,15 +117,15 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "不良编码",
+          label: this.$t('UI.不良编码'),
           value: "ProcedureTagCode"
         }, {
-          label: "不良名称",
+          label: this.$t('UI.不良名称'),
           value: "ProcedureTagName"
         }
       ],
       edit_loading: false, //防止重复提交
-      dialogName: "程式点位",
+      dialogName: this.$t('UI.程式点位'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -139,16 +137,16 @@ export default {
       tableData: [],
       ruleForm: {
         ProcedureModelType: [
-          { required: true, message: "请选择程式模型类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择程式模型类型'), trigger: "change" }
         ],
         ProcedureModelId: [
-          { required: true, message: "请选择程式模型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择程式模型'), trigger: "change" }
         ],
         TagId: [
-          { required: true, message: "请选择点位", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择点位'), trigger: "change" }
         ],
         InOutType: [
-          { required: true, message: "请选择传输类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择传输类型'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -376,7 +374,7 @@ export default {
         var url = "/api/ProcessMgmt/DeleteProcedureTagById";
         doc.$http.get(url, { id: row.ProcedureTagId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -414,7 +412,7 @@ export default {
           this.edit_loading = true
           doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.ProcedureTagId) {
                 doc.searchData.PageIndex = 1;

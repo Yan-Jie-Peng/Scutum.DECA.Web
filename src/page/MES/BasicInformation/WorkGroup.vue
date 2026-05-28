@@ -3,33 +3,31 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="WorkGroupCode" :label="$t('UI.Ctl_WorkGroup_Code_Title')">
+          <el-table-column prop="WorkGroupCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="WorkGroupName" :label="$t('UI.Ctl_WorkGroup_Name_Title')">
+          <el-table-column prop="WorkGroupName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -46,42 +44,42 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <!-- <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkGroup_Code_Title') + ':'" prop="WorkGroupCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.WorkGroupCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="WorkGroupCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.WorkGroupCode">
               </el-input>
             </el-form-item>
           </el-col>
 
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkGroup_Name_Title') + ':'" prop="WorkGroupName">
-              <el-input v-model="formData.WorkGroupName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="WorkGroupName">
+              <el-input v-model="formData.WorkGroupName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" v-if="false">
-        <el-tab-pane label="用户列表" name="first">
+        <el-tab-pane :label="$t('UI.用户列表')" name="first">
           <el-container style="height: 400px; border: 1px solid #eee;">
             <el-aside style="border-right:1px solid #eee;width:50%">
               <div style="margin-top: 15px">
-                <el-input placeholder="搜索姓名" v-model="searchValue" class="aside-input-search" @keyup.enter="searchUser">
+                <el-input :placeholder="$t('UI.搜索姓名')" v-model="searchValue" class="aside-input-search" @keyup.enter="searchUser">
                   <template #prefix>
                     <i class="el-input__icon el-icon-search"></i>
                   </template>
                   <template #suffix>
-                    <span class="aside-sousuo" @click="searchUser">搜索</span>
+                    <span class="aside-sousuo" @click="searchUser">{{ $t('UI.搜索') }}</span>
                   </template>
                 </el-input>
               </div>
@@ -95,8 +93,8 @@
                 </li>
               </ul>
               <!-- <el-table :row-key="getKey" :data="userTableData" border class="table" ref="multipleTable" header-cell-class-name="table-header" @selection-change="handleSelectionChangeUser">
-                <el-table-column prop="UserCode" :label="$t('UI.Ctl_User_Code_Title')" align="center"></el-table-column>
-                <el-table-column prop="UserName" :label="$t('UI.Ctl_User_Name_Title')" align="center"></el-table-column>
+                <el-table-column prop="UserCode" :label="$t('UI.账号')" align="center"></el-table-column>
+                <el-table-column prop="UserName" :label="$t('UI.名称')" align="center"></el-table-column>
              
               </el-table> -->
               <div class="pagination">
@@ -105,7 +103,7 @@
             </el-aside>
             <el-main style="width:50%">
               <div style="fontSize:10px;color:#333333">
-                已选：{{ checkList.length }}名用户
+                {{ $t('UI.已选') }}：{{ checkList.length }}{{ $t('UI.名用户') }}
               </div>
               <div class="main-ul-out">
                 <ul class="main-checked-ul">
@@ -113,7 +111,7 @@
                     <li class="main-checked-li" v-for="(item, index) in checkList" :key="index">
                       <div class="main-checked-name">
                         <span style="width:80px;display:inline-block;white-space:nowrap;">{{ item.UserName }}</span>
-                        <el-radio class="radio" :label="item.UserId" @click="checkRadio(item)">领班</el-radio>
+                        <el-radio class="radio" :label="item.UserId" @click="checkRadio(item)">{{ $t('UI.领班') }}</el-radio>
                       </div>
                       <div class="main-checked-code">{{ item.UserCode }}</div>
                       <i class="el-icon-close" style="right:-4px" @click="deleteUser(item, index)"></i>
@@ -183,8 +181,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -203,18 +201,18 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "WorkGroupCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "WorkGroupName"
         }
       ],
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
-      dialogName: "货位",
+      dialogName: this.$t('UI.货位'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -231,10 +229,10 @@ export default {
       tableData: [],
       ruleForm: {
         WorkGroupCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         WorkGroupName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -470,7 +468,7 @@ export default {
         var url = "/api/WorkGroup/DeleteById";
         doc.$http.get(url, { id: row.WorkGroupId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -492,7 +490,7 @@ export default {
       this.checkList = [];
       this.searchUser();
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.edit_loading = false
       this.editVisible = true;
       this.$nextTick(function () {
@@ -575,7 +573,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.WorkGroupId) {
                 doc.searchData.PageIndex = 1;
@@ -610,7 +608,7 @@ export default {
       this.checkList = [];
       this.searchUser();
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

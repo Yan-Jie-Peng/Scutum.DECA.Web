@@ -6,7 +6,7 @@
           <router-link :to="item.fullPath" class="tags-li-title">
             {{ getTagName(item) }}
           </router-link>
-          <span class="tags-li-icon" v-if="!(item.title=='首页'&&tagsList.length==1)" @click="closeTags(index)"><i class="el-icon-close"></i></span>
+          <span class="tags-li-icon" v-if="!(item.path=='/home'&&tagsList.length==1)" @click="closeTags(index)"><i class="el-icon-close"></i></span>
         </li>
       </span>
 
@@ -30,6 +30,9 @@ export default {
         return a.NavItemAddress == item.path
       })
       let str = arr.length == 1 ? arr[0].NavItemName : item.title
+      if (typeof str === 'string' && str.startsWith('UI.')) {
+        str = this.$t(str)
+      }
       return str
     },
     isActive(path) {
@@ -46,7 +49,7 @@ export default {
           fullPath: "/home",
           name: "home",
           path: "/home",
-          title: "首页"
+          title: 'UI.首页'
         }]
         this.$router.push('/home')
       }
@@ -58,7 +61,7 @@ export default {
         fullPath: "/home",
         name: "home",
         path: "/home",
-        title: "首页"
+        title: 'UI.首页'
       }]
       bus.$emit('tags', this.tagsList)
       this.$router.push('/home')

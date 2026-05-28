@@ -5,50 +5,48 @@
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <newOption v-model="searchData.OperationStatus" placeholder="请求状态" filterable value="value" label="label" :optionData="OperationStatusList" @changeSelect="refreshSearch"></newOption>
+              <newOption v-model="searchData.OperationStatus" :placeholder="$t('UI.请求状态')" filterable value="value" label="label" :optionData="OperationStatusList" @changeSelect="refreshSearch"></newOption>
             </div>
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
             <div style="margin-right:8px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="起始操作时间" end-placeholder="截止操作时间" @change="changeDate">
+              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.起始操作时间')" :end-placeholder="$t('UI.截止操作时间')" @change="changeDate">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="SystemModule" label="系统模块">
+          <el-table-column prop="SystemModule" :label="$t('UI.系统模块')">
           </el-table-column>
-          <el-table-column prop="OperationType" label="操作类型" min-width="80">
+          <el-table-column prop="OperationType" :label="$t('UI.操作类型')" min-width="80">
           </el-table-column>
-          <el-table-column prop="RequestMode" label="请求方式" min-width="80">
+          <el-table-column prop="RequestMode" :label="$t('UI.请求方式')" min-width="80">
           </el-table-column>
-          <el-table-column prop="Operator" label="操作人">
+          <el-table-column prop="Operator" :label="$t('UI.操作人')">
           </el-table-column>
-          <el-table-column prop="IP" label="IP地址" min-width="140">
+          <el-table-column prop="IP" :label="$t('UI.IP地址')" min-width="140">
           </el-table-column>
-          <el-table-column prop="RequestPath" label="请求地址" min-width="240">
+          <el-table-column prop="RequestPath" :label="$t('UI.请求地址')" min-width="240">
             <template #default="{row}">
               {{encryptPath(row.RequestPath)}}
             </template>
           </el-table-column>
-          <el-table-column prop="IsSuccess" label="操作状态">
+          <el-table-column prop="IsSuccess" :label="$t('UI.操作状态')">
             <template #default="{row}">
-              <el-tag v-if="row.IsSuccess" class="el-tag--200">成功</el-tag>
-              <el-tag v-else class="el-tag--400">失败</el-tag>
+              <el-tag v-if="row.IsSuccess" class="el-tag--200">{{ $t('UI.成功') }}</el-tag>
+              <el-tag v-else class="el-tag--400">{{ $t('UI.失败') }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="ExceptionMsg" label="操作信息" min-width="200">
+          <el-table-column prop="ExceptionMsg" :label="$t('UI.操作信息')" min-width="200">
             <template #default="{row}">
-              <span v-if="row.IsSuccess">操作成功</span>
+              <span v-if="row.IsSuccess">{{ $t('UI.操作成功') }}</span>
               <el-tooltip v-else class="item" effect="dark" :disabled="row.isShowTooltip" :content="row.ExceptionMsg" placement="bottom">
                 <p class="over-flow" @mouseover="onMouseOver(row)">
                   <span ref="tooltip">{{ row.ExceptionMsg }}</span>
@@ -56,7 +54,7 @@
               </el-tooltip>
             </template>
           </el-table-column>
-          <el-table-column prop="LogDateTime" label="操作时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="LogDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
         </el-table>
       </div>
@@ -78,11 +76,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "系统模块",
+          label: this.$t('UI.系统模块'),
           value: "SystemModule"
         },
         {
-          label: "操作人",
+          label: this.$t('UI.操作人'),
           value: "Operator"
         }
       ],
@@ -98,7 +96,7 @@ export default {
         DataRange: []
       },
       tableData: [],
-      OperationStatusList: [{ value: 200, label: "成功" }, { value: 100, label: '失败' }],
+      OperationStatusList: [{ value: 200, label: this.$t('UI.成功') }, { value: 100, label: this.$t('UI.失败') }],
       editVisible: false,
       WarehouseList: [],
       TotalCount: 0,

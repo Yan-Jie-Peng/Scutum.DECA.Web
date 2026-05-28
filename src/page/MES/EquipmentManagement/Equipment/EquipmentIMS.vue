@@ -3,9 +3,9 @@
     <div :class="type=='inside'?'container1 ':'container'" v-loading="loading">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="设备分类列表" :show-quick="false" :show-query="false" :show-refresh="false">
+          <SearchToolbar :title="$t('UI.设备分类列表')" :show-quick="false" :show-query="false" :show-refresh="false">
             <template #actions>
-              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">添加分类</el-button>
+              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加分类') }}</el-button>
             </template>
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="classItems" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="EqClassId" :current-node-key="currentNodeKey" @node-click="clickNode">
@@ -33,32 +33,32 @@
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.Ctl_EqClass_Title')" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.设备分类')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Parent_Title') + ':'" prop="ParentId">
-              <el-tree-select v-model="formData.ParentId" :props="{ value: 'EqClassId', label: 'EqClassName', children: 'children' }" :data="ParentList" check-strictly filterable node-key="EqClassId" clearable :placeholder="$t('UI.Ctl_Select_Title')" style="width:100%" />
+            <el-form-item :label="$t('UI.父级') + ':'" prop="ParentId">
+              <el-tree-select v-model="formData.ParentId" :props="{ value: 'EqClassId', label: 'EqClassName', children: 'children' }" :data="ParentList" check-strictly filterable node-key="EqClassId" clearable :placeholder="$t('UI.请选择')" style="width:100%" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_EqClass_Code_Title')" prop="EqClassCode">
-              <el-input v-model="formData.EqClassCode" :placeholder="$t('UI.Ctl_Input_Title')" />
+            <el-form-item :label="$t('UI.编码')" prop="EqClassCode">
+              <el-input v-model="formData.EqClassCode" :placeholder="$t('UI.请输入')" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_EqClass_Name_Title')" prop="EqClassName">
-              <el-input v-model="formData.EqClassName" :placeholder="$t('UI.Ctl_Input_Title')" />
+            <el-form-item :label="$t('UI.名称')" prop="EqClassName">
+              <el-input v-model="formData.EqClassName" :placeholder="$t('UI.请输入')" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -66,28 +66,28 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!-- 设备履历 -->
-    <el-dialog :title="$t('UI.Ctl_Eq_History')" v-model="dialogVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="5vh">
+    <el-dialog :title="$t('UI.设备履历')" v-model="dialogVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="5vh">
       <el-tabs v-model="activeName1" type="border-card" style="position:relative;margin:20px">
-        <el-tab-pane :label="$t('UI.Ctl_Eq_operation_process')" name="first">
+        <el-tab-pane :label="$t('UI.设备运行过程')" name="first">
           <div style="padding:10px;width:500px;display:flex">
-            <span style="line-height:28px">{{$t("UI.Search_Date")}}：</span>
-            <el-date-picker style="width:400px" v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD" type="daterange" format="YYYY-MM-DD" :range-separator="$t('UI.Ctl_WorkOrder_To_Title')" :start-placeholder="$t('UI.Ctl_StartTime')" :end-placeholder="$t('UI.Ctl_EndTime')" @change="GetEqRunningStatus(EqId )" :clearable="false">
+            <span style="line-height:28px">{{$t("UI.查询日期")}}：</span>
+            <el-date-picker style="width:400px" v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD" type="daterange" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="GetEqRunningStatus(EqId )" :clearable="false">
             </el-date-picker>
           </div>
-          <el-table :data="EqRunningStatus" max-height="400" header-cell-class-name="table-header" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="StatusStyle">
+          <el-table :data="EqRunningStatus" max-height="400" header-cell-class-name="table-header" :empty-text="$t('UI.没有数据')" :row-style="StatusStyle">
             <!-- <el-table-column label="">
               <template #default="scope">
                 {{ scope.$index == 0 ? "当前" : "" }}
               </template>
             </el-table-column> -->
-            <el-table-column prop="EqRunningStatus" :label="$t('UI.Ctl_EqStatus_Title')">
+            <el-table-column prop="EqRunningStatus" :label="$t('UI.设备状态')">
               <template #default="scope">
                 <el-tag :type="
                         scope.row.EqRunningStatus == '3020'
@@ -100,26 +100,26 @@
                           ? 'warning': 'info'
                       " disable-transitions>{{
                            scope.row.EqRunningStatus == "3020"
-                            ? $t('UI.Ctl_WorkOrder_Waiting_Title')
+                            ? $t('UI.等待')
                             : scope.row.EqRunningStatus == "3010"
-                            ? $t('UI.Ctl_Running_Title')
+                            ? $t('UI.运行')
                             : scope.row.EqRunningStatus == "3030"
-                            ? $t('UI.Ctl_fault_Title')
+                            ? $t('UI.故障')
                             : scope.row.EqRunningStatus == "3040"
-                            ? $t('UI.Ctl_shutdown_Title'):""
+                            ? $t('UI.停机'):""
                       }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="StartDateTime" :label="$t('UI.Ctl_BOMCompOpt_StartDate_Title')" :formatter="DateTimeFormatHMS">
+            <el-table-column prop="StartDateTime" :label="$t('UI.开始时间')" :formatter="DateTimeFormatHMS">
             </el-table-column>
-            <el-table-column prop="EndDateTime" :label="$t('UI.Ctl_BOMCompOpt_EndDate_Title')" :formatter="DateTimeFormatHMS">
+            <el-table-column prop="EndDateTime" :label="$t('UI.结束时间')" :formatter="DateTimeFormatHMS">
             </el-table-column>
             <!-- <el-table-column prop="ChangedTime" label="时间" :formatter="DateTimeFormatHMS">
             </el-table-column> -->
           </el-table>
         </el-tab-pane>
         <!-- <el-tab-pane label="设备运行历史" name="second">
-          <el-table :data="EqRunningHistory" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header" :row-style="HistoryStyle">
+          <el-table :data="EqRunningHistory" max-height="400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :row-style="HistoryStyle">
             <el-table-column label="">
               <template #default="scope">
                 {{ scope.$index == 0 ? "当前" : "" }}
@@ -175,9 +175,9 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="dialogVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="dialogVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogVitaVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -215,10 +215,10 @@ export default {
       EqId: "",
       ruleForm: {
         EqClassCode: [
-          { required: true, message: this.$t("UI.Ctl_Input_Title") + this.$t("UI.Ctl_EqClass_Code_Title"), trigger: "change" }
+          { required: true, message: this.$t("UI.请输入") + this.$t("UI.编码"), trigger: "change" }
         ],
         EqClassName: [
-          { required: true, message: this.$t("UI.Ctl_Input_Title") + this.$t("UI.Ctl_EqClass_Name_Title"), trigger: "change" }
+          { required: true, message: this.$t("UI.请输入") + this.$t("UI.名称"), trigger: "change" }
         ]
       },
       EqClassId: "",
@@ -282,7 +282,7 @@ export default {
         doc.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
           doc.edit_loading = false;
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            doc.$message.success(doc.$t("UI.保存成功"));
             doc.editVisible = false;
             doc.InitClass();
           } else {
@@ -296,7 +296,7 @@ export default {
       doc.$confirmMsg(function () {
         doc.$http.get("/api/MaintMgmt/DeleteEqClassById", { id: node.data.EqClassId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitClass();
             if (doc.currentNodeKey == node.data.EqClassId) {
               doc.currentNodeKey = "";
@@ -450,29 +450,29 @@ export default {
             //   "WarrantyPeriod",
             // ],
             [
-              this.$t("UI.Ctl_WorkCenter_Title"),
-              this.$t("UI.Ctl_Eq_Class_Title"),
-              this.$t("UI.Ctl_EqCode"),
-              this.$t("UI.Ctl_EqName"),
-              this.$t("UI.Ctl_Eq_Brand_Title"),
-              this.$t("UI.Ctl_Eq_Spec_Title"),
-              // "生产厂家",
-              // "设备功率（单位kw）",
-              // "设备尺寸（单位mm）",
-              // "设备重量（单位kg）",
-              // "是否有设备手册",
-              // "控制系统",
+              this.$t("UI.生产中心"),
+              this.$t("UI.设备分类"),
+              this.$t("UI.设备编码"),
+              this.$t("UI.设备名称"),
+              this.$t("UI.品牌"),
+              this.$t("UI.规格型号"),
+              // this.$t('UI.生产厂家'),
+              // this.$t('UI.设备功率（单位kw）'),
+              // this.$t('UI.设备尺寸（单位mm）'),
+              // this.$t('UI.设备重量（单位kg）'),
+              // this.$t('UI.是否有设备手册'),
+              // this.$t('UI.控制系统'),
               // "实测CT(S)",
-              // "验收时间",
-              // "质保期（年）",
-              // "设备状态",
-              // "处置意见",
-              // "其他"
+              // this.$t('UI.验收时间'),
+              // this.$t('UI.质保期（年）'),
+              // this.$t('UI.设备状态'),
+              // this.$t('UI.处置意见'),
+              // this.$t('UI.其他')
             ],
           ];
 
           for (var i = 0; i < result.length; i++) {
-            // result[i].HasEqManual = result[i].HasEqManual ? "是" : "否";
+            // result[i].HasEqManual = result[i].HasEqManual ? this.$t('UI.是') : this.$t('UI.否');
             // result[i].ExFactoryDate = result[i].ExFactoryDate ? this.$moment(result[i].ExFactoryDate).format("YYYY-MM-DD") : ""
             // result[i].AcceptanceDate = result[i].AcceptanceDate ? this.$moment(result[i].AcceptanceDate).format("YYYY-MM-DD") : ""
             let arr = [
@@ -499,7 +499,7 @@ export default {
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
           let excelNmae =
-            this.$t("UI.Ctl_Eq_Title") +
+            this.$t("UI.设备") +
             this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
             ".xlsx";
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);

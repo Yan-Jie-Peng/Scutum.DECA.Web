@@ -35,13 +35,13 @@
     //   {
     //     operator: "=",// ==
     //     value: "true", // 1024
-    //     type: "自动",
+    //     type: i18n.global.t('UI.自动'),
     //     imgUrl:""
     //   },
     //   {
     //     operator: "=",// ==
     //     value: "false", // 1024
-    //     type: "手动",
+    //     type: i18n.global.t('UI.手动'),
     //     imgUrl:""
     //   }
     // ]
@@ -142,7 +142,7 @@
   //   {
   //     RouteId: 1,
   //     RouteCode:123,
-  //     RouteName: '路线1',
+  //     RouteName: i18n.global.t('UI.路线1'),
   // outcolor: "",//管线颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
   // color: "",//流水颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
   // reverseDirection:false,//是否反向，默认是false
@@ -185,13 +185,13 @@ export let parametersBeng = {
     //   {
     //     operator: "=",// ==
     //     value: "true", // 1024
-    //     type: "自动",
+    //     type: i18n.global.t('UI.自动'),
     //     imgUrl:""
     //   },
     //   {
     //     operator: "=",// ==
     //     value: "false", // 1024
-    //     type: "手动",
+    //     type: i18n.global.t('UI.手动'),
     //     imgUrl:""
     //   }
     // ]
@@ -292,7 +292,7 @@ export let parametersBeng = {
   //   {
   //     RouteId: 1,
   //     RouteCode:123,
-  //     RouteName: '路线1',
+  //     RouteName: i18n.global.t('UI.路线1'),
   // outcolor: "",//管线颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
   // color: "",//流水颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
   // reverseDirection:false,//是否反向，默认是false

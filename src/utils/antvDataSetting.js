@@ -17,10 +17,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultText1',
-          categoryA: "形状",
-          categoryB: "标准",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.标准'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Text.png"),
-          name: "文本"
+          name: i18n.global.t('UI.文本')
         }
       },
       shape: 'rect',
@@ -28,7 +28,7 @@ export const configNodeShape = (type) => {
       height: 20,
       attrs: {
         text: {
-          text: '文本',
+          text: i18n.global.t('UI.文本'),
           fontSize: 16,
           fill: '#000'
         },
@@ -43,17 +43,17 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultText2',
-          categoryA: "形状",
-          categoryB: "标准",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.标准'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Block.png"),
-          name: "方块"
+          name: i18n.global.t('UI.方块')
         }
       },
       width: 45,
       height: 45,
       attrs: {
         text: {
-          text: '文本',
+          text: i18n.global.t('UI.文本'),
           fontSize: 16,
           fill: '#333'
         },
@@ -68,17 +68,17 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultText3',
-          categoryA: "形状",
-          categoryB: "标准",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.标准'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/StickyNote.png"),
-          name: "便签"
+          name: i18n.global.t('UI.便签')
         }
       },
       width: 45,
       height: 45,
       attrs: {
         text: {
-          text: '文本',
+          text: i18n.global.t('UI.文本'),
           fontSize: 16,
           fill: '#333'
         },
@@ -93,10 +93,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultText4',
-          categoryA: "形状",
-          categoryB: "标准",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.标准'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Hotspot.png"),
-          name: "热区"
+          name: i18n.global.t('UI.热区')
         },
         parameters: {
         }
@@ -119,10 +119,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultLineHorizontal',
-          categoryA: "形状",
-          categoryB: "标准",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.标准'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Line.png"),
-          name: "直线"
+          name: i18n.global.t('UI.直线')
         }
       },
     },
@@ -132,10 +132,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultSquare',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Rectangle1.png"),
-          name: "矩形"
+          name: i18n.global.t('UI.矩形')
         }
       },
       shape: 'rect',
@@ -158,10 +158,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultYSquare',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Rectangle2.png"),
-          name: "圆角矩形"
+          name: i18n.global.t('UI.圆角矩形')
         }
       },
       shape: 'rect',
@@ -186,10 +186,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultCircle',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/Circle.png"),
-          name: "圆形"
+          name: i18n.global.t('UI.圆形')
         }
       },
       shape: 'circle',
@@ -212,10 +212,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultTriangle',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/IsoscelesTriangle.png"),
-          name: "三角形"
+          name: i18n.global.t('UI.三角形')
         }
       },
       shape: 'polygon',
@@ -239,10 +239,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultRhombus',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/lingxing.png"),
-          name: "菱形"
+          name: i18n.global.t('UI.菱形')
         }
       },
       shape: 'polygon',
@@ -266,10 +266,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultStar',
-          categoryA: "形状",
-          categoryB: "几何图形",
+          categoryA: i18n.global.t('UI.形状'),
+          categoryB: i18n.global.t('UI.几何图形'),
           imgIcon: require("../assets/img/Configuration/xingzhuang/xingxing.png"),
-          name: "五角星"
+          name: i18n.global.t('UI.五角星')
         }
       },
       shape: 'polygon',
@@ -297,10 +297,10 @@ export const configNodeShape = (type) => {
     //   data: {
     //     attributes: {
     //     type: 'bu-xiu-gang-Image',
-    //       categoryA: "产品",
-    //       categoryB: "酒罐",
+    //       categoryA: i18n.global.t('UI.产品'),
+    //       categoryB: i18n.global.t('UI.酒罐'),
     //       imgIcon: require("../assets/img/Valve9.svg"),
-    //       name:"不锈钢"
+    //       name:i18n.global.t('UI.不锈钢')
     //     }
     //   },
     //   shape: 'image',
@@ -322,10 +322,10 @@ export const configNodeShape = (type) => {
     //   data: {
     //     attributes: {
     //     type: 'bu-xiu-gang-Image',
-    //       categoryA: "产品",
-    //       categoryB: "酒罐",
+    //       categoryA: i18n.global.t('UI.产品'),
+    //       categoryB: i18n.global.t('UI.酒罐'),
     //       imgIcon: require("../assets/img/Valve9.svg"),
-    //       name:"陶坛"
+    //       name:i18n.global.t('UI.陶坛')
     //     }
     //   },
     //   shape: 'image',
@@ -351,10 +351,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'EdgeLineHorizontal',
-          categoryA: "组态",
-          categoryB: "动态图形",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.动态图形'),
           imgIcon: require("../assets/img/Configuration/zutai/shuipingguanxian.png"),
-          name: "水平管线"
+          name: i18n.global.t('UI.水平管线')
         }
       },
     },
@@ -363,10 +363,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'EdgeLineVertical',
-          categoryA: "组态",
-          categoryB: "动态图形",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.动态图形'),
           imgIcon: require("../assets/img/Configuration/zutai/chuizhiguanxian.png"),
-          name: "垂直管线"
+          name: i18n.global.t('UI.垂直管线')
         }
       },
     },
@@ -375,10 +375,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'vueComponentProgressLevel',
-          categoryA: "组态",
-          categoryB: "动态图形",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.动态图形'),
           imgIcon: require("../assets/img/Configuration/zutai/yeweiji.png"),
-          name: "液位"
+          name: i18n.global.t('UI.液位')
         },
         percentage: 50,
         strokeWidth: 7,
@@ -400,10 +400,10 @@ export const configNodeShape = (type) => {
     //   data: {
     //     attributes: {
     //     type: 'vueComponentProgressBar',
-    //       categoryA: "组态",
-    //       categoryB: "动态图形",
+    //       categoryA: i18n.global.t('UI.组态'),
+    //       categoryB: i18n.global.t('UI.动态图形'),
     //       imgIcon: require("../assets/img/Configuration/zutai/jindutiao.png"),
-    //       name:"进度条"
+    //       name:i18n.global.t('UI.进度条')
     //     },
     //     percentage: 50,
     //     strokeWidth: 10,
@@ -418,10 +418,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'fa1-Image',
-          categoryA: "组态",
-          categoryB: "阀门",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.阀门'),
           imgIcon: require("../assets/img/Configuration/zutai/famen1.png"),
-          name: "阀门1"
+          name: i18n.global.t('UI.阀门1')
         },
         // parameters: {
         //   basics: {//基础
@@ -520,7 +520,7 @@ export const configNodeShape = (type) => {
         //   //   {
         //   //     RouteId: 1,
         //   //     RouteCode:123,
-        //   //     RouteName: '路线1',
+        //   //     RouteName: i18n.global.t('UI.路线1'),
         //   // outcolor: "",//管线颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
         //   // color: "",//流水颜色-默认是原来线条的颜色，可以给不同的路线配置不同的颜色,
         //   // reverseDirection:false,//是否反向，默认是false
@@ -551,10 +551,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'fa2-Image',
-          categoryA: "组态",
-          categoryB: "阀门",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.阀门'),
           imgIcon: require("../assets/img/Configuration/zutai/famen2.png"),
-          name: "阀门2"
+          name: i18n.global.t('UI.阀门2')
         },
 
       },
@@ -578,10 +578,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'fa3-Image',
-          categoryA: "组态",
-          categoryB: "阀门",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.阀门'),
           imgIcon: require("../assets/img/Configuration/zutai/famen3.png"),
-          name: "阀门3"
+          name: i18n.global.t('UI.阀门3')
         },
 
       },
@@ -605,10 +605,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'fa4-Image',
-          categoryA: "组态",
-          categoryB: "阀门",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.阀门'),
           imgIcon: require("../assets/img/Configuration/zutai/famen4.png"),
-          name: "阀门4"
+          name: i18n.global.t('UI.阀门4')
         },
 
       },
@@ -632,10 +632,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'fa5-Image',
-          categoryA: "组态",
-          categoryB: "阀门",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.阀门'),
           imgIcon: require("../assets/img/Configuration/zutai/famen5.png"),
-          name: "阀门5"
+          name: i18n.global.t('UI.阀门5')
         },
 
       },
@@ -660,10 +660,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng1-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng1.png"),
-          name: "泵1"
+          name: i18n.global.t('UI.泵1')
         },
       },
       shape: 'image',
@@ -686,10 +686,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng2-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng2.png"),
-          name: "泵2"
+          name: i18n.global.t('UI.泵2')
         },
 
       },
@@ -713,10 +713,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng3-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng3.png"),
-          name: "泵3"
+          name: i18n.global.t('UI.泵3')
         },
 
       },
@@ -740,10 +740,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng4-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng4.png"),
-          name: "泵4"
+          name: i18n.global.t('UI.泵4')
         },
 
       },
@@ -767,10 +767,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng5-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng5.png"),
-          name: "泵5"
+          name: i18n.global.t('UI.泵5')
         },
 
       },
@@ -794,10 +794,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng6-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng6.png"),
-          name: "泵6"
+          name: i18n.global.t('UI.泵6')
         },
 
       },
@@ -821,10 +821,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng7-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng7.png"),
-          name: "泵7"
+          name: i18n.global.t('UI.泵7')
         },
 
       },
@@ -848,10 +848,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng8-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng8.png"),
-          name: "泵8"
+          name: i18n.global.t('UI.泵8')
         },
 
       },
@@ -875,10 +875,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'beng9-Image',
-          categoryA: "组态",
-          categoryB: "泵",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.泵'),
           imgIcon: require("../assets/img/Configuration/zutai/beng9.png"),
-          name: "泵9"
+          name: i18n.global.t('UI.泵9')
         },
 
       },
@@ -903,10 +903,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'liu-liang-ji1',
-          categoryA: "组态",
-          categoryB: "流量计",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.流量计'),
           imgIcon: require("../assets/img/Configuration/zutai/liuliangji1.png"),
-          name: "流量计1"
+          name: i18n.global.t('UI.流量计1')
         },
         parameters: {
           flowBasics: [
@@ -935,10 +935,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'liu-liang-ji2',
-          categoryA: "组态",
-          categoryB: "流量计",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.流量计'),
           imgIcon: require("../assets/img/Configuration/zutai/liuliangji2.png"),
-          name: "流量计2"
+          name: i18n.global.t('UI.流量计2')
         },
         parameters: {
           flowBasics: [
@@ -967,10 +967,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'liu-liang-ji3',
-          categoryA: "组态",
-          categoryB: "流量计",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.流量计'),
           imgIcon: require("../assets/img/Configuration/zutai/liuliangji3.png"),
-          name: "流量计3"
+          name: i18n.global.t('UI.流量计3')
         },
         parameters: {
           flowBasics: [
@@ -1001,8 +1001,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'cpu-Image',
-          categoryA: "组态",
-          categoryB: "网络",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.网络'),
           imgIcon: require("../assets/img/Configuration/zutai/CPU.png"),
           name: "CPU"
         },
@@ -1022,10 +1022,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'tongxun-Image',
-          categoryA: "组态",
-          categoryB: "网络",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.网络'),
           imgIcon: require("../assets/img/Configuration/zutai/tongxunmokuai.png"),
-          name: "通讯模块"
+          name: i18n.global.t('UI.通讯模块')
         },
       },
       zIndex: 3,
@@ -1043,10 +1043,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'bianpinqi-Image',
-          categoryA: "组态",
-          categoryB: "网络",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.网络'),
           imgIcon: require("../assets/img/Configuration/zutai/bianpinqi.png"),
-          name: "变频器"
+          name: i18n.global.t('UI.变频器')
         },
       },
       zIndex: 3,
@@ -1064,10 +1064,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'jiaohuanji-Image',
-          categoryA: "组态",
-          categoryB: "网络",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.网络'),
           imgIcon: require("../assets/img/Configuration/zutai/jiaohuanji.png"),
-          name: "交换机"
+          name: i18n.global.t('UI.交换机')
         },
       },
       zIndex: 3,
@@ -1085,10 +1085,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'wangguan-Image',
-          categoryA: "组态",
-          categoryB: "网络",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.网络'),
           imgIcon: require("../assets/img/Configuration/zutai/wangguan.png"),
-          name: "网关"
+          name: i18n.global.t('UI.网关')
         },
       },
       zIndex: 3,
@@ -1107,10 +1107,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'wantou-Image',
-          categoryA: "组态",
-          categoryB: "辅助",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.辅助'),
           imgIcon: require("../assets/img/Configuration/zutai/wantou.png"),
-          name: "弯头"
+          name: i18n.global.t('UI.弯头')
         },
       },
       zIndex: 3,
@@ -1128,10 +1128,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'zhitong1-Image',
-          categoryA: "组态",
-          categoryB: "辅助",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.辅助'),
           imgIcon: require("../assets/img/Configuration/zutai/zhitong1.png"),
-          name: "直通1"
+          name: i18n.global.t('UI.直通1')
         },
       },
       zIndex: 3,
@@ -1149,10 +1149,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'zhitong2-Image',
-          categoryA: "组态",
-          categoryB: "辅助",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.辅助'),
           imgIcon: require("../assets/img/Configuration/zutai/zhitong2.png"),
-          name: "直通2"
+          name: i18n.global.t('UI.直通2')
         },
       },
       zIndex: 3,
@@ -1170,10 +1170,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'santong-Image',
-          categoryA: "组态",
-          categoryB: "辅助",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.辅助'),
           imgIcon: require("../assets/img/Configuration/zutai/santong.png"),
-          name: "三通"
+          name: i18n.global.t('UI.三通')
         },
       },
       zIndex: 3,
@@ -1191,10 +1191,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'sitong-Image',
-          categoryA: "组态",
-          categoryB: "辅助",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.辅助'),
           imgIcon: require("../assets/img/Configuration/zutai/sitong.png"),
-          name: "四通"
+          name: i18n.global.t('UI.四通')
         },
       },
       zIndex: 3,
@@ -1214,10 +1214,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'meter1-Image',
-          categoryA: "产品",
-          categoryB: "能源仪表",
+          categoryA: i18n.global.t('UI.产品'),
+          categoryB: i18n.global.t('UI.能源仪表'),
           imgIcon: require("../assets/img/Configuration/meter/仪表1.png"),
-          name: "仪表1"
+          name: i18n.global.t('UI.仪表1')
         },
 
       },
@@ -1241,10 +1241,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'meter2-Image',
-          categoryA: "产品",
-          categoryB: "能源仪表",
+          categoryA: i18n.global.t('UI.产品'),
+          categoryB: i18n.global.t('UI.能源仪表'),
           imgIcon: require("../assets/img/Configuration/meter/仪表2.png"),
-          name: "仪表2"
+          name: i18n.global.t('UI.仪表2')
         },
 
       },
@@ -1272,8 +1272,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'vueComponentIframe',
-          categoryA: "通用",
-          categoryB: "全部",
+          categoryA: i18n.global.t('UI.通用'),
+          categoryB: i18n.global.t('UI.全部'),
           imgIcon: require("../assets/img/Configuration/tongyong/iframe.png"),
           name: "iframe"
         },
@@ -1288,10 +1288,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'vueComponentDateTime',
-          categoryA: "通用",
-          categoryB: "全部",
+          categoryA: i18n.global.t('UI.通用'),
+          categoryB: i18n.global.t('UI.全部'),
           imgIcon: require("../assets/img/Configuration/tongyong/date.png"),
-          name: "时间"
+          name: i18n.global.t('UI.时间')
         },
         fontSize: 16,
         fontColor: "#333",
@@ -1303,10 +1303,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'defaultImage',
-          categoryA: "通用",
-          categoryB: "全部",
+          categoryA: i18n.global.t('UI.通用'),
+          categoryB: i18n.global.t('UI.全部'),
           imgIcon: require("../assets/img/Configuration/tongyong/defaultImg1.png"),
-          name: "图片"
+          name: i18n.global.t('UI.图片')
         }
       },
       shape: 'image',
@@ -1329,10 +1329,10 @@ export const configNodeShape = (type) => {
     //   data: {
     //     attributes: {
     //     type: 'vueComponentValveBattle',
-    //       categoryA: "通用",
-    //       categoryB: "全部",
+    //       categoryA: i18n.global.t('UI.通用'),
+    //       categoryB: i18n.global.t('UI.全部'),
     //       imgIcon: require("../assets/img/Configuration/tongyong/date.png"),
-    //       name:"阀阵"
+    //       name:i18n.global.t('UI.阀阵')
     //     },
     //     trNum: 2,//传给子组件的参数
     //     tdNum: 2,
@@ -1349,8 +1349,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit1-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/AC_source.png"),
           name: "AC source"
         },
@@ -1376,8 +1376,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit2-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/Constant_source.png"),
           name: "Constant source"
         },
@@ -1403,8 +1403,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit3-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/DC_source.png"),
           name: "DC source"
         },
@@ -1430,8 +1430,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit4-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/Equipotential.png"),
           name: "Equipotential"
         },
@@ -1457,8 +1457,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit5-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/Junction_box.png"),
           name: "Junction box"
         },
@@ -1484,8 +1484,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit6-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/Oscillator.png"),
           name: "Oscillator"
         },
@@ -1511,8 +1511,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit7-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/Protected_earth_electrode.png"),
           name: "Protected earth electrode"
         },
@@ -1538,10 +1538,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit8-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/安倍表转换开关.png"),
-          name: "安倍表转换开关"
+          name: i18n.global.t('UI.安倍表转换开关')
         },
 
       },
@@ -1565,10 +1565,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit9-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/半电感器.png"),
-          name: "半电感器"
+          name: i18n.global.t('UI.半电感器')
         },
 
       },
@@ -1592,8 +1592,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit10-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝(IEC).png"),
           name: "保险丝(IEC)"
         },
@@ -1619,8 +1619,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit11-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝(IEEE).png"),
           name: "保险丝(IEEE)"
         },
@@ -1646,8 +1646,8 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit12-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝(obsolete).png"),
           name: "保险丝(obsolete)"
         },
@@ -1673,10 +1673,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit13-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝.png"),
-          name: "保险丝"
+          name: i18n.global.t('UI.保险丝')
         },
 
       },
@@ -1700,10 +1700,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit14-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝2.png"),
-          name: "保险丝2"
+          name: i18n.global.t('UI.保险丝2')
         },
 
       },
@@ -1727,10 +1727,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit15-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/保险丝3.png"),
-          name: "保险丝3"
+          name: i18n.global.t('UI.保险丝3')
         },
 
       },
@@ -1754,10 +1754,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit16-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/爆炸导火管.png"),
-          name: "爆炸导火管"
+          name: i18n.global.t('UI.爆炸导火管')
         },
 
       },
@@ -1781,10 +1781,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit17-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/材料.png"),
-          name: "材料"
+          name: i18n.global.t('UI.材料')
         },
 
       },
@@ -1808,10 +1808,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit18-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/传感器.png"),
-          name: "传感器"
+          name: i18n.global.t('UI.传感器')
         },
 
       },
@@ -1835,10 +1835,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit19-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/传感器2.png"),
-          name: "传感器2"
+          name: i18n.global.t('UI.传感器2')
         },
 
       },
@@ -1862,10 +1862,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit20-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/磁芯.png"),
-          name: "磁芯"
+          name: i18n.global.t('UI.磁芯')
         },
 
       },
@@ -1889,10 +1889,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit21-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/导火管点火器.png"),
-          name: "导火管点火器"
+          name: i18n.global.t('UI.导火管点火器')
         },
 
       },
@@ -1916,10 +1916,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit22-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/灯.png"),
-          name: "灯"
+          name: i18n.global.t('UI.灯')
         },
 
       },
@@ -1943,10 +1943,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit23-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/灯2.png"),
-          name: "灯2"
+          name: i18n.global.t('UI.灯2')
         },
 
       },
@@ -1970,10 +1970,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit24-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/灯3.png"),
-          name: "灯3"
+          name: i18n.global.t('UI.灯3')
         },
 
       },
@@ -1997,10 +1997,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit25-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/灯4.png"),
-          name: "灯4"
+          name: i18n.global.t('UI.灯4')
         },
 
       },
@@ -2024,10 +2024,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit26-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/点火塞.png"),
-          name: "点火塞"
+          name: i18n.global.t('UI.点火塞')
         },
 
       },
@@ -2051,10 +2051,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit27-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电池.png"),
-          name: "电池"
+          name: i18n.global.t('UI.电池')
         },
 
       },
@@ -2078,10 +2078,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit28-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电动机.png"),
-          name: "电动机"
+          name: i18n.global.t('UI.电动机')
         },
 
       },
@@ -2105,10 +2105,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit29-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电感器.png"),
-          name: "电感器"
+          name: i18n.global.t('UI.电感器')
         },
 
       },
@@ -2132,10 +2132,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit30-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电极.png"),
-          name: "电极"
+          name: i18n.global.t('UI.电极')
         },
 
       },
@@ -2159,10 +2159,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit31-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电铃.png"),
-          name: "电铃"
+          name: i18n.global.t('UI.电铃')
         },
 
       },
@@ -2186,10 +2186,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit32-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电流变换器.png"),
-          name: "电流变换器"
+          name: i18n.global.t('UI.电流变换器')
         },
 
       },
@@ -2213,10 +2213,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit33-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电流表.png"),
-          name: "电流表"
+          name: i18n.global.t('UI.电流表')
         },
 
       },
@@ -2240,10 +2240,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit34-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电容器.png"),
-          name: "电容器"
+          name: i18n.global.t('UI.电容器')
         },
 
       },
@@ -2267,10 +2267,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit35-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电容器2.png"),
-          name: "电容器2"
+          name: i18n.global.t('UI.电容器2')
         },
 
       },
@@ -2294,10 +2294,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit36-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电容器3.png"),
-          name: "电容器3"
+          name: i18n.global.t('UI.电容器3')
         },
 
       },
@@ -2321,10 +2321,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit37-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电容器4.png"),
-          name: "电容器4"
+          name: i18n.global.t('UI.电容器4')
         },
 
       },
@@ -2348,10 +2348,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit38-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电位计电阻器.png"),
-          name: "电位计电阻器"
+          name: i18n.global.t('UI.电位计电阻器')
         },
 
       },
@@ -2375,10 +2375,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit39-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电压表.png"),
-          name: "电压表"
+          name: i18n.global.t('UI.电压表')
         },
 
       },
@@ -2402,10 +2402,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit40-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电泳保护器.png"),
-          name: "电泳保护器"
+          name: i18n.global.t('UI.电泳保护器')
         },
 
       },
@@ -2429,10 +2429,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit41-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电泳保护器2.png"),
-          name: "电泳保护器2"
+          name: i18n.global.t('UI.电泳保护器2')
         },
 
       },
@@ -2456,10 +2456,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit42-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电源.png"),
-          name: "电源"
+          name: i18n.global.t('UI.电源')
         },
 
       },
@@ -2483,10 +2483,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit43-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电源变压器.png"),
-          name: "电源变压器"
+          name: i18n.global.t('UI.电源变压器')
         },
 
       },
@@ -2510,10 +2510,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit44-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/电阻器.png"),
-          name: "电阻器"
+          name: i18n.global.t('UI.电阻器')
         },
 
       },
@@ -2537,10 +2537,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit45-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/断路器.png"),
-          name: "断路器"
+          name: i18n.global.t('UI.断路器')
         },
 
       },
@@ -2564,10 +2564,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit46-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/二极管.png"),
-          name: "二极管"
+          name: i18n.global.t('UI.二极管')
         },
 
       },
@@ -2591,10 +2591,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit47-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/二极管LED.png"),
-          name: "二极管LED"
+          name: i18n.global.t('UI.二极管LED')
         },
 
       },
@@ -2618,10 +2618,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit48-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/发电机.png"),
-          name: "发电机"
+          name: i18n.global.t('UI.发电机')
         },
 
       },
@@ -2645,10 +2645,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit49-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/蜂鸣器.png"),
-          name: "蜂鸣器"
+          name: i18n.global.t('UI.蜂鸣器')
         },
 
       },
@@ -2672,10 +2672,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit50-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/伏特表转换开关.png"),
-          name: "伏特表转换开关"
+          name: i18n.global.t('UI.伏特表转换开关')
         },
 
       },
@@ -2699,10 +2699,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit51-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/感应链接导火管.png"),
-          name: "感应链接导火管"
+          name: i18n.global.t('UI.感应链接导火管')
         },
 
       },
@@ -2726,10 +2726,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit52-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/各种连接点.png"),
-          name: "各种连接点"
+          name: i18n.global.t('UI.各种连接点')
         },
 
       },
@@ -2753,10 +2753,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit53-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/赫兹.png"),
-          name: "赫兹"
+          name: i18n.global.t('UI.赫兹')
         },
 
       },
@@ -2780,10 +2780,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit54-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/环形天线.png"),
-          name: "环形天线"
+          name: i18n.global.t('UI.环形天线')
         },
 
       },
@@ -2807,10 +2807,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit55-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/回路天线2.png"),
-          name: "回路天线2"
+          name: i18n.global.t('UI.回路天线2')
         },
 
       },
@@ -2834,10 +2834,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit56-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/机壳.png"),
-          name: "机壳"
+          name: i18n.global.t('UI.机壳')
         },
 
       },
@@ -2861,10 +2861,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit57-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/计时器.png"),
-          name: "计时器"
+          name: i18n.global.t('UI.计时器')
         },
 
       },
@@ -2888,10 +2888,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit58-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/加热器.png"),
-          name: "加热器"
+          name: i18n.global.t('UI.加热器')
         },
 
       },
@@ -2915,10 +2915,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit59-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/交替电阻器.png"),
-          name: "交替电阻器"
+          name: i18n.global.t('UI.交替电阻器')
         },
 
       },
@@ -2942,10 +2942,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit60-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/交替脉冲.png"),
-          name: "交替脉冲"
+          name: i18n.global.t('UI.交替脉冲')
         },
 
       },
@@ -2969,10 +2969,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit61-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/阶跃函数.png"),
-          name: "阶跃函数"
+          name: i18n.global.t('UI.阶跃函数')
         },
 
       },
@@ -2996,10 +2996,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit62-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/接地.png"),
-          name: "接地"
+          name: i18n.global.t('UI.接地')
         },
 
       },
@@ -3023,10 +3023,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit63-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/接地保护.png"),
-          name: "接地保护"
+          name: i18n.global.t('UI.接地保护')
         },
 
       },
@@ -3050,10 +3050,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit64-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/晶体.png"),
-          name: "晶体"
+          name: i18n.global.t('UI.晶体')
         },
 
       },
@@ -3077,10 +3077,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit65-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/锯齿波.png"),
-          name: "锯齿波"
+          name: i18n.global.t('UI.锯齿波')
         },
 
       },
@@ -3104,10 +3104,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit66-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/开关.png"),
-          name: "开关"
+          name: i18n.global.t('UI.开关')
         },
 
       },
@@ -3131,10 +3131,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit67-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/可变电阻器.png"),
-          name: "可变电阻器"
+          name: i18n.global.t('UI.可变电阻器')
         },
 
       },
@@ -3158,10 +3158,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit68-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/扩音器.png"),
-          name: "扩音器"
+          name: i18n.global.t('UI.扩音器')
         },
 
       },
@@ -3185,10 +3185,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit69-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/扩音器2.png"),
-          name: "扩音器2"
+          name: i18n.global.t('UI.扩音器2')
         },
 
       },
@@ -3212,10 +3212,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit70-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/理想电源.png"),
-          name: "理想电源"
+          name: i18n.global.t('UI.理想电源')
         },
 
       },
@@ -3239,10 +3239,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit71-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/脉冲.png"),
-          name: "脉冲"
+          name: i18n.global.t('UI.脉冲')
         },
 
       },
@@ -3266,10 +3266,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit72-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/霓虹灯.png"),
-          name: "霓虹灯"
+          name: i18n.global.t('UI.霓虹灯')
         },
 
       },
@@ -3293,10 +3293,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit73-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/配电板.png"),
-          name: "配电板"
+          name: i18n.global.t('UI.配电板')
         },
 
       },
@@ -3320,10 +3320,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit74-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/普通组件.png"),
-          name: "普通组件"
+          name: i18n.global.t('UI.普通组件')
         },
 
       },
@@ -3347,10 +3347,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit75-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/潜在转换.png"),
-          name: "潜在转换"
+          name: i18n.global.t('UI.潜在转换')
         },
 
       },
@@ -3374,10 +3374,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit76-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/热电堆.png"),
-          name: "热电堆"
+          name: i18n.global.t('UI.热电堆')
         },
 
       },
@@ -3401,10 +3401,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit77-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/热电偶.png"),
-          name: "热电偶"
+          name: i18n.global.t('UI.热电偶')
         },
 
       },
@@ -3428,10 +3428,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit78-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/热元件.png"),
-          name: "热元件"
+          name: i18n.global.t('UI.热元件')
         },
 
       },
@@ -3455,10 +3455,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit79-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/拾音头.png"),
-          name: "拾音头"
+          name: i18n.global.t('UI.拾音头')
         },
 
       },
@@ -3482,10 +3482,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit80-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/衰减器.png"),
-          name: "衰减器"
+          name: i18n.global.t('UI.衰减器')
         },
 
       },
@@ -3509,10 +3509,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit81-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/天线.png"),
-          name: "天线"
+          name: i18n.global.t('UI.天线')
         },
 
       },
@@ -3536,10 +3536,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit82-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/天线2.png"),
-          name: "天线2"
+          name: i18n.global.t('UI.天线2')
         },
 
       },
@@ -3563,10 +3563,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit83-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/铁芯.png"),
-          name: "铁芯"
+          name: i18n.global.t('UI.铁芯')
         },
 
       },
@@ -3590,10 +3590,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit84-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/同轴阀.png"),
-          name: "同轴阀"
+          name: i18n.global.t('UI.同轴阀')
         },
 
       },
@@ -3617,10 +3617,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit85-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/温度计.png"),
-          name: "温度计"
+          name: i18n.global.t('UI.温度计')
         },
 
       },
@@ -3644,10 +3644,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit86-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/无功计.png"),
-          name: "无功计"
+          name: i18n.global.t('UI.无功计')
         },
 
       },
@@ -3671,10 +3671,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit87-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/信号接地.png"),
-          name: "信号接地"
+          name: i18n.global.t('UI.信号接地')
         },
 
       },
@@ -3698,10 +3698,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit88-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/蓄电池.png"),
-          name: "蓄电池"
+          name: i18n.global.t('UI.蓄电池')
         },
 
       },
@@ -3725,10 +3725,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit89-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/延迟元件.png"),
-          name: "延迟元件"
+          name: i18n.global.t('UI.延迟元件')
         },
 
       },
@@ -3752,10 +3752,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit90-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/扬声器.png"),
-          name: "扬声器"
+          name: i18n.global.t('UI.扬声器')
         },
 
       },
@@ -3779,10 +3779,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit91-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/遥控站.png"),
-          name: "遥控站"
+          name: i18n.global.t('UI.遥控站')
         },
 
       },
@@ -3806,10 +3806,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit92-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/仪表板.png"),
-          name: "仪表板"
+          name: i18n.global.t('UI.仪表板')
         },
 
       },
@@ -3833,10 +3833,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit93-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/荧光灯.png"),
-          name: "荧光灯"
+          name: i18n.global.t('UI.荧光灯')
         },
 
       },
@@ -3860,10 +3860,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit94-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/永磁体.png"),
-          name: "永磁体"
+          name: i18n.global.t('UI.永磁体')
         },
 
       },
@@ -3887,10 +3887,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit95-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/预设电位计.png"),
-          name: "预设电位计"
+          name: i18n.global.t('UI.预设电位计')
         },
 
       },
@@ -3914,10 +3914,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit96-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/预设电阻器.png"),
-          name: "预设电阻器"
+          name: i18n.global.t('UI.预设电阻器')
         },
 
       },
@@ -3941,10 +3941,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit97-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/元件.png"),
-          name: "元件"
+          name: i18n.global.t('UI.元件')
         },
 
       },
@@ -3968,10 +3968,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit98-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/照明灯泡.png"),
-          name: "照明灯泡"
+          name: i18n.global.t('UI.照明灯泡')
         },
 
       },
@@ -3995,10 +3995,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit99-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/直接线盒.png"),
-          name: "直接线盒"
+          name: i18n.global.t('UI.直接线盒')
         },
 
       },
@@ -4022,10 +4022,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit100-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/指示器.png"),
-          name: "指示器"
+          name: i18n.global.t('UI.指示器')
         },
 
       },
@@ -4049,10 +4049,10 @@ export const configNodeShape = (type) => {
       data: {
         attributes: {
           type: 'circuit101-Image',
-          categoryA: "组态",
-          categoryB: "电路图",
+          categoryA: i18n.global.t('UI.组态'),
+          categoryB: i18n.global.t('UI.电路图'),
           imgIcon: require("../assets/img/Configuration/circuits/转换开关.png"),
-          name: "转换开关"
+          name: i18n.global.t('UI.转换开关')
         },
 
       },

@@ -3,56 +3,54 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="exportExcel" :loading="loadingExcel">导出</el-button>
+          <el-button @click="exportExcel" :loading="loadingExcel">{{ $t('UI.导出') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.EquipmentTypeId" placeholder="设备类型" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
+              <newOption v-model="searchData.EquipmentTypeId" :placeholder="$t('UI.设备类型')" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
             </div>
             <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
+              <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
             </div>
             <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.EquipmentId" placeholder="设备" :optionData="filterEquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
+              <newOption v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="filterEquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
             </div>
             <div class="t-search-out2" style="width:250px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
               </el-date-picker>
             </div>
 
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentName" :label="$t('UI.Ctl_EquipmentName')">
+          <el-table-column prop="EquipmentName" :label="$t('UI.设备名称')">
           </el-table-column>
-          <el-table-column prop="SummaryDate" label="日期" :formatter="DateTimeFormat">
+          <el-table-column prop="SummaryDate" :label="$t('UI.日期')" :formatter="DateTimeFormat">
           </el-table-column>
-          <el-table-column prop="IdlingDuration" label="待机（min）">
+          <el-table-column prop="IdlingDuration" :label="$t('UI.待机（min）')">
             <template #default={row}>{{ getNum(row.IdlingDuration)}}</template>
           </el-table-column>
-          <el-table-column prop="RunningDuration" label="生产（min）">
+          <el-table-column prop="RunningDuration" :label="$t('UI.生产（min）')">
             <template #default={row}>{{ getNum(row.RunningDuration)}}</template>
           </el-table-column>
-          <el-table-column prop="FailedDuration" label="故障（min）">
+          <el-table-column prop="FailedDuration" :label="$t('UI.故障（min）')">
             <template #default={row}>{{ getNum(row.FailedDuration)}}</template>
           </el-table-column>
-          <el-table-column prop="OfflineDuration" label="离线（min）">
+          <el-table-column prop="OfflineDuration" :label="$t('UI.离线（min）')">
             <template #default={row}>{{ getNum(row.OfflineDuration)}}</template>
           </el-table-column>
-          <el-table-column prop="OeeRate" label="开动率" align="right">
+          <el-table-column prop="OeeRate" :label="$t('UI.开动率')" align="right">
             <template #default={row}>
               {{ getNum(row.OeeRate*100)}}%
             </template>
           </el-table-column>
-          <el-table-column label="故障率" align="right">
+          <el-table-column :label="$t('UI.故障率')" align="right">
             <template #default={row}>{{ getFailed(row)}}</template>
           </el-table-column>
 
@@ -142,11 +140,11 @@ export default {
     },
     toSearch(v1, v2) {
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
 
@@ -220,11 +218,11 @@ export default {
     //搜索
     refreshSearch() {
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
       this.searchData.PageIndex = 1;
@@ -283,11 +281,11 @@ export default {
     //导出
     exportExcel() {
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
       var sortFilter = {
@@ -324,7 +322,7 @@ export default {
           if (res.status == 200) {
             let result = JSON.parse(res.data).Collection;
             var aoa = [
-              ['设备名称', '日期', '待机（min）', '生产（min）', '故障（min）', '离线（min）', '开动率', '故障率'],
+              [this.$t('UI.设备名称'), this.$t('UI.日期'), this.$t('UI.待机（min）'), this.$t('UI.生产（min）'), this.$t('UI.故障（min）'), this.$t('UI.离线（min）'), this.$t('UI.开动率'), this.$t('UI.故障率')],
             ];
             for (var i = 0; i < result.length; i++) {
               let arr = [
@@ -340,9 +338,9 @@ export default {
               aoa.push(arr)
             }
             var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-            let excelNmae = "设备运行统计" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+            let excelNmae = this.$t('UI.设备运行统计') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
             this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-            this.$message.success("导出成功")
+            this.$message.success(this.$t('UI.导出成功'))
           } else {
             let str = this.resMessage(res);
             this.$message.error(str);

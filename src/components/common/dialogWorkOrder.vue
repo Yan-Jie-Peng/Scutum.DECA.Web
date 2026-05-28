@@ -1,7 +1,7 @@
 ﻿<template>
   <!-- 单选产品 -->
   <div>
-    <el-dialog :title="title" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
       <el-form label-width="100px" v-loading="innerLoading">
         <!-- <div style="display:flex;justify-content:right;margin-bottom:10px">
           <el-input placeholder="模具编码" style="width:200px;margin-right:10px" v-model="dialogSearch.MoldCode" clearable></el-input>
@@ -11,15 +11,15 @@
         <!--@*引用内容*@-->
         <div class="border reference">
           <!--@*明细列表*@-->
-          <el-table class="dialogInventoryTableSingle" :data="MoldDialogList" :height="$store.state.maxTableHeight -200" row-key="WorkOrderId" @selection-change="ManufacturingOrderChange" ref="refTableDialogInventory" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <el-table class="dialogInventoryTableSingle" :data="MoldDialogList" :height="$store.state.maxTableHeight -200" row-key="WorkOrderId" @selection-change="ManufacturingOrderChange" ref="refTableDialogInventory" :empty-text="$t('UI.没有数据')">
             <el-table-column type="selection" width="55" reserve-selection :selectable="selectableCallback"> </el-table-column>
-            <el-table-column prop="OrderDate" label="工单日期" :formatter="DateTimeFormat">
+            <el-table-column prop="OrderDate" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
             </el-table-column>
-            <el-table-column prop="OrderNO" label="工单号">
+            <el-table-column prop="OrderNO" :label="$t('UI.工单号')">
             </el-table-column>
-            <el-table-column prop="ProductCode" label="产品编码">
+            <el-table-column prop="ProductCode" :label="$t('UI.产品编码')">
             </el-table-column>
-            <el-table-column prop="ProductName" label="产品名称">
+            <el-table-column prop="ProductName" :label="$t('UI.产品名称')">
             </el-table-column>
           </el-table>
           <!-- <div class="pagination">
@@ -29,8 +29,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -62,7 +62,7 @@ export default {
       default: false,
     },
     title: {
-      default: "选择工单"
+      default: 'UI.选择工单'
     },
     filters: {
       default: [],

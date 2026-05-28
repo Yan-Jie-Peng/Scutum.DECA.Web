@@ -9,28 +9,28 @@
           <el-col style="width:100%;float:left">
             <el-row :gutter="10">
               <el-col :span="24">
-                <el-form-item label="默认备份策略" prop="BackupStrategy.BackupStrategyName">
+                <el-form-item :label="$t('UI.默认备份策略')" prop="BackupStrategy.BackupStrategyName">
                   <el-input v-if="showEdit" v-model="form.BackupStrategy.BackupStrategyName" clearable :disabled="showEdit == false">
                   </el-input>
                   <div v-else class="text-show">{{form.BackupStrategy.BackupStrategyName?form.BackupStrategy.BackupStrategyName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="开始时间" prop="BackupStrategy.StartDateTime">
-                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.StartDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="showEdit == false">
+                <el-form-item :label="$t('UI.开始时间')" prop="BackupStrategy.StartDateTime">
+                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.StartDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="showEdit == false">
                   </el-date-picker>
                   <div v-else class="text-show">{{form.BackupStrategy.StartDateTime?$moment(form.BackupStrategy.StartDateTime).format('YYYY-MM-DD HH:mm:ss'):"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="结束时间" prop="BackupStrategy.EndDateTime">
-                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.EndDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="showEdit == false">
+                <el-form-item :label="$t('UI.结束时间')" prop="BackupStrategy.EndDateTime">
+                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.EndDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="showEdit == false">
                   </el-date-picker>
                   <div v-else class="text-show">{{form.BackupStrategy.EndDateTime?$moment(form.BackupStrategy.EndDateTime).format('YYYY-MM-DD HH:mm:ss'):"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="间隔天数" prop="BackupStrategy.IntervalDays">
+                <el-form-item :label="$t('UI.间隔天数')" prop="BackupStrategy.IntervalDays">
                   <el-input-number :min="0" :precision="0" v-if="showEdit" v-model="form.BackupStrategy.IntervalDays" clearable :disabled="showEdit == false">
                   </el-input-number>
                   <div v-else class="text-show">{{form.BackupStrategy.IntervalDays?form.BackupStrategy.IntervalDays:"-"}}</div>
@@ -38,21 +38,21 @@
               </el-col>
               <!-- <el-col :span="24">
                 <el-form-item label="最后修改时间" prop="BackupStrategy.LastBackupDateTime">
-                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.LastBackupDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="showEdit == false">
+                  <el-date-picker v-if="showEdit" v-model="form.BackupStrategy.LastBackupDateTime" clearable type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="showEdit == false">
                   </el-date-picker>
                   <div v-else class="text-show">{{form.BackupStrategy.LastBackupDateTime?$moment(form.BackupStrategy.LastBackupDateTime).format('YYYY-MM-DD HH:mm:ss'):"-"}}</div>
                 </el-form-item>
               </el-col> -->
               <div style="width:310px;height:1px;background:#dfe1e6;margin-bottom: 15px;"></div>
               <el-col :span="24">
-                <el-form-item label="默认保存策略" prop="PreservationStrategy.PreservationStrategyName">
+                <el-form-item :label="$t('UI.默认保存策略')" prop="PreservationStrategy.PreservationStrategyName">
                   <el-input v-if="showEdit" v-model="form.PreservationStrategy.PreservationStrategyName" clearable :disabled="showEdit == false">
                   </el-input>
                   <div v-else class="text-show">{{form.PreservationStrategy.PreservationStrategyName?form.PreservationStrategy.PreservationStrategyName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="保存天数" prop="PreservationStrategy.RetentionDays">
+                <el-form-item :label="$t('UI.保存天数')" prop="PreservationStrategy.RetentionDays">
                   <el-input-number :min="0" :precision="0" v-if="showEdit" v-model="form.PreservationStrategy.RetentionDays" clearable :disabled="showEdit == false">
                   </el-input-number>
                   <div v-else class="text-show">{{form.PreservationStrategy.RetentionDays?form.PreservationStrategy.RetentionDays:"-"}}</div>
@@ -60,11 +60,11 @@
               </el-col>
               <el-col :span="24" style="margin-top:20px">
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit == false">
-                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.编辑')}}</el-button>
                 </div>
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit">
-                  <el-button @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.Nav_Save')}}</el-button>
-                  <el-button @click="cancelSave">{{$t('UI.Func_Cancel_Title')}}</el-button>
+                  <el-button @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.保存')}}</el-button>
+                  <el-button @click="cancelSave">{{$t('UI.取消')}}</el-button>
                 </div>
               </el-col>
             </el-row>
@@ -91,19 +91,19 @@ export default {
       tableData: [],
       ruleForm: {
         'BackupStrategy.BackupStrategyName': [
-          { required: true, message: "请输入默认备份策略", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入默认备份策略'), trigger: "change" }
         ],
         'BackupStrategy.StartDateTime': [
-          { required: true, message: "请选择开始时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
         'BackupStrategy.IntervalDays': [
-          { required: true, message: "请输入间隔天数", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入间隔天数'), trigger: "change" }
         ],
         'PreservationStrategy.PreservationStrategyName': [
-          { required: true, message: "请输入默认保存策略", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入默认保存策略'), trigger: "change" }
         ],
         'PreservationStrategy.RetentionDays': [
-          { required: true, message: "请输入保存天数", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入保存天数'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -192,7 +192,7 @@ export default {
           let url = "/api/BackupDatabase/Update?language=zh-CN"
           doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.getData();
               doc.showEdit = false;
             } else {

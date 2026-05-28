@@ -1,52 +1,52 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="编码规则" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.编码规则')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-select v-model="searchData.OrderType" :placeholder="$t('UI.Ctl_OrderNo_BusinessType_Title')" filterable clearable style="width: 100%">
+            <el-select v-model="searchData.OrderType" :placeholder="$t('UI.单据类型')" filterable clearable style="width: 100%">
               <el-option v-for="(item, index) in OrderTypeList" :key="index" :label="item.DisplayName" :value="item.EnumValue" />
             </el-select>
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{height:$store.state.maxTableHeight+'px'}">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default={$index}>{{  $index+1 }}</template>
           </el-table-column>
-          <el-table-column prop="OrderTypeName" :label="$t('UI.Ctl_OrderNo_BusinessType_Title')">
+          <el-table-column prop="OrderTypeName" :label="$t('UI.单据类型')">
             <template #default={row}>
               <span v-if="OrderTypeList.filter(a=>{return a.EnumValue==row.OrderType}).length==1">{{OrderTypeList.filter(a=>{return a.EnumValue==row.OrderType})[0].DisplayName}}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="PrefixFormat" :label="$t('UI.Ctl_OrderNo_PrefixFormat_Title')">
+          <el-table-column prop="PrefixFormat" :label="$t('UI.前缀')">
             <template #default={row}>
               <span v-if="row.IsPreix">{{row.PrefixFormat}}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="SequenceNo" :label="$t('UI.Ctl_OrderNo_SequenceNo_Title')">
+          <el-table-column prop="SequenceNo" :label="$t('UI.序列号')">
           </el-table-column>
-          <el-table-column prop="SuffixFormat" :label="$t('UI.Ctl_OrderNo_SuffixFormat_Title')">
+          <el-table-column prop="SuffixFormat" :label="$t('UI.后缀')">
             <template #default={row}>
               <span v-if="row.IsSuffix">{{row.SuffixFormat}}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="OrderNoStep" :label="$t('UI.Ctl_OrderNo_Step_Title')">
+          <el-table-column prop="OrderNoStep" :label="$t('UI.步长')">
           </el-table-column>
-          <el-table-column prop="OrderNoPeriod" :label="$t('UI.Ctl_OrderNo_Period_Title')">
+          <el-table-column prop="OrderNoPeriod" :label="$t('UI.周期')">
             <template #default={row}>
               <span v-if="row.IsDate&&OrderNoPeriodList.filter(a=>{return a.EnumValue==row.OrderNoPeriod}).length==1">{{OrderNoPeriodList.filter(a=>{return a.EnumValue==row.OrderNoPeriod})[0].DisplayName}}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" align="center" fixed="right">
+          <el-table-column :label="$t('UI.操作')" width="150" align="center" fixed="right">
             <template #default="scope">
               <div class="table-set-btn">
-                <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{$t("UI.Ctl_Edit_Title")}}</el-button>
-                <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{$t('UI.Ctl_Delete_Title')}}</el-button>
+                <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{$t("UI.编辑")}}</el-button>
+                <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{$t('UI.删除')}}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -64,7 +64,7 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row class="shuom" :gutter="10">
           <el-col :span="2" style="height: 90px;line-height: 90px;font-size: 24px;text-align:left;">
-            {{$t('UI.Ctl_OrderNo_Description_Title')}}:
+            {{$t('UI.说明')}}:
           </el-col>
           <el-col :span="22">
             <el-row style="font-size:16px;overflow:auto">
@@ -111,37 +111,37 @@
               </el-col>
             </el-row>
             <el-row style="font-size:13px;overflow:auto">
-              <el-col style="width:90px;color:#20A0FF"><span> {{$t('UI.Ctl_OrderNo_PrefixFormat_Title')}}</span></el-col>
-              <el-col style="width:90px;color:#13CE66"><span> {{$t('UI.Ctl_OrderNo_Date_Title')}}</span></el-col>
-              <el-col style="width:90px;color:#F7BA2A"><span> {{$t('UI.Ctl_OrderNo_SequenceNo_Title')}}</span></el-col>
-              <el-col style="width:90px;color:#FF4949"><span> {{$t('UI.Ctl_OrderNo_SuffixFormat_Title')}}</span></el-col>
-              <el-col style="width:265px"><span>{{$t('UI.Ctl_OrderNo_Text_Title')}}</span></el-col>
+              <el-col style="width:90px;color:#20A0FF"><span> {{$t('UI.前缀')}}</span></el-col>
+              <el-col style="width:90px;color:#13CE66"><span> {{$t('UI.日期')}}</span></el-col>
+              <el-col style="width:90px;color:#F7BA2A"><span> {{$t('UI.序列号')}}</span></el-col>
+              <el-col style="width:90px;color:#FF4949"><span> {{$t('UI.后缀')}}</span></el-col>
+              <el-col style="width:265px"><span>{{$t('UI.步长为1，序列号每次加1')}}</span></el-col>
 
             </el-row>
           </el-col>
           <el-row style="text-align:left;font-size:13px;font-weight:100;line-height:25px">
             <el-col style="width:680px;padding-left:5px;text-align:left">
-              <span>{{$t('UI.Ctl_OrderNo_PrefixFormatText_Title')}}</span><br />
-              {{$t('UI.Ctl_OrderNo_DateText_Title')}}<br />
-              {{$t('UI.Ctl_OrderNo_SequenceNoText_Title')}}<br />
-              {{$t('UI.Ctl_OrderNo_SuffixFormatText_Title')}}<br />
-              {{$t('UI.Ctl_OrderNo_StepText_Title')}}<br />
-              {{$t('UI.Ctl_OrderNo_PeriodText_Title')}}<br />
-              <span style="color:red">{{$t('UI.Ctl_OrderNo_LastText_Title')}}</span><br />
+              <span>{{$t('UI.前缀：表示单据编号初始字符串（例如：采购到货单——PAO，采购入库单——PSIO）')}}</span><br />
+              {{$t('UI.日期：表示当前的年月日（YYYYMMDD）')}}<br />
+              {{$t('UI.序列号：表示单据编号自编码的初始值（例如：10000，100001）')}}<br />
+              {{$t('UI.后缀：表示单据编号最末尾的字符串')}}<br />
+              {{$t('UI.步长：表示单据编号每次生产新编号的时候，在序列号上的增量（例如：设置为1——10001,10002，10003）')}}<br />
+              {{$t('UI.周期：表示在每个新的年/月/日的第一天，重新计数')}}<br />
+              <span style="color:red">{{$t('UI.单据编号由前缀、日期、序列号、后缀组成，此组成部分可以随意搭配生成单据编号。')}}</span><br />
             </el-col>
             <el-col style="width:350px;" class="sample">
-              <el-form-item :label="$t('UI.Ctl_OrderNo_Example_Title') + ':'" style="margin-top:50px;font-weight:bold">
+              <el-form-item :label="$t('UI.示例') + ':'" style="margin-top:50px;font-weight:bold">
                 <el-input v-model="Sample" readonly></el-input>
               </el-form-item>
-              <span style="color:red;margin-left:102px" v-show="Sample.length>20">{{$t('UI.Msg_OrderNo_Length')}}</span>
-              <span style="color:green;margin-left:102px" v-show="Sample.length<=20">{{$t('UI.Ctl_OrderNo_Normal_Title')}}</span>
+              <span style="color:red;margin-left:102px" v-show="Sample.length>20">{{$t('UI.单据号长度不能超过20，请重新定义')}}</span>
+              <span style="color:green;margin-left:102px" v-show="Sample.length<=20">{{$t('UI.正常')}}</span>
             </el-col>
           </el-row>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_OrderNo_BusinessType_Title') + ':'" prop="OrderType">
-              <el-select v-model="formData.OrderType" :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable>
+            <el-form-item :label="$t('UI.单据类型') + ':'" prop="OrderType">
+              <el-select v-model="formData.OrderType" :placeholder="$t('UI.请选择')" filterable clearable>
                 <el-option v-for="(item,index) in OrderTypeList" :value="item.EnumValue" :label="item.DisplayName" :key="index"></el-option>
               </el-select>
             </el-form-item>
@@ -150,23 +150,23 @@
         <el-row :gutter="10">
           <el-col :span="8">
             <el-form-item prop="PrefixFormat">
-              <template #label>{{$t('UI.Ctl_OrderNo_PrefixFormat_Title')}}:</template>
+              <template #label>{{$t('UI.前缀')}}:</template>
               <el-switch v-model="formData.IsPreix" style="padding-right:16px" @change="GenerateSample"></el-switch>
-              <el-input v-model="formData.PrefixFormat" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!formData.IsPreix" @change="GenerateSample" style="width: calc(100% - 56px);"></el-input>
+              <el-input v-model="formData.PrefixFormat" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!formData.IsPreix" @change="GenerateSample" style="width: calc(100% - 56px);"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item prop="SuffixFormat">
-              <template #label>{{$t('UI.Ctl_OrderNo_SuffixFormat_Title')}}:</template>
+              <template #label>{{$t('UI.后缀')}}:</template>
               <el-switch v-model="formData.IsSuffix" style="padding-right:16px" @change="GenerateSample"></el-switch>
-              <el-input v-model="formData.SuffixFormat" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!formData.IsSuffix" @change="GenerateSample" style="width: calc(100% - 56px);"></el-input>
+              <el-input v-model="formData.SuffixFormat" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!formData.IsSuffix" @change="GenerateSample" style="width: calc(100% - 56px);"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item prop="OrderNoPeriod">
-              <template #label>{{$t('UI.Ctl_OrderNo_Period_Title')}}:</template>
+              <template #label>{{$t('UI.周期')}}:</template>
               <el-switch v-model="formData.IsDate" style="padding-right:16px" @change="GenerateSample"></el-switch>
-              <el-select v-model="formData.OrderNoPeriod" :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable :disabled="!formData.IsDate" style="width: calc(100% - 56px);" @change="GenerateSample">
+              <el-select v-model="formData.OrderNoPeriod" :placeholder="$t('UI.请选择')" filterable clearable :disabled="!formData.IsDate" style="width: calc(100% - 56px);" @change="GenerateSample">
                 <el-option v-for="(item,index) in OrderNoPeriodList" :value="item.EnumValue" :label="item.DisplayName" :key="index"></el-option>
               </el-select>
             </el-form-item>
@@ -174,26 +174,26 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_OrderNo_SequenceNo_Title') + ':'" prop="SequenceNo">
-              <el-input-number v-model="formData.SequenceNo" autocomplete="off" :min="0" :placeholder="$t('UI.Ctl_InputNumber_Title')" @change="GenerateSample"></el-input-number>
+            <el-form-item :label="$t('UI.序列号') + ':'" prop="SequenceNo">
+              <el-input-number v-model="formData.SequenceNo" autocomplete="off" :min="0" :placeholder="$t('UI.输入数字')" @change="GenerateSample"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_OrderNo_Step_Title') + ':'" prop="OrderNoStep">
-              <el-input-number v-model="formData.OrderNoStep" autocomplete="off" :min="0" :placeholder="$t('UI.Ctl_InputNumber_Title')" @change="GenerateSample"></el-input-number>
+            <el-form-item :label="$t('UI.步长') + ':'" prop="OrderNoStep">
+              <el-input-number v-model="formData.OrderNoStep" autocomplete="off" :min="0" :placeholder="$t('UI.输入数字')" @change="GenerateSample"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-              <el-input v-model="formData.Memo" type="textarea" autosize autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input><span style="color:red"></span>
+            <el-form-item :label="$t('UI.备注')+':'">
+              <el-input v-model="formData.Memo" type="textarea" autosize autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input><span style="color:red"></span>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="saveEdit" :loading="edit_loading" v-if="dialogName != $t('UI.Func_ViewDetails_Title')" class="dialog-footer-sure">{{$t("UI.Func_Save_Title")}}</el-button>
-          <el-button plain @click="editVisible = false" class='dialog-footer-cancel'>{{$t("UI.Func_Cancel_Title")}}</el-button>
+          <el-button @click="saveEdit" :loading="edit_loading" v-if="dialogName != $t('UI.查看')" class="dialog-footer-sure">{{$t("UI.确定")}}</el-button>
+          <el-button plain @click="editVisible = false" class='dialog-footer-cancel'>{{$t("UI.取消")}}</el-button>
 
         </span>
       </template>
@@ -222,8 +222,8 @@ export default {
       },
       tableData: [],
       ruleForm: {
-        OrderType: [{ required: true, message: '请选择单据类型', trigger: 'change' }],
-        // OrderNoPeriod: [{ required: true, message: '请选择周期', trigger: 'change' }]
+        OrderType: [{ required: true, message: this.$t('UI.请选择单据类型'), trigger: 'change' }],
+        // OrderNoPeriod: [{ required: true, message: this.$t('UI.请选择周期'), trigger: 'change' }]
       },
       editVisible: false,
       TotalCount: 0,
@@ -322,16 +322,16 @@ export default {
     // 删除操作
     handleDelete(index, row) {
       // 二次确认删除
-      this.$confirm(this.$t('UI.Msg_System_Continue'), this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.此操作将永久删除该记录，是否继续?'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning',
       })
         .then(() => {
           let self = this
           self.$http.get('/api/SystemMgmt/DeleteOrderNoCfgById', { id: row.OrderNoCfgId, }).then(res => {
             if (res.status == 200) {
-              this.$message.success(this.$t("UI.Msg_System_DeleteSucess"))
+              this.$message.success(this.$t("UI.删除成功"))
               this.getData()
             } else {
               let str = this.resMessage(res)
@@ -347,7 +347,7 @@ export default {
     },
     // 编辑操作
     handleEdit(index, row) {
-      this.dialogName = this.$t('UI.Func_Update_Title')
+      this.dialogName = this.$t('UI.编辑')
       this.editVisible = true
       this.$nextTick(function () {
         this.edit_loading = false
@@ -403,15 +403,15 @@ export default {
         if (valid) {
           let URL = this.formData.OrderNoCfgId ? '/api/SystemMgmt/UpdateOrderNoCfg' : '/api/SystemMgmt/CreateOrderNoCfg'
           if (this.formData.OrderNoPeriod.toString() == undefined || this.formData.OrderNoPeriod.toString() == "" && this.formData.IsDate == true) {
-            doc.$message.warning(doc.$t("UI.Msg_OrderNo_Period"));
+            doc.$message.warning(doc.$t("UI.请选择周期"));
             return;
           }
           if (this.formData.IsPreix && !this.formData.PrefixFormat) {
-            doc.$message.warning("请填写前缀");
+            doc.$message.warning(this.$t('UI.请填写前缀'));
             return;
           }
           if (this.formData.IsSuffix && !this.formData.SuffixFormat) {
-            doc.$message.warning("请填写后缀");
+            doc.$message.warning(this.$t('UI.请填写后缀'));
             return;
           }
           var newOrderNo = '';//新订单号
@@ -438,14 +438,14 @@ export default {
             newOrderNo += this.formData.SuffixFormat;
           }
           if (newOrderNo.length > 20) {
-            doc.$message.warning(doc.$t("UI.Msg_OrderNo_Length"));
+            doc.$message.warning(doc.$t("UI.单据号长度不能超过20，请重新定义"));
             return;
           }
           this.edit_loading = true
           this.$http.post(URL, JSON.stringify(doc.formData)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"))
+              doc.$message.success(doc.$t("UI.保存成功"))
               doc.editVisible = false;
               doc.getData()
             } else {
@@ -474,7 +474,7 @@ export default {
       this.isEdit = true
       this.editVisible = true
       this.activeName = 'first'
-      this.dialogName = this.$t("UI.Func_Add_Title")
+      this.dialogName = this.$t("UI.新增")
       this.edit_loading = false
       this.Sample = ''
       this.$forceUpdate()

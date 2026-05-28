@@ -5,53 +5,51 @@
         <div></div>
         <el-row class="t-search-container" style="flex-wrap:nowrap">
           <div style="margin-right:8px;width:342px">
-            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
             </el-date-picker>
           </div>
           <div class="t-search-out2">
             <!-- <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput> -->
             <!-- <newOption v-model="searchData.EqId"  placeholder="设备" :optionData="EquipmentList" value="EqId" label="EqName"></newOption> -->
-            <el-select v-model="searchData.EqId" filterable placeholder="设备" clearable>
+            <el-select v-model="searchData.EqId" filterable :placeholder="$t('UI.设备')" clearable>
               <el-option v-for="(item,index) in EquipmentList" :key="item.EqId" :value="item.EqId" :label="item.EqName">
               </el-option>
             </el-select>
           </div>
 
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
     </div>
     <el-container :style="{height: $store.state.maxTableHeight+52+'px' ,'margin-top':'10px'}">
       <el-main v-loading="loadingCurrent" style="padding-right:0;padding-left:0;display:flex;justify-content:space-between">
         <div class="report-container">
-          <div class="report-title">设备日能耗趋势</div>
+          <div class="report-title">{{ $t('UI.设备日能耗趋势') }}</div>
           <div id="echarts_c0" style="width:100%;height:calc(100% - 20px)"></div>
         </div>
         <div class="report-container">
-          <div class="report-title">设备产品能耗趋势</div>
+          <div class="report-title">{{ $t('UI.设备产品能耗趋势') }}</div>
           <div id="echarts_c1" style="width:100%;height:calc(100% - 20px)"></div>
         </div>
       </el-main>
       <el-footer height="50%" style="box-sizing:border-box;padding-right:0;padding-left:0;">
         <div style="overflow:auto" v-show="!loading">
           <div class="table-main" :style="{ height: $store.state.maxTableHeight/2 +'px' ,'margin-top':0,'border-bottom':'1px solid #e5e8ed'}">
-            <el-table :data="tableData" border :empty-text="$t('UI.Nav_System_NoRecord')" :height=" $store.state.maxTableHeight/2" :highlight-current-row="true">
-              <el-table-column prop="Date" label="日期" :formatter="DateTimeFormat">
+            <el-table :data="tableData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight/2" :highlight-current-row="true">
+              <el-table-column prop="Date" :label="$t('UI.日期')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="EqName" label="设备名称">
+              <el-table-column prop="EqName" :label="$t('UI.设备名称')">
               </el-table-column>
-              <el-table-column prop="CycleCount" label="产量（模数）">
+              <el-table-column prop="CycleCount" :label="$t('UI.产量（模数）')">
               </el-table-column>
-              <el-table-column prop="EnergyConsume" label="总能耗（KWH）">
+              <el-table-column prop="EnergyConsume" :label="$t('UI.总能耗（KWH）')">
               </el-table-column>
               <el-table-column prop="AvgEnergyConsume" label="平均能耗（KWH/模）">
               </el-table-column>
-              <el-table-column label="操作" width="100px">
+              <el-table-column :label="$t('UI.操作')" width="100px">
                 <template #default="{row}">
                   <div class="edit-row">
-                    <div @click="drawRow(row)" class="el-button el-button--primary el-button--small">查看</div>
+                    <div @click="drawRow(row)" class="el-button el-button--primary el-button--small">{{ $t('UI.查看') }}</div>
                     <!-- <el-button circle class="itemBtn" icon="el-icon-data-line" @click="drawRow(row)"></el-button> -->
                   </div>
                 </template>
@@ -65,16 +63,16 @@
       </el-footer>
     </el-container>
     <!-- 趋势图 -->
-    <el-dialog draggable class="dialog-medium" title="24小时能耗趋势" v-model="editVisibleEchart" :append-to-body="true" :close-on-click-modal="false">
+    <el-dialog draggable class="dialog-medium" :title="$t('UI.24小时能耗趋势')" v-model="editVisibleEchart" :append-to-body="true" :close-on-click-modal="false">
       <div class="charts" style="height:300px" v-loading="loadingChart">
         <div id="echarts_c2" v-show="chartData.length>0" style="webkit-tap-highlight-color: transparent;user-select: none;position: relative;height: 300px">
         </div>
-        <div v-show="chartData.length==0&&!loadingChart" style="position: relative;height: 300px;display: flex;justify-content: center;align-items: center;">{{$t('UI.Ctl_NoData_Title')}}</div>
+        <div v-show="chartData.length==0&&!loadingChart" style="position: relative;height: 300px;display: flex;justify-content: center;align-items: center;">{{$t('UI.暂无数据')}}</div>
       </div>
 
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisibleEchart = false" class="dialog-footer-cancel">{{$t('UI.Func_Cancel_Title')}}</el-button>
+          <el-button @click="editVisibleEchart = false" class="dialog-footer-cancel">{{$t('UI.取消')}}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -96,11 +94,11 @@ export default {
       chartData: [],
       optionData0: [
         {
-          label: "设备编码",
+          label: this.$t('UI.设备编码'),
           value: "EquipmentCode"
         },
         {
-          label: "设备名称",
+          label: this.$t('UI.设备名称'),
           value: "EqName"
         }
       ],
@@ -369,7 +367,7 @@ export default {
       var result = this.tableData
       let arr0 = ["WorkCenterName", "EqName", "EqName", "RequestType", "RequestTime"]//////
       var aoa = [
-        ['生产中心', '设备名称', '设备编码', '报警类型', '报警时间'],
+        [this.$t('UI.生产中心'), this.$t('UI.设备名称'), this.$t('UI.设备编码'), this.$t('UI.报警类型'), this.$t('UI.报警时间')],
       ];
       for (var i = 0; i < result.length; i++) {
         let arr = []
@@ -382,9 +380,9 @@ export default {
         aoa.push(arr)
       }
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = "设备报警记录" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelNmae = this.$t('UI.设备报警记录') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success("导出成功")
+      this.$message.success(this.$t('UI.导出成功'))
     },
 
     // 画趋势图

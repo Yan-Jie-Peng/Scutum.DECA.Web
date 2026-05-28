@@ -4,28 +4,26 @@
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-            $t("UI.Func_Create_Title")
+            $t("UI.添加")
           }}</el-button>
           <!-- <el-button @click="importExcel" style="margin-left:8px;" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Ctl_Excel_Import")
+          $t("UI.导入")
         }}</el-button> -->
           <el-button @click="exportExcel" style="margin-left:8px;" :loading="loadingERPSync">{{
-          $t("UI.Ctl_Excel_Export")
+          $t("UI.导出")
         }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" @search="toSearch" :optionData="optionData0" ref="newOptionInput1"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <MoldList ref="moldlist1" @setMoldID0="setMoldId" type="1" :MoldOutputTypeList="MoldOutputTypeList" @handleEdit0="handleEdit" @handleShow0="handleShow" @handleMoldVita0="handleMoldVita"></MoldList>
     </div>
     <!-- 新增和编辑 -->
-    <el-dialog title="模具" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-medium" top="2vh">
+    <el-dialog :title="$t('UI.模具')" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-medium" top="2vh">
       <div v-loading="loadingAdd">
         <el-row>
           <div class="upload-img" style="width:210px">
@@ -42,61 +40,61 @@
 
               <el-row>
                 <el-col :span="12">
-                  <el-form-item label="编码" prop="MoldCode">
-                    <el-input v-model="formData.MoldCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.编码')" prop="MoldCode">
+                    <el-input v-model="formData.MoldCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="名称" prop="MoldName">
-                    <el-input v-model="formData.MoldName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.名称')" prop="MoldName">
+                    <el-input v-model="formData.MoldName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="产出类型" prop="MoldOutputTypeId">
-                    <el-select :disabled="!canEdit" v-model="formData.MoldOutputTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.产出类型')" prop="MoldOutputTypeId">
+                    <el-select :disabled="!canEdit" v-model="formData.MoldOutputTypeId" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in MoldOutputTypeList" :key="item.MoldOutputTypeId" :value="item.MoldOutputTypeId" :label="item.MoldOutputTypeName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="模具类型" prop="DigitalEntityTypeId">
-                    <el-select :disabled="!canEdit" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeDigitalEntityType">
+                  <el-form-item :label="$t('UI.模具类型')" prop="DigitalEntityTypeId">
+                    <el-select :disabled="!canEdit" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeDigitalEntityType">
                       <el-option v-for="item in DigitalEntityTypeList" :key="item.DigitalEntityTypeId" :value="item.DigitalEntityTypeId" :label="item.DigitalEntityTypeName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="制造商">
-                    <el-input v-model="formData.Manufacturer" :disabled="!canEdit" autocomplete="off" placeholder="输入文本"></el-input>
+                  <el-form-item :label="$t('UI.制造商')">
+                    <el-input v-model="formData.Manufacturer" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="生产日期" prop="MfdDate">
-                    <el-date-picker v-model="formData.MfdDate" :disabled="!canEdit" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" autocomplete="off">
+                  <el-form-item :label="$t('UI.生产日期')" prop="MfdDate">
+                    <el-date-picker v-model="formData.MfdDate" :disabled="!canEdit" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="长度">
-                    <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.长度')">
+                    <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="宽度">
-                    <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.宽度')">
+                    <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="高度">
-                    <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.高度')">
+                    <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <!-- <el-col :span="12">
-                  <el-form-item label="默认位置">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MoldPositionId" filterable>
+                  <el-form-item :label="$t('UI.默认位置')">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formData.MoldPositionId" filterable>
                       <el-option v-for="(item, index) in MoldPositionList" :key="index" :value="item.MoldPositionId" :label="item.MoldPositionCode">
                       </el-option>
                     </el-select>
@@ -104,32 +102,32 @@
                 </el-col> -->
 
                 <el-col :span="12">
-                  <el-form-item label="标准工作次数">
-                    <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.标准工作次数')">
+                    <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <!-- <el-col :span="12">
-                  <el-form-item label="生产累计模数(次)">
-                    <el-input-number v-model="formData.CurrentWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.生产累计模数(次)')">
+                    <el-input-number v-model="formData.CurrentWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col> -->
               </el-row>
               <el-row>
                 <el-col :span="12">
-                  <el-form-item label="穴数" prop="CavityCount">
-                    <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
+                    <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="有用穴数" prop="UsefulCavityCount">
-                    <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
+                    <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                  <el-form-item :label="$t('UI.备注')">
+                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -137,19 +135,19 @@
           </div>
         </el-row>
         <el-tabs v-model="activeName" v-if="false">
-          <el-tab-pane name="first" label="产品列表">
-            <el-table :data="formData.MoldInventory" max-height="210" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-              <el-table-column prop="InventoryCode" label="产品编码">
+          <el-tab-pane name="first" :label="$t('UI.产品列表')">
+            <el-table :data="formData.MoldInventory" max-height="210" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+              <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')">
 
                 <template #header>
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span @click="getInventory">产品编码 <i class="el-icon-refresh" style="cursor: pointer"></i></span>
+                  <span @click="getInventory">{{ $t('UI.产品编码') }}<i class="el-icon-refresh" style="cursor: pointer"></i></span>
                 </template>
                 <template #default="scope">
                   <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.InventoryId" placeholder="" :filterable="true" :optionData="InventoryList" value="InventoryId" :inputArray="InventoryInputList" :labelArray="InventoryLabelList" listPosition="right" :loading="loadingInventory" @changeSelect="InventoryId => { selectInventory(InventoryId, scope.$index) }"></newOptionList>
                 </template>
                 <!-- <template #default="scope">
-                  <el-select :disabled="!canEdit" v-model="scope.row.InventoryId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectInventory(scope.row.InventoryId, scope.$index)">
+                  <el-select :disabled="!canEdit" v-model="scope.row.InventoryId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectInventory(scope.row.InventoryId, scope.$index)">
                     <el-option v-for="(item, index) in InventoryList" :key="index" :value="item.InventoryId" :label="
                           item.InventoryCode +
                             '【 ' +
@@ -163,20 +161,20 @@
                   </el-select>
                 </template> -->
               </el-table-column>
-              <el-table-column prop="InventoryName" label="产品名称">
+              <el-table-column prop="InventoryName" :label="$t('UI.产品名称')">
               </el-table-column>
-              <el-table-column prop="InventoryExternalCode" label="产品外编码">
+              <el-table-column prop="InventoryExternalCode" :label="$t('UI.产品外编码')">
               </el-table-column>
-              <el-table-column prop="InventorySpc" label="产品规格">
+              <el-table-column prop="InventorySpc" :label="$t('UI.产品规格')">
               </el-table-column>
               <el-table-column align="center" width="100">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addDetail()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button v-show="canEdit" circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -187,127 +185,127 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 模具履历 -->
-    <el-dialog title="模具履历" v-model="dialogMoldVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="10vh">
-      <el-table :data="MoldUsedRecordData" :max-height="$store.state.maxTableHeight-200 " :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+    <el-dialog :title="$t('UI.模具履历')" v-model="dialogMoldVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="10vh">
+      <el-table :data="MoldUsedRecordData" :max-height="$store.state.maxTableHeight-200 " :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
 
-        <el-table-column prop="OperateDateTime" label="操作时间" :formatter="DateTimeFormatHMS">
+        <el-table-column prop="OperateDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHMS">
         </el-table-column>
-        <el-table-column prop="OperateUserName" label="操作人">
+        <el-table-column prop="OperateUserName" :label="$t('UI.操作人')">
         </el-table-column>
-        <el-table-column prop="ResumeType" label="操作类型">
+        <el-table-column prop="ResumeType" :label="$t('UI.操作类型')">
           <template #default="scope">
             <div>
-              <span v-show="scope.row.ResumeType=='WorkIn'">上模</span>
-              <span v-show="scope.row.ResumeType=='WorkOut'">下模</span>
-              <span v-show="scope.row.ResumeType=='StockIn'">入库</span>
-              <span v-show="scope.row.ResumeType=='StockOut'">出库</span>
-              <span v-show="scope.row.ResumeType=='MoldRepairRequisition'">维修申请</span>
-              <span v-show="scope.row.ResumeType=='MoldRepair'">维修</span>
-              <span v-show="scope.row.ResumeType=='MoldMaintenance'">保养</span>
+              <span v-show="scope.row.ResumeType=='WorkIn'">{{ $t('UI.上模') }}</span>
+              <span v-show="scope.row.ResumeType=='WorkOut'">{{ $t('UI.下模') }}</span>
+              <span v-show="scope.row.ResumeType=='StockIn'">{{ $t('UI.入库') }}</span>
+              <span v-show="scope.row.ResumeType=='StockOut'">{{ $t('UI.出库') }}</span>
+              <span v-show="scope.row.ResumeType=='MoldRepairRequisition'">{{ $t('UI.维修申请') }}</span>
+              <span v-show="scope.row.ResumeType=='MoldRepair'">{{ $t('UI.维修') }}</span>
+              <span v-show="scope.row.ResumeType=='MoldMaintenance'">{{ $t('UI.保养') }}</span>
             </div>
           </template>
         </el-table-column>
         <el-table-column prop="ResumeName" label="">
           <template #default="scope">
             <div>
-              <span v-show="scope.row.ResumeType=='WorkIn'||scope.row.ResumeType=='WorkOut'">设备：{{scope.row.ResumeName}}</span>
-              <span v-show="scope.row.ResumeType=='StockIn'||scope.row.ResumeType=='StockOut'">位置：{{scope.row.ResumeName}}</span>
-              <span v-show="scope.row.ResumeType=='MoldRepairRequisition'||scope.row.ResumeType=='MoldRepair'||scope.row.ResumeType=='MoldMaintenance'">单据号：{{scope.row.ResumeName}}</span>
+              <span v-show="scope.row.ResumeType=='WorkIn'||scope.row.ResumeType=='WorkOut'">{{ $t('UI.设备') }}：{{scope.row.ResumeName}}</span>
+              <span v-show="scope.row.ResumeType=='StockIn'||scope.row.ResumeType=='StockOut'">{{ $t('UI.位置') }}：{{scope.row.ResumeName}}</span>
+              <span v-show="scope.row.ResumeType=='MoldRepairRequisition'||scope.row.ResumeType=='MoldRepair'||scope.row.ResumeType=='MoldMaintenance'">{{ $t('UI.单据号') }}：{{scope.row.ResumeName}}</span>
             </div>
           </template>
         </el-table-column>
       </el-table>
       <el-form :model="Image" label-width="80px" v-show="false">
         <el-tabs type="border-card" v-model="activeName1" style="position:relative;margin:20px">
-          <el-tab-pane label="模具运行状态" name="moldRunningStatus">
-            <el-table :data="MoldRunningStatus" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <el-tab-pane :label="$t('UI.模具运行状态')" name="moldRunningStatus">
+            <el-table :data="MoldRunningStatus" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <!-- <el-table-column prop="" label="">
                 <template v-slot="scope">
-                  {{scope.$index==0?'当前':''}}
+                  {{scope.$index==0?$t('UI.当前'):''}}
                 </template>
               </el-table-column> -->
-              <el-table-column prop="MoldRunningStatus" label="模具状态">
+              <el-table-column prop="MoldRunningStatus" :label="$t('UI.模具状态')">
                 <template v-slot="scope">
-                  <el-tag :type="scope.row.MoldRunningStatus === '100' ? 'primary' :scope.row.MoldRunningStatus === '200' ? 'success' :scope.row.MoldRunningStatus === '300' ? 'danger' :scope.row.MoldRunningStatus === '400' ? 'warning':'info' " disable-transitions>{{$t(scope.row.MoldRunningStatus === '100'? '等待' : scope.row.MoldRunningStatus === '200' ? '运行' : scope.row.MoldRunningStatus === '300' ? '故障' : scope.row.MoldRunningStatus === '400' ? '锁定' : '报废')}}</el-tag>
+                  <el-tag :type="scope.row.MoldRunningStatus === '100' ? 'primary' :scope.row.MoldRunningStatus === '200' ? 'success' :scope.row.MoldRunningStatus === '300' ? 'danger' :scope.row.MoldRunningStatus === '400' ? 'warning':'info' " disable-transitions>{{scope.row.MoldRunningStatus === '100'? $t('UI.等待') : scope.row.MoldRunningStatus === '200' ? $t('UI.运行') : scope.row.MoldRunningStatus === '300' ? $t('UI.故障') : scope.row.MoldRunningStatus === '400' ? $t('UI.锁定') : $t('UI.报废')}}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="ChangeDateTime" label="改变" :formatter="DateTimeFormat">
+              <el-table-column prop="ChangeDateTime" :label="$t('UI.改变')" :formatter="DateTimeFormat">
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <!-- <el-tab-pane label="模具使用记录" name="moldUsedRecord">
-            <el-table :data="MoldUsedRecordData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <!-- <el-tab-pane :label="$t('UI.模具使用记录')" name="moldUsedRecord">
+            <el-table :data="MoldUsedRecordData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
-                  {{scope.$index==0?'当前':''}}
+                  {{scope.$index==0?$t('UI.当前'):''}}
                 </template>
               </el-table-column>
-              <el-table-column prop="StartDate" label="开始时间" :formatter="DateTimeFormat">
+              <el-table-column prop="StartDate" :label="$t('UI.开始时间')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="EndDate" label="结束时间" :formatter="DateTimeFormat">
+              <el-table-column prop="EndDate" :label="$t('UI.结束时间')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="CumulativeTimes" label="使用次数">
+              <el-table-column prop="CumulativeTimes" :label="$t('UI.使用次数')">
               </el-table-column>
             </el-table>
           </el-tab-pane> -->
-          <!-- <el-tab-pane label="模具上/下模记录" name="moldCheckInOut">
-            <el-table :data="MoldCheckInOutData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <!-- <el-tab-pane :label="$t('UI.模具上/下模记录')" name="moldCheckInOut">
+            <el-table :data="MoldCheckInOutData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
-                  {{scope.$index==0?'当前':''}}
+                  {{scope.$index==0?$t('UI.当前'):''}}
                 </template>
               </el-table-column>
-              <el-table-column prop="CheckType" label="类型">
+              <el-table-column prop="CheckType" :label="$t('UI.类型')">
                 <template v-slot="scope">
-                  {{scope.row.CheckType=="MoldCheckInRecord"?'上模':'下模'}}
+                  {{scope.row.CheckType=="MoldCheckInRecord"?$t('UI.上模'):$t('UI.下模')}}
                 </template>
               </el-table-column>
-              <el-table-column prop="ManufacturingOrderNO" label="工单号">
+              <el-table-column prop="ManufacturingOrderNO" :label="$t('UI.工单号')">
               </el-table-column>
-              <el-table-column prop="WorkGroupName" label="组名">
+              <el-table-column prop="WorkGroupName" :label="$t('UI.组名')">
               </el-table-column>
-              <el-table-column prop="WorkShiftName" label="班次">
+              <el-table-column prop="WorkShiftName" :label="$t('UI.班次')">
               </el-table-column>
-              <el-table-column prop="OperatorName" label="操作人">
+              <el-table-column prop="OperatorName" :label="$t('UI.操作人')">
               </el-table-column>
             </el-table>
           </el-tab-pane> -->
-          <!-- <el-tab-pane label="模具维修记录" name="moldRepairOrder">
-            <el-table :data="MoldRepairOrderData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <!-- <el-tab-pane :label="$t('UI.模具维修记录')" name="moldRepairOrder">
+            <el-table :data="MoldRepairOrderData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
             
-              <el-table-column prop="OrderNO" label="单据号">
+              <el-table-column prop="OrderNO" :label="$t('UI.单据号')">
               </el-table-column>
-              <el-table-column prop="OrderDate" label="单据日期" :formatter="DateTimeFormat">
+              <el-table-column prop="OrderDate" :label="$t('UI.单据日期')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="StartDateTime" label="开始时间" :formatter="DateTimeFormatHMS">
+              <el-table-column prop="StartDateTime" :label="$t('UI.开始时间')" :formatter="DateTimeFormatHMS">
               </el-table-column>
-              <el-table-column prop="EndDateTime" label="结束时间" :formatter="DateTimeFormatHMS">
+              <el-table-column prop="EndDateTime" :label="$t('UI.结束时间')" :formatter="DateTimeFormatHMS">
               </el-table-column>
-              <el-table-column prop="IsDone" label="维修成功">
+              <el-table-column prop="IsDone" :label="$t('UI.维修成功')">
                 <template v-slot="scope">
-                  {{scope.row.RepairResult==true?'是':'否'}}
+                  {{scope.row.RepairResult==true?$t('UI.是'):$t('UI.否')}}
                 </template>
               </el-table-column>
-              <el-table-column prop="Memo" label="维修说明">
+              <el-table-column prop="Memo" :label="$t('UI.维修说明')">
               </el-table-column>
             </el-table>
           </el-tab-pane> -->
-          <!-- <el-tab-pane label="模具保养记录" name="moldMaintenanceRecord">
-            <el-table :data="MoldMaintenanceRecordData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <!-- <el-tab-pane :label="$t('UI.模具保养记录')" name="moldMaintenanceRecord">
+            <el-table :data="MoldMaintenanceRecordData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
           
-              <el-table-column prop="MoldMaintenanceSpecName" label="保养规程">
+              <el-table-column prop="MoldMaintenanceSpecName" :label="$t('UI.保养规程')">
               </el-table-column>
-              <el-table-column prop="OrderDate" label="保养单日期" :formatter="DateTimeFormat">
+              <el-table-column prop="OrderDate" :label="$t('UI.保养单日期')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="HandleUserName" label="操作人">
+              <el-table-column prop="HandleUserName" :label="$t('UI.操作人')">
               </el-table-column>
             </el-table>
           </el-tab-pane> -->
@@ -315,9 +313,9 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <!-- <el-button type="info" @click="dialogMoldVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.Func_Save_Title") }}</el-button> -->
+          <!-- <el-button type="info" @click="dialogMoldVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.确定") }}</el-button> -->
           <el-button @click="dialogMoldVitaVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -346,25 +344,25 @@ export default {
       file: "",
       ruleForm: {
         MoldOutputTypeId: [
-          { required: true, message: "请选择产出类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产出类型'), trigger: "change" }
         ],
         DigitalEntityTypeId: [
-          { required: true, message: "请选择模具类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择模具类型'), trigger: "change" }
         ],
         MoldCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         MoldName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         MfdDate: [
-          { required: true, message: "请填写生产日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写生产日期'), trigger: "change" }
         ],
         CavityCount: [
-          { required: true, message: "请填写穴数", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写穴数'), trigger: "change" }
         ],
         UsefulCavityCount: [
-          { required: true, message: "请填写有用穴数", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写有用穴数'), trigger: "change" }
         ],
       },
       formData: {},
@@ -373,11 +371,11 @@ export default {
       dialogAddVisible: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MoldCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MoldName"
         }
       ],
@@ -496,7 +494,7 @@ export default {
         return a.InventoryId == InventoryId
       })
       if (isselect.length > 1) {
-        this.$message.warning("产品列表不能添加重复产品，请重新选择");
+        this.$message.warning(this.$t('UI.产品列表不能添加重复产品，请重新选择'));
         this.formData.MoldInventory[index].InventoryName = "";
         this.formData.MoldInventory[index].InventoryCode = "";
         this.formData.MoldInventory[index].InventoryId = "";
@@ -752,13 +750,13 @@ export default {
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageType"));
+        this.$message.warning(this.$t("UI.上传图片格式必须为png,jpg,icon,bmp!"));
         return false;
       }
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageSize"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
         return false;
       }
       return true;
@@ -775,7 +773,7 @@ export default {
         this.$uploadAttachment(file, "mold").then(res => {
           resolve(res)
         }).catch(() => {
-          this.$message.error("上传失败，请重新上传");
+          this.$message.error(this.$t('UI.上传失败，请重新上传'));
           reject()
         })
       });
@@ -836,33 +834,33 @@ export default {
           this.formData.CavityCount == undefined ||
           this.formData.CavityCount == 0
         ) {
-          doc.$message.warning("穴数必须大于0");
+          doc.$message.warning(this.$t('UI.穴数必须大于0'));
           return;
         }
         if (
           this.formData.UsefulCavityCount == undefined ||
           this.formData.UsefulCavityCount == 0
         ) {
-          doc.$message.warning("有用穴数必须大于0");
+          doc.$message.warning(this.$t('UI.有用穴数必须大于0'));
           return;
         }
         if (
           this.formData.UsefulCavityCount > this.formData.CavityCount
         ) {
-          doc.$message.warning("有用穴数不能大于穴数");
+          doc.$message.warning(this.$t('UI.有用穴数不能大于穴数'));
           return;
         }
         if (this.formData.MoldInventory) {
           for (var i = 0; i < this.formData.MoldInventory.length; i++) {
             if (this.formData.MoldInventory[i].InventoryId == "") {
-              this.$message.warning("请选择产品");
+              this.$message.warning(this.$t('UI.请选择产品'));
               return false;
             }
             let arr = this.formData.MoldInventory.filter(a => {
               return a.InventoryId == this.formData.MoldInventory[i].InventoryId
             })
             if (arr.length > 1) {
-              this.$message.warning("产品列表不能添加重复产品，请重新选择");
+              this.$message.warning(this.$t('UI.产品列表不能添加重复产品，请重新选择'));
               return false;
             }
           }
@@ -897,7 +895,7 @@ export default {
               doc.$http.post(url, JSON.stringify(formData)).then(res => {
                 if (res.status == 200) {
                   doc.$refs.moldlist1.getData();
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                   doc.CopyMoldId = 0
                 } else {
@@ -915,7 +913,7 @@ export default {
             formData.CurrentWorkTimes = formData.CurrentWorkTimes ? formData.CurrentWorkTimes : 0
             doc.$http.post(url, JSON.stringify(formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.CopyMoldId = 0
                 doc.$refs.moldlist1.getData();
@@ -951,7 +949,7 @@ export default {
                 doc.edit_loading = false
                 if (res.status == 200) {
                   doc.CopyMoldId = 0
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                   doc.$refs.moldlist1.searchData.PageIndex = 1;
                   doc.$refs.moldlist1.getData();
@@ -981,7 +979,7 @@ export default {
               doc.edit_loading = false;
               if (res.status == 200) {
                 doc.CopyMoldId = 0
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.$refs.moldlist1.getData();
               } else {
@@ -1026,7 +1024,7 @@ export default {
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         this.loadingExcel = false
         if (res.status == 200) {
-          doc.$message.success(doc.$t("UI.Msg_Excel_Success"))
+          doc.$message.success(doc.$t("UI.导入成功"))
           doc.importVisible = false;
           doc.refreshSearch();
         } else {
@@ -1064,22 +1062,22 @@ export default {
       }
       sortFilter.filterConditions = filters;
       this.loadingERPSync = true
-      this.$message.success(doc.$t("UI.Msg_Excel_ExportSuccess"))
+      this.$message.success(doc.$t("UI.导出成功"))
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           var result = JSON.parse(res.data).Collection;
           var aoa = [
             ['MoldCode', 'MoldName', 'DigitalEntityTypeName', 'Manufacturer', 'MfdDate', 'StandardWorkTimes', 'Depth', 'Width', 'Height', 'CavityCount', 'UsefulCavityCount', ''],
-            ['编码', '名称', '模具类型', '制造商', '生产日期', '标准工作次数', '长', '宽', '高', '穴数', '有用穴数', '寿命']
+            [this.$t('UI.编码'), this.$t('UI.名称'), this.$t('UI.模具类型'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.标准工作次数'), this.$t('UI.长'), this.$t('UI.宽'), this.$t('UI.高'), this.$t('UI.穴数'), this.$t('UI.有用穴数'), this.$t('UI.寿命')]
           ];
           for (var i = 0; i < result.length; i++) {
             // result[i].MoldPositionName = result[i].MoldDefaultPosition && result[i].MoldDefaultPosition.length > 0 ? result[i].MoldDefaultPosition[0].MoldPositionCode : ""
-            // let MoldRunningStatus = result[i].MoldRunningStatus == 100 ? "等待" : result[i].MoldRunningStatus == 200 ? "运行" : result[i].MoldRunningStatus == 300 ? "故障" : result[i].MoldRunningStatus == 310 ? "保养" : result[i].MoldRunningStatus == 500 ? "报废" : "-"
+            // let MoldRunningStatus = result[i].MoldRunningStatus == 100 ? this.$t('UI.等待') : result[i].MoldRunningStatus == 200 ? this.$t('UI.运行') : result[i].MoldRunningStatus == 300 ? this.$t('UI.故障') : result[i].MoldRunningStatus == 310 ? this.$t('UI.保养') : result[i].MoldRunningStatus == 500 ? this.$t('UI.报废') : "-"
             let arr = [result[i].MoldCode, result[i].MoldName, result[i].DigitalEntityTypeName, result[i].Manufacturer, this.$moment(result[i].MfdDate).format("YYYY-MM-DD"), result[i].StandardWorkTimes, result[i].Depth, result[i].Width, result[i].Height, result[i].CavityCount, result[i].UsefulCavityCount, this.getPercent(result[i])]
             aoa.push(arr)
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-          let excelNmae = "模具" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+          let excelNmae = this.$t('UI.模具') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
           this.loadingERPSync = false
         } else {

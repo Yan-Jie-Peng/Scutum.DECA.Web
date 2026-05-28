@@ -3,7 +3,7 @@
     <div class="container">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="工厂模型" :show-quick="false" :show-query="false" :show-refresh="false">
+          <SearchToolbar :title="$t('UI.工厂模型')" :show-quick="false" :show-query="false" :show-refresh="false">
           </SearchToolbar>
           <el-tree ref="tree" :data="treeData" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
             <!--background:#f3f3f3 :props="defaultProps" -->

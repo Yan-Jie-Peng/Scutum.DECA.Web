@@ -18,7 +18,7 @@ export function print(templateId, printData) {
       hiprintTemplate = new hiprint.PrintTemplate({
         template: _customPrintJson,
       });
-      hiprintTemplate.print2(printData, { printer: "", title: '打印' });
+      hiprintTemplate.print2(printData, { printer: "", title: i18n.global.t('UI.打印') });
     } else {
       let str = vue.resMessage(res);
       vue.$message.error(str);
@@ -42,7 +42,7 @@ export function print1(templateId, printData) {
       hiprintTemplate = new hiprint.PrintTemplate({
         template: _customPrintJson,
       });
-      hiprintTemplate.print(printData, { printer: "", title: '打印' });
+      hiprintTemplate.print(printData, { printer: "", title: i18n.global.t('UI.打印') });
     } else {
       let str = vue.resMessage(res);
       vue.$message.error(str);

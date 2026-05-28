@@ -1,20 +1,20 @@
 ﻿<template>
   <!-- 单选和多选点位 -->
   <div>
-    <el-dialog :title="title" class="dialog-medium" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" class="dialog-medium" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
       <el-form label-width="100px" v-loading="innerLoading">
         <div style="display:flex;justify-content:right;margin-bottom:10px">
-          <el-input placeholder="点位名称" style="width:200px;margin-right:10px" v-model="dialogSearch.TagName" clearable></el-input>
-          <el-button @click="InitData">查询</el-button>
+          <el-input :placeholder="$t('UI.点位名称')" style="width:200px;margin-right:10px" v-model="dialogSearch.TagName" clearable></el-input>
+          <el-button @click="InitData">{{ $t('UI.查询') }}</el-button>
         </div>
         <!--@*引用内容*@-->
         <div class="border reference">
           <!--@*明细列表*@-->
-          <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -200" row-key="ParamId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -200" row-key="ParamId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.没有数据')">
             <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column prop="TagName" :label="$t('UI.Ctl_DeviceTag_TagName_Title')"> </el-table-column>
-            <el-table-column prop="TagAddress" :label="$t('UI.Ctl_DeviceTag_TagAddress_Title')"> </el-table-column>
-            <el-table-column prop="Memo" label="点位别名"> </el-table-column>
+            <el-table-column prop="TagName" :label="$t('UI.点位名称')"> </el-table-column>
+            <el-table-column prop="TagAddress" :label="$t('UI.点位地址')"> </el-table-column>
+            <el-table-column prop="Memo" :label="$t('UI.点位别名')"> </el-table-column>
           </el-table>
           <div class="pagination">
             <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="dialogSearch.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="dialogSearch.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
@@ -23,8 +23,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -61,7 +61,7 @@ export default {
       default: false,
     },
     title: {
-      default: "选择点位"
+      default: 'UI.选择点位'
     },
     filters: {
       default: [],

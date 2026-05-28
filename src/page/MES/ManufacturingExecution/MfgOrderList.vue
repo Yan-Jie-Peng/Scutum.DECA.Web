@@ -2,50 +2,50 @@
   <div style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
       <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column label="序号" width="55">
+        <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
-        <el-table-column prop="ProdOrderNo" width="160" label="销售订单号">
+        <el-table-column prop="ProdOrderNo" width="160" :label="$t('UI.销售订单号')">
         </el-table-column>
-        <el-table-column label="订单号" prop="MfgOrderNo" width="165"> </el-table-column>
-        <el-table-column label="订单状态" prop="MfgOrderStatus" width="80">
+        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
+        <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
           <template #default="{row}">
-            <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">等待中</div>
-            <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-purple">已下达</div>
-            <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">进行中</div>
-            <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">已完工</div>
-            <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">已关闭</div>
+            <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+            <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
+            <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+            <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
+            <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="订单类型" prop="MfgOrderTypeId" width="135">
+        <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">
           <template #default="{row}">
             {{getMfgOrderType(row)}}
           </template>
         </el-table-column>
-        <el-table-column label="订单日期" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-        <el-table-column label="区域" prop="AreaName" width="120px"> </el-table-column>
-        <el-table-column label="产品编码" prop="ProductCode"> </el-table-column>
-        <el-table-column label="产品名称" prop="ProductName"> </el-table-column>
-        <el-table-column label="规格型号" prop="ProductModelNo"> </el-table-column>
-        <el-table-column label="数量" prop="Qty" width="80"> </el-table-column>
-        <el-table-column label="单位" prop="ProductUnitName" width="80"> </el-table-column>
+        <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
+        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+        <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
+        <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
+        <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
         <!-- <el-table-column label="工艺路线" prop="RoutingName"> </el-table-column> -->
 
-        <el-table-column label="计划开始时间" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-        <el-table-column label="计划结束时间" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" width="80" align="center">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                 <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  {{$t('UI.编辑')}}</el-button>
                 <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                  {{$t('UI.Func_Check_Title')}}</el-button>
+                  {{$t('UI.审核')}}</el-button>
                 <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                  {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                  {{$t('UI.撤审')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                  {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                  {{$t('UI.删除')}}</el-button>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -111,7 +111,7 @@ export default {
         var url = '/api/OrderMgmt/CheckMfgOrder';
         doc.$http.get(url, { 'id': row.MfgOrderId, 'operatorId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+            doc.$message.success(doc.$t("UI.审核成功"));
             doc.$bus.$emit("refreshMfgOrder")
             doc.getData()
           } else {
@@ -127,7 +127,7 @@ export default {
         var url = '/api/OrderMgmt/UnCheckMfgOrder';
         doc.$http.get(url, { 'id': row.MfgOrderId, 'operatorId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+            doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.$bus.$emit("refreshMfgOrder")
             doc.getData()
           }
@@ -144,7 +144,7 @@ export default {
         var url = '/api/OrderMgmt/DeleteMfgOrderById';
         doc.$http.get(url, { 'id': row.MfgOrderId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.$bus.$emit("refreshMfgOrder")
             doc.getData()
           }
@@ -197,7 +197,7 @@ export default {
     InitData: function () {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }, { FieldName: "MfgOrderId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -220,7 +220,9 @@ export default {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
-        filters.push({ FieldName: 'MfgOrderStatus', FieldValues: this.type, Operator: 'Or' })
+        if (this.type && this.type.length > 0) {
+          filters.push({ FieldName: 'MfgOrderStatus', FieldValues: this.type, Operator: 'Or' })
+        }
         sortFilter.filterConditions = filters
         this.loading = true
         let URL;

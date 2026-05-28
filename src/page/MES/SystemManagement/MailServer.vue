@@ -3,63 +3,60 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <!-- <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default={$index}>{{  $index+1 }}</template>
           </el-table-column>
-          <el-table-column prop="SmtpHost" label="SMTP服务器">
+          <el-table-column prop="SmtpHost" :label="$t('UI.SMTP服务器')">
           </el-table-column>
-          <el-table-column prop="SmtpPort" label="SMTP端口号">
+          <el-table-column prop="SmtpPort" :label="$t('UI.SMTP端口号')">
           </el-table-column>
-          <el-table-column prop="SmtpUseSSL" label="是否加密">
+          <el-table-column prop="SmtpUseSSL" :label="$t('UI.是否加密')">
             <template #default="{row,$index}">
               <div>
                 <el-switch disabled v-model="row.SmtpUseSSL"></el-switch>
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="UserName" label="邮箱账号">
+          <el-table-column prop="UserName" :label="$t('UI.邮箱账号')">
           </el-table-column>
-          <el-table-column prop="Password" label="邮箱密码">
+          <el-table-column prop="Password" :label="$t('UI.邮箱密码')">
           </el-table-column>
-          <el-table-column prop="IsDefault" label="是否默认">
+          <el-table-column prop="IsDefault" :label="$t('UI.是否默认')">
             <template #default="{row,$index}">
               <div>
                 <el-switch disabled v-model="row.IsDefault"></el-switch>
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="IsEnable" label="是否可用">
+          <el-table-column prop="IsEnable" :label="$t('UI.是否可用')">
             <template #default="{row,$index}">
               <div>
                 <el-switch disabled v-model="row.IsEnable"></el-switch>
               </div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="90" align="center">
+          <el-table-column :label="$t('UI.操作')" width="90" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <el-button text class="main-operation-button" @click="handleEnable($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{row.IsEnable?"禁用":"启用"}}</el-button>
-                  <el-button text class="main-operation-button" @click="handleDefault($index, row)" v-if="!row.IsDefault" :disabled="DisabledBtn(suffix+'Edit')">
-                    设为默认</el-button>
+                  <el-button text class="main-operation-button" @click="handleDefault($index, row)" v-if="!row.IsDefault" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设为默认') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -76,7 +73,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="邮箱服务" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.邮箱服务')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="110px" :rules="ruleForm">
         <el-row :gutter="10">
           <!-- <el-col :span="12">
@@ -85,42 +82,42 @@
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
-            <el-form-item label="SMTP服务器" prop="SmtpHost">
+            <el-form-item :label="$t('UI.SMTP服务器')" prop="SmtpHost">
               <el-input v-model="formData.SmtpHost" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="SMTP端口号" prop="SmtpPort">
+            <el-form-item :label="$t('UI.SMTP端口号')" prop="SmtpPort">
               <el-input v-model="formData.SmtpPort" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="是否加密" prop="SmtpUseSSL">
+            <el-form-item :label="$t('UI.是否加密')" prop="SmtpUseSSL">
               <el-switch v-model="formData.SmtpUseSSL"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="邮箱账号" prop="UserName">
+            <el-form-item :label="$t('UI.邮箱账号')" prop="UserName">
               <el-input v-model="formData.UserName" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="邮箱密码" prop="Password">
+            <el-form-item :label="$t('UI.邮箱密码')" prop="Password">
               <el-input v-model="formData.Password" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="是否默认" prop="IsDefault">
+            <el-form-item :label="$t('UI.是否默认')" prop="IsDefault">
               <el-switch v-model="formData.IsDefault" autocomplete="off"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="是否可用" prop="IsEnable">
+            <el-form-item :label="$t('UI.是否可用')" prop="IsEnable">
               <el-switch v-model="formData.IsEnable" autocomplete="off"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 4 }" v-model="formData.Memo" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
@@ -129,8 +126,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -147,7 +144,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: ""
         },
 
@@ -164,16 +161,16 @@ export default {
       tableData: [],
       ruleForm: {
         SmtpHost: [
-          { required: true, message: "请输入SMTP服务器", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入SMTP服务器'), trigger: "change" }
         ],
         SmtpPort: [
-          { required: true, message: "请输入SMTP端口号", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入SMTP端口号'), trigger: "change" }
         ],
         Password: [
-          { required: true, message: "请输入邮箱密码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入邮箱密码'), trigger: "change" }
         ],
         UserName: [
-          { required: true, message: "请输入邮箱账号", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入邮箱账号'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -247,7 +244,7 @@ export default {
         var url = "/api/MailServer/DeleteById";
         doc.$http.get(url, { id: row.MailServerId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -273,7 +270,7 @@ export default {
       var url = !row.IsEnable ? "/api/MailServer/EnableById" : "/api/MailServer/DisableById";
       this.$http.get(url, { id: row.MailServerId }).then(res => {
         if (res.status == 200) {
-          this.$message.success("操作成功");
+          this.$message.success(this.$t('UI.操作成功'));
           this.getData();
         } else {
           this.$message.error(this.resMessage(res));
@@ -284,7 +281,7 @@ export default {
       var url = "/api/MailServer/DefaultById";
       this.$http.get(url, { id: row.MailServerId }).then(res => {
         if (res.status == 200) {
-          this.$message.success("操作成功");
+          this.$message.success(this.$t('UI.操作成功'));
           this.getData();
         } else {
           this.$message.error(this.resMessage(res));
@@ -317,7 +314,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.MailServerId) {
                 doc.searchData.PageIndex = 1;

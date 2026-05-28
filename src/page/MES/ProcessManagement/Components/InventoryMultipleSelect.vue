@@ -4,24 +4,22 @@
       <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
       <el-form-item v-if="putType != 1">
         <div style="display: flex;justify-content:right;width: 100%;">
-          <el-select v-if="filterItems.indexOf('InventoryTypeId')>-1" v-model="searchData.InventoryTypeId" style="width:130px;margin-right:10px" clearable placeholder="类型">
+          <el-select v-if="filterItems.indexOf('InventoryTypeId')>-1" v-model="searchData.InventoryTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
             <el-option v-for="item in InventoryTypeList" :key="item.InventoryTypeId" :value="item.InventoryTypeId" :label="item.InventoryTypeName"></el-option>
           </el-select>
-          <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" placeholder="产品编码" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
-          <!-- <input type="text" v-model="searchData.InventoryCode" placeholder="产品编码"> -->
-          <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" placeholder="产品名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-          <div class="search-btn-popover" @click="refreshSearch">
-            查询
-          </div>
+          <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+          <!-- <input type="text" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')"> -->
+          <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" :placeholder="$t('UI.产品名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+          <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </div>
       </el-form-item>
 
       <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="InventoryId" @selection-change="handleSelectChange" @select="handleSelect">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
-        <el-table-column property="InventoryCode" label="产品编码" />
-        <el-table-column property="InventoryName" label="产品名称" />
-        <el-table-column property="InventoryModelNo" label="产品规格" />
-        <el-table-column property="" label="配比(存货数量/产品数量)" v-if="putType == 1">
+        <el-table-column property="InventoryCode" :label="$t('UI.产品编码')" />
+        <el-table-column property="InventoryName" :label="$t('UI.产品名称')" />
+        <el-table-column property="InventoryModelNo" :label="$t('UI.产品规格')" />
+        <el-table-column property="" :label="$t('UI.配比(存货数量/产品数量)')" v-if="putType == 1">
           <template #default="{row}">
             {{ row.NQuantity }} / {{ row.DQuantity }}
           </template>
@@ -32,8 +30,8 @@
       </div>
     </div>
     <div style="width:100%;text-align:right;padding-top:20px">
-      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
     </div>
   </div>
 </template>
@@ -69,7 +67,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "产品名称",
+      default: 'UI.产品名称',
     },
     ProductId: {
       default: "",
@@ -326,7 +324,7 @@ export default {
     },
     saveEdit() {
       if (this.type == 'Output' && this.selectedData.length > 1) {
-        this.$message.error("产出不能超过1个")
+        this.$message.error(this.$t('UI.产出不能超过1个'))
         return
       }
       if (this.type == 'Output') {

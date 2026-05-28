@@ -3,64 +3,62 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-select placeholder="产品" v-model="searchData.ProductId" filterable clearable>
+              <el-select :placeholder="$t('UI.产品')" v-model="searchData.ProductId" filterable clearable>
                 <el-option v-for="(item, index) in InventoryList" :key="index" :value="item.InventoryId" :label="item.InventoryName"></el-option>
               </el-select>
             </div>
             <div class="t-search-out2">
-              <el-select placeholder="工厂模型" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
+              <el-select :placeholder="$t('UI.工厂模型')" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
                 <el-option v-for="(item, index) in PhysicalModelTypeList" :key="index" :value="item.Key" :label="item.Description"></el-option>
               </el-select>
             </div>
             <div class="t-search-out2">
-              <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
               </el-select>
-              <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               </el-select>
             </div>
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{height:$store.state.maxTableHeight+'px'}">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="80">
+          <el-table-column :label="$t('UI.序号')" width="80">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column label="产品" prop="ProductName">
+          <el-table-column :label="$t('UI.产品')" prop="ProductName">
           </el-table-column>
-          <el-table-column label="工厂模型" prop="PhysicalModelType">
+          <el-table-column :label="$t('UI.工厂模型')" prop="PhysicalModelType">
             <template #default="{row}">{{tablePhysicalModelType(row)}}</template>
           </el-table-column>
-          <el-table-column label="工厂对象" prop="PhysicalModelId">
+          <el-table-column :label="$t('UI.工厂对象')" prop="PhysicalModelId">
             <template #default="{row}">{{tablePhysicalModel(row)}}</template>
           </el-table-column>
-          <el-table-column label="指标名称" prop="IndicatorName"> </el-table-column>
-          <el-table-column label="最小值" prop="LowestThreshold"> </el-table-column>
-          <el-table-column label="最大值" prop="HighestThreshold"> </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.指标名称')" prop="IndicatorName"> </el-table-column>
+          <el-table-column :label="$t('UI.最小值')" prop="LowestThreshold"> </el-table-column>
+          <el-table-column :label="$t('UI.最大值')" prop="HighestThreshold"> </el-table-column>
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -76,60 +74,60 @@
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="产品:" prop="ProductId">
-              <el-select v-model="formData.ProductId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId">
+              <el-select v-model="formData.ProductId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in InventoryList" :key="item.InventoryId" :value="item.InventoryId" :label="item.InventoryName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="工厂模型:" prop="PhysicalModelType">
-              <el-select v-model="formData.PhysicalModelType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectPhysicalModelType">
+            <el-form-item :label="$t('UI.工厂模型') + ':'" prop="PhysicalModelType">
+              <el-select v-model="formData.PhysicalModelType" filterable clearable :placeholder="$t('UI.请选择')" @change="selectPhysicalModelType">
                 <el-option v-for="item in PhysicalModelTypeList" :key="item.Key" :value="item.Key" :label="item.Description"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="工厂对象" prop="PhysicalModelId">
-              <el-select v-if="formData.PhysicalModelType==1003" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.工厂对象')" prop="PhysicalModelId">
+              <el-select v-if="formData.PhysicalModelType==1003" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
               </el-select>
-              <el-select v-else-if="formData.PhysicalModelType==1002" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select v-else-if="formData.PhysicalModelType==1002" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
-              <el-select v-else-if="formData.PhysicalModelType==1001" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select v-else-if="formData.PhysicalModelType==1001" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
-              <el-select v-else-if="formData.PhysicalModelType==1000" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select v-else-if="formData.PhysicalModelType==1000" v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
               </el-select>
-              <el-select v-else v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select v-else v-model="formData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="指标名称:" prop="IndicatorId">
-              <el-select v-model="formData.IndicatorId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.指标名称') + ':'" prop="IndicatorId">
+              <el-select v-model="formData.IndicatorId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in IndicatorList" :key="item.IndicatorId" :value="item.IndicatorId" :label="item.IndicatorName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="最小值:" prop="LowestThreshold">
-              <el-input v-model="formData.LowestThreshold" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.最小值') + ':'" prop="LowestThreshold">
+              <el-input v-model="formData.LowestThreshold" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="最大值:" prop="HighestThreshold">
-              <el-input v-model="formData.HighestThreshold" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.最大值') + ':'" prop="HighestThreshold">
+              <el-input v-model="formData.HighestThreshold" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">确 定</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -144,7 +142,7 @@ export default {
       activeName: "first",
       optionData0: [
         {
-          label: "指标名称",
+          label: this.$t('UI.指标名称'),
           value: "IndicatorName"
         },
       ],
@@ -162,22 +160,22 @@ export default {
       },
       ruleForm: {
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         LowestThreshold: [
-          { required: true, message: "请填写最小值", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写最小值'), trigger: "change" }
         ],
         HighestThreshold: [
-          { required: true, message: "请填写最大值", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写最大值'), trigger: "change" }
         ],
         IndicatorId: [
-          { required: true, message: "请选择指标", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择指标'), trigger: "change" }
         ],
         PhysicalModelType: [
-          { required: true, message: "请选择工厂模型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工厂模型'), trigger: "change" }
         ],
         PhysicalModelId: [
-          { required: true, message: "请选择工厂对象", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工厂对象'), trigger: "change" }
         ]
       },
       PhysicalModelTypeList: [],
@@ -447,7 +445,7 @@ export default {
     },
 
     handleAdd() {
-      this.dialogName = this.$t("UI.Func_Add_Title");
+      this.dialogName = this.$t("UI.新增");
       this.editVisible = true;
       this.activeName = "first"
       this.$forceUpdate();
@@ -459,7 +457,7 @@ export default {
     },
     //编辑
     handleEdit(index, row) {
-      this.dialogName = this.$t("UI.Func_Update_Title");
+      this.dialogName = this.$t("UI.编辑");
       var doc = this;
       this.activeName = "first"
       doc.editVisible = true;
@@ -478,7 +476,7 @@ export default {
         var url = "/api/IndicatorPhysicalToProduct/DeleteById";
         doc.$http.get(url, { id: row.IndicatorPhysicalToProductId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData()
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -502,7 +500,7 @@ export default {
             .then((res) => {
               this.edit_loading = false;
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false
                 doc.getData()
               } else {

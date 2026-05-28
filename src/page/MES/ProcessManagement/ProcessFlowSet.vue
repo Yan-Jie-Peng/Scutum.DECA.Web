@@ -4,15 +4,15 @@
       <!-- <div class="t-search-out1" v-if="!canEdit">
         <newOption v-model="searchData.ProcessFlowId" placeholder="版本" :optionData="VersionInfoList" :clearable="false" value="ProcessFlowId" label="ProcessFlowVersion" @changeSelect="changeSelect0"></newOption>
       </div> -->
-      <el-button @click="check(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='100'" :disabled="DisabledBtn(suffix+'Audit')">审核</el-button>
-      <el-button @click="uncheck(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='200'" :disabled="DisabledBtn(suffix+'Audit')">撤审</el-button>
+      <el-button @click="check(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='100'" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+      <el-button @click="uncheck(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='200'" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
       <!-- <el-button @click="publish(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='200'" :disabled="DisabledBtn(suffix+'Publish')">发布</el-button>
       <el-button @click="unpublish(formData.ProcessFlowId)" v-if="!canEdit&&formData.ProcessFlowStatus=='300'" :disabled="DisabledBtn(suffix+'Publish')">撤销发布</el-button> -->
-      <el-button type="primary" @click="save" :loading="edit_loading" v-if="canEdit" :disabled="DisabledBtn(suffix+'Edit')">保存</el-button>
+      <el-button type="primary" @click="save" :loading="edit_loading" v-if="canEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
     </div>
     <div class="crumbs">
       <el-breadcrumb :separator-icon="ArrowRight">
-        <el-breadcrumb-item :to="{ path: '/ProcessFlow' }">工艺路线</el-breadcrumb-item>
+        <el-breadcrumb-item :to="{ path: '/ProcessFlow' }">{{ $t('UI.工艺路线') }}</el-breadcrumb-item>
         <el-breadcrumb-item>
           {{ name }}
         </el-breadcrumb-item>
@@ -20,7 +20,7 @@
     </div>
     <div class="container-main" v-loading="loading">
       <div class="main-left">
-        <div class="left-title">工艺基本信息</div>
+        <div class="left-title">{{ $t('UI.工艺基本信息') }}</div>
         <draggable :list="ProcessList" item-key="index" class="list-group" :scroll="true" animation="500" @choose="choose">
           <template #item="{ element,index }">
             <div class="list-group-item">
@@ -30,9 +30,9 @@
                 <i class="s-iconfont s-icon-gengduo3 handle"></i>
                 <el-tooltip placement="bottom" effect="light" v-if="canEdit">
                   <template #content>
-                    <div class="main-operation-button" @click="upAdd(index, element)">向上添加</div>
-                    <div class="main-operation-button" @click="downAdd(index, element)">向下添加</div>
-                    <div class="main-operation-button" @click="handleDelete(index, element)">删除工序</div>
+                    <div class="main-operation-button" @click="upAdd(index, element)">{{ $t('UI.向上添加') }}</div>
+                    <div class="main-operation-button" @click="downAdd(index, element)">{{ $t('UI.向下添加') }}</div>
+                    <div class="main-operation-button" @click="handleDelete(index, element)">{{ $t('UI.删除工序') }}</div>
                   </template>
                   <div>
                     <i class="s-iconfont s-icon-gengduo4"></i>
@@ -40,16 +40,16 @@
                 </el-tooltip>
               </div>
               <div class="item-main">
-                <div>基本信息</div>
-                <div>设备</div>
-                <div v-if="$store.state.SystemSettingArgs&&$store.state.SystemSettingArgs.EnableMoldManagement==true">模具</div>
-                <div>工序SOP</div>
-                <div>工序参数项</div>
+                <div>{{ $t('UI.基本信息') }}</div>
+                <div>{{ $t('UI.设备') }}</div>
+                <div v-if="$store.state.SystemSettingArgs&&$store.state.SystemSettingArgs.EnableMoldManagement==true">{{ $t('UI.模具') }}</div>
+                <div>{{ $t('UI.工序SOP') }}</div>
+                <div>{{ $t('UI.工序参数项') }}</div>
               </div>
             </div>
           </template>
         </draggable>
-        <el-button @click="handleAdd" v-if="canEdit">添加工序</el-button>
+        <el-button @click="handleAdd" v-if="canEdit">{{ $t('UI.添加工序') }}</el-button>
       </div>
       <div class="main-right">
         <div class="right-title">工艺路线基本信息
@@ -61,8 +61,8 @@
         <el-form ref="form" :model="formData" label-width="110px" :rules="ruleForm" class="form">
           <el-row :gutter="10">
             <el-col :span="8">
-              <el-form-item label="产品:" prop="ProductId">
-                <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProductName" readonly :disabled="!canEdit">
+              <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId">
+                <el-input :placeholder="$t('UI.请选择')" v-model="formData.ProductName" readonly :disabled="!canEdit">
                   <template #append>
                     <el-button @click="showProduct" icon="el-icon-search"></el-button>
                   </template>
@@ -90,17 +90,17 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="工艺路线名称:" prop="ProcessFlowName">
-                <el-input v-model="formData.ProcessFlowName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit" maxlength="50"></el-input>
+              <el-form-item :label="$t('UI.工艺路线名称') + ':'" prop="ProcessFlowName">
+                <el-input v-model="formData.ProcessFlowName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="版本号:" prop="ProcessFlowVersion">
-                <el-input v-model="formData.ProcessFlowVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit" maxlength="25"></el-input>
+              <el-form-item :label="$t('UI.版本号') + ':'" prop="ProcessFlowVersion">
+                <el-input v-model="formData.ProcessFlowVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="25"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+              <el-form-item :label="$t('UI.备注') + ':'">
                 <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
@@ -109,67 +109,67 @@
         <template v-for="(formDataPS,index) in ProcessList" :key="index">
           <div class="right-item" :id="'tab-'+index">
             <div class="right-title">#{{index+1}} 工序
-              <el-button type="text" @click="handleDelete(index,formDataPS)" v-if="canEdit">删除</el-button>
+              <el-button type="text" @click="handleDelete(index,formDataPS)" v-if="canEdit">{{ $t('UI.删除') }}</el-button>
             </div>
             <el-form :ref="'formPS'+index" :model="formDataPS" label-width="100px" :rules="ruleFormPS">
               <el-row :gutter="10">
                 <el-col :span="8">
-                  <el-form-item label="工序编号:" prop="ProcessCode">
-                    <el-input v-model="formDataPS.ProcessCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit" maxlength="25"></el-input>
+                  <el-form-item :label="$t('UI.工序编号') + ':'" prop="ProcessCode">
+                    <el-input v-model="formDataPS.ProcessCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="25"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="工序名称:" prop="ProcessName">
-                    <el-input v-model="formDataPS.ProcessName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit" maxlength="50"></el-input>
+                  <el-form-item :label="$t('UI.工序名称') + ':'" prop="ProcessName">
+                    <el-input v-model="formDataPS.ProcessName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                  <el-form-item :label="$t('UI.备注') + ':'">
                     <el-input type="textarea" autosize v-model="formDataPS.Memo" :disabled="!canEdit" maxlength="500"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-tabs style="position:relative;margin-top:16px">
-                <el-tab-pane label="设备">
-                  <el-table :data="formDataPS.ProcessEquipment" :empty-text="$t('UI.Nav_System_NoRecord')" highlight-current-row header-cell-class-name="table-header">
-                    <el-table-column label="设备名称" width="200px">
+                <el-tab-pane :label="$t('UI.设备')">
+                  <el-table :data="formDataPS.ProcessEquipment" :empty-text="$t('UI.没有数据')" highlight-current-row header-cell-class-name="table-header">
+                    <el-table-column :label="$t('UI.设备名称')" width="200px">
                       <template #default="scope">
-                        <newOptionList :ref="'listSelectEquipment'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.EquipmentId" :filterable="true" :optionData="EquipmentList" value="EquipmentId" :inputArray="EquipmentInputList" :labelArray="EquipmentLabelList" listPosition="right" :loading="loadingEquipment" @changeSelect="EquipmentId=>{scope.row.EquipmentId=EquipmentId}" placeholder="请输入设备编码或名称" :showNumber="100"></newOptionList>
+                        <newOptionList :ref="'listSelectEquipment'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.EquipmentId" :filterable="true" :optionData="EquipmentList" value="EquipmentId" :inputArray="EquipmentInputList" :labelArray="EquipmentLabelList" listPosition="right" :loading="loadingEquipment" @changeSelect="EquipmentId=>{scope.row.EquipmentId=EquipmentId}" :placeholder="$t('UI.请输入设备编码或名称')" :showNumber="100"></newOptionList>
 
-                        <!-- <el-select :disabled="!canEdit" v-model="scope.row.EquipmentId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" style="width:100%">
+                        <!-- <el-select :disabled="!canEdit" v-model="scope.row.EquipmentId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
                           <el-option v-for="item in EquipmentList" :key="item.EquipmentId" :value="item.EquipmentId" :label="item.EquipmentName"></el-option>
                         </el-select> -->
                       </template>
                     </el-table-column>
-                    <el-table-column label="设备编码">
+                    <el-table-column :label="$t('UI.设备编码')">
                       <template #default="scope">
                         {{getRowEquipmentCode(scope.row)}}
                       </template>
                     </el-table-column>
-                    <el-table-column label="前置时间">
+                    <el-table-column :label="$t('UI.前置时间')">
                       <template #default="scope">
-                        <el-input-number v-model="scope.row.PreTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                        <el-input-number v-model="scope.row.PreTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="后置时间">
+                    <el-table-column :label="$t('UI.后置时间')">
                       <template #default="scope">
-                        <el-input-number v-model="scope.row.SubTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                        <el-input-number v-model="scope.row.SubTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="作业周期">
+                    <el-table-column :label="$t('UI.作业周期')">
                       <template #default="scope">
-                        <el-input-number v-model="scope.row.CycleTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                        <el-input-number v-model="scope.row.CycleTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" v-if="canEdit">
                       <template #header>
-                        <el-tooltip content="添加" placement="left">
+                        <el-tooltip :content="$t('UI.添加')" placement="left">
                           <el-button circle icon="el-icon-plus" @click="addProcessEquipment(index,formDataPS)"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
                         <div class="table-set-btn">
-                          <el-button text @click="DeleteProcessEquipment(scope.$index, formDataPS,index)" class="table-btn del-btn">删除</el-button>
+                          <el-button text @click="DeleteProcessEquipment(scope.$index, formDataPS,index)" class="table-btn del-btn">{{ $t('UI.删除') }}</el-button>
                         </div>
                       </template>
                     </el-table-column>
@@ -177,29 +177,29 @@
                 </el-tab-pane>
               </el-tabs>
               <el-tabs style="position:relative;margin-top:16px" v-if="$store.state.SystemSettingArgs&&$store.state.SystemSettingArgs.EnableMoldManagement==true">
-                <el-tab-pane label="模具">
-                  <el-table :data="formDataPS.ProcessMold" :empty-text="$t('UI.Nav_System_NoRecord')" highlight-current-row header-cell-class-name="table-header">
-                    <el-table-column label="模具名称" width="250px">
+                <el-tab-pane :label="$t('UI.模具')">
+                  <el-table :data="formDataPS.ProcessMold" :empty-text="$t('UI.没有数据')" highlight-current-row header-cell-class-name="table-header">
+                    <el-table-column :label="$t('UI.模具名称')" width="250px">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.MoldId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" style="width:100%">
+                        <el-select :disabled="!canEdit" v-model="scope.row.MoldId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
                           <el-option v-for="item in MoldList" :key="item.MoldId" :value="item.MoldId" :label="item.MoldName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
-                    <el-table-column label="模具编码">
+                    <el-table-column :label="$t('UI.模具编码')">
                       <template #default="scope">
                         {{getRowMoldCode(scope.row)}}
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" v-if="canEdit">
                       <template #header>
-                        <el-tooltip content="添加" placement="left">
+                        <el-tooltip :content="$t('UI.添加')" placement="left">
                           <el-button circle icon="el-icon-plus" @click="addProcessMold(index,formDataPS)"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
                         <div class="table-set-btn">
-                          <el-button text @click="DeleteProcessMold(scope.$index, formDataPS,index)" class="table-btn del-btn">删除</el-button>
+                          <el-button text @click="DeleteProcessMold(scope.$index, formDataPS,index)" class="table-btn del-btn">{{ $t('UI.删除') }}</el-button>
                         </div>
                       </template>
                     </el-table-column>
@@ -209,24 +209,24 @@
 
               <el-tabs style="position:relative;margin-top:16px">
                 <el-tab-pane label="SOP">
-                  <el-table :data="formDataPS.ProcessSop" :empty-text="$t('UI.Nav_System_NoRecord')" highlight-current-row header-cell-class-name="table-header">
-                    <el-table-column label="序号" width="250px">
+                  <el-table :data="formDataPS.ProcessSop" :empty-text="$t('UI.没有数据')" highlight-current-row header-cell-class-name="table-header">
+                    <el-table-column :label="$t('UI.序号')" width="250px">
                       <template #default="scope">
-                        <el-input-number v-model="scope.row.ProcessSopSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                        <el-input-number v-model="scope.row.ProcessSopSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="名称">
+                    <el-table-column :label="$t('UI.名称')">
                       <template #default="scope">
-                        <el-input v-model="scope.row.ProcessSopName" :disabled="!canEdit" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                        <el-input v-model="scope.row.ProcessSopName" :disabled="!canEdit" :placeholder="$t('UI.输入文本')"></el-input>
                       </template>
                     </el-table-column>
-                    <el-table-column label="文件上传">
+                    <el-table-column :label="$t('UI.文件上传')">
                       <template #default="scope">
                         <div v-if="scope.row&&scope.row.ProcessSopFile">
                           <div v-if="canEdit" style="display:flex">
                             <el-input class="file-input" style="margin-right:4px" readonly v-model="scope.row.ProcessSopFile.FileName" @click="openFileInput(scope.row.ProcessSopFile)"></el-input>
                             <el-upload :ref="'upload_'+index+'_'+scope.$index" action="" accept=".pdf" :show-file-list="false" :limit="1" :on-exceed="(val)=>handleExceed(val,scope.$index,index)" :http-request="imgUploadUrl" :on-change="(val)=>changeFile(val,scope.$index,index)">
-                              <el-button type="primary" :loading="loadingObj[index+'_'+scope.$index]">浏览</el-button>
+                              <el-button type="primary" :loading="loadingObj[index+'_'+scope.$index]">{{ $t('UI.浏览') }}</el-button>
                             </el-upload>
                           </div>
                           <div v-else @click="openFile(scope.row.ProcessSopFile)" :style="{'text-decoration': scope.row.ProcessSopFile.FileName?'underline':'none',cursor:scope.row.ProcessSopFile.FileName?'pointer':'default'}">{{scope.row.ProcessSopFile.FileName?scope.row.ProcessSopFile.FileName:"无"}}
@@ -234,20 +234,20 @@
                         </div>
                       </template>
                     </el-table-column>
-                    <el-table-column label="备注">
+                    <el-table-column :label="$t('UI.备注')">
                       <template #default="scope">
-                        <el-input v-model="scope.row.Memo" :disabled="!canEdit" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                        <el-input v-model="scope.row.Memo" :disabled="!canEdit" :placeholder="$t('UI.输入文本')"></el-input>
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" v-if="canEdit">
                       <template #header>
-                        <el-tooltip content="添加" placement="left">
+                        <el-tooltip :content="$t('UI.添加')" placement="left">
                           <el-button circle icon="el-icon-plus" @click="addProcessSop(index,formDataPS)"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
                         <div class="table-set-btn">
-                          <el-button text @click="DeleteProcessSop(scope.$index, formDataPS,index)" class="table-btn del-btn">删除</el-button>
+                          <el-button text @click="DeleteProcessSop(scope.$index, formDataPS,index)" class="table-btn del-btn">{{ $t('UI.删除') }}</el-button>
                         </div>
                       </template>
                     </el-table-column>
@@ -255,36 +255,36 @@
                 </el-tab-pane>
               </el-tabs>
               <el-tabs style="position:relative;margin-top:16px">
-                <el-tab-pane label="参数项">
-                  <el-table :data="formDataPS.ProcessParamItem" :empty-text="$t('UI.Nav_System_NoRecord')" highlight-current-row header-cell-class-name="table-header">
-                    <el-table-column label="参数名" width="250px">
+                <el-tab-pane :label="$t('UI.参数项')">
+                  <el-table :data="formDataPS.ProcessParamItem" :empty-text="$t('UI.没有数据')" highlight-current-row header-cell-class-name="table-header">
+                    <el-table-column :label="$t('UI.参数名')" width="250px">
                       <template #default="scope">
-                        <newOptionList :ref="'listSelectParam'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.EquipmentParamId" :filterable="true" :optionData="EquipmentParamList" value="EquipmentParamId" :inputArray="EquipmentParamInputList" :labelArray="EquipmentParamLabelList" listPosition="right" :loading="loadingParam" @changeSelect="EquipmentParamId=>{scope.row.EquipmentParamId=EquipmentParamId}" placeholder="请输入参数名称" :showNumber="100"></newOptionList>
+                        <newOptionList :ref="'listSelectParam'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.EquipmentParamId" :filterable="true" :optionData="EquipmentParamList" value="EquipmentParamId" :inputArray="EquipmentParamInputList" :labelArray="EquipmentParamLabelList" listPosition="right" :loading="loadingParam" @changeSelect="EquipmentParamId=>{scope.row.EquipmentParamId=EquipmentParamId}" :placeholder="$t('UI.请输入参数名称')" :showNumber="100"></newOptionList>
 
-                        <!-- <el-select :disabled="!canEdit" v-model="scope.row.EquipmentParamId" remote :remote-method="remoteMethod" :loading="loading0" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" style="width:100%">
+                        <!-- <el-select :disabled="!canEdit" v-model="scope.row.EquipmentParamId" remote :remote-method="remoteMethod" :loading="loading0" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
                           <el-option v-for="item in list" :key="item.EquipmentParamId" :value="item.EquipmentParamId" :label="item.EquipmentParamName"></el-option>
                         </el-select> -->
                       </template>
                     </el-table-column>
-                    <el-table-column label="参数编码">
+                    <el-table-column :label="$t('UI.参数编码')">
                       <template #default="scope">
                         {{getRowParamItem(scope.row)}}
                       </template>
                     </el-table-column>
-                    <el-table-column label="参数值">
+                    <el-table-column :label="$t('UI.参数值')">
                       <template #default="scope">
                         <el-input v-model="scope.row.EquipmentParamValue" :disabled="!canEdit"></el-input>
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" v-if="canEdit">
                       <template #header>
-                        <el-tooltip content="添加" placement="left">
+                        <el-tooltip :content="$t('UI.添加')" placement="left">
                           <el-button circle icon="el-icon-plus" @click="addProcessParamItem(index,formDataPS)"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
                         <div class="table-set-btn">
-                          <el-button text @click="DeleteProcessParamItem(scope.$index, formDataPS,index)" class="table-btn del-btn">删除</el-button>
+                          <el-button text @click="DeleteProcessParamItem(scope.$index, formDataPS,index)" class="table-btn del-btn">{{ $t('UI.删除') }}</el-button>
                         </div>
                       </template>
                     </el-table-column>
@@ -340,21 +340,21 @@ export default {
       },
       ruleForm: {
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" },
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" },
         ],
         ProcessFlowName: [
-          { required: true, message: "请输入工艺名称", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入工艺名称'), trigger: "change" },
         ],
         ProcessFlowVersion: [
-          { required: true, message: "请输入工艺版本", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入工艺版本'), trigger: "change" },
         ],
       },
       ruleFormPS: {
         ProcessCode: [
-          { required: true, message: "请填写工序编号", trigger: "change" },
+          { required: true, message: this.$t('UI.请填写工序编号'), trigger: "change" },
         ],
         ProcessName: [
-          { required: true, message: "请填写工序名称", trigger: "change" },
+          { required: true, message: this.$t('UI.请填写工序名称'), trigger: "change" },
         ],
       },
       canEdit: false,
@@ -394,17 +394,17 @@ export default {
     if (this.$route.query.id) {
       if (this.$route.query.show) {
         this.canEdit = false;
-        this.name = "查看";
+        this.name = this.$t('UI.查看');
 
       } else {
         this.canEdit = true;
-        this.name = "编辑";
+        this.name = this.$t('UI.编辑');
       }
       this.formData.ProcessFlowId = this.$route.query.id;
       this.getDetail();
     } else {
       this.canEdit = true;
-      this.name = "新增";
+      this.name = this.$t('UI.新增');
       if (this.$route.query.pid) {
         this.formData.ProductId = parseInt(this.$route.query.pid);
       }
@@ -488,14 +488,14 @@ export default {
       this.loadingObj[index + "_" + scope_index] = true
       this.$uploadAttachment(file, "ProcessSop").then(res => {
         this.loadingObj[index + "_" + scope_index] = false
-        this.$message.success("上传成功")
+        this.$message.success(this.$t('UI.上传成功'))
         this.ProcessList[index].ProcessSop[scope_index].ProcessSopFile.ServerPath = res
         this.ProcessList[index].ProcessSop[scope_index].ProcessSopFile.FileType = ""
       }).catch(() => {
         this.loadingObj[index + "_" + scope_index] = false
         this.ProcessList[index].ProcessSop[scope_index].ProcessSopFile.FileName = ""
         this.loadingObj[index + "_" + scope_index] = false
-        this.$message.error("上传失败，请重新上传");
+        this.$message.error(this.$t('UI.上传失败，请重新上传'));
       })
     },
     openFile(file) {
@@ -728,7 +728,7 @@ export default {
       let d = {
         ProcessSN: "",
         ProcessCode: "",
-        ProcessName: "工序",
+        ProcessName: this.$t('UI.工序'),
         Memo: "",
         ProcessSop: [],
         ProcessEquipment: [],
@@ -741,7 +741,7 @@ export default {
       let d = {
         ProcessSN: "",
         ProcessCode: "",
-        ProcessName: "工序",
+        ProcessName: this.$t('UI.工序'),
         Memo: "",
         ProcessSop: [],
         ProcessEquipment: [],
@@ -754,7 +754,7 @@ export default {
       let d = {
         ProcessSN: "",
         ProcessCode: "",
-        ProcessName: "工序",
+        ProcessName: this.$t('UI.工序'),
         Memo: "",
         ProcessSop: [],
         ProcessEquipment: [],
@@ -824,13 +824,13 @@ export default {
           let ProcessEquipmentArr = []
           for (let j = 0; j < ProcessEquipment.length; j++) {
             if (!ProcessEquipment[j].EquipmentId) {
-              this.$message.warning("工序：" + this.ProcessList[i].ProcessName + " 的设备，第" + (j + 1) + "行不能为空")
+              this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.的设备，第') + (j + 1) + this.$t('UI.行不能为空'))
               return
             }
             ProcessEquipmentArr.push(ProcessEquipment[j].EquipmentId)
           }
           if (new Set(ProcessEquipmentArr).size !== ProcessEquipmentArr.length) {
-            this.$message.warning("工序：" + this.ProcessList[i].ProcessName + "，不能选择重复的设备")
+            this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.，不能选择重复的设备'))
             return
           }
           // 模具判断
@@ -838,13 +838,13 @@ export default {
           let ProcessMoldArr = []
           for (let j = 0; j < ProcessMold.length; j++) {
             if (!ProcessMold[j].MoldId) {
-              this.$message.warning("工序：" + this.ProcessList[i].ProcessName + " 的模具，第" + (j + 1) + "行不能为空")
+              this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.的模具，第') + (j + 1) + this.$t('UI.行不能为空'))
               return
             }
             ProcessMoldArr.push(ProcessMold[j].MoldId)
           }
           if (new Set(ProcessMoldArr).size !== ProcessMoldArr.length) {
-            this.$message.warning("工序：" + this.ProcessList[i].ProcessName + "，不能选择重复的模具")
+            this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.，不能选择重复的模具'))
             return
           }
           // sop
@@ -852,13 +852,13 @@ export default {
           let ProcessSopArr = []
           for (let j = 0; j < ProcessSop.length; j++) {
             if (!ProcessSop[j].ProcessSopName) {
-              this.$message.warning("工序：" + this.ProcessList[i].ProcessName + " 的SOP，第" + (j + 1) + "行名称不能为空")
+              this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.的SOP，第') + (j + 1) + this.$t('UI.行名称不能为空'))
               return
             }
             ProcessSopArr.push(ProcessSop[j].ProcessSopName)
           }
           if (new Set(ProcessSopArr).size !== ProcessSopArr.length) {
-            this.$message.warning("工序：" + this.ProcessList[i].ProcessName + "，SOP名称不能重复")
+            this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.，SOP名称不能重复'))
             return
           }
 
@@ -867,17 +867,17 @@ export default {
           let ProcessParamItemArr = []
           for (let j = 0; j < ProcessParamItem.length; j++) {
             if (!ProcessParamItem[j].EquipmentParamId) {
-              this.$message.warning("工序：" + this.ProcessList[i].ProcessName + " 的参数项，第" + (j + 1) + "行参数不能为空")
+              this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.的参数项，第') + (j + 1) + this.$t('UI.行参数不能为空'))
               return
             }
             if (!ProcessParamItem[j].EquipmentParamValue) {
-              this.$message.warning("工序：" + this.ProcessList[i].ProcessName + " 的参数项，第" + (j + 1) + "行参数值不能为空")
+              this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.的参数项，第') + (j + 1) + this.$t('UI.行参数值不能为空'))
               return
             }
             ProcessParamItemArr.push(ProcessParamItem[j].EquipmentParamId)
           }
           if (new Set(ProcessParamItemArr).size !== ProcessParamItemArr.length) {
-            this.$message.warning("工序：" + this.ProcessList[i].ProcessName + "，不能选择重复的参数")
+            this.$message.warning(this.$t('UI.工序') + this.ProcessList[i].ProcessName + this.$t('UI.，不能选择重复的参数'))
             return
           }
         }
@@ -901,9 +901,9 @@ export default {
           .then((res) => {
             this.edit_loading = false;
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               bus.$emit("update-stdflow", "");
-              if (doc.name == "新增") {
+              if (doc.name == this.$t('UI.新增')) {
 
                 doc.refreshPage();
               }
@@ -926,7 +926,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getDetail();
               bus.$emit("update-stdflow", "");
             } else {
@@ -944,7 +944,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getDetail();
               bus.$emit("update-stdflow", "");
             } else {
@@ -956,9 +956,9 @@ export default {
     //发布
     publish: function (val) {
       var doc = this;
-      this.$confirm("确定要发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -967,7 +967,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("发布成功");
+                doc.$message.success(this.$t('UI.发布成功'));
                 doc.getDetail();
                 bus.$emit("update-stdflow", "");
               } else {
@@ -980,9 +980,9 @@ export default {
     //撤销发布
     unpublish: function (val) {
       var doc = this;
-      this.$confirm("确定要撤销发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -991,7 +991,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("撤销发布成功");
+                doc.$message.success(this.$t('UI.撤销发布成功'));
                 doc.getDetail();
                 bus.$emit("update-stdflow", "");
               } else {

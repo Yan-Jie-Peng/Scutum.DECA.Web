@@ -3,46 +3,44 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" v-has="suffix+'allRead'">全部已读</el-button>
+          <el-button @click="handleAdd" v-has="suffix+'allRead'">{{ $t('UI.全部已读') }}</el-button>
           <el-row class="t-search-container">
             <div style="margin-right:8px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate">
+              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate">
               </el-date-picker>
             </div>
             <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="MessageContent" label="消息内容" width="600px">
+          <el-table-column prop="MessageContent" :label="$t('UI.消息内容')" width="600px">
           </el-table-column>
-          <el-table-column prop="SourceCode" label="事件编码">
+          <el-table-column prop="SourceCode" :label="$t('UI.事件编码')">
           </el-table-column>
-          <el-table-column prop="CreateDateTime" label="发送时间" width="150px">
+          <el-table-column prop="CreateDateTime" :label="$t('UI.发送时间')" width="150px">
             <template #default="scope">
               <div>{{$moment(scope.row.CreateDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="IsRead" label="是否已读">
+          <el-table-column prop="IsRead" :label="$t('UI.是否已读')">
             <template #default="scope">
-              <div v-if="scope.row.IsRead" style="color:#00b100">是</div>
-              <div v-else style="color:#ff0000">否</div>
+              <div v-if="scope.row.IsRead" style="color:#00b100">{{ $t('UI.是') }}</div>
+              <div v-else style="color:#ff0000">{{ $t('UI.否') }}</div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" v-has="suffix+'read'">标为已读</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" v-has="suffix+'read'">{{ $t('UI.标为已读') }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -67,7 +65,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "消息内容",
+          label: this.$t('UI.消息内容'),
           value: "MessageContent"
         },
 
@@ -183,7 +181,7 @@ export default {
         var url = "/api/SystemMessage/DeleteById";
         doc.$http.get(url, { id: row.SystemMessageId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -199,14 +197,14 @@ export default {
     // 编辑操作
     handleEdit(index, row) {
       var doc = this;
-      this.$confirm('确定标为已读吗?', '提示', {
+      this.$confirm(this.$t('UI.确定标为已读吗?'), this.$t('UI.提示'), {
         type: 'warning',
       })
         .then(() => {
           var url = '/api/SystemMessage/Read';
           doc.$http.get(url, { 'id': row.SystemMessageId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("已读成功");
+              doc.$message.success(this.$t('UI.已读成功'));
               doc.getData()
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -229,14 +227,14 @@ export default {
     //添加
     handleAdd() {
       var doc = this;
-      this.$confirm('确定全部已读吗?', '提示', {
+      this.$confirm(this.$t('UI.确定全部已读吗?'), this.$t('UI.提示'), {
         type: 'warning',
       })
         .then(() => {
           var url = '/api/SystemMessage/AllRead';
           doc.$http.get(url, { 'userid': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("全部已读");
+              doc.$message.success(this.$t('UI.全部已读'));
               bus.$emit('update-message')
               doc.getData()
             } else {

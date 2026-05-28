@@ -15,11 +15,9 @@
       </div> -->
       <el-row class="t-search-container" style="position:absolute;right:30px;top:22px;z-index:1">
         <div class="t-search-out2" style="width:300px">
-          <newOption v-model="searchData.MoldId" :filterable="true" placeholder="选择模具" :showNumber="200" :optionData="MoldList" value="MoldId" :inputArray="InventoryInputList" :labelArray="InventoryLabelList"></newOption>
+          <newOption v-model="searchData.MoldId" :filterable="true" :placeholder="$t('UI.选择模具')" :showNumber="200" :optionData="MoldList" value="MoldId" :inputArray="InventoryInputList" :labelArray="InventoryLabelList"></newOption>
         </div>
-        <div class="t-refresh-out" @click="refreshSearch">
-          查询
-        </div>
+        <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
       </el-row>
       <el-tabs v-model="activeName" @tab-click="clickTab">
         <el-tab-pane :label="item.MoldShelvesCode" :name="index+''" v-for="(item,index) in tableDataLeft" :key="item.MoldShelvesId">
@@ -65,11 +63,11 @@
       </div>
 
     </div>
-    <el-dialog class="dialog-small" :append-to-body="false" title="提示" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.提示')" v-model="editVisible" :close-on-click-modal="false">
       <div :loading="loading1"> {{infoMessage}}</div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -318,7 +316,7 @@ export default {
             // result.CurrentPosSourceId = 32
             if (!result.CurrentPosSourceType) {
               this.editVisible = true
-              this.infoMessage = "未查询到该模具的相关信息"
+              this.infoMessage = this.$t('UI.未查询到该模具的相关信息')
               if (result.MoldDefaultPosition && result.MoldDefaultPosition.length > 0) { //跳到默认位置
                 let MoldPositionId = result.MoldDefaultPosition[0].MoldPositionId
                 this.$http.get("/api/MoldPosition/GetPositionById?id=" + MoldPositionId).then(res1 => {

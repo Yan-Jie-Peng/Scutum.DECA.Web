@@ -4,7 +4,7 @@
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
           <!-- <el-button :disabled="DisabledBtn(suffix+'Add')" @click="importExcel">
             导入
@@ -14,18 +14,16 @@
           </el-button> -->
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <newOption v-model="searchData.MoldId" placeholder="模具" :filterable="true" :optionData="MoldList" value="MoldId" label="MoldName"></newOption>
+              <newOption v-model="searchData.MoldId" :placeholder="$t('UI.模具')" :filterable="true" :optionData="MoldList" value="MoldId" label="MoldName"></newOption>
             </div>
             <div class="t-search-out2">
-              <el-input v-model="searchData.StorageCellName" placeholder="位置"></el-input>
+              <el-input v-model="searchData.StorageCellName" :placeholder="$t('UI.位置')"></el-input>
             </div>
             <!-- <div :class="showMoreSearch?'t-moreSearch t-moreSearch-show':'t-moreSearch'" @click="setShowMore">
               <div class='t-moreSearchText'>高级搜索</div>
               <i :class="showMoreSearch?'s-icon-gengduo1-show s-icon-gengduo1 s-iconfont':'s-icon-gengduo1 s-iconfont' "></i>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <!-- <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-more-item">
@@ -43,29 +41,29 @@
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight  + 'px' }">
         <el-table :height="$store.state.maxTableHeight " :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column type="index" :label="$t('UI.Ctl_NO_Title')" width="100px">
+          <el-table-column type="index" :label="$t('UI.序号')" width="100px">
           </el-table-column>
           <!-- <el-table-column prop="业务类型" label="业务类型" v-if="type!='init'">
             <template #default="{row}">
               {{getBusinessType(row)}}
             </template>
           </el-table-column> -->
-          <el-table-column prop="MoldName" label="模具">
+          <el-table-column prop="MoldName" :label="$t('UI.模具')">
           </el-table-column>
-          <el-table-column label="位置">
+          <el-table-column :label="$t('UI.位置')">
             <template #default="{row}">
               {{ row.StorageCellName?row.StorageCellName:row.StorageZoneName}}
             </template>
           </el-table-column>
-          <el-table-column prop="OpUserName" label="操作人">
+          <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
           </el-table-column>
-          <el-table-column prop="OpDateTime" label="操作时间" :formatter="DateTimeFormatHM">
+          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -79,30 +77,30 @@
     <el-dialog class="dialog-small" :append-to-body="false" :title="type=='init'?'模具初始化':type=='in'?'模具入库':type=='out'?'模具出库':''" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <!-- <el-form-item label="业务类型" prop="BusinessType" v-if="type!='init'">
-          <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.BusinessType">
+          <el-select :placeholder="$t('UI.请选择')" v-model="formData.BusinessType">
             <el-option v-for="(item, index) in MoldBusinessTypeList" :key="index" :value="(item.DictionaryKey)" :label="item.DictionaryValue">
             </el-option>
           </el-select>
         </el-form-item> -->
-        <el-form-item label="模具" prop="MoldId">
-          <!-- <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MoldId">
+        <el-form-item :label="$t('UI.模具')" prop="MoldId">
+          <!-- <el-select :placeholder="$t('UI.请选择')" v-model="formData.MoldId">
             <el-option v-for="(item, index) in MoldList" :key="index" :value="item.MoldId" :label="item.MoldName">
             </el-option>
           </el-select> -->
-          <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MoldName" readonly :disabled="!canEdit">
+          <el-input :placeholder="$t('UI.请选择')" v-model="formData.MoldName" readonly :disabled="!canEdit">
             <template #append>
               <el-button @click="showProduct" icon="el-icon-search"></el-button>
             </template>
           </el-input>
         </el-form-item>
-        <el-form-item label="位置" prop="MoldPositionId" v-if="editVisible">
-          <!-- <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MoldPositionId" @change="changeMoldPosition" filterable>
+        <el-form-item :label="$t('UI.位置')" prop="MoldPositionId" v-if="editVisible">
+          <!-- <el-select :placeholder="$t('UI.请选择')" v-model="formData.MoldPositionId" @change="changeMoldPosition" filterable>
             <el-option v-for="(item, index) in MoldPositionList" :key="index" :value="item.MoldPositionId" :label="item.MoldPositionCode">
             </el-option>
           </el-select> -->
           <el-cascader :options="MoldPositionList" v-model="formData.MoldPositionId" clearable :show-all-levels="false" />
         </el-form-item>
-        <el-form-item prop="Memo" label="备注">
+        <el-form-item prop="Memo" :label="$t('UI.备注')">
           <el-input v-model="formData.Memo" type="textarea" :autosize="{ minRows: 1 }">
           </el-input>
         </el-form-item>
@@ -110,9 +108,9 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{
-            $t("UI.Func_Save_Title")
+            $t("UI.确定")
           }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -134,10 +132,10 @@ export default {
       importVisible: false,
       ruleForm: {
         MoldPositionId: [
-          { required: true, message: "请选择位置", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择位置'), trigger: "change" }
         ],
         MoldId: [
-          { required: true, message: "请选择模具", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择模具'), trigger: "change" }
         ],
 
       },
@@ -148,11 +146,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MoldStockRecordCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MoldStockRecordName"
         }
       ],
@@ -375,7 +373,7 @@ export default {
         })
         //存储区
         let obj1 = {
-          label: "存储区",
+          label: this.$t('UI.存储区'),
           type: "StorageZone",
           children: []
         }
@@ -449,7 +447,7 @@ export default {
         var url = "/api/MoldStockRecord/DeleteById";
         doc.$http.get(url, { id: row.MoldStockRecordId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -485,7 +483,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             this.edit_loading = false;
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitData();
             } else {
@@ -552,7 +550,7 @@ export default {
       link.href = this.$store.state.downloadUrl + "/Inventory.xlsx";
       link.style = "visibility:hidden";
       link.download =
-        "模具初始化" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
+        this.$t('UI.模具初始化') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -565,7 +563,7 @@ export default {
       this.importVisible = false;
       return
       if (excelData.length == 0) {
-        this.$message.warn("请先上传导入文件")
+        this.$message.warn(this.$t('UI.请先上传导入文件'))
         return
       }
       var doc = this;
@@ -577,30 +575,30 @@ export default {
         excelData[i].EndDate = this.$moment(
           new Date(Math.round((excelData[i].EndDate - 25569) * 86400 * 1000))
         ).format("YYYY-MM-DD");
-        excelData[i].HasBatch = excelData[i].HasBatch == "是" ? true : false;
+        excelData[i].HasBatch = excelData[i].HasBatch == this.$t('UI.是') ? true : false;
         excelData[i].HasSN =
-          excelData[i].HasSN == "是" ? true : false;
+          excelData[i].HasSN == this.$t('UI.是') ? true : false;
         excelData[i].HasPackage =
-          excelData[i].HasPackage == "是" ? true : false;
+          excelData[i].HasPackage == this.$t('UI.是') ? true : false;
         excelData[i].HasExpDate =
-          excelData[i].HasExpDate == "是" ? true : false;
+          excelData[i].HasExpDate == this.$t('UI.是') ? true : false;
         excelData[i].HasShelfLife =
-          excelData[i].HasShelfLife == "是" ? true : false;
-        excelData[i].IsFIFO = excelData[i].IsFIFO == "是" ? true : false;
-        excelData[i].IsSelf = excelData[i].IsSelf == "是" ? true : false;
+          excelData[i].HasShelfLife == this.$t('UI.是') ? true : false;
+        excelData[i].IsFIFO = excelData[i].IsFIFO == this.$t('UI.是') ? true : false;
+        excelData[i].IsSelf = excelData[i].IsSelf == this.$t('UI.是') ? true : false;
         excelData[i].IsPurchase =
-          excelData[i].IsPurchase == "是" ? true : false;
+          excelData[i].IsPurchase == this.$t('UI.是') ? true : false;
         excelData[i].IsOutsourcing =
-          excelData[i].IsOutsourcing == "是" ? true : false;
-        excelData[i].IsSale = excelData[i].IsSale == "是" ? true : false;
+          excelData[i].IsOutsourcing == this.$t('UI.是') ? true : false;
+        excelData[i].IsSale = excelData[i].IsSale == this.$t('UI.是') ? true : false;
         excelData[i].IsInspection =
-          excelData[i].IsInspection == "是" ? true : false;
+          excelData[i].IsInspection == this.$t('UI.是') ? true : false;
         newExcelData.push(excelData[i]);
       }
       var url = "/api/MasterData/CreateInventoryList";
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         if (res.status == 200) {
-          doc.$message.success("导入成功");
+          doc.$message.success(this.$t('UI.导入成功'));
           doc.importVisible = false;
           doc.InitInventory();
         } else {
@@ -642,10 +640,10 @@ export default {
           var aoa = [
 
             [
-              "模具",
-              "区位",
-              "操作人",
-              "操作时间",
+              this.$t('UI.模具'),
+              this.$t('UI.区位'),
+              this.$t('UI.操作人'),
+              this.$t('UI.操作时间'),
             ],
           ];
 
@@ -662,7 +660,7 @@ export default {
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
           let excelNmae =
-            "模具初始化" +
+            this.$t('UI.模具初始化') +
             this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
             ".xlsx";
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);

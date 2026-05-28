@@ -2,7 +2,7 @@
   <div class="container" v-dialogDrag>
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
-        <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type='primary'>{{$t("UI.Func_Create_Title")}}</el-button>
+        <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type='primary'>{{$t("UI.添加")}}</el-button>
       </div>
     </div>
     <div class="table-main" :style="{height:$store.state.maxTableHeight+'px'}">
@@ -10,32 +10,32 @@
         children: 'children',
         hasChildren: 'hasChildren'
     }">
-        <el-table-column prop="NavItemName" :label="$t('UI.Ctl_NavigationItem_Name_Title')" align="left" width="250"></el-table-column>
-        <el-table-column prop="SystemClient" label="系统客户端" align="center"></el-table-column>
-        <el-table-column prop="SystemModule" label="系统模块" align="center"></el-table-column>
-        <el-table-column prop="NavItemType" label="菜单等级" align="center">
+        <el-table-column prop="NavItemName" :label="$t('UI.菜单名称')" align="left" width="250"></el-table-column>
+        <el-table-column prop="SystemClient" :label="$t('UI.系统客户端')" align="center"></el-table-column>
+        <el-table-column prop="SystemModule" :label="$t('UI.系统模块')" align="center"></el-table-column>
+        <el-table-column prop="NavItemType" :label="$t('UI.菜单等级')" align="center">
           <template v-slot="scope">
             {{getGrade(scope.row)}}
           </template>
         </el-table-column>
-        <el-table-column prop="NavItemIcon" label="图标" align="center">
+        <el-table-column prop="NavItemIcon" :label="$t('UI.图标')" align="center">
           <template v-slot="scope">
             <i :class="'s-iconfont' +' '+scope.row.NavItemIcon"></i>
           </template>
         </el-table-column>
-        <el-table-column prop="NavItemSN" label="显示顺序" align="center"></el-table-column>
-        <el-table-column prop="NavItemAddress" label="路由地址" align="center" width="200"></el-table-column>
-        <el-table-column prop="IsVisible" label="是否显示" align="center">
+        <el-table-column prop="NavItemSN" :label="$t('UI.显示顺序')" align="center"></el-table-column>
+        <el-table-column prop="NavItemAddress" :label="$t('UI.路由地址')" align="center" width="200"></el-table-column>
+        <el-table-column prop="IsVisible" :label="$t('UI.是否显示')" align="center">
           <template v-slot="scope">
-            <span>{{scope.row.IsVisible?"是":"否"}}</span>
+            <span>{{scope.row.IsVisible?$t('UI.是'):$t('UI.否')}}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" align="center" fixed="right">
+        <el-table-column :label="$t('UI.操作')" width="150" align="center" fixed="right">
           <template v-slot="scope">
-            <el-tooltip content="编辑" placement="top">
+            <el-tooltip :content="$t('UI.编辑')" placement="top">
               <el-button circle class="itemBtn" icon="el-icon-edit-outline" @click="handleEdit(scope.row.NavItemId, 2)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
             </el-tooltip>
-            <el-tooltip content="删除" placement="top">
+            <el-tooltip :content="$t('UI.删除')" placement="top">
               <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.row)" :disabled="DisabledBtn(suffix+'Delete')"></el-button>
             </el-tooltip>
           </template>
@@ -43,11 +43,11 @@
       </el-table>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog :title="$t('UI.Ctl_NavigationItem_Title')" v-model="editVisible" width="800px">
+    <el-dialog :title="$t('UI.菜单')" v-model="editVisible" width="800px">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_NavigationItem_ParentID_Title')" prop="ParentId">
+            <el-form-item :label="$t('UI.上级菜单')" prop="ParentId">
               <el-tree-select v-model="formData.ParentId" :props="{ value: 'NavItemId', label: 'NavItemName',children: 'children', isLeaf: 'isLeaf'}" :data="tableData1" check-strictly filterable :render-after-expand="false" lazy :load="loadSelect" node-key="NavItemId" :default-expanded-keys="expandedkeys" />
               <!-- <el-select v-model="formData.ParentId" placeholder="" class="search-input" clearable>
                 <el-option v-for="(item, index) in ParentSelect" :key="index" :label="item.NavItemName" :value="item.NavItemId"></el-option>
@@ -55,61 +55,60 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_NavigationItem_Name_Title')" prop="NavItemName">
+            <el-form-item :label="$t('UI.菜单名称')" prop="NavItemName">
               <el-input v-model="formData.NavItemName" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="系统客户端" prop="SystemClient">
+            <el-form-item :label="$t('UI.系统客户端')" prop="SystemClient">
               <el-select v-model="formData.SystemClient" placeholder="" class="search-input" clearable>
                 <el-option v-for="(item, index) in SystemClientList" :key="index" :label="item.DictionaryValue" :value="item.DictionaryValue"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="系统模块" prop="SystemModule">
+            <el-form-item :label="$t('UI.系统模块')" prop="SystemModule">
               <el-input v-model="formData.SystemModule" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="菜单等级" prop="NavItemType">
+            <el-form-item :label="$t('UI.菜单等级')" prop="NavItemType">
               <el-select v-model="formData.NavItemType" placeholder="" class="search-input" clearable>
                 <el-option v-for="(item, index) in NavItemTypeList" :key="index" :label="item.DictionaryValue" :value="item.DictionaryKey"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_NavigationItem_SN_Title')" prop="NavItemSN">
+            <el-form-item :label="$t('UI.显示顺序')" prop="NavItemSN">
               <el-input-number :min="0" v-model="formData.NavItemSN" clearable></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="路由地址" prop="NavItemAddress">
+            <el-form-item :label="$t('UI.路由地址')" prop="NavItemAddress">
               <el-input v-model="formData.NavItemAddress" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="图标" prop="NavItemIcon">
+            <el-form-item :label="$t('UI.图标')" prop="NavItemIcon">
               <el-input v-model="formData.NavItemIcon" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="6">
-            <el-form-item :label="$t('UI.Ctl_NavigationItem_Visible_Title')" prop="IsVisible">
+            <el-form-item :label="$t('UI.显示')" prop="IsVisible">
               <template #label>
                 <el-tooltip effect="dark" placement="bottom">
-                  <template #content>选择隐藏则路由将不会出现在菜单栏，但仍然可以访问
-                  </template>
+                  <template #content>{{ $t('UI.选择隐藏则路由将不会出现在菜单栏，但仍然可以访问') }}</template>
                   <i class="s-iconfont s-icon-wenhao-xianxingyuankuang" style="font-size:15px;float:right;padding-right:8px"></i>
                 </el-tooltip>
-                {{$t('UI.Ctl_NavigationItem_Visible_Title')}}
+                {{$t('UI.显示')}}
               </template>
               <el-switch v-model="formData.IsVisible"></el-switch>
             </el-form-item>
@@ -118,8 +117,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{$t("UI.Func_Save_Title")}}</el-button>
-          <el-button @click="editVisible = false" class='dialog-footer-cancel'>{{$t("UI.Func_Cancel_Title")}}</el-button>
+          <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{$t("UI.确定")}}</el-button>
+          <el-button @click="editVisible = false" class='dialog-footer-cancel'>{{$t("UI.取消")}}</el-button>
 
         </span>
       </template>
@@ -137,7 +136,7 @@ export default {
       editType: '', //1 编辑的左侧。2编辑的右侧列表里的数据
       editDisabled: true,
       clickId: 0,
-      clickName: '菜单根目录',
+      clickName: this.$t('UI.菜单根目录'),
       loading: '',
       edit_loading: false,
       SystemClientList: [
@@ -160,13 +159,13 @@ export default {
       ],
       NavItemTypeList: [{
         DictionaryKey: '100',
-        DictionaryValue: '目录',
+        DictionaryValue: this.$t('UI.目录'),
       }, {
         DictionaryKey: '200',
-        DictionaryValue: '菜单',
+        DictionaryValue: this.$t('UI.菜单'),
       }],
       formData: {
-        ParentName: '菜单根目录',
+        ParentName: this.$t('UI.菜单根目录'),
         ParentId: 0,
         NavItemName: '',
         SystemClient: '',
@@ -179,12 +178,12 @@ export default {
         IsVisible: true,
       },
       ruleForm: {
-        ParentId: [{ required: true, message: '请填写上级菜单', trigger: 'change' }],
-        NavItemName: [{ required: true, message: '请填写菜单名称', trigger: 'change' }],
-        SystemClient: [{ required: true, message: '请选择系统客户端', trigger: 'change' }],
-        SystemModule: [{ required: true, message: '请填写系统模块', trigger: 'change' }],
-        NavItemType: [{ required: true, message: '请选择等级', trigger: 'change' }],
-        NavItemSN: [{ required: true, message: '请填写显示顺序', trigger: 'change' }],
+        ParentId: [{ required: true, message: this.$t('UI.请填写上级菜单'), trigger: 'change' }],
+        NavItemName: [{ required: true, message: this.$t('UI.请填写菜单名称'), trigger: 'change' }],
+        SystemClient: [{ required: true, message: this.$t('UI.请选择系统客户端'), trigger: 'change' }],
+        SystemModule: [{ required: true, message: this.$t('UI.请填写系统模块'), trigger: 'change' }],
+        NavItemType: [{ required: true, message: this.$t('UI.请选择等级'), trigger: 'change' }],
+        NavItemSN: [{ required: true, message: this.$t('UI.请填写显示顺序'), trigger: 'change' }],
       },
       editVisible: false,
       activeName: 'first',
@@ -200,7 +199,7 @@ export default {
       },
       optionData0: [
         {
-          label: "菜单名称",
+          label: this.$t('UI.菜单名称'),
           value: "NavItemName"
         }
       ],
@@ -283,7 +282,7 @@ export default {
     },
     loadSelect(node, resolve) {
       if (node && node.level == 0) {
-        resolve([{ NavItemId: 0, NavItemName: '菜单根目录', isLeaf: false }])
+        resolve([{ NavItemId: 0, NavItemName: this.$t('UI.菜单根目录'), isLeaf: false }])
       } else {
         var father = this.allMenu
           .filter(function (a) {
@@ -373,7 +372,7 @@ export default {
           menu[i]['hasChildren'] = true
         }
       }
-      let obj = { NavItemId: 0, NavItemName: '菜单根目录', children: JSON.parse(JSON.stringify(first)), isLeaf: false }
+      let obj = { NavItemId: 0, NavItemName: this.$t('UI.菜单根目录'), children: JSON.parse(JSON.stringify(first)), isLeaf: false }
       var menu1 = [obj]
       return { menu, menu1 }
       // var array = []
@@ -421,7 +420,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             if (res.status == 200) {
               this.editVisible = false
-              this.$message.success('保存成功')
+              this.$message.success(this.$t('UI.保存成功'))
               this.getData()
             } else {
               this.edit_loading = false
@@ -482,7 +481,7 @@ export default {
           })
           .then(res => {
             if (res.status == 200) {
-              doc.$message.success('删除成功')
+              doc.$message.success(this.$t('UI.删除成功'))
               doc.getData()
             } else {
               let str = doc.resMessage(res)

@@ -1,20 +1,20 @@
 <template>
   <div v-dialogDrag style="height:100%">
-    <SearchToolbar title="存货" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <SearchToolbar :title="$t('UI.存货')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
         <div class="t-search-out1">
-          <el-input v-model="searchData.InventoryCode" placeholder="存货编码" clearable />
+          <el-input v-model="searchData.InventoryCode" :placeholder="$t('UI.存货编码')" clearable />
         </div>
         <div class="t-search-out1">
-          <el-input v-model="searchData.InventoryName" placeholder="存货名称" clearable />
+          <el-input v-model="searchData.InventoryName" :placeholder="$t('UI.存货名称')" clearable />
         </div>
         <div class="t-search-out1">
-          <el-input v-model="searchData.InventoryModelNo" placeholder="规格型号" clearable />
+          <el-input v-model="searchData.InventoryModelNo" :placeholder="$t('UI.规格型号')" clearable />
         </div>
       </template>
       <template #actions>
         <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
         <el-dropdown>
           <el-button class="add-action-btn" :disabled="DisabledBtn(suffix+'Add')">
@@ -22,8 +22,8 @@
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item @click="importExcel">导入</el-dropdown-item>
-              <el-dropdown-item @click="exportExcel">导出</el-dropdown-item>
+              <el-dropdown-item @click="importExcel">{{ $t('UI.导入') }}</el-dropdown-item>
+              <el-dropdown-item @click="exportExcel">{{ $t('UI.导出') }}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -31,29 +31,29 @@
     </SearchToolbar>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
       <el-table :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column :label="$t('UI.Ctl_NO_Title')" width="80">
+        <el-table-column :label="$t('UI.序号')" width="80">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
-        <el-table-column prop="InventoryCode" label="存货编码">
+        <el-table-column prop="InventoryCode" :label="$t('UI.存货编码')">
         </el-table-column>
-        <el-table-column prop="InventoryName" label="存货名称" width="340">
+        <el-table-column prop="InventoryName" :label="$t('UI.存货名称')" width="340">
         </el-table-column>
-        <el-table-column prop="InventoryModelNo" label="规格型号" width="340">
+        <el-table-column prop="InventoryModelNo" :label="$t('UI.规格型号')" width="340">
         </el-table-column>
-        <el-table-column prop="MainUnitName" label="单位">
+        <el-table-column prop="MainUnitName" :label="$t('UI.单位')">
         </el-table-column>
-        <el-table-column label="自制件">
+        <el-table-column :label="$t('UI.自制件')">
           <template #default="scope">
             <div>
-              <el-tag :type="scope.row.IsSelf ? 'success' : 'danger'" disable-transitions>{{scope.row.IsSelf  ? "是" : "否"}}</el-tag>
+              <el-tag :type="scope.row.IsSelf ? 'success' : 'danger'" disable-transitions>{{ scope.row.IsSelf ? $t('UI.是') : $t('UI.否') }}</el-tag>
 
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="采购件">
+        <el-table-column :label="$t('UI.采购件')">
           <template #default="scope">
             <div>
-              <el-tag :type="scope.row.IsPurchase ? 'success' : 'danger'" disable-transitions>{{scope.row.IsPurchase  ? "是" : "否"}}</el-tag>
+              <el-tag :type="scope.row.IsPurchase ? 'success' : 'danger'" disable-transitions>{{ scope.row.IsPurchase ? $t('UI.是') : $t('UI.否') }}</el-tag>
             </div>
           </template>
         </el-table-column>
@@ -78,7 +78,7 @@
             </span>
           </template>
         </el-table-column> -->
-        <el-table-column prop="InventoryTypeName" label="存货类型">
+        <el-table-column prop="InventoryTypeName" :label="$t('UI.存货类型')">
         </el-table-column>
         <!-- <el-table-column label="属性">
           <template #default="scope">
@@ -86,11 +86,11 @@
           </template>
         </el-table-column> -->
 
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
           <template #default="{row}">
             <div class="table-set-btn">
-              <el-button text @click="handleEdit(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-              <el-button text @click="handleDelete( row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+              <el-button text @click="handleEdit(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+              <el-button text @click="handleDelete( row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
             </div>
           </template>
         </el-table-column>
@@ -238,7 +238,7 @@ export default {
         doc.$http.get("/api/ERPSync/InventorySync").then(res => {
           doc.loadingERPSync = false
           if (res.status == 200) {
-            doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+            doc.$message.success(doc.$t('UI.同步成功'))
             doc.InitInventory();
             doc.$emit("update-inventory")
             doc.$emit("updateInventoryERPSync")
@@ -269,9 +269,9 @@ export default {
               let result1 = JSON.parse(r1.data);
               let result2 = JSON.parse(r2.data);
               if (result1.length == 0 && result2.length == 0) {
-                doc.$message.success("原材料已全部同步完成")
+                doc.$message.success(this.$t('UI.原材料已全部同步完成'))
               } else {
-                doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+                doc.$message.success(doc.$t('UI.同步成功'))
                 doc.InitInventory();
                 doc.$emit("update-inventory")
                 doc.$emit("updateInventoryERPSync")
@@ -309,9 +309,9 @@ export default {
               let result1 = JSON.parse(r1.data);
               let result2 = JSON.parse(r2.data);
               if (result1.length == 0 && result2.length == 0) {
-                doc.$message.success("产成品已全部同步完成")
+                doc.$message.success(this.$t('UI.产成品已全部同步完成'))
               } else {
-                doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+                doc.$message.success(doc.$t('UI.同步成功'))
                 doc.InitInventory();
                 doc.$emit("update-inventory")
                 doc.$emit("updateInventoryERPSync")
@@ -367,7 +367,7 @@ export default {
     },
     handleAdd() {
       // this.$store.commit("DUE_KEEP_ALIVE", ["InventorySet"]); //清除路由缓存
-      bus.$emit('refreshPath', { path: "/InventorySet", params: { name: "新增", InventoryClassId: this.InventoryClassId } })
+      bus.$emit('refreshPath', { path: "/InventorySet", params: { name: this.$t('UI.新增'), InventoryClassId: this.InventoryClassId } })
     },
     //编辑
     handleEdit(row) {
@@ -384,7 +384,7 @@ export default {
         var url = "/api/MasterData/DeleteInventoryById";
         doc.$http.get(url, { id: row.InventoryId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitInventory();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -451,10 +451,10 @@ export default {
           }
           doc.SearchParamsList = doc.InventoryClassList.filter(function (p) {
             return (
-              p.InventoryClassName.indexOf("原材料") > -1 ||
-              p.InventoryClassName == "半成品" ||
-              p.InventoryClassName == "产成品" ||
-              p.InventoryClassName == "委外加工"
+              p.InventoryClassName.indexOf(this.$t('UI.原材料')) > -1 ||
+              p.InventoryClassName == this.$t('UI.半成品') ||
+              p.InventoryClassName == this.$t('UI.产成品') ||
+              p.InventoryClassName == this.$t('UI.委外加工')
             );
           });
         }
@@ -579,37 +579,24 @@ export default {
       })
       sortFilter.filterConditions = filter;
       this.loadingERPSync = true
-      this.$message.success(doc.$t("UI.Msg_Excel_ExportSuccess"))
+      this.$message.success(doc.$t("UI.导出成功"))
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           var result = JSON.parse(res.data).Collection;
           var aoa = [
-            ['InventoryClassCode', 'InventoryClassName', 'InventoryTypeName', 'InventoryCode', 'InventoryName', 'InventoryModelNo', 'InventoryExtCode', 'InventoryBrand', 'InventoryOrigin', 'UnitGroupCode', 'UnitGroupName', 'MainUnitCode', 'MainUnitName', 'StockUnitCode', 'StockUnitName', 'StartDate', 'EndDate', 'HasBatch', 'BatchMode', 'HasSN', 'HasShelfLife', 'ShelfLifeDays', 'IsSelf', 'IsPurchase', 'IsOutsourcing', 'IsSale', 'Memo'],
-            ['存货分类编码', '存货分类名称', '存货类型', '存货编码', '存货名称', '规格', 'External编码', '品牌', '产地', '单位组编码', '单位组名称', '单位编码', '单位名称', '库存单位编码', '库存单位名称', '启用日期', '停用日期', '批次管理', '批次模式', '序列号管理', '保质期管理', '保质期', '自制件', '采购件', '委外加工', '销售件', '备注']
+            ['InventoryClassCode', 'InventoryClassName', 'InventoryTypeName', 'InventoryCode', 'InventoryName', 'InventoryModelNo', 'InventoryExtCode', 'InventoryBrand', 'InventoryOrigin', 'UnitGroupCode', 'UnitGroupName', 'MainUnitCode', 'MainUnitName', 'StockUnitCode', 'StockUnitName', 'StartDate', 'EndDate', 'HasBatch', 'BatchMode', 'HasSN', 'HasShelfLife', 'ShelfLifeDays', 'IsSelf', 'IsPurchase', 'IsOutsourcing', 'IsSale', 'Memo',],
+            [this.$t('UI.存货分类编码'), this.$t('UI.存货分类名称'), this.$t('UI.存货类型'), this.$t('UI.存货编码'), this.$t('UI.存货名称'), this.$t('UI.规格'), this.$t('UI.外编码'), this.$t('UI.品牌'), this.$t('UI.产地'), this.$t('UI.单位组编码'), this.$t('UI.单位组名称'), this.$t('UI.单位编码'), this.$t('UI.单位名称'), this.$t('UI.库存单位编码'), this.$t('UI.库存单位名称'), this.$t('UI.启用日期'), this.$t('UI.停用日期'), this.$t('UI.批次管理'), this.$t('UI.批次模式'), this.$t('UI.序列号管理'), this.$t('UI.保质期管理'), this.$t('UI.保质期'), this.$t('UI.自制件'), this.$t('UI.采购件'), this.$t('UI.委外加工'), this.$t('UI.销售件'), this.$t('UI.备注')]
           ];
           for (var i = 0; i < result.length; i++) {
-            // let obj = this.InventoryTypeList.find(a => {
-            //   return result[i].InventoryTypeId == a.InventoryTypeId
-            // })
-            // if (obj) {
-            //   result[i].InventoryTypeName = obj.InventoryTypeName
-            // }
-            // let obj1 = this.UnitGroupList.find(a => {
-            //   return result[i].UnitGroupId == a.UnitGroupId
-            // })
-            // if (obj1) {
-            //   result[i].UnitGroupName = obj1.UnitGroupName
-            // }
-            // console.log(result[i].UnitGroupName)
-            result[i].HasBatch = result[i].HasBatch ? "是" : "否"
-            result[i].HasSN = result[i].HasSN ? "是" : "否"
-            result[i].HasGtin = result[i].HasGtin ? "是" : "否"
-            result[i].HasPackage = result[i].HasPackage ? "是" : "否"
-            result[i].HasShelfLife = result[i].HasShelfLife ? "是" : "否"
-            result[i].IsPurchase = result[i].IsPurchase ? "是" : "否"
-            result[i].IsSale = result[i].IsSale ? "是" : "否"
-            result[i].IsSelf = result[i].IsSelf ? "是" : "否"
-            result[i].IsOutsourcing = result[i].IsOutsourcing ? "是" : "否"
+            result[i].HasBatch = result[i].HasBatch ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].HasSN = result[i].HasSN ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].HasGtin = result[i].HasGtin ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].HasPackage = result[i].HasPackage ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].HasShelfLife = result[i].HasShelfLife ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].IsPurchase = result[i].IsPurchase ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].IsSale = result[i].IsSale ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].IsSelf = result[i].IsSelf ? this.$t('UI.是') : this.$t('UI.否')
+            result[i].IsOutsourcing = result[i].IsOutsourcing ? this.$t('UI.是') : this.$t('UI.否')
             let InventoryPropItems = []
             // result[i].InventoryPropItem.forEach(a => {
             //   InventoryPropItems.push(a.InventoryPropName + ":" + a.InventoryPropValue)
@@ -618,7 +605,7 @@ export default {
             aoa.push(arr)
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-          let excelNmae = "存货" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+          let excelNmae = this.$t('UI.存货') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
           this.loadingERPSync = false
         } else {
@@ -632,7 +619,7 @@ export default {
       link.href = this.$store.state.downloadUrl + "/Inventory.xlsx";
       link.style = "visibility:hidden";
       link.download =
-        "存货" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
+        this.$t('UI.存货') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -653,19 +640,19 @@ export default {
         // excelData[i].EndDate = this.$moment(
         //   new Date(Math.round((excelData[i].EndDate - 25569) * 86400 * 1000))
         // ).format("YYYY-MM-DD");
-        excelData[i].HasBatch = excelData[i].HasBatch == "是" ? true : false;
-        excelData[i].HasSN = excelData[i].HasSN == "是" ? true : false;
-        excelData[i].HasGtin = excelData[i].HasGtin == "是" ? true : false;
-        excelData[i].HasPackage = excelData[i].HasPackage == "是" ? true : false;
-        excelData[i].HasShelfLife = excelData[i].HasShelfLife == "是" ? true : false;
-        excelData[i].IsSelf = excelData[i].IsSelf == "是" ? true : false;
-        excelData[i].IsPurchase = excelData[i].IsPurchase == "是" ? true : false;
-        excelData[i].IsSale = excelData[i].IsSale == "是" ? true : false;
-        excelData[i].IsOutsourcing = excelData[i].IsOutsourcing == "是" ? true : false;
+        excelData[i].HasBatch = excelData[i].HasBatch == this.$t('UI.是') ? true : false;
+        excelData[i].HasSN = excelData[i].HasSN == this.$t('UI.是') ? true : false;
+        excelData[i].HasGtin = excelData[i].HasGtin == this.$t('UI.是') ? true : false;
+        excelData[i].HasPackage = excelData[i].HasPackage == this.$t('UI.是') ? true : false;
+        excelData[i].HasShelfLife = excelData[i].HasShelfLife == this.$t('UI.是') ? true : false;
+        excelData[i].IsSelf = excelData[i].IsSelf == this.$t('UI.是') ? true : false;
+        excelData[i].IsPurchase = excelData[i].IsPurchase == this.$t('UI.是') ? true : false;
+        excelData[i].IsSale = excelData[i].IsSale == this.$t('UI.是') ? true : false;
+        excelData[i].IsOutsourcing = excelData[i].IsOutsourcing == this.$t('UI.是') ? true : false;
         // let props = excelData[i].InventoryPropItem ? excelData[i].InventoryPropItem : ""
         // let propItems = this.InventoryTypePropList.filter(a => {
         //   return a.InventoryPropTemplate.InventoryTypeName == excelData[i].InventoryTypeName
-        // }) 
+        // })
         // let arr = props.split(";")
         // let InventoryPropItem = []
         // propItems.forEach(a => {
@@ -690,7 +677,7 @@ export default {
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         this.loadingExcel = false
         if (res.status == 200) {
-          doc.$message.success(doc.$t("UI.Msg_Excel_Success"))
+          doc.$message.success(doc.$t("UI.导入成功"))
           doc.importVisible = false;
           doc.InitInventory();
         } else {

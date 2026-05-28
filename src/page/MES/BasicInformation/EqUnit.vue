@@ -1,22 +1,22 @@
 <template>
   <div v-dialogDrag>
     <div :class="workUnitId ? '' : 'container'">
-      <SearchToolbar title="设备" :show-quick="false" :show-query="false" @refresh="getData">
+      <SearchToolbar :title="$t('UI.设备')" :show-quick="false" :show-query="false" @refresh="getData">
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">绑定设备</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">{{ $t('UI.绑定设备') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: (workUnitId ? MaxHeight : $store.state.maxTableHeight) + 'px' }">
         <el-table :height="workUnitId ? MaxHeight : $store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="80">
+          <el-table-column :label="$t('UI.序号')" width="80">
             <template #default="{ $index }">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EqCode" label="设备编码" />
-          <el-table-column prop="EqName" label="设备名称" />
-          <el-table-column label="主机">
+          <el-table-column prop="EqCode" :label="$t('UI.设备编码')" />
+          <el-table-column prop="EqName" :label="$t('UI.设备名称')" />
+          <el-table-column :label="$t('UI.主机')">
             <template #default="{ row }">
-              <el-tag v-if="row.IsHost" type="success">是</el-tag>
-              <el-tag v-else type="danger">否</el-tag>
+              <el-tag v-if="row.IsHost" type="success">{{ $t('UI.是') }}</el-tag>
+              <el-tag v-else type="danger">{{ $t('UI.否') }}</el-tag>
             </template>
           </el-table-column>
         </el-table>
@@ -24,32 +24,32 @@
     </div>
 
     <!-- 添加：选择设备（分页勾选） -->
-    <el-dialog class="dialog-mini" title="选择设备" v-model="selectEqVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :title="$t('UI.选择设备')" v-model="selectEqVisible" :close-on-click-modal="false">
       <div class="eq-select-filter">
-        <el-input v-model="eqSearch.EqCode" placeholder="设备编码" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
-        <el-input v-model="eqSearch.EqName" placeholder="设备名称" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
-        <el-button type="primary" @click="eqFilterSearch">查询</el-button>
+        <el-input v-model="eqSearch.EqCode" :placeholder="$t('UI.设备编码')" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
+        <el-input v-model="eqSearch.EqName" :placeholder="$t('UI.设备名称')" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
+        <el-button type="primary" @click="eqFilterSearch">{{ $t('UI.查询') }}</el-button>
       </div>
       <el-table ref="eqSelectTable" :data="eqPageList" border max-height="400" v-loading="eqLoading" header-cell-class-name="table-header" :row-key="getEqRowKey" @selection-change="onEqSelectionChange">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
-        <el-table-column prop="EqCode" label="设备编码" width="120" />
-        <el-table-column prop="EqName" label="设备名称" min-width="140" />
-        <el-table-column prop="EqClassName" label="分类" width="120" />
+        <el-table-column prop="EqCode" :label="$t('UI.设备编码')" width="120" />
+        <el-table-column prop="EqName" :label="$t('UI.设备名称')" min-width="140" />
+        <el-table-column prop="EqClassName" :label="$t('UI.分类')" width="120" />
       </el-table>
       <div class="pagination">
         <el-pagination :current-page="eqSearch.PageIndex" :page-sizes="[10, 20, 30, 50]" :page-size="eqSearch.PageSize" layout="total, sizes, prev, pager, next" :total="eqTotalCount" @size-change="onEqPageSizeChange" @current-change="onEqPageChange" />
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" @click="confirmSelectEq" :loading="saveLoading0">确定</el-button>
-          <el-button @click="selectEqVisible = false">取消</el-button>
+          <el-button type="primary" @click="confirmSelectEq" :loading="saveLoading0">{{ $t('UI.确定') }}</el-button>
+          <el-button @click="selectEqVisible = false">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!-- 设置主机并保存 -->
-    <el-dialog class="dialog-mini" title="设置主机并保存" v-model="setHostVisible" :close-on-click-modal="false">
-      <p class="set-host-tip">请从已选设备中指定一个为主机：</p>
+    <el-dialog class="dialog-mini" :title="$t('UI.设置主机并保存')" v-model="setHostVisible" :close-on-click-modal="false">
+      <p class="set-host-tip">{{ $t('UI.请从已选设备中指定一个为主机') }}</p>
       <el-radio-group v-model="hostEqId" class="host-radio-group">
         <el-radio v-for="item in pendingSaveList" :key="item.EqId || item.EquipmentId" :value="String(item.EqId ?? item.EquipmentId)" border>
           {{ item.EqCode }} - {{ item.EqName }}
@@ -57,8 +57,8 @@
       </el-radio-group>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" @click="saveAsgmt" :loading="saveLoading">保存</el-button>
-          <el-button @click="setHostVisible = false">取消</el-button>
+          <el-button type="primary" @click="saveAsgmt" :loading="saveLoading">{{ $t('UI.保存') }}</el-button>
+          <el-button @click="setHostVisible = false">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -248,7 +248,7 @@ export default {
           .then(res => {
             this.saveLoading0 = false;
             if (res.status === 200) {
-              this.$message.success(this.$t('UI.Msg_System_Success'));
+              this.$message.success(this.$t('UI.保存成功'));
               this.selectEqVisible = false;
               this.getData();
             } else {
@@ -280,7 +280,7 @@ export default {
         .then(res => {
           this.saveLoading = false;
           if (res.status === 200) {
-            this.$message.success(this.$t('UI.Msg_System_Success'));
+            this.$message.success(this.$t('UI.保存成功'));
             this.setHostVisible = false;
             this.getData();
           } else {

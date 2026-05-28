@@ -1,20 +1,20 @@
 <template>
   <div>
     <!-- 导入弹出框 -->
-    <el-dialog title="EXCEL导入" v-model="innerVisible" class="dialog-mini" :close-on-click-modal="false" :append-to-body="false">
+    <el-dialog :title="$t('UI.EXCEL导入')" v-model="innerVisible" class="dialog-mini" :close-on-click-modal="false" :append-to-body="false">
       <el-form>
-        <el-form-item label="选择文件" v-loading="loadingFile">
+        <el-form-item :label="$t('UI.选择文件')" v-loading="loadingFile">
           <el-upload ref="uploadExcel" action="" accept=".xlsx,.xls" :auto-upload="false" :file-list="fileList" :on-change="changeFile" :limit="1" :show-file-list="true" :before-upload="beforeUploadFile">
-            <el-button plain>请选择Excel文件</el-button>
+            <el-button plain>{{ $t('UI.请选择Excel文件') }}</el-button>
           </el-upload>
-          <div class="el-upload__tip">上传xls,xlsx格式的文件, 文件大小不得超过5M</div>
+          <div class="el-upload__tip">{{ $t('UI.上传xls,xlsx格式的文件, 文件大小不得超过5M') }}</div>
 
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" @click="submitImport" :disabled="loadingFile" class='dialog-footer-sure' :loading="loading">确 定</el-button>
-          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>取 消</el-button>
+          <el-button type="primary" @click="submitImport" :disabled="loadingFile" class='dialog-footer-sure' :loading="loading">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
 
@@ -79,11 +79,11 @@ export default {
       var extension = file.name.substring(file.name.lastIndexOf('.') + 1);
       var size = file.size / 1024 / 1024;
       if (extension !== 'xlsx' && extension !== 'xls') {
-        this.$message.warning("上传xls,xlsx格式的文件")
+        this.$message.warning(this.$t('UI.上传xls,xlsx格式的文件'))
         return false;
       }
       if (size > 5) {
-        this.$message.warning("文件大小不得超过5M")
+        this.$message.warning(this.$t('UI.文件大小不得超过5M'))
         return false;
       }
     },

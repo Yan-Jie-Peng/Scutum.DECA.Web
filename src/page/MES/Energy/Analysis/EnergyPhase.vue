@@ -7,10 +7,10 @@
     <el-container :style="{height: $store.state.maxTableHeight+'px',border:' 1px solid #dcdcdc'}">
       <el-aside style="position: relative;width:50%;border-right: 1px solid #dcdcdc;padding:10px 0">
         <el-tabs v-model="activeName1" style="padding:0 20px">
-          <el-tab-pane name="first" label="能源阶段">
+          <el-tab-pane name="first" :label="$t('UI.能源阶段')">
           </el-tab-pane>
         </el-tabs>
-        <el-button type="primary" class="add-btn" @click="add1">添加</el-button>
+        <el-button type="primary" class="add-btn" @click="add1">{{ $t('UI.添加') }}</el-button>
         <div class="el-content">
           <!-- <el-table stripe :max-height="$store.state.maxTableHeight - 140" :data="[{}]" border row-class-name="tree-table-row" header-cell-class-name="table-header">
             <el-table-column label="阶段名">
@@ -22,7 +22,7 @@
               <span style="position:absolute;right:10px;top:0px;height:100%" @click.stop>
                 <div style="display:flex;height:100%;align-items:center">
                   <div class="actionBtn actionBtnBlue" @click.stop="() => edit1(data)">
-                    <span>{{$t("UI.Func_Update_Title")}}</span>
+                    <span>{{$t("UI.编辑")}}</span>
                   </div>
                   <div class="actionBtn actionBtnRed" @click="() => delete1(node, data)">
                     <span>删除</span>
@@ -32,19 +32,19 @@
             </span>
           </el-tree> -->
           <el-table :height="$store.state.maxTableHeight - 100" :data="dataList" :tree-props="{children: 'children', hasChildren: 'hasChildren'}" row-key="EnergyPhaseId" border row-class-name="tree-table-row" header-cell-class-name="table-header" default-expand-all @row-click="clickNode" :row-style="rowStyle">
-            <el-table-column :label="$t('UI.Ctl_NO_Title')">
+            <el-table-column :label="$t('UI.序号')">
               <template #default="{$index}">{{ $index + 1 }}</template>
             </el-table-column>
-            <el-table-column label="阶段名" prop="PhaseName">
+            <el-table-column :label="$t('UI.阶段名')" prop="PhaseName">
             </el-table-column>
-            <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+            <el-table-column :label="$t('UI.操作')" width="100" align="center">
               <template #default="scope">
                 <div style="display:flex">
                   <div class="actionBtn actionBtnBlue" @click.stop="edit1(scope.row)">
-                    <span>{{$t("UI.Func_Update_Title")}}</span>
+                    <span>{{$t("UI.编辑")}}</span>
                   </div>
                   <div class="actionBtn actionBtnRed" @click.stop="delete1(scope.row)">
-                    <span>删除</span>
+                    <span>{{ $t('UI.删除') }}</span>
                   </div>
                 </div>
               </template>
@@ -56,17 +56,17 @@
         <el-tabs v-model="activeName1" style="padding:0 20px">
           <el-tab-pane name="first">
             <template #label>
-              <span>计量仪表<span v-if="clickName">【{{clickName}}】</span></span>
+              <span>{{ $t('UI.计量仪表') }}<span v-if="clickName">【{{clickName}}】</span></span>
             </template>
           </el-tab-pane>
         </el-tabs>
         <!-- <el-button type="primary" class="add-btn" @click="add2" v-if="clickId">添加</el-button> -->
         <div class="el-content">
           <el-table :height="$store.state.maxTableHeight - 100" :data="dataList2" border ref="multipleTable" header-cell-class-name="table-header">
-            <el-table-column :label="$t('UI.Ctl_NO_Title')">
+            <el-table-column :label="$t('UI.序号')">
               <template #default="{$index}">{{ $index + 1 }}</template>
             </el-table-column>
-            <el-table-column prop="GaugeName" label="计量仪表">
+            <el-table-column prop="GaugeName" :label="$t('UI.计量仪表')">
               <template #default="scope">
                 <div v-if="scope.row.canEdit">
                   <el-select v-model="scope.row.GaugeId" placeholder="" :clearable="false" @change="changeGaugeId(scope.row)">
@@ -76,26 +76,26 @@
                 <div v-else>{{scope.row.GaugeName}}</div>
               </template>
             </el-table-column>
-            <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+            <el-table-column :label="$t('UI.操作')" width="100" align="center">
               <template #header>
                 <div v-if="clickId">
-                  <el-tooltip content="添加" placement="left">
+                  <el-tooltip :content="$t('UI.添加')" placement="left">
                     <el-button circle icon="el-icon-plus" @click="add2()"></el-button>
                   </el-tooltip>
                 </div>
-                <div v-else>操作</div>
+                <div v-else>{{ $t('UI.操作') }}</div>
 
               </template>
               <template #default="scope">
                 <div style="display:flex">
                   <div class="actionBtn actionBtnBlue" v-if="!scope.row.canEdit" @click="edit2(scope.$index, scope.row)">
-                    <span>{{$t("UI.Func_Update_Title")}}</span>
+                    <span>{{$t("UI.编辑")}}</span>
                   </div>
                   <div class="actionBtn actionBtnBlue" v-else-if="scope.row.EnergyPhaseGaugeId" @click="scope.row.canEdit=false">
-                    <span>取消</span>
+                    <span>{{ $t('UI.取消') }}</span>
                   </div>
                   <div class="actionBtn actionBtnRed" @click="delete2(scope.$index, scope.row)">
-                    <span>删除</span>
+                    <span>{{ $t('UI.删除') }}</span>
                   </div>
                 </div>
               </template>
@@ -109,14 +109,14 @@
       <el-form ref="formData1" :model="formData1" label-width="100px" :rules="ruleForm1">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="能源介质" prop="EnergyId">
+            <el-form-item :label="$t('UI.能源介质')" prop="EnergyId">
               <el-select v-model="formData1.EnergyId" placeholder="" class="search-input" clearable>
                 <el-option v-for="(item, index) in EnergyList" :key="index" :label="item.EnergyName" :value="item.EnergyId"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="父级" prop="ParentName">
+            <el-form-item :label="$t('UI.父级')" prop="ParentName">
               <el-cascader v-model="formData1.ParentId" :options="dataList" @change="handleChange" :show-all-levels="false" :props="{ checkStrictly: true,label:'PhaseName',value:'EnergyPhaseId',emitPath:false }"></el-cascader>
               <!-- <el-select v-model="formData1.ParentId" placeholder="" class="search-input" clearable>
                   <el-option v-for="(item, index) in ParentSelect" :key="index" :label="item.PhaseName" :value="item.EnergyPhaseId"></el-option>
@@ -124,13 +124,13 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="阶段名:" prop="PhaseName">
+            <el-form-item :label="$t('UI.阶段名') + ':'" prop="PhaseName">
               <el-input v-model="formData1.PhaseName">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData1.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -139,8 +139,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit1" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible1 = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit1" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible1 = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -151,8 +151,8 @@
         {{dialogName2}}
       </span>
       <span class="edit-container-footer">
-        <el-button @click="saveEdit2" type="primary" v-show="clickId!=''" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title1") }}</el-button>
-        <el-button type="info" @click="editVisible2 = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title1") }}</el-button>
+        <el-button @click="saveEdit2" type="primary" v-show="clickId!=''" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确 定") }}</el-button>
+        <el-button type="info" @click="editVisible2 = false" class="dialog-footer-cancel">{{ $t("UI.取 消") }}</el-button>
       </span>
       <div class="edit-content">
         <el-form ref="formData2" :model="formData2" label-width="100px" :rules="ruleForm2">
@@ -202,15 +202,15 @@ export default {
       defaultCheckList: [],
       ruleForm1: {
         EnergyId: [
-          { required: true, message: "请选择能源介质", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择能源介质'), trigger: "change" }
         ],
         PhaseName: [
-          { required: true, message: "请输入阶段名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入阶段名称'), trigger: "change" }
         ],
       },
       ruleForm2: {
         GaugeId: [
-          { required: true, message: "请选择计量仪表", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择计量仪表'), trigger: "change" }
         ],
       }
     }
@@ -339,7 +339,7 @@ export default {
     },
     add1() {
       this.editVisible1 = true
-      this.dialogName1 = "新增阶段"
+      this.dialogName1 = this.$t('UI.新增阶段')
       this.$nextTick(function () {
         this.formData1 = {
           EnergyId: parseInt(this.activeName),
@@ -349,7 +349,7 @@ export default {
       })
     },
     edit1(data) {
-      this.dialogName1 = "编辑阶段"
+      this.dialogName1 = this.$t('UI.编辑阶段')
       this.formData1 = JSON.parse(JSON.stringify(data))
       delete this.formData1.children
       this.editVisible1 = true
@@ -361,7 +361,7 @@ export default {
         var url = "/api/EnergyPhase/Delete";
         doc.$http.get(url, { id: data.EnergyPhaseId }).then(res => {
           if (res.status == 1) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             let index = doc.defaultExpandedKeys.indexOf(data.EnergyPhaseId)
             if (index > -1) {
               doc.defaultExpandedKeys.splice(index, 1)
@@ -391,7 +391,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData1)).then(res => {
             if (res.success == true) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.edit_loading = false;
               this.editVisible1 = false
 
@@ -421,7 +421,7 @@ export default {
     },
     add2() {
       // this.editVisible2 = true
-      // this.dialogName2 = "新增计量仪表"
+      // this.dialogName2 = this.$t('UI.新增计量仪表')
       // this.formData2 = {
       // }
       this.dataList2.push({
@@ -431,7 +431,7 @@ export default {
     },
     edit2(index, row) {
       // this.editVisible2 = true
-      // this.dialogName2 = "编辑计量仪表"
+      // this.dialogName2 = this.$t('UI.编辑计量仪表')
       // this.formData2 = JSON.parse(JSON.stringify(row))
       row.canEdit = true
     },
@@ -442,7 +442,7 @@ export default {
           var url = "/api/EnergyPhase/DeleteGauge";
           doc.$http.get(url, { energyPhaseId: row.EnergyPhaseId, gaugeId: row.GaugeId }).then(res => {
             if (res.status == 1) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getEnergyPhaseById()
             } else {
               doc.$message.error(this.resMessage(res));
@@ -467,7 +467,7 @@ export default {
           this.edit_loading = true
           this.$http.get(url1).then(res => {
             if (res.success == true) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.edit_loading = false;
               doc.getEnergyPhaseById()
 
@@ -489,7 +489,7 @@ export default {
         : "/api/EnergyPhase/CreateGauge?energyPhaseId=" + this.clickId + "&gaugeId=" + row.GaugeId;
       this.$http.get(url1).then(res => {
         if (res.success == true) {
-          doc.$message.success(doc.$t("UI.Msg_System_Success"));
+          doc.$message.success(doc.$t("UI.保存成功"));
           row.canEdit = false
           this.getEnergyPhaseById()
 

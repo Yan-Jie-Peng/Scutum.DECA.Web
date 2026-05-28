@@ -34,14 +34,14 @@
             <div style="padding: 14px;float:left;width:calc(100% - 199px)">
               <el-descriptions title="" :column="5" v-if="showDescriptions">
 
-                <el-descriptions-item label="编码：">{{
+                <el-descriptions-item :label="$t('UI.编码') + ':'">{{
                   item.MoldCode
                 }}</el-descriptions-item>
-                <el-descriptions-item label="名称："><span style="color:#409EFF;cursor:pointer " @click.stop="handleShow(index, item)">{{ item.MoldName }}</span></el-descriptions-item>
-                <!-- <el-descriptions-item label="默认位置：">{{
+                <el-descriptions-item :label="$t('UI.名称') + ':'"><span style="color:#409EFF;cursor:pointer " @click.stop="handleShow(index, item)">{{ item.MoldName }}</span></el-descriptions-item>
+                <!-- <el-descriptions-item :label="$t('UI.默认位置') + ':'">{{
                   item.MoldPositionName
                 }}</el-descriptions-item> -->
-                <!-- <el-descriptions-item label="状态：">
+                <!-- <el-descriptions-item :label="$t('UI.状态') + ':'">
                   <el-tag :type="
                       item.MoldRunningStatus === '100'
                         ? ''
@@ -54,39 +54,39 @@
                         : 'info'
                     " disable-transitions style="height: 23px;line-height: 23px;">{{
                       item.MoldRunningStatus == "100"
-                        ? "等待"
+                        ? $t('UI.等待')
                         : item.MoldRunningStatus == "200"
-                        ? "运行"
+                        ? $t('UI.运行')
                         : item.MoldRunningStatus == "300"
-                        ? "故障"
+                        ? $t('UI.故障')
                         : item.MoldRunningStatus == "310"
-                        ? "保养"
+                        ? $t('UI.保养')
                         :item.MoldRunningStatus == "500"
-                        ? "报废":"-"
+                        ? $t('UI.报废'):"-"
                     }}</el-tag>
                 </el-descriptions-item> -->
-                <el-descriptions-item label="模具类型：">{{
+                <el-descriptions-item :label="$t('UI.模具类型') + ':'">{{
                  item.DigitalEntityTypeName
                 }}</el-descriptions-item>
-                <el-descriptions-item label="制造商：">{{
+                <el-descriptions-item :label="$t('UI.制造商') + ':'">{{
                   item.Manufacturer
                 }}</el-descriptions-item>
-                <el-descriptions-item label="生产日期：">{{
+                <el-descriptions-item :label="$t('UI.生产日期') + ':'">{{
                   $moment(item.MfdDate).format("YYYY-MM-DD")
                 }}</el-descriptions-item>
-                <el-descriptions-item label="标准工作次数：">{{
+                <el-descriptions-item :label="$t('UI.标准工作次数') + ':'">{{
                   item.StandardWorkTimes
                 }}</el-descriptions-item>
-                <el-descriptions-item label="规格：">{{ item.Depth }}*{{ item.Width }}*{{
+                <el-descriptions-item :label="$t('UI.规格') + ':'">{{ item.Depth }}*{{ item.Width }}*{{
                     item.Height
                   }}</el-descriptions-item>
-                <el-descriptions-item label="穴数：">{{
+                <el-descriptions-item :label="$t('UI.穴数') + ':'">{{
                   item.CavityCount
                 }}</el-descriptions-item>
-                <el-descriptions-item label="有用穴数：">{{
+                <el-descriptions-item :label="$t('UI.有用穴数') + ':'">{{
                   item.UsefulCavityCount
                 }}</el-descriptions-item>
-                <el-descriptions-item label="寿命：">
+                <el-descriptions-item :label="$t('UI.寿命') + ':'">
                   <div style="position:absolute;left:50px;right:0;top:5px">
                     <el-progress :percentage="getPercent(item)" />
                   </div>
@@ -94,34 +94,32 @@
               </el-descriptions>
             </div>
             <div style="width:109px;position:relative" class="btns">
-              <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="top">
+              <el-tooltip :content="$t('UI.编辑')" placement="top">
                 <el-button circle :disabled="DisabledBtn(suffix+'Edit')" class="itemBtn" icon="el-icon-edit-outline" @click.stop="handleEdit(index, item)"></el-button>
               </el-tooltip>
-              <!-- <el-tooltip content="锁定" placement="top">
+              <!-- <el-tooltip :content="$t('UI.锁定')" placement="top">
                 <el-button circle v-has="'1080104000'" v-show="item.MoldRunningStatus == '100'" class="itemBtn" icon="el-icon-lock" @click.stop="Lock(index, item)" ></el-button>
               </el-tooltip>
-              <el-tooltip content="解锁" placement="top">
+              <el-tooltip :content="$t('UI.解锁')" placement="top">
                 <el-button circle v-has="'1080104000'" v-show="item.MoldRunningStatus == '400'" class="itemBtn" icon="el-icon-key" @click.stop="UnLock(index, item)" ></el-button>
               </el-tooltip> -->
-              <el-tooltip content="删除" placement="top">
+              <el-tooltip :content="$t('UI.删除')" placement="top">
                 <el-button circle :disabled="DisabledBtn(suffix+'Edit')" class="itemBtn" icon="el-icon-delete" @click.stop="Scrap(index, item)"></el-button>
               </el-tooltip>
-              <!-- <el-tooltip content="恢复报废" placement="top">
+              <!-- <el-tooltip :content="$t('UI.恢复报废')" placement="top">
                 <el-button circle v-has="suffix+'rescrap'" v-show="item.MoldRunningStatus == '500'" class="itemBtn" icon="el-icon-circle-check" @click.stop="ReScrap(index, item)"></el-button>
               </el-tooltip> -->
-              <el-tooltip content="模具履历" placement="right">
+              <el-tooltip :content="$t('UI.模具履历')" placement="right">
                 <el-button circle class="itemBtn" icon="el-icon-view" @click="handleMoldVita(index, item)"></el-button>
               </el-tooltip>
-              <el-tooltip :content="$t('UI.Ctl_Copy_Title')" placement="right">
+              <el-tooltip :content="$t('UI.复制')" placement="right">
                 <el-button class="itemBtn" circle icon="el-icon-document-copy" @click.stop="copyRow(index, item)"></el-button>
               </el-tooltip>
             </div>
           </el-card>
         </el-col>
       </div>
-      <div v-else style="color:#909399;line-height:60px;font-size:12px;text-align:center">
-        暂无数据
-      </div>
+      <div v-else style="color:#909399;line-height:60px;font-size:12px;text-align:center">{{ $t('UI.暂无数据') }}</div>
     </div>
 
     <div class="pagination">
@@ -184,7 +182,7 @@ export default {
     // 复制
     copyRow(index, row) {
       this.$emit("setMoldID0", row.MoldId)
-      this.$message.success(this.$t("UI.Msg_System_CopySucess"))
+      this.$message.success(this.$t("UI.复制成功"))
     },
     handleMoldVita(index, item) {
       this.$emit("handleMoldVita0", index, item)
@@ -359,16 +357,16 @@ export default {
     Lock(index, row) {
       var doc = this;
       doc
-        .$confirm("此操作将永久锁定该记录，是否继续?", "提示", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+        .$confirm(this.$t('UI.此操作将永久锁定该记录，是否继续?'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
           type: "warning"
         })
         .then(() => {
           var url = "/api/Mold/Lock";
           doc.$http.get(url, { id: row.MoldId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("锁定成功");
+              doc.$message.success(this.$t('UI.锁定成功'));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -380,16 +378,16 @@ export default {
     UnLock(index, row) {
       var doc = this;
       doc
-        .$confirm("此操作将永久解锁该记录，是否继续?", "提示", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+        .$confirm(this.$t('UI.此操作将永久解锁该记录，是否继续?'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
           type: "warning"
         })
         .then(() => {
           var url = "/api/Mold/UnLock";
           doc.$http.get(url, { id: row.MoldId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("解锁成功");
+              doc.$message.success(this.$t('UI.解锁成功'));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -401,16 +399,16 @@ export default {
     Scrap(index, row) {
       var doc = this;
       doc
-        .$confirm("此操作将永久删除该记录，是否继续?", "提示", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+        .$confirm(this.$t('UI.此操作将永久删除该记录，是否继续?'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
           type: "warning"
         })
         .then(() => {
           var url = "/api/Mold/DeleteById";
           doc.$http.get(url, { id: row.MoldId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("删除成功");
+              doc.$message.success(this.$t('UI.删除成功'));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -422,16 +420,16 @@ export default {
     ReScrap(index, row) {
       var doc = this;
       doc
-        .$confirm("此操作将永久恢复报废该记录，是否继续?", "提示", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+        .$confirm(this.$t('UI.此操作将永久恢复报废该记录，是否继续?'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
           type: "warning"
         })
         .then(() => {
           var url = "/api/Mold/ReScrap";
           doc.$http.get(url, { id: row.MoldId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("恢复报废成功");
+              doc.$message.success(this.$t('UI.恢复报废成功'));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));

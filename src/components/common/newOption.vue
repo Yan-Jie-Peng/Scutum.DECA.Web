@@ -1,7 +1,7 @@
 <template>
   <div :class="inputDisabled?'divInput divInputDisabled':'divInput'" ref="divInput" tabindex="0" @blur="blurDiv">
     <div class="input" @click="openValue">
-      <input ref="inputInput" @blur="blurInput" tabindex="1" v-model="labelName" type="text" :placeholder="loading?'加载中...':placeholder" :disabled='(disabled&&!filterable)||loading' :readonly="!show||!filterable" :style="{cursor:disabled?'pointer':'auto'}" @input="changeInput" @focus="focusInput">
+      <input ref="inputInput" @blur="blurInput" tabindex="1" v-model="labelName" type="text" :placeholder="loading ? $t('UI.加载中...') : placeholder" :disabled='(disabled&&!filterable)||loading' :readonly="!show||!filterable" :style="{cursor:disabled?'pointer':'auto'}" @input="changeInput" @focus="focusInput">
       <!-- <span ref="inputInput" tabindex="1" style="cursor:pointer" class="inputDiv">
         {{labelName?labelName:placeholder }}
       </span> -->
@@ -15,7 +15,7 @@
         <li @click="getvalue(index,item)" v-for="(item,index) in newOptionData" :key="item.index" :class="modelValue==item[value]?'checked':''">{{ labelText(item) }}</li>
       </ul>
       <ul v-else>
-        <li>暂无数据</li>
+        <li>{{ $t('UI.暂无数据') }}</li>
       </ul>
     </div>
   </div>
@@ -145,7 +145,7 @@ export default {
     optionData: {
       type: Array,
       default: function () {
-        return [{ label: "无", value: "" }]
+        return [{ label: this.$t('UI.无'), value: "" }]
       }
     }
   },

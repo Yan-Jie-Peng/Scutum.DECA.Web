@@ -3,7 +3,7 @@
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
         <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
         <el-row class="t-search-container">
           <div class="t-search-out2">
@@ -13,9 +13,7 @@
               <div class='t-moreSearchText'>高级搜索</div>
               <i :class="showMoreSearch?'s-icon-gengduo1-show s-icon-gengduo1 s-iconfont':'s-icon-gengduo1 s-iconfont' "></i>
             </div> -->
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
         <!-- <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-more-item">
@@ -33,20 +31,20 @@
     </div>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight - 60 + 'px' }">
       <el-table :height="$store.state.maxTableHeight - 60" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column type="index" :label="$t('UI.Ctl_NO_Title')" width="50px">
+        <el-table-column type="index" :label="$t('UI.序号')" width="50px">
         </el-table-column>
-        <el-table-column prop="DictionaryIndexId" :formatter="formatName" :label="$t('UI.Ctl_Dictionary_Index_Title')">
+        <el-table-column prop="DictionaryIndexId" :formatter="formatName" :label="$t('UI.分类')">
         </el-table-column>
-        <el-table-column prop="DictionaryKey" :label="$t('UI.Ctl_Dictionary_Key_Title')">
+        <el-table-column prop="DictionaryKey" :label="$t('UI.键名')">
         </el-table-column>
-        <el-table-column prop="DictionaryValue" :label="$t('UI.Ctl_Dictionary_Value_Title')">
+        <el-table-column prop="DictionaryValue" :label="$t('UI.键值')">
         </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+        <el-table-column :label="$t('UI.操作')" width="100" align="center">
 
           <template #default="scope">
             <div class="table-set-btn">
-              <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Device_EditGroup_Title") }}</el-button>
-              <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+              <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+              <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
             </div>
 
           </template>
@@ -59,26 +57,26 @@
     </div>
 
     <!-- 弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.Ctl_Dictionary_Title')" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.字典')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.Ctl_Dictionary_Index_Title') + ':'" prop="DictionaryIndexId">
-          <el-select v-model="formData.DictionaryIndexId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" disabled>
+        <el-form-item :label="$t('UI.分类') + ':'" prop="DictionaryIndexId">
+          <el-select v-model="formData.DictionaryIndexId" filterable clearable :placeholder="$t('UI.请选择')" disabled>
             <el-option v-for="(item, index) in DictionaryIndexList" :key="index" :value="item.DictionaryIndexId" :label="item.DictionaryIndexName"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Dictionary_Key_Title') + ':'" prop="DictionaryKey">
-          <el-input v-model="formData.DictionaryKey" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.键名') + ':'" prop="DictionaryKey">
+          <el-input v-model="formData.DictionaryKey" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Dictionary_Value_Title') + ':'" prop="DictionaryValue">
-          <el-input v-model="formData.DictionaryValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.键值') + ':'" prop="DictionaryValue">
+          <el-input v-model="formData.DictionaryValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{
-            $t("UI.Func_Save_Title")
+            $t("UI.确定")
           }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -95,13 +93,13 @@ export default {
       // DictionaryIndexList: [],
       ruleForm: {
         DictionaryIndexId: [
-          { required: true, message: "请选择分类", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择分类'), trigger: "change" }
         ],
         DictionaryKey: [
-          { required: true, message: "请填写key", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写key'), trigger: "change" }
         ],
         DictionaryValue: [
-          { required: true, message: "请填写value", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写value'), trigger: "change" }
         ]
       },
       importVisible: false,
@@ -182,7 +180,7 @@ export default {
           var url = "/api/Dictionary/DeleteById";
           doc.$http.get(url, { id: row.DictionaryId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.InitData();
             } else {
               doc.$message.error(doc.resMessage(res));

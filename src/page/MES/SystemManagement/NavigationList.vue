@@ -5,8 +5,8 @@
         children: 'children',
         hasChildren: 'hasChildren'
     }">
-        <el-table-column prop="NavItemName" :label="$t('UI.Ctl_NavigationItem_Name_Title')" align="left"></el-table-column>
-        <el-table-column prop="IsVisible" label="是否显示" align="center">
+        <el-table-column prop="NavItemName" :label="$t('UI.菜单名称')" align="left"></el-table-column>
+        <el-table-column prop="IsVisible" :label="$t('UI.是否显示')" align="center">
           <template v-slot="scope">
             <el-switch v-model="scope.row.IsVisible" :loading="scope.row.loadingSwitch" @change="changeVisible(scope.row,scope.$index)" :disabled="DisabledBtn(suffix+'Edit')"></el-switch>
           </template>
@@ -27,7 +27,7 @@ export default {
       editType: '', //1 编辑的左侧。2编辑的右侧列表里的数据
       editDisabled: true,
       clickId: 0,
-      clickName: '菜单根目录',
+      clickName: this.$t('UI.菜单根目录'),
       loading: '',
       edit_loading: false,
       SystemClientList: [
@@ -50,13 +50,13 @@ export default {
       ],
       NavItemTypeList: [{
         DictionaryKey: '100',
-        DictionaryValue: '目录',
+        DictionaryValue: this.$t('UI.目录'),
       }, {
         DictionaryKey: '200',
-        DictionaryValue: '菜单',
+        DictionaryValue: this.$t('UI.菜单'),
       }],
       formData: {
-        ParentName: '菜单根目录',
+        ParentName: this.$t('UI.菜单根目录'),
         ParentId: 0,
         NavItemName: '',
         SystemClient: '',
@@ -69,12 +69,12 @@ export default {
         IsVisible: true,
       },
       ruleForm: {
-        ParentId: [{ required: true, message: '请填写上级菜单', trigger: 'change' }],
-        NavItemName: [{ required: true, message: '请填写菜单名称', trigger: 'change' }],
-        SystemClient: [{ required: true, message: '请选择系统客户端', trigger: 'change' }],
-        SystemModule: [{ required: true, message: '请填写系统模块', trigger: 'change' }],
-        NavItemType: [{ required: true, message: '请选择等级', trigger: 'change' }],
-        NavItemSN: [{ required: true, message: '请填写显示顺序', trigger: 'change' }],
+        ParentId: [{ required: true, message: this.$t('UI.请填写上级菜单'), trigger: 'change' }],
+        NavItemName: [{ required: true, message: this.$t('UI.请填写菜单名称'), trigger: 'change' }],
+        SystemClient: [{ required: true, message: this.$t('UI.请选择系统客户端'), trigger: 'change' }],
+        SystemModule: [{ required: true, message: this.$t('UI.请填写系统模块'), trigger: 'change' }],
+        NavItemType: [{ required: true, message: this.$t('UI.请选择等级'), trigger: 'change' }],
+        NavItemSN: [{ required: true, message: this.$t('UI.请填写显示顺序'), trigger: 'change' }],
       },
       editVisible: false,
       activeName: 'first',
@@ -90,7 +90,7 @@ export default {
       },
       optionData0: [
         {
-          label: "菜单名称",
+          label: this.$t('UI.菜单名称'),
           value: "NavItemName"
         }
       ],
@@ -123,7 +123,7 @@ export default {
       this.$http.post(URL, JSON.stringify(formData)).then(res => {
         row.loadingSwitch = false
         if (res.status == 200) {
-          this.$message.success('修改成功')
+          this.$message.success(this.$t('UI.修改成功'))
           this.getData1()
         } else {
           let str = this.resMessage(res)
@@ -195,7 +195,7 @@ export default {
     },
     loadSelect(node, resolve) {
       if (node && node.level == 0) {
-        resolve([{ NavItemId: 0, NavItemName: '菜单根目录', isLeaf: false }])
+        resolve([{ NavItemId: 0, NavItemName: this.$t('UI.菜单根目录'), isLeaf: false }])
       } else {
         var father = this.allMenu
           .filter(function (a) {
@@ -340,7 +340,7 @@ export default {
           menu[i]['hasChildren'] = true
         }
       }
-      let obj = { NavItemId: 0, NavItemName: '菜单根目录', children: JSON.parse(JSON.stringify(first)), isLeaf: false }
+      let obj = { NavItemId: 0, NavItemName: this.$t('UI.菜单根目录'), children: JSON.parse(JSON.stringify(first)), isLeaf: false }
       var menu1 = [obj]
       return { menu, menu1 }
       // var array = []
@@ -388,7 +388,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             if (res.status == 200) {
               this.editVisible = false
-              this.$message.success('保存成功')
+              this.$message.success(this.$t('UI.保存成功'))
               this.getData()
             } else {
               this.edit_loading = false
@@ -449,7 +449,7 @@ export default {
           })
           .then(res => {
             if (res.status == 200) {
-              doc.$message.success('删除成功')
+              doc.$message.success(this.$t('UI.删除成功'))
               doc.getData()
             } else {
               let str = doc.resMessage(res)

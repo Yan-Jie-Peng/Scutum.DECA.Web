@@ -4,31 +4,29 @@
       <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
       <el-form-item>
         <div style="display: flex;justify-content:right;width: 100%;">
-          <el-select v-if="filterItems.indexOf('ToolingTypeId')>-1" v-model="searchData.ToolingTypeId" style="width:130px;margin-right:10px" clearable placeholder="类型">
+          <el-select v-if="filterItems.indexOf('ToolingTypeId')>-1" v-model="searchData.ToolingTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
             <el-option v-for="item in ToolingTypeList" :key="item.ToolingTypeId" :value="item.ToolingTypeId" :label="item.ToolingTypeName"></el-option>
           </el-select>
-          <el-input v-if="filterItems.indexOf('ToolingCode')>-1" v-model="searchData.ToolingCode" placeholder="工具编码" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+          <el-input v-if="filterItems.indexOf('ToolingCode')>-1" v-model="searchData.ToolingCode" :placeholder="$t('UI.工具编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
           <!-- <input type="text" v-model="searchData.ToolingCode" placeholder="工具编码"> -->
-          <el-input v-if="filterItems.indexOf('ToolingName')>-1" v-model="searchData.ToolingName" placeholder="工具名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-          <div class="search-btn-popover" @click="refreshSearch">
-            查询
-          </div>
+          <el-input v-if="filterItems.indexOf('ToolingName')>-1" v-model="searchData.ToolingName" :placeholder="$t('UI.工具名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+          <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </div>
       </el-form-item>
 
       <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="ToolingId" @selection-change="handleSelectChange" @select="handleSelect">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
-        <el-table-column property="ToolingTypeName" label="工具类型" />
-        <el-table-column property="ToolingCode" label="工具编码" />
-        <el-table-column property="ToolingName" label="工具名称" />
+        <el-table-column property="ToolingTypeName" :label="$t('UI.工具类型')" />
+        <el-table-column property="ToolingCode" :label="$t('UI.工具编码')" />
+        <el-table-column property="ToolingName" :label="$t('UI.工具名称')" />
       </el-table>
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
       </div>
     </div>
     <div style="width:100%;text-align:right;padding-top:20px">
-      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
     </div>
   </div>
 </template>
@@ -64,7 +62,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "工具名称",
+      default: 'UI.工具名称',
     },
     filters: {//可以传入额外的查询条件
       default: function () {

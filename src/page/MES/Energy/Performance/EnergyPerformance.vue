@@ -1,12 +1,12 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container" v-loading="loading">
-      <SearchToolbar title="手动抄表" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <SearchToolbar :title="$t('UI.手动抄表')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
       <el-tabs v-model="activeName" @tab-click="clickTab">
         <el-tab-pane :label="item.EnergyName" :name="item.EnergyId+''" v-for="(item,index) in classItems" :key="item.EnergyId">
           <EnergyPerformanceList v-if="tabClicks.indexOf(item.EnergyId+'')>-1" :ref="'Energy'+index" :EnergyId="item.EnergyId" :EnergyList="classItems"> </EnergyPerformanceList>
         </el-tab-pane>
-        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">暂无数据</div>
+        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">{{ $t('UI.暂无数据') }}</div>
       </el-tabs>
     </div>
   </div>

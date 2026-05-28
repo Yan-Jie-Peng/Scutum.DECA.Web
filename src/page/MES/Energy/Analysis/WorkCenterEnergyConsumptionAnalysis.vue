@@ -5,19 +5,17 @@
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-select placeholder="能源介质" v-model="searchData.EnergyId" filterable :clearable="false" style="width:150px !important;">
+              <el-select :placeholder="$t('UI.能源介质')" v-model="searchData.EnergyId" filterable :clearable="false" style="width:150px !important;">
                 <el-option v-for="(item, index) in EnergyList" :key="index" :value="item.EnergyId" :label="item.EnergyName"></el-option>
               </el-select>
             </div>
             <div class="t-search-out2">
-              <el-select placeholder="生产中心" v-model="searchData.WorkCenterId" filterable clearable style="width:150px !important;">
+              <el-select :placeholder="$t('UI.生产中心')" v-model="searchData.WorkCenterId" filterable clearable style="width:150px !important;">
                 <el-option v-for="(item, index) in WorkcenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
-            <el-button style="margin-left:10px" @click="resetSearch">重置</el-button>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+            <el-button style="margin-left:10px" @click="resetSearch">{{ $t('UI.重置') }}</el-button>
           </el-row>
         </div>
       </div>
@@ -30,9 +28,9 @@
                 <div class="report-container">
                   <div class="report-container-in" style="width:calc(25% - 5px)">
                     <div class="title-content">
-                      <div class="title">年能耗</div>
+                      <div class="title">{{ $t('UI.年能耗') }}</div>
                       <div class="title-content-search" style="width:150px;height:28px">
-                        <el-date-picker style="width:calc(100%);" v-model="searchData.time1" type="year" value-format="YYYY" format="YYYY" placeholder="年份" @change="setChart1" :clearable="false">
+                        <el-date-picker style="width:calc(100%);" v-model="searchData.time1" type="year" value-format="YYYY" format="YYYY" :placeholder="$t('UI.年份')" @change="setChart1" :clearable="false">
                         </el-date-picker>
                       </div>
                     </div>
@@ -43,12 +41,12 @@
                         </div>
                         <div class="chart-1-content">
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">标准煤：200万</div>
-                            <div class="chart1-content-item">碳排放：200万</div>
+                            <div class="chart1-content-item">{{ $t('UI.标准煤：200万') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.碳排放：200万') }}</div>
                           </div>
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">总成本：200元</div>
-                            <div class="chart1-content-item">同比增长：10%</div>
+                            <div class="chart1-content-item">{{ $t('UI.总成本：200元') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.同比增长：10%') }}</div>
                           </div>
                         </div>
                       </div>
@@ -56,13 +54,13 @@
                   </div>
                   <div class="report-container-in" style="width:calc(25% - 5px)">
                     <div class="title-content">
-                      <div class="title">季度能耗</div>
+                      <div class="title">{{ $t('UI.季度能耗') }}</div>
                       <div class="title-content-search" style="width:150px;height:28px">
-                        <el-select placeholder="季度" v-model="searchData.time2" filterable @change="setChart2" :clearable="false">
-                          <el-option value="1" label="第一季度"></el-option>
-                          <el-option value="2" label="第二季度"></el-option>
-                          <el-option value="3" label="第三季度"></el-option>
-                          <el-option value="4" label="第四季度"></el-option>
+                        <el-select :placeholder="$t('UI.季度')" v-model="searchData.time2" filterable @change="setChart2" :clearable="false">
+                          <el-option value="1" :label="$t('UI.第一季度')"></el-option>
+                          <el-option value="2" :label="$t('UI.第二季度')"></el-option>
+                          <el-option value="3" :label="$t('UI.第三季度')"></el-option>
+                          <el-option value="4" :label="$t('UI.第四季度')"></el-option>
                         </el-select>
                       </div>
                     </div>
@@ -73,12 +71,12 @@
                         </div>
                         <div class="chart-1-content">
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">标准煤：200万</div>
-                            <div class="chart1-content-item">碳排放：200万</div>
+                            <div class="chart1-content-item">{{ $t('UI.标准煤：200万') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.碳排放：200万') }}</div>
                           </div>
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">总成本：200元</div>
-                            <div class="chart1-content-item">同比增长：10%</div>
+                            <div class="chart1-content-item">{{ $t('UI.总成本：200元') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.同比增长：10%') }}</div>
                           </div>
                         </div>
                       </div>
@@ -86,9 +84,9 @@
                   </div>
                   <div class="report-container-in" style="width:calc(25% - 5px)">
                     <div class="title-content">
-                      <div class="title">月能耗</div>
+                      <div class="title">{{ $t('UI.月能耗') }}</div>
                       <div class="title-content-search" style="width:150px;height:28px">
-                        <el-date-picker style="width:calc(100%);" v-model="searchData.time3" type="month" value-format="YYYY-MM" format="YYYY-MM" placeholder="月份" @change="setChart3" :clearable="false">
+                        <el-date-picker style="width:calc(100%);" v-model="searchData.time3" type="month" value-format="YYYY-MM" format="YYYY-MM" :placeholder="$t('UI.月份')" @change="setChart3" :clearable="false">
                         </el-date-picker>
                       </div>
                     </div>
@@ -99,12 +97,12 @@
                         </div>
                         <div class="chart-1-content">
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">标准煤：200万</div>
-                            <div class="chart1-content-item">碳排放：200万</div>
+                            <div class="chart1-content-item">{{ $t('UI.标准煤：200万') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.碳排放：200万') }}</div>
                           </div>
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">总成本：200元</div>
-                            <div class="chart1-content-item">同比增长：10%</div>
+                            <div class="chart1-content-item">{{ $t('UI.总成本：200元') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.同比增长：10%') }}</div>
                           </div>
                         </div>
                       </div>
@@ -112,9 +110,9 @@
                   </div>
                   <div class="report-container-in" style="width:calc(25% - 5px)">
                     <div class="title-content">
-                      <div class="title">周能耗</div>
+                      <div class="title">{{ $t('UI.周能耗') }}</div>
                       <div class="title-content-search" style="width:150px;height:28px">
-                        <el-date-picker style="width:calc(100%);" v-model="searchData.time4" type="week" value-format="YYYY-MM-DD" format="YYYY[年第] ww [周]" placeholder="周" @change="setChart4" :clearable="false">
+                        <el-date-picker style="width:calc(100%);" v-model="searchData.time4" type="week" value-format="YYYY-MM-DD" format="YYYY[年第] ww [周]" :placeholder="$t('UI.周')" @change="setChart4" :clearable="false">
                         </el-date-picker>
                       </div>
                     </div>
@@ -125,12 +123,12 @@
                         </div>
                         <div class="chart-1-content">
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">标准煤：200万</div>
-                            <div class="chart1-content-item">碳排放：200万</div>
+                            <div class="chart1-content-item">{{ $t('UI.标准煤：200万') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.碳排放：200万') }}</div>
                           </div>
                           <div class="chart-1-item-out">
-                            <div class="chart1-content-item">总成本：200元</div>
-                            <div class="chart1-content-item">同比增长：10%</div>
+                            <div class="chart1-content-item">{{ $t('UI.总成本：200元') }}</div>
+                            <div class="chart1-content-item">{{ $t('UI.同比增长：10%') }}</div>
                           </div>
                         </div>
                       </div>
@@ -146,9 +144,9 @@
                 <div class="report-container">
                   <div class="report-container-in">
                     <div class="title-content">
-                      <div class="title">日能耗趋势分析</div>
+                      <div class="title">{{ $t('UI.日能耗趋势分析') }}</div>
                       <div class="title-content-search">
-                        <el-date-picker style="width:100%;" v-model="searchData.DataRangeList1" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="setChart1" :clearable="false" :shortcuts="shortcuts">
+                        <el-date-picker style="width:100%;" v-model="searchData.DataRangeList1" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="setChart1" :clearable="false" :shortcuts="shortcuts">
                         </el-date-picker>
                       </div>
                     </div>
@@ -160,7 +158,7 @@
                   </div>
                   <div class="report-container-in">
                     <div class="title-content">
-                      <div class="title">24小时能耗趋势</div>
+                      <div class="title">{{ $t('UI.24小时能耗趋势') }}</div>
                     </div>
                     <div class="report-content">
 
@@ -285,13 +283,13 @@ export default {
     let doc = this
     this.shortcuts = [
       {
-        text: "近7日",
+        text: this.$t('UI.近7日'),
         value: function () {
           return [doc.$moment().subtract(6, 'days').format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "近30日",
+        text: this.$t('UI.近30日'),
         value: function () {
           return [doc.$moment().subtract(29, 'days').format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -439,7 +437,7 @@ export default {
     //搜索
     refreshSearch() {
       if (!this.searchData.EnergyId) {
-        this.$message.warning("请选择能源介质")
+        this.$message.warning(this.$t('UI.请选择能源介质'))
         return
       }
 

@@ -3,10 +3,10 @@
     <div :class="EnergyId?'':'container'">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">维护</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.维护') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" :shortcuts="shortcuts">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" :shortcuts="shortcuts">
               </el-date-picker>
             </div>
             <!-- <div class="t-search-out2">
@@ -14,16 +14,14 @@
                 <el-option v-for="item in EnergyList" :key="item.EnergyId" :value="item.EnergyId" :label="item.EnergyName"></el-option>
               </el-select>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
-            <el-button style="margin-left:10px" @click="resetSearch">重置</el-button>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+            <el-button style="margin-left:10px" @click="resetSearch">{{ $t('UI.重置') }}</el-button>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: (EnergyId?$store.state.maxTableHeight - 56 - 28 + 48:$store.state.maxTableHeight - 28 + 48) + 'px' }">
         <el-table :height="(EnergyId?$store.state.maxTableHeight - 56 - 28 + 48:$store.state.maxTableHeight - 28 + 48)" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" default-expand-all row-key="id" :tree-props="{children: 'children', hasChildren: 'hasChildren'}" :indent="29" v-loading="loading">
-          <el-table-column prop="name" label="工厂模型" min-width="180px" fixed="left">
+          <el-table-column prop="name" :label="$t('UI.工厂模型')" min-width="180px" fixed="left">
             <template #default="{row}">
               <i class="s-iconfont s-icon-gongchang" v-if="row.id.indexOf('Site')>-1" />
               <i class="s-iconfont s-icon-quyu" v-if="row.id.indexOf('Area')>-1" />
@@ -67,20 +65,20 @@
       <el-form ref="formData" :model="formData" label-width="90px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="6" v-if="operation!='edit'">
-            <el-form-item label="计量日期:" prop="Month">
-              <el-date-picker v-model="formData.Month" value-format="YYYY-MM" format="YYYY-MM" type="month" placeholder="选择月" @change="changeMonth" :disabled="operation=='edit'">
+            <el-form-item :label="$t('UI.计量日期') + ':'" prop="Month">
+              <el-date-picker v-model="formData.Month" value-format="YYYY-MM" format="YYYY-MM" type="month" :placeholder="$t('UI.选择月')" @change="changeMonth" :disabled="operation=='edit'">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="operation!='edit'?6:12">
-            <el-form-item label="能源:" prop="EnergyId">
+            <el-form-item :label="$t('UI.能源') + ':'" prop="EnergyId">
               <el-select placeholder="" v-model="formData.EnergyId" @change="changeEnergy" :disabled="operation=='edit'">
                 <el-option v-for="item in EnergyList" :key="item.EnergyId" :value="item.EnergyId" :label="item.EnergyName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="operation!='edit'?6:12">
-            <el-form-item label="单位:" prop="UnitId">
+            <el-form-item :label="$t('UI.单位') + ':'" prop="UnitId">
               <el-select placeholder="" clearable v-model="formData.UnitId" disabled>
                 <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
@@ -88,7 +86,7 @@
           </el-col>
         </el-row>
         <el-table :max-height="400" :data="formData.treeData" border ref="multipleTable1" header-cell-class-name="table-header" default-expand-all row-key="id" :indent="29" :tree-props="{children: 'children', hasChildren: 'hasChildren'}" v-loading="loading">
-          <el-table-column prop="name" label="工厂模型" min-width="180px" fixed="left">
+          <el-table-column prop="name" :label="$t('UI.工厂模型')" min-width="180px" fixed="left">
             <template #default="{row}">
               <i class="s-iconfont s-icon-gongchang" v-if="row.id.indexOf('Site')>-1" />
               <i class="s-iconfont s-icon-quyu" v-if="row.id.indexOf('Area')>-1" />
@@ -106,8 +104,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -124,7 +122,7 @@ export default {
       loading: false,
       optionData0: [],
       edit_loading: false, //防止重复提交
-      dialogName: "维护",
+      dialogName: this.$t('UI.维护'),
       operation: "",
       importVisible: false, //数据导入
       activeName: "0",
@@ -144,10 +142,10 @@ export default {
       formData: {},
       ruleForm: {
         EnergyId: [
-          { required: true, message: "请选择能源", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择能源'), trigger: "change" }
         ],
         UnitId: [
-          { required: true, message: "请选择单位", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择单位'), trigger: "change" }
         ],
       },
       datesInRange: [],
@@ -169,31 +167,31 @@ export default {
     const lastDayOfQuarter = doc.$moment().quarter(quarter).endOf('quarter');//本季度最后一天
     this.shortcuts = [
       {
-        text: "今日",
+        text: this.$t('UI.今日'),
         value: function () {
           return [doc.$moment().format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本周",
+        text: this.$t('UI.本周'),
         value: function () {
           return [doc.$moment().locale('zh-cn').startOf("week").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本月",
+        text: this.$t('UI.本月'),
         value: function () {
           return [doc.$moment().startOf("month").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "当季",
+        text: this.$t('UI.当季'),
         value: function () {
           return [firstDayOfQuarter, lastDayOfQuarter]
         }
       },
       {
-        text: "当年",
+        text: this.$t('UI.当年'),
         value: function () {
           return [doc.$moment().startOf("year").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -245,7 +243,7 @@ export default {
             let result = JSON.parse(res.data).Collection
             this.formData.EnergyConsRecords = result
             if (result.length == 0) {
-              this.$message.warning("当天没有能耗记录，不可编辑")
+              this.$message.warning(this.$t('UI.当天没有能耗记录，不可编辑'))
               return
             }
             this.canEdit = true;
@@ -391,7 +389,7 @@ export default {
           this.$http.post(url1, JSON.stringify(json)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getEnergyConsRecord()
             } else {

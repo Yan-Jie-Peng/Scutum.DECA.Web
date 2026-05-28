@@ -5,57 +5,57 @@
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-green">新建</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">审核</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.新建') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.SipCode" placeholder="编码" clearable />
+            <el-input v-model="searchData.SipCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.SipName" placeholder="名称" clearable />
+            <el-input v-model="searchData.SipName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-            $t("UI.Func_Create_Title")
+            $t("UI.添加")
           }}</el-button>
         </template>
       </SearchToolbar>
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="SipTypeName" label="类型">
+          <el-table-column prop="SipTypeName" :label="$t('UI.类型')">
             <template #default="{row}">{{getSipType(row.SipType)}}</template>
           </el-table-column>
-          <el-table-column prop="InspTypeName" label="检验类型" min-width="100px">
+          <el-table-column prop="InspTypeName" :label="$t('UI.检验类型')" min-width="100px">
             <template #default="{row}">{{getInspType(row.InspType)}}</template>
           </el-table-column>
-          <el-table-column prop="SipCode" label="编码">
+          <el-table-column prop="SipCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="SipName" label="名称" min-width="120px">
+          <el-table-column prop="SipName" :label="$t('UI.名称')" min-width="120px">
           </el-table-column>
-          <el-table-column prop="SipStatus" label="状态">
+          <el-table-column prop="SipStatus" :label="$t('UI.状态')">
             <template #default={row}>
-              <div v-show="row.SipStatus=='100'" class="tag-status tag-status-green">新建</div>
-              <div v-show="row.SipStatus=='200'" class="tag-status tag-status-blue">审核</div>
+              <div v-show="row.SipStatus=='100'" class="tag-status tag-status-green">{{ $t('UI.新建') }}</div>
+              <div v-show="row.SipStatus=='200'" class="tag-status tag-status-blue">{{ $t('UI.审核') }}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="SipVersion" label="版本">
+          <el-table-column prop="SipVersion" :label="$t('UI.版本')">
           </el-table-column>
-          <el-table-column prop="InventoryName" label="产品" min-width="140px">
+          <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="140px">
           </el-table-column>
-          <el-table-column prop="SamplingIntervalType" label="抽检间隔类型" min-width="110px">
+          <el-table-column prop="SamplingIntervalType" :label="$t('UI.抽检间隔类型')" min-width="110px">
             <template #default="{row}">
               {{getSamplingIntervalType(row.SamplingIntervalType)}}
             </template>
           </el-table-column>
-          <el-table-column prop="SamplingInterval" label="抽检间隔" min-width="100px">
+          <el-table-column prop="SamplingInterval" :label="$t('UI.抽检间隔')" min-width="100px">
           </el-table-column>
-          <el-table-column prop="SamplingSize" label="样本数量" min-width="100px">
+          <el-table-column prop="SamplingSize" :label="$t('UI.样本数量')" min-width="100px">
           </el-table-column>
           <!-- <el-table-column prop="Aql" label="Aql">
           </el-table-column> -->
@@ -63,21 +63,20 @@
           </el-table-column>
           <el-table-column prop="OpDateTime" label="操作时间" :formatter="DateTimeFormat" width="140px">
           </el-table-column> -->
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
-                  <el-button text class="main-operation-button" @click="copyRow($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    复制</el-button>
+                    {{$t('UI.删除')}}</el-button>
+                  <el-button text class="main-operation-button" @click="copyRow($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.复制') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -93,68 +92,68 @@
       </div>
     </div>
     <!-- 新增和编辑 -->
-    <el-dialog title="质检规格书" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-large" top="5vh">
+    <el-dialog :title="$t('UI.质检规格书')" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-large" top="5vh">
       <div v-loading="loadingEdit" style="overflow:auto">
         <div style="display: flex;">
           <div style="width: 70%; margin-right:20px;">
             <el-tabs>
-              <el-tab-pane label="主信息">
+              <el-tab-pane :label="$t('UI.主信息')">
                 <el-form ref="formData" :model="formData" label-width="110px" :rules="ruleForm">
                   <el-row>
                     <el-col :span="8">
-                      <el-form-item label="类型" prop="SipType">
-                        <el-select v-model="formData.SipType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                      <el-form-item :label="$t('UI.类型')" prop="SipType">
+                        <el-select v-model="formData.SipType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in SipTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                         </el-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="检验类型" prop="InspType">
-                        <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                      <el-form-item :label="$t('UI.检验类型')" prop="InspType">
+                        <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in InspTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                         </el-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="编码" prop="SipCode">
-                        <el-input v-model="formData.SipCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                      <el-form-item :label="$t('UI.编码')" prop="SipCode">
+                        <el-input v-model="formData.SipCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="名称" prop="SipName">
-                        <el-input v-model="formData.SipName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                      <el-form-item :label="$t('UI.名称')" prop="SipName">
+                        <el-input v-model="formData.SipName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="版本" prop="SipVersion">
-                        <el-input v-model="formData.SipVersion" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                      <el-form-item :label="$t('UI.版本')" prop="SipVersion">
+                        <el-input v-model="formData.SipVersion" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="产品" prop="InventoryId">
-                        <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit" :filters="filters" :placeholder="$t('UI.Ctl_Select_Title')"></inventory-select>
+                      <el-form-item :label="$t('UI.产品')" prop="InventoryId">
+                        <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit" :filters="filters" :placeholder="$t('UI.请选择')"></inventory-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="抽检间隔类型" prop="SamplingIntervalType">
-                        <el-select v-model="formData.SamplingIntervalType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeSamplingIntervalType">
+                      <el-form-item :label="$t('UI.抽检间隔类型')" prop="SamplingIntervalType">
+                        <el-select v-model="formData.SamplingIntervalType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="changeSamplingIntervalType">
                           <el-option v-for="(item, index) in SamplingIntervalTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                         </el-select>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="抽检间隔" prop="SamplingInterval">
-                        <el-input-number :disabled="!canEdit" v-model="formData.SamplingInterval" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-form-item :label="$t('UI.抽检间隔')" prop="SamplingInterval">
+                        <el-input-number :disabled="!canEdit" v-model="formData.SamplingInterval" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item label="样本数量" prop="SamplingSize">
-                        <el-input-number :disabled="!canEdit" v-model="formData.SamplingSize" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-form-item :label="$t('UI.样本数量')" prop="SamplingSize">
+                        <el-input-number :disabled="!canEdit" v-model="formData.SamplingSize" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-form-item>
                     </el-col>
                     <el-col :span="8">
-                      <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                        <el-input type="textarea" :disabled="!canEdit" autosize v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                      <el-form-item :label="$t('UI.备注')">
+                        <el-input type="textarea" :disabled="!canEdit" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
                       </el-form-item>
                     </el-col>
                   </el-row>
@@ -164,33 +163,33 @@
           </div>
           <div style="width: 30%;">
             <el-tabs>
-              <el-tab-pane label="属性">
-                <el-table max-height="210px" :data="formData.SipProp" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                  <el-table-column prop="PropName" label="属性">
+              <el-tab-pane :label="$t('UI.属性')">
+                <el-table max-height="210px" :data="formData.SipProp" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                  <el-table-column prop="PropName" :label="$t('UI.属性')">
                     <template #default="scope">
-                      <el-select :disabled="!canEdit" v-model="scope.row.PropId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                      <el-select :disabled="!canEdit" v-model="scope.row.PropId" filterable clearable :placeholder="$t('UI.请选择')">
                         <el-option v-for="(item, index) in PropList" :key="index" :value="item.PropId" :label="item.PropName"></el-option>
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="IsKey" label="是否关键" width="80px">
+                  <el-table-column prop="IsKey" :label="$t('UI.是否关键')" width="80px">
                     <template #default="scope">
                       <el-checkbox :disabled="!canEdit" v-model="scope.row.IsKey"></el-checkbox>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="DefaultPropValue" label="默认值">
+                  <el-table-column prop="DefaultPropValue" :label="$t('UI.默认值')">
                     <template #default="scope">
-                      <el-input :disabled="!canEdit" v-model="scope.row.DefaultPropValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                      <el-input :disabled="!canEdit" v-model="scope.row.DefaultPropValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                     </template>
                   </el-table-column>
                   <el-table-column align="center" width="100" fixed="right">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addSipProp()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip content="删除" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteSipProp(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -201,88 +200,88 @@
           </div>
         </div>
         <el-tabs>
-          <el-tab-pane label="检验项目">
+          <el-tab-pane :label="$t('UI.检验项目')">
             <div class="border" style="margin-top: 10px;">
-              <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.SipInspItem" :empty-text="$t('UI.Nav_System_NoRecord')" @row-click="ClickRowDetails" header-cell-class-name="table-header">
-                <el-table-column prop="InspItemSn" label="序号">
+              <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.SipInspItem" :empty-text="$t('UI.没有数据')" @row-click="ClickRowDetails" header-cell-class-name="table-header">
+                <el-table-column prop="InspItemSn" :label="$t('UI.序号')">
                   <template #default="scope">
-                    <el-input-number :disabled="!canEdit" v-model="scope.row.InspItemSn" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                    <el-input-number :disabled="!canEdit" v-model="scope.row.InspItemSn" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </template>
                 </el-table-column>
-                <el-table-column prop="InspItemId" label="检验项目">
+                <el-table-column prop="InspItemId" :label="$t('UI.检验项目')">
                   <template #default="scope">
-                    <el-select :disabled="!canEdit" v-model="scope.row.InspItemId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeInspItem(scope.row)">
+                    <el-select :disabled="!canEdit" v-model="scope.row.InspItemId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeInspItem(scope.row)">
                       <el-option v-for="(item, index) in InspItemList" :key="index" :value="item.InspItemId" :label="item.InspItemName"></el-option>
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column prop="NominalValue" label="目标值">
+                <el-table-column prop="NominalValue" :label="$t('UI.目标值')">
                   <template #default="scope">
                     <el-checkbox :disabled="!canEdit" v-model="scope.row.NominalValue" v-if="scope.row.ValueType==1000" :true-label="'1'" :false-label="'0'" />
-                    <el-input-number v-model="scope.row.NominalValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==2000" :precision="scope.row.ValuePrecision?scope.row.ValuePrecision:0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                    <el-input v-model="scope.row.NominalValue" :disabled="!canEdit" v-else :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input-number v-model="scope.row.NominalValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==2000" :precision="scope.row.ValuePrecision?scope.row.ValuePrecision:0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
+                    <el-input v-model="scope.row.NominalValue" :disabled="!canEdit" v-else :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column>
-                <el-table-column prop="LslValue" label="下限LSL">
+                <el-table-column prop="LslValue" :label="$t('UI.下限LSL')">
                   <template #default="scope">
-                    <el-input v-if="scope.row.ValueType==2000" :disabled="!canEdit" v-model="scope.row.LslValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input>
-                    <el-input v-else :disabled="!canEdit" v-model="scope.row.LslValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input v-if="scope.row.ValueType==2000" :disabled="!canEdit" v-model="scope.row.LslValue" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input>
+                    <el-input v-else :disabled="!canEdit" v-model="scope.row.LslValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column>
-                <el-table-column prop="UslValue" label="上限USL">
+                <el-table-column prop="UslValue" :label="$t('UI.上限USL')">
                   <template #default="scope">
-                    <el-input v-if="scope.row.ValueType==2000" :disabled="!canEdit" v-model="scope.row.UslValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input>
-                    <el-input v-else :disabled="!canEdit" v-model="scope.row.UslValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input v-if="scope.row.ValueType==2000" :disabled="!canEdit" v-model="scope.row.UslValue" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input>
+                    <el-input v-else :disabled="!canEdit" v-model="scope.row.UslValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column>
-                <el-table-column prop="InspMethodDesc" label="检验方法描述">
+                <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')">
                   <template #default="scope">
-                    <el-input :disabled="!canEdit" v-model="scope.row.InspMethodDesc" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input :disabled="!canEdit" v-model="scope.row.InspMethodDesc" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column>
                 <!-- <el-table-column prop="InspLevel" label="检验等级">
                   <template #default="scope">
-                    <el-select :disabled="!canEdit" v-model="scope.row.InspLevel" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                    <el-select :disabled="!canEdit" v-model="scope.row.InspLevel" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="(item, index) in InspLevelList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                     </el-select>
                   </template>
                 </el-table-column>
                 <el-table-column prop="AqlValue" label="AQL值">
                   <template #default="scope">
-                    <el-input-number :disabled="!canEdit" v-model="scope.row.AqlValue" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                    <el-input-number :disabled="!canEdit" v-model="scope.row.AqlValue" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </template>
                 </el-table-column>
                 <el-table-column prop="AcceptPoint" label="接受限">
                   <template #default="scope">
-                    <el-input :disabled="!canEdit" v-model="scope.row.AcceptPoint" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input :disabled="!canEdit" v-model="scope.row.AcceptPoint" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column>
                 <el-table-column prop="RejectPoint" label="拒收限">
                   <template #default="scope">
-                    <el-input :disabled="!canEdit" v-model="scope.row.RejectPoint" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-input :disabled="!canEdit" v-model="scope.row.RejectPoint" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </template>
                 </el-table-column> -->
-                <el-table-column prop="IsSpcItem" label="是否过程控制项目">
+                <el-table-column prop="IsSpcItem" :label="$t('UI.是否过程控制项目')">
                   <template #default="scope">
                     <el-checkbox :disabled="!canEdit" v-model="scope.row.IsSpcItem"></el-checkbox>
                   </template>
                 </el-table-column>
-                <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+                <el-table-column prop="Memo" :label="$t('UI.备注')">
                   <template #default="scope">
-                    <el-input :disabled="!canEdit" v-model="scope.row.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                    <el-input :disabled="!canEdit" v-model="scope.row.Memo" :placeholder="$t('UI.输入备注')"></el-input>
                   </template>
                 </el-table-column>
                 <el-table-column align="center" width="100" fixed="right">
                   <template #header>
-                    <el-tooltip content="添加" placement="right">
+                    <el-tooltip :content="$t('UI.添加')" placement="right">
                       <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addSipInspItem()"></el-button>
                     </el-tooltip>
-                    <el-tooltip content="检查" placement="right">
+                    <el-tooltip :content="$t('UI.检查')" placement="right">
                       <el-button v-show="canEdit" circle icon="el-icon-refresh-left" @click="resetSipInspItem()"></el-button>
                     </el-tooltip>
                   </template>
                   <template #default="scope">
-                    <el-tooltip content="删除" placement="right">
+                    <el-tooltip :content="$t('UI.删除')" placement="right">
                       <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteSipInspItem(scope.$index, scope.row)"></el-button>
                     </el-tooltip>
                   </template>
@@ -294,8 +293,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogAddVisible = false" class="btn-close">{{ $t("UI.Func_Close_Title") }}</el-button>
+          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogAddVisible = false" class="btn-close">{{ $t("UI.关闭") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -316,25 +315,25 @@ export default {
       CopySipId: 0,
       SelRowDetail: {},
       // ruleForm: {
-      //   InventoryId: [{ required: true, message: "请选择产品", trigger: "change" }],
-      //   SipType: [{ required: true, message: "请选择类型", trigger: "change" }],
-      //   InspType: [{ required: true, message: "请选择检验类型", trigger: "change" }],
-      //   SipCode: [{ required: true, message: "请填写编码", trigger: "change" }],
-      //   SipName: [{ required: true, message: "请填写名称", trigger: "change" }],
-      //   SipVersion: [{ required: true, message: "请填写版本", trigger: "change" }],
-      //   SamplingIntervalType: [{ required: true, message: "请选择抽检间隔类型", trigger: "change" }],
+      //   InventoryId: [{ required: true, message: this.$t('UI.请选择产品'), trigger: "change" }],
+      //   SipType: [{ required: true, message: this.$t('UI.请选择类型'), trigger: "change" }],
+      //   InspType: [{ required: true, message: this.$t('UI.请选择检验类型'), trigger: "change" }],
+      //   SipCode: [{ required: true, message: this.$t('UI.请填写编码'), trigger: "change" }],
+      //   SipName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: "change" }],
+      //   SipVersion: [{ required: true, message: this.$t('UI.请填写版本'), trigger: "change" }],
+      //   SamplingIntervalType: [{ required: true, message: this.$t('UI.请选择抽检间隔类型'), trigger: "change" }],
       //   SamplingInterval: [{ 
       // validator: (rule, value, callback) => {
       //   // 当选择“无”时，不校验
       //   if (this.formData.SamplingIntervalType === 0) {
       //     callback();
       //   } else if (!value) {
-      //     callback(new Error("请填写抽检间隔"));
+      //     callback(new Error(this.$t('UI.请填写抽检间隔')));
       //   } else {
       //     callback();
       //   }
       // }, trigger: "change" }],
-      //   SamplingSize: [{ required: true, message: "请填写样本数量", trigger: "change" }],
+      //   SamplingSize: [{ required: true, message: this.$t('UI.请填写样本数量'), trigger: "change" }],
       // },
       canEdit: true,
       ProcessList: [],
@@ -360,15 +359,15 @@ export default {
       InspLevelList: [],
       CheckListList: ["100", "200"],
       ruleForm: {
-        InventoryId: [{ required: true, message: "请选择产品", trigger: "change" }],
-        SipType: [{ required: true, message: "请选择类型", trigger: "change" }],
-        InspType: [{ required: true, message: "请选择检验类型", trigger: "change" }],
-        SipCode: [{ required: true, message: "请填写编码", trigger: "change" }],
-        SipName: [{ required: true, message: "请填写名称", trigger: "change" }],
-        SipVersion: [{ required: true, message: "请填写版本", trigger: "change" }],
-        SamplingIntervalType: [{ required: true, message: "请选择抽检间隔类型", trigger: "change" }],
-        SamplingSize: [{ required: true, message: "请填写样本数量", trigger: "change" }],
-        SamplingInterval: [{ required: false, message: "请填写抽检间隔", trigger: "change" }],
+        InventoryId: [{ required: true, message: this.$t('UI.请选择产品'), trigger: "change" }],
+        SipType: [{ required: true, message: this.$t('UI.请选择类型'), trigger: "change" }],
+        InspType: [{ required: true, message: this.$t('UI.请选择检验类型'), trigger: "change" }],
+        SipCode: [{ required: true, message: this.$t('UI.请填写编码'), trigger: "change" }],
+        SipName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: "change" }],
+        SipVersion: [{ required: true, message: this.$t('UI.请填写版本'), trigger: "change" }],
+        SamplingIntervalType: [{ required: true, message: this.$t('UI.请选择抽检间隔类型'), trigger: "change" }],
+        SamplingSize: [{ required: true, message: this.$t('UI.请填写样本数量'), trigger: "change" }],
+        SamplingInterval: [{ required: false, message: this.$t('UI.请填写抽检间隔'), trigger: "change" }],
       }
     };
   },
@@ -376,20 +375,20 @@ export default {
   computed: {
     // ruleForm() {
     //   const baseRules = {
-    //     InventoryId: [{ required: true, message: "请选择产品", trigger: "change" }],
-    //     SipType: [{ required: true, message: "请选择类型", trigger: "change" }],
-    //     InspType: [{ required: true, message: "请选择检验类型", trigger: "change" }],
-    //     SipCode: [{ required: true, message: "请填写编码", trigger: "change" }],
-    //     SipName: [{ required: true, message: "请填写名称", trigger: "change" }],
-    //     SipVersion: [{ required: true, message: "请填写版本", trigger: "change" }],
-    //     SamplingIntervalType: [{ required: true, message: "请选择抽检间隔类型", trigger: "change" }],
-    //     SamplingSize: [{ required: true, message: "请填写样本数量", trigger: "change" }],
+    //     InventoryId: [{ required: true, message: this.$t('UI.请选择产品'), trigger: "change" }],
+    //     SipType: [{ required: true, message: this.$t('UI.请选择类型'), trigger: "change" }],
+    //     InspType: [{ required: true, message: this.$t('UI.请选择检验类型'), trigger: "change" }],
+    //     SipCode: [{ required: true, message: this.$t('UI.请填写编码'), trigger: "change" }],
+    //     SipName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: "change" }],
+    //     SipVersion: [{ required: true, message: this.$t('UI.请填写版本'), trigger: "change" }],
+    //     SamplingIntervalType: [{ required: true, message: this.$t('UI.请选择抽检间隔类型'), trigger: "change" }],
+    //     SamplingSize: [{ required: true, message: this.$t('UI.请填写样本数量'), trigger: "change" }],
     //   };
 
     //   // ✅ 根据类型决定是否必填
     //   if (this.formData.SamplingIntervalType !== 0) {
     //     baseRules.SamplingInterval = [
-    //       { required: true, message: "请填写抽检间隔", trigger: "change" }
+    //       { required: true, message: this.$t('UI.请填写抽检间隔'), trigger: "change" }
     //     ];
     //   } else {
     //     baseRules.SamplingInterval = [];
@@ -698,13 +697,13 @@ export default {
 
       for (var j = 0; j < sortInspItemSnS.length; j++) {
         if (parseInt(sortInspItemSnS[j]) == parseInt(sortInspItemSnS[j + 1])) {
-          this.$message.error("重复序号：" + sortInspItemSnS[j]);
+          this.$message.error(this.$t('UI.重复序号') + sortInspItemSnS[j]);
           return false;
         }
       }
       for (var k = 0; k < sortInspItemSnS.length; k++) {
         if (parseInt(sortInspItemSnS[k]) != k + 1) {
-          this.$message.error("缺少序号：" + (k + 1));
+          this.$message.error(this.$t('UI.缺少序号') + (k + 1));
           return false;
         }
       }
@@ -736,15 +735,15 @@ export default {
           let InspItemIdList = []
           for (let i = 0; i < this.formData.SipInspItem.length; i++) {
             if (InspItemIdList.indexOf(this.formData.SipInspItem[i].InspItemId) > -1) {
-              this.$message.warning("不能添加重复的检验项目")
+              this.$message.warning(this.$t('UI.不能添加重复的检验项目'))
               return
             }
             if (this.formData.SipInspItem[i].ValueType == 2000 && this.formData.SipInspItem[i].LslValue && !this.$isStrictNumber(this.formData.SipInspItem[i].LslValue)) {
-              this.$message.warning("第" + (i + 1) + "行，下限LSL只能填数字类型")
+              this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行，下限LSL只能填数字类型'))
               return
             }
             if (this.formData.SipInspItem[i].ValueType == 2000 && this.formData.SipInspItem[i].UslValue && !this.$isStrictNumber(this.formData.SipInspItem[i].UslValue)) {
-              this.$message.warning("第" + (i + 1) + "行，上限USL只能填数字类型")
+              this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行，上限USL只能填数字类型'))
               return
             }
             InspItemIdList.push(this.formData.SipInspItem[i].InspItemId)
@@ -753,13 +752,13 @@ export default {
             this.formData.SipInspItem[i].AcceptPoint = 0
             this.formData.SipInspItem[i].RejectPoint = 0
             if (!this.formData.SipInspItem[i].InspItemId) {
-              this.$message.warning("请选择参数");
+              this.$message.warning(this.$t('UI.请选择参数'));
               return;
             }
           }
           for (let i = 0; i < this.formData.SipProp.length; i++) {
             if (!this.formData.SipProp[i].PropId) {
-              this.$message.warning("请选择属性");
+              this.$message.warning(this.$t('UI.请选择属性'));
               return;
             }
           }
@@ -775,13 +774,13 @@ export default {
             if (
               parseInt(sortInspItemSnS[j]) == parseInt(sortInspItemSnS[j + 1])
             ) {
-              this.$message.error("重复序号：" + sortInspItemSnS[j]);
+              this.$message.error(this.$t('UI.重复序号') + sortInspItemSnS[j]);
               return false;
             }
           }
           for (var k = 0; k < sortInspItemSnS.length; k++) {
             if (parseInt(sortInspItemSnS[k]) != k + 1) {
-              this.$message.warning("缺少序号：" + (k + 1));
+              this.$message.warning(this.$t('UI.缺少序号') + (k + 1));
               return false;
             }
           }
@@ -803,7 +802,7 @@ export default {
           doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.dialogAddVisible = false;
               if (!doc.formData.SipId) {
                 doc.searchData.PageIndex = 1;
@@ -887,7 +886,7 @@ export default {
         var user = doc.$store.state.UserId;
         doc.$http.get(url, { "id": row.SipId, "userId": user }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"))
+            doc.$message.success(doc.$t("UI.审核成功"))
             doc.getData()
           } else {
             let str = doc.resMessage(res)
@@ -904,7 +903,7 @@ export default {
         var user = doc.$store.state.UserId;
         doc.$http.get(url, { "id": row.SipId, "userId": user }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"))
+            doc.$message.success(doc.$t("UI.撤销审核成功"))
             doc.getData()
           } else {
             let str = doc.resMessage(res)
@@ -920,7 +919,7 @@ export default {
         var url = '/api/QualityMgmt/DeleteSipById';
         doc.$http.get(url, { "id": row.SipId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.getData()
           } else {
             let str = doc.resMessage(res)
@@ -934,7 +933,7 @@ export default {
       var doc = this;
       doc.CopySipId = row.SipId;
       this.setCopySipId(row.SipId)
-      doc.$message.success(doc.$t("UI.Msg_System_CopySucess"))
+      doc.$message.success(doc.$t("UI.复制成功"))
     },
     changeDate() {
       this.searchData.PageIndex = 1;

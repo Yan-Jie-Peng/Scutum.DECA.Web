@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.Alarm_Setting')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <SearchToolbar :title="$t('UI.报警设置')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
       <el-tabs v-model="activeName" @tab-click="clickTab">
         <el-tab-pane :label="item.Description" :name="item.Description" v-for="(item,index) in computedAlarmSourceList" :key="item.Key">
           <!-- v-if="item.Key==1010" -->
@@ -26,8 +26,8 @@ export default {
   computed: {
     computedAlarmSourceList() {
       return [
-        { Key: 1010, Description: this.$t('UI.Alarm_Parameter') },
-        { Key: 1020, Description: this.$t('UI.Alarm_Andon') }
+        { Key: 1010, Description: this.$t('UI.参数') },
+        { Key: 1020, Description: this.$t('UI.安灯') }
       ];
     }
   },

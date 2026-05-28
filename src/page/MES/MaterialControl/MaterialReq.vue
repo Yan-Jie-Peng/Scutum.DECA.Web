@@ -1,30 +1,30 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="物料需求" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.物料需求')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.MfgOrderNo" placeholder="订单号" clearable />
+            <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="WorkCenterName" label="生产中心">
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
-          <el-table-column prop="MfgOrderNo" label="订单号">
+          <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -40,8 +40,8 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="制造订单" prop="MfgOrderNo">
-              <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MfgOrderNo" readonly>
+            <el-form-item :label="$t('UI.制造订单')" prop="MfgOrderNo">
+              <el-input :placeholder="$t('UI.请选择')" v-model="formData.MfgOrderNo" readonly>
                 <template #append>
                   <el-button @click="showMfgOrder" icon="el-icon-search"></el-button>
                 </template>
@@ -49,8 +49,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="生产中心" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.生产中心')" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
@@ -58,37 +58,37 @@
         </el-row>
       </el-form>
       <el-tabs v-model="activeName">
-        <el-tab-pane label="物料需求" name="first">
-          <el-table :data="formData.MaterialReqDetail" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header" :loading="loadingTab1">
-            <el-table-column prop="WorkOrderNo" label="工单号">
+        <el-tab-pane :label="$t('UI.物料需求')" name="first">
+          <el-table :data="formData.MaterialReqDetail" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
+            <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')">
             </el-table-column>
-            <el-table-column prop="MaterialId" label="物料">
+            <el-table-column prop="MaterialId" :label="$t('UI.物料')">
               <template #header>
                 <div style="text-align:center">
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>物料</span>
+                  <span>{{ $t('UI.物料') }}</span>
                 </div>
               </template>
               <template #default="scope">
-                <inventory-select v-model="scope.row.MaterialId" :name="scope.row.MaterialName" :filters="InventoryFilters" :placeholder="$t('UI.Ctl_Select_Title')"></inventory-select>
+                <inventory-select v-model="scope.row.MaterialId" :name="scope.row.MaterialName" :filters="InventoryFilters" :placeholder="$t('UI.请选择')"></inventory-select>
               </template>
             </el-table-column>
-            <el-table-column prop="BatchNo" label="批次号">
+            <el-table-column prop="BatchNo" :label="$t('UI.批次号')">
               <template #header>
                 <div style="text-align:center">
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>批次号</span>
+                  <span>{{ $t('UI.批次号') }}</span>
                 </div>
               </template>
               <template #default="scope">
                 <el-input v-model="scope.row.BatchNo"></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="Qty" label="数量">
+            <el-table-column prop="Qty" :label="$t('UI.数量')">
               <template #header>
                 <div style="text-align:center">
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>数量</span>
+                  <span>{{ $t('UI.数量') }}</span>
                 </div>
               </template>
               <template #default="scope">
@@ -96,7 +96,7 @@
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column prop="Memo" label="备注">
+            <el-table-column prop="Memo" :label="$t('UI.备注')">
               <template #default="scope">
                 <el-input v-model="scope.row.Memo"></el-input>
               </template>
@@ -106,23 +106,23 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!-- 引入制造订单 -->
-    <el-dialog v-model="dialogMOVisible" :close-on-click-modal="false" class="dialog-large" draggable :append-to-body="true" title="制造订单" top="5vh">
+    <el-dialog v-model="dialogMOVisible" :close-on-click-modal="false" class="dialog-large" draggable :append-to-body="true" :title="$t('UI.制造订单')" top="5vh">
       <el-form :model="form" label-width="100px" v-loading="moLoading">
         <!--@*引用内容*@-->
         <div class="border reference">
           <!--@*明细列表*@-->
-          <el-table :data="MfgOrderList" :height="$store.state.maxTableHeight -100" row-key="MfgOrderNo" @selection-change="MfgOrderChange" ref="refTable" :empty-text="$t('UI.Nav_System_NoRecord')" class="moTable">
+          <el-table :data="MfgOrderList" :height="$store.state.maxTableHeight -100" row-key="MfgOrderNo" @selection-change="MfgOrderChange" ref="refTable" :empty-text="$t('UI.没有数据')" class="moTable">
             <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column label="计划单号" prop="ProdOrderNo"> </el-table-column>
-            <el-table-column label="订单号" prop="MfgOrderNo"> </el-table-column>
-            <el-table-column prop="MfgOrderStatus" label="订单状态">
+            <el-table-column :label="$t('UI.计划单号')" prop="ProdOrderNo"> </el-table-column>
+            <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo"> </el-table-column>
+            <el-table-column prop="MfgOrderStatus" :label="$t('UI.订单状态')">
               <template v-slot="scope">
                 <el-tag :type="
                    scope.row.MfgOrderStatus == '100'
@@ -135,33 +135,33 @@
                   " disable-transitions>{{
                     $t(
                       scope.row.MfgOrderStatus == "100"
-                        ? "UI.Ctl_Create_Title"
+                        ? "UI.新建"
                         : scope.row.MfgOrderStatus == "200"
-                        ? "UI.Ctl_Execute_Title"
+                        ? "UI.执行"
                         : scope.row.MfgOrderStatus == "300"
-                        ? "UI.Ctl_Complete_Title"
-                        : "UI.Ctl_Close_Title"
+                        ? "UI.完成"
+                        : "UI.关闭"
                     )
                   }}</el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="单据日期" prop="MfgOrderDate" :formatter="DateTimeFormat"> </el-table-column>
-            <el-table-column label="生产中心" prop="WorkCenterName"> </el-table-column>
-            <el-table-column label="产品编码" prop="ProductCode"> </el-table-column>
-            <el-table-column label="产品名称" prop="ProductName"> </el-table-column>
-            <el-table-column label="工艺" prop="ProcessName"> </el-table-column>
-            <el-table-column label="配方" prop="RecipeProcedureVersion"> </el-table-column>
-            <el-table-column label="数量" prop="Qty"> </el-table-column>
-            <el-table-column label="上级订单" prop="ParentOrderNo"> </el-table-column>
-            <el-table-column label="开始时间" prop="StartDateTime" :formatter="DateTimeFormat"> </el-table-column>
-            <el-table-column label="结束时间" prop="EndDateTime" :formatter="DateTimeFormat"> </el-table-column>
+            <el-table-column :label="$t('UI.单据日期')" prop="MfgOrderDate" :formatter="DateTimeFormat"> </el-table-column>
+            <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName"> </el-table-column>
+            <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
+            <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+            <el-table-column :label="$t('UI.工艺')" prop="ProcessName"> </el-table-column>
+            <el-table-column :label="$t('UI.配方')" prop="RecipeProcedureVersion"> </el-table-column>
+            <el-table-column :label="$t('UI.数量')" prop="Qty"> </el-table-column>
+            <el-table-column :label="$t('UI.上级订单')" prop="ParentOrderNo"> </el-table-column>
+            <el-table-column :label="$t('UI.开始时间')" prop="StartDateTime" :formatter="DateTimeFormat"> </el-table-column>
+            <el-table-column :label="$t('UI.结束时间')" prop="EndDateTime" :formatter="DateTimeFormat"> </el-table-column>
           </el-table>
         </div>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure">{{ $t("UI.Func_Reference_Title") }}</el-button>
-          <el-button @click="dialogMOVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure">{{ $t("UI.引用") }}</el-button>
+          <el-button @click="dialogMOVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -187,7 +187,7 @@ export default {
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      dialogName: "物料需求",
+      dialogName: this.$t('UI.物料需求'),
       importVisible: false, //数据导入
       searchData: {
         QuickKeyword: "",
@@ -199,10 +199,10 @@ export default {
       tableData: [],
       ruleForm: {
         MfgOrderNo: [
-          { required: true, message: "请选择制造订单", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择制造订单'), trigger: "change" }
         ],
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -283,11 +283,11 @@ export default {
     ReferenceSubmit() {
       var doc = this;
       if (doc.MfgOrderSelection.length > 1) {
-        this.$message.warning(this.$t("UI.Msg_onlyOne"));
+        this.$message.warning(this.$t("UI.只能选择一条记录"));
         return;
       }
       if (doc.MfgOrderSelection.length == 0) {
-        this.$message.warning("请选择制造订单");
+        this.$message.warning(this.$t('UI.请选择制造订单'));
         return;
       }
       if (doc.MfgOrderSelection.length == 1) {
@@ -430,7 +430,7 @@ export default {
         var url = "/api/MaterialControl/DeleteMaterialReqById";
         doc.$http.get(url, { id: row.MaterialReqId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -475,15 +475,15 @@ export default {
         if (valid) {
           for (let i = 0; i < this.formData.MaterialReqDetail.length; i++) {
             if (!this.formData.MaterialReqDetail[i].MaterialId) {
-              this.$message.warning("物料需求明细第" + (i + 1) + "行，物料不能为空")
+              this.$message.warning(this.$t('UI.物料需求明细第') + (i + 1) + this.$t('UI.行，物料不能为空'))
               return
             }
             if (!this.formData.MaterialReqDetail[i].BatchNo) {
-              this.$message.warning("物料需求明细第" + (i + 1) + "行，批次号不能为空")
+              this.$message.warning(this.$t('UI.物料需求明细第') + (i + 1) + this.$t('UI.行，批次号不能为空'))
               return
             }
             if (!this.formData.MaterialReqDetail[i].Qty) {
-              this.$message.warning("物料需求明细第" + (i + 1) + "行，数量不能为空")
+              this.$message.warning(this.$t('UI.物料需求明细第') + (i + 1) + this.$t('UI.行，数量不能为空'))
               return
             }
           }
@@ -495,7 +495,7 @@ export default {
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               this.getData();
               doc.editVisible = false;
             } else {

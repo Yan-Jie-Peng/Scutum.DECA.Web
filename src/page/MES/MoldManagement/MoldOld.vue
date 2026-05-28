@@ -4,21 +4,19 @@
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-            $t("UI.Func_Create_Title")
+            $t("UI.添加")
           }}</el-button>
           <!-- <el-button v-has="'1080101000'" @click="addSetting">初始化设置</el-button> -->
-          <el-button icon="el-icon-check" @click="SelCheck">全选</el-button>
-          <el-button @click="print" v-has="suffix+'print'">打印二维码</el-button>
+          <el-button icon="el-icon-check" @click="SelCheck">{{ $t('UI.全选') }}</el-button>
+          <el-button @click="print" v-has="suffix+'print'">{{ $t('UI.打印二维码') }}</el-button>
           <el-dropdown>
-            <el-button v-has="suffix+'import'">
-              导入
-            </el-button>
+            <el-button v-has="suffix+'import'">{{ $t('UI.导入') }}</el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="importExcel('single')">单模导入</el-dropdown-item>
-                <el-dropdown-item @click="importExcel('many')">多模导入</el-dropdown-item>
-                <el-dropdown-item @click="exportTemplate('single')">单模模板下载</el-dropdown-item>
-                <el-dropdown-item @click="exportTemplate('many')">多模模板下载</el-dropdown-item>
+                <el-dropdown-item @click="importExcel('single')">{{ $t('UI.单模导入') }}</el-dropdown-item>
+                <el-dropdown-item @click="importExcel('many')">{{ $t('UI.多模导入') }}</el-dropdown-item>
+                <el-dropdown-item @click="exportTemplate('single')">{{ $t('UI.单模模板下载') }}</el-dropdown-item>
+                <el-dropdown-item @click="exportTemplate('many')">{{ $t('UI.多模模板下载') }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -30,9 +28,7 @@
               <div class='t-moreSearchText'>高级搜索</div>
               <i :class="showMoreSearch?'s-icon-gengduo1-show s-icon-gengduo1 s-iconfont':'s-icon-gengduo1 s-iconfont' "></i>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <!-- <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-more-item">
@@ -58,21 +54,21 @@
       </el-tabs>
     </div>
     <!--初始化设置-->
-    <el-dialog title="初始化设置" class="dialog-medium" v-model="dialogSettingVisible" :close-on-click-modal="false" top="5vh">
+    <el-dialog :title="$t('UI.初始化设置')" class="dialog-medium" v-model="dialogSettingVisible" :close-on-click-modal="false" top="5vh">
       <el-form :model="MoldClassCodeForm" label-width="100px" class="border">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="模具分类编码:">
-              <el-input v-model="MoldClassCodeForm.KeyValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="disabledBool"></el-input>
+            <el-form-item :label="$t('UI.模具分类编码') + ':'">
+              <el-input v-model="MoldClassCodeForm.KeyValue" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="disabledBool"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Description')">
-              <el-input type="textarea" autosize v-model="MoldClassCodeForm.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" autosize v-model="MoldClassCodeForm.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="示例:">
+            <el-form-item :label="$t('UI.示例') + ':'">
               <span style="font-size:12px">M0001</span>
             </el-form-item>
           </el-col>
@@ -81,18 +77,18 @@
       <el-form :model="MoldClassNameForm" label-width="100px" class="border">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="模具分类名称:">
-              <el-input v-model="MoldClassNameForm.KeyValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" disabled></el-input>
+            <el-form-item :label="$t('UI.模具分类名称') + ':'">
+              <el-input v-model="MoldClassNameForm.KeyValue" autocomplete="off" :placeholder="$t('UI.输入文本')" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Description')">
-              <el-input type="textarea" autosize v-model="MoldClassNameForm.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" autosize v-model="MoldClassNameForm.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="示例:">
-              <span style="font-size:12px">模具</span>
+            <el-form-item :label="$t('UI.示例') + ':'">
+              <span style="font-size:12px">{{ $t('UI.模具') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -100,20 +96,20 @@
       <el-form :model="MoldUnitGroupForm" label-width="100px" class="border">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="单位组:">
-              <el-select v-model="MoldUnitGroupForm.KeyValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="SelectSettingUnitGroup(MoldUnitGroupForm.KeyValue)" :disabled="disabledBool">
+            <el-form-item :label="$t('UI.单位组') + ':'">
+              <el-select v-model="MoldUnitGroupForm.KeyValue" filterable clearable :placeholder="$t('UI.请选择')" @change="SelectSettingUnitGroup(MoldUnitGroupForm.KeyValue)" :disabled="disabledBool">
                 <el-option v-for="(item, index) in UnitGroupList" :key="index" :value="item.UnitGroupId" :label="item.UnitGroupName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Description')">
-              <el-input type="textarea" autosize v-model="MoldUnitGroupForm.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" autosize v-model="MoldUnitGroupForm.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="示例:">
-              <span style="font-size:12px">数量单位</span>
+            <el-form-item :label="$t('UI.示例') + ':'">
+              <span style="font-size:12px">{{ $t('UI.数量单位') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -121,20 +117,20 @@
       <el-form :model="MoldMainUnitForm" label-width="100px" class="border">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="单位:">
-              <el-select v-model="MoldMainUnitForm.KeyValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="disabledBool">
+            <el-form-item :label="$t('UI.单位') + ':'">
+              <el-select v-model="MoldMainUnitForm.KeyValue" filterable clearable :placeholder="$t('UI.请选择')" :disabled="disabledBool">
                 <el-option v-for="(item, index) in SetUnitList" :key="index" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Description')">
-              <el-input type="textarea" autosize v-model="MoldMainUnitForm.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" autosize v-model="MoldMainUnitForm.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="示例:">
-              <span style="font-size:12px">件</span>
+            <el-form-item :label="$t('UI.示例') + ':'">
+              <span style="font-size:12px">{{ $t('UI.件') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -142,35 +138,35 @@
       <el-form :model="MoldStockUnitForm" label-width="100px" class="border">
         <el-row>
           <el-col :span="8">
-            <el-form-item label="库存单位:">
-              <el-select v-model="MoldStockUnitForm.KeyValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="disabledBool">
+            <el-form-item :label="$t('UI.库存单位') + ':'">
+              <el-select v-model="MoldStockUnitForm.KeyValue" filterable clearable :placeholder="$t('UI.请选择')" :disabled="disabledBool">
                 <el-option v-for="(item, index) in SetUnitList" :key="index" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Description')">
-              <el-input type="textarea" autosize v-model="MoldStockUnitForm.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" autosize v-model="MoldStockUnitForm.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="示例:">
-              <span style="font-size:12px">件</span>
+            <el-form-item :label="$t('UI.示例') + ':'">
+              <span style="font-size:12px">{{ $t('UI.件') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="addSettingSubmit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="addSettingSubmit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogSettingVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 新增和编辑 -->
-    <el-dialog title="模具" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-large" top="5vh">
+    <el-dialog :title="$t('UI.模具')" v-model="dialogAddVisible" :close-on-click-modal="false" class="dialog-large" top="5vh">
       <div v-loading="loadingAdd">
         <el-tabs v-model="modeActive" id="type" type="card" class="dialog-tabs" style="margin-bottom:15px" @tab-click="chooseStandStep">
           <el-tab-pane name="first" :disabled="!canEdit">
@@ -198,123 +194,123 @@
             <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="编码" prop="MoldCode">
-                    <el-input v-model="formData.MoldCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.编码')" prop="MoldCode">
+                    <el-input v-model="formData.MoldCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="名称" prop="MoldName">
-                    <el-input v-model="formData.MoldName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.名称')" prop="MoldName">
+                    <el-input v-model="formData.MoldName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="模具位置">
-                    <el-input v-model="formData.MoldExternalCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="8">
-                  <el-form-item label="周期">
-                    <el-input v-model="formData.MoldMaterial" :disabled="!canEdit" autocomplete="off" placeholder="输入文本"></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="8">
-                  <el-form-item label="12H产能">
-                    <el-input v-model="formData.MoldKernelMaterial" :disabled="!canEdit" autocomplete="off" placeholder="输入文本"></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="8">
-                  <el-form-item label="产品材料">
-                    <el-input v-model="formData.WearingParts" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.模具位置')">
+                    <el-input v-model="formData.MoldExternalCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="制造商">
-                    <el-input v-model="formData.Manufacturer" :disabled="!canEdit" autocomplete="off" placeholder="输入文本"></el-input>
+                  <el-form-item :label="$t('UI.周期')">
+                    <el-input v-model="formData.MoldMaterial" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="生产日期" prop="MfdDate">
-                    <el-date-picker v-model="formData.MfdDate" :disabled="!canEdit" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" autocomplete="off">
+                  <el-form-item :label="$t('UI.12H产能')">
+                    <el-input v-model="formData.MoldKernelMaterial" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.产品材料')">
+                    <el-input v-model="formData.WearingParts" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.制造商')">
+                    <el-input v-model="formData.Manufacturer" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.生产日期')" prop="MfdDate">
+                    <el-date-picker v-model="formData.MfdDate" :disabled="!canEdit" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="适用机台">
-                    <el-input v-model="formData.SuitMachine" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.适用机台')">
+                    <el-input v-model="formData.SuitMachine" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="长度">
-                    <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.长度')">
+                    <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="宽度">
-                    <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.宽度')">
+                    <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="高度">
-                    <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.高度')">
+                    <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
                   <el-form-item label="寿命(万次)">
-                    <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                    <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
                   <el-form-item label="生产累计模数(次)">
-                    <el-input-number v-model="formData.CurrentWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                    <el-input-number v-model="formData.CurrentWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="维修次数">
-                    <el-input-number v-model="formData.MaintenanceIntervalTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.维修次数')">
+                    <el-input-number v-model="formData.MaintenanceIntervalTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="维修天数">
-                    <el-input-number v-model="formData.MaintenanceIntervalDays" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.维修天数')">
+                    <el-input-number v-model="formData.MaintenanceIntervalDays" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
                   <el-form-item label="保养频率(次)">
-                    <el-input-number v-model="formData.MaintenanceFrequencyTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                    <el-input-number v-model="formData.MaintenanceFrequencyTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
                   <el-form-item label="保养频率(天)">
-                    <el-input-number v-model="formData.MaintenanceFrequencyDays" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                    <el-input-number v-model="formData.MaintenanceFrequencyDays" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
 
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="有二维码" prop="IsBarCode">
+                  <el-form-item :label="$t('UI.有二维码')" prop="IsBarCode">
                     <el-switch v-model="formData.IsBarCode" :disabled="!canEdit"></el-switch>
                   </el-form-item>
                 </el-col>
                 <el-col :span="16">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                  <el-form-item :label="$t('UI.备注')">
+                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="24">
-                  <el-form-item label="穴数">
+                  <el-form-item :label="$t('UI.穴数')">
                     <el-slider v-model="formData.CavityCount" :disabled="!canEdit" :max="modeActive == 'first'?500:20" show-input @change="changeCavityCount">
                     </el-slider>
                   </el-form-item>
@@ -322,7 +318,7 @@
               </el-row>
               <el-row>
                 <el-col :span="24">
-                  <el-form-item label="有用穴数">
+                  <el-form-item :label="$t('UI.有用穴数')">
                     <el-slider v-model="formData.UsefulCavityCount" :disabled="!canEdit" :max="modeActive == 'first'?500:20" show-input @change="changeUsefulCavityCount">
                     </el-slider>
                   </el-form-item>
@@ -333,12 +329,12 @@
         </el-row>
         <!-- 单产品模具-产品列表 -->
         <el-tabs v-model="modeActive1" v-if="modeActive == 'first'">
-          <el-tab-pane name="first" label="产品列表">
+          <el-tab-pane name="first" :label="$t('UI.产品列表')">
             <div class="border" style="margin-top: 10px;max-height:300px;overflow:auto">
-              <el-table :data="MoldProduct" highlight-current-row :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                <el-table-column prop="InventoryCode" label="产品编码">
+              <el-table :data="MoldProduct" highlight-current-row :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')">
                   <template #default="scope">
-                    <el-select style="width:80%" :disabled="!canEdit" v-model="scope.row.ProductId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="
+                    <el-select style="width:80%" :disabled="!canEdit" v-model="scope.row.ProductId" filterable clearable :placeholder="$t('UI.请选择')" @change="
                         SelectSInventory(scope.row.ProductId, scope.$index)
                       ">
                       <el-option v-for="(item, index) in InventoryList" :key="index" :value="item.InventoryId" :label="
@@ -351,19 +347,19 @@
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column prop="InventoryName" label="产品名称">
+                <el-table-column prop="InventoryName" :label="$t('UI.产品名称')">
                   <template #default="scope">
                     <el-input v-model="scope.row.InventoryName" disabled></el-input>
                   </template>
                 </el-table-column>
                 <el-table-column align="center" width="100">
                   <template #header>
-                    <el-tooltip content="添加" placement="right">
+                    <el-tooltip :content="$t('UI.添加')" placement="right">
                       <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addSDetail()"></el-button>
                     </el-tooltip>
                   </template>
                   <template #default="scope">
-                    <el-tooltip content="删除" placement="right">
+                    <el-tooltip :content="$t('UI.删除')" placement="right">
                       <el-button v-show="canEdit" circle class="itemBtn" icon="el-icon-delete" @click="handleSDelete(scope.$index, scope.row)"></el-button>
                     </el-tooltip>
                   </template>
@@ -375,10 +371,10 @@
         <!-- 多产品模具-产品列表 -->
         <el-tabs v-model="activeProduct" type="card" v-if="Cavity && (Cavity.length > 0) & (modeActive == 'second')">
           <el-tab-pane :label="(index + 1).toString()" :name="index.toString()" v-for="(item, index) in Cavity" :key="index">
-            <el-table :data="item.MoldProduct" ref="demoTable" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-              <el-table-column prop="InventoryCode" label="产品编码">
+            <el-table :data="item.MoldProduct" ref="demoTable" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+              <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')">
                 <template #default="scope">
-                  <el-select style="width:80%" :disabled="!canEdit" v-model="scope.row.ProductId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="SelectInventory(scope.row.ProductId, scope.$index)">
+                  <el-select style="width:80%" :disabled="!canEdit" v-model="scope.row.ProductId" filterable clearable :placeholder="$t('UI.请选择')" @change="SelectInventory(scope.row.ProductId, scope.$index)">
                     <el-option v-for="(item, index) in InventoryList" :key="index" :value="item.InventoryId" :label="
                         item.InventoryCode +
                           '【 ' +
@@ -389,19 +385,19 @@
                   </el-select>
                 </template>
               </el-table-column>
-              <el-table-column prop="InventoryName" label="产品名称">
+              <el-table-column prop="InventoryName" :label="$t('UI.产品名称')">
                 <template #default="scope">
                   <el-input v-model="scope.row.InventoryName" disabled></el-input>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="100">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addDetail()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button v-show="canEdit" circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -412,35 +408,35 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 模具履历 -->
-    <el-dialog title="模具履历" v-model="dialogMoldVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="5vh">
+    <el-dialog :title="$t('UI.模具履历')" v-model="dialogMoldVitaVisible" :close-on-click-modal="false" class="dialog-medium" top="5vh">
       <el-form :model="Image" label-width="80px">
         <el-tabs type="border-card" v-model="activeName1" style="position:relative;margin:20px">
-          <el-tab-pane label="模具运行状态" name="moldRunningStatus">
-            <el-table :data="MoldRunningStatus" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <el-tab-pane :label="$t('UI.模具运行状态')" name="moldRunningStatus">
+            <el-table :data="MoldRunningStatus" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
                   {{scope.$index==0?'当前':''}}
                 </template>
               </el-table-column>
-              <el-table-column prop="MoldStatus" label="模具状态">
+              <el-table-column prop="MoldStatus" :label="$t('UI.模具状态')">
                 <template v-slot="scope">
                   <el-tag :type="scope.row.MoldStatus === '100' ? 'primary' :scope.row.MoldStatus === '200' ? 'success' :scope.row.MoldStatus === '300' ? 'danger' :scope.row.MoldStatus === '400' ? 'warning':'info' " disable-transitions>{{$t(scope.row.MoldStatus === '100'? '等待' : scope.row.MoldStatus === '200' ? '运行' : scope.row.MoldStatus === '300' ? '故障' : scope.row.MoldStatus === '400' ? '锁定' : '报废')}}</el-tag>
                 </template>
               </el-table-column>
-              <el-table-column prop="ChangedTime" label="改变" :formatter="DateTimeFormat">
+              <el-table-column prop="ChangedTime" :label="$t('UI.改变')" :formatter="DateTimeFormat">
               </el-table-column>
             </el-table>
           </el-tab-pane>
           <!-- <el-tab-pane label="模具使用记录" name="moldUsedRecord">
-            <el-table :data="MoldUsedRecordData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+            <el-table :data="MoldUsedRecordData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
                   {{scope.$index==0?'当前':''}}
@@ -455,7 +451,7 @@
             </el-table>
           </el-tab-pane> -->
           <!-- <el-tab-pane label="模具上/下模记录" name="moldCheckInOut">
-            <el-table :data="MoldCheckInOutData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+            <el-table :data="MoldCheckInOutData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
                   {{scope.$index==0?'当前':''}}
@@ -476,42 +472,42 @@
               </el-table-column>
             </el-table>
           </el-tab-pane> -->
-          <el-tab-pane label="模具维修记录" name="moldRepairOrder">
-            <el-table :data="MoldRepairOrderData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <el-tab-pane :label="$t('UI.模具维修记录')" name="moldRepairOrder">
+            <el-table :data="MoldRepairOrderData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
                   {{scope.$index==0?'当前':''}}
                 </template>
               </el-table-column>
-              <el-table-column prop="OrderNO" label="单据号" width="220px">
+              <el-table-column prop="OrderNO" :label="$t('UI.单据号')" width="220px">
               </el-table-column>
-              <el-table-column prop="OrderDate" label="单据日期" :formatter="DateTimeFormat">
+              <el-table-column prop="OrderDate" :label="$t('UI.单据日期')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="EstimatedFinishTime" label="预计完成时间" :formatter="DateTimeFormatHMS">
+              <el-table-column prop="EstimatedFinishTime" :label="$t('UI.预计完成时间')" :formatter="DateTimeFormatHMS">
               </el-table-column>
-              <el-table-column prop="ActualFinishTime" label="实际完成时间" :formatter="DateTimeFormatHMS">
+              <el-table-column prop="ActualFinishTime" :label="$t('UI.实际完成时间')" :formatter="DateTimeFormatHMS">
               </el-table-column>
-              <el-table-column prop="IsDone" label="维修成功">
+              <el-table-column prop="IsDone" :label="$t('UI.维修成功')">
                 <template v-slot="scope">
                   {{scope.row.IsDone==true?'是':'否'}}
                 </template>
               </el-table-column>
-              <el-table-column prop="MoldRepairOrderContent" label="维修说明">
+              <el-table-column prop="MoldRepairOrderContent" :label="$t('UI.维修说明')">
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="模具保养记录" name="moldMaintenanceRecord">
-            <el-table :data="MoldMaintenanceRecordData" max-height="400" :empty-text="$t('UI.Nav_System_NoRecord')" :row-style="rowStyle">
+          <el-tab-pane :label="$t('UI.模具保养记录')" name="moldMaintenanceRecord">
+            <el-table :data="MoldMaintenanceRecordData" max-height="400" :empty-text="$t('UI.没有数据')" :row-style="rowStyle">
               <el-table-column prop="" label="">
                 <template v-slot="scope">
                   {{scope.$index==0?'当前':''}}
                 </template>
               </el-table-column>
-              <el-table-column prop="MaintenanceContent" label="维保内容">
+              <el-table-column prop="MaintenanceContent" :label="$t('UI.维保内容')">
               </el-table-column>
-              <el-table-column prop="RecordDate" label="记录时间" :formatter="DateTimeFormat">
+              <el-table-column prop="RecordDate" :label="$t('UI.记录时间')" :formatter="DateTimeFormat">
               </el-table-column>
-              <el-table-column prop="OperatorName" label="操作人">
+              <el-table-column prop="OperatorName" :label="$t('UI.操作人')">
               </el-table-column>
             </el-table>
           </el-tab-pane>
@@ -519,9 +515,9 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="dialogMoldVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="dialogMoldVitaVisible = false" class="dialog-footer-sure" v-if="canEdit">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogMoldVitaVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -549,13 +545,13 @@ export default {
       file: "",
       ruleForm: {
         MoldCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         MoldName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         MfdDate: [
-          { required: true, message: "请填写生产日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写生产日期'), trigger: "change" }
         ]
       },
       MoldProduct: [],
@@ -577,11 +573,11 @@ export default {
       dialogSettingVisible: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MoldCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MoldName"
         }
       ],
@@ -895,7 +891,7 @@ export default {
       var url = "/api/SystemSetting/CreateList";
       this.$http.post(url, JSON.stringify(json)).then(res => {
         if (res.status == 200) {
-          doc.$message.success(doc.$t("UI.Msg_System_Success"));
+          doc.$message.success(doc.$t("UI.保存成功"));
           doc.dialogSettingVisible = false;
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -1109,7 +1105,7 @@ export default {
           this.Cavity[this.activeProduct].MoldProduct[j].ProductId == data &&
           index != j
         ) {
-          this.$message.warning("同一穴不能选择已选择的产品，请重新选择");
+          this.$message.warning(this.$t('UI.同一穴不能选择已选择的产品，请重新选择'));
           this.Cavity[this.activeProduct].MoldProduct[index].ProductId = "";
           return false;
         }
@@ -1148,13 +1144,13 @@ export default {
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageType"));
+        this.$message.warning(this.$t("UI.上传图片格式必须为png,jpg,icon,bmp!"));
         return false;
       }
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageSize"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
         return false;
       }
       return true;
@@ -1171,7 +1167,7 @@ export default {
         this.$uploadAttachment(file, "mold").then(res => {
           resolve(res)
         }).catch(() => {
-          this.$message.error("上传失败，请重新上传");
+          this.$message.error(this.$t('UI.上传失败，请重新上传'));
           reject()
         })
       });
@@ -1317,26 +1313,26 @@ export default {
           this.formData.CavityCount == undefined ||
           this.formData.CavityCount == 0
         ) {
-          doc.$message.warning("穴数必须大于0");
+          doc.$message.warning(this.$t('UI.穴数必须大于0'));
           return;
         }
         if (
           this.formData.UsefulCavityCount == undefined ||
           this.formData.UsefulCavityCount == 0
         ) {
-          doc.$message.warning("有用穴数必须大于0");
+          doc.$message.warning(this.$t('UI.有用穴数必须大于0'));
           return;
         }
         if (doc.modeActive == "first") {
           doc.formData.MoldType = "1";
 
           if (this.MoldProduct.length < 1) {
-            doc.$message.warning("请至少增加一个产品");
+            doc.$message.warning(this.$t('UI.请至少增加一个产品'));
             return;
           }
           for (let i = 0; i < this.MoldProduct.length; i++) {
             if (this.MoldProduct[i].ProductId == "") {
-              doc.$message.warning("请选择产品列表第" + (i + 1) + "行产品");
+              doc.$message.warning(this.$t('UI.请选择产品列表第') + (i + 1) + this.$t('UI.行产品'));
               return;
             }
           }
@@ -1357,7 +1353,7 @@ export default {
           doc.formData.MoldType = "2";
           for (let i = 0; i < this.Cavity.length; i++) {
             if (this.Cavity[i].MoldProduct.length == 0) {
-              doc.$message.warning("请为第" + (i + 1) + "穴添加产品");
+              doc.$message.warning(this.$t('UI.请为第') + (i + 1) + this.$t('UI.穴添加产品'));
               return;
             }
             for (let j = 0; j < this.Cavity[i].MoldProduct.length; j++) {
@@ -1366,7 +1362,7 @@ export default {
                 this.Cavity[i].MoldProduct[j].ProductId == undefined
               ) {
                 doc.$message.warning(
-                  "第" + (i + 1) + "穴产品列表第" + (j + 1) + "行请选择产品"
+                  this.$t('UI.第') + (i + 1) + this.$t('UI.穴产品列表第') + (j + 1) + this.$t('UI.行请选择产品')
                 );
                 return;
               }
@@ -1415,7 +1411,7 @@ export default {
                 if (res.status == 200) {
                   doc.$refs.moldlist1.getData();
                   doc.$refs.moldlist2.getData();
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                   doc.CopyMoldId = 0
                   // let urlImg = "/api/Attachment/DeleteIMSPhotos";
@@ -1451,7 +1447,7 @@ export default {
             formData.MaintenanceFrequencyDays = formData.MaintenanceFrequencyDays ? formData.MaintenanceFrequencyDays : 0
             doc.$http.post(url, JSON.stringify(formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.CopyMoldId = 0
 
@@ -1501,7 +1497,7 @@ export default {
                 doc.edit_loading = false
                 if (res.status == 200) {
                   doc.CopyMoldId = 0
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                   doc.$refs.moldlist1.searchData.PageIndex = 1;
                   doc.$refs.moldlist2.searchData.PageIndex = 1;
@@ -1547,7 +1543,7 @@ export default {
               doc.edit_loading = false;
               if (res.status == 200) {
                 doc.CopyMoldId = 0
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.$refs.moldlist1.getData();
                 doc.$refs.moldlist2.getData();
@@ -1572,12 +1568,12 @@ export default {
       if (prameter == 'single') {
         link.href = this.$store.state.downloadUrl + '/SingleMold.xlsx';
         link.style = "visibility:hidden";
-        link.download = "单模模具" + this.$moment(Date.now()).format('YYYYMMDDHHmmss') + ".xls";
+        link.download = this.$t('UI.单模模具') + this.$moment(Date.now()).format('YYYYMMDDHHmmss') + ".xls";
       }
       if (prameter == 'many') {
         link.href = this.$store.state.downloadUrl + '/ManyMold.xlsx';
         link.style = "visibility:hidden";
-        link.download = "多模模具" + this.$moment(Date.now()).format('YYYYMMDDHHmmss') + ".xls";
+        link.download = this.$t('UI.多模模具') + this.$moment(Date.now()).format('YYYYMMDDHHmmss') + ".xls";
       }
       document.body.appendChild(link);
       link.click();
@@ -1599,7 +1595,7 @@ export default {
       var doc = this;
       var newExcelData = [];
       for (var i = 1; i < excelData.length; i++) {
-        if (excelData[i].IsDefault == "是") {
+        if (excelData[i].IsDefault == this.$t('UI.是')) {
           excelData[i].IsDefault = true;
         } else {
           excelData[i].IsDefault = false;
@@ -1615,7 +1611,7 @@ export default {
       }
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         if (res.status == 200) {
-          doc.$message.success("导入成功");
+          doc.$message.success(this.$t('UI.导入成功'));
           doc.importVisible = false;
           if (this.importType == "single") {
             doc.$refs.moldlist1.searchData.PageIndex = 1;

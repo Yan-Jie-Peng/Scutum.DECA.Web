@@ -4,12 +4,12 @@
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.RoleName" :placeholder="$t('UI.Ctl_Role_Name_Title')" clearable />
+            <el-input v-model="searchData.RoleName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-            $t("UI.Func_Create_Title")
+            $t("UI.添加")
           }}</el-button>
         </template>
       </SearchToolbar>
@@ -18,12 +18,12 @@
           <!-- <el-table-column label="" width="55" align="center">
             <template v-slot="scope">{{ scope.$index + 1 }}</template>
           </el-table-column> -->
-          <el-table-column prop="RoleName" :label="$t('UI.Ctl_Role_Name_Title')"></el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+          <el-table-column prop="RoleName" :label="$t('UI.名称')"></el-table-column>
+          <el-table-column :label="$t('UI.操作')" width="100" align="center">
             <template #default="scope">
               <div class="table-set-btn">
-                <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Device_EditGroup_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text class="table-btn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -36,27 +36,27 @@
     </div>
     <!-- 编辑弹出框 -->
 
-    <el-dialog :title="$t('UI.Ctl_Role_Title')" v-model="editVisible" :append-to-body="false" :close-on-click-modal="false" top="10vh" class="dialog-small">
+    <el-dialog :title="$t('UI.角色')" v-model="editVisible" :append-to-body="false" :close-on-click-modal="false" top="10vh" class="dialog-small">
       <el-form ref="form" :model="formData" label-width="70px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Role_Name_Title')" prop="RoleName">
+            <el-form-item :label="$t('UI.名称')" prop="RoleName">
               <el-input v-model="formData.RoleName" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName">
-        <el-tab-pane :label="$t('UI.Ctl_Role_Users_Title')" name="first">
+        <el-tab-pane :label="$t('UI.用户列表')" name="first">
           <el-container style="min-height: 120px;max-height:400px;overflow: auto; border: 1px solid #eee;">
             <!-- <el-aside style="border-right:1px solid #eee;width:200px">
               <div style="margin-top: 15px">
-                <el-divider content-position="center">{{$t('UI.Ctl_Department_Title')}}</el-divider>
+                <el-divider content-position="center">{{$t('UI.部门')}}</el-divider>
                 <ul class="aside-ul" style="height:290px;margin-top:10px">
                   <li :class="
                     ChoosedDepartmentId==item.DepartmentId
@@ -69,7 +69,7 @@
               </div>
             </el-aside> -->
             <el-aside style="width:100% ">
-              <el-divider content-position="center">{{$t('UI.Ctl_User_Title')}}</el-divider>
+              <el-divider content-position="center">{{$t('UI.用户')}}</el-divider>
               <div class="item-out" v-loading="loadingUser" v-if="DepartmentUsersList.length>0">
                 <div class="item-container" v-for="(item,index) in DepartmentUsersList" :key="index">
                   <el-checkbox v-model="item.checked" @change="changeChecked(item)">
@@ -78,7 +78,7 @@
                 </div>
               </div>
               <div class="item-out" v-loading="loadingUser" v-else>
-                <span style="display: block;  text-align: center;width: 100%;">{{$t('UI.Ctl_Role_NoDepartmentUser_Title')}}</span>
+                <span style="display: block;  text-align: center;width: 100%;">{{$t('UI.该部门下暂无用户')}}</span>
               </div>
             </el-aside>
             <!-- <el-aside style="border-right:1px solid #eee;width:50%">
@@ -126,9 +126,9 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{
-            $t("UI.Func_Save_Title")
+            $t("UI.确定")
           }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -162,7 +162,7 @@ export default {
       },
       tableData: [],
       ruleForm: {
-        RoleName: [{ required: true, message: this.$t('UI.Msg_Role_Name'), trigger: "blur" }]
+        RoleName: [{ required: true, message: this.$t('UI.请输入名称'), trigger: "blur" }]
       },
       editVisible: false,
       TotalCount: 5,
@@ -200,9 +200,9 @@ export default {
           if (res.status == 200) {
             let result = JSON.parse(res.data)
             if (result.length == 0) {
-              doc.$message.success("已全部同步完成")
+              doc.$message.success(this.$t('UI.已全部同步完成'))
             } else {
-              doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+              doc.$message.success(doc.$t('UI.同步成功'))
               doc.getData()
             }
           } else {
@@ -243,7 +243,7 @@ export default {
             this.DepartmentList = result
             let obj = {
               DepartmentId: 0,
-              DepartmentName: this.$t('UI.Ctl_Role_All_Title')
+              DepartmentName: this.$t('UI.全部')
             }
             this.DepartmentList.unshift(obj)
           } else {
@@ -341,9 +341,9 @@ export default {
     // 删除操作
     handleDelete(index, row) {
       // 二次确认删除
-      this.$confirm(this.$t('UI.Msg_System_Continue'), this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.此操作将永久删除该记录，是否继续?'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning"
       })
         .then(() => {
@@ -353,7 +353,7 @@ export default {
             })
             .then(res => {
               if (res.status == 200) {
-                this.$message.success(this.$t("UI.Msg_System_DeleteSucess"));
+                this.$message.success(this.$t("UI.删除成功"));
                 this.getData();
               } else {
                 let str = this.resMessage(res);
@@ -507,7 +507,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             if (res.status == 200) {
               this.editVisible = false;
-              this.$message.success(this.$t("UI.Msg_System_Success"));
+              this.$message.success(this.$t("UI.保存成功"));
               this.getData();
               this.edit_loading = false;
             } else {

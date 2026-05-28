@@ -4,7 +4,7 @@
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
@@ -14,9 +14,7 @@
               <div class='t-moreSearchText'>高级搜索</div>
               <i :class="showMoreSearch?'s-icon-gengduo1-show s-icon-gengduo1 s-iconfont':'s-icon-gengduo1 s-iconfont' "></i>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <!-- <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-more-item">
@@ -34,17 +32,17 @@
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight  + 'px' }">
         <el-table :height="$store.state.maxTableHeight " :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column type="index" :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column type="index" :label="$t('UI.序号')" min-width="20%">
           </el-table-column>
-          <el-table-column prop="MoldFailureCode" :label="$t('UI.Ctl_WorkCenter_Code_Title')">
+          <el-table-column prop="MoldFailureCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="MoldFailureName" :label="$t('UI.Ctl_WorkCenter_Name_Title')">
+          <el-table-column prop="MoldFailureName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -55,15 +53,15 @@
       </div>
     </div>
     <!-- 弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="模具故障" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.模具故障')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.Ctl_WorkCenter_Code_Title') " prop="MoldFailureCode">
-          <el-input v-model="formData.MoldFailureCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.编码') " prop="MoldFailureCode">
+          <el-input v-model="formData.MoldFailureCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_WorkCenter_Name_Title') " prop="MoldFailureName">
-          <el-input v-model="formData.MoldFailureName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.名称') " prop="MoldFailureName">
+          <el-input v-model="formData.MoldFailureName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item prop="Memo" label="备注">
+        <el-form-item prop="Memo" :label="$t('UI.备注')">
           <el-input v-model="formData.Memo" type="textarea" :autosize="{ minRows: 1 }">
           </el-input>
         </el-form-item>
@@ -71,9 +69,9 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{
-            $t("UI.Func_Save_Title")
+            $t("UI.确定")
           }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -89,10 +87,10 @@ export default {
       edit_loading: false,
       ruleForm: {
         MoldFailureCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         MoldFailureName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -102,11 +100,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MoldFailureCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MoldFailureName"
         }
       ],
@@ -174,7 +172,7 @@ export default {
         var url = "/api/MoldFailure/DeleteById";
         doc.$http.get(url, { id: row.MoldFailureId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -197,7 +195,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             this.edit_loading = false;
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitData();
             } else {

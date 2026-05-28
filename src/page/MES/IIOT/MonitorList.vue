@@ -1,49 +1,49 @@
 ﻿<template>
   <div v-dialogDrag style="height:100%">
-    <SearchToolbar title="点位列表" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <SearchToolbar :title="$t('UI.点位列表')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
         <div class="t-search-out1">
-          <el-input v-model="searchData.TagName" :placeholder="$t('UI.Ctl_DeviceTag_TagName_Title')" clearable />
+          <el-input v-model="searchData.TagName" :placeholder="$t('UI.点位名称')" clearable />
         </div>
         <div class="t-search-out1">
-          <el-input v-model="searchData.TagAddress" :placeholder="$t('UI.Ctl_DeviceTag_TagAddress_Title')" clearable />
+          <el-input v-model="searchData.TagAddress" :placeholder="$t('UI.点位地址')" clearable />
         </div>
       </template>
     </SearchToolbar>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
       <el-table :height="$store.state.maxTableHeight + 48" :data="PointList2" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loadingTable">
-        <el-table-column :label="$t('UI.Ctl_NO_Title')" width="80" align="center">
+        <el-table-column :label="$t('UI.序号')" width="80" align="center">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
-        <el-table-column prop="TagFullName" :label="$t('UI.Ctl_DeviceTag_TagName_Title')" width="400"> </el-table-column>
-        <el-table-column prop="ValueType" :label="$t('UI.Ctl_DeviceTag_ValueType_Title')">
+        <el-table-column prop="TagFullName" :label="$t('UI.点位名称')" width="400"> </el-table-column>
+        <el-table-column prop="ValueType" :label="$t('UI.数据类型')">
           <template #default="{row}">
             {{ getValueType(row.ValueType) }}
           </template>
         </el-table-column>
-        <el-table-column prop="TagValue" :label="$t('UI.Ctl_DeviceTag_TagValue_Title')">
+        <el-table-column prop="TagValue" :label="$t('UI.点位值')">
           <template #default="{row}">
             <div>
               {{  $store.state.allTagValueGoodObj[row.TagFullName]|| $store.state.allTagValueGoodObj[row.TagFullName]==0? $store.state.allTagValueGoodObj[row.TagFullName]:'-' }}
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="" :label="$t('UI.Ctl_DeviceTag_Time_Title')">
+        <el-table-column prop="" :label="$t('UI.时间')">
           <template #default="{row}">
             {{ $store.state.allTagTimeGoodObj[row.TagFullName]&&  $store.state.allTagTimeGoodObj[row.TagFullName]!='-'?$moment( $store.state.allTagTimeGoodObj[row.TagFullName]).format("YYYY-MM-DD HH:mm:ss"):'-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="Status" :label="$t('UI.Ctl_DeviceTag_Quality_Title')">
+        <el-table-column prop="Status" :label="$t('UI.质量')">
           <template #default="{row}">
             {{  $store.state.allTagStatusGoodObj[row.TagFullName]|| $store.state.allTagStatusGoodObj[row.TagFullName]==0? $store.state.allTagStatusGoodObj[row.TagFullName]:'-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+        <el-table-column prop="Memo" :label="$t('UI.备注')">
         </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="100">
+        <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="100">
           <template #default="{row}">
             <div class="edit-row">
-              <el-tooltip effect="dark" :content="$t('UI.Ctl_DeviceTag_Trend_Title')" placement="top">
+              <el-tooltip effect="dark" :content="$t('UI.趋势')" placement="top">
                 <el-button circle class="itemBtn" icon="el-icon-data-line" @click="drawRow(row)"></el-button>
               </el-tooltip>
             </div>
@@ -52,22 +52,22 @@
       </el-table>
     </div>
     <!--点位 趋势图 -->
-    <el-dialog draggable class="dialog-medium" :title="$t('UI.Ctl_DeviceTag_Trend_Title')" v-model="editVisibleEchart" :append-to-body="true" :close-on-click-modal="false">
+    <el-dialog draggable class="dialog-medium" :title="$t('UI.趋势')" v-model="editVisibleEchart" :append-to-body="true" :close-on-click-modal="false">
       <div style="display:flex;padding-left:50px">
         <div style="width:400px;margin-right:10px">
-          <el-date-picker v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD HH:mm:ss" type="daterange" format="YYYY-MM-DD HH:mm:ss" :range-separator="$t('UI.Ctl_DeviceTag_To_Title')" :start-placeholder="$t('UI.Ctl_DeviceTag_StartDate_Title')" :end-placeholder="$t('UI.Ctl_DeviceTag_EndDate_Title')" :clearable="false">
+          <el-date-picker v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD HH:mm:ss" type="daterange" format="YYYY-MM-DD HH:mm:ss" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.起始时间')" :end-placeholder="$t('UI.结束时间')" :clearable="false">
           </el-date-picker>
         </div>
         <div>
-          <el-button type="primary" @click="loadCharts">{{$t('UI.Func_Search_Title')}}</el-button>
+          <el-button type="primary" @click="loadCharts">{{$t('UI.查询')}}</el-button>
         </div>
       </div>
       <div id="echarts_c1" v-show="chartData.length>0" class="charts" style="webkit-tap-highlight-color: transparent;user-select: none;position: relative;height: 300px" v-loading="loadingChart">
       </div>
-      <div v-loading="loadingChart" v-show="chartData.length==0" style="position: relative;height: 300px;display: flex;justify-content: center;align-items: center;">{{$t('UI.Ctl_NoData_Title')}}</div>
+      <div v-loading="loadingChart" v-show="chartData.length==0" style="position: relative;height: 300px;display: flex;justify-content: center;align-items: center;">{{$t('UI.暂无数据')}}</div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisibleEchart = false" class="dialog-footer-cancel">{{$t('UI.Func_Cancel_Title')}}</el-button>
+          <el-button @click="editVisibleEchart = false" class="dialog-footer-cancel">{{$t('UI.取消')}}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -292,7 +292,7 @@ export default {
               ],
               series: [
                 {
-                  name: this.$t('UI.Ctl_DeviceTag_TagValue_Title'),
+                  name: this.$t('UI.点位值'),
                   type: 'line',
                   itemStyle: {  /*设置折线颜色*/
                     normal: {

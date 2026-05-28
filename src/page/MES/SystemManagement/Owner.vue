@@ -9,32 +9,32 @@
           <el-col style="width:100%;float:left">
             <el-row :gutter="10">
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Code_Title')+'：'" prop="OwnerCode">
+                <el-form-item :label="$t('UI.编码')+'：'" prop="OwnerCode">
                   <el-input v-if="showEdit" v-model="form.OwnerCode" clearable :disabled="showEdit == false">
                   </el-input>
                   <div v-else class="text-show">{{form.OwnerCode?form.OwnerCode:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Name_Title')+'：'" prop="OwnerName">
+                <el-form-item :label="$t('UI.名称')+'：'" prop="OwnerName">
                   <el-input v-if="showEdit" v-model="form.OwnerName" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.OwnerName?form.OwnerName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_ShortName_Title')+'：'" prop="OwnerShortName">
+                <el-form-item :label="$t('UI.简称')+'：'" prop="OwnerShortName">
                   <el-input v-if="showEdit" v-model="form.OwnerShortName" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.OwnerShortName?form.OwnerShortName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Slogan_Title')+'：'" prop="OwnerSlogan">
+                <el-form-item :label="$t('UI.公司标语')+'：'" prop="OwnerSlogan">
                   <el-input v-if="showEdit" v-model="form.OwnerSlogan" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.OwnerSlogan?form.OwnerSlogan:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Memo_Title')+'：'" prop="Memo">
+                <el-form-item :label="$t('UI.备注')+'：'" prop="Memo">
                   <el-input v-if="showEdit" v-model="form.Memo" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.Memo?form.Memo:"-"}}</div>
                 </el-form-item>
@@ -62,11 +62,11 @@
               </el-col>
               <el-col :span="24" style="margin-top:20px">
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit == false">
-                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.编辑')}}</el-button>
                 </div>
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit">
-                  <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.Nav_Save')}}</el-button>
-                  <el-button @click="cancelSave">{{$t('UI.Func_Cancel_Title')}}</el-button>
+                  <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.保存')}}</el-button>
+                  <el-button @click="cancelSave">{{$t('UI.取消')}}</el-button>
                 </div>
               </el-col>
 
@@ -75,35 +75,35 @@
             <el-form :model="Company" label-width="100px" class="border" v-if="false">
               <el-row :gutter="10">
                 <el-col :span="6">
-                  <el-form-item label="税号">
+                  <el-form-item :label="$t('UI.税号')">
                     <el-input v-model="Company.TaxId" clearable :disabled="showEdit == false">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="网站地址">
+                  <el-form-item :label="$t('UI.网站地址')">
                     <el-input v-model="Company.Website" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="法人">
+                  <el-form-item :label="$t('UI.法人')">
                     <el-input v-model="Company.LegalPerson" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="开户行">
+                  <el-form-item :label="$t('UI.开户行')">
                     <el-input v-model="Company.BankName" clearable :disabled="showEdit == false"></el-input><span style="color: red "></span>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :span="6">
-                  <el-form-item label="账号">
+                  <el-form-item :label="$t('UI.账号')">
                     <el-input v-model="Company.BankAccount" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="经营范围">
+                  <el-form-item :label="$t('UI.经营范围')">
                     <el-input v-model="Company.BusinessScope" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
@@ -113,29 +113,29 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="邮编">
+                  <el-form-item :label="$t('UI.邮编')">
                     <el-input v-model="Company.ZipCode" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="10">
                 <el-col :span="6">
-                  <el-form-item label="注册地址">
+                  <el-form-item :label="$t('UI.注册地址')">
                     <el-input v-model="Company.RegisteredAddress" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="电话">
+                  <el-form-item :label="$t('UI.电话')">
                     <el-input v-model="Company.Telephone" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="邮箱">
+                  <el-form-item :label="$t('UI.邮箱')">
                     <el-input v-model="Company.Email" clearable :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="备注">
+                  <el-form-item :label="$t('UI.备注')">
                     <el-input v-model="Company.Memo" type="textarea" autosize :disabled="showEdit == false"></el-input><span style="color:red"></span>
                   </el-form-item>
                 </el-col>
@@ -151,39 +151,39 @@
                 <div v-if="props.row&&props.row.AddressInfo&&props.row.AddressInfo.length > 0">
                   <div v-for="(item, index) in props.row.AddressInfo" :key="index" class="expandItem">
                     <el-form label-position="left" inline class="demo-table-expand">
-                      <el-form-item label="地址" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.地址')" style=" height: 23px !important; line-height: 23px !important;">
                         <el-tooltip :content="item.Address" placement="top">
                           <span class="addressSize">{{ item.Address }}</span>
                         </el-tooltip>
                       </el-form-item>
-                      <el-form-item label="邮编" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.邮编')" style=" height: 23px !important; line-height: 23px !important;">
                         <span>{{ item.ZipCode }}</span>
                       </el-form-item>
-                      <el-form-item label="联系人" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.联系人')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{ item.ContactPerson }}</span>
                       </el-form-item>
-                      <el-form-item label="性别" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.性别')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{
                         item.ContactPersonSex
                       }}</span>
                       </el-form-item>
-                      <el-form-item label="职位" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.职位')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{
                         item.ContactPersonJobTitle
                       }}</span>
                       </el-form-item>
-                      <el-form-item label="电话" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.电话')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{ item.Telephone }}</span>
                       </el-form-item>
-                      <el-form-item label="手机" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.手机')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{ item.MobilePhone }}</span>
                       </el-form-item>
-                      <el-form-item label="邮箱" style=" height: 23px !important; line-height: 23px !important;">
+                      <el-form-item :label="$t('UI.邮箱')" style=" height: 23px !important; line-height: 23px !important;">
                         <span class="addressSize">{{ item.EMail }}</span>
                       </el-form-item>
                     </el-form>
                     <div style="position: absolute;margin: auto;top: 0;  bottom: 0; height: 24px;right:0">
-                      <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="left">
+                      <el-tooltip :content="$t('UI.编辑')" placement="left">
                         <el-button :disabled="showEdit == false" circle class="itemBtn" icon="el-icon-edit-outline" @click="
                           handleEditAddressChild(
                             index,
@@ -193,7 +193,7 @@
                           )
                         "></el-button>
                       </el-tooltip>
-                      <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button :disabled="showEdit == false" circle class="itemBtn" icon="el-icon-delete" @click="handleDeleteChild(index, item, props.row)"></el-button>
                       </el-tooltip>
                     </div>
@@ -201,30 +201,30 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column prop="AddressType" label="地址类型">
+            <el-table-column prop="AddressType" :label="$t('UI.地址类型')">
             </el-table-column>
-            <el-table-column prop="IsDefault" label="默认">
+            <el-table-column prop="IsDefault" :label="$t('UI.默认')">
               <template #default="{row}">
                 <span class=""></span>
                 <el-tag class="trueTag" v-if="row.IsDefault">·</el-tag>
                 <el-tag class="falseTag" v-else style="">·</el-tag>
               </template>
             </el-table-column>
-            <el-table-column prop="Memo" label="备注"> </el-table-column>
+            <el-table-column prop="Memo" :label="$t('UI.备注')"> </el-table-column>
             <el-table-column align="left" width="120">
               <template #header>
-                <el-tooltip content="添加" placement="right">
+                <el-tooltip :content="$t('UI.添加')" placement="right">
                   <el-button :disabled="showEdit == false" circle icon="el-icon-plus" @click="addAddress()"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-tooltip :content="$t('UI.Func_Create_Title')" placement="right">
+                <el-tooltip :content="$t('UI.添加')" placement="right">
                   <el-button :disabled="showEdit == false" circle type="success" icon="el-icon-plus" @click="handleAddAddress(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
-                <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="left">
+                <el-tooltip :content="$t('UI.编辑')" placement="left">
                   <el-button :disabled="showEdit == false" circle class="itemBtn" icon="el-icon-edit-outline" @click="handleEditAddress(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button :disabled="showEdit == false" circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
               </template>
@@ -237,25 +237,25 @@
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
       </div> -->
     </div>
-    <el-dialog class="dialog-mini" :append-to-body="false" title="公司地址" v-model="dialogAddAddressVisible" top="1vh" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.公司地址')" v-model="dialogAddAddressVisible" top="1vh" :close-on-click-modal="false">
       <el-form ref="formAddress" :model="formAddress" label-width="100px" :rules="ruleFormAddress">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="地址类型" prop="AddressType">
+            <el-form-item :label="$t('UI.地址类型')" prop="AddressType">
               <el-input v-model="formAddress.AddressType" clearable> </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="默认">
+            <el-form-item :label="$t('UI.默认')">
               <el-switch v-model="formAddress.IsDefault"> </el-switch>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="描述">
+            <el-form-item :label="$t('UI.描述')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formAddress.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
@@ -263,31 +263,31 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="addAddressSubmit" :loading="edit_loading" v-if="dialogName != '查看'" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogAddAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="addAddressSubmit" :loading="edit_loading" v-if="dialogName != '查看'" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogAddAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="公司地址" v-model="dialogEditAddressVisible" top="1vh" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.公司地址')" v-model="dialogEditAddressVisible" top="1vh" :close-on-click-modal="false">
       <el-form ref="formAddress" :model="formAddress" label-width="100px" :rules="ruleFormAddress">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="地址类型" prop="AddressType">
+            <el-form-item :label="$t('UI.地址类型')" prop="AddressType">
               <el-input v-model="formAddress.AddressType" clearable> </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="默认">
+            <el-form-item :label="$t('UI.默认')">
               <el-switch v-model="formAddress.IsDefault"> </el-switch>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="描述">
+            <el-form-item :label="$t('UI.描述')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formAddress.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
@@ -295,36 +295,36 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="editAddressSubmit" :loading="edit_loading" v-if="dialogName != '查看'" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogEditAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="editAddressSubmit" :loading="edit_loading" v-if="dialogName != '查看'" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogEditAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 地址详情弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="地址信息" v-model="dialogAddAddressVisibleChild" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.地址信息')" v-model="dialogAddAddressVisibleChild" :close-on-click-modal="false">
       <el-form ref="formAddressChild" :model="formAddressChild" label-width="100px" :rules="ruleFormAddressChild">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="地址" prop="Address">
+            <el-form-item :label="$t('UI.地址')" prop="Address">
               <el-input v-model="formAddressChild.Address" clearable>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="邮箱" prop="EMail">
+            <el-form-item :label="$t('UI.邮箱')" prop="EMail">
               <el-input v-model="formAddressChild.EMail" clearable> </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="邮编" prop="ZipCode">
+            <el-form-item :label="$t('UI.邮编')" prop="ZipCode">
               <el-input v-model="formAddressChild.ZipCode" clearable>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="联系人" prop="ContactPerson">
+            <el-form-item :label="$t('UI.联系人')" prop="ContactPerson">
               <el-input v-model="formAddressChild.ContactPerson" clearable>
               </el-input>
             </el-form-item>
@@ -332,13 +332,13 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="性别" prop="ContactPersonSex">
+            <el-form-item :label="$t('UI.性别')" prop="ContactPersonSex">
               <el-input v-model="formAddressChild.ContactPersonSex" clearable>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="职位" prop="ContactPersonJobTitle">
+            <el-form-item :label="$t('UI.职位')" prop="ContactPersonJobTitle">
               <el-input v-model="formAddressChild.ContactPersonJobTitle" clearable>
               </el-input>
             </el-form-item>
@@ -346,13 +346,13 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="电话" prop="Telephone">
+            <el-form-item :label="$t('UI.电话')" prop="Telephone">
               <el-input v-model="formAddressChild.Telephone" clearable>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="手机" prop="MobilePhone">
+            <el-form-item :label="$t('UI.手机')" prop="MobilePhone">
               <el-input v-model="formAddressChild.MobilePhone" clearable>
               </el-input>
             </el-form-item>
@@ -360,7 +360,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="描述">
+            <el-form-item :label="$t('UI.描述')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formAddressChild.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
@@ -368,8 +368,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="addAddressSubmitChild" :loading="edit_loading" class="dialog-footer-sure" v-if="dialogName != '查看'">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogAddAddressVisibleChild = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="addAddressSubmitChild" :loading="edit_loading" class="dialog-footer-sure" v-if="dialogName != '查看'">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogAddAddressVisibleChild = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -429,11 +429,11 @@ export default {
       file: "",
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "KeyCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "KeyName"
         }
       ],
@@ -470,25 +470,25 @@ export default {
       tableData: [],
       ruleForm: {
         OwnerCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         OwnerName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         OwnerShortName: [
-          { required: true, message: "请输入简称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入简称'), trigger: "change" }
         ],
         OwnerSlogan: [
-          { required: true, message: "请输入公司标语", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入公司标语'), trigger: "change" }
         ]
       },
       ruleFormAddress: {
         AddressType: [
-          { required: true, message: "请输入地址类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入地址类型'), trigger: "change" }
         ]
       },
       ruleFormAddressChild: {
-        Address: [{ required: true, message: "请输入地址", trigger: "change" }]
+        Address: [{ required: true, message: this.$t('UI.请输入地址'), trigger: "change" }]
       },
       editVisible: false,
       TotalCount: 0,
@@ -528,7 +528,7 @@ export default {
             doc.formAddressChild.Address == undefined ||
             doc.formAddressChild.Address == ""
           ) {
-            doc.$message.warning("地址不能为空");
+            doc.$message.warning(this.$t('UI.地址不能为空'));
             return;
           }
           this.dialogAddAddressVisibleChild = false;
@@ -570,7 +570,7 @@ export default {
     },
     addAddress: function () {
       var doc = this;
-      doc.dialogName = this.$t("UI.Func_Add_Title");
+      doc.dialogName = this.$t("UI.新增");
       doc.formAddress = {
         id: new Date().getTime(),
         CompanyAddressId: 0,
@@ -629,11 +629,11 @@ export default {
       const isicon = file.type == "image/x-icon";
       const isLt2M = file.size / 1024 / 1024 < 2;
       if (!ispng && !isjpg && !isjpeg && !isicon) {
-        this.$message.warning("不支持的图片格式");
+        this.$message.warning(this.$t('UI.不支持的图片格式'));
         return false;
       }
       if (!isLt2M) {
-        this.$message.warning("图片大小不能超过2M");
+        this.$message.warning(this.$t('UI.图片大小不能超过2M'));
         return false;
       }
       return true;
@@ -817,7 +817,7 @@ export default {
       this.canEdit = true;
       this.activeName = "first";
       this.DetailItems = [];
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.MemberId = row.MemberId;
       this.$nextTick(function () {
@@ -833,7 +833,7 @@ export default {
     handleLook(row) {
       this.activeName = "first";
       this.RoleIDs = [];
-      this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      this.dialogName = this.$t('UI.查看');
       this.editVisible = true;
       this.SystemMsgSettingId = row.SystemMsgSettingId;
       this.$nextTick(function () {
@@ -911,7 +911,7 @@ export default {
 
                 doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                   if (res.status == 200) {
-                    doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                    doc.$message.success(doc.$t("UI.保存成功"));
                     doc.getData();
                     doc.file = '';
                     doc.showEdit = false;
@@ -927,12 +927,12 @@ export default {
 
                 });
               }).catch(() => {
-                this.$message.error("上传失败，请重新上传");
+                this.$message.error(this.$t('UI.上传失败，请重新上传'));
               })
             } else {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.showEdit = false;
                 } else {
@@ -953,7 +953,7 @@ export default {
               //         doc.form.OwnerLogo = '';
               //         doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
               //           if (res.status == 200) {
-              //             doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              //             doc.$message.success(doc.$t("UI.保存成功"));
               //             doc.getData();
               //             doc.showEdit = false;
               //           } else {
@@ -965,7 +965,7 @@ export default {
               // } else {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.showEdit = false;
                 } else {
@@ -976,7 +976,7 @@ export default {
             } else {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.showEdit = false;
                 } else {

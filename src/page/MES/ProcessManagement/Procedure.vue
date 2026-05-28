@@ -3,7 +3,7 @@
     <div class="container">
       <div :style="{ height: $store.state.maxTableHeight + 58 + 40 + 'px',display:'flex'}">
         <div style="width:400px;padding-right:10px;">
-          <SearchToolbar title="工厂模型" :show-quick="false" :show-query="false" :show-refresh="false">
+          <SearchToolbar :title="$t('UI.工厂模型')" :show-quick="false" :show-query="false" :show-refresh="false">
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="treeData" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'400px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
             <!--background:#f3f3f3 :props="defaultProps" -->
@@ -27,10 +27,10 @@
         </div>
         <div style="width:calc(100% - 400px);" v-if="clickType=='WorkCenter'||clickType=='WorkUnit'">
           <div>
-            <SearchToolbar :title="clickType=='WorkCenter'?'程式':'单元程式'" :show-quick="false" :show-query="false" :show-refresh="false">
+            <SearchToolbar :title="clickType=='WorkCenter'?$t('UI.程式'):$t('UI.单元程式')" :show-quick="false" :show-query="false" :show-refresh="false">
               <template #actions>
-                <el-button class="add-action-btn" @click="handleAdd('Procedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="clickType=='WorkCenter'">添加程式</el-button>
-                <el-button class="add-action-btn" @click="handleAdd('UnitProcedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="clickType=='WorkUnit'">添加单元程式</el-button>
+                <el-button class="add-action-btn" @click="handleAdd('Procedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="clickType=='WorkCenter'">{{ $t('UI.添加程式') }}</el-button>
+                <el-button class="add-action-btn" @click="handleAdd('UnitProcedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="clickType=='WorkUnit'">{{ $t('UI.添加单元程式') }}</el-button>
               </template>
             </SearchToolbar>
             <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
@@ -41,9 +41,9 @@
                     <el-tooltip placement="right" effect="light">
                       <template #content>
                         <el-button text class="main-operation-button" @click.stop="handleEdit(item)" :disabled="DisabledBtn(suffix+'Edit')">
-                          {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                          {{$t('UI.编辑')}}</el-button>
                         <el-button text class="main-operation-button" @click.stop="deleteRow(item)" :disabled="DisabledBtn(suffix+'Delete')">
-                          {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                          {{$t('UI.删除')}}</el-button>
                       </template>
                       <div class="">
                         <i class="setting-icon el-icon-setting"></i>
@@ -53,10 +53,10 @@
                   <div class="card-body">
                     <div class="io-info">
                       <div>
-                        <i class="scutumfont scutum-shuru"></i> 输入 ({{ item.InLength }})
+                        <i class="scutumfont scutum-shuru"></i> {{ $t('UI.输入') }} ({{ item.InLength }})
                       </div>
                       <div>
-                        <i class="scutumfont scutum-biaoshuchu"></i> 输出 ({{ item.OutLength }})
+                        <i class="scutumfont scutum-biaoshuchu"></i> {{ $t('UI.输出') }} ({{ item.OutLength }})
                       </div>
                     </div>
                   </div>
@@ -73,17 +73,17 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="20">
           <el-col :span="12" v-if="editType=='Procedure'">
-            <el-form-item label="名称:" prop="ProcedureName">
-              <el-input v-model="formData.ProcedureName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProcedureName">
+              <el-input v-model="formData.ProcedureName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="editType=='UnitProcedure'">
-            <el-form-item label="名称:" prop="UnitProcedureName">
-              <el-input v-model="formData.UnitProcedureName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="UnitProcedureName">
+              <el-input v-model="formData.UnitProcedureName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -91,19 +91,19 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-tabs>
-              <el-tab-pane label="输入点位">
-                <el-table :data="formData.InTagList" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                  <el-table-column prop="TagId" label="点位">
+              <el-tab-pane :label="$t('UI.输入点位')">
+                <el-table :data="formData.InTagList" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                  <el-table-column prop="TagId" :label="$t('UI.点位')">
                     <template #default="scope">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.TagId" clearable :disabled="!canEdit">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.TagId" clearable :disabled="!canEdit">
                         <el-option v-for="(item) in TagList" :key="item.TagId" :value="item.TagId" :label="item.TagName">
                         </el-option>
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="ParamId" label="参数">
+                  <el-table-column prop="ParamId" :label="$t('UI.参数')">
                     <template #default="scope">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ParamId" clearable :disabled="!canEdit">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ParamId" clearable :disabled="!canEdit">
                         <el-option v-for="(item) in ParamList" :key="item.ParamId" :value="item.ParamId" :label="item.ParamName">
                         </el-option>
                       </el-select>
@@ -111,12 +111,12 @@
                   </el-table-column>
                   <el-table-column align="center" width="80" fixed="right" v-if="canEdit">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button circle icon="el-icon-plus" @click="addInTag()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip content="删除" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deleteInTag(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -127,19 +127,19 @@
           </el-col>
           <el-col :span="12">
             <el-tabs>
-              <el-tab-pane label="输出点位">
-                <el-table :data="formData.OutTagList" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                  <el-table-column prop="TagId" label="点位">
+              <el-tab-pane :label="$t('UI.输出点位')">
+                <el-table :data="formData.OutTagList" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                  <el-table-column prop="TagId" :label="$t('UI.点位')">
                     <template #default="scope">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.TagId" clearable :disabled="!canEdit">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.TagId" clearable :disabled="!canEdit">
                         <el-option v-for="(item) in TagList" :key="item.TagId" :value="item.TagId" :label="item.TagName">
                         </el-option>
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="ParamId" label="参数">
+                  <el-table-column prop="ParamId" :label="$t('UI.参数')">
                     <template #default="scope">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ParamId" clearable :disabled="!canEdit">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ParamId" clearable :disabled="!canEdit">
                         <el-option v-for="(item) in ParamList" :key="item.ParamId" :value="item.ParamId" :label="item.ParamName">
                         </el-option>
                       </el-select>
@@ -147,12 +147,12 @@
                   </el-table-column>
                   <el-table-column align="center" width="80" fixed="right" v-if="canEdit">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button circle icon="el-icon-plus" @click="addOutTag()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip content="删除" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deleteOutTag(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -165,12 +165,12 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
-    <el-dialog class="dialog-small" :append-to-body="false" top="5vh" title="点位" v-model="tagVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" top="5vh" :title="$t('UI.点位')" v-model="tagVisible" :close-on-click-modal="false">
       <div v-if="ProcedureModelId">
         <ProcedureTag :ProcedureModelType="ProcedureModelType" :ProcedureModelId="ProcedureModelId"></ProcedureTag>
       </div>
@@ -190,11 +190,11 @@ export default {
       loadingRight: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "ProcedureCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "ProcedureName"
         }
       ],
@@ -219,34 +219,34 @@ export default {
       FilterID: "",
       ruleForm: {
         WorkCenterId: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Title'), trigger: "change" }
+          { required: true, message: this.$t('UI.生产中心不能为空'), trigger: "change" }
         ],
         WorkUnitType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         WorkUnitCode: [
-          { required: true, message: this.$t('UI.Msg_WorkUnit_Code'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         WorkUnitName: [
-          { required: true, message: this.$t('UI.Msg_WorkUnit_Name'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         EqModuleName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         CtlModuleName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         ProcedureName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         UnitProcedureName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         OperationName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         PhaseName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -575,7 +575,7 @@ export default {
           let url = "/api/ProcessMgmt/DeleteProcedureById";
           doc.$http.get(url, { id: row.Id }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getRightList();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -586,7 +586,7 @@ export default {
           let url = "/api/ProcessMgmt/DeleteUnitProcedureById";
           doc.$http.get(url, { id: row.Id }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getRightList();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -626,10 +626,10 @@ export default {
       var doc = this;
       this.canEdit = false;
       if (row.type == "Procedure") {
-        this.dialogName = "查看辑程式";
+        this.dialogName = this.$t('UI.查看辑程式');
       }
       if (row.type == "UnitProcedure") {
-        this.dialogName = "查看单元程式";
+        this.dialogName = this.$t('UI.查看单元程式');
       }
       this.editVisible = true;
       this.edit_loading = false
@@ -644,10 +644,10 @@ export default {
       var doc = this;
       this.canEdit = true;
       if (row.type == "Procedure") {
-        this.dialogName = "编辑程式";
+        this.dialogName = this.$t('UI.编辑程式');
       }
       if (row.type == "UnitProcedure") {
-        this.dialogName = "编辑单元程式";
+        this.dialogName = this.$t('UI.编辑单元程式');
       }
       this.editVisible = true;
       this.edit_loading = false
@@ -664,13 +664,13 @@ export default {
           let doc = this;
           for (let i = 0; i < this.formData.InTagList.length; i++) {
             if (!this.formData.InTagList[i].TagId) {
-              this.$message.warning("输入点位第" + (i + 1) + "行，点位不能为空")
+              this.$message.warning(this.$t('UI.输入点位第') + (i + 1) + this.$t('UI.行，点位不能为空'))
               return
             }
           }
           for (let i = 0; i < this.formData.OutTagList.length; i++) {
             if (!this.formData.OutTagList[i].TagId) {
-              this.$message.warning("输出点位第" + (i + 1) + "行，点位不能为空")
+              this.$message.warning(this.$t('UI.输出点位第') + (i + 1) + this.$t('UI.行，点位不能为空'))
               return
             }
           }
@@ -710,7 +710,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getData();
               doc.getRightList()
@@ -742,7 +742,7 @@ export default {
       this.$forceUpdate();
       this.$nextTick(function () {
         if (type == "Procedure") {
-          this.dialogName = "新增程式";
+          this.dialogName = this.$t('UI.新增程式');
           this.formData = {
             WorkCenterId: this.FilterID,
             Memo: "",
@@ -751,7 +751,7 @@ export default {
           }
         }
         if (type == "UnitProcedure") {
-          this.dialogName = "新增单元程式";
+          this.dialogName = this.$t('UI.新增单元程式');
           this.formData = {
             WorkUnitId: this.FilterID,
             Memo: "",

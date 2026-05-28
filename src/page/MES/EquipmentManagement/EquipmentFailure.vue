@@ -3,33 +3,31 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentFailureCode" :label="$t('UI.Ctl_EquipmentFailureCode_Title')">
+          <el-table-column prop="EquipmentFailureCode" :label="$t('UI.故障编码')">
           </el-table-column>
-          <el-table-column prop="EquipmentFailureName" :label="$t('UI.Ctl_EquipmentFailureName_Title')">
+          <el-table-column prop="EquipmentFailureName" :label="$t('UI.故障名称')">
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -44,21 +42,21 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="140px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.Ctl_EquipmentFailureCode_Title')" prop="EquipmentFailureCode">
-          <el-input v-model="formData.EquipmentFailureCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.故障编码')" prop="EquipmentFailureCode">
+          <el-input v-model="formData.EquipmentFailureCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_EquipmentFailureName_Title')" prop='EquipmentFailureName'>
-          <el-input v-model="formData.EquipmentFailureName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')">
+        <el-form-item :label="$t('UI.故障名称')" prop='EquipmentFailureName'>
+          <el-input v-model="formData.EquipmentFailureName" autocomplete="off" :placeholder="$t('UI.输入文本')">
           </el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-          <el-input type="textarea" :autosize='{minRows: 3}' v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+        <el-form-item :label="$t('UI.备注')">
+          <el-input type="textarea" :autosize='{minRows: 3}' v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -75,16 +73,16 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "故障编码",
+          label: this.$t('UI.故障编码'),
           value: "EquipmentFailureCode"
         },
         {
-          label: "故障名称",
+          label: this.$t('UI.故障名称'),
           value: "EquipmentFailureName"
         }
       ],
       edit_loading: false, //防止重复提交
-      dialogName: "故障档案",
+      dialogName: this.$t('UI.故障档案'),
       importVisible: false, //数据导入
       searchData: {
         optionValue: "EquipmentFailureCode",
@@ -95,10 +93,10 @@ export default {
       tableData: [],
       ruleForm: {
         EquipmentFailureCode: [
-          { required: true, message: "请输入故障编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入故障编码'), trigger: "change" }
         ],
         EquipmentFailureName: [
-          { required: true, message: "请输入故障名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入故障名称'), trigger: "change" }
         ],
 
       },
@@ -187,7 +185,7 @@ export default {
         var url = "/api/EquipmentFailure/DeleteById";
         doc.$http.get(url, { id: row.EquipmentFailureId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -224,7 +222,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EquipmentFailureId) {
                 doc.searchData.PageIndex = 1;

@@ -33,12 +33,12 @@
         <el-form ref="formDataActionRoute" :model="formDataActionRoute" label-width="100px" :rules="ruleFormActionRoute">
           <el-row>
             <el-col :span="24">
-              <el-form-item label="选择路线" prop="RouteId">
-                <el-select v-model="formDataActionRoute.RouteId" filterable clearable placeholder="请选择" @change="changeActionRoute">
+              <el-form-item :label="$t('UI.选择路线')" prop="RouteId">
+                <el-select v-model="formDataActionRoute.RouteId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeActionRoute">
                   <el-option v-for="(item, index) in ActionRouteList" :value="item.RouteId" :label="item.RouteName" :key="index" :disabled="!item.IsEnable">
                     <span style="float: left">{{item.RouteName }}</span>
                     <el-tooltip class="box-item" effect="light" :content="item.Message" placement="top">
-                      <span style="float:right;color:red" v-show="!item.IsEnable">禁用</span>
+                      <span style="float:right;color:red" v-show="!item.IsEnable">{{ $t('UI.禁用') }}</span>
                     </el-tooltip>
                   </el-option>
                 </el-select>
@@ -47,47 +47,47 @@
           </el-row>
         </el-form>
         <el-tabs v-model="activeNameActionRoute">
-          <el-tab-pane label="泵" name="first" v-if="ActionRouteDialogName!='搅拌'">
+          <el-tab-pane :label="$t('UI.泵')" name="first" v-if="ActionRouteDialogName!='搅拌'">
             <el-table max-height="240" :data="formDataActionRoute.RoutePumps" border class="table" ref="multipleTable" header-cell-class-name="table-header">
               <!-- <el-table-column label="编码" prop="PumpCode">
               </el-table-column> -->
-              <el-table-column label="泵名称" prop="PumpName">
+              <el-table-column :label="$t('UI.泵名称')" prop="PumpName">
               </el-table-column>
-              <el-table-column label="是否启动" prop="NeedOpen">
+              <el-table-column :label="$t('UI.是否启动')" prop="NeedOpen">
                 <template #default="scope">
                   <el-switch v-model="scope.row.NeedOpen"></el-switch>
                 </template>
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="阀门（开）" name="second">
+          <el-tab-pane :label="$t('UI.阀门（开）')" name="second">
             <el-table max-height="240" :data="formDataActionRoute.RouteValvesOpen" border class="table" ref="multipleTable" header-cell-class-name="table-header">
-              <el-table-column label="编码" prop="ValveCode">
+              <el-table-column :label="$t('UI.编码')" prop="ValveCode">
               </el-table-column>
-              <el-table-column label="名称" prop="ValveName">
+              <el-table-column :label="$t('UI.名称')" prop="ValveName">
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="阀门（关）" name="third">
+          <el-tab-pane :label="$t('UI.阀门（关）')" name="third">
             <el-table max-height="240" :data="formDataActionRoute.RouteValves" border class="table" ref="multipleTable" header-cell-class-name="table-header">
-              <el-table-column label="编码" prop="ValveCode">
+              <el-table-column :label="$t('UI.编码')" prop="ValveCode">
               </el-table-column>
-              <el-table-column label="名称" prop="ValveName">
+              <el-table-column :label="$t('UI.名称')" prop="ValveName">
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="阀阵" name="forth">
+          <el-tab-pane :label="$t('UI.阀阵')" name="forth">
             <el-table max-height="240" :data="formDataActionRoute.RouteValveArrays" border class="table" ref="multipleTable" header-cell-class-name="table-header">
-              <el-table-column label="编码" prop="ValveArrayCode">
+              <el-table-column :label="$t('UI.编码')" prop="ValveArrayCode">
               </el-table-column>
-              <el-table-column label="名称" prop="ValveArrayName">
+              <el-table-column :label="$t('UI.名称')" prop="ValveArrayName">
               </el-table-column>
-              <el-table-column label="进酒口" prop="">
+              <el-table-column :label="$t('UI.进酒口')" prop="">
                 <template #default="scope">
                   {{ scope.row.X_IndexIn}},{{scope.row.Y_IndexIn}}
                 </template>
               </el-table-column>
-              <el-table-column label="出酒口" prop="">
+              <el-table-column :label="$t('UI.出酒口')" prop="">
                 <template #default="scope">
                   {{ scope.row.X_IndexOut}},{{scope.row.Y_IndexOut}}
                 </template>
@@ -99,9 +99,9 @@
       </span>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveActionRoute('start')" :loading="edit_loading0" class="dialog-footer-sure dialog-footer-qidong">启动</el-button>
-          <el-button type="info" @click="saveActionRoute('stop')" :loading="edit_loading1" class="dialog-footer-sure dialog-footer-tingzhi">完成</el-button>
-          <el-button @click="ActionRouteDialogVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveActionRoute('start')" :loading="edit_loading0" class="dialog-footer-sure dialog-footer-qidong">{{ $t('UI.启动') }}</el-button>
+          <el-button type="info" @click="saveActionRoute('stop')" :loading="edit_loading1" class="dialog-footer-sure dialog-footer-tingzhi">{{ $t('UI.完成') }}</el-button>
+          <el-button @click="ActionRouteDialogVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -173,7 +173,7 @@ export default {
       musicSrc: musicSrc,//液位计报警的音频
       allTagObj: {},
       dialogZIndex: 1,
-      loadingText: '加载中...',
+      loadingText: this.$t('UI.加载中...'),
       dialogTitle: "",
       bengOrFa: "",
       showSetBtn: true,
@@ -216,7 +216,7 @@ export default {
       activeNameActionRoute: "first",
       ruleFormActionRoute: {
         RouteId: [
-          { required: true, message: "请选择路线", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择路线'), trigger: "change" }
         ],
       },
       allTanksObj: "",
@@ -391,7 +391,7 @@ export default {
     //   console.log(11)
     //   const synth = window.speechSynthesis;
     //   const msg = new SpeechSynthesisUtterance();
-    //   msg.text = "新建任务";     // 文字内容: 这么多年来，你努力了吗
+    //   msg.text = this.$t('UI.新建任务');     // 文字内容: 这么多年来，你努力了吗
     //   msg.lang = "zh-CN";  // 使用的语言:中文
     //   msg.volume = 1;      // 声音音量：1
     //   msg.rate = 1;        // 语速：1
@@ -475,7 +475,7 @@ export default {
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.paramsList = result
-          // TankDAQTagItemsAll: [{ ParamTypeName: '酒品' }, { ParamTypeName: '批次' }, { ParamTypeName: '酒量' }],
+          // TankDAQTagItemsAll: [{ ParamTypeName: this.$t('UI.酒品') }, { ParamTypeName: this.$t('UI.批次') }, { ParamTypeName: this.$t('UI.酒量') }],
         }
       });
     },
@@ -531,7 +531,7 @@ export default {
             this.edit_loading0 = false
             this.edit_loading1 = false
             if (res.success) {
-              this.$message.success("操作成功")
+              this.$message.success(this.$t('UI.操作成功'))
             } else {
               this.$message.error(this.resMessage(res));
             }
@@ -548,15 +548,15 @@ export default {
         this.$emit("ActionShuJiu", this.TankForm)
       } else {
         if (type == 'jiaoban') {
-          this.ActionRouteDialogName = "搅拌"
+          this.ActionRouteDialogName = this.$t('UI.搅拌')
           this.activeNameActionRoute = "second"
         }
         if (type == 'qingxi') {
-          this.ActionRouteDialogName = "清洗"
+          this.ActionRouteDialogName = this.$t('UI.清洗')
           this.activeNameActionRoute = "first"
         }
         if (type == 'penlin') {
-          this.ActionRouteDialogName = "喷淋"
+          this.ActionRouteDialogName = this.$t('UI.喷淋')
           this.activeNameActionRoute = "first"
         }
         this.ActionRouteDialogLoading = true
@@ -638,11 +638,11 @@ export default {
       }
       if (item.interactive == 2) {//1 跳转新页面 。2 发送消息
         if (!item.groupItemName) {
-          this.$message.warning('未配置点位')
+          this.$message.warning(this.$t('UI.未配置点位'))
           return
         }
         if (!item.groupItemValue) {
-          this.$message.warning('未配置点位的写入值')
+          this.$message.warning(this.$t('UI.未配置点位的写入值'))
           return
         }
         this.toChangeTag(item.groupItemName, item.groupItemValue)
@@ -660,25 +660,25 @@ export default {
         this.$http.post("/api/Configure/WriteInfoToPLC", JSON.stringify(arr)).then(res => {
           this.loadingObj[loading] = false
           if (res.success) {
-            this.$message.success("操作成功")
+            this.$message.success(this.$t('UI.操作成功'))
           } else {
-            let message = this.resMessage(res) ? this.resMessage(res) : "操作失败"
+            let message = this.resMessage(res) ? this.resMessage(res) : this.$t('UI.操作失败')
             this.$message.error(message)
           }
         })
       } else {
-        this.$message.warning("未绑定点位")
+        this.$message.warning(this.$t('UI.未绑定点位'))
       }
     },
     //改控制模式的值
     clickCheckboxModes(modes, groupItemName, bool) {
       if (bool == true) {
-        modes.defaultType = ['手动']
+        modes.defaultType = [this.$t('UI.手动')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, true, 'modesgroupItemName')
         })
       } else {
-        modes.defaultType = ['自动']
+        modes.defaultType = [this.$t('UI.自动')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, false, 'modesgroupItemName')
         })
@@ -687,12 +687,12 @@ export default {
     //改维修模式的值
     clickCheckboxRepairMode(RepairMode, groupItemName, bool) {
       if (bool == true) {
-        RepairMode.defaultType = ['维修']
+        RepairMode.defaultType = [this.$t('UI.维修')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, true, 'RepairModegroupItemName')
         })
       } else {
-        RepairMode.defaultType = ['正常']
+        RepairMode.defaultType = [this.$t('UI.正常')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, false, 'RepairModegroupItemName')
         })
@@ -701,12 +701,12 @@ export default {
     //改故障复位的值
     clickCheckboxFaultShield(faultShield, groupItemName, bool) {
       if (bool == true) {
-        faultShield.defaultType = ['开启']
+        faultShield.defaultType = [this.$t('UI.开启')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, true, 'faultShieldgroupItemName')
         })
       } else {
-        faultShield.defaultType = ['关闭']
+        faultShield.defaultType = [this.$t('UI.关闭')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, false, 'faultShieldgroupItemName')
         })
@@ -715,12 +715,12 @@ export default {
     //改模拟的值
     clickCheckboxAnalogSimulation(analogSimulation, groupItemName, bool) {
       if (bool == true) {
-        analogSimulation.defaultType = ['模拟']
+        analogSimulation.defaultType = [this.$t('UI.模拟')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, true, 'analogSimulationgroupItemName')
         })
       } else {
-        analogSimulation.defaultType = ['正常']
+        analogSimulation.defaultType = [this.$t('UI.正常')]
         this.$nextTick(function () {
           this.toChangeTag(groupItemName, false, 'analogSimulationgroupItemName')
         })
@@ -937,7 +937,7 @@ export default {
               let v = item.data.attributes.type.split('vueComponent')[1]
               item.shape = 'vue-shape-' + v
             }
-            if (item.data && item.data.attributes && item.data.attributes.name == "热区") {//处理热区的样式
+            if (item.data && item.data.attributes && item.data.attributes.name == this.$t('UI.热区')) {//处理热区的样式
               item.attrs.body.fill = graphBackground.color
               item.attrs.body.stroke = graphBackground.color
               item.attrs.text.fill = graphBackground.color
@@ -1049,9 +1049,9 @@ export default {
 
           }
           function confirms(n, groupItemName) {
-            doc.$confirm("确定修改点位：" + groupItemName + " 值为" + n + "吗?", doc.$t("UI.Msg_System_Notes"), {
-              confirmButtonText: doc.$t("UI.Func_Continue_Title"),
-              cancelButtonText: doc.$t("UI.Func_Cancel_Title"),
+            doc.$confirm(this.$t('UI.确定修改点位') + groupItemName + this.$t('UI.值为') + n + "吗?", doc.$t("UI.提示"), {
+              confirmButtonText: doc.$t("UI.继续"),
+              cancelButtonText: doc.$t("UI.取消"),
               type: 'warning'
             }).then(() => {
               doc.toChangeTag(groupItemName, n)
@@ -1059,10 +1059,10 @@ export default {
 
             });
           }
-          if (cell.label == "清零" && cell.data && cell.data.parameters && cell.data.parameters.flowClearBtn) {//清零
-            this.$confirm("确定清零吗?", this.$t("UI.Msg_System_Notes"), {
-              confirmButtonText: this.$t("UI.Func_Continue_Title"),
-              cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+          if (cell.label == this.$t('UI.清零') && cell.data && cell.data.parameters && cell.data.parameters.flowClearBtn) {//清零
+            this.$confirm(this.$t("UI.确定清零吗?"), this.$t("UI.提示"), {
+              confirmButtonText: this.$t("UI.继续"),
+              cancelButtonText: this.$t("UI.取消"),
               type: 'warning'
             }).then(() => {
               let c = cell.parent.children
@@ -1073,14 +1073,14 @@ export default {
               if (groupItemName) {
                 this.toChangeTag(groupItemName.data.parameters.basics.clearGroupItemName, true)
               } else {
-                this.$message.error("未绑定清零点位")
+                this.$message.error(this.$t('UI.未绑定清零点位'))
               }
             }).catch(() => {
 
             });
           }
           //弹出框
-          if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == '阀门' || cell.data.attributes.categoryB == '泵' || cell.data.attributes.categoryB == '能源仪表' || (cell.data.attributes.categoryB == '酒罐' || cell.data.attributes.TankId) || cell.data.attributes.categoryB == '流量计' || cell.data.attributes.type == "vueComponentProgressLevel")) {
+          if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == this.$t('UI.阀门') || cell.data.attributes.categoryB == this.$t('UI.泵') || cell.data.attributes.categoryB == this.$t('UI.能源仪表') || (cell.data.attributes.categoryB == this.$t('UI.酒罐') || cell.data.attributes.TankId) || cell.data.attributes.categoryB == this.$t('UI.流量计') || cell.data.attributes.type == "vueComponentProgressLevel")) {
             //
           } else {
             return
@@ -1091,10 +1091,10 @@ export default {
                 || (cell.data.parameters.basics && !cell.data.parameters.basics.code))) || cell.data.parameters.hiddenParameters) {//流量计没有配置参数的不显示弹出框。hiddenParameters在组态那边设置了不显示弹出框
                 return
               }
-              if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == '阀门' || cell.data.attributes.categoryB == '泵') && (!cell.data.parameters || (cell.data.parameters && cell.data.parameters.basics && !cell.data.parameters.basics.code))) {//泵和阀门没有绑定编号的时候不显示
+              if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == this.$t('UI.阀门') || cell.data.attributes.categoryB == this.$t('UI.泵')) && (!cell.data.parameters || (cell.data.parameters && cell.data.parameters.basics && !cell.data.parameters.basics.code))) {//泵和阀门没有绑定编号的时候不显示
                 return
               }
-            } else if (cell.data.attributes && (cell.data.attributes.categoryB == '阀门' || cell.data.attributes.categoryB == '泵')) {
+            } else if (cell.data.attributes && (cell.data.attributes.categoryB == this.$t('UI.阀门') || cell.data.attributes.categoryB == this.$t('UI.泵'))) {
               return
             }
           } else {
@@ -1105,29 +1105,29 @@ export default {
           let basicId;
           let basicCode;
           let basicName;
-          if (cell.data.attributes.categoryB == '能源仪表') {
+          if (cell.data.attributes.categoryB == this.$t('UI.能源仪表')) {
             cellId = cell.id + '-' + cell.data.parameters.basics.code
-            type = '能源仪表'
+            type = this.$t('UI.能源仪表')
             basicId = cell.data.parameters.basics.code
             basicCode = cell.data.parameters.basics.code
             basicName = cell.data.parameters.basics.name
           }
-          if (cell.data.attributes.categoryB == '阀门') {
+          if (cell.data.attributes.categoryB == this.$t('UI.阀门')) {
             cellId = cell.id + '-' + cell.data.parameters.basics.code
-            type = '阀门'
+            type = this.$t('UI.阀门')
             basicId = cell.data.parameters.basics.code
             basicCode = cell.data.parameters.basics.code
             basicName = cell.data.parameters.basics.name
           }
-          if (cell.data.attributes.categoryB == '泵') {
+          if (cell.data.attributes.categoryB == this.$t('UI.泵')) {
             cellId = cell.id + '-' + cell.data.parameters.basics.code
-            type = '泵'
+            type = this.$t('UI.泵')
             basicId = cell.data.parameters.basics.code
             basicCode = cell.data.parameters.basics.code
             basicName = cell.data.parameters.basics.name
           }
           if (cell.data.attributes.TankId) {
-            type = '酒罐'
+            type = this.$t('UI.酒罐')
             if (cell.parent == null) {
               cellId = cell.id + '-' + cell.data.attributes.TankId
             } else {
@@ -1137,15 +1137,15 @@ export default {
             basicCode = cell.data.parameters.basics.TankCode
             basicName = cell.data.parameters.basics.TankName
           }
-          if (cell.data.attributes.categoryB == '流量计') {
-            type = '流量计'
+          if (cell.data.attributes.categoryB == this.$t('UI.流量计')) {
+            type = this.$t('UI.流量计')
             cellId = cell.id + '-' + cell.data.parameters.basics.code
             basicId = cell.data.parameters.basics.code
             basicCode = cell.data.parameters.basics.code
             basicName = cell.data.parameters.basics.name
           }
           if (cell.data.attributes.type == "vueComponentProgressLevel") {
-            type = "液位计"
+            type = this.$t('UI.液位计')
             cellId = cell.id
           }
           let arr = this.componentsList.filter(c => {
@@ -1170,7 +1170,7 @@ export default {
             this.$refs['antvShowDialog' + cellId].clickCell(cell, e)
           }
 
-          if (cell.data && cell.data.attributes && cell.data.attributes.name == "热区") {
+          if (cell.data && cell.data.attributes && cell.data.attributes.name == this.$t('UI.热区')) {
             if (cell.data.actions) {//处理节点动作
               let actions = cell.data.actions
               actions.forEach(a => {
@@ -1512,7 +1512,7 @@ export default {
       if (this.componentsList.length > 0) {
         {//弹出框及时更新
           this.componentsList.forEach(item => {
-            if (item.type == '酒罐') {
+            if (item.type == this.$t('UI.酒罐')) {
               this.$refs['antvShowDialog' + item.id].getTank(item.basicId)
             }
           })
@@ -1668,10 +1668,10 @@ export default {
               if (tagObj[item.data.parameters.modes.groupItemName] != undefined) {
                 let TagValue = tagObj[item.data.parameters.modes.groupItemName]
                 if (TagValue == 'true' || TagValue == 'True' || TagValue == true) {
-                  item.data.parameters.modes.defaultType = ['手动']
+                  item.data.parameters.modes.defaultType = [this.$t('UI.手动')]
                 }
                 if (TagValue == 'false' || TagValue == 'False' || TagValue == false) {
-                  item.data.parameters.modes.defaultType = ['自动']
+                  item.data.parameters.modes.defaultType = [this.$t('UI.自动')]
                 }
               }
               item.data.parameters.modes.defaultType = item.data.parameters.modes.defaultType ? item.data.parameters.modes.defaultType : []
@@ -1680,10 +1680,10 @@ export default {
               if (tagObj[item.data.parameters.repairMode.groupItemName] != undefined) {
                 let TagValue = tagObj[item.data.parameters.repairMode.groupItemName]
                 if (TagValue == 'true' || TagValue == 'True' || TagValue == true) {
-                  item.data.parameters.repairMode.defaultType = ['维修']
+                  item.data.parameters.repairMode.defaultType = [this.$t('UI.维修')]
                 }
                 if (TagValue == 'false' || TagValue == 'False' || TagValue == false) {
-                  item.data.parameters.repairMode.defaultType = ['正常']
+                  item.data.parameters.repairMode.defaultType = [this.$t('UI.正常')]
                 }
               }
               item.data.parameters.repairMode.defaultType = item.data.parameters.repairMode.defaultType ? item.data.parameters.repairMode.defaultType : []
@@ -1727,10 +1727,10 @@ export default {
               if (tagObj[item.data.parameters.faultShield.groupItemName] != undefined) {
                 let TagValue = tagObj[item.data.parameters.faultShield.groupItemName]
                 if (TagValue == 'true' || TagValue == 'True' || TagValue == true) {
-                  item.data.parameters.faultShield.defaultType = ['开启']
+                  item.data.parameters.faultShield.defaultType = [this.$t('UI.开启')]
                 }
                 if (TagValue == 'false' || TagValue == 'False' || TagValue == false) {
-                  item.data.parameters.faultShield.defaultType = ['关闭']
+                  item.data.parameters.faultShield.defaultType = [this.$t('UI.关闭')]
                 }
               }
             }
@@ -1739,10 +1739,10 @@ export default {
               if (tagObj[item.data.parameters.yuanChengFeedback.groupItemName] != undefined) {
                 let TagValue = tagObj[item.data.parameters.yuanChengFeedback.groupItemName]
                 if (TagValue == 'true' || TagValue == 'True' || TagValue == true) {
-                  item.data.parameters.yuanChengFeedback.defaultType = '远程'
+                  item.data.parameters.yuanChengFeedback.defaultType = this.$t('UI.远程')
                 }
                 if (TagValue == 'false' || TagValue == 'False' || TagValue == false) {
-                  item.data.parameters.yuanChengFeedback.defaultType = '就地'
+                  item.data.parameters.yuanChengFeedback.defaultType = this.$t('UI.就地')
                 }
               }
             }
@@ -1751,10 +1751,10 @@ export default {
               if (tagObj[item.data.parameters.faultFeedback.groupItemName] != undefined) {
                 let TagValue = tagObj[item.data.parameters.yuanChengFeedback.groupItemName]
                 if (TagValue == 'true' || TagValue == 'True' || TagValue == true) {
-                  item.data.parameters.faultFeedback.defaultType = '故障'
+                  item.data.parameters.faultFeedback.defaultType = this.$t('UI.故障')
                 }
                 if (TagValue == 'false' || TagValue == 'False' || TagValue == false) {
-                  item.data.parameters.faultFeedback.defaultType = '正常'
+                  item.data.parameters.faultFeedback.defaultType = this.$t('UI.正常')
                 }
               }
             }
@@ -1772,24 +1772,24 @@ export default {
             }
             if (item.data && item.data.parameters && item.data.parameters && item.data.parameters.flowBasics && item.data.parameters.flowBasics.length > 0 && item.parent && item.parent.children) {//流量计
               let parentChildren = item.parent.children.filter(a => {
-                return a.shape != 'image' && (a.data.labelName == '瞬时流量' || a.data.labelName == '累计流量')
+                return a.shape != 'image' && (a.data.labelName == this.$t('UI.瞬时流量') || a.data.labelName == this.$t('UI.累计流量'))
               })
               let imgChildren = item.parent.children.find(a => {
                 return a.shape == 'image'
               })
               let shunshiUnit = imgChildren.data.parameters && imgChildren.data.parameters.flowBasics && imgChildren.data.parameters.flowBasics.find(f => {
-                return f.labelName == '瞬时流量'
+                return f.labelName == this.$t('UI.瞬时流量')
               })
               let leijiUnit = imgChildren.data.parameters && imgChildren.data.parameters.flowBasics && imgChildren.data.parameters.flowBasics.find(f => {
-                return f.labelName == '累计流量'
+                return f.labelName == this.$t('UI.累计流量')
               })
               parentChildren.forEach(p => {
-                if (p.label == '瞬时流量' || p.label == '累计流量') {
+                if (p.label == this.$t('UI.瞬时流量') || p.label == this.$t('UI.累计流量')) {
                   p.attr('text/text', "")
                   p.label = ""
                 }
                 if (tagObj[p.data.parameters.flowPoint.groupItemName] != undefined) {
-                  let unit = p.data.labelName == '瞬时流量' && shunshiUnit ? shunshiUnit.unitName : p.data.labelName == '累计流量' && leijiUnit ? leijiUnit.unitName : ''
+                  let unit = p.data.labelName == this.$t('UI.瞬时流量') && shunshiUnit ? shunshiUnit.unitName : p.data.labelName == this.$t('UI.累计流量') && leijiUnit ? leijiUnit.unitName : ''
                   let v = tagObj[p.data.parameters.flowPoint.groupItemName] && (tagObj[p.data.parameters.flowPoint.groupItemName]).toString().split('.').length > 1 ? (tagObj[p.data.parameters.flowPoint.groupItemName]) : tagObj[p.data.parameters.flowPoint.groupItemName]
                   p.attr('text/text', v + " " + unit)
                 }
@@ -1958,7 +1958,7 @@ export default {
           if (this.componentsList.length > 0 && (item.data && item.data.parameters && item.data.parameters.basics && item.data.parameters.basics.code
           ) && item.data.attributes) {//弹出框内容更新
             this.componentsList.forEach(itemcomponent => {
-              if ((itemcomponent.type == '阀门' && item.data.attributes.categoryB == '阀门' && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName) || (itemcomponent.type == '泵' && item.data.attributes.categoryB == '泵' && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName) || (itemcomponent.type == '流量计' && item.data.attributes.categoryB == '流量计' && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName)) {
+              if ((itemcomponent.type == this.$t('UI.阀门') && item.data.attributes.categoryB == this.$t('UI.阀门') && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName) || (itemcomponent.type == this.$t('UI.泵') && item.data.attributes.categoryB == this.$t('UI.泵') && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName) || (itemcomponent.type == this.$t('UI.流量计') && item.data.attributes.categoryB == this.$t('UI.流量计') && item.data.parameters.basics.code == itemcomponent.basicCode && item.data.parameters.basics.name == itemcomponent.basicName)) {
                 this.$refs['antvShowDialog' + itemcomponent.id].parameters = JSON.parse(JSON.stringify(item.data.parameters))
               }
             })

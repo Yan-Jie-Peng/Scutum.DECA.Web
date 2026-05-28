@@ -7,42 +7,40 @@
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="WorkCenterName" label="生产中心">
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
-          <el-table-column prop="ProductionLineCode" label="编码">
+          <el-table-column prop="ProductionLineCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="ProductionLineName" label="名称">
+          <el-table-column prop="ProductionLineName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="ProductionLineType" label="类型">
+          <el-table-column prop="ProductionLineType" :label="$t('UI.类型')">
           </el-table-column>
-          <el-table-column prop="IsAuto" label="自动">
+          <el-table-column prop="IsAuto" :label="$t('UI.自动')">
             <template #default="scope">
               <span>{{ scope.row.IsAuto ? "是" : "否" }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="IsEnable" label="启用">
+          <el-table-column prop="IsEnable" :label="$t('UI.启用')">
             <template #default="scope">
               <span>{{ scope.row.IsEnable ? "是" : "否" }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
                 <!-- <el-button text @click="productionLineUnDead($index, row)" class="table-del table-btn" v-has="suffix+'recover'">恢复</el-button> -->
-                <el-button text @click="handleShow($index, row)" class="table-del table-btn">查看</el-button>
+                <el-button text @click="handleShow($index, row)" class="table-del table-btn">{{ $t('UI.查看') }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -55,32 +53,32 @@
     </div>
 
     <!-- 查看弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="查看" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.查看')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="编码:" prop="ProductionLineCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.ProductionLineCode" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="ProductionLineCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.ProductionLineCode" :disabled="!canEdit">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="名称:" prop="ProductionLineName">
-              <el-input v-model="formData.ProductionLineName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProductionLineName">
+              <el-input v-model="formData.ProductionLineName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="类型:" prop="ProductionLineType">
-              <el-select v-model="formData.ProductionLineType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.类型') + ':'" prop="ProductionLineType">
+              <el-select v-model="formData.ProductionLineType" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="item in ProductionLineTypeList" :key="item.DictionaryId" :value="item.DictionaryId" :label="item.DictionaryValue"></el-option>
               </el-select>
             </el-form-item>
@@ -88,23 +86,23 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="自动:" prop="IsAuto">
+            <el-form-item :label="$t('UI.自动') + ':'" prop="IsAuto">
               <el-switch v-model="formData.IsAuto" :disabled="!canEdit"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName">
-        <el-tab-pane label="设备" name="first">
+        <el-tab-pane :label="$t('UI.设备')" name="first">
           <el-table :data="formData.ProductionLineEquipment" border header-cell-class-name="table-header" class="table" ref="multipleTable">
-            <el-table-column prop="EquipmentCode" label="设备编码" width="150px">
+            <el-table-column prop="EquipmentCode" :label="$t('UI.设备编码')" width="150px">
               <template #default="scope">
-                <el-select v-model="scope.row.EquipmentId" filterable placeholder="请选择设备" v-on:change="
+                <el-select v-model="scope.row.EquipmentId" filterable :placeholder="$t('UI.请选择设备')" v-on:change="
                     SelectEquipment(scope.row.EquipmentId, scope.$index)
                   " :disabled="!canEdit">
                   <el-option v-for="item in EquipmentList" :key="item.EquipmentId" :label="item.EquipmentCode" :value="item.EquipmentId">
@@ -112,18 +110,18 @@
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column prop="EquipmentName" label="设备名称" align="center"></el-table-column>
-            <el-table-column prop="EqClassName" label="设备分类" align="center"></el-table-column>
+            <el-table-column prop="EquipmentName" :label="$t('UI.设备名称')" align="center"></el-table-column>
+            <el-table-column prop="EqClassName" :label="$t('UI.设备分类')" align="center"></el-table-column>
             <!-- <el-table-column prop="EquipmentTypeName" label="设备类型" align="center"></el-table-column> -->
-            <el-table-column prop="EquipmentSpec" label="设备规格" align="center"></el-table-column>
+            <el-table-column prop="EquipmentSpec" :label="$t('UI.设备规格')" align="center"></el-table-column>
             <el-table-column align="center" width="80" v-if="canEdit" fixed="right">
               <template #header>
-                <el-tooltip content="添加" placement="left">
+                <el-tooltip :content="$t('UI.添加')" placement="left">
                   <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
               </template>
@@ -133,8 +131,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -151,16 +149,16 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "ProductionLineCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "ProductionLineName"
         }
       ],
       edit_loading: false, //防止重复提交
-      dialogName: "产线",
+      dialogName: this.$t('UI.产线'),
       activeName: "first",
       searchData: {
         optionValue: "ProductionLineCode",
@@ -170,16 +168,16 @@ export default {
       tableData: [],
       ruleForm: {
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         ProductionLineCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         ProductionLineName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         ProductionLineType: [
-          { required: true, message: "请输入类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入类型'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -338,16 +336,16 @@ export default {
     productionLineUnDead(index, rows) {
       var doc = this;
       doc
-        .$confirm("此操作将恢复该产线，是否继续?", "提示", {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+        .$confirm(this.$t('UI.此操作将恢复该产线，是否继续?'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
           type: "warning"
         })
         .then(() => {
           var url = "/api/productionLine/RecoverDeleted";
           doc.$http.get(url, { id: rows.ProductionLineId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("恢复成功");
+              doc.$message.success(this.$t('UI.恢复成功'));
               bus.$emit("update-productionLineNum");
               bus.$emit("update-productionLine", rows.ProductionLineType);
               doc.getData();

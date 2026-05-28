@@ -3,53 +3,51 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <!-- <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type="primary">{{$t('UI.Func_Create_Title')}}</el-button> -->
+          <!-- <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type="primary">{{$t('UI.添加')}}</el-button> -->
           <el-row class="t-search-container">
             <div class="t-search-out2" style="display:flex;align-items: center;">
-              <el-checkbox-group v-model="CheckList" @change="changeSelect0" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check"> <el-checkbox label="1" class="checkItem checkItem4" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{$t('UI.Ctl_Request_Processed_Title')}}</el-checkbox>
-                <el-checkbox label="0" class="checkItem checkItem5" style="   line-height: 28px;  padding: 0 5px; border-radius: 1px;color: #333333;margin-right:12px">{{$t('UI.Ctl_Request_Pending_Title')}}</el-checkbox>
+              <el-checkbox-group v-model="CheckList" @change="changeSelect0" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check"> <el-checkbox label="1" class="checkItem checkItem4" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{$t('UI.已处理')}}</el-checkbox>
+                <el-checkbox label="0" class="checkItem checkItem5" style="   line-height: 28px;  padding: 0 5px; border-radius: 1px;color: #333333;margin-right:12px">{{$t('UI.待处理')}}</el-checkbox>
               </el-checkbox-group>
             </div>
             <div class="t-search-out2">
-              <newOption v-model="searchData.RequestTypeName" :placeholder="$t('UI.Ctl_Request_RequestType_Title')" :optionData="RequestTypeList" value="RequestTypeName" label="RequestTypeName" @changeSelect="changeSelect0"></newOption>
+              <newOption v-model="searchData.RequestTypeName" :placeholder="$t('UI.安灯类型')" :optionData="RequestTypeList" value="RequestTypeName" label="RequestTypeName" @changeSelect="changeSelect0"></newOption>
 
               <!-- <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput> -->
             </div>
             <div style="margin-right:8px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" @change="changeDate">
+              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="RequestSourceName" :label="$t('UI.Ctl_Request_RequestSourceName_Title')">
+          <el-table-column prop="RequestSourceName" :label="$t('UI.设备')">
           </el-table-column>
-          <el-table-column prop="RequestTypeName" :label="$t('UI.Ctl_Request_RequestType_Title')">
+          <el-table-column prop="RequestTypeName" :label="$t('UI.安灯类型')">
           </el-table-column>
-          <el-table-column prop="RequestDesc" :label="$t('UI.Ctl_Request_RequestDesc_Title')" show-overflow-tooltip>
+          <el-table-column prop="RequestDesc" :label="$t('UI.问题描述')" show-overflow-tooltip>
           </el-table-column>
-          <el-table-column prop="RequestUserName" :label="$t('UI.Ctl_Request_RequestUserName_Title')">
+          <el-table-column prop="RequestUserName" :label="$t('UI.安灯发起')">
           </el-table-column>
-          <el-table-column prop="RequestDateTime" :label="$t('UI.Ctl_Request_RequestDateTime_Title')" :formatter="DateTimeFormatHMS">
+          <el-table-column prop="RequestDateTime" :label="$t('UI.发起时间')" :formatter="DateTimeFormatHMS">
           </el-table-column>
-          <el-table-column prop="RequestStatus" :label="$t('UI.Ctl_Request_RequestStatus_Title')">
+          <el-table-column prop="RequestStatus" :label="$t('UI.状态')">
             <template #default="{row}">
-              <el-tag type="success" v-show="row.RequestStatus==1">{{$t('UI.Ctl_Request_Processed_Title')}}</el-tag>
-              <el-tag type="danger" v-show="row.RequestStatus==0">{{$t('UI.Ctl_Request_Pending_Title')}}</el-tag>
+              <el-tag type="success" v-show="row.RequestStatus==1">{{$t('UI.已处理')}}</el-tag>
+              <el-tag type="danger" v-show="row.RequestStatus==0">{{$t('UI.待处理')}}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="100" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleShow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                <el-button text @click="handleShow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -67,60 +65,60 @@
         <el-form ref="formData" :model="formData" label-width="80px" :rules="ruleForm">
           <el-row :gutter="10">
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Request_RequestSourceName_Title') + ':'" prop="RequestSourceName">
+              <el-form-item :label="$t('UI.设备') + ':'" prop="RequestSourceName">
                 <el-input v-model="formData.RequestSourceName" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Request_RequestType_Title') + ':'" prop="RequestTypeName">
+              <el-form-item :label="$t('UI.安灯类型') + ':'" prop="RequestTypeName">
                 <el-input v-model="formData.RequestTypeName" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_Request_RequestDesc_Title') + ':'" prop="RequestDesc">
+              <el-form-item :label="$t('UI.问题描述') + ':'" prop="RequestDesc">
                 <el-input type="textarea" v-model="formData.RequestDesc" :disabled="!canEdit" :autosize="{minRows:2}"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Request_RequestUserName_Title') + ':'" prop="RequestUserName">
+              <el-form-item :label="$t('UI.安灯发起') + ':'" prop="RequestUserName">
                 <el-input v-model="formData.RequestUserName" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Request_RequestDateTime_Title') + ':'" prop="RequestDateTime">
+              <el-form-item :label="$t('UI.发起时间') + ':'" prop="RequestDateTime">
                 <el-input v-model="formData.RequestDateTime" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_Request_Photo_Title') + ':'" style="margin-bottom:0">
+              <el-form-item :label="$t('UI.问题照片') + ':'" style="margin-bottom:0">
                 <div v-if="formData.Attachment" style="max-height:400px;overflow: auto;">
                   <el-image style="width: 100px; height: 100px;margin-right:10px" :src="$getPathByFile(item)" :zoom-rate="1.2" :preview-src-list="srcList" :initial-index="index" fit="cover" v-for="(item,index) in formData.Attachment" :key="index" />
                 </div>
-                <span v-show="formData.Attachment&&formData.Attachment.length==0" style="font-size:13px;line-height:28px">{{$t('UI.Ctl_Request_NoPhoto_Title')}}</span>
+                <span v-show="formData.Attachment&&formData.Attachment.length==0" style="font-size:13px;line-height:28px">{{$t('UI.暂无照片')}}</span>
               </el-form-item>
             </el-col>
             <el-divider v-if="formData.RequestStatus==1"></el-divider>
             <el-col :span="24" v-if="formData.RequestStatus==1">
-              <el-form-item :label="$t('UI.Ctl_Request_ResponseDesc_Title') + ':'" prop="ResponseDesc">
+              <el-form-item :label="$t('UI.处理描述') + ':'" prop="ResponseDesc">
                 <el-input type="textarea" v-model="formData.ResponseDesc" :disabled="!canEdit" :autosize="{minRows:2}"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12" v-if="formData.RequestStatus==1">
-              <el-form-item :label="$t('UI.Ctl_Request_HandleUserName_Title') + ':'" prop="HandleUserName">
+              <el-form-item :label="$t('UI.处理人') + ':'" prop="HandleUserName">
                 <el-input v-model="formData.HandleUserName" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12" v-if="formData.RequestStatus==1">
-              <el-form-item :label="$t('UI.Ctl_Request_HandleDateTime_Title') + ':'" prop="HandleDateTime">
+              <el-form-item :label="$t('UI.处理时间') + ':'" prop="HandleDateTime">
                 <el-input v-model="formData.HandleDateTime" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="24" v-if="formData.RequestStatus==1">
-              <el-form-item :label="$t('UI.Ctl_Request_Photo1_Title') + ':'">
+              <el-form-item :label="$t('UI.处理照片') + ':'">
                 <div v-if="formData.AdnResponse&&formData.AdnResponse[0]&&formData.AdnResponse[0].Attachment" style="max-height:400px;overflow: auto;">
                   <el-image style="width: 100px; height: 100px;margin-right:10px" :src="$getPathByFile(formData.AdnResponse[0].Attachment[0])" :zoom-rate="1.2" :preview-src-list="srcList1" :initial-index="index" fit="cover" v-for="(item,index) in formData.AdnResponse[0].Attachment" :key="index" />
                 </div>
-                <span v-show="formData.AdnResponse&&formData.AdnResponse[0]&&formData.AdnResponse[0].Attachment&&formData.AdnResponse[0].Attachment.length==0" style="font-size:13px;line-height:28px">{{$t('UI.Ctl_Request_NoPhoto_Title')}}</span>
+                <span v-show="formData.AdnResponse&&formData.AdnResponse[0]&&formData.AdnResponse[0].Attachment&&formData.AdnResponse[0].Attachment.length==0" style="font-size:13px;line-height:28px">{{$t('UI.暂无照片')}}</span>
               </el-form-item>
             </el-col>
           </el-row>
@@ -129,7 +127,7 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -149,7 +147,7 @@ export default {
       RequestTypeList: [],
       optionData0: [
         {
-          label: this.$t('UI.Ctl_Request_RequestType_Title'),
+          label: this.$t('UI.安灯类型'),
           value: "RequestTypeName"
         }
       ],
@@ -166,7 +164,7 @@ export default {
       tableData: [],
       ruleForm: {
         // RequestTypeName: [
-        //   { required: true, message: "请输入呼叫类型", trigger: "change" }
+        //   { required: true, message: this.$t('UI.请输入呼叫类型'), trigger: "change" }
         // ],
 
       },
@@ -294,7 +292,7 @@ export default {
       var doc = this;
       this.activeName = "first";
       this.canEdit = false
-      this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      this.dialogName = this.$t('UI.查看');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -333,7 +331,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

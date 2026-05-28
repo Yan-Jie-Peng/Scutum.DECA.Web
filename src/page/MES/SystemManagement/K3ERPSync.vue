@@ -2,7 +2,7 @@
   <div v-dialogDrag>
     <div class="container">
       <div class="main-out">
-        <el-button @click="K3ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading">一键同步</el-button>
+        <el-button @click="K3ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$t($store.state.ERPSyncLoading)">{{ $t('UI.一键同步') }}</el-button>
         <div class="text-out">
           <div class="text-item" v-for="item,index in textList" :key="index">
             <div class="text-left">{{item.text}}</div>
@@ -37,14 +37,14 @@ export default {
       formData: {},
       loadingERPSync: false,
       IsContinue: true,
-      textList: [{ text: "1.同步原材料分类", url: "/api/K3ERPSync/PurchaseInventoryClassSync", url1: "/api/K3ERPSync/PurchaseInventoryClass2Sync", response: "" },
-      { text: "2.同步原材料", url: "/api/K3ERPSync/PurchaseInventorySync", url1: "/api/K3ERPSync/PurchaseInventory2Sync", response: "" },
-      { text: "3.同步产成品分类", url: "/api/K3ERPSync/SelfInventoryClassSync", url1: "/api/K3ERPSync/SelfInventoryClass2Sync", response: "" },
-      { text: "4.同步产成品", url: "/api/K3ERPSync/SelfInventorySync", url1: "/api/K3ERPSync/SelfInventory2Sync", response: "" },
-      { text: "5.同步工艺路线", url: "/api/K3ERPSync/ProcessFlowSync", url1: "/api/K3ERPSync/ProcessFlow2Sync", response: "" },
-      { text: "6.同步工单", url: "/api/K3ERPSync/ManufacturingOrderSync", url1: "/api/K3ERPSync/ManufacturingOrder2Sync", response: "" },
-      { text: "7.同步工单", url: "/api/K3ERPSync/WorkOrderSync", url1: "/api/K3ERPSync/WorkOrder2Sync", response: "" },
-      { text: "8.同步工单需求", url: "/api/K3ERPSync/MORequirementSync", url1: "/api/K3ERPSync/MORequirement2Sync", response: "" }]
+      textList: [{ text: this.$t('UI.1.同步原材料分类'), url: "/api/K3ERPSync/PurchaseInventoryClassSync", url1: "/api/K3ERPSync/PurchaseInventoryClass2Sync", response: "" },
+      { text: this.$t('UI.2.同步原材料'), url: "/api/K3ERPSync/PurchaseInventorySync", url1: "/api/K3ERPSync/PurchaseInventory2Sync", response: "" },
+      { text: this.$t('UI.3.同步产成品分类'), url: "/api/K3ERPSync/SelfInventoryClassSync", url1: "/api/K3ERPSync/SelfInventoryClass2Sync", response: "" },
+      { text: this.$t('UI.4.同步产成品'), url: "/api/K3ERPSync/SelfInventorySync", url1: "/api/K3ERPSync/SelfInventory2Sync", response: "" },
+      { text: this.$t('UI.5.同步工艺路线'), url: "/api/K3ERPSync/ProcessFlowSync", url1: "/api/K3ERPSync/ProcessFlow2Sync", response: "" },
+      { text: this.$t('UI.6.同步工单'), url: "/api/K3ERPSync/ManufacturingOrderSync", url1: "/api/K3ERPSync/ManufacturingOrder2Sync", response: "" },
+      { text: this.$t('UI.7.同步工单'), url: "/api/K3ERPSync/WorkOrderSync", url1: "/api/K3ERPSync/WorkOrder2Sync", response: "" },
+      { text: this.$t('UI.8.同步工单需求'), url: "/api/K3ERPSync/MORequirementSync", url1: "/api/K3ERPSync/MORequirement2Sync", response: "" }]
     };
   },
   created() { },
@@ -54,14 +54,14 @@ export default {
     K3ERPSync() {
       let doc = this
       doc.IsContinue = true
-      doc.textList = [{ text: "1.同步原材料分类", url: "/api/K3ERPSync/PurchaseInventoryClassSync", url1: "/api/K3ERPSync/PurchaseInventoryClass2Sync", response: "" },
-      { text: "2.同步原材料", url: "/api/K3ERPSync/PurchaseInventorySync", url1: "/api/K3ERPSync/PurchaseInventory2Sync", response: "" },
-      { text: "3.同步产成品分类", url: "/api/K3ERPSync/SelfInventoryClassSync", url1: "/api/K3ERPSync/SelfInventoryClass2Sync", response: "" },
-      { text: "4.同步产成品", url: "/api/K3ERPSync/SelfInventorySync", url1: "/api/K3ERPSync/SelfInventory2Sync", response: "" },
-      { text: "5.同步工艺路线", url: "/api/K3ERPSync/ProcessFlowSync", url1: "/api/K3ERPSync/ProcessFlow2Sync", response: "" },
-      { text: "6.同步订单", url: "/api/K3ERPSync/ManufacturingOrderSync", url1: "/api/K3ERPSync/ManufacturingOrder2Sync", response: "" },
-      { text: "7.同步工单", url: "/api/K3ERPSync/WorkOrderSync", url1: "/api/K3ERPSync/WorkOrder2Sync", response: "" },
-      { text: "8.同步工单需求", url: "/api/K3ERPSync/MORequirementSync", url1: "/api/K3ERPSync/MORequirement2Sync", response: "" }]
+      doc.textList = [{ text: this.$t('UI.1.同步原材料分类'), url: "/api/K3ERPSync/PurchaseInventoryClassSync", url1: "/api/K3ERPSync/PurchaseInventoryClass2Sync", response: "" },
+      { text: this.$t('UI.2.同步原材料'), url: "/api/K3ERPSync/PurchaseInventorySync", url1: "/api/K3ERPSync/PurchaseInventory2Sync", response: "" },
+      { text: this.$t('UI.3.同步产成品分类'), url: "/api/K3ERPSync/SelfInventoryClassSync", url1: "/api/K3ERPSync/SelfInventoryClass2Sync", response: "" },
+      { text: this.$t('UI.4.同步产成品'), url: "/api/K3ERPSync/SelfInventorySync", url1: "/api/K3ERPSync/SelfInventory2Sync", response: "" },
+      { text: this.$t('UI.5.同步工艺路线'), url: "/api/K3ERPSync/ProcessFlowSync", url1: "/api/K3ERPSync/ProcessFlow2Sync", response: "" },
+      { text: this.$t('UI.6.同步订单'), url: "/api/K3ERPSync/ManufacturingOrderSync", url1: "/api/K3ERPSync/ManufacturingOrder2Sync", response: "" },
+      { text: this.$t('UI.7.同步工单'), url: "/api/K3ERPSync/WorkOrderSync", url1: "/api/K3ERPSync/WorkOrder2Sync", response: "" },
+      { text: this.$t('UI.8.同步工单需求'), url: "/api/K3ERPSync/MORequirementSync", url1: "/api/K3ERPSync/MORequirement2Sync", response: "" }]
       this.$confirmERPSync(function () {
         doc.loadingERPSync = true
         let promise = Promise.resolve();

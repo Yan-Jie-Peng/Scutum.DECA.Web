@@ -1,24 +1,22 @@
 ﻿<template>
   <div style="width:100%;height:100%">
-    <SearchToolbar title="多级能耗分析" :show-quick="false" :show-query="false" :show-refresh="false">
+    <SearchToolbar :title="$t('UI.多级能耗分析')" :show-quick="false" :show-query="false" :show-refresh="false">
       <template #actions>
         <el-radio-group v-model="searchData.dateType" style="margin-right:10px" @change="changeDateType">
-          <el-radio-button label="日"></el-radio-button>
-          <el-radio-button label="月"></el-radio-button>
-          <el-radio-button label="年"></el-radio-button>
+          <el-radio-button :label="$t('UI.日')"></el-radio-button>
+          <el-radio-button :label="$t('UI.月')"></el-radio-button>
+          <el-radio-button :label="$t('UI.年')"></el-radio-button>
         </el-radio-group>
         <div class="t-search-out2">
-          <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" :shortcuts="shortcuts" v-if="searchData.dateType=='日'">
+          <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" :shortcuts="shortcuts" v-if="searchData.dateType=='日'">
           </el-date-picker>
-          <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="monthrange" value-format="YYYY-MM" format="YYYY-MM" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" v-if="searchData.dateType=='月'">
+          <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="monthrange" value-format="YYYY-MM" format="YYYY-MM" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" v-if="searchData.dateType=='月'">
           </el-date-picker>
-          <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="yearrange" value-format="YYYY" format="YYYY" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" v-if="searchData.dateType=='年'">
+          <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="yearrange" value-format="YYYY" format="YYYY" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" v-if="searchData.dateType=='年'">
           </el-date-picker>
         </div>
-        <div class="t-refresh-out" @click="refreshSearch">
-          查询
-        </div>
-        <el-button style="margin-left:10px" @click="resetSearch">重置</el-button>
+        <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+        <el-button style="margin-left:10px" @click="resetSearch">{{ $t('UI.重置') }}</el-button>
       </template>
     </SearchToolbar>
 
@@ -46,7 +44,7 @@
             </div>
             <div style="width:100%;height:calc(50% - 50px)">
               <el-table :height="$store.state.maxTableHeight/2-50+58/2-20" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header">
-                <el-table-column prop="Date" label="日期" align="center">
+                <el-table-column prop="Date" :label="$t('UI.日期')" align="center">
                 </el-table-column>
                 <el-table-column prop="Qty" :label="'能耗('+ EnergyList[currentCard]?EnergyList[currentCard].EnergyUnitName:'' +')'" align="center">
                 </el-table-column>
@@ -109,7 +107,7 @@ export default {
       TotalCount: 0,
       formData: {},
       searchData: {
-        dateType: "月",
+        dateType: this.$t('UI.月'),
         DataRangeList: [this.$moment().add(-11, "months").format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")],
         time1: this.$moment().format("YYYY-MM"),
         time2: this.$moment().format("YYYY")
@@ -243,31 +241,31 @@ export default {
     const lastDayOfQuarter = doc.$moment().quarter(quarter).endOf('quarter');//本季度最后一天
     this.shortcuts = [
       {
-        text: "今日",
+        text: this.$t('UI.今日'),
         value: function () {
           return [doc.$moment().format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本周",
+        text: this.$t('UI.本周'),
         value: function () {
           return [doc.$moment().locale('zh-cn').startOf("week").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本月",
+        text: this.$t('UI.本月'),
         value: function () {
           return [doc.$moment().startOf("month").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "当季",
+        text: this.$t('UI.当季'),
         value: function () {
           return [firstDayOfQuarter, lastDayOfQuarter]
         }
       },
       {
-        text: "当年",
+        text: this.$t('UI.当年'),
         value: function () {
           return [doc.$moment().startOf("year").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -280,19 +278,19 @@ export default {
       this.setChart1()
     },
     changeDateType(val) {
-      if (val == "日") {
+      if (val == this.$t('UI.日')) {
         this.searchData.DataRangeList = [this.$moment().add(-9, "days").format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")]
       }
-      if (val == "月") {
+      if (val == this.$t('UI.月')) {
         this.searchData.DataRangeList = [this.$moment().add(-11, "month").format("YYYY-MM"), this.$moment().format("YYYY-MM")]
       }
-      if (val == "年") {
+      if (val == this.$t('UI.年')) {
         this.searchData.DataRangeList = [this.$moment().add(-4, "years").format("YYYY"), this.$moment().format("YYYY")]
       }
     },
     resetSearch() {
       this.searchData = {
-        dateType: "月",
+        dateType: this.$t('UI.月'),
         DataRangeList: [this.$moment().add(-11, "month").format("YYYY-MM"), this.$moment().format("YYYY-MM")]
       }
       this.getData()
@@ -303,15 +301,15 @@ export default {
     },
     getData() {
       let startDate, endDate
-      if (this.searchData.dateType == "日") {
+      if (this.searchData.dateType == this.$t('UI.日')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")
       }
-      if (this.searchData.dateType == "月") {
+      if (this.searchData.dateType == this.$t('UI.月')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).startOf("month").format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).endOf("month").add(1, 'day').format("YYYY-MM-DD")
       }
-      if (this.searchData.dateType == "年") {
+      if (this.searchData.dateType == this.$t('UI.年')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).startOf("year").format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).endOf("year").add(1, 'day').format("YYYY-MM-DD")
       }
@@ -348,13 +346,13 @@ export default {
                 let energyData = this.EnergyConsRecord.filter(a => { return a.EnergyId == item0.EnergyId })
                 date.forEach(item => {
                   let arr
-                  if (this.searchData.dateType == "日") {
+                  if (this.searchData.dateType == this.$t('UI.日')) {
                     arr = energyData.filter(a => { return this.$moment(a.StatsDate).format('YYYY-MM-DD') == item })
                   }
-                  if (this.searchData.dateType == "月") {
+                  if (this.searchData.dateType == this.$t('UI.月')) {
                     arr = energyData.filter(a => { return this.$moment(a.StatsDate).format('YYYY-MM') == item })
                   }
-                  if (this.searchData.dateType == "年") {
+                  if (this.searchData.dateType == this.$t('UI.年')) {
                     arr = energyData.filter(a => { return this.$moment(a.StatsDate).format('YYYY') == item })
                   }
                   let sum = arr.reduce((sum, a) => { return sum + a.StatsValue }, 0)
@@ -471,21 +469,21 @@ export default {
     },
     getDatesInRange(start, end, type) {
       let dates = [];
-      if (type == "日") {
+      if (type == this.$t('UI.日')) {
         let currentDate = start.startOf('day');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY-MM-DD"));
           currentDate.add(1, 'days');
         }
       }
-      if (type == "月") {
+      if (type == this.$t('UI.月')) {
         let currentDate = start.startOf('month');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY-MM"));
           currentDate.add(1, 'months');
         }
       }
-      if (type == "年") {
+      if (type == this.$t('UI.年')) {
         let currentDate = start.startOf('year');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY"));
@@ -538,7 +536,7 @@ export default {
         var filter = [];
         filter.push({
           FieldName: "IndicatorName",
-          FieldValues: [this.searchData.dateType + "能耗"],
+          FieldValues: [this.searchData.dateType + this.$t('UI.能耗')],
           Operator: "Equals"
         });
         filter.push({

@@ -1,20 +1,20 @@
 ﻿<template>
   <div>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.Nav_Save')}}</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.保存')}}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/AclWorkManagement' }">工作域权限</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/AclWorkManagement' }">{{ $t('UI.工作域权限') }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ name }}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
       <div class="tree-container" v-loading="loading">
         <div class="checkbox-container">
           <div class="left-container" style="padding:0">
-            <div class="item-container item-container-title">生产中心</div>
+            <div class="item-container item-container-title">{{ $t('UI.生产中心') }}</div>
           </div>
           <div class="right-container" style="padding:0">
-            <div class="item-container item-container-title">仓库</div>
+            <div class="item-container item-container-title">{{ $t('UI.仓库') }}</div>
           </div>
         </div>
         <div class="checkbox-container" v-for="(item0,index0) in WorkCenterList" :key="index0">
@@ -262,7 +262,7 @@ export default {
       this.$http.post('/api/SystemMgmt/SetSystemFunctionPermission?VisitorId=' + this.$route.query.id + "&VisitorType=" + this.$route.query.type + "&entryType=Warehouse", JSON.stringify(ACL)).then(res => {
         this.edit_loading = false
         if (res.status == 200) {
-          this.$message.success('保存成功')
+          this.$message.success(this.$t('UI.保存成功'))
         } else {
           let str = this.resMessage(res)
           this.$message.error(str)

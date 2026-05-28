@@ -1,61 +1,57 @@
 <template>
   <div class="column-set-container">
     <div class="column-set-btn" @click="showSetDialog">
-      <el-tooltip content="表头设置" placement="top">
+      <el-tooltip :content="$t('UI.表头设置')" placement="top">
         <i class="scutumfont scutum-scc-parameter"></i>
       </el-tooltip>
     </div>
-    <el-dialog title="选择表头显示内容" class="dialog-medium" v-model="innerVisible" v-dialogDrag top="100px" :append-to-body="true">
+    <el-dialog :title="$t('UI.选择表头显示内容')" class="dialog-medium" v-model="innerVisible" v-dialogDrag top="100px" :append-to-body="true">
       <el-container :style="{height:$store.state.maxTableHeight -180+'px','padding-top':'18px','border-top':'1px solid #e5e5e5'}">
         <el-container>
           <el-main class="column-set-el-main">
-            <div class="title-column-set">可选属性 <span>（共{{dataLeft1.length+dataLeft2.length}}个）</span></div>
+            <div class="title-column-set">{{ $t('UI.可选属性') }}<span>（{{ $t('UI.共') }}{{ dataLeft1.length + dataLeft2.length }}{{ $t('UI.个') }}）</span></div>
             <div class="column-set-content">
-              <el-input placeholder="搜索可选属性" v-model="searchValueLeft" @change="changeSearchLeft" :prefix-icon="Search" style="width:50%;margin-bottom:16px"></el-input>
+              <el-input :placeholder="$t('UI.搜索可选属性')" v-model="searchValueLeft" @change="changeSearchLeft" :prefix-icon="Search" style="width:50%;margin-bottom:16px"></el-input>
               <el-collapse expand-icon-position="right" v-model="activeCollapse" class="column-set-content-collapse">
-                <el-collapse-item title="项目自定义属性" name="1">
+                <el-collapse-item :title="$t('UI.项目自定义属性')" name="1">
                   <div v-show="filterdataLeft1.length>0">
-                    <el-checkbox v-model="checkAll1" :indeterminate="isIndeterminate1" @change="handleCheckAllChange1">
-                      全选
-                    </el-checkbox>
+                    <el-checkbox v-model="checkAll1" :indeterminate="isIndeterminate1" @change="handleCheckAllChange1">{{ $t('UI.全选') }}</el-checkbox>
                     <el-checkbox-group v-model="checkedDatas1" @change="handleCheckedItemsChange1">
                       <el-checkbox v-for="(item,index) in filterData1(dataLeft1)" :key="index" :label="item.name" :value="item.value">
                         {{ item.name }}
                       </el-checkbox>
                     </el-checkbox-group>
                   </div>
-                  <div v-show="filterdataLeft1.length==0" class="no-text">没有项目自定义属性</div>
+                  <div v-show="filterdataLeft1.length==0" class="no-text">{{ $t('UI.没有项目自定义属性') }}</div>
                 </el-collapse-item>
-                <el-collapse-item title="项目系统属性" name="2">
+                <el-collapse-item :title="$t('UI.项目系统属性')" name="2">
                   <div v-show="filterdataLeft2.length>0">
-                    <el-checkbox v-model="checkAll2" :indeterminate="isIndeterminate2" @change="handleCheckAllChange2">
-                      全选
-                    </el-checkbox>
+                    <el-checkbox v-model="checkAll2" :indeterminate="isIndeterminate2" @change="handleCheckAllChange2">{{ $t('UI.全选') }}</el-checkbox>
                     <el-checkbox-group v-model="checkedDatas2" @change="handleCheckedItemsChange2">
                       <el-checkbox v-for="(item,index) in filterData2(dataLeft2)" :key="index" :label="item.name" :value="item.value">
                         {{ item.name }}
                       </el-checkbox>
                     </el-checkbox-group>
                   </div>
-                  <div v-show="filterdataLeft2.length==0" class="no-text">没有项目系统属性</div>
+                  <div v-show="filterdataLeft2.length==0" class="no-text">{{ $t('UI.没有项目系统属性') }}</div>
                 </el-collapse-item>
               </el-collapse>
             </div>
           </el-main>
           <el-aside width="300px">
-            <div class="title-column-set">已选属性 <span>（共{{rightDataList.length}}个）</span></div>
+            <div class="title-column-set">{{ $t('UI.已选属性') }}<span>（{{ $t('UI.共') }}{{ rightDataList.length }}{{ $t('UI.个') }}）</span></div>
             <div class="column-set-content">
-              <el-input placeholder="搜索已选属性" v-model="searchValueRight" @change="changeSearchRight" :prefix-icon="Search" style="width:100%;margin-bottom:16px"></el-input>
+              <el-input :placeholder="$t('UI.搜索已选属性')" v-model="searchValueRight" @change="changeSearchRight" :prefix-icon="Search" style="width:100%;margin-bottom:16px"></el-input>
               <div style="position: relative;width: 100%;height: calc(100% - 44px);overflow: auto;">
                 <draggable :list="filterDataRight(rightDataList)" item-key="index" class="list-group" :scroll="true" animation="500" @choose="choose">
                   <template #item="{ element,index }">
                     <div class="list-group-item">
                       <i class="s-iconfont s-icon-gengduo3 handle"></i>
                       <span class="text">{{ element.name }}</span>
-                      <el-tooltip content="移除" placement="top">
+                      <el-tooltip :content="$t('UI.移除')" placement="top">
                         <i class="scutumfont scutum-delete" @click.stop="rightToDelete(element)"></i>
                       </el-tooltip>
-                      <el-tooltip content="置顶" placement="top">
+                      <el-tooltip :content="$t('UI.置顶')" placement="top">
                         <i class="s-iconfont s-icon-zhiding" @click.stop="rightToTop(element)"> </i>
 
                       </el-tooltip>
@@ -69,9 +65,9 @@
       </el-container>
       <template #footer>
         <span class="dialog-footer" style="position:relative;;display:flex;justify-content:right;">
-          <el-button class="dialog-footer-cancel" style="position:absolute;left:10px;top:0">恢复默认值</el-button>
-          <el-button type="info" class="dialog-footer-sure" @click="saveSet">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button class="dialog-footer-cancel" style="position:absolute;left:10px;top:0">{{ $t('UI.恢复默认值') }}</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveSet">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -102,27 +98,27 @@ export default {
       searchValueChangeRight: "",
       filterdataLeft1: [],
       dataLeft1: [
-        { name: "A字段1", value: "prop1" },
-        { name: "A字段2", value: "prop2" },
-        { name: "A字段3", value: "prop3" },
-        { name: "A字段4", value: "prop4" },
+        { name: this.$t('UI.A字段1'), value: "prop1" },
+        { name: this.$t('UI.A字段2'), value: "prop2" },
+        { name: this.$t('UI.A字段3'), value: "prop3" },
+        { name: this.$t('UI.A字段4'), value: "prop4" },
       ],
       checkedDatas1: [],
       checkAll2: false,
       isIndeterminate2: false,
       dataLeft2: [
 
-        { name: "B字段1", value: "prop5" },
-        { name: "B字段2", value: "prop6" },
-        { name: "B字段3", value: "prop7" },
-        { name: "B字段4", value: "prop8" },
-        { name: "B字段5", value: "prop9" },
-        { name: "B字段6", value: "prop10" },
-        { name: "B字段7", value: "prop11" },
-        { name: "B字段8", value: "prop12" },
-        { name: "B字段9", value: "prop13" },
-        { name: "B字段10", value: "prop14" },
-        { name: "B字段11", value: "prop15" },
+        { name: this.$t('UI.B字段1'), value: "prop5" },
+        { name: this.$t('UI.B字段2'), value: "prop6" },
+        { name: this.$t('UI.B字段3'), value: "prop7" },
+        { name: this.$t('UI.B字段4'), value: "prop8" },
+        { name: this.$t('UI.B字段5'), value: "prop9" },
+        { name: this.$t('UI.B字段6'), value: "prop10" },
+        { name: this.$t('UI.B字段7'), value: "prop11" },
+        { name: this.$t('UI.B字段8'), value: "prop12" },
+        { name: this.$t('UI.B字段9'), value: "prop13" },
+        { name: this.$t('UI.B字段10'), value: "prop14" },
+        { name: this.$t('UI.B字段11'), value: "prop15" },
 
       ],
       filterdataLeft2: [],

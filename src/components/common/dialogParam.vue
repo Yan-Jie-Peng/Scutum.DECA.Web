@@ -1,21 +1,21 @@
 ﻿<template>
   <!-- 单选参数 -->
   <div>
-    <el-dialog :title="title" class="dialog-small" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" class="dialog-small" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
       <el-form label-width="100px" v-loading="innerLoading">
         <div style="display:flex;justify-content:right;margin-bottom:10px">
-          <el-input placeholder="参数编码" style="width:200px;margin-right:10px" v-model="dialogSearch.ParamCode" clearable></el-input>
-          <el-input placeholder="参数名称" style="width:200px;margin-right:10px" v-model="dialogSearch.ParamName" clearable></el-input>
-          <el-button @click="InitData">查询</el-button>
+          <el-input :placeholder="$t('UI.参数编码')" style="width:200px;margin-right:10px" v-model="dialogSearch.ParamCode" clearable></el-input>
+          <el-input :placeholder="$t('UI.参数名称')" style="width:200px;margin-right:10px" v-model="dialogSearch.ParamName" clearable></el-input>
+          <el-button @click="InitData">{{ $t('UI.查询') }}</el-button>
         </div>
         <!--@*引用内容*@-->
         <div class="border reference">
           <!--@*明细列表*@-->
-          <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -100" row-key="ParamId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -100" row-key="ParamId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.没有数据')">
             <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column prop="ParamCode" label="编码">
+            <el-table-column prop="ParamCode" :label="$t('UI.编码')">
             </el-table-column>
-            <el-table-column prop="ParamName" label="名称">
+            <el-table-column prop="ParamName" :label="$t('UI.名称')">
             </el-table-column>
           </el-table>
 
@@ -23,8 +23,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -61,7 +61,7 @@ export default {
       default: false,
     },
     title: {
-      default: "选择参数"
+      default: 'UI.选择参数'
     },
     filters: {
       default: [],

@@ -2,7 +2,7 @@
   <div class="container">
     <!-- <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
-        <el-button @click="showLicenseImport">{{$t("UI.License_Reset_Btn")}}</el-button>
+        <el-button @click="showLicenseImport">{{$t("UI.更新授权")}}</el-button>
       </div>
     </div> -->
     <div class="table-main" :style="{ height: $store.state.maxTableHeight+50 + 'px','overflow-y':'auto','overflow-x': 'hidden','margin':'auto'}">
@@ -35,7 +35,7 @@
               </el-form-item>
             </el-col>
             <div style="position:relative;width:100%;display: flex;justify-content:center">
-              <el-button @click=" showLicenseImport" style="margin:auto;margin-top:20px" type="primary" :disabled="DisabledBtn(suffix+'Edit')">{{$t("UI.License_Reset_Btn")}}</el-button>
+              <el-button @click=" showLicenseImport" style="margin:auto;margin-top:20px" type="primary" :disabled="DisabledBtn(suffix+'Edit')">{{$t("UI.更新授权")}}</el-button>
 
             </div>
           </el-col>
@@ -137,11 +137,11 @@ export default {
       var extension = file.name.substring(file.name.lastIndexOf('.') + 1);
       var size = file.size / 1024 / 1024;
       if (extension !== 'lic') {
-        this.$message.warning("上传lic格式的文件")
+        this.$message.warning(this.$t('UI.上传lic格式的文件'))
         return false;
       }
       // if (size > 5) {
-      //   this.$message.warning("文件大小不得超过5M")
+      //   this.$message.warning(this.$t('UI.文件大小不得超过5M'))
       //   return false;
       // }
     },
@@ -151,7 +151,7 @@ export default {
     },
     submitImport() {
       if (!this.file) {
-        this.$message.warning("请上传文件")
+        this.$message.warning(this.$t('UI.请上传文件'))
         return
       }
       var tempFormData = new FormData();
@@ -167,7 +167,7 @@ export default {
       })
         .then(res => {
           if (res.status == 200) {
-            this.$message.success("上传授权文件成功")
+            this.$message.success(this.$t('UI.上传授权文件成功'))
             this.$refs.upload.clearFiles()
             this.licenseVisible = false
           } else {
@@ -176,7 +176,7 @@ export default {
           }
         })
         .catch(e => {
-          this.$message.error("上传失败，请重新上传");
+          this.$message.error(this.$t('UI.上传失败，请重新上传'));
         });
     },
   },

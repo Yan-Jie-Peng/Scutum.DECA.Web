@@ -3,32 +3,32 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div style='margin-right:10px'>
               <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-                <el-checkbox label="1" class="checkItem checkItem6" style="line-height:28px;padding:0 3px;border-radius:1px;color:#333333;margin-right:0"><span style="color:#67c23a"> {{$t('UI.Func_Qualified_Title')}}</span></el-checkbox>
-                <el-checkbox label="0" class="checkItem checkItem8" style="line-height:28px;padding:0 3px;border-radius:1px;color:#333333;margin-right:0"><span style="color:#f56c6c"> {{$t('UI.Func_UnQualified_Title')}}</span></el-checkbox>
+                <el-checkbox label="1" class="checkItem checkItem6" style="line-height:28px;padding:0 3px;border-radius:1px;color:#333333;margin-right:0"><span style="color:#67c23a"> {{$t('UI.合格')}}</span></el-checkbox>
+                <el-checkbox label="0" class="checkItem checkItem8" style="line-height:28px;padding:0 3px;border-radius:1px;color:#333333;margin-right:0"><span style="color:#f56c6c"> {{$t('UI.不合格')}}</span></el-checkbox>
 
               </el-checkbox-group>
             </div>
             <div class="t-search-out2">
-              <el-input v-model="searchData.EqName" placeholder="设备名称" clearable style="width:140px"></el-input>
+              <el-input v-model="searchData.EqName" :placeholder="$t('UI.设备名称')" clearable style="width:140px"></el-input>
             </div>
             <div class="t-search-out2">
-              <el-input v-model="searchData.EqSpec" :placeholder="$t('UI.Ctl_Equipment_Spec')" clearable style="width:140px"></el-input>
+              <el-input v-model="searchData.EqSpec" :placeholder="$t('UI.设备型号')" clearable style="width:140px"></el-input>
             </div>
             <!-- <div class="t-search-out2">
-              <el-input v-model="searchData.ProductName" :placeholder="$t('UI.Ctl_ProductName')" clearable style="width:140px"></el-input>
+              <el-input v-model="searchData.ProductName" :placeholder="$t('UI.产品名称')" clearable style="width:140px"></el-input>
             </div>
             <div class="t-search-out2">
-              <el-input v-model="searchData.ProductSpec" :placeholder="$t('UI.Ctl_SPECName')" clearable style="width:140px"></el-input>
+              <el-input v-model="searchData.ProductSpec" :placeholder="$t('UI.产品规格')" clearable style="width:140px"></el-input>
             </div> -->
             <!-- <div class="t-search-out2">
               <el-input v-model="searchData.MoldName" placeholder="模具名称" clearable style="width:140px"></el-input>
             </div> -->
             <div class="t-refresh-out" @click="refreshSearch">
-              {{$t("UI.Func_Search_Title")}}
+              {{$t("UI.查询")}}
             </div>
           </el-row>
 
@@ -36,39 +36,39 @@
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="90">
+          <el-table-column :label="$t('UI.序号')" width="90">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="OrderNo" label="单据号">
+          <el-table-column prop="OrderNo" :label="$t('UI.单据号')">
           </el-table-column>
-          <el-table-column prop="EqName" label="设备名称">
+          <el-table-column prop="EqName" :label="$t('UI.设备名称')">
           </el-table-column>
-          <el-table-column prop="EqSpec" :label="$t('UI.Ctl_Equipment_Spec')">
+          <el-table-column prop="EqSpec" :label="$t('UI.设备型号')">
           </el-table-column>
-          <!-- <el-table-column prop="ProductName" :label="$t('UI.Ctl_ProductName')" width="300px">
+          <!-- <el-table-column prop="ProductName" :label="$t('UI.产品名称')" width="300px">
           </el-table-column>
-          <el-table-column prop="ProductSpec" :label="$t('UI.Ctl_SPECName')">
+          <el-table-column prop="ProductSpec" :label="$t('UI.产品规格')">
           </el-table-column> -->
-          <el-table-column prop="MoldName" :label="$t('UI.Ctl_Mold_Name')" width="300px">
+          <el-table-column prop="MoldName" :label="$t('UI.模具名称')" width="300px">
           </el-table-column>
-          <el-table-column prop="IsApproved" label="调机结果" width="110px">
+          <el-table-column prop="IsApproved" :label="$t('UI.调机结果')" width="110px">
             <template #default="{row,$index}">
-              <el-tag type="success" v-if="row.IsApproved">{{$t('UI.Func_Qualified_Title')}}</el-tag>
-              <el-tag type="error" v-if="!row.IsApproved">{{$t('UI.Func_UnQualified_Title')}}</el-tag>
+              <el-tag type="success" v-if="row.IsApproved">{{$t('UI.合格')}}</el-tag>
+              <el-tag type="error" v-if="!row.IsApproved">{{$t('UI.不合格')}}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="OperateUserName" :label="$t('UI.Msg_Machine_adjuster')" width="150px">
+          <el-table-column prop="OperateUserName" :label="$t('UI.调机员')" width="150px">
           </el-table-column>
-          <el-table-column prop="OperateDateTime" :label="$t('UI.Msg_Machine_adjustment_time')" width="170px" :formatter="DateTimeFormatHMS">
+          <el-table-column prop="OperateDateTime" :label="$t('UI.调机时间')" width="170px" :formatter="DateTimeFormatHMS">
           </el-table-column>
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="130" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="130" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
-                <!-- <el-button text @click="show($index, row)" class="table-btn">{{ $t("UI.Func_ViewDetails_Title") }}</el-button> -->
-                <!-- <el-button text @click="exportExcel( row)">{{ $t("UI.Ctl_Excel_Export") }}</el-button> -->
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
+                <!-- <el-button text @click="show($index, row)" class="table-btn">{{ $t("UI.查看") }}</el-button> -->
+                <!-- <el-button text @click="exportExcel( row)">{{ $t("UI.导出") }}</el-button> -->
               </div>
             </template>
           </el-table-column>
@@ -86,14 +86,14 @@
         <el-form ref="form" :model="formData" label-width="80px" :rules="ruleForm">
           <el-row :gutter="10">
             <el-col :span="8">
-              <el-form-item label="单据号:" prop="OrderNo">
+              <el-form-item :label="$t('UI.单据号') + ':'" prop="OrderNo">
                 <el-input v-model="formData.OrderNo" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="设备:" prop="EqId">
-                <el-select v-model="formData.EqId" filterable clearable @change="changeEq" :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
+                <el-select v-model="formData.EqId" filterable clearable @change="changeEq" :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="item in EquipmentList" :value="item.EqId" :key="item.EqId" :label="item.EqName">
                   </el-option>
                 </el-select>
@@ -101,38 +101,36 @@
             </el-col>
 
             <el-col :span="8">
-              <el-form-item label="模具:" prop="MoldId">
-                <el-select v-model="formData.MoldId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.模具') + ':'" prop="MoldId">
+                <el-select v-model="formData.MoldId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="item in MoldList" :value="item.MoldId" :key="item.MoldId" :label="item.MoldName">
                   </el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="是否合格:" prop="IsApproved">
+              <el-form-item :label="$t('UI.是否合格') + ':'" prop="IsApproved">
                 <el-radio :disabled="!canEdit" v-model="formData.IsApproved" :label="1">
-                  <span>合格
-                  </span>
+                  <span>{{ $t('UI.合格') }}</span>
                 </el-radio>
                 <el-radio :disabled="!canEdit" v-model="formData.IsApproved" :label="0">
-                  <span>不合格
-                  </span>
+                  <span>{{ $t('UI.不合格') }}</span>
                 </el-radio>
               </el-form-item>
             </el-col>
             <el-col :span="16">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+              <el-form-item :label="$t('UI.备注') + ':'">
                 <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item label="图片:">
+              <el-form-item :label="$t('UI.图片') + ':'">
                 <UploadCardList :disabled="!canEdit" v-model:fileList="formData.Attachment"></UploadCardList>
               </el-form-item>
             </el-col>
           </el-row>
           <el-tabs v-model="activeName" v-if="DataList.length>0&&filterList(DataList).length>0">
-            <el-tab-pane :label="$t('UI.Msg_Machine_adjustment_Detail')" name="first">
+            <el-tab-pane :label="$t('UI.调机参数')" name="first">
               <div :style="{'max-height':$store.state.maxTableHeight - 310+'px','overflow':'auto'}">
                 <el-collapse v-model="activeNames">
                   <el-collapse-item :title="item1.DigitalEntityParamClassName" :name="index1+''" v-for="(item1,index1) in DataList" :key="item1.EquipmentParamClassId">
@@ -160,30 +158,30 @@
       <template #footer>
         <span class="dialog-footer">
 
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <div id="testTable1" style="width:100%;padding:30px;box-sizing:border-box;display:none">
       <div style="position:relative;display:flex;justify-content:space-around;font-size:16px;line-height:32px">
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_Equipment_Type')}}:{{formData.EqName}}</div>
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_Equipment_Spec')}}:{{formData.EqSpec}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.设备类型')}}:{{formData.EqName}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.设备型号')}}:{{formData.EqSpec}}</div>
       </div>
       <div style="position:relative;display:flex;justify-content:space-around;font-size:16px;line-height:32px">
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_ProductName')}}:{{formData.ProductName}}</div>
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_SPECName')}}:{{formData.ProductName}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.产品名称')}}:{{formData.ProductName}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.产品规格')}}:{{formData.ProductName}}</div>
       </div>
       <div style="position:relative;display:flex;justify-content:space-around;font-size:16px;line-height:32px">
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_Mold_Name')}}:{{formData.MoldName}}</div>
-        <div style="width:50%;text-align:left">{{$t('UI.Ctl_WorkOrder_OrderStatus_Title')}}:{{formData.IsApproved?$t('UI.Func_Qualified_Title'):$t('UI.Func_UnQualified_Title')}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.模具名称')}}:{{formData.MoldName}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.状态')}}:{{formData.IsApproved?$t('UI.合格'):$t('UI.不合格')}}</div>
       </div>
       <div style="position:relative;display:flex;justify-content:space-around;font-size:16px;line-height:32px">
-        <div style="width:50%;text-align:left">{{$t('UI.Msg_Machine_adjuster')}}:{{formData.OperateUserName}}</div>
-        <div style="width:50%;text-align:left">{{$t('UI.Msg_Machine_adjustment_time')}}:{{formData.OperateDateTime}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.调机员')}}:{{formData.OperateUserName}}</div>
+        <div style="width:50%;text-align:left">{{$t('UI.调机时间')}}:{{formData.OperateDateTime}}</div>
       </div>
       <div style="position:relative;display:flex;justify-content:space-around;font-size:16px;line-height:32px">
-        <div style="width:100%;text-align:left">{{$t('UI.Ctl_Memo_Title')}}:{{formData.Memo}}</div>
+        <div style="width:100%;text-align:left">{{$t('UI.备注')}}:{{formData.Memo}}</div>
       </div>
 
       <div v-for="(item1,index1) in DataList" :key="index1" style="margin-top:11px;clear:both">
@@ -199,7 +197,7 @@
           </tr>
         </table>
       </div>
-      <div style="margin-top:10px">{{$t("UI.Msg_PhotoInfo")}}:{{formData.Attachment&&formData.Attachment.length==0?$t("UI.Ctl_NoData_Title"):""}}</div>
+      <div style="margin-top:10px">{{$t("UI.拍照信息")}}:{{formData.Attachment&&formData.Attachment.length==0?$t("UI.暂无数据"):""}}</div>
       <div v-if="formData.Attachment">
         <div v-for="(item, index) in formData.Attachment" :key="index" style="width: 100%;display:flex;justify-content:center">
           <img :src="getImg(index)" alt="" style="width:80%;height:auto;">
@@ -258,13 +256,13 @@ export default {
       tableData: [],
       ruleForm: {
         OrderNo: [
-          { required: true, message: "请填写单据号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写单据号'), trigger: "change" }
         ],
         EqId: [
-          { required: true, message: "请选择设备", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备'), trigger: "change" }
         ],
         MoldId: [
-          { required: true, message: "请选择模具", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择模具'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -443,7 +441,7 @@ export default {
       this.edit_loading = false
       this.activeName = "first";
       this.$forceUpdate();
-      this.dialogName = this.$t("UI.Func_Add_Title");
+      this.dialogName = this.$t("UI.新增");
       this.EquipmentDebugParamObj = {}
       this.EquipmentDebugParam = {}
       this.changeInputParamObj = {}
@@ -476,7 +474,7 @@ export default {
         var url = '/api/eqTuningOrder/DeleteById?id=' + row.EqTuningOrderId
         doc.$http.get(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.getData();
           }
           else {
@@ -490,7 +488,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.getById(row)
@@ -556,7 +554,7 @@ export default {
           this.formData.MoldName = this.formData.MoldName ? this.formData.MoldName : ""
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EqTuningOrderId) {
                 doc.searchData.PageIndex = 1;
@@ -572,7 +570,7 @@ export default {
     },
     show(index, row) {
       var doc = this;
-      doc.dialogName = doc.$t('UI.Func_ViewDetails_Title');
+      doc.dialogName = doc.$t('UI.查看');
       doc.canEdit = false
       doc.activeName = "first"
       doc.editVisible = true
@@ -887,7 +885,7 @@ export default {
             }
           }
         }
-        PDF.save(option.name || '导出pdf' + '.pdf')
+        PDF.save(option.name || this.$t('UI.导出pdf') + '.pdf')
 
         ele.style.display = "none"
         // store.dispatch('setLoading', false)
@@ -921,7 +919,7 @@ export default {
       this.$nextTick(function () {
         const element = document.getElementById('testTable1'); // 获取要转换的元素
         let excelNmae =
-          this.$t("UI.Equipment_Machine_adjustment") +
+          this.$t("UI.设备调机") +
           this.$moment(Date.now()).format("YYYYMMDDHHmmss")
         this.exportPdfCanvas(element, { name: excelNmae, })
       })
@@ -989,7 +987,7 @@ export default {
       // }
       // this.fieldDataList = arr
       // // hiprintTemplate.setFields(this.fieldDataList)//设置字段
-      // hiprintTemplate.print(printData1, "设备调机", { scale: 3 });
+      // hiprintTemplate.print(printData1, this.$t('UI.设备调机'), { scale: 3 });
     },
     exportExcel(row) {
       this.base64ImageList = []
@@ -1023,14 +1021,14 @@ export default {
           return
           var aoa = [
             [
-              "设备名称",
-              "设备型号",
-              "产品名称",
-              "产品规格",
-              "模具名称",
-              "状态",
-              "调机员",
-              "调机时间",
+              this.$t('UI.设备名称'),
+              this.$t('UI.设备型号'),
+              this.$t('UI.产品名称'),
+              this.$t('UI.产品规格'),
+              this.$t('UI.模具名称'),
+              this.$t('UI.状态'),
+              this.$t('UI.调机员'),
+              this.$t('UI.调机时间'),
             ],
           ];
           let arr = [
@@ -1039,7 +1037,7 @@ export default {
             this.formData.ProductName,
             this.formData.ProductSpec,
             this.formData.MoldName,
-            this.formData.IsApproved ? "合格" : "不合格",
+            this.formData.IsApproved ? this.$t('UI.合格') : this.$t('UI.不合格'),
             this.formData.OperateUserName,
             this.$moment(this.formData.OperateDateTime).format("YYYY-MM-DD HH:mm"),
           ];
@@ -1067,7 +1065,7 @@ export default {
           let len = 15
           sheet["!cols"] = [{ wch: len }, { wch: len }, { wch: len }, { wch: len }, { wch: len }, { wch: len }, { wch: len }, { wch: len }];
           let excelNmae =
-            "设备调机" +
+            this.$t('UI.设备调机') +
             this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
             ".xlsx";
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);

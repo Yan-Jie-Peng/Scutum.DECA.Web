@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="属性" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <SearchToolbar :title="$t('UI.属性')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
       <el-tabs v-model="activeName" @tab-click="clickTab">
         <el-tab-pane :label="item.label" :name="item.label" v-for="item in classItems" :key="item.value">
           <PropManagementList type="true" v-if="tabClicks.indexOf(item.label+'')>-1" :ref="'prop'+item.value" :PropBizType="item.value" :ValueTypeList="ValueTypeList" :classItems="classItems"></PropManagementList>
@@ -24,16 +24,16 @@ export default {
           value: 1010
         },
         {
-          label: "设备",
+          label: this.$t('UI.设备'),
           value: 1020
         }, {
-          label: "仪表",
+          label: this.$t('UI.仪表'),
           value: 1030
         }, {
-          label: "存货",
+          label: this.$t('UI.存货'),
           value: 1040
         }, {
-          label: "订单",
+          label: this.$t('UI.订单'),
           value: 1050
         }
       ],

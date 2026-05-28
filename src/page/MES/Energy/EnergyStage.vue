@@ -3,31 +3,29 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EnergyStageCode" label="编码">
+          <el-table-column prop="EnergyStageCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="EnergyStageName" label="名称">
+          <el-table-column prop="EnergyStageName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -45,45 +43,45 @@
 
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="编码:" prop="EnergyStageCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="EnergyStageCode">
               <el-input v-model="formData.EnergyStageCode" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称:" prop="EnergyStageName">
+            <el-form-item :label="$t('UI.名称') + ':'" prop="EnergyStageName">
               <el-input v-model="formData.EnergyStageName" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" style="position:relative;margin-top:16px">
-        <el-tab-pane label="阶段仪表" name="first">
-          <el-table :data="formData.EnergyStageMeter" max-height="300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-            <el-table-column label="仪表编码">
+        <el-tab-pane :label="$t('UI.阶段仪表')" name="first">
+          <el-table :data="formData.EnergyStageMeter" max-height="300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+            <el-table-column :label="$t('UI.仪表编码')">
               <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.MeterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-select :disabled="!canEdit" v-model="scope.row.MeterId" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="item in MeterList" :key="item.MeterId" :value="item.MeterId" :label="item.MeterCode"></el-option>
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="仪表名称">
+            <el-table-column :label="$t('UI.仪表名称')">
               <template #default="scope">
                 {{getMeterName(scope.row)}}
               </template>
             </el-table-column>
             <el-table-column align="center" width="80" v-if="canEdit" fixed="right">
               <template #header>
-                <el-tooltip content="添加" placement="left">
+                <el-tooltip :content="$t('UI.添加')" placement="left">
                   <el-button circle icon="el-icon-plus" @click="add1"></el-button>
                 </el-tooltip>
               </template>
               <template #default="{row,$index}">
-                <el-tooltip content="删除" placement="left">
+                <el-tooltip :content="$t('UI.删除')" placement="left">
                   <el-button circle icon="el-icon-delete" @click="delete1($index,row)"></el-button>
                 </el-tooltip>
               </template>
@@ -93,8 +91,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -113,11 +111,11 @@ export default {
       MeterList: [],
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "EnergyStageCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "EnergyStageName"
         },
       ],
@@ -137,10 +135,10 @@ export default {
       tableData: [],
       ruleForm: {
         EnergyStageCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         EnergyStageName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -270,7 +268,7 @@ export default {
         var url = "/api/EnergyStage/DeleteById";
         doc.$http.get(url, { id: row.EnergyStageId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -288,7 +286,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -309,19 +307,19 @@ export default {
         if (valid) {
           let doc = this;
           if (this.formData.EnergyStageMeter.length == 0) {
-            this.$message.warning("仪表不能为空")
+            this.$message.warning(this.$t('UI.仪表不能为空'))
             return
           }
           let arrIDs = []
           for (let i = 0; i < this.formData.EnergyStageMeter.length; i++) {
             if (!this.formData.EnergyStageMeter[i].MeterId) {
-              this.$message.warning("详情第" + (i + 1) + "行请选择仪表")
+              this.$message.warning(this.$t('UI.详情第') + (i + 1) + this.$t('UI.行请选择仪表'))
               return
             }
             arrIDs.push(this.formData.EnergyStageMeter[i].MeterId)
           }
           if (new Set(arrIDs).size !== arrIDs.length) {
-            this.$message.warning("不能添加重复的仪表")
+            this.$message.warning(this.$t('UI.不能添加重复的仪表'))
             return
           }
           let url1 = doc.formData.EnergyStageId
@@ -333,7 +331,7 @@ export default {
           doc.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EnergyStageId) {
                 doc.searchData.PageIndex = 1;
@@ -364,7 +362,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

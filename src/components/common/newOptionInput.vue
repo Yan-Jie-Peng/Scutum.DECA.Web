@@ -81,7 +81,7 @@ export default {
     optionData: {
       type: Array,
       default: function () {
-        return [{ label: "无", value: "" }]
+        return [{ label: this.$t('UI.无'), value: "" }]
       }
     },
     selectWidth: {//下拉的宽度，默认110px

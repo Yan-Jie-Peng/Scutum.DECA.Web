@@ -1,43 +1,43 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="线边库" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.线边库')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-select v-model="searchData.WorkCenterId" placeholder="生产中心" clearable filterable>
+            <el-select v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" clearable filterable>
               <el-option v-for="(item, index) in WorkCenterList" :key="index" :label="item.WorkCenterName" :value="item.WorkCenterId" />
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageZoneId" placeholder="存储区" clearable filterable>
+            <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable>
               <el-option v-for="(item, index) in StorageZoneList" :key="index" :label="item.StorageZoneName" :value="item.StorageZoneId" />
             </el-select>
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="WorkCenterName" label="生产中心">
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
-          <el-table-column prop="StorageZoneName" label="存储区">
+          <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')">
           </el-table-column>
-          <el-table-column prop="IsShared" label="是否共享">
+          <el-table-column prop="IsShared" :label="$t('UI.是否共享')">
             <template #default="{row}">
               <el-tag v-if="row.IsShared" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -54,21 +54,21 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="存储区:" prop="StorageZoneId">
-              <el-select v-model="formData.StorageZoneId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.存储区') + ':'" prop="StorageZoneId">
+              <el-select v-model="formData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in StorageZoneList" :key="index" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="是否共享:" prop="IsShared">
+            <el-form-item :label="$t('UI.是否共享') + ':'" prop="IsShared">
               <el-switch v-model="formData.IsShared">
               </el-switch>
             </el-form-item>
@@ -77,8 +77,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -108,10 +108,10 @@ export default {
       tableData: [],
       ruleForm: {
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         StorageZoneId: [
-          { required: true, message: "请选择存储区", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择存储区'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -239,7 +239,7 @@ export default {
         var url = "/api/MaterialControl/DeleteOnsiteStorageZoneById";
         doc.$http.get(url, { id: row.OnsiteStorageZoneId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -257,7 +257,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -278,7 +278,7 @@ export default {
           doc.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.OnsiteStorageZoneId) {
                 doc.searchData.PageIndex = 1;
@@ -309,7 +309,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

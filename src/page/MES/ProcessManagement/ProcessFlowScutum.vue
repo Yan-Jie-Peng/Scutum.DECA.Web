@@ -3,25 +3,23 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <el-checkbox-group v-model="CheckListList" @change="handleCheckedChange" style="display:inline-block" class="chart-check">
-                <el-checkbox label="100" class="checkItem checkItem1" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">新建</el-checkbox>
-                <el-checkbox label="200" class="checkItem checkItem2" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">审核</el-checkbox>
+                <el-checkbox label="100" class="checkItem checkItem1" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.新建') }}</el-checkbox>
+                <el-checkbox label="200" class="checkItem checkItem2" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.审核') }}</el-checkbox>
                 <!-- <el-checkbox label="300" class="checkItem checkItem3" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">发布</el-checkbox> -->
                 <!-- <el-checkbox label="500" class="checkItem checkItem5" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">失效</el-checkbox> -->
               </el-checkbox-group>
             </div>
             <div class="t-search-out1">
-              <newOption v-model="searchData.ProductId" placeholder="产品" :filterable="true" :optionData="InventoryList" value="InventoryId" label="InventoryName" @changeSelect="refreshSearch"></newOption>
+              <newOption v-model="searchData.ProductId" :placeholder="$t('UI.产品')" :filterable="true" :optionData="InventoryList" value="InventoryId" label="InventoryName" @changeSelect="refreshSearch"></newOption>
             </div>
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
@@ -30,56 +28,56 @@
           <el-table-column type="expand">
             <template #default="props1">
               <el-table :data="props1.row.Process" border header-cell-class-name="table-header">
-                <el-table-column label="工序名称" prop="ProcessName" min-width="200"> </el-table-column>
-                <el-table-column label="工序编号" prop="ProcessCode" min-width="400">
+                <el-table-column :label="$t('UI.工序名称')" prop="ProcessName" min-width="200"> </el-table-column>
+                <el-table-column :label="$t('UI.工序编号')" prop="ProcessCode" min-width="400">
                 </el-table-column>
               </el-table>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProductCode" label="产品编码" min-width="120">
+          <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="120">
           </el-table-column>
-          <el-table-column prop="ProductName" label="产品名称" min-width="120">
+          <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="120">
           </el-table-column>
-          <el-table-column prop="ProcessFlowName" label="工艺路线名称" min-width="120">
+          <el-table-column prop="ProcessFlowName" :label="$t('UI.工艺路线名称')" min-width="120">
           </el-table-column>
-          <el-table-column prop="ProcessFlowVersion" label="版本号" min-width="80">
+          <el-table-column prop="ProcessFlowVersion" :label="$t('UI.版本号')" min-width="80">
           </el-table-column>
-          <el-table-column prop="ProcessFlowStatus" label="状态" width="80">
+          <el-table-column prop="ProcessFlowStatus" :label="$t('UI.状态')" width="80">
             <template #default="{row}">
-              <el-tag v-if="row.ProcessFlowStatus=='100'" class="el-tag--100">新建</el-tag>
-              <el-tag v-if="row.ProcessFlowStatus=='200'" class="el-tag--200">审核</el-tag>
-              <el-tag v-if="row.ProcessFlowStatus=='300'" class="el-tag--300">发布</el-tag>
-              <el-tag v-if="row.ProcessFlowStatus=='500'" class="el-tag--500">失效</el-tag>
+              <el-tag v-if="row.ProcessFlowStatus=='100'" class="el-tag--100">{{ $t('UI.新建') }}</el-tag>
+              <el-tag v-if="row.ProcessFlowStatus=='200'" class="el-tag--200">{{ $t('UI.审核') }}</el-tag>
+              <el-tag v-if="row.ProcessFlowStatus=='300'" class="el-tag--300">{{ $t('UI.发布') }}</el-tag>
+              <el-tag v-if="row.ProcessFlowStatus=='500'" class="el-tag--500">{{ $t('UI.失效') }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="Operator" label="创建人" min-width="80">
+          <el-table-column prop="Operator" :label="$t('UI.创建人')" min-width="80">
           </el-table-column>
-          <el-table-column prop="OperateDateTime" label="创建时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="OperateDateTime" :label="$t('UI.创建时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
-          <el-table-column prop="Verifier" label="审核人" min-width="80">
+          <el-table-column prop="Verifier" :label="$t('UI.审核人')" min-width="80">
           </el-table-column>
-          <el-table-column prop="VerifyDateTime" label="审核时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="VerifyDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.ProcessFlowId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.ProcessFlowId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.ProcessFlowId)" :disabled="DisabledBtn(suffix+'Publish')">
                     发布</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.ProcessFlowId)" :disabled="DisabledBtn(suffix+'Publish')">
                     撤销发布</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -128,7 +126,7 @@ export default {
       },
       optionData0: [
         {
-          label: "工艺路线名称",
+          label: this.$t('UI.工艺路线名称'),
           value: "ProcessFlowName",
         },
       ],
@@ -212,7 +210,7 @@ export default {
     handleAdd() {
       bus.$emit("refreshPath", {
         path: "/ProcessFlowSet",
-        params: { name: "新增" },
+        params: { name: this.$t('UI.新增') },
       });
     },
     //编辑
@@ -238,7 +236,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -255,7 +253,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -266,9 +264,9 @@ export default {
     //发布
     publish: function (val) {
       var doc = this;
-      this.$confirm("确定要发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -277,7 +275,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("发布成功");
+                doc.$message.success(this.$t('UI.发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -289,9 +287,9 @@ export default {
     //撤销发布
     unpublish: function (val) {
       var doc = this;
-      this.$confirm("确定要撤销发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -300,7 +298,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("撤销发布成功");
+                doc.$message.success(this.$t('UI.撤销发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -316,7 +314,7 @@ export default {
         var url = "/api/ProcessFlow/DeleteById?id=" + row.ProcessFlowId
         doc.$http.get(url).then((res) => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
 

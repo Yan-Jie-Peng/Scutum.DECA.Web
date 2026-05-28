@@ -2,35 +2,33 @@
   <div class="container">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn " style="display:flex;justify-content: space-between;">
-        <el-button @click="exportExcel" :loading="exportExcelLoading">导出</el-button>
+        <el-button @click="exportExcel" :loading="exportExcelLoading">{{ $t('UI.导出') }}</el-button>
         <el-row class="t-search-container" style="flex-wrap:nowrap">
           <div style="margin-right:12px;">
             <el-checkbox-group v-model="CheckList" @change="handleCheckedChange" style="display:inline-block" class="chart-check">
-              <el-checkbox label="显示能耗">显示能耗</el-checkbox>
+              <el-checkbox :label="$t('UI.显示能耗')">{{ $t('UI.显示能耗') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.EquipmentTypeId" placeholder="设备类型" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false"></newOption>
+            <newOption v-model="searchData.EquipmentTypeId" :placeholder="$t('UI.设备类型')" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
+            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.EquipmentId" placeholder="设备" :optionData="EquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
+            <newOption v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
           </div>
           <div style="margin-right:8px;width:342px">
-            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
             </el-date-picker>
           </div>
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
     </div>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight +'px' }">
-      <el-table :data="tableData" border :empty-text="$t('UI.Nav_System_NoRecord')" :height=" $store.state.maxTableHeight" v-loading="loading">
-        <el-table-column prop="EquipmentnName" label="设备" align="center" min-width="120px" fixed="left">
+      <el-table :data="tableData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight" v-loading="loading">
+        <el-table-column prop="EquipmentnName" :label="$t('UI.设备')" align="center" min-width="120px" fixed="left">
         </el-table-column>
         <el-table-column :label="item" v-for="(item,index) in DateList" :key="index" align="center">
           <el-table-column :label="item1.WorkShiftName" align="center" v-for="(item1,index1) in WorkShiftList" :key="index1+'-'">
@@ -104,7 +102,7 @@ export default {
       .format("YYYY-MM-DD");
     let data1 = this.$moment().format("YYYY-MM-DD");
     this.searchData.DataRange = [data0, data1];
-    this.CheckList = localStorage.getItem('IsEnergy') == "true" ? ["显示能耗"] : []
+    this.CheckList = localStorage.getItem('IsEnergy') == "true" ? [this.$t('UI.显示能耗')] : []
 
     this.getEquipmentList()
     this.getWorkShift()
@@ -233,10 +231,10 @@ export default {
     },
     getData() {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       this.loading = true;
       let showEnergy = this.CheckList.length > 0 ? true : false
@@ -257,16 +255,16 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 2937.0,
             //             "ElectricEnergy": 89.03999999999951
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 4086.0,
             //             "ElectricEnergy": 122.16000000000031
             //           }, {
-            //             "WorkShiftName": "中班",
+            //             "WorkShiftName": this.$t('UI.中班'),
             //             "CycleCount": 3086.0,
             //             "ElectricEnergy": 322.16000000000031
             //           }
@@ -276,12 +274,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 3658.0,
             //             "ElectricEnergy": 109.32000000000062
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 1551.0,
             //             "ElectricEnergy": 46.11000000000104
             //           }
@@ -291,12 +289,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1110.0,
             //             "ElectricEnergy": 32.910000000000764
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -312,12 +310,12 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1790.0,
             //             "ElectricEnergy": 144.6899999999996
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 847.0,
             //             "ElectricEnergy": 72.74999999999909
             //           }
@@ -327,12 +325,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 623.0,
             //             "ElectricEnergy": 53.909999999998945
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 180.0,
             //             "ElectricEnergy": 21.389999999999418
             //           }
@@ -342,12 +340,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 180.0,
             //             "ElectricEnergy": 21.389999999999418
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -363,12 +361,12 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1666.0,
             //             "ElectricEnergy": 117.65999999999985
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 695.0,
             //             "ElectricEnergy": 66.23999999999796
             //           }
@@ -378,12 +376,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 477.0,
             //             "ElectricEnergy": 52.58999999999787
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 53.0,
             //             "ElectricEnergy": 12.359999999999218
             //           }
@@ -393,12 +391,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 53.0,
             //             "ElectricEnergy": 12.359999999999218
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -443,10 +441,10 @@ export default {
     //导出
     exportExcel() {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       let showEnergy = this.CheckList.length > 0 ? true : false
       this.exportExcelLoading = true
@@ -466,16 +464,16 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 2937.0,
             //             "ElectricEnergy": 89.03999999999951
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 4086.0,
             //             "ElectricEnergy": 122.16000000000031
             //           }, {
-            //             "WorkShiftName": "中班",
+            //             "WorkShiftName": this.$t('UI.中班'),
             //             "CycleCount": 3086.0,
             //             "ElectricEnergy": 322.16000000000031
             //           }
@@ -485,12 +483,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 3658.0,
             //             "ElectricEnergy": 109.32000000000062
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 1551.0,
             //             "ElectricEnergy": 46.11000000000104
             //           }
@@ -500,12 +498,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1110.0,
             //             "ElectricEnergy": 32.910000000000764
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -521,12 +519,12 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1790.0,
             //             "ElectricEnergy": 144.6899999999996
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 847.0,
             //             "ElectricEnergy": 72.74999999999909
             //           }
@@ -536,12 +534,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 623.0,
             //             "ElectricEnergy": 53.909999999998945
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 180.0,
             //             "ElectricEnergy": 21.389999999999418
             //           }
@@ -551,12 +549,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 180.0,
             //             "ElectricEnergy": 21.389999999999418
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -572,12 +570,12 @@ export default {
             //         "Date": "2025-05-27",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 1666.0,
             //             "ElectricEnergy": 117.65999999999985
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 695.0,
             //             "ElectricEnergy": 66.23999999999796
             //           }
@@ -587,12 +585,12 @@ export default {
             //         "Date": "2025-05-28",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 477.0,
             //             "ElectricEnergy": 52.58999999999787
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 53.0,
             //             "ElectricEnergy": 12.359999999999218
             //           }
@@ -602,12 +600,12 @@ export default {
             //         "Date": "2025-05-29",
             //         "WorkShiftProductionAndEnergyByWorkShift": [
             //           {
-            //             "WorkShiftName": "白班",
+            //             "WorkShiftName": this.$t('UI.白班'),
             //             "CycleCount": 53.0,
             //             "ElectricEnergy": 12.359999999999218
             //           },
             //           {
-            //             "WorkShiftName": "夜班",
+            //             "WorkShiftName": this.$t('UI.夜班'),
             //             "CycleCount": 0.0,
             //             "ElectricEnergy": 0.0
             //           }
@@ -622,7 +620,7 @@ export default {
                 return new Date(b) - new Date(a)
               })
               var aoa = []
-              let aoa1 = ['设备'];
+              let aoa1 = [this.$t('UI.设备')];
               dateList.forEach(item => {
                 let date = []
                 if (this.CheckList.length > 0) {
@@ -638,7 +636,7 @@ export default {
                 aoa1 = aoa1.concat(date)
               })
               aoa.push(aoa1)
-              let aoa2 = ['设备'];
+              let aoa2 = [this.$t('UI.设备')];
               dateList.forEach(item => {
                 let shift = []
                 if (this.CheckList.length > 0) {
@@ -647,18 +645,18 @@ export default {
                     shift.push(a.WorkShiftName)
 
                   })
-                  // shift = ["白班", "白班", "夜班", "夜班"]
+                  // shift = [this.$t('UI.白班'), this.$t('UI.白班'), this.$t('UI.夜班'), this.$t('UI.夜班')]
                 } else {
                   this.WorkShiftList.forEach(a => {
                     shift.push(a.WorkShiftName)
 
                   })
-                  // shift = ["白班", "夜班"]
+                  // shift = [this.$t('UI.白班'), this.$t('UI.夜班')]
                 }
                 aoa2 = aoa2.concat(shift)
               })
               aoa.push(aoa2)
-              let aoa3 = ['设备'];
+              let aoa3 = [this.$t('UI.设备')];
               dateList.forEach(item => {
                 let datas = []
                 if (this.CheckList.length > 0) {
@@ -698,7 +696,7 @@ export default {
                         }
                       }
                     })
-                    // let json1 = json[0].WorkShiftProductionAndEnergyByWorkShift.filter(a1 => { return a1.WorkShiftName == "白班" })
+                    // let json1 = json[0].WorkShiftProductionAndEnergyByWorkShift.filter(a1 => { return a1.WorkShiftName == this.$t('UI.白班') })
                     // if (json1.length > 0) {
                     //   if (this.CheckList.length > 0) {
                     //     arr = arr.concat([json1[0].CycleCount.toFixed(2), json1[0].ElectricEnergy.toFixed(2)])
@@ -712,7 +710,7 @@ export default {
                     //     arr = arr.concat([0])
                     //   }
                     // }
-                    // let json2 = json[0].WorkShiftProductionAndEnergyByWorkShift.filter(a1 => { return a1.WorkShiftName == "夜班" })
+                    // let json2 = json[0].WorkShiftProductionAndEnergyByWorkShift.filter(a1 => { return a1.WorkShiftName == this.$t('UI.夜班') })
                     // if (json2.length > 0) {
                     //   if (this.CheckList.length > 0) {
                     //     arr = arr.concat([json2[0].CycleCount.toFixed(2), json2[0].ElectricEnergy.toFixed(2)])
@@ -763,9 +761,9 @@ export default {
                 merges = merges.concat(datemerge)
               })
               sheet['!merges'] = merges
-              let excelNmae = "产量能耗明细" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+              let excelNmae = this.$t('UI.产量能耗明细') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
               this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-              this.$message.success("导出成功")
+              this.$message.success(this.$t('UI.导出成功'))
             }
           } else {
             let str = this.resMessage(res);

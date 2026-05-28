@@ -26,73 +26,73 @@
               <div class="activeicon" style="bottom: 34px;">
                 <img src="../../assets/img/zonghe1.png" />
               </div>
-              <div class="tab-text-current">综合</div>
+              <div class="tab-text-current">{{ $t('UI.综合') }}</div>
             </div>
-            <div>综合</div>
+            <div>{{ $t('UI.综合') }}</div>
           </div>
           <div :class="current == 1 ? 'tab-item tab-item-current' : 'tab-item'" @click="setcurrent(1)">
             <div class="image-out">
               <img src="../../assets/img/jihua.png" />
             </div>
-            <div>计划</div>
+            <div>{{ $t('UI.计划') }}</div>
             <div :class="current == 1 ? 'activeimg' : 'activeimg-hidden'">
               <img src="../../assets/img/activeback.png" />
               <div class="activeicon" style="bottom: 34px;">
                 <img src="../../assets/img/jihua1.png" />
               </div>
-              <div class="tab-text-current">计划</div>
+              <div class="tab-text-current">{{ $t('UI.计划') }}</div>
             </div>
           </div>
           <div :class="current == 2 ? 'tab-item tab-item-current' : 'tab-item'" @click="setcurrent(2)">
             <div class="image-out">
               <img src="../../assets/img/pinzhi.png" />
             </div>
-            <div>质量</div>
+            <div>{{ $t('UI.质量') }}</div>
             <div :class="current == 2 ? 'activeimg' : 'activeimg-hidden'">
               <img src="../../assets/img/activeback.png" />
               <div class="activeicon">
                 <img src="../../assets/img/pinzhi1.png" />
               </div>
-              <div class="tab-text-current">质量</div>
+              <div class="tab-text-current">{{ $t('UI.质量') }}</div>
             </div>
           </div>
           <div :class="current == 3 ? 'tab-item tab-item-current' : 'tab-item'" @click="setcurrent(3)">
             <div class="image-out">
               <img src="../../assets/img/shebei.png" />
             </div>
-            <div>设备</div>
+            <div>{{ $t('UI.设备') }}</div>
             <div :class="current == 3 ? 'activeimg' : 'activeimg-hidden'">
               <img src="../../assets/img/activeback.png" />
               <div class="activeicon" style="bottom: 34px;">
                 <img src="../../assets/img/shebei1.png" />
               </div>
-              <div class="tab-text-current">设备</div>
+              <div class="tab-text-current">{{ $t('UI.设备') }}</div>
             </div>
           </div>
           <div :class="current == 4 ? 'tab-item tab-item-current' : 'tab-item'" @click="setcurrent(4)">
             <div class="image-out">
               <img src="../../assets/img/renyuan.png" />
             </div>
-            <div>人员</div>
+            <div>{{ $t('UI.人员') }}</div>
             <div :class="current == 4 ? 'activeimg' : 'activeimg-hidden'">
               <img src="../../assets/img/activeback.png" />
               <div class="activeicon" style="bottom: 34px;">
                 <img src="../../assets/img/renyuan1.png" />
               </div>
-              <div class="tab-text-current">人员</div>
+              <div class="tab-text-current">{{ $t('UI.人员') }}</div>
             </div>
           </div>
           <div @click="setcurrent(5)" :class="current == 5 ? 'tab-item tab-item-current' : 'tab-item'">
             <div class="image-out">
               <img src="../../assets/img/gongyi.png" />
             </div>
-            <div>工艺</div>
+            <div>{{ $t('UI.工艺') }}</div>
             <div :class="current == 5 ? 'activeimg' : 'activeimg-hidden'">
               <img src="../../assets/img/activeback.png" />
               <div class="activeicon" style="bottom: 34px;">
                 <img src="../../assets/img/gongyi1.png" />
               </div>
-              <div class="tab-text-current">工艺</div>
+              <div class="tab-text-current">{{ $t('UI.工艺') }}</div>
             </div>
           </div>
           <div class="tab-item tab-item-current1" @click="toLogin">
@@ -127,25 +127,19 @@
                     </div>
                 </div>-->
           <div class="content1_item1">
-            <div class="content1_title">
-              公司概况
-            </div>
+            <div class="content1_title">{{ $t('UI.公司概况') }}</div>
             <div class="content1_content">
               {{ YPCompany.YPCompanyIntroduction }}
             </div>
           </div>
           <div class="content1_item2">
-            <div class="content1_title">
-              业务范围
-            </div>
+            <div class="content1_title">{{ $t('UI.业务范围') }}</div>
             <div class="content1_content">
               {{ YPCompany.YPCompanySlogan }}
             </div>
           </div>
           <div class="content1_item3">
-            <div class="content1_title">
-              服务客户
-            </div>
+            <div class="content1_title">{{ $t('UI.服务客户') }}</div>
             <div class="content1_content" v-show="YPCompanyCustomers">
               <div v-for="(item, index) in YPCompanyCustomers" :key="index" class="customer_name">
                 {{ item.CustomerName }}
@@ -162,9 +156,7 @@
         </div>
         <div class="content3">
           <div class="content3_item1">
-            <div class="content1_title">
-              资质认证
-            </div>
+            <div class="content1_title">{{ $t('UI.资质认证') }}</div>
             <div class="content1_content" v-show="YPCompany.YPCompanyQualifications">
               <div v-for="(item, index) in YPCompany.YPCompanyQualifications" :key="index" style="color: #ffbb2a;display:flex;align-items:center">
                 <img src="../../assets/img/circle1.png" style="position:relative;float:left;width:10px;height:10px;margin-right:4px" />
@@ -198,14 +190,14 @@
               <div class="progress_text">
                 <span>{{ YPCompany.OverallScore }}</span><span class="progress_per">%</span>
               </div>
-              <div class="progress_title">综合评分</div>
+              <div class="progress_title">{{ $t('UI.综合评分') }}</div>
             </div>
             <div class="progress_out">
               <el-progress type="circle" :percentage="YPCompany.OverallScore" :stroke-width="14" color="#b6002e" width="110" :show-text="false"></el-progress>
               <div class="progress_text">
-                <span>{{ YPCompany.OverallLevel }}</span><span class="progress_per">级</span>
+                <span>{{ YPCompany.OverallLevel }}</span><span class="progress_per">{{ $t('UI.级') }}</span>
               </div>
-              <div class="progress_title">雷达评级</div>
+              <div class="progress_title">{{ $t('UI.雷达评级') }}</div>
             </div>
           </div>
         </div>
@@ -257,37 +249,29 @@
                     current1 == '1'
                       ? 'tab-item2 tab-item2-current'
                       : 'tab-item2'
-                  " @click="sertCurrentChart(1)">
-                    近1月
-                  </div>
+                  " @click="sertCurrentChart(1)">{{ $t('UI.近1月') }}</div>
                   <div :class="
                     current1 == '2'
                       ? 'tab-item2 tab-item2-current'
                       : 'tab-item2'
-                  " @click="sertCurrentChart(2)">
-                    近3月
-                  </div>
+                  " @click="sertCurrentChart(2)">{{ $t('UI.近3月') }}</div>
                   <div :class="
                     current1 == '3'
                       ? 'tab-item2 tab-item2-current'
                       : 'tab-item2'
-                  " @click="sertCurrentChart(3)">
-                    近6月
-                  </div>
+                  " @click="sertCurrentChart(3)">{{ $t('UI.近6月') }}</div>
                   <div @click.stop="sertCurrentChart(4)" :class="
                     current1 == '4'
                       ? 'tab-item2 tab-item2-current'
                       : 'tab-item2'
-                  ">
-                    近1年
-                  </div>
+                  ">{{ $t('UI.近1年') }}</div>
                 </div>
                 <div id="echarts_c1" class="charts" style="webkit-tap-highlight-color: transparent;user-select: none;position: relative;height: 400px"></div>
               </div>
               <div class="content3_item1_pop">
                 <div class="group-item">
                   <div class="group-top">
-                    <div class="top-name">最大值</div>
+                    <div class="top-name">{{ $t('UI.最大值') }}</div>
                     <div class="top-name-1">MAX</div>
                   </div>
                   <div class="group-bottom">
@@ -296,7 +280,7 @@
                 </div>
                 <div class="group-item" style="margin-top:20px">
                   <div class="group-top">
-                    <div class="top-name">最小值</div>
+                    <div class="top-name">{{ $t('UI.最小值') }}</div>
                     <div class="top-name-1">MIN</div>
                   </div>
                   <div class="group-bottom">
@@ -408,7 +392,7 @@ export default {
         this.showPop = true;
         this.MaxRate = 0;
         this.MinRate = 0;
-        this.popText = "计划达成率";
+        this.popText = this.$t('UI.计划达成率');
         this.$nextTick(() => {
           this.getSnapshotDayRecord(this.YPCompany.YPCompanyId);
         });
@@ -417,7 +401,7 @@ export default {
         this.showPop = true;
         this.MaxRate = 0;
         this.MinRate = 0;
-        this.popText = "一次性良品率";
+        this.popText = this.$t('UI.一次性良品率');
         this.$nextTick(() => {
           this.getSnapshotDayRecord(this.YPCompany.YPCompanyId);
         });
@@ -426,7 +410,7 @@ export default {
         this.showPop = true;
         this.MaxRate = 0;
         this.MinRate = 0;
-        this.popText = "设备稼动率";
+        this.popText = this.$t('UI.设备稼动率');
         this.$nextTick(() => {
           this.getSnapshotDayRecord(this.YPCompany.YPCompanyId);
         });
@@ -435,7 +419,7 @@ export default {
         this.showPop = true;
         this.MaxRate = 0;
         this.MinRate = 0;
-        this.popText = "综合生产效率";
+        this.popText = this.$t('UI.综合生产效率');
         this.$nextTick(() => {
           this.getSnapshotDayRecord(this.YPCompany.YPCompanyId);
         });
@@ -444,7 +428,7 @@ export default {
         this.showPop = true;
         this.MaxRate = 0;
         this.MinRate = 0;
-        this.popText = "制程精密度";
+        this.popText = this.$t('UI.制程精密度');
         this.$nextTick(() => {
           this.getSnapshotDayRecord(this.YPCompany.YPCompanyId);
         });
@@ -756,15 +740,15 @@ export default {
             let option4 = JSON.parse(JSON.stringify(option));
             let option5 = JSON.parse(JSON.stringify(option));
             option1.series[0].data = rate1;
-            option1.title.text = "计划达成率 %";
+            option1.title.text = this.$t('UI.计划达成率 %');
             option2.series[0].data = rate2;
-            option2.title.text = "一次良品率 %";
+            option2.title.text = this.$t('UI.一次良品率 %');
             option3.series[0].data = rate3;
-            option3.title.text = "设备稼动率 %";
+            option3.title.text = this.$t('UI.设备稼动率 %');
             option4.series[0].data = rate4;
-            option4.title.text = "综合生产效率 %";
+            option4.title.text = this.$t('UI.综合生产效率 %');
             option5.series[0].data = rate5;
-            option5.title.text = "制程精密度 %";
+            option5.title.text = this.$t('UI.制程精密度 %');
             // 使用刚指定的配置项和数据显示图表。
             myChart1.setOption(option1);
             myChart2.setOption(option2);
@@ -838,7 +822,7 @@ export default {
 
             let option = {
               title: {
-                //text: '基础雷达图'
+                //text: this.$t('UI.基础雷达图')
               },
               tooltip: {
                 formatter: function (params) {
@@ -863,7 +847,7 @@ export default {
               },
               legend: {
                 show: false
-                //data: ['预算分配（Allocated Budget）', '实际开销（Actual Spending）']
+                //data: [this.$t('UI.预算分配（Allocated Budget）'), this.$t('UI.实际开销（Actual Spending）')]
               },
               radar: {
                 // shape: 'circle',

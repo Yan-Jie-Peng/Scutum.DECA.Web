@@ -1,43 +1,43 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="检验项目" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.检验项目')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.InspItemCode" placeholder="编码" clearable />
+            <el-input v-model="searchData.InspItemCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.InspItemName" placeholder="名称" clearable />
+            <el-input v-model="searchData.InspItemName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
-          <el-button type="primary" @click="setDefect" :disabled="DisabledBtn(suffix+'Add')">检验缺陷</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-button type="primary" @click="setDefect" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.检验缺陷') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="InspItemType" label="项目类型">
+          <el-table-column prop="InspItemType" :label="$t('UI.项目类型')">
             <template #default="{row}">{{getInspItemType(row)}}</template>
           </el-table-column>
-          <el-table-column prop="ValueType" label="值类型">
+          <el-table-column prop="ValueType" :label="$t('UI.值类型')">
             <template #default="{row}">{{getValueType(row)}}</template>
           </el-table-column>
-          <el-table-column prop="InspItemCode" label="编码">
+          <el-table-column prop="InspItemCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="InspItemName" label="名称">
+          <el-table-column prop="InspItemName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="IsEnable" label="是否启用">
-            <template #default="{row}"><el-tag :type="row.IsEnable == 1 ? 'success' : 'danger'" disable-transitions>{{row.IsEnable == true ? "是" : "否"}}</el-tag></template>
+          <el-table-column prop="IsEnable" :label="$t('UI.是否启用')">
+            <template #default="{row}"><el-tag :type="row.IsEnable == 1 ? 'success' : 'danger'" disable-transitions>{{row.IsEnable == true ? $t('UI.是') : $t('UI.否')}}</el-tag></template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -54,67 +54,67 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="编码" prop="InspItemCode">
-              <el-input v-model="formData.InspItemCode" autocomplete="off" placeholder="编码"></el-input>
+            <el-form-item :label="$t('UI.编码')" prop="InspItemCode">
+              <el-input v-model="formData.InspItemCode" autocomplete="off" :placeholder="$t('UI.编码')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="名称" prop="InspItemName">
-              <el-input v-model="formData.InspItemName" autocomplete="off" placeholder="名称"></el-input>
+            <el-form-item :label="$t('UI.名称')" prop="InspItemName">
+              <el-input v-model="formData.InspItemName" autocomplete="off" :placeholder="$t('UI.名称')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="项目类型" prop="InspItemType">
-              <el-select v-model="formData.InspItemType" placeholder="请选择项目类型">
+            <el-form-item :label="$t('UI.项目类型')" prop="InspItemType">
+              <el-select v-model="formData.InspItemType" :placeholder="$t('UI.请选择项目类型')">
                 <el-option v-for="item in InspItemTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="值类型" prop="ValueType">
-              <el-select v-model="formData.ValueType" placeholder="请选择值类型" @change="changeValueType">
+            <el-form-item :label="$t('UI.值类型')" prop="ValueType">
+              <el-select v-model="formData.ValueType" :placeholder="$t('UI.请选择值类型')" @change="changeValueType">
                 <el-option v-for="item in ValueTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.ValueType=='2000'">
-            <el-form-item label="值精度" prop="ValuePrecision">
+            <el-form-item :label="$t('UI.值精度')" prop="ValuePrecision">
               <el-input-number :min="0" v-model="formData.ValuePrecision" :precision="0" :max="10"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="默认值:" prop="ValueDefault">
-              <el-input v-model="formData.ValueDefault" :placeholder="$t('UI.Ctl_InputText_Title')" v-if="formData.ValueType!='1000'"></el-input>
+            <el-form-item :label="$t('UI.默认值') + ':'" prop="ValueDefault">
+              <el-input v-model="formData.ValueDefault" :placeholder="$t('UI.输入文本')" v-if="formData.ValueType!='1000'"></el-input>
               <el-radio-group v-model="formData.ValueDefault" v-else>
-                <el-radio value="1" label="1">是</el-radio>
-                <el-radio value="0" label="0">否</el-radio>
+                <el-radio value="1" label="1">{{ $t('UI.是') }}</el-radio>
+                <el-radio value="0" label="0">{{ $t('UI.否') }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否启用" prop="IsEnable">
+            <el-form-item :label="$t('UI.是否启用')" prop="IsEnable">
               <el-switch v-model="formData.IsEnable"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-              <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.备注')">
+              <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs>
-        <el-tab-pane label="检验缺陷">
+        <el-tab-pane :label="$t('UI.检验缺陷')">
           <el-row class="labelno" :gutter="10">
             <el-col :span="8">
               <el-form-item label-width="0">
-                <el-input v-model="InspDefectName" clearable prefix-icon="el-icon-search" placeholder="输入缺陷名称"></el-input>
+                <el-input v-model="InspDefectName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.输入缺陷名称')"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="16">
               <el-form-item label-width="0">
-                <el-button icon="el-icon-search" @click="filterInspDefectList">查询</el-button>
-                <span style="float:right;line-height:30px">已选 {{checkDefectList.length}} 条</span>
+                <el-button icon="el-icon-search" @click="filterInspDefectList">{{ $t('UI.查询') }}</el-button>
+                <span style="float:right;line-height:30px">{{ $t('UI.已选') }} {{ checkDefectList.length }} {{ $t('UI.条') }}</span>
               </el-form-item>
             </el-col>
           </el-row>
@@ -125,12 +125,12 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
-    <el-dialog class="dialog-medium" :append-to-body="false" v-model="inspDefectVisible" title="检验缺陷">
+    <el-dialog class="dialog-medium" :append-to-body="false" v-model="inspDefectVisible" :title="$t('UI.检验缺陷')">
       <InspDefect ref="inspDefect" @updateList="updateList" />
     </el-dialog>
   </div>
@@ -148,7 +148,7 @@ export default {
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      dialogName: "检验项目",
+      dialogName: this.$t('UI.检验项目'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -162,19 +162,19 @@ export default {
       tableData: [],
       ruleForm: {
         InspItemCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         InspItemName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         InspItemType: [
-          { required: true, message: "请选择项目类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择项目类型'), trigger: "change" }
         ],
         ValueType: [
-          { required: true, message: "请选择值类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择值类型'), trigger: "change" }
         ],
         IsEnable: [
-          { required: true, message: "请选择是否启用", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择是否启用'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -339,7 +339,7 @@ export default {
         var url = "/api/QualityMgmt/DeleteInspItemById";
         doc.$http.get(url, { id: row.InspItemId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -385,7 +385,7 @@ export default {
           this.edit_loading = true
           doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.InspItemId) {
                 doc.searchData.PageIndex = 1;

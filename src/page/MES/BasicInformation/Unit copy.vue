@@ -3,8 +3,8 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
-          <!-- <el-button type="primary" @click="K3ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'k3sync'" v-if="$store.state.EnterpriseCode=='QianHong'"> {{$t("UI.Func_Sync_Title")}} </el-button> -->
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <!-- <el-button type="primary" @click="K3ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'k3sync'" v-if="$store.state.EnterpriseCode=='QianHong'"> {{$t("UI.同步")}} </el-button> -->
           <!-- <el-dropdown>
             <el-button v-has="suffix+'import'">
               导入
@@ -21,31 +21,29 @@
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="UnitGroupCode" label="单位组编码">
+          <el-table-column prop="UnitGroupCode" :label="$t('UI.单位组编码')">
           </el-table-column>
-          <el-table-column prop="UnitGroupName" label="单位组名称">
+          <el-table-column prop="UnitGroupName" :label="$t('UI.单位组名称')">
           </el-table-column>
-          <el-table-column prop="IsFixedExchangeRate" label="固定转换率">
+          <el-table-column prop="IsFixedExchangeRate" :label="$t('UI.固定转换率')">
             <template #default="scope">
               <el-checkbox v-model="scope.row.IsFixedExchangeRate" disabled></el-checkbox>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+          <el-table-column :label="$t('UI.操作')" width="100" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -62,67 +60,67 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item label="单位组编码:" prop="UnitGroupCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.UnitGroupCode">
+            <el-form-item :label="$t('UI.单位组编码') + ':'" prop="UnitGroupCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.UnitGroupCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位组名称:" prop="UnitGroupName">
-              <el-input v-model="formData.UnitGroupName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.单位组名称') + ':'" prop="UnitGroupName">
+              <el-input v-model="formData.UnitGroupName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="固定转换率:" prop="IsFixedExchangeRate">
+            <el-form-item :label="$t('UI.固定转换率') + ':'" prop="IsFixedExchangeRate">
               <el-switch v-model="formData.IsFixedExchangeRate"></el-switch>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
 
         <el-tabs v-model="activeName" style="position:relative;margin:20px;max-height:350px;overflow:auto;">
-          <el-tab-pane label="详细列表" name="first">
-            <el-table :data="DetailItems" ref="DetailTable" :empty-text="$t('UI.Nav_System_NoRecord')" highlight-current-row header-cell-class-name="table-header">
-              <el-table-column prop="UnitCode" label="单位编码">
+          <el-tab-pane :label="$t('UI.详细列表')" name="first">
+            <el-table :data="DetailItems" ref="DetailTable" :empty-text="$t('UI.没有数据')" highlight-current-row header-cell-class-name="table-header">
+              <el-table-column prop="UnitCode" :label="$t('UI.单位编码')">
                 <template #default="scope">
-                  <el-input v-model="scope.row.UnitCode" :disabled="!canEdit" placeholder="请输入单位编码"></el-input>
+                  <el-input v-model="scope.row.UnitCode" :disabled="!canEdit" :placeholder="$t('UI.请输入单位编码')"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="UnitName" label="单位名称">
+              <el-table-column prop="UnitName" :label="$t('UI.单位名称')">
                 <template #default="scope">
-                  <el-input v-model="scope.row.UnitName" :disabled="!canEdit" placeholder="请输入单位名称"></el-input>
+                  <el-input v-model="scope.row.UnitName" :disabled="!canEdit" :placeholder="$t('UI.请输入单位名称')"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="IsBasicUnit" label="基础单位" v-if="formData.IsFixedExchangeRate">
+              <el-table-column prop="IsBasicUnit" :label="$t('UI.基础单位')" v-if="formData.IsFixedExchangeRate">
                 <template #default="scope">
                   <el-switch v-model="scope.row.IsBasicUnit" :disabled="!canEdit"> </el-switch>
                 </template>
               </el-table-column>
-              <el-table-column prop="ExchangeRate" label="转换率" v-if="formData.IsFixedExchangeRate">
+              <el-table-column prop="ExchangeRate" :label="$t('UI.转换率')" v-if="formData.IsFixedExchangeRate">
                 <template #default="scope">
                   <!-- :controls="false" -->
-                  <el-input-number v-model="scope.row.ExchangeRate" :min="0" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                  <el-input-number v-model="scope.row.ExchangeRate" :min="0" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+              <el-table-column prop="Memo" :label="$t('UI.备注')">
                 <template #default="scope">
-                  <el-input v-model="scope.row.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')" :disabled="!canEdit"></el-input>
+                  <el-input v-model="scope.row.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit"></el-input>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="80" v-if="canEdit">
                 <template #header>
-                  <el-tooltip content="添加" placement="left">
+                  <el-tooltip :content="$t('UI.添加')" placement="left">
                     <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="itemBtn" icon="el-icon-delete" @click="deleteRow(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -133,8 +131,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -154,11 +152,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "UnitGroupCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "UnitGroupName"
         }
       ],
@@ -173,10 +171,10 @@ export default {
       tableData: [],
       ruleForm: {
         UnitGroupCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         UnitGroupName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -204,9 +202,9 @@ export default {
               let result1 = JSON.parse(r1.data);
               let result2 = JSON.parse(r2.data);
               if (result1.length == 0 && result2.length == 0) {
-                doc.$message.success("已全部同步完成")
+                doc.$message.success(this.$t('UI.已全部同步完成'))
               } else {
-                doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+                doc.$message.success(doc.$t('UI.同步成功'))
                 doc.InitUnitGroup()
               }
             } else if (r1.status != 200) {
@@ -297,7 +295,7 @@ export default {
           var url = '/api/MasterData/DeleteGroupById';
           doc.$http.get(url, { 'id': row.UnitGroupId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.InitUnitGroup();
             }
             else {
@@ -317,7 +315,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -342,11 +340,11 @@ export default {
             var rowIndex = 1;
             rowIndex += i;
             if (doc.DetailItems[i].UnitCode == "" || doc.DetailItems[i].UnitCode == undefined) {
-              doc.$message.warning(doc.$t("UI.Msg_WHManagement_ViewList") + rowIndex + '行，单位编码不能为空');
+              doc.$message.warning(doc.$t("UI.详情列表第") + rowIndex + this.$t('UI.行，单位编码不能为空'));
               return;
             }
             if (doc.DetailItems[i].UnitName == "" || doc.DetailItems[i].UnitName == undefined) {
-              doc.$message.warning(doc.$t("UI.Msg_WHManagement_ViewList") + rowIndex + '行，单位名称不能为空');
+              doc.$message.warning(doc.$t("UI.详情列表第") + rowIndex + this.$t('UI.行，单位名称不能为空'));
               return;
             }
           }
@@ -379,7 +377,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitUnitGroup();
               this.$bus.$emit("updateUnit")
@@ -407,7 +405,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {
@@ -467,18 +465,18 @@ export default {
           var result = JSON.parse(res.data).Collection;
           var aoa = [
             ['UnitGroupCode', 'UnitGroupName', 'IsFixedExchangeRate', 'Memo', 'UnitCode', 'UnitName', 'IsBasicUnit', 'ExchangeRate', 'Memo'],
-            ['单位组编码', '单位组名称', '固定转换率', '单位组备注', '单位编码', '单位名称', '基础单位', '转换率', '单位备注']
+            [this.$t('UI.单位组编码'), this.$t('UI.单位组名称'), this.$t('UI.固定转换率'), this.$t('UI.单位组备注'), this.$t('UI.单位编码'), this.$t('UI.单位名称'), this.$t('UI.基础单位'), this.$t('UI.转换率'), this.$t('UI.单位备注')]
           ];
           for (var i = 0; i < result.length; i++) {
-            result[i].IsFixedExchangeRate = result[i].IsFixedExchangeRate ? "是" : "否"
+            result[i].IsFixedExchangeRate = result[i].IsFixedExchangeRate ? this.$t('UI.是') : this.$t('UI.否')
             for (let j = 0; j < result[i].Unit.length; j++) {
-              result[i].Unit[j].IsBasicUnit = result[i].Unit[j].IsBasicUnit ? "是" : "否"
+              result[i].Unit[j].IsBasicUnit = result[i].Unit[j].IsBasicUnit ? this.$t('UI.是') : this.$t('UI.否')
               let arr = [result[i].UnitGroupCode, result[i].UnitGroupName, result[i].IsFixedExchangeRate, result[i].Memo, result[i].Unit[j].UnitCode, result[i].Unit[j].UnitName, result[i].Unit[j].IsBasicUnit, result[i].Unit[j].ExchangeRate, result[i].Unit[j].Memo]
               aoa.push(arr)
             }
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-          let excelName = "单位" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+          let excelName = this.$t('UI.单位') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
           this.openDownloadDialog(this.sheet2blob(sheet), excelName);
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -491,7 +489,7 @@ export default {
       link.href = this.$store.state.baseURL + "ImportTemplate/Unit.xlsx";
       link.style = "visibility:hidden";
       link.download =
-        "单位" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
+        this.$t('UI.单位') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xls";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -504,8 +502,8 @@ export default {
       var doc = this;
       var newExcelData = [];
       for (var i = 1; i < excelData.length; i++) {
-        excelData[i].IsFixedExchangeRate = excelData[i].IsFixedExchangeRate == "是" ? true : false;
-        excelData[i].IsBasicUnit = excelData[i].IsBasicUnit == "是" ? true : false;
+        excelData[i].IsFixedExchangeRate = excelData[i].IsFixedExchangeRate == this.$t('UI.是') ? true : false;
+        excelData[i].IsBasicUnit = excelData[i].IsBasicUnit == this.$t('UI.是') ? true : false;
         let Unit = [{
           UnitCode: excelData[i].UnitCode,
           UnitName: excelData[i].UnitName,
@@ -520,7 +518,7 @@ export default {
       var url = "/api/MasterData/CreateGroupList";
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         if (res.status == 200) {
-          doc.$message.success("导入成功");
+          doc.$message.success(this.$t('UI.导入成功'));
           doc.importVisible = false;
           doc.getData();
         } else {

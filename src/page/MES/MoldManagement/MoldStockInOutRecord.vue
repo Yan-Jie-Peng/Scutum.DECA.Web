@@ -5,39 +5,37 @@
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <newOption v-model="searchData.MoldId" placeholder="模具" :filterable="true" :optionData="MoldList" value="MoldId" label="MoldName"></newOption>
+              <newOption v-model="searchData.MoldId" :placeholder="$t('UI.模具')" :filterable="true" :optionData="MoldList" value="MoldId" label="MoldName"></newOption>
             </div>
             <div class="t-search-out2">
-              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate">
+              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="m-more-action-row">
-              <el-button @click="refreshSearch">搜索</el-button>
-              <el-button @click="resetSearch">重置</el-button>
+              <el-button @click="refreshSearch">{{ $t('UI.搜索') }}</el-button>
+              <el-button @click="resetSearch">{{ $t('UI.重置') }}</el-button>
             </div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="StockType" label="类型">
+          <el-table-column prop="StockType" :label="$t('UI.类型')">
             <template v-slot="scope">
               {{scope.row.StockType==2?"入库":scope.row.StockType==3?"出库":""}}
             </template>
           </el-table-column>
-          <el-table-column prop="MoldName" label="模具">
+          <el-table-column prop="MoldName" :label="$t('UI.模具')">
           </el-table-column>
-          <el-table-column prop="MoldPositionName" label="位置">
+          <el-table-column prop="MoldPositionName" :label="$t('UI.位置')">
           </el-table-column>
-          <el-table-column prop="OpDateTime" label="操作时间" :formatter="DateTimeFormatHM">
+          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM">
           </el-table-column>
 
         </el-table>

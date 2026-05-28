@@ -1,36 +1,36 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="制造订单" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.制造订单')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">等待中</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">已下达</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">进行中</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">已完工</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">已关闭</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
+              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
+              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
             <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <el-select v-model="searchData.MfgOrderTypeId" filterable clearable placeholder="订单类型">
+            <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
               <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-input placeholder="订单号" v-model="searchData.MfgOrderNo" clearable />
+            <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
           </div>
           <div class="t-search-out1">
-            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" @change="changeDate" />
+            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <!-- 蓝天用 -->
-          <el-button class="add-action-btn" @click="handleSync" :disabled="DisabledBtn(suffix+'Add')">同步订单</el-button>
+          <el-button class="add-action-btn" @click="handleSync" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.同步订单') }}</el-button>
         </template>
       </SearchToolbar>
       <div>
@@ -42,15 +42,15 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="12">
-            <el-form-item label="订单号" prop="MfgOrderNo">
-              <el-input v-model="formData.MfgOrderNo" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.订单号')" prop="MfgOrderNo">
+              <el-input v-model="formData.MfgOrderNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="订单类型" prop="MfgOrderTypeId">
+            <el-form-item :label="$t('UI.订单类型')" prop="MfgOrderTypeId">
               <el-input class="input-with-select" v-if="canEdit">
                 <template #prepend>
-                  <el-select v-model="formData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit" @change="changeMfgOrderType()">
+                  <el-select v-model="formData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit" @change="changeMfgOrderType()">
                     <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
                   </el-select>
                 </template>
@@ -64,79 +64,79 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="订单日期" prop="MfgOrderDate">
-              <el-date-picker v-model="formData.MfgOrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.订单日期')" prop="MfgOrderDate">
+              <el-date-picker v-model="formData.MfgOrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="区域" prop="AreaId">
-              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit" @change="changeArea">
+            <el-form-item :label="$t('UI.区域')" prop="AreaId">
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit" @change="changeArea">
                 <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="产品" prop="ProductId">
-              <!-- <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProductName" readonly :disabled="!canEdit">
+            <el-form-item :label="$t('UI.产品')" prop="ProductId">
+              <!-- <el-input :placeholder="$t('UI.请选择')" v-model="formData.ProductName" readonly :disabled="!canEdit">
                 <template #append>
                   <el-button @click="showProduct" icon="el-icon-search"></el-button>
                 </template>
               </el-input> -->
-              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :name="formData.ProductName" :filters="filters" :placeholder="$t('UI.Ctl_Select_Title')" @change="setInventory"></inventory-select>
+              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :name="formData.ProductName" :filters="filters" :placeholder="$t('UI.请选择')" @change="setInventory"></inventory-select>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="8">
             <el-form-item label="工艺" prop="RoutingId">
-              <el-select v-model="formData.RoutingId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-select v-model="formData.RoutingId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in RoutingList" :key="index" :value="item.RoutingId" :label="item.RoutingName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="Bom" prop="BomId">
-              <el-select v-model="formData.BomId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-select v-model="formData.BomId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in BomList" :key="index" :value="item.BomId" :label="item.BomName"></el-option>
               </el-select>
             </el-form-item>
           </el-col> -->
           <el-col :span="12">
-            <el-form-item label="数量" prop="Qty">
-              <el-input-number :min="0" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+            <el-form-item :label="$t('UI.数量')" prop="Qty">
+              <el-input-number :min="0" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.输入数字')">
               </el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="开始日期" prop="StartDateTime">
-              <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.开始日期')" prop="StartDateTime">
+              <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="结束日期" prop="EndDateTime">
-              <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.结束日期')" prop="EndDateTime">
+              <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.备注')">
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" v-if="formData.MfgOrderPropItem&&formData.MfgOrderPropItem.length>0">
         <!-- 工单类型下的属性 -->
-        <el-tab-pane label="属性" name="first">
-          <el-table :data="formData.MfgOrderPropItem" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header" :loading="loadingTab1">
-            <el-table-column prop="PropName" label="属性名称">
+        <el-tab-pane :label="$t('UI.属性')" name="first">
+          <el-table :data="formData.MfgOrderPropItem" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
+            <el-table-column prop="PropName" :label="$t('UI.属性名称')">
               <template #default="scope">
                 <el-input v-model="scope.row.PropName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="PropValue" label="属性值">
+            <el-table-column prop="PropValue" :label="$t('UI.属性值')">
               <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.PropValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-if="scope.row.DataSrcType=='Enum'" style="width:100%">
+                <el-select :disabled="!canEdit" v-model="scope.row.PropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSrcType=='Enum'" style="width:100%">
                   <el-option v-for="item in scope.row.PropDict" :key="item.PropKey" :value="item.PropKey" :label="item.PropValue"></el-option>
                 </el-select>
                 <div v-else>
@@ -154,7 +154,7 @@
           </el-table>
         </el-tab-pane>
         <!-- <el-tab-pane label="报产记录" name="second" v-if="!canEdit">
-          <el-table :data="formData.MfgCpltOrder" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
+          <el-table :data="formData.MfgCpltOrder" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
             <el-table-column prop="MfgCpltOrderDate" label="完工日期" :formatter="DateTimeFormat">
             </el-table-column>
             <el-table-column prop="ProductCode" label="产品编码">
@@ -168,18 +168,18 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit('next')" :loading="edit_loading2" v-if="canEdit" class="dialog-footer-sure" :disabled="edit_loading">保存并添加下一个</el-button>
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" :disabled="edit_loading2" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit('next')" :loading="edit_loading2" v-if="canEdit" class="dialog-footer-sure" :disabled="edit_loading">{{ $t('UI.保存并添加下一个') }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" :disabled="edit_loading2" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 添加订单类型 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="订单类型" v-model="editVisible1" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.订单类型')" v-model="editVisible1" :close-on-click-modal="false">
       <MfgOrderType @updateList="updateList" v-if="editVisible1"></MfgOrderType>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible1 = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible1 = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -214,7 +214,7 @@ export default {
       loading: false,
       edit_loading: false, //防止重复提交
       edit_loading1: false,
-      dialogName: "制造订单",
+      dialogName: this.$t('UI.制造订单'),
       importVisible: false, //数据导入
       searchData: {
         optionValue: "MfgOrderNo",
@@ -227,31 +227,31 @@ export default {
       tableData: [],
       ruleForm: {
         AreaId: [
-          { required: true, message: "请选择区域", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         MfgOrderTypeId: [
-          { required: true, message: "请选择订单类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择订单类型'), trigger: "change" }
         ],
         MfgOrderNo: [
-          { required: true, message: "请填写订单号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写订单号'), trigger: "change" }
         ],
         MfgOrderDate: [
-          { required: true, message: "请选择订单日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择订单日期'), trigger: "change" }
         ],
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         RoutingId: [
-          { required: true, message: "请选择工艺", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工艺'), trigger: "change" }
         ],
         Qty: [
-          { required: true, message: "请填写数量", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
         ],
         StartDateTime: [
-          { required: true, message: "请选择开始时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
         EndDateTime: [
-          { required: true, message: "请选择结束时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ]
       },
       ruleForm1: {
@@ -267,7 +267,7 @@ export default {
       RoutingList: [],
       BomList: [],
       MfgOrderTypeList: [],
-      CheckList: ["210", "100", "200", "220", "230"],
+      CheckList: ["100", "200", "210"],
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
@@ -520,7 +520,7 @@ export default {
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
       };
-      this.CheckList = ["210", "100", "200", "220", "230"];
+      this.CheckList = ["100", "200", "210"];
       this.refreshSearch();
     },
     //查询所有状态下的列表数据
@@ -670,11 +670,11 @@ export default {
             this.$moment(doc.formData.StartDateTime).format("YYYY-MM-DD HH:mm:ss") >=
             this.$moment(doc.formData.EndDateTime).format("YYYY-MM-DD HH:mm:ss")
           ) {
-            doc.$message.warning("开始时间必须小于结束时间");
+            doc.$message.warning(this.$t('UI.开始时间必须小于结束时间'));
             return false;
           }
           if (doc.formData.MfgOrderId && (doc.formData.ParentOrderId == doc.formData.MfgOrderId)) {
-            doc.$message.warning("上级订单不能与当前订单相同");
+            doc.$message.warning(this.$t('UI.上级订单不能与当前订单相同'));
             return false;
           }
           donext(type)
@@ -713,7 +713,7 @@ export default {
         doc.edit_loading = false
         doc.edit_loading2 = false
         if (res.status == 200) {
-          doc.$message.success(doc.$t("UI.Msg_System_Success"));
+          doc.$message.success(doc.$t("UI.保存成功"));
           this.$refs.list0.getData();
           this.$bus.$emit("refreshMfgOrder")
           if (type == 'next') {
@@ -742,7 +742,7 @@ export default {
       var url = "/api/DAQTagItem/CreateList";
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         if (res.success == true) {
-          doc.$message.success("导入成功");
+          doc.$message.success(this.$t('UI.导入成功'));
           doc.importVisible = false;
           doc.InitData();
         } else {
@@ -765,7 +765,7 @@ export default {
         this.$http.post("/api/kingdee/CreateKingdeeMoList", JSON.stringify(val)).then(res => {
           this.$refs.syncMo.loadingSync = false
           if (res.status == 200) {
-            this.$message.success("同步数据成功");
+            this.$message.success(this.$t('UI.同步数据成功'));
             this.visibleSyncMo = false;
             this.$refs.list0.getData();
           } else {
@@ -773,7 +773,7 @@ export default {
           }
         })
       } else {
-        this.$message.warning("请选择同步的数据 ");
+        this.$message.warning(this.$t('UI.请选择同步的数据'));
       }
     }
   },

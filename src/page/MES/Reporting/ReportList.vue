@@ -3,40 +3,37 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default={$index}>{{  $index+1 }}</template>
           </el-table-column>
           <!-- <el-table-column prop="TemplateType" label="模板类型">
           </el-table-column> -->
-          <el-table-column prop="ReportCode" label="编码">
+          <el-table-column prop="ReportCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="ReportName" label="名称">
+          <el-table-column prop="ReportName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="InterfaceAddress" label="数据源接口">
+          <el-table-column prop="InterfaceAddress" :label="$t('UI.数据源接口')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="90" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="90" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
-                  <el-button text class="main-operation-button" @click="handleSet($index, row)" :disabled="DisabledBtn(suffix+'Edit')" v-if="!row.IsEnable">
-                    配置模板</el-button>
+                    {{$t('UI.删除')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleSet($index, row)" :disabled="DisabledBtn(suffix+'Edit')" v-if="!row.IsEnable">{{ $t('UI.配置模板') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -53,7 +50,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="报告模板" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.报告模板')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="80px" :rules="ruleForm">
         <el-row :gutter="10">
           <!-- <el-col :span="12">
@@ -62,17 +59,17 @@
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
-            <el-form-item label="编码" prop="ReportCode">
+            <el-form-item :label="$t('UI.编码')" prop="ReportCode">
               <el-input v-model="formData.ReportCode" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称" prop="ReportName">
+            <el-form-item :label="$t('UI.名称')" prop="ReportName">
               <el-input v-model="formData.ReportName" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="数据源接口" prop="InterfaceAddress">
+            <el-form-item :label="$t('UI.数据源接口')" prop="InterfaceAddress">
               <el-input v-model="formData.InterfaceAddress" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
@@ -90,7 +87,7 @@
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 4 }" v-model="formData.Memo" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
@@ -99,8 +96,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -119,7 +116,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "ReportName"
         },
 
@@ -136,10 +133,10 @@ export default {
       tableData: [],
       ruleForm: {
         ReportName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         ReportCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -233,7 +230,7 @@ export default {
         var url = "/api/report/DeleteById";
         doc.$http.get(url, { id: row.ReportId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -291,7 +288,7 @@ export default {
           doc.formData.TemplateFile = this.currentJson ? (this.currentJson) : ""
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.ReportId) {
                 doc.searchData.PageIndex = 1;

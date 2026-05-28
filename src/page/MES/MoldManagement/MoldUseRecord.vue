@@ -3,31 +3,27 @@
     <div class="container" style="overflow-x:auto">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="toPrint">
-            打印
-          </el-button>
+          <el-button @click="toPrint">{{ $t('UI.打印') }}</el-button>
           <!-- 查询条件 -->
           <el-row class="t-search-container">
             <div v-show="showType == 'list'" style='margin-right:10px;width:300px'>
-              <newOption v-model="searchData.MoldId" placeholder="模具" :optionData="MoldList" value="MoldId" label="MoldName" @changeSelect="refreshSearch"></newOption>
+              <newOption v-model="searchData.MoldId" :placeholder="$t('UI.模具')" :optionData="MoldList" value="MoldId" label="MoldName" @changeSelect="refreshSearch"></newOption>
             </div>
             <div v-show="showType == 'chart'" style='margin-right:10px'>
-              <el-date-picker v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD" type="daterange" format="YYYY-MM-DD" range-separator="至" start-placeholder="计划开始时间" end-placeholder="计划结束时间" @change="changeDateChart" :clearable="false">
+              <el-date-picker v-model="searchDataChart.DataRangeChart" value-format="YYYY-MM-DD" type="daterange" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.计划开始时间')" :end-placeholder="$t('UI.计划结束时间')" @change="changeDateChart" :clearable="false">
               </el-date-picker>
             </div>
             <div v-show="showType == 'list'" style='margin-right:10px'>
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate" :clearable="false">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate" :clearable="false">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div :class="fullChartVisible?'fullChart':'no-fullchart'">
         <el-tabs type="border-card" class='tab1' style="margin-top:10px;height:100%" @tab-click="handleClick" v-model="showType">
-          <el-tab-pane label="资源视图" name="chart">
+          <el-tab-pane :label="$t('UI.资源视图')" name="chart">
             <!-- 甘特图 -->
             <div :style="{width:'100%',height:fullChartVisible?allHeight-44+'px':'100%'}">
               <!-- <div style="position:absolute;right:20px;top:10px;z-index:1">
@@ -104,15 +100,15 @@
                                 </template>
                                 <div>
                                   <div class="popover-item">
-                                    <div class="popover-item1">模具：</div>
+                                    <div class="popover-item1">{{ $t('UI.模具') }}</div>
                                     <div class="popover-item2">{{scopeLine.item_line.MoldName}}</div>
                                   </div>
                                   <div class="popover-item">
-                                    <div class="popover-item1">产品编码：</div>
+                                    <div class="popover-item1">{{ $t('UI.产品编码') }}</div>
                                     <div class="popover-item2">{{scopeLine.item_line.ProductCode}}</div>
                                   </div>
                                   <div class="popover-item">
-                                    <div class="popover-item1">产品名称：</div>
+                                    <div class="popover-item1">{{ $t('UI.产品名称') }}</div>
                                     <div class="popover-item2">{{scopeLine.item_line.ProductName}}</div>
                                   </div>
 
@@ -139,10 +135,10 @@
               </div>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="列表视图" name="list">
+          <el-tab-pane :label="$t('UI.列表视图')" name="list">
             <template #label>
               <span>
-                <span v-if="!fullChartVisible">列表视图</span>
+                <span v-if="!fullChartVisible">{{ $t('UI.列表视图') }}</span>
               </span>
             </template>
             <MoldUseList ref="list0" :searchData0="searchData" :inputSearch0="inputSearch" :WorkShiftList="WorkShiftList"></MoldUseList>
@@ -153,17 +149,17 @@
 
     <div id="printContainer" style="display:none;">
       <div class="printOut" style="padding:50px">
-        <div class="printHead" style="text-align:center;font-size:20px">换模具清单</div>
+        <div class="printHead" style="text-align:center;font-size:20px">{{ $t('UI.换模具清单') }}</div>
         <div style="text-align:right">{{printDate}}</div>
         <table style="width:100%;margin-top:20px" border="" cellspacing=0>
           <tr style="line-height:30px">
-            <td style="text-align:center;width:50px">序号</td>
-            <td style="text-align:center">机台号</td>
-            <td style="text-align:center">产品名称</td>
-            <td style="text-align:center">模具号</td>
-            <td style="text-align:center">模具位置</td>
-            <td style="text-align:center;width:150px">备注</td>
-            <td style="text-align:center">状态</td>
+            <td style="text-align:center;width:50px">{{ $t('UI.序号') }}</td>
+            <td style="text-align:center">{{ $t('UI.机台号') }}</td>
+            <td style="text-align:center">{{ $t('UI.产品名称') }}</td>
+            <td style="text-align:center">{{ $t('UI.模具号') }}</td>
+            <td style="text-align:center">{{ $t('UI.模具位置') }}</td>
+            <td style="text-align:center;width:150px">{{ $t('UI.备注') }}</td>
+            <td style="text-align:center">{{ $t('UI.状态') }}</td>
           </tr>
           <tr v-for="(item,index) in PrintList" :key="index" style="line-height:30px">
             <td style="text-align:center">{{index+1}}</td>
@@ -213,7 +209,7 @@ export default {
       formChangeStaff: {},
       ruleFormChangeStaff: {
         StaffId: [
-          { required: true, message: "请选择人员", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择人员'), trigger: "change" }
         ]
       },
       WorkShiftList: [],
@@ -248,13 +244,13 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "工单号",
+          label: this.$t('UI.工单号'),
           value: "OrderNO"
         }
       ],
       ProductList: [],
       edit_loading: false, //防止重复提交
-      dialogName: "生产工单",
+      dialogName: this.$t('UI.生产工单'),
       importVisible: false, //数据导入
       activeNameList: "0",
       searchData: {
@@ -272,25 +268,25 @@ export default {
       tableData: [],
       ruleForm: {
         OrderNO: [
-          { required: true, message: "请填写工单号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写工单号'), trigger: "change" }
         ],
         ManufacturingOrderNO: [
-          { required: true, message: "请选择生产订单", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产订单'), trigger: "change" }
         ],
         ProcessSegmentId: [
-          { required: true, message: "请选择工序", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工序'), trigger: "change" }
         ],
         // ProductionUnitId: [
-        //   { required: true, message: "请选择生产单元", trigger: "change" }
+        //   { required: true, message: this.$t('UI.请选择生产单元'), trigger: "change" }
         // ],
         OrderDate: [
-          { required: true, message: "请填写工单日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写工单日期'), trigger: "change" }
         ],
         StartDateTime: [
-          { required: true, message: "请选择预投产时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择预投产时间'), trigger: "change" }
         ],
         EndDateTime: [
-          { required: true, message: "请选择预完成时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择预完成时间'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -312,18 +308,18 @@ export default {
       CheckList: ["210", "100"],
       activeNameWorkCenter: "0",
       gantDateType: 0,
-      zoomGantList: ['时', '天'],
-      // zoomGantList: ['时', '周', '天'],
-      choosedZoomGantType: '时',
+      zoomGantList: [this.$t('UI.时'), this.$t('UI.天')],
+      // zoomGantList: [this.$t('UI.时'), this.$t('UI.周'), this.$t('UI.天')],
+      choosedZoomGantType: this.$t('UI.时'),
       loadingChart: true,
       newData: [],
       lineHeight: 28,//甘特图条的高度
       columns: [// 可通过此参数配置列。
-        { label: "模具编码", prop: "MoldCode", width: 150 },
-        { label: "模具名称", prop: "MoldName", width: 150 },
-        // { label: "销售单号", prop: "MOSalesOrderNO", width: 150 },
-        // { label: "产品编码", prop: "ProductCode", width: 150 },
-        // { label: "产品名称", prop: "ProductName", width: 150 },
+        { label: this.$t('UI.模具编码'), prop: "MoldCode", width: 150 },
+        { label: this.$t('UI.模具名称'), prop: "MoldName", width: 150 },
+        // { label: this.$t('UI.销售单号'), prop: "MOSalesOrderNO", width: 150 },
+        // { label: this.$t('UI.产品编码'), prop: "ProductCode", width: 150 },
+        // { label: this.$t('UI.产品名称'), prop: "ProductName", width: 150 },
       ],
       CheckPUSourceType: ['1', '2'],//1 设备 ，2 产线
       switchChangePlan: false,
@@ -348,17 +344,17 @@ export default {
       PrintChartList: [],
       ruleFormEquipmentChange: {
         ProductionUnitId: [
-          { required: true, message: "请选择生产单元", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产单元'), trigger: "change" }
         ],
       },
       ruleFormChangeMold: {
         MoldId: [
-          { required: true, message: "请选择模具", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择模具'), trigger: "change" }
         ],
       },
       ruleFormEquipAndMold: {
         EquipmentId: [
-          { required: true, message: "请选择设备", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备'), trigger: "change" }
         ],
       },
       currentRow: {},
@@ -478,7 +474,7 @@ export default {
     //修改列表的查询时间
     changeDate() {
       if (this.searchData.DataRangeList == null) {
-        this.$message.warning("请选择开始时间和结束时间");
+        this.$message.warning(this.$t('UI.请选择开始时间和结束时间'));
         return;
       }
       this.searchData.PageIndex = 1;
@@ -712,7 +708,7 @@ export default {
     //修改甘特图的查询时间
     changeDateChart() {
       if (this.searchDataChart.DataRangeChart == null) {
-        this.$message.warning("请选择开始时间和结束时间");
+        this.$message.warning(this.$t('UI.请选择开始时间和结束时间'));
         return;
       }
       // searchDataChart.DataRangeChart
@@ -748,11 +744,11 @@ export default {
     //修改甘特图的表头时间
     handleCommandGant(command) {
       this.choosedZoomGantType = this.zoomGantList[command]
-      if (this.choosedZoomGantType == '时') {
+      if (this.choosedZoomGantType == this.$t('UI.时')) {
         this.gantDateType = 0
-      } else if (this.choosedZoomGantType == '天') {
+      } else if (this.choosedZoomGantType == this.$t('UI.天')) {
         this.gantDateType = 1
-      } else if (this.choosedZoomGantType == '周') {
+      } else if (this.choosedZoomGantType == this.$t('UI.周')) {
         this.gantDateType = 2
       }
       this.$refs['fd-gantt-demo'].setGantType(this.gantDateType)

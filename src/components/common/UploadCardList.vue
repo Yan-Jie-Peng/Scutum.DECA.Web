@@ -22,7 +22,7 @@
   <!-- 查看图片 -->
   <el-dialog v-model="dialogVisible" custom-class="dialog-small">
     <div style="display:flex;width:100%;justify-content:center">
-      <img w-full :src="dialogImageUrl" alt="查看图片" style="max-width:100%;max-height:100%" />
+      <img w-full :src="dialogImageUrl" :alt="$t('UI.查看图片')" style="max-width:100%;max-height:100%" />
     </div>
   </el-dialog>
 </template>
@@ -90,7 +90,7 @@ export default {
         this.dialogLoadingImg = false
         this.fileList.splice(-1, 1)
         this.$emit("update:fileList", this.fileList)
-        this.$message.error("上传失败，请重新上传");
+        this.$message.error(this.$t('UI.上传失败，请重新上传'));
       })
     },
   },

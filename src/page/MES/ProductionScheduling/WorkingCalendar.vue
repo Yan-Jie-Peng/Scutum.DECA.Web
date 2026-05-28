@@ -9,12 +9,12 @@
           </template>
         </el-tab-pane>
       </el-tabs> -->
-      <SearchToolbar title="工作日历" :show-quick="false" :show-query="false" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.工作日历')" :show-quick="false" :show-query="false" @refresh="refreshSearch">
         <template #actions>
-          <el-date-picker :clearable="false" style="width:150px;height:28px;margin-right:10px;" v-model="calendarSelect" type="month" placeholder="选择时间" value-format="YYYY-MM" format="YYYY-MM" @change="refreshSearch" />
+          <el-date-picker :clearable="false" style="width:150px;height:28px;margin-right:10px;" v-model="calendarSelect" type="month" :placeholder="$t('UI.选择时间')" value-format="YYYY-MM" format="YYYY-MM" @change="refreshSearch" />
           <el-popover placement="right-start" :width="400" :visible="visiblePop">
             <template #reference>
-              <el-button @click.stop="showDialog" :disabled="DisabledBtn(suffix+'Edit')">班组出勤管理</el-button>
+              <el-button @click.stop="showDialog" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.班组出勤管理') }}</el-button>
             </template>
             <el-table :data="gridData" @click.stop v-loading="loadingPop" :height="$store.state.maxTableHeight">
               <el-table-column width="150" label="date" prop="date">
@@ -37,13 +37,13 @@
             <div style="margin-left:20px;font-weight: bold;">{{$moment(calendarSelect).format("YYYY年MM月")}}</div>
           </div> -->
           <div class="calendar-header">
-            <div>日</div>
-            <div>一</div>
-            <div>二</div>
-            <div>三</div>
-            <div>四</div>
-            <div>五</div>
-            <div>六</div>
+            <div>{{ $t('UI.周日') }}</div>
+            <div>{{ $t('UI.一') }}</div>
+            <div>{{ $t('UI.二') }}</div>
+            <div>{{ $t('UI.三') }}</div>
+            <div>{{ $t('UI.四') }}</div>
+            <div>{{ $t('UI.五') }}</div>
+            <div>{{ $t('UI.六') }}</div>
           </div>
           <div :style="{ height: $store.state.maxTableHeight + 'px' ,'overflow':'auto'}">
             <el-calendar v-model="calendarValue" v-loading='loading'>
@@ -51,8 +51,8 @@
                 <span></span>
               </template>
               <template #date-cell="{ data }">
-                <div v-show="$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')" class="holidy-name holidy-name1" v-if="WeekendDateObj[data.day]&&isWorkDayObj[data.day]&&!loadingHoliday">班</div>
-                <div v-show="$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')" class="holidy-name" v-if="isLegalHolidayObj[data.day]&&!loadingHoliday">休</div>
+                <div v-show="$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')" class="holidy-name holidy-name1" v-if="WeekendDateObj[data.day]&&isWorkDayObj[data.day]&&!loadingHoliday">{{ $t('UI.班') }}</div>
+                <div v-show="$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')" class="holidy-name" v-if="isLegalHolidayObj[data.day]&&!loadingHoliday">{{ $t('UI.休') }}</div>
                 <div style="margin-bottom: 10px;font-weight: bold;" :class="getClass1(data)" v-show="$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')"> {{ data.day.split('-').slice(2)[0] }}</div>
                 <div v-for="(item,index) in WorkShiftList" :key="index" v-show="showItem(data)&&$moment(data.day).format('YYYY-MM')==$moment(calendarSelect0).format('YYYY-MM')" @click.stop="handleEditForm(data,item.WorkShiftId,item.WorkShiftName)">
                   <div style="position: relative;">
@@ -68,21 +68,21 @@
                       <div>
                         <span class="dialog-footer" style="position:relative;;display: flex;justify-content: right;margin-top:5px;margin-bottom:10px;border-bottom: 1px solid #eaeaea;padding-bottom: 5px;">
                           <div style="position:absolute;left:0;top:0;font-size:15px">{{formWorkShiftName1}}</div>
-                          <div style="margin-right:10px;cursor:pointer;color:red" v-if="workingCalendarIdObj[data.day]?true:false" @click="deleteForm(data,item.WorkShiftId)">删除</div>
-                          <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveEdit(data,item.WorkShiftId)">保存</div>
+                          <div style="margin-right:10px;cursor:pointer;color:red" v-if="workingCalendarIdObj[data.day]?true:false" @click="deleteForm(data,item.WorkShiftId)">{{ $t('UI.删除') }}</div>
+                          <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveEdit(data,item.WorkShiftId)">{{ $t('UI.保存') }}</div>
                         </span>
                         <el-form ref="formData" :model="formData" label-width="80px" :rules="ruleForm" style="width:280px">
                           <el-row :gutter="10">
                             <el-col :span="24">
-                              <el-form-item label="正常工作" prop="IsExclusion">
+                              <el-form-item :label="$t('UI.正常工作')" prop="IsExclusion">
                                 <el-radio-group v-model="formData.IsExclusion" :disabled="DisabledBtn(suffix+'Edit')">
-                                  <el-radio value="0">是</el-radio>
-                                  <el-radio value="1">否</el-radio>
+                                  <el-radio value="0">{{ $t('UI.是') }}</el-radio>
+                                  <el-radio value="1">{{ $t('UI.否') }}</el-radio>
                                 </el-radio-group>
                               </el-form-item>
                             </el-col>
                             <el-col :span="24">
-                              <el-form-item label="员工数量" prop="LaborCount">
+                              <el-form-item :label="$t('UI.员工数量')" prop="LaborCount">
                                 <el-input-number :controls="false" :min="0" v-model="formData.LaborCount" :disabled="DisabledBtn(suffix+'Edit')"></el-input-number>
                               </el-form-item>
                             </el-col>
@@ -128,19 +128,19 @@
               </template>
               <span class="dialog-footer" style="position:relative;;display: flex;justify-content: right;margin-top:5px;margin-bottom:10px;border-bottom: 1px solid #eaeaea;padding-bottom: 5px;">
                 <div style="position:absolute;left:0;top:0;font-size:15px">{{formWorkShiftName}}</div>
-                <div style="margin-right:10px;cursor:pointer;color:red" @click="deleteDialogForm">删除</div>
-                <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveDialogForm">保存</div>
+                <div style="margin-right:10px;cursor:pointer;color:red" @click="deleteDialogForm">{{ $t('UI.删除') }}</div>
+                <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveDialogForm">{{ $t('UI.保存') }}</div>
               </span>
               <el-form ref="formData2" :model="formData2" label-width="80px" :rules="ruleForm2" style="width:280px">
                 <el-row :gutter="10">
                   <el-col :span="24">
-                    <el-form-item label="员工数量" prop="LaborCount">
+                    <el-form-item :label="$t('UI.员工数量')" prop="LaborCount">
                       <el-input-number :controls="false" :min="0" v-model="formData2.LaborCount"></el-input-number>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="生效日期" prop="EffectiveDate">
-                      <el-date-picker v-model="formData2.EffectiveDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')">
+                    <el-form-item :label="$t('UI.生效日期')" prop="EffectiveDate">
+                      <el-date-picker v-model="formData2.EffectiveDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')">
                       </el-date-picker>
                     </el-form-item>
                   </el-col>
@@ -159,18 +159,18 @@
               </template>
               <span class="dialog-footer" style="position:relative;;display: flex;justify-content: right;margin-top:5px;margin-bottom:10px;border-bottom: 1px solid #eaeaea;padding-bottom: 5px;">
                 <div style="position:absolute;left:0;top:0;font-size:15px">{{formWorkShiftName}}</div>
-                <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveDialogForm">保存</div>
+                <div style="margin-right:10px;cursor:pointer;font-weight:bold" @click="saveDialogForm">{{ $t('UI.保存') }}</div>
               </span>
               <el-form v-if="editDialogType=='add'" ref="formData2" :model="formData2" label-width="80px" :rules="ruleForm2" style="width:280px">
                 <el-row :gutter="10">
                   <el-col :span="24">
-                    <el-form-item label="员工数量" prop="LaborCount">
+                    <el-form-item :label="$t('UI.员工数量')" prop="LaborCount">
                       <el-input-number :controls="false" :min="0" v-model="formData2.LaborCount"></el-input-number>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="生效日期" prop="EffectiveDate">
-                      <el-date-picker v-model="formData2.EffectiveDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')">
+                    <el-form-item :label="$t('UI.生效日期')" prop="EffectiveDate">
+                      <el-date-picker v-model="formData2.EffectiveDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')">
                       </el-date-picker>
                     </el-form-item>
                   </el-col>
@@ -225,19 +225,19 @@ export default {
       formData: {},
       ruleForm: {
         IsExclusion: [
-          { required: true, message: "请选择是否正常工作", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择是否正常工作'), trigger: "change" }
         ],
         LaborCount: [
-          { required: true, message: "请填写员工数量", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写员工数量'), trigger: "change" }
         ],
       },
       formData2: {},
       ruleForm2: {
         EffectiveDate: [
-          { required: true, message: "请选择生效日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生效日期'), trigger: "change" }
         ],
         LaborCount: [
-          { required: true, message: "请填写员工数量", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写员工数量'), trigger: "change" }
         ],
       },
       edit_loading: false,
@@ -491,7 +491,7 @@ export default {
         var url = "/api/Aps/clearLaborSchedule?workingCalendarId=" + doc.workingCalendarIdObj[currentData.day] + "&siteId=" + doc.$store.state.defaultSiteId
         doc.$http.get(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success("清除成功");
+            doc.$message.success(this.$t('UI.清除成功'));
             doc.showForm = false
             doc.$nextTick(function () {
               doc.showForm = true
@@ -724,7 +724,7 @@ export default {
         var url = "/api/Aps/DeleteWorkingCalendarDef";
         doc.$http.get(url, { workingCalendarDefId: doc.formData2.WorkingCalendarDefId, siteId: doc.$store.state.defaultSiteId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.visibleDialogForm = {}
             doc.GetWorkingCalendarDef()
           } else {

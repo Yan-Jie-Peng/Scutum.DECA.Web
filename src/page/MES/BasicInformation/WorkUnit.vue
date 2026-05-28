@@ -1,39 +1,39 @@
 <template>
   <div v-dialogDrag>
     <div :class="FilterId?'':'container'">
-      <SearchToolbar title="生产单元" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.生产单元')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.WorkUnitCode" placeholder="编码" clearable />
+            <el-input v-model="searchData.WorkUnitCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.WorkUnitName" placeholder="名称" clearable />
+            <el-input v-model="searchData.WorkUnitName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height:  (FilterId?MaxHeight:$store.state.maxTableHeight)  + 'px' }">
         <el-table :height=" (FilterId?MaxHeight:$store.state.maxTableHeight) " :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="80">
+          <el-table-column :label="$t('UI.序号')" width="80">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
           <!-- <el-table-column prop="WorkUnitType" label="类型">
             <template #default="{row}">{{getWorkUnitType(row.WorkUnitType)}}</template>
           </el-table-column> -->
-          <el-table-column prop="WorkUnitCode" label="编码">
+          <el-table-column prop="WorkUnitCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="WorkUnitName" label="名称">
+          <el-table-column prop="WorkUnitName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="WorkCenterName" :label="$t('UI.Ctl_WorkCenter_Title')">
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -46,41 +46,41 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="生产单元" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.生产单元')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="24">
             <el-form-item label="类型:" prop="WorkUnitType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.WorkUnitType" clearable>
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.WorkUnitType" clearable>
                 <el-option v-for="(item) in WorkUnitTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col> -->
           <el-col :span="24">
-            <el-form-item label="编码:" prop="WorkUnitCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.WorkUnitCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="WorkUnitCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.WorkUnitCode">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="名称:" prop="WorkUnitName">
-              <el-input v-model="formData.WorkUnitName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="WorkUnitName">
+              <el-input v-model="formData.WorkUnitName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -88,8 +88,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -124,16 +124,16 @@ export default {
       tableData: [],
       ruleForm: {
         WorkCenterId: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Title'), trigger: "change" }
+          { required: true, message: this.$t('UI.生产中心不能为空'), trigger: "change" }
         ],
         WorkUnitType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         WorkUnitCode: [
-          { required: true, message: "请选择编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择编码'), trigger: "change" }
         ],
         WorkUnitName: [
-          { required: true, message: "请选择名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -308,7 +308,7 @@ export default {
         var url = "/api/FactoryModel/DeleteWorkUnitById";
         doc.$http.get(url, { id: row.WorkUnitId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
             doc.$emit("updateList", 'WorkUnit' + row.WorkUnitId)
           } else {
@@ -327,7 +327,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.FilterId ? '生产单元' : this.$t('UI.Func_Update_Title');
+      this.dialogName = this.FilterId ? this.$t('UI.生产单元') : this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -348,7 +348,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getData();
               doc.$emit("updateList")
@@ -377,7 +377,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.FilterId ? '生产单元' : this.$t('UI.Func_Add_Title');
+      this.dialogName = this.FilterId ? this.$t('UI.生产单元') : this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

@@ -15,14 +15,14 @@
         </template>
         <div>
           <div class="enterpris-container">
-            <div class="title">企业信息 <el-button icon="el-icon-setting" type="text" @click="showEnterprise" style="fontSize:16px;position: absolute;right: 0;" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')"></el-button></div>
+            <div class="title">{{ $t('UI.企业信息') }}<el-button icon="el-icon-setting" type="text" @click="showEnterprise" style="fontSize:16px;position: absolute;right: 0;" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')"></el-button></div>
             <el-image fit="contain" class="logo-img" :src="$getPathByServerPath(EnterpriseLogo)" v-if="EnterpriseLogo"></el-image>
-            <div class="enterpris-text" style="margin-top: 10px;">全称：{{EnterpriseInfo.EnterpriseName}}</div>
-            <div class="enterpris-text">简称：{{EnterpriseInfo.EnterpriseShortName}}</div>
-            <div class="enterpris-text">标语：{{EnterpriseInfo.EnterpriseSlogan}}</div>
+            <div class="enterpris-text" style="margin-top: 10px;">{{ $t('UI.全称') }}：{{EnterpriseInfo.EnterpriseName}}</div>
+            <div class="enterpris-text">{{ $t('UI.简称') }}：{{EnterpriseInfo.EnterpriseShortName}}</div>
+            <div class="enterpris-text">{{ $t('UI.标语') }}：{{EnterpriseInfo.EnterpriseSlogan}}</div>
           </div>
           <div class="enterpris-container">
-            <div class="title">工厂信息</div>
+            <div class="title">{{ $t('UI.工厂信息') }}</div>
             <view class="enterpris-items" v-for="(item,index) in siteList" :key="item.SiteId" style="height: 58px;padding-right: 0;" @click="toHome(item)">
               <view class="enterpris-items-text" style="text-align: center;">{{item.SiteName}}</view>
               <view v-if="$store.state.defaultSiteId==item.SiteId" class="scutum-dangqian scutumfont" style="position: absolute;left:0;top:0;font-size: 35px;color:var(--color-theme1)"></view>
@@ -30,9 +30,9 @@
               <el-tooltip placement="bottom" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click.stop="handleEditSite( item)" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-if="$store.state.defaultSiteId!=item.SiteId" @click.stop="deleteRowSite(item)" :disabled="DisabledBtn('BAS.PhysicalModel.Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -45,17 +45,17 @@
       </el-popover>
     </span>
     <div style="float:left;display:inline-block;margin:0 14px 0 24px;line-height:50px;font-size:14px">|</div>
-    <div class="text0">{{EnterpriseSlogan?EnterpriseSlogan:$t('UI.Nav_System_Slogan')}}</div>
+    <div class="text0">{{EnterpriseSlogan?EnterpriseSlogan:$t('UI.为客户创造价值')}}</div>
     <!-- <div style="float:left;display:inline-block;margin:0 14px 0 24px;line-height:50px;font-size:14px">|</div>
     <div class="text0">{{EnterpriseName}}</div> -->
     <div class="text0" v-if="VersionName">v {{VersionName}}</div>
-    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==1">标准版</div>
-    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==2">专业版</div>
+    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==1">{{ $t('UI.标准版') }}</div>
+    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==2">{{ $t('UI.专业版') }}</div>
     <!-- 折叠按钮 -->
     <div class="header-right">
       <div class="header-user-con">
         <div style="margin-right:26px" class=" btn-item" v-show="YellowPage!=null&&YellowPage!='0'">
-          <el-tooltip effect="dark" content="超级黄页" placement="bottom">
+          <el-tooltip effect="dark" :content="$t('UI.超级黄页')" placement="bottom">
             <i class="s-icon-huaban14 s-iconfont" style="font-size:22px;cursor:pointer" @click="toDefault"></i>
           </el-tooltip>
         </div>
@@ -97,19 +97,19 @@
                   </div>
                 </div>
               </div>
-              <div style="font-size: 15px;color: #333;width: 100%;text-align: center;">{{$t('UI.Nav_System_DownLoad')}}</div>
+              <div style="font-size: 15px;color: #333;width: 100%;text-align: center;">{{$t('UI.扫描二维码，下载体验数腾APP')}}</div>
             </div>
           </el-popover>
         </div>
         <!-- 全屏显示 -->
         <div class="btn-fullscreen btn-item" style="margin-right:26px" @click="handleFullScreen">
-          <el-tooltip effect="light" :content="fullscreen ? $t('UI.Nav_System_CancelFullScreen') : $t('UI.Nav_System_FullScreen')" placement="bottom">
+          <el-tooltip effect="light" :content="fullscreen ? $t('UI.取消全屏') : $t('UI.全屏')" placement="bottom">
             <i class="s-icon-quanping s-iconfont" style="font-size:20px;cursor:pointer"></i>
           </el-tooltip>
         </div>
         <!-- 消息中心 -->
         <!-- <div class="btn-bell btn-item" style="margin-right:26px" @click="toMessage">
-          <el-tooltip effect="light" :content="message ? `${message}`+$t('UI.Nav_System_Messages') : $t('UI.Nav_System_NoMessage')" placement="bottom">
+          <el-tooltip effect="light" :content="message ? `${message}`+$t('UI.条未读消息') : $t('UI.暂无未读消息')" placement="bottom">
             <i class="s-icon-xiaoxizhongxin s-iconfont" @click="toInfo" style="font-size:20px;cursor:pointer"></i>
           </el-tooltip>
           <span class="btn-bell-badge" v-if="message"></span>
@@ -118,13 +118,13 @@
         <div class="more-action">
           <el-dropdown @command="handleTags">
             <span class="el-dropdown-link">
-              {{$t('UI.Nav_System_MoreOperations')}}<i class="s-iconfont s-icon-xiala"></i>
+              {{$t('UI.更多操作')}}<i class="s-iconfont s-icon-xiala"></i>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item command="other"> {{$t('UI.Nav_System_CloseOtherTags')}}</el-dropdown-item>
-                <el-dropdown-item command="all"> {{$t('UI.Nav_System_CloseAllTags')}}</el-dropdown-item>
-                <el-dropdown-item command="reload"> {{$t('UI.Nav_System_ReloadTag')}}</el-dropdown-item>
+                <el-dropdown-item command="other"> {{$t('UI.关闭其他标签')}}</el-dropdown-item>
+                <el-dropdown-item command="all"> {{$t('UI.关闭所有标签')}}</el-dropdown-item>
+                <el-dropdown-item command="reload"> {{$t('UI.重载当前标签页')}}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>
@@ -144,49 +144,49 @@
           </span>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="info"> {{$t('UI.Nav_System_UserInfo')}}</el-dropdown-item>
-              <el-dropdown-item command="password"> {{$t('UI.Nav_System_ChangePassword')}}</el-dropdown-item>
-              <el-dropdown-item command="loginout"> {{$t('UI.Nav_System_LoginOut')}}</el-dropdown-item>
+              <el-dropdown-item command="info"> {{$t('UI.个人信息')}}</el-dropdown-item>
+              <el-dropdown-item command="password"> {{$t('UI.修改密码')}}</el-dropdown-item>
+              <el-dropdown-item command="loginout"> {{$t('UI.退出登录')}}</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
       </div>
     </div>
     <!--个人信息 弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.Nav_System_UserInfo')" v-model="dialogShowInfo" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.个人信息')" v-model="dialogShowInfo" :close-on-click-modal="false">
       <el-form ref="form" :model="UserForm" label-width="100px">
         <el-row>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_Code_Title')">
+            <el-form-item :label="$t('UI.账号')">
               {{UserForm.UserCode}}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_Name_Title')">
+            <el-form-item :label="$t('UI.名称')">
               {{UserForm.UserName}}
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_Telephone_Title')">
+            <el-form-item :label="$t('UI.固话')">
               {{UserForm.Telephone}}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_MobilePhone_Title')">
+            <el-form-item :label="$t('UI.手机')">
               {{UserForm.MobilePhone}}
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_EMail_Title')">
+            <el-form-item :label="$t('UI.邮箱')">
               {{UserForm.Email}}
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')">
+            <el-form-item :label="$t('UI.备注')">
               {{UserForm.Description}}
             </el-form-item>
           </el-col>
@@ -194,60 +194,60 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="dialogShowInfo = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="dialogShowInfo = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!--修改密码 弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.Nav_System_ChangePassword')" v-model="dialogChangePsw" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.修改密码')" v-model="dialogChangePsw" :close-on-click-modal="false">
       <el-form :model="PwdForm" label-width="100px" :rules="ruleFormReset" ref="formPassword">
-        <el-form-item :label="$t('UI.Nav_System_OldPwd') + ':'" prop="oldPwd">
+        <el-form-item :label="$t('UI.旧密码') + ':'" prop="oldPwd">
           <el-input v-model="PwdForm.oldPwd" type="password" show-password placeholder=""></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Nav_System_NewPwd') + ':'" prop="newPwd">
+        <el-form-item :label="$t('UI.新密码') + ':'" prop="newPwd">
           <el-input v-model="PwdForm.newPwd" type="password" show-password placeholder=""></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Nav_System_NewPwdAg') + ':'" prop="newPwdAg">
+        <el-form-item :label="$t('UI.重复新密码') + ':'" prop="newPwdAg">
           <el-input v-model="PwdForm.newPwdAg" type="password" show-password placeholder=""></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="EditPsw" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogChangePsw = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="EditPsw" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogChangePsw = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 修改和新增工厂信息 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogTitleSite" v-model="dialogSite" :close-on-click-modal="false">
       <el-form ref="formSite" :model="siteForm" label-width="100px" :rules="ruleFormSite">
-        <el-form-item prop="SiteCode" label="工厂编码">
+        <el-form-item prop="SiteCode" :label="$t('UI.工厂编码')">
           <div style="display: flex;">
-            <el-input v-model="siteForm.SiteCode" placeholder="工厂编码" clearable>
+            <el-input v-model="siteForm.SiteCode" :placeholder="$t('UI.工厂编码')" clearable>
             </el-input>
             <i style="width:50px;"></i>
           </div>
         </el-form-item>
-        <el-form-item prop="SiteName" label="工厂名称">
+        <el-form-item prop="SiteName" :label="$t('UI.工厂名称')">
           <div style="display: flex;">
-            <el-input v-model="siteForm.SiteName" placeholder="工厂名称" clearable>
+            <el-input v-model="siteForm.SiteName" :placeholder="$t('UI.工厂名称')" clearable>
             </el-input>
             <i style="width:50px;"></i>
           </div>
         </el-form-item>
-        <el-form-item prop="Longitude" label="工厂经度">
+        <el-form-item prop="Longitude" :label="$t('UI.工厂经度')">
           <div style="display: flex;">
-            <el-input v-model="siteForm.Longitude" placeholder="工厂经度" clearable>
+            <el-input v-model="siteForm.Longitude" :placeholder="$t('UI.工厂经度')" clearable>
             </el-input>
-            <el-tooltip effect="light" content="软件通过位置信息获取天气情况" placement="top">
+            <el-tooltip effect="light" :content="$t('UI.软件通过位置信息获取天气情况')" placement="top">
               <i class="scutum-dibiao scutumfont" @click="getLocation" style="width:50px;text-align: center;color:var(--color-theme1);cursor: pointer;"></i>
             </el-tooltip>
 
           </div>
         </el-form-item>
-        <el-form-item prop="Latitude" label="工厂纬度">
+        <el-form-item prop="Latitude" :label="$t('UI.工厂纬度')">
           <div style="display: flex;">
-            <el-input v-model="siteForm.Latitude" placeholder="工厂纬度" clearable>
+            <el-input v-model="siteForm.Latitude" :placeholder="$t('UI.工厂纬度')" clearable>
             </el-input>
             <i style="width:50px;"></i>
           </div>
@@ -255,8 +255,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveSite" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogSite = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveSite" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogSite = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -264,19 +264,19 @@
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogTitleEnterprise" v-model="dialogEnterprise" :close-on-click-modal="false">
       <el-form ref="formEnterprise" :model="enterpriseForm" label-width="100px" :rules="ruleFormEnterprise">
 
-        <el-form-item prop="EnterpriseName" label="企业名称">
-          <el-input v-model="enterpriseForm.EnterpriseName" placeholder="企业名称" clearable>
+        <el-form-item prop="EnterpriseName" :label="$t('UI.企业名称')">
+          <el-input v-model="enterpriseForm.EnterpriseName" :placeholder="$t('UI.企业名称')" clearable>
           </el-input>
         </el-form-item>
-        <el-form-item prop="EnterpriseShortName" label="企业简称">
-          <el-input v-model="enterpriseForm.EnterpriseShortName" placeholder="企业简称" clearable>
+        <el-form-item prop="EnterpriseShortName" :label="$t('UI.企业简称')">
+          <el-input v-model="enterpriseForm.EnterpriseShortName" :placeholder="$t('UI.企业简称')" clearable>
           </el-input>
         </el-form-item>
-        <el-form-item prop="EnterpriseSlogan" label="企业标语">
-          <el-input v-model="enterpriseForm.EnterpriseSlogan" placeholder="企业标语" clearable>
+        <el-form-item prop="EnterpriseSlogan" :label="$t('UI.企业标语')">
+          <el-input v-model="enterpriseForm.EnterpriseSlogan" :placeholder="$t('UI.企业标语')" clearable>
           </el-input>
         </el-form-item>
-        <el-form-item prop="" label="企业LOGO">
+        <el-form-item prop="" :label="$t('UI.企业LOGO')">
           <div class="upload-img" style="width:150px">
             <div v-show="ImageUrl != ''" class="upload-delete" v-if="canEdit">
               <i class="el-icon-delete" @click="handleRemove()"> </i>
@@ -290,8 +290,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEnterprise" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="dialogEnterprise = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEnterprise" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="dialogEnterprise = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -313,29 +313,29 @@ export default {
       dialogTitleEnterprise: "",
       enterpriseForm: {},
       ruleFormEnterprise: {
-        EnterpriseName: [{ required: true, message: "请输入企业名称", trigger: "blur" }],
-        EnterpriseShortName: [{ required: true, message: "请输入企业简称", trigger: "blur" }],
+        EnterpriseName: [{ required: true, message: this.$t('UI.请输入企业名称'), trigger: "blur" }],
+        EnterpriseShortName: [{ required: true, message: this.$t('UI.请输入企业简称'), trigger: "blur" }],
       },
       dialogSite: false,
       dialogTitleSite: "",
       edit_loading: false,
       siteForm: {},
       ruleFormSite: {
-        SiteCode: [{ required: true, message: "请输入工厂编码", trigger: "blur" }],
-        SiteName: [{ required: true, message: "请输入工厂名称", trigger: "blur" }],
+        SiteCode: [{ required: true, message: this.$t('UI.请输入工厂编码'), trigger: "blur" }],
+        SiteName: [{ required: true, message: this.$t('UI.请输入工厂名称'), trigger: "blur" }],
       },
       lang: localStorage.lang || "cn",
       logoText: "",
       qrcode: "",
       ruleFormReset: {
         oldPwd: [
-          { required: true, message: this.$t('UI.Msg_System_OldPwd'), trigger: "change" },
+          { required: true, message: this.$t('UI.请输入旧密码'), trigger: "change" },
         ],
         newPwd: [
-          { required: true, message: this.$t('UI.Msg_System_NewPwd'), trigger: "change" },
+          { required: true, message: this.$t('UI.请输入新密码'), trigger: "change" },
         ],
         newPwdAg: [
-          { required: true, message: this.$t('UI.Msg_System_NewPwdAg'), trigger: "change" },
+          { required: true, message: this.$t('UI.请输入重复新密码'), trigger: "change" },
         ],
       },
       VersionName: "",
@@ -386,7 +386,7 @@ export default {
     getLocation() {
       let doc = this
       if (!navigator.geolocation) {
-        console.error("抱歉，您的浏览器不支持地理定位。");
+        console.error(this.$t('UI.抱歉，您的浏览器不支持地理定位。'));
         return;
       }
       // 2. 调用定位接口
@@ -401,12 +401,12 @@ export default {
         // 失败回调 (原 showError)
         (error) => {
           const errorMsg = {
-            [error.PERMISSION_DENIED]: "用户拒绝了定位请求",
-            [error.POSITION_UNAVAILABLE]: "位置信息不可用",
-            [error.TIMEOUT]: "请求超时",
-            [0]: "未知错误"
+            [error.PERMISSION_DENIED]: this.$t('UI.用户拒绝了定位请求'),
+            [error.POSITION_UNAVAILABLE]: this.$t('UI.位置信息不可用'),
+            [error.TIMEOUT]: this.$t('UI.请求超时'),
+            [0]: this.$t('UI.未知错误')
           };
-          doc.$message.error("定位失败: " + (errorMsg[error.code] || errorMsg[0]))
+          doc.$message.error(this.$t('UI.定位失败') + (errorMsg[error.code] || errorMsg[0]))
         },
         // 配置参数
         {
@@ -457,7 +457,7 @@ export default {
       this.$refs["formPassword"].validate((validate) => {
         if (validate) {
           if (this.PwdForm.newPwd != this.PwdForm.newPwdAg) {
-            this.$message.warning(this.$t("UI.Msg_User_TwoDiffPassword"));
+            this.$message.warning(this.$t("UI.两次密码不同"));
             return;
           }
           //修改ims密码
@@ -477,7 +477,7 @@ export default {
           };
           Promise.all([p1()]).then(([e1]) => {
             if (e1.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.dialogChangePsw = false;
               this.loginOut();
             } else if (e1.status != 200) {
@@ -666,7 +666,7 @@ export default {
     },
     addSite() {
       this.dialogSite = true
-      this.dialogTitleSite = this.$t('UI.Func_Add_Title')
+      this.dialogTitleSite = this.$t('UI.新增')
       this.$nextTick(function () {
         this.siteForm = {
           EnterpriseId: this.EnterpriseInfo.EnterpriseId
@@ -676,7 +676,7 @@ export default {
     },
     handleEditSite(row) {
       this.dialogSite = true
-      this.dialogTitleSite = this.$t('UI.Func_Update_Title')
+      this.dialogTitleSite = this.$t('UI.编辑')
       this.$nextTick(function () {
         this.siteForm = JSON.parse(JSON.stringify(row))
         this.$refs.formSite.resetFields();
@@ -699,7 +699,7 @@ export default {
     },
     showEnterprise() {
       this.dialogEnterprise = true
-      this.dialogTitleEnterprise = "编辑"
+      this.dialogTitleEnterprise = this.$t('UI.编辑')
       this.getEnterprise().then(result => {
         this.$nextTick(function () {
           this.enterpriseForm = {
@@ -736,13 +736,13 @@ export default {
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageType"));
+        this.$message.warning(this.$t("UI.上传图片格式必须为png,jpg,icon,bmp!"));
         return false;
       }
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageSize"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
         return false;
       }
       return true;
@@ -759,7 +759,7 @@ export default {
         this.$uploadAttachment(file, "equipment").then(res => {
           resolve(res);
         }).catch(() => {
-          this.$message.error("上传图片失败");
+          this.$message.error(this.$t('UI.上传图片失败'));
           reject()
         })
       });
@@ -801,7 +801,7 @@ export default {
             doc.$http.post(url1, JSON.stringify(doc.enterpriseForm)).then(res => {
               doc.edit_loading = false
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogEnterprise = false;
                 doc.getEnterprise()
               } else {
@@ -831,7 +831,7 @@ export default {
           this.$http.post(url1, JSON.stringify(siteForm)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.dialogSite = false;
               doc.getSiteList();
               doc.getSite();
@@ -900,7 +900,7 @@ export default {
       colorLight: "#ffffff",
       correctLevel: QRCode.CorrectLevel.H,
     })
-    this.logoText = "Scutum 数腾"
+    this.logoText = this.$t('UI.Scutum 数腾')
 
     // this.getEnterprise()
     // this.getMessage()

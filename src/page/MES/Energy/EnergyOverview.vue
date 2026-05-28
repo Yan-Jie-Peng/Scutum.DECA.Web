@@ -1,14 +1,14 @@
 <template>
   <div v-dialogDrag>
     <div class="container1">
-      <div class="title">近七日能耗概况</div>
+      <div class="title">{{ $t('UI.近七日能耗概况') }}</div>
       <div class="item1-out">
         <div class="item1-container">
           <div class="item1-title">
             <svg class="icon" aria-hidden="true">
               <use xlink:href="#m-icon-jieneng"></use>
             </svg>
-            <div style="margin-left:4px">综合能耗</div>
+            <div style="margin-left:4px">{{ $t('UI.综合能耗') }}</div>
           </div>
           <div class="item1-value">428352.00</div>
         </div>
@@ -61,13 +61,13 @@
     </div>
     <div class="container2">
       <div class="container2-1">
-        <div class="title" style="text-align:center">综合能耗占比</div>
+        <div class="title" style="text-align:center">{{ $t('UI.综合能耗占比') }}</div>
         <div style="position:absolute;top:34px;bottom:10px;left:0;right:0">
           <div id="chart1" style="width:100%;height:100%"></div>
         </div>
       </div>
       <div class="container2-2">
-        <div class="title" style="text-align:center">综合能耗趋势</div>
+        <div class="title" style="text-align:center">{{ $t('UI.综合能耗趋势') }}</div>
         <div style="position:absolute;top:34px;bottom:10px;left:0;right:0">
           <div id="chart2" style="width:100%;height:100%"></div>
         </div>
@@ -121,7 +121,7 @@ export default {
           left: "center",
           top: '52%',
           style: {
-            text: '综合能耗',
+            text: this.$t('UI.综合能耗'),
             textAlign: 'center',
             fill: '#666',
             height: 30,
@@ -156,11 +156,11 @@ export default {
               show: false,
             },
             data: [
-              { value: 1048, name: '自来水' },
-              { value: 735, name: '电力' },
-              { value: 580, name: '天然气' },
-              { value: 484, name: '无烟煤' },
-              { value: 300, name: '煤油' }
+              { value: 1048, name: this.$t('UI.自来水') },
+              { value: 735, name: this.$t('UI.电力') },
+              { value: 580, name: this.$t('UI.天然气') },
+              { value: 484, name: this.$t('UI.无烟煤') },
+              { value: 300, name: this.$t('UI.煤油') }
             ]
           }
         ]
@@ -196,7 +196,7 @@ export default {
             textStyle: {
               color: "#666",
               fontStyle: "normal",
-              fontFamily: "微软雅黑",
+              fontFamily: this.$t('UI.微软雅黑'),
               fontSize: 12,
             },
             rotate: 0,
@@ -208,7 +208,7 @@ export default {
             textStyle: {
               color: "#666",
               fontStyle: "normal",
-              fontFamily: "微软雅黑",
+              fontFamily: this.$t('UI.微软雅黑'),
               fontSize: 12,
             },
           },
@@ -225,7 +225,7 @@ export default {
         series: [
 
           {
-            name: '自来水',
+            name: this.$t('UI.自来水'),
             type: 'bar',
             barWidth: 35,
             stack: 'total',
@@ -243,7 +243,7 @@ export default {
             data: [32, 30, 31, 34, 30, 30, 20,]
           },
           {
-            name: '电力',
+            name: this.$t('UI.电力'),
             type: 'bar',
             barWidth: 35,
             stack: 'total',
@@ -261,7 +261,7 @@ export default {
             data: [12, 13, 10, 13, 9, 23, 21]
           },
           {
-            name: '天然气',
+            name: this.$t('UI.天然气'),
             type: 'bar',
             barWidth: 35,
             stack: 'total',
@@ -279,7 +279,7 @@ export default {
             data: [22, 18, 19, 23, 29, 30, 31]
           },
           {
-            name: '煤油',
+            name: this.$t('UI.煤油'),
             type: 'bar',
             barWidth: 35,
             stack: 'total',
@@ -323,7 +323,7 @@ export default {
             textStyle: {
               color: "#666",
               fontStyle: "normal",
-              fontFamily: "微软雅黑",
+              fontFamily: this.$t('UI.微软雅黑'),
               fontSize: 12,
             },
             rotate: 0,
@@ -337,7 +337,7 @@ export default {
             textStyle: {
               color: "#666",
               fontStyle: "normal",
-              fontFamily: "微软雅黑",
+              fontFamily: this.$t('UI.微软雅黑'),
               fontSize: 12,
             },
             rotate: 0,

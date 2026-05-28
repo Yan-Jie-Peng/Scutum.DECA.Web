@@ -3,50 +3,48 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentGroupName" :label="$t('UI.Ctl_EquipmentGroup_Title')">
+          <el-table-column prop="EquipmentGroupName" :label="$t('UI.设备组')">
           </el-table-column>
 
-          <el-table-column prop="MaintenanceSpcCode" :label="$t('UI.Ctl_MaintenanceSpcCode')">
+          <el-table-column prop="MaintenanceSpcCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="MaintenanceSpcName" :label="$t('UI.Ctl_MaintenanceSpcName')">
+          <el-table-column prop="MaintenanceSpcName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="MaintenanceSpcVersion" :label="$t('UI.Ctl_MaintenanceSpcVersion')">
+          <el-table-column prop="MaintenanceSpcVersion" :label="$t('UI.版本')">
           </el-table-column>
 
-          <el-table-column prop="MaintenanceSpcStatus" :label="$t('UI.Ctl_MaintenanceSpcStatus')">
+          <el-table-column prop="MaintenanceSpcStatus" :label="$t('UI.状态')">
             <template #default="scope">
-              <el-tag :type="scope.row.MaintenanceSpcStatus === '100' ? 'success' : 'warning' " disable-transitions>{{$t(scope.row.MaintenanceSpcStatus === '100'? 'UI.Ctl_Create_Title' : 'UI.Ctl_Execute_Title')}}</el-tag>
+              <el-tag :type="scope.row.MaintenanceSpcStatus === '100' ? 'success' : 'warning' " disable-transitions>{{$t(scope.row.MaintenanceSpcStatus === '100'? 'UI.新建' : 'UI.执行')}}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" width="80" align="center">
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
 
                 </template>
                 <div class="table-set-btn">
@@ -71,46 +69,46 @@
           <el-row>
 
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_EquipmentGroup_Title')" prop="EquipmentGroupId">
-                <el-select v-model="formData.EquipmentGroupId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.设备组')" prop="EquipmentGroupId">
+                <el-select v-model="formData.EquipmentGroupId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="item in EquipmentGroupList" :key="item.EquipmentGroupId" :value="item.EquipmentGroupId" :label="item.EquipmentGroupName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_MaintenanceSpcCode')" prop="MaintenanceSpcCode">
-                <el-input v-model="formData.MaintenanceSpcCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+              <el-form-item :label="$t('UI.编码')" prop="MaintenanceSpcCode">
+                <el-input v-model="formData.MaintenanceSpcCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_MaintenanceSpcName')" prop="MaintenanceSpcName">
-                <el-input v-model="formData.MaintenanceSpcName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.名称')" prop="MaintenanceSpcName">
+                <el-input v-model="formData.MaintenanceSpcName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_MaintenanceSpcVersion')" prop="MaintenanceSpcVersion">
-                <el-input v-model="formData.MaintenanceSpcVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.版本')" prop="MaintenanceSpcVersion">
+                <el-input v-model="formData.MaintenanceSpcVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.备注')">
+                <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
           </el-row>
         </el-form>
         <el-tabs v-model="activeName">
-          <el-tab-pane label="明细" name="first">
+          <el-tab-pane :label="$t('UI.明细')" name="first">
             <el-row :gutter="20">
               <!-- 左侧 -->
               <el-col :span="12">
                 <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible" :cell-class-name="tableCellClassName" @cell-click="cellClick">
-                  <el-table-column label="零件编码">
+                  <el-table-column :label="$t('UI.零件编码')">
                     <template #default="scope">
                       <el-select v-model="scope.row.SparePartsId" filterable clearable @change="
                       SelectProduct( scope.$index,scope.row)
@@ -120,7 +118,7 @@
                     </template>
                   </el-table-column>
 
-                  <el-table-column label="零件名称">
+                  <el-table-column :label="$t('UI.零件名称')">
                     <template #default="scope">
                       {{scope.row.SparePartsName}}
                     </template>
@@ -130,19 +128,19 @@
                       {{scope.row.InventorySpc}}
                     </template>
                   </el-table-column> -->
-                  <el-table-column label="备注">
+                  <el-table-column :label="$t('UI.备注')">
                     <template #default="scope">
                       <el-input v-model="scope.row.Memo"></el-input>
                     </template>
                   </el-table-column>
                   <el-table-column align="center" width="60" v-if="canEdit">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button circle class="itemBtn" icon="el-icon-delete" @click.stop="handleDelete(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -152,24 +150,24 @@
               <!-- 右侧 -->
               <el-col :span="12">
                 <el-table :data="DetailItems[indexDetail]?DetailItems[indexDetail].EquipmentMaintenanceItem:[]" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
-                  <el-table-column label="方法">
+                  <el-table-column :label="$t('UI.方法')">
                     <template #default="scope">
                       <el-input v-model="scope.row.MaintenanceItemMethod"></el-input>
                     </template>
                   </el-table-column>
-                  <el-table-column label="内容">
+                  <el-table-column :label="$t('UI.内容')">
                     <template #default="scope">
                       <el-input v-model="scope.row.MaintenanceItemContent"></el-input>
                     </template>
                   </el-table-column>
                   <el-table-column align="center" width="60" v-if="canEdit&&DetailItems.length>0">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button circle icon="el-icon-plus" @click="addDetailChild()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDeleteChild(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -180,7 +178,7 @@
 
           </el-tab-pane>
           <!-- <el-tab-pane name="orderProcessing" label="单据日志" v-if="!canEdit">
-            <el-table :data="OrderProcessingRecord" :empty-text="$t('UI.Nav_System_NoRecord')">
+            <el-table :data="OrderProcessingRecord" :empty-text="$t('UI.没有数据')">
               <el-table-column prop="OperationDateTime" label="操作时间" :formatter="DateTimeFormat">
               </el-table-column>
               <el-table-column prop="OrderProcess" label="单据进程">
@@ -196,8 +194,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -219,16 +217,16 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MaintenanceSpcName"
         },
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MaintenanceSpcCode"
         }
       ],
       edit_loading: false, //防止重复提交
-      dialogName: "维保规格书",
+      dialogName: this.$t('UI.维保规格书'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -239,16 +237,16 @@ export default {
       tableData: [],
       ruleForm: {
         EquipmentGroupId: [
-          { required: true, message: "请选择设备组", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备组'), trigger: "change" }
         ],
         MaintenanceSpcCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         MaintenanceSpcName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         MaintenanceSpcVersion: [
-          { required: true, message: "请输入版本", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入版本'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -445,7 +443,7 @@ export default {
         var url = "/api/EquipmentMaintenanceSpecification/DeleteById";
         doc.$http.get(url, { id: row.EquipmentMaintenanceSpecificationId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -467,7 +465,7 @@ export default {
           if (doc.DetailItems.length > 0) {
             for (let i = 0; i < doc.DetailItems.length; i++) {
               if (!doc.DetailItems[i].SparePartsId) {
-                this.$message.warning("请选择零件编码")
+                this.$message.warning(this.$t('UI.请选择零件编码'))
                 return
               }
             }
@@ -486,7 +484,7 @@ export default {
           doc.formData.EquipmentMaintenanceComponent = doc.DetailItems;
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EquipmentMaintenanceSpecificationId) {
                 doc.searchData.PageIndex = 1;
@@ -550,7 +548,7 @@ export default {
           var url = '/api/EquipmentMaintenanceSpecification/Check';
           doc.$http.get(url, { "id": row.EquipmentMaintenanceSpecificationId, "handlerId": doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -558,7 +556,7 @@ export default {
           });
         })
       } else {
-        doc.$message.warning(doc.$t("UI.Msg_Sales_HadCheck"));
+        doc.$message.warning(doc.$t("UI.单据已审核，不用再次审核"));
         return;
       }
     },
@@ -566,13 +564,13 @@ export default {
     uncheck: function (index, row) {
       var doc = this;
       if (row.MaintenanceSpcStatus == undefined || row.MaintenanceSpcStatus == null || row.MaintenanceSpcStatus == '') {
-        doc.$message.warning(this.$t("UI.Msg_NoNeedCheck"));
+        doc.$message.warning(this.$t("UI.该单据没有审核，无需撤销审核"));
       } else {
         doc.$confirmUnCheckMsg(function () {
           var url = '/api/EquipmentMaintenanceSpecification/UnCheck';
           doc.$http.get(url, { "id": row.EquipmentMaintenanceSpecificationId, "unhandlerId": doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));

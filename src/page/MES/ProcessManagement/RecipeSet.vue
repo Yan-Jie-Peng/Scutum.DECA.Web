@@ -3,34 +3,33 @@
     <div class="container">
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/Recipe' }">配方</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/Recipe' }">{{ $t('UI.配方') }}</el-breadcrumb-item>
           <el-breadcrumb-item>
             {{ name }}
           </el-breadcrumb-item>
         </el-breadcrumb>
       </div>
       <!-- <el-steps :active="active" finish-status="success" align-center>
-        <el-step title="基本信息"></el-step>
-        <el-step title="单元程式"></el-step>
-        <el-step title="步骤 3"></el-step>
+        <el-step :title="$t('UI.基本信息')"></el-step>
+        <el-step :title="$t('UI.单元程式')"></el-step>
+        <el-step :title="$t('UI.步骤 3')"></el-step>
       </el-steps> -->
       <div :style="{'margin-top':'10px',height: $store.state.maxTableHeight+38+52-31-10+'px','overflow-y':'auto','overflow-x':'hidden'}">
         <div style="height:calc(100% - 1px);box-sizing:border-box">
           <el-form ref="form" :model="formDataR" label-width="100px" :rules="ruleFormR" v-loading="loading" style="height: 100%;">
-            <el-row style="height:40px;line-height:40px;width:100%;font-size:14px;font-weight:bold;position:relative">基本信息
-              <el-button class="save-btn" @click="saveEditR" :loading="edit_loadingR" v-if="canEdit" :disabled="DisabledBtn(suffix+'Edit')">保存</el-button>
+            <el-row style="height:40px;line-height:40px;width:100%;font-size:14px;font-weight:bold;position:relative">{{ $t('UI.基本信息') }}<el-button class="save-btn" @click="saveEditR" :loading="edit_loadingR" v-if="canEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
             </el-row>
             <div style="width:400px;margin:20px auto" v-if="!formDataR.RecipeProcedureId">
               <el-col :span="24">
-                <el-form-item label="程式:" prop="ProcedureId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProcedureId" clearable :disabled="!canEdit">
+                <el-form-item :label="$t('UI.程式') + ':'" prop="ProcedureId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.ProcedureId" clearable :disabled="!canEdit">
                     <el-option v-for="item in ProcedureList" :key="item.ProcedureId" :value="item.ProcedureId" :label="item.ProcedureName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="产品:" prop="ProductId" :disabled="!canEdit">
-                  <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
+                <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId" :disabled="!canEdit">
+                  <el-input :placeholder="$t('UI.请选择')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
                     <template #append>
                       <el-button @click="showProduct()" icon="el-icon-search"></el-button>
                     </template>
@@ -38,36 +37,36 @@
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="24">
-                <el-form-item label="物料清单:" prop="BomId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.BomId" clearable :disabled="!canEdit">
+                <el-form-item :label="$t('UI.物料清单') + ':'" prop="BomId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.BomId" clearable :disabled="!canEdit">
                     <el-option v-for="item in BomList" :key="item.BomId" :value="item.BomId" :label="item.BomName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="生产中心:" prop="WorkCenterId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.WorkCenterId" clearable :disabled="!canEdit" @change="selectWorkCenter()">
+                <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.WorkCenterId" clearable :disabled="!canEdit" @change="selectWorkCenter()">
                     <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="工艺:" prop="ProcessId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProcessId" clearable :disabled="!canEdit">
+                <el-form-item :label="$t('UI.工艺') + ':'" prop="ProcessId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.ProcessId" clearable :disabled="!canEdit">
                     <el-option v-for="item in ProcessList" :key="item.ProcessId" :value="item.ProcessId" :label="item.ProcessName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col> -->
               <el-col :span="24">
-                <el-form-item label="配方版本:" prop="RecipeVersion">
-                  <el-input v-model="formDataR.RecipeVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                <el-form-item :label="$t('UI.配方版本') + ':'" prop="RecipeVersion">
+                  <el-input v-model="formDataR.RecipeVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </el-form-item>
               </el-col>
             </div>
             <el-row style="border-bottom: 1px solid #f0f0f0;width:100%" v-if="formDataR.RecipeProcedureId">
               <el-col :span="5">
-                <el-form-item label="产品:" prop="ProductId" :disabled="!canEdit">
-                  <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
+                <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId" :disabled="!canEdit">
+                  <el-input :placeholder="$t('UI.请选择')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
                     <template #append>
                       <el-button @click="showProduct()" icon="el-icon-search"></el-button>
                     </template>
@@ -75,63 +74,63 @@
                 </el-form-item>
               </el-col>
               <!-- <el-col :span="5">
-                <el-form-item label="物料清单:" prop="BomId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.BomId" clearable :disabled="!canEdit">
+                <el-form-item :label="$t('UI.物料清单') + ':'" prop="BomId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.BomId" clearable :disabled="!canEdit">
                     <el-option v-for="item in BomList" :key="item.BomId" :value="item.BomId" :label="item.BomName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="5">
-                <el-form-item label="生产中心:" prop="WorkCenterId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.WorkCenterId" clearable :disabled="!canEdit" @change="selectWorkCenter()">
+                <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.WorkCenterId" clearable :disabled="!canEdit" @change="selectWorkCenter()">
                     <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="5">
-                <el-form-item label="工艺:" prop="ProcessId" :disabled="!canEdit">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProcessId" clearable :disabled="!canEdit">
+                <el-form-item :label="$t('UI.工艺') + ':'" prop="ProcessId" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.ProcessId" clearable :disabled="!canEdit">
                     <el-option v-for="item in ProcessList" :key="item.ProcessId" :value="item.ProcessId" :label="item.ProcessName"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col> -->
               <el-col :span="4">
-                <el-form-item label="配方版本:" prop="RecipeVersion">
-                  <el-input v-model="formDataR.RecipeVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                <el-form-item :label="$t('UI.配方版本') + ':'" prop="RecipeVersion">
+                  <el-input v-model="formDataR.RecipeVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </el-form-item>
               </el-col>
             </el-row>
             <el-tabs style="width:600px;margin:20px auto" v-model="activeName">
-              <el-tab-pane name="first" label="参数">
+              <el-tab-pane name="first" :label="$t('UI.参数')">
                 <div class="border" style="margin-top: 10px;">
-                  <el-table height="200" :data="formDataR.RecipeParamItem" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                    <el-table-column prop="ParamId" label="参数">
+                  <el-table height="200" :data="formDataR.RecipeParamItem" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                    <el-table-column prop="ParamId" :label="$t('UI.参数')">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
-                    <el-table-column label="参数值">
+                    <el-table-column :label="$t('UI.参数值')">
                       <template #default="scope">
                         <el-input v-model="scope.row.ParamValue" :disabled="!canEdit"></el-input>
                       </template>
                     </el-table-column>
-                    <el-table-column prop="TagId" label="点位">
+                    <el-table-column prop="TagId" :label="$t('UI.点位')">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in TagList" :key="index" :value="item.TagId" :label="item.TagName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" fixed="right">
                       <template #header>
-                        <el-tooltip content="添加" placement="right">
+                        <el-tooltip :content="$t('UI.添加')" placement="right">
                           <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addParamR()"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
-                        <el-tooltip content="删除" placement="right">
+                        <el-tooltip :content="$t('UI.删除')" placement="right">
                           <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteParamR(scope.$index, scope.row)"></el-button>
                         </el-tooltip>
                       </template>
@@ -142,8 +141,7 @@
             </el-tabs>
             <el-row style="width:100%;height:calc(100% - 82px - 265px)" v-if="formDataR.RecipeProcedureId">
               <el-col :span="5" style="border-right: 1px solid #f0f0f0;padding:15px 15px 0 0">
-                <div class="top-item-content" v-if="formDataR.RecipeProcedureId">单元程式
-                  <el-button class="tree-con-btn" size="small" @click.stop="handleAddN('UnitProcedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">添加</el-button>
+                <div class="top-item-content" v-if="formDataR.RecipeProcedureId">{{ $t('UI.单元程式') }}<el-button class="tree-con-btn" size="small" @click.stop="handleAddN('UnitProcedure')" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">{{ $t('UI.添加') }}</el-button>
                 </div>
                 <div :class="tabIndex==index?'tab-item tab-item-current':'tab-item'" v-for="item,index in TableProcessStageList" :key="index" @click="clickTab(item,index)">{{item.ProcessStageName}} </div>
               </el-col>
@@ -158,37 +156,37 @@
                           <el-button text @click.stop="deleteRowN('UnitProcedure',item)" class="table-btn" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit"><i class="el-icon-delete"></i></el-button>
                         </span>
                       </template>
-                      <div class="top-item-content">参数 </div>
-                      <el-table height="200" :data="formDataR.RecipeParamItem" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                        <el-table-column prop="ParamName" label="参数">
+                      <div class="top-item-content">{{ $t('UI.参数') }}</div>
+                      <el-table height="200" :data="formDataR.RecipeParamItem" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                        <el-table-column prop="ParamName" :label="$t('UI.参数')">
                         </el-table-column>
-                        <el-table-column prop="ParamValue" label="参数值">
+                        <el-table-column prop="ParamValue" :label="$t('UI.参数值')">
                         </el-table-column>
-                        <el-table-column prop="TagName" label="点位">
+                        <el-table-column prop="TagName" :label="$t('UI.点位')">
                         </el-table-column>
                       </el-table>
-                      <!-- <div class="top-item-content">操作
-                        <el-button class="tree-con-btn" size="small" @click.stop="handleAddN('Operation',item)" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">添加</el-button>
+                      <!-- <div class="top-item-content">{{ $t('UI.操作') }}
+                        <el-button class="tree-con-btn" size="small" @click.stop="handleAddN('Operation',item)" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">{{ $t('UI.添加') }}</el-button>
                       </div>
                       <div class="tab-item1" v-for="itemo,indexo in item.RecipeOperation" :key="indexo">
                         <div style="display:flex; justify-content: space-between;margin-bottom:8px">
                           {{itemo.ProcessOperationName}}
                           <span>
-                            <el-button text @click.stop="handleAddN('Phase',itemo,item)" class="table-btn" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">添加阶段</el-button>
-                            <el-button text @click.stop="handleEditN('Operation',itemo)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')" v-if="canEdit">编辑操作</el-button>
-                            <el-button text @click.stop="deleteRowN('Operation',itemo)" class="table-btn" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">删除操作</el-button>
+                            <el-button text @click.stop="handleAddN('Phase',itemo,item)" class="table-btn" :disabled="DisabledBtn(suffix+'Add')" v-if="canEdit">{{ $t('UI.添加阶段') }}</el-button>
+                            <el-button text @click.stop="handleEditN('Operation',itemo)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')" v-if="canEdit">{{ $t('UI.编辑操作') }}</el-button>
+                            <el-button text @click.stop="deleteRowN('Operation',itemo)" class="table-btn" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t('UI.删除操作') }}</el-button>
                           </span>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;">
                           <div class=" tab-item2" v-for="itemp,indexp in itemo.RecipePhase" :key="indexp">
                             <div style="width:calc(100% - 30px)">
-                              <div>工艺动作：<span class="text-grey">{{itemp.ProcessActionName}}</span></div>
-                              <div>阶段：<span class="text-grey">{{itemp.PhaseName}}</span></div>
-                              <div>物料：<span class="text-grey">{{itemp.RecipeInputItem.map(a => { return a.MaterialName }).join(',')}}</span></div>
+                              <div>{{ $t('UI.工艺动作') }}：<span class="text-grey">{{itemp.ProcessActionName}}</span></div>
+                              <div>{{ $t('UI.阶段') }}：<span class="text-grey">{{itemp.PhaseName}}</span></div>
+                              <div>{{ $t('UI.物料') }}：<span class="text-grey">{{itemp.RecipeInputItem.map(a => { return a.MaterialName }).join(',')}}</span></div>
                             </div>
                             <div style="width:30px">
-                              <div><el-button text @click.stop="handleEditN('Phase',itemp)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')" v-if="canEdit">编辑</el-button></div>
-                              <div><el-button text @click.stop="deleteRowN('Phase',itemp)" class="table-btn" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">删除</el-button></div>
+                              <div><el-button text @click.stop="handleEditN('Phase',itemp)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')" v-if="canEdit">{{ $t('UI.编辑') }}</el-button></div>
+                              <div><el-button text @click.stop="deleteRowN('Phase',itemp)" class="table-btn" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t('UI.删除') }}</el-button></div>
                             </div>
                           </div>
                         </div>
@@ -207,50 +205,50 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10" v-if="addType=='UnitProcedure'">
           <el-col :span="24">
-            <el-form-item label="工艺阶段:" prop="ProcessStageId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessStageId" clearable :disabled="!canEdit" @change="selectProcessStage()">
+            <el-form-item :label="$t('UI.工艺阶段') + ':'" prop="ProcessStageId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessStageId" clearable :disabled="!canEdit" @change="selectProcessStage()">
                 <el-option v-for="item in ProcessStageList" :key="item.ProcessStageId" :value="item.ProcessStageId" :label="item.ProcessStageName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="生产单元:" prop="WorkUnitId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.WorkUnitId" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.生产单元') + ':'" prop="WorkUnitId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.WorkUnitId" clearable :disabled="!canEdit">
                 <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-tabs v-model="activeName">
-            <el-tab-pane name="first" label="参数">
+            <el-tab-pane name="first" :label="$t('UI.参数')">
               <div class="border" style="margin-top: 10px;">
-                <el-table :data="formData.RecipeParamItem" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                  <el-table-column prop="ParamId" label="参数">
+                <el-table :data="formData.RecipeParamItem" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                  <el-table-column prop="ParamId" :label="$t('UI.参数')">
                     <template #default="scope">
-                      <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                      <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')">
                         <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                       </el-select>
                     </template>
                   </el-table-column>
-                  <el-table-column label="参数值">
+                  <el-table-column :label="$t('UI.参数值')">
                     <template #default="scope">
                       <el-input v-model="scope.row.ParamValue" :disabled="!canEdit"></el-input>
                     </template>
                   </el-table-column>
-                  <el-table-column prop="TagId" label="点位">
+                  <el-table-column prop="TagId" :label="$t('UI.点位')">
                     <template #default="scope">
-                      <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                      <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.请选择')">
                         <el-option v-for="(item, index) in TagList" :key="index" :value="item.TagId" :label="item.TagName"></el-option>
                       </el-select>
                     </template>
                   </el-table-column>
                   <el-table-column align="center" width="100" fixed="right">
                     <template #header>
-                      <el-tooltip content="添加" placement="right">
+                      <el-tooltip :content="$t('UI.添加')" placement="right">
                         <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addParam()"></el-button>
                       </el-tooltip>
                     </template>
                     <template #default="scope">
-                      <el-tooltip content="删除" placement="right">
+                      <el-tooltip :content="$t('UI.删除')" placement="right">
                         <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteParam(scope.$index, scope.row)"></el-button>
                       </el-tooltip>
                     </template>
@@ -262,15 +260,15 @@
         </el-row>
         <el-row :gutter="10" v-if="addType=='Operation'">
           <el-col :span="24">
-            <el-form-item label="单元程式:" prop="RecipeUnitProcedureId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.RecipeUnitProcedureId" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.单元程式') + ':'" prop="RecipeUnitProcedureId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.RecipeUnitProcedureId" clearable :disabled="!canEdit">
                 <el-option v-for="item in FormRecipeUnitProcedure" :key="item.RecipeUnitProcedureId" :value="item.RecipeUnitProcedureId" :label="item.ProcessStageName+' '+item.WorkUnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="工艺操作:" prop="ProcessOperationId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessOperationId" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.工艺操作') + ':'" prop="ProcessOperationId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessOperationId" clearable :disabled="!canEdit">
                 <el-option v-for="item in ProcessOperationList" :key="item.ProcessOperationId" :value="item.ProcessOperationId" :label="item.ProcessOperationName"></el-option>
               </el-select>
             </el-form-item>
@@ -278,91 +276,91 @@
         </el-row>
         <el-row :gutter="10" v-if="addType=='Phase'">
           <el-col :span="24">
-            <el-form-item label="操作:" prop="RecipeOperationId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.RecipeOperationId" :disabled="!canEdit" @change="selectRecipeOperation()">
+            <el-form-item :label="$t('UI.操作') + ':'" prop="RecipeOperationId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.RecipeOperationId" :disabled="!canEdit" @change="selectRecipeOperation()">
                 <el-option v-for="item in FormRecipeOperation" :key="item.RecipeOperationId" :value="item.RecipeOperationId" :label="item.ProcessStageName+' '+item.WorkUnitName+' '+item.ProcessOperationName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="工艺动作:" prop="ProcessActionId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessActionId" clearable :disabled="!canEdit" @change="selectProcessAction()">
+            <el-form-item :label="$t('UI.工艺动作') + ':'" prop="ProcessActionId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessActionId" clearable :disabled="!canEdit" @change="selectProcessAction()">
                 <el-option v-for="item in ProcessActionList" :key="item.ProcessActionId" :value="item.ProcessActionId" :label="item.ProcessActionName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="阶段:" prop="PhaseId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.PhaseId" clearable :disabled="!canEdit" @change="selectPhase()">
+            <el-form-item :label="$t('UI.阶段') + ':'" prop="PhaseId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.PhaseId" clearable :disabled="!canEdit" @change="selectPhase()">
                 <el-option v-for="item in PhaseList" :key="item.PhaseId" :value="item.PhaseId" :label="item.PhaseName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-tabs v-model="activeName">
-              <el-tab-pane name="first" label="物料">
+              <el-tab-pane name="first" :label="$t('UI.物料')">
                 <div class="border" style="margin-top: 10px;">
-                  <el-table :data="formData.RecipeInputItem" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                    <el-table-column prop="MaterialId" label="物料" width="140px">
+                  <el-table :data="formData.RecipeInputItem" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                    <el-table-column prop="MaterialId" :label="$t('UI.物料')" width="140px">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.MaterialId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectMaterial(scope.row)">
+                        <el-select :disabled="!canEdit" v-model="scope.row.MaterialId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectMaterial(scope.row)">
                           <el-option v-for="(item, index) in MaterialList" :key="index" :value="item.MaterialId" :label="item.MaterialName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
-                    <el-table-column label="分子">
+                    <el-table-column :label="$t('UI.分子')">
                       <template #default="scope">
                         <el-input-number :min="0" :precision="0" :controls="false" v-model="scope.row.NQuantity" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="分母">
+                    <el-table-column :label="$t('UI.分母')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.DQuantity" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="固定下限">
+                    <el-table-column :label="$t('UI.固定下限')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.FixedToleranceMinus" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="固定上限">
+                    <el-table-column :label="$t('UI.固定上限')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.FixedTolerancePlus" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="浮动下限">
+                    <el-table-column :label="$t('UI.浮动下限')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.RatioToleranceMinus" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="浮动上限">
+                    <el-table-column :label="$t('UI.浮动上限')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.RatioTolerancePlus" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="损耗率">
+                    <el-table-column :label="$t('UI.损耗率')">
                       <template #default="scope">
                         <el-input-number :min="0" :controls="false" v-model="scope.row.WastageRate" :disabled="!canEdit">
                         </el-input-number>
                       </template>
                     </el-table-column>
-                    <el-table-column label="是否拆包">
+                    <el-table-column :label="$t('UI.是否拆包')">
                       <template #default="scope">
                         <el-switch v-model="scope.row.IsSplitPack" :disabled="!canEdit"></el-switch>
                       </template>
                     </el-table-column>
-                    <el-table-column label="关键物料">
+                    <el-table-column :label="$t('UI.关键物料')">
                       <template #default="scope">
                         <el-switch v-model="scope.row.IsKeyMaterial" :disabled="!canEdit"></el-switch>
                       </template>
                     </el-table-column>
-                    <el-table-column label="备注">
+                    <el-table-column :label="$t('UI.备注')">
                       <template #default="scope">
                         <el-input v-model="scope.row.Memo" :disabled="!canEdit">
                         </el-input>
@@ -370,12 +368,12 @@
                     </el-table-column>
                     <el-table-column align="center" width="100" fixed="right">
                       <template #header>
-                        <el-tooltip content="添加" placement="right">
+                        <el-tooltip :content="$t('UI.添加')" placement="right">
                           <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addInput()"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
-                        <el-tooltip content="删除" placement="right">
+                        <el-tooltip :content="$t('UI.删除')" placement="right">
                           <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteInput(scope.$index, scope.row)"></el-button>
                         </el-tooltip>
                       </template>
@@ -383,36 +381,36 @@
                   </el-table>
                 </div>
               </el-tab-pane>
-              <el-tab-pane name="second" label="参数">
+              <el-tab-pane name="second" :label="$t('UI.参数')">
                 <div class="border" style="margin-top: 10px;">
-                  <el-table :data="formData.RecipeParamItem" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                    <el-table-column prop="ParamId" label="参数">
+                  <el-table :data="formData.RecipeParamItem" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                    <el-table-column prop="ParamId" :label="$t('UI.参数')">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
-                    <el-table-column label="参数值">
+                    <el-table-column :label="$t('UI.参数值')">
                       <template #default="scope">
                         <el-input v-model="scope.row.ParamValue" :disabled="!canEdit"></el-input>
                       </template>
                     </el-table-column>
-                    <el-table-column prop="TagId" label="点位">
+                    <el-table-column prop="TagId" :label="$t('UI.点位')">
                       <template #default="scope">
-                        <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <el-select :disabled="!canEdit" v-model="scope.row.TagId" filterable clearable :placeholder="$t('UI.请选择')">
                           <el-option v-for="(item, index) in TagList" :key="index" :value="item.TagId" :label="item.TagName"></el-option>
                         </el-select>
                       </template>
                     </el-table-column>
                     <el-table-column align="center" width="100" fixed="right">
                       <template #header>
-                        <el-tooltip content="添加" placement="right">
+                        <el-tooltip :content="$t('UI.添加')" placement="right">
                           <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addParam()"></el-button>
                         </el-tooltip>
                       </template>
                       <template #default="scope">
-                        <el-tooltip content="删除" placement="right">
+                        <el-tooltip :content="$t('UI.删除')" placement="right">
                           <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteParam(scope.$index, scope.row)"></el-button>
                         </el-tooltip>
                       </template>
@@ -426,8 +424,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -453,45 +451,45 @@ export default {
       formDataR: { RecipeParamItem: [] },
       ruleFormR: {
         ProcedureId: [
-          { required: true, message: "请选择程式", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择程式'), trigger: "change" }
         ],
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         BomId: [
-          { required: true, message: "请选择物料清单", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择物料清单'), trigger: "change" }
         ],
         RecipeVersion: [
-          { required: true, message: "请填写配方版本", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写配方版本'), trigger: "change" }
         ],
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         ProcessId: [
-          { required: true, message: "请选择工艺", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工艺'), trigger: "change" }
         ],
       },
       ruleForm: {
         ProcessStageId: [
-          { required: true, message: "请选择工艺阶段", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工艺阶段'), trigger: "change" }
         ],
         WorkUnitId: [
-          { required: true, message: "请选择生产单元", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产单元'), trigger: "change" }
         ],
         ProcessOperationId: [
-          { required: true, message: "请选择工艺操作", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工艺操作'), trigger: "change" }
         ],
         PhaseId: [
-          { required: true, message: "请选择阶段", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择阶段'), trigger: "change" }
         ],
         ProcessActionId: [
-          { required: true, message: "请选择工艺动作", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工艺动作'), trigger: "change" }
         ],
         RecipeOperationId: [
-          { required: true, message: "请选择操作", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择操作'), trigger: "change" }
         ],
         RecipeUnitProcedureId: [
-          { required: true, message: "请选择单元程式", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择单元程式'), trigger: "change" }
         ],
       },
       canEdit: false,
@@ -524,17 +522,17 @@ export default {
     if (this.$route.query.id) {
       if (this.$route.query.show) {
         this.canEdit = false
-        this.name = "查看"
+        this.name = this.$t('UI.查看')
       } else {
         this.canEdit = true
-        this.name = "编辑"
+        this.name = this.$t('UI.编辑')
 
       }
       this.formDataR.RecipeProcedureId = this.$route.query.id
       this.getDetail()
     } else {
       this.canEdit = true
-      this.name = "新增"
+      this.name = this.$t('UI.新增')
     }
     // this.getWorkCenterList()
     // this.getProcess()
@@ -581,7 +579,7 @@ export default {
       this.$forceUpdate();
       this.$nextTick(function () {
         if (type == 'UnitProcedure') {
-          this.dialogName = "新增配方单元程式";
+          this.dialogName = this.$t('UI.新增配方单元程式');
           this.formData = {
             RecipeProcedureId: this.formDataR.RecipeProcedureId,
             Memo: ""
@@ -591,7 +589,7 @@ export default {
           this.getProcessStageList(this.formDataR.ProcessId)
         }
         if (type == "Operation") {
-          this.dialogName = "新增配方操作";
+          this.dialogName = this.$t('UI.新增配方操作');
           this.FormRecipeUnitProcedure = this.RecipeUnitProcedure.filter(a => { return a.ProcessStageId == item.ProcessStageId })
           this.formData = {
             RecipeUnitProcedureId: item.RecipeUnitProcedureId,
@@ -601,7 +599,7 @@ export default {
           this.getProcessOperationList(item.ProcessStageId)
         }
         if (type == "Phase") {
-          this.dialogName = "新增配方阶段";
+          this.dialogName = this.$t('UI.新增配方阶段');
           let arr = this.RecipeUnitProcedure.filter(a => { return a.ProcessStageId == item1.ProcessStageId })
           let json = []
           arr.forEach(a1 => {
@@ -642,7 +640,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = type == "UnitProcedure" ? "编辑配方单元程式" : type == "Operation" ? "编辑配方操作" : type == "Phase" ? "编辑配方阶段" : "";
+      this.dialogName = type == "UnitProcedure" ? this.$t('UI.编辑配方单元程式') : type == "Operation" ? this.$t('UI.编辑配方操作') : type == "Phase" ? this.$t('UI.编辑配方阶段') : "";
       this.editVisible = true;
       this.edit_loading = false
       this.addType = type
@@ -733,15 +731,15 @@ export default {
           if (this.addType == "UnitProcedure") {
             for (let i = 0; i < this.formData.RecipeParamItem.length; i++) {
               if (!this.formData.RecipeParamItem[i].ParamId) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，参数不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数不能为空'))
                 return
               }
               if (!this.formData.RecipeParamItem[i].ParamValue) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，参数值不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数值不能为空'))
                 return
               }
               if (!this.formData.RecipeParamItem[i].TagId) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，点位不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，点位不能为空'))
                 return
               }
             }
@@ -757,29 +755,29 @@ export default {
           if (this.addType == "Phase") {
             for (let i = 0; i < this.formData.RecipeParamItem.length; i++) {
               if (!this.formData.RecipeParamItem[i].ParamId) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，参数不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数不能为空'))
                 return
               }
               if (!this.formData.RecipeParamItem[i].ParamValue) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，参数值不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数值不能为空'))
                 return
               }
               if (!this.formData.RecipeParamItem[i].TagId) {
-                this.$message.warning("配方参数第" + (i + 1) + "行，点位不能为空")
+                this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，点位不能为空'))
                 return
               }
             }
             for (let i = 0; i < this.formData.RecipeInputItem.length; i++) {
               if (!this.formData.RecipeInputItem[i].MaterialId) {
-                this.$message.warning("配方投料第" + (i + 1) + "行，物料不能为空")
+                this.$message.warning(this.$t('UI.配方投料第') + (i + 1) + this.$t('UI.行，物料不能为空'))
                 return
               }
               if (!this.formData.RecipeInputItem[i].NQuantity) {
-                this.$message.warning("配方投料第" + (i + 1) + "行，分子大于0 ")
+                this.$message.warning(this.$t('UI.配方投料第') + (i + 1) + this.$t('UI.行，分子大于0'))
                 return
               }
               if (!this.formData.RecipeInputItem[i].DQuantity) {
-                this.$message.warning("配方投料第" + (i + 1) + "行，分母大于0")
+                this.$message.warning(this.$t('UI.配方投料第') + (i + 1) + this.$t('UI.行，分母大于0'))
                 return
               }
             }
@@ -794,7 +792,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getDetail()
             } else {
@@ -1151,7 +1149,7 @@ export default {
           this.TableWorkUnitList = WorkUnitList
           this.getTableWorkUnit()
           console.log(this.TableProcessStageList, this.TableWorkUnitList)
-          // this.treeData = [{ "ProductId": 1, "ProductCode": 1, "ProductName": "产品1", "BomId": 1, "BomCode": 1, "BomName": "Bom1", "RecipeProcedureStatus": 100, "RecipeVersion": "A", "Bom": null, "Product": null, "RecipeProcedureId": 2, "WorkCenterId": 2, "WorkCenterCode": 2, "WorkCenterName": "生产中心2", "ProcessId": 1, "ProcessCode": 1, "ProcessName": "工艺1", "Process": null, "Recipe": null, "RecipeUnitProcedure": [{ "RecipeUnitProcedureId": 1, "RecipeProcedureId": 2, "ProcessStageId": 1, "ProcessStageCode": 1, "ProcessStageName": "工艺阶段1", "WorkUnitId": 2, "WorkUnitName": "生产单元2", "ProcessStage": null, "RecipeOperation": [{ "RecipeOperationId": 1, "RecipeUnitProcedureId": 1, "ProcessOperationId": 4, "ProcessOperationName": "工艺操作1", "ProcessOperation": null, "RecipePhase": [{ "RecipePhaseId": 1, "RecipeOperationId": 1, "PhaseId": 2, "PhaseName": "阶段1", "ProcessActionId": 4, "ProcessActionName": "动作4", "Phase": null, "ProcessAction": null, "RecipeInputItem": [{ "RecipeinputItemId": 1, "RecipePhaseId": 1, "MaterialId": 1, "MaterialName": "物料1", "NQuantity": 1.000000, "DQuantity": 1.000000, "FixedToleranceMinus": 0.000000, "FixedTolerancePlus": 0.000000, "RatioToleranceMinus": 0.000000, "RatioTolerancePlus": 0.000000, "WastageRate": 0.000000, "IsSplitPack": true, "IsKeyMaterial": true, "Memo": "", "Material": null, "RecipePhase": null }], "RecipeOperation": null, "RecipeParamItem": [{ "RecipeParamItemId": 1, "RecipePhaseId": 1, "ParamId": 3, "TagId": 3, "ParamName": "参数3", "TagName": "点位2", "ParamValue": "111", "Param": null, "RecipePhase": null, "Tag": null }] }], "RecipeUnitProcedure": null }], "RecipeProcedure": null, "WorkUnit": null }], "WorkCenter": null }]
+          // this.treeData = [{ "ProductId": 1, "ProductCode": 1, "ProductName": this.$t('UI.产品1'), "BomId": 1, "BomCode": 1, "BomName": "Bom1", "RecipeProcedureStatus": 100, "RecipeVersion": "A", "Bom": null, "Product": null, "RecipeProcedureId": 2, "WorkCenterId": 2, "WorkCenterCode": 2, "WorkCenterName": this.$t('UI.生产中心2'), "ProcessId": 1, "ProcessCode": 1, "ProcessName": this.$t('UI.工艺1'), "Process": null, "Recipe": null, "RecipeUnitProcedure": [{ "RecipeUnitProcedureId": 1, "RecipeProcedureId": 2, "ProcessStageId": 1, "ProcessStageCode": 1, "ProcessStageName": this.$t('UI.工艺阶段1'), "WorkUnitId": 2, "WorkUnitName": this.$t('UI.生产单元2'), "ProcessStage": null, "RecipeOperation": [{ "RecipeOperationId": 1, "RecipeUnitProcedureId": 1, "ProcessOperationId": 4, "ProcessOperationName": this.$t('UI.工艺操作1'), "ProcessOperation": null, "RecipePhase": [{ "RecipePhaseId": 1, "RecipeOperationId": 1, "PhaseId": 2, "PhaseName": this.$t('UI.阶段1'), "ProcessActionId": 4, "ProcessActionName": this.$t('UI.动作4'), "Phase": null, "ProcessAction": null, "RecipeInputItem": [{ "RecipeinputItemId": 1, "RecipePhaseId": 1, "MaterialId": 1, "MaterialName": this.$t('UI.物料1'), "NQuantity": 1.000000, "DQuantity": 1.000000, "FixedToleranceMinus": 0.000000, "FixedTolerancePlus": 0.000000, "RatioToleranceMinus": 0.000000, "RatioTolerancePlus": 0.000000, "WastageRate": 0.000000, "IsSplitPack": true, "IsKeyMaterial": true, "Memo": "", "Material": null, "RecipePhase": null }], "RecipeOperation": null, "RecipeParamItem": [{ "RecipeParamItemId": 1, "RecipePhaseId": 1, "ParamId": 3, "TagId": 3, "ParamName": this.$t('UI.参数3'), "TagName": this.$t('UI.点位2'), "ParamValue": "111", "Param": null, "RecipePhase": null, "Tag": null }] }], "RecipeUnitProcedure": null }], "RecipeProcedure": null, "WorkUnit": null }], "WorkCenter": null }]
           this.treeData = [result]
           this.treeData.forEach(item0 => {
             item0.id = "RecipeProcedure" + item0.RecipeProcedureId + "Product" + item0.ProductId
@@ -1182,15 +1180,15 @@ export default {
           var doc = this;
           for (let i = 0; i < this.formDataR.RecipeParamItem.length; i++) {
             if (!this.formDataR.RecipeParamItem[i].ParamId) {
-              this.$message.warning("配方参数第" + (i + 1) + "行，参数不能为空")
+              this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数不能为空'))
               return
             }
             if (!this.formDataR.RecipeParamItem[i].ParamValue) {
-              this.$message.warning("配方参数第" + (i + 1) + "行，参数值不能为空")
+              this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，参数值不能为空'))
               return
             }
             if (!this.formDataR.RecipeParamItem[i].TagId) {
-              this.$message.warning("配方参数第" + (i + 1) + "行，点位不能为空")
+              this.$message.warning(this.$t('UI.配方参数第') + (i + 1) + this.$t('UI.行，点位不能为空'))
               return
             }
           }
@@ -1207,7 +1205,7 @@ export default {
                 doc.formDataR.RecipeProcedureId = JSON.parse(res.data)
               }
               doc.getDetail()
-              doc.$message.success(doc.$t("UI.Msg_System_Success"))
+              doc.$message.success(doc.$t("UI.保存成功"))
             }
             else {
               doc.$message.error(doc.resMessage(res))
@@ -1223,7 +1221,7 @@ export default {
           let url = "/api/ProcessMgmt/DeleteRecipeUnitProcedureById";
           doc.$http.get(url, { id: row.RecipeUnitProcedureId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDetail();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1234,7 +1232,7 @@ export default {
           let url = "/api/RecipeOperation/DeleteByID";
           doc.$http.get(url, { id: row.RecipeOperationId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDetail();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1245,7 +1243,7 @@ export default {
           let url = "/api/RecipePhase/DeleteByID";
           doc.$http.get(url, { id: row.RecipePhaseId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDetail();
             } else {
               doc.$message.error(doc.resMessage(res));

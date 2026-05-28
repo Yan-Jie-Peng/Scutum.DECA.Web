@@ -3,32 +3,30 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="MaintenanceItemCode" label="项目编码">
+          <el-table-column prop="MaintenanceItemCode" :label="$t('UI.项目编码')">
           </el-table-column>
-          <el-table-column prop="MaintenanceItemName" label="项目名称">
+          <el-table-column prop="MaintenanceItemName" :label="$t('UI.项目名称')">
           </el-table-column>
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -45,23 +43,23 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="项目编码:" prop="MaintenanceItemCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.MaintenanceItemCode">
+            <el-form-item :label="$t('UI.项目编码') + ':'" prop="MaintenanceItemCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.MaintenanceItemCode">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="项目名称" prop="MaintenanceItemName">
-              <el-input v-model="formData.MaintenanceItemName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.项目名称')" prop="MaintenanceItemName">
+              <el-input v-model="formData.MaintenanceItemName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="值类型" prop="ValueType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ValueType" clearable>
+            <el-form-item :label="$t('UI.值类型')" prop="ValueType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ValueType" clearable>
                 <el-option v-for="(item) in ValueTypeList" :key="item.key" :value="item.key" :label="item.value">
                 </el-option>
               </el-select>
@@ -70,7 +68,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -78,8 +76,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -98,11 +96,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "MaintenanceItemCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MaintenanceItemName"
         }
       ],
@@ -123,13 +121,13 @@ export default {
       tableData: [],
       ruleForm: {
         MaintenanceItemCode: [
-          { required: true, message: "请输入项目编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入项目编码'), trigger: "change" }
         ],
         MaintenanceItemName: [
-          { required: true, message: "请输入项目名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入项目名称'), trigger: "change" }
         ],
         ValueType: [
-          { required: true, message: "请输入值类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入值类型'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -235,7 +233,7 @@ export default {
         var url = "/api/MoldMaintenanceItem/DeleteById";
         doc.$http.get(url, { id: row.MoldMaintenanceItemId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -253,7 +251,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -275,7 +273,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.MoldMaintenanceItemId) {//新增
                 doc.searchData.PageIndex = 1;
@@ -308,7 +306,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

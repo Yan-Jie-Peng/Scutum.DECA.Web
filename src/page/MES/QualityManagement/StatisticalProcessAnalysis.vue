@@ -6,42 +6,40 @@
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <div class="tab-out">
-                <div :class="currentTab=='7d'?'current-tab tab-item':'tab-item'" @click="clickTab('7d')">近7日</div>
-                <div :class="currentTab=='30d'?'current-tab tab-item':'tab-item'" @click="clickTab('30d')">近30日</div>
-                <div :class="currentTab=='tm'?'current-tab tab-item':'tab-item'" @click="clickTab('tm')">本月</div>
-                <div :class="currentTab=='ty'?'current-tab tab-item':'tab-item'" @click="clickTab('ty')">本年</div>
+                <div :class="currentTab=='7d'?'current-tab tab-item':'tab-item'" @click="clickTab('7d')">{{ $t('UI.近7日') }}</div>
+                <div :class="currentTab=='30d'?'current-tab tab-item':'tab-item'" @click="clickTab('30d')">{{ $t('UI.近30日') }}</div>
+                <div :class="currentTab=='tm'?'current-tab tab-item':'tab-item'" @click="clickTab('tm')">{{ $t('UI.本月') }}</div>
+                <div :class="currentTab=='ty'?'current-tab tab-item':'tab-item'" @click="clickTab('ty')">{{ $t('UI.本年') }}</div>
               </div>
             </div>
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate" :clearable="false">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate" :clearable="false">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
         <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" default-expand-all>
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
           <el-table-column type="expand">
             <template #default="{row}">
               <el-table max-height="400" :data="row.QcStatisticalProcessItem" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-                <el-table-column label="序号" width="55">
+                <el-table-column :label="$t('UI.序号')" width="55">
                   <template #default="{$index}">{{ $index + 1 }}</template>
                 </el-table-column>
-                <el-table-column label="产品编码" prop="InventoryCode"> </el-table-column>
-                <el-table-column label="产品名称" prop="InventoryName"> </el-table-column>
-                <el-table-column label="数量" prop="Qty"> </el-table-column>
+                <el-table-column :label="$t('UI.产品编码')" prop="InventoryCode"> </el-table-column>
+                <el-table-column :label="$t('UI.产品名称')" prop="InventoryName"> </el-table-column>
+                <el-table-column :label="$t('UI.数量')" prop="Qty"> </el-table-column>
               </el-table>
             </template>
           </el-table-column>
-          <el-table-column label="缺陷类型编码" prop="InspDefectCode"> </el-table-column>
-          <el-table-column label="缺陷类型名称" prop="InspDefectName"> </el-table-column>
-          <el-table-column label="数量" prop="Qty"> </el-table-column>
+          <el-table-column :label="$t('UI.缺陷类型编码')" prop="InspDefectCode"> </el-table-column>
+          <el-table-column :label="$t('UI.缺陷类型名称')" prop="InspDefectName"> </el-table-column>
+          <el-table-column :label="$t('UI.数量')" prop="Qty"> </el-table-column>
         </el-table>
       </div>
     </div>

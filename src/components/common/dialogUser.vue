@@ -1,11 +1,11 @@
 ﻿<template>
   <!-- 选用户 -->
   <div>
-    <el-dialog :title="title" class="dialog-medium" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" class="dialog-medium" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
       <el-form label-width="100px" v-loading="innerLoading">
         <div style="display:flex;justify-content:right;margin-bottom:10px">
-          <el-input placeholder="用户名称" style="width:200px;margin-right:10px" v-model="dialogSearch.UserName" clearable></el-input>
-          <el-button @click="InitData">查询</el-button>
+          <el-input :placeholder="$t('UI.用户名称')" style="width:200px;margin-right:10px" v-model="dialogSearch.UserName" clearable></el-input>
+          <el-button @click="InitData">{{ $t('UI.查询') }}</el-button>
         </div>
         <!--@*引用内容*@-->
         <div class="border reference">
@@ -13,7 +13,7 @@
           <el-checkbox-group v-model="checkUserList" size="default" :style="{height:$store.state.maxTableHeight -200+'px',overflow:'scroll'}">
             <el-checkbox v-for="item in DataDialogList" :label="item.UserId" :key="item.UserId" border>{{item.UserName}}</el-checkbox>
           </el-checkbox-group>
-          <!-- <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -200" row-key="UserId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <!-- <el-table class="dialogInventoryTableSingle" :data="DataDialogList" :height="$store.state.maxTableHeight -200" row-key="UserId" @selection-change="DataSelectChange" ref="refTableDialog" :empty-text="$t('UI.没有数据')">
             <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
             <el-table-column prop="UserCode" label="账号">
             </el-table-column>
@@ -27,8 +27,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -62,7 +62,7 @@ export default {
       default: false,
     },
     title: {
-      default: "选择用户"
+      default: 'UI.选择用户'
     },
     filters: {
       default: [],

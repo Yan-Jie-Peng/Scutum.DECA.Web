@@ -3,35 +3,33 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="KeyType" :label="$t('UI.Ctl_KeyType')">
+          <el-table-column prop="KeyType" :label="$t('UI.键类别')">
           </el-table-column>
-          <el-table-column prop="KeyName" :label="$t('UI.Ctl_KeyName')" width="250px">
+          <el-table-column prop="KeyName" :label="$t('UI.键名称')" width="250px">
           </el-table-column>
-          <el-table-column prop="KeyValue" :label="$t('UI.Ctl_KeyValue')">
+          <el-table-column prop="KeyValue" :label="$t('UI.键值')">
           </el-table-column>
-          <el-table-column prop="Description" show-overflow-tooltip :label="$t('UI.Ctl_Description')">
+          <el-table-column prop="Description" show-overflow-tooltip :label="$t('UI.描述')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -46,25 +44,25 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.Ctl_KeyType')" prop="KeyType">
-          <el-select v-model="formData.KeyType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" style="display:block">
+        <el-form-item :label="$t('UI.键类别')" prop="KeyType">
+          <el-select v-model="formData.KeyType" filterable clearable :placeholder="$t('UI.请选择')" style="display:block">
             <el-option v-for="(item, index) in KeyTypeList" :key="index" :value="item.Key" :label="item.Description"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_KeyName')" prop="KeyName">
-          <el-input v-model="formData.KeyName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.键名称')" prop="KeyName">
+          <el-input v-model="formData.KeyName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_KeyValue')" prop="KeyValue">
-          <el-input v-model="formData.KeyValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.键值')" prop="KeyValue">
+          <el-input v-model="formData.KeyValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Description')" prop="Description">
-          <el-input type="textarea" :autosize="{ minRows: 3 }" v-model="formData.Description" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+        <el-form-item :label="$t('UI.描述')" prop="Description">
+          <el-input type="textarea" :autosize="{ minRows: 3 }" v-model="formData.Description" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -82,18 +80,18 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "键名称",
+          label: this.$t('UI.键名称'),
           value: "KeyName"
         },
         {
-          label: "键值",
+          label: this.$t('UI.键值'),
           value: "KeyValue"
         }
       ],
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
-      dialogName: "系统设置",
+      dialogName: this.$t('UI.系统设置'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -107,13 +105,13 @@ export default {
       tableData: [],
       ruleForm: {
         KeyName: [
-          { required: true, message: "请输入键名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入键名称'), trigger: "change" }
         ],
         KeyValue: [
-          { required: true, message: "请输入键值", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入键值'), trigger: "change" }
         ],
         KeyType: [
-          { required: true, message: "请输入键类别", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入键类别'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -136,7 +134,7 @@ export default {
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.KeyTypeList = result
-          this.KeyTypeList = [{ Key: 1010, Description: "系统" }]
+          this.KeyTypeList = [{ Key: 1010, Description: this.$t('UI.系统') }]
         }
       });
     },
@@ -212,7 +210,7 @@ export default {
         var url = "/api/SystemSetting/DeleteById";
         doc.$http.get(url, { id: row.KeyId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
             if (row.KeyName == 'OperationManual') {
               bus.$emit('update-operation')
@@ -254,7 +252,7 @@ export default {
             : "/api/SystemSetting/Create";
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.KeyId) {
                 doc.searchData.PageIndex = 1;

@@ -3,35 +3,33 @@
     <div>
       <div class="t-search-box" v-if="listVisible">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <!-- <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type="primary">{{$t('UI.Func_Create_Title')}}</el-button> -->
+          <!-- <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')" type="primary">{{$t('UI.添加')}}</el-button> -->
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ 'max-height': $store.state.maxTableHeight-200 + 'px' }">
         <el-table :height="$store.state.maxTableHeight-200" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" v-if="editVisible&&listVisible">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="RequestTypeName" :label="$t('UI.Ctl_RequestPolicy_RequestType_Title')">
+          <el-table-column prop="RequestTypeName" :label="$t('UI.呼叫类型')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #header>
-              <el-tooltip :content="$t('UI.Ctl_RequestType_Add_Title')" placement="right">
+              <el-tooltip :content="$t('UI.添加呼叫类型')" placement="right">
                 <el-button circle icon="el-icon-plus" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')"></el-button>
               </el-tooltip>
             </template>
             <template #default="scope">
-              <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="right">
+              <el-tooltip :content="$t('UI.编辑')" placement="right">
                 <el-button circle v-show="!scope.row.isEdit" icon="el-icon-edit-outline" class="itemBtn" :disabled="DisabledBtn(suffix+'Edit')" @click="handleEdit(scope.$index, scope.row)"></el-button>
               </el-tooltip>
-              <el-tooltip :content="$t('UI.Ctl_Delete_Title')" placement="right">
+              <el-tooltip :content="$t('UI.删除')" placement="right">
                 <el-button circle v-show="!scope.row.isEdit" class="itemBtn" icon="el-icon-delete" :disabled="DisabledBtn(suffix+'Delete')" @click="deleteRow(scope.$index, scope.row)"></el-button>
               </el-tooltip>
 
@@ -41,8 +39,8 @@
         <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm" v-if="!listVisible">
           <el-row :gutter="10">
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_RequestPolicy_RequestType_Title') + ':'" prop="RequestTypeName">
-                <el-input v-model="formData.RequestTypeName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+              <el-form-item :label="$t('UI.呼叫类型') + ':'" prop="RequestTypeName">
+                <el-input v-model="formData.RequestTypeName" :placeholder="$t('UI.输入文本')"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -54,8 +52,8 @@
       </div>
       <div v-if="!listVisible" style="padding-top:20px;text-align: center;">
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </div>
 
@@ -66,16 +64,16 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_RequestPolicy_RequestType_Title') + ':'" prop="RequestTypeName">
-              <el-input v-model="formData.RequestTypeName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.呼叫类型') + ':'" prop="RequestTypeName">
+              <el-input v-model="formData.RequestTypeName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog> -->
@@ -92,7 +90,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: this.$t('UI.Ctl_RequestPolicy_RequestType_Title'),
+          label: this.$t('UI.呼叫类型'),
           value: "RequestTypeName"
         }
       ],
@@ -108,7 +106,7 @@ export default {
       tableData: [],
       ruleForm: {
         RequestTypeName: [
-          { required: true, message: this.$t('UI.Msg_RequestPolicy_RequestType1'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入呼叫类型'), trigger: "change" }
         ],
 
       },
@@ -190,7 +188,7 @@ export default {
         var url = "/api/AndonRequestType/DeleteById?id=" + row.RequestTypeId;
         doc.$http.post(url, "").then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.$emit("refreshRequestType")
             doc.getData();
           } else {
@@ -209,7 +207,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.listVisible = false;
@@ -231,7 +229,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               this.listVisible = true
               this.$nextTick(function () {
                 this.$emit("refreshRequestType")
@@ -268,7 +266,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

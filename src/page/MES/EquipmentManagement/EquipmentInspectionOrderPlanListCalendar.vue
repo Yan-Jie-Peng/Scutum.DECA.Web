@@ -3,14 +3,14 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加计划</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加计划') }}</el-button>
           <span style="margin:0 15px;color:#999">|</span>
           <el-button :type="showType == 'chart' ? 'primary' : 'default'" @click="setShowType('chart')">
             <el-icon>
               <Calendar />
-            </el-icon><span>日历视图</span>
+            </el-icon><span>{{ $t('UI.日历视图') }}</span>
           </el-button>
-          <el-button icon="el-icon-notebook" :type="showType == 'list' ? 'primary' : 'default'" @click="setShowType('list')">列表视图</el-button>
+          <el-button icon="el-icon-notebook" :type="showType == 'list' ? 'primary' : 'default'" @click="setShowType('list')">{{ $t('UI.列表视图') }}</el-button>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
@@ -38,36 +38,36 @@
     </div>
 
     <!-- 详细弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="点检计划列表" v-model="showVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.点检计划列表')" v-model="showVisible" :close-on-click-modal="false">
       <div v-loading="dialogLoading">
         <el-table :data="dialogDetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="showVisible">
-          <el-table-column prop="OrderNO" label="点检计划单号">
+          <el-table-column prop="OrderNO" :label="$t('UI.点检计划单号')">
           </el-table-column>
-          <el-table-column prop="OrderDate" :formatter="DateTimeFormat" label="点检计划日期">
+          <el-table-column prop="OrderDate" :formatter="DateTimeFormat" :label="$t('UI.点检计划日期')">
           </el-table-column>
-          <el-table-column prop="EquipmentGroupName" label="设备组">
+          <el-table-column prop="EquipmentGroupName" :label="$t('UI.设备组')">
           </el-table-column>
-          <el-table-column prop="EquipmentInspectionSpecificationName" label="点检规格书">
+          <el-table-column prop="EquipmentInspectionSpecificationName" :label="$t('UI.点检规格书')">
           </el-table-column>
-          <el-table-column prop="Memo" label="备注">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column label="点检结果">
+          <el-table-column :label="$t('UI.点检结果')">
             <template #default="scope">
               <div class="InspectionResult">
                 <div class="InspectionResultItem" :style="{background:item.status==-1?'#cfcfcf':item.status==2?'#06c406':item.status==1?'red':'none'}" v-for="(item,index) in scope.row.EquipmentInspectionOrder" :key="index"></div>
               </div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" width="80" align="center">
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
             <template #default="scope">
               <el-popover placement="left" trigger="hover" width="200">
-                <el-tooltip :content="$t('UI.Func_ViewDetails_Title')" placement="top">
+                <el-tooltip :content="$t('UI.查看')" placement="top">
                   <el-button circle class="itemBtn" icon="el-icon-view" @click="show(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
-                <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="top">
+                <el-tooltip :content="$t('UI.编辑')" placement="top">
                   <el-button :disabled="DisabledBtn(suffix+'Edit')" circle class="itemBtn" icon="el-icon-edit" v-show="EditVisiable(scope.row)" @click="handleEdit(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
-                <el-tooltip :content="$t('UI.Ctl_Delete_Title')" placement="top">
+                <el-tooltip :content="$t('UI.删除')" placement="top">
                   <el-button :disabled="DisabledBtn(suffix+'Delete')" circle class="itemBtn" icon="el-icon-delete" v-show="DeleteVisiable(scope.row)" @click.prevent="deleteRow(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
                 <template #reference>
@@ -82,7 +82,7 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="showVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="showVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -92,18 +92,18 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <!-- <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_InspectionOrderNO')+':'" prop="InspectionOrderNO">
-              <el-input v-model="formData.InspectionOrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.Ctl_InputText_Title')" disabled></el-input>
+            <el-form-item :label="$t('UI.点检单号')+':'" prop="InspectionOrderNO">
+              <el-input v-model="formData.InspectionOrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.输入文本')" disabled></el-input>
             </el-form-item>
           </el-col> -->
           <el-col :span="8" v-if="IsEditDialog">
-            <el-form-item label="点检计划单号:" prop="OrderNO">
-              <el-input v-model="formData.OrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.Ctl_InputText_Title')" disabled></el-input>
+            <el-form-item :label="$t('UI.点检计划单号') + ':'" prop="OrderNO">
+              <el-input v-model="formData.OrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.输入文本')" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="设备组:" prop="EquipmentGroupId">
-              <el-select @change="changeEquipmentGroup(formData.EquipmentGroupId)" v-model="formData.EquipmentGroupId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.设备组') + ':'" prop="EquipmentGroupId">
+              <el-select @change="changeEquipmentGroup(formData.EquipmentGroupId)" v-model="formData.EquipmentGroupId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="item in EquipmentGroupList" :value="item.EquipmentGroupId" :key="item.EquipmentGroupId" :label="item.EquipmentGroupCode+'    '+item.EquipmentGroupName">
                   <span style="float: left">{{ item.EquipmentGroupCode }}</span>
                   <span style="float: right; color: #8492a6; font-size: 13px">{{ item.EquipmentGroupName }}</span>
@@ -112,24 +112,24 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="点检规格书:" prop="EquipmentInspectionSpecificationId">
-              <el-select v-model="formData.EquipmentInspectionSpecificationId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.点检规格书') + ':'" prop="EquipmentInspectionSpecificationId">
+              <el-select v-model="formData.EquipmentInspectionSpecificationId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="item in InspectionSpcList" :value="item.EquipmentInspectionSpecificationId" :key="item.EquipmentInspectionSpecificationId" :label="item.InspectionSpcName">
                   <span style="float: left;">{{ item.InspectionSpcName }}</span>
-                  <span style="float: right; color: #8492a6; font-size: 13px; margin-left: 20px" v-show="item.IsDefault">默认</span>
+                  <span style="float: right; color: #8492a6; font-size: 13px; margin-left: 20px" v-show="item.IsDefault">{{ $t('UI.默认') }}</span>
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="IsEditDialog">
-            <el-form-item label="点检计划日期:" prop="OrderDate">
-              <el-date-picker v-model="formData.OrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.点检计划日期') + ':'" prop="OrderDate">
+              <el-date-picker v-model="formData.OrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-              <el-input :disabled="!canEdit" v-model="formData.Memo" type="textarea" autosize :placeholder="$t('UI.Ctl_InputMemo_Title')">
+            <el-form-item :label="$t('UI.备注')+':'">
+              <el-input :disabled="!canEdit" v-model="formData.Memo" type="textarea" autosize :placeholder="$t('UI.输入备注')">
               </el-input>
             </el-form-item>
           </el-col>
@@ -141,25 +141,25 @@
           <el-button :disabled="!canEdit" :type="setPlanType == 5? 'primary' : 'default'" @click="choosePlanType(5)">自定义</el-button>
         </el-row> -->
           <el-col :span="8" v-if="setPlanType == 1&&!IsEditDialog">
-            <el-form-item label="点检计划日期:" prop="OrderDate">
-              <el-date-picker :disabled="!canEdit" v-model="formData.OrderDate" type="date" :placeholder="$t('UI.Ctl_InputDate_Title')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+            <el-form-item :label="$t('UI.点检计划日期') + ':'" prop="OrderDate">
+              <el-date-picker :disabled="!canEdit" v-model="formData.OrderDate" type="date" :placeholder="$t('UI.输入日期')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="setPlanType != 1&&!IsEditDialog">
-            <el-form-item label="开始日期:" prop="StartDateTime">
-              <el-date-picker v-model="formData.StartDateTime" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.开始日期') + ':'" prop="StartDateTime">
+              <el-date-picker v-model="formData.StartDateTime" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="setPlanType != 1&&!IsEditDialog">
             <el-form-item label="跨度(天):" prop="Days">
-              <el-input-number v-model="formData.Days" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit" :min="0"></el-input-number>
+              <el-input-number v-model="formData.Days" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="setPlanType != 1&&!IsEditDialog">
             <el-form-item label="周期(次):" prop="Cycle">
-              <el-input-number v-model="formData.Cycle" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit" :min="0"></el-input-number>
+              <el-input-number v-model="formData.Cycle" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
@@ -167,8 +167,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -193,13 +193,13 @@ export default {
 
       InspectionSpcList: [],
       EquipmentGroupList: [],
-      ParamDataTypeList: ["布尔", "数值", "范围", "枚举", "字符串"],
+      ParamDataTypeList: [this.$t('UI.布尔'), this.$t('UI.数值'), this.$t('UI.范围'), this.$t('UI.枚举'), this.$t('UI.字符串')],
       OrderProcessingRecord: [],
       DetailItems: [],
       canEdit: false, //是否可编辑
 
       edit_loading: false, //防止重复提交
-      dialogName: "点检计划",
+      dialogName: this.$t('UI.点检计划'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -209,16 +209,16 @@ export default {
       },
       ruleForm: {
         EquipmentGroupId: [
-          { required: true, message: "请选择设备组", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备组'), trigger: "change" }
         ],
         EquipmentInspectionSpecificationId: [
-          { required: true, message: "请选择点检规格书", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择点检规格书'), trigger: "change" }
         ],
         OrderDate: [
-          { required: true, message: "请选择点检计划日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择点检计划日期'), trigger: "change" }
         ],
         StartDateTime: [
-          { required: true, message: "请选择开始日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择开始日期'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -263,7 +263,7 @@ export default {
         var url = "/api/EquipmentInspectionPlanOrder/DeleteById";
         doc.$http.get(url, { id: row.EquipmentInspectionPlanOrderId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData().then(e => {
               doc.showList()
             })
@@ -442,7 +442,7 @@ export default {
           let data = this.IsEditDialog ? JSON.stringify(doc.formData) : JSON.stringify(json)
           this.$http.post(url1, data).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getData().then(e => {
                 if (this.IsEditDialog) {
@@ -463,19 +463,19 @@ export default {
     SelectParamDataType(ParamDataType, index) {
 
       switch (ParamDataType) {
-        case "字符串":
+        case this.$t('UI.字符串'):
           this.DetailItems[index].StandardValue = "";
           break;
-        case "数值":
+        case this.$t('UI.数值'):
           this.DetailItems[index].StandardValue = "";
           break;
-        case "布尔":
+        case this.$t('UI.布尔'):
           this.DetailItems[index].StandardValue = true;
           break;
-        case "枚举":
+        case this.$t('UI.枚举'):
           this.DetailItems[index].StandardValue = "";
           break;
-        case "范围":
+        case this.$t('UI.范围'):
           this.DetailItems[index].MinimalValue = "";
           this.DetailItems[index].MaximumValue = "";
           break;

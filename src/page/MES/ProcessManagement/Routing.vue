@@ -1,78 +1,78 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="工艺路线" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.工艺路线')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem checkItem100">新建</el-checkbox>
-              <el-checkbox label="200" class="checkItem checkItem200">审核</el-checkbox>
+              <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
             <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.RoutingCode" placeholder="编码" clearable />
+            <el-input v-model="searchData.RoutingCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.RoutingName" placeholder="名称" clearable />
+            <el-input v-model="searchData.RoutingName" :placeholder="$t('UI.名称')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.RoutingVersion" placeholder="版本" clearable />
+            <el-input v-model="searchData.RoutingVersion" :placeholder="$t('UI.版本')" clearable />
           </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd()" :disabled="DisabledBtn(suffix+'Add')">
-            {{ $t("UI.Func_Create_Title") }}
+            {{ $t("UI.添加") }}
           </el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProductName" label="产品">
+          <el-table-column prop="ProductName" :label="$t('UI.产品')">
           </el-table-column>
-          <el-table-column prop="RoutingCode" label="编码">
+          <el-table-column prop="RoutingCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="RoutingName" label="名称">
+          <el-table-column prop="RoutingName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="RoutingDesignNo" label="设计编号">
+          <el-table-column prop="RoutingDesignNo" :label="$t('UI.设计编号')">
           </el-table-column>
-          <el-table-column prop="RoutingType" label="类型">
+          <el-table-column prop="RoutingType" :label="$t('UI.类型')">
             <template #default="{row}">{{getRoutingType(row)}}</template>
           </el-table-column>
-          <el-table-column prop="RoutingScope" label="作用范围">
+          <el-table-column prop="RoutingScope" :label="$t('UI.作用范围')">
             <template #default="{row}">{{getRoutingScope(row)}}</template>
           </el-table-column>
-          <el-table-column prop="RoutingVersion" label="版本">
+          <el-table-column prop="RoutingVersion" :label="$t('UI.版本')">
           </el-table-column>
-          <el-table-column prop="RoutingStatus" label="状态" min-width="80">
+          <el-table-column prop="RoutingStatus" :label="$t('UI.状态')" min-width="80">
             <template #default="{row}">
               <div :class="'tag-'+row.RoutingStatus" style="display: inline-block;">{{row.RoutingStatus=='100'?'新建':row.RoutingStatus=='200'?'审核':''}}</div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <!-- <el-button text class="main-operation-button" @click="design(row)" :disabled="DisabledBtn(suffix+'Edit')">
                     流程设计</el-button> -->
-                  <el-button text class="main-operation-button" @click="handleShow(row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow(row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit(row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Publish')">
                     发布</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Publish')">
                     撤销发布</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow('Routing', row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <!-- <el-button text  class="main-operation-button"  v-show="DefaultVisiable(row)" @click="DefaultRow($index, row)" v-has="suffix+'default'">
                     设置默认</el-button> -->
                 </template>
@@ -95,8 +95,8 @@
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_ProductionPlan_ProductName')+':'" prop="ProductId">
-              <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProductName" readonly :disabled="!canEdit">
+            <el-form-item :label="$t('UI.产品')+':'" prop="ProductId">
+              <el-input :placeholder="$t('UI.请选择')" v-model="formData.ProductName" readonly :disabled="!canEdit">
                 <template #append>
                   <el-button @click="showProduct(-1)" icon="el-icon-search"></el-button>
                 </template>
@@ -104,43 +104,43 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="编码:" prop="RoutingCode">
-              <el-input v-model="formData.RoutingCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.编码') + ':'" prop="RoutingCode">
+              <el-input v-model="formData.RoutingCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="名称:" prop="RoutingName">
-              <el-input v-model="formData.RoutingName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName">
+              <el-input v-model="formData.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="设计编号:" prop="RoutingDesignNo">
-              <el-input v-model="formData.RoutingDesignNo" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.设计编号') + ':'" prop="RoutingDesignNo">
+              <el-input v-model="formData.RoutingDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="类型:" prop="RoutingType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.RoutingType">
+            <el-form-item :label="$t('UI.类型') + ':'" prop="RoutingType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.RoutingType">
                 <el-option v-for="(item, index) in RoutingTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="作用范围:" prop="RoutingScope">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.RoutingScope">
+            <el-form-item :label="$t('UI.作用范围') + ':'" prop="RoutingScope">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.RoutingScope">
                 <el-option v-for="(item, index) in RoutingScopeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="版本:" prop="RoutingVersion">
-              <el-input v-model="formData.RoutingVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.版本') + ':'" prop="RoutingVersion">
+              <el-input v-model="formData.RoutingVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -148,8 +148,8 @@
       </el-form>
       <div style="text-align:center;margin-top:10px">
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </div>
     </el-dialog>
@@ -193,25 +193,25 @@ export default {
       tableData: [],
       ruleForm: {
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         RoutingCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         RoutingName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         RoutingDesignNo: [
-          { required: true, message: "请填写设计编号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写设计编号'), trigger: "change" }
         ],
         RoutingType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         RoutingScope: [
-          { required: true, message: "请选择作用范围", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择作用范围'), trigger: "change" }
         ],
         RoutingVersion: [
-          { required: true, message: "请填写版本", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写版本'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -418,7 +418,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -435,7 +435,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -446,9 +446,9 @@ export default {
     //发布
     publish: function (val) {
       var doc = this;
-      this.$confirm("确定要发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -457,7 +457,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("发布成功");
+                doc.$message.success(this.$t('UI.发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -469,9 +469,9 @@ export default {
     //撤销发布
     unpublish: function (val) {
       var doc = this;
-      this.$confirm("确定要撤销发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -480,7 +480,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("撤销发布成功");
+                doc.$message.success(this.$t('UI.撤销发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -496,7 +496,7 @@ export default {
         var url = "/api/ProcessMgmt/DeleteRoutingById";
         doc.$http.get(url, { id: row.RoutingId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -510,13 +510,13 @@ export default {
       this.getData();
     },
     design(row) {
-      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "流程设计", id: row.RoutingId } })
+      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.流程设计'), id: row.RoutingId } })
     },
     // 编辑操作
     handleShow(row) {
-      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "查看", id: row.RoutingId, show: true } })
+      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.查看'), id: row.RoutingId, show: true } })
       // this.canEdit = false
-      // this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      // this.dialogName = this.$t('UI.查看');
       // this.editVisible = true;
       // this.edit_loading = false
       // this.$http.get("/api/ProcessMgmt/GetRoutingById?id=" + row.RoutingId).then(res => {
@@ -530,9 +530,9 @@ export default {
     },
     // 编辑操作
     handleEdit(row) {
-      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "编辑", id: row.RoutingId } })
+      bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.编辑'), id: row.RoutingId } })
       // this.canEdit = true;
-      // this.dialogName = "编辑"
+      // this.dialogName = this.$t('UI.编辑')
       // this.editVisible = true;
       // this.edit_loading = false
       // this.$http.get("/api/ProcessMgmt/GetRoutingById?id=" + row.RoutingId).then(res => {
@@ -559,7 +559,7 @@ export default {
           this.$http.post(url1, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false
               if (!doc.formData.RoutingId) {//新增
                 doc.searchData.PageIndex = 1;
@@ -586,24 +586,24 @@ export default {
     //添加
     handleAdd() {
       if (localStorage.getItem("Routing")) {
-        this.$confirm("是否继续编辑上次未保存的草稿？", "提示", {
-          confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-          cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+        this.$confirm(this.$t('UI.是否继续编辑上次未保存的草稿？'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t("UI.确定"),
+          cancelButtonText: this.$t("UI.取消"),
           type: "warning",
         })
           .then(() => {
-            bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "新建", useCaoGao: true } })
+            bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.新建'), useCaoGao: true } })
           })
           .catch(() => {
-            bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "新建" } })
+            bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.新建') } })
           });
       } else {
-        bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: "新建" } })
+        bus.$emit('refreshPath', { path: "/RoutingSet", params: { name: this.$t('UI.新建') } })
       }
       // this.canEdit = true;
       // this.editVisible = true;
       // this.edit_loading = false
-      // this.dialogName = "新增"
+      // this.dialogName = this.$t('UI.新增')
       // this.$forceUpdate();
       // this.$nextTick(function () {
       //   this.formData = {

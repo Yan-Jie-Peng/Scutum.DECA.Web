@@ -7,22 +7,22 @@
             <el-header style="padding:22px 20px 40px 20px">
               <div style="display:flex">
                 <div class="header1-item">
-                  <div class="header1-status after-status1">运行</div>
+                  <div class="header1-status after-status1">{{ $t('UI.运行') }}</div>
                 </div>
                 <div class="header1-item">
-                  <div class="header1-status after-status2">调机</div>
+                  <div class="header1-status after-status2">{{ $t('UI.调机') }}</div>
                 </div>
                 <div class="header1-item">
-                  <div class="header1-status after-status3">维修</div>
+                  <div class="header1-status after-status3">{{ $t('UI.维修') }}</div>
                 </div>
                 <div class="header1-item">
-                  <div class="header1-status after-status4">保养</div>
+                  <div class="header1-status after-status4">{{ $t('UI.保养') }}</div>
                 </div>
                 <div class="header1-item">
-                  <div class="header1-status after-status6">停机</div>
+                  <div class="header1-status after-status6">{{ $t('UI.停机') }}</div>
                 </div>
                 <div class="header1-item">
-                  <div class="header1-status after-status5">空闲</div>
+                  <div class="header1-status after-status5">{{ $t('UI.空闲') }}</div>
                 </div>
               </div>
             </el-header>
@@ -32,7 +32,7 @@
                   <div :class="currentIndex==index?' left-item left-item-current':'left-item'" v-for="(item,index) in EquipmentList" :key="index" @click="chooseEquipment(item,index)">
                     <div :class="item.EquipmentStatus==200?'left-dot back-status1':item.EquipmentStatus==210?'left-dot back-status2':item.EquipmentStatus==300?'left-dot back-status3':item.EquipmentStatus==310?'left-dot back-status4':item.EquipmentStatus==100?'left-dot back-status5':item.EquipmentStatus==400?'left-dot back-status6':'left-dot'"></div>
                     <div class="left-equipment">{{item.EquipmentCode}}</div>
-                    <div class="left-oee">当前OEE</div>
+                    <div class="left-oee">{{ $t('UI.当前OEE') }}</div>
                     <div class="left-oee-value">{{item.OEE}}%</div>
                   </div>
                 </div>
@@ -47,7 +47,7 @@
                 <div :class="IsCurrentData(item)?'days-item days-item-current':'days-item'" v-for="(item) in daysList" :key="item" @click="changeDay(item)">{{item}}</div>
               </div>
               <div class="choose-date">
-                <el-date-picker v-model="value2" type="month" placeholder="选择月" format="YYYY年MM月" value-format="YYYY-MM" @change="changeMonth">
+                <el-date-picker v-model="value2" type="month" :placeholder="$t('UI.选择月')" format="YYYY年MM月" value-format="YYYY-MM" @change="changeMonth">
                 </el-date-picker>
               </div>
             </div>
@@ -84,11 +84,7 @@
                       </div>
                       <!-- 单号开始 -->
                       <div v-if="item2.type === 0&&(item2.ResumeType==300||item2.ResumeType==310||item2.ResumeType==210)" :class="item2.ResumeType==300?'right-item-300 right-item':item2.ResumeType==310?'right-item-310 right-item':item2.ResumeType==210?'right-item-210 right-item':item2.ResumeType==200?'right-item-200 right-item':item2.ResumeType==100?'right-item-100 right-item':item2.ResumeType==400?'right-item-400 right-item':'right-item'" :style="{height:'30px',background:item2.ResumeType==300?'#fceff0':item2.ResumeType==310?'#fffaee':item2.ResumeType==210?'#f4f5fe':'#ffffff'}">
-                        <div v-if="item2.ResumeType==300" style="white-space: nowrap;">
-                          维修单号<span class="right-value">{{item2.OrderNO}}</span>
-                          故障项<span class="right-value">{{item2.DefectItem}}</span>
-                          维修人<span class="right-value">{{item2.Operator}}</span>
-                          开始时间<span class="right-value">{{ item2.time }}</span>
+                        <div v-if="item2.ResumeType==300" style="white-space: nowrap;">{{ $t('UI.维修单号') }}<span class="right-value">{{item2.OrderNO}}</span>{{ $t('UI.故障项') }}<span class="right-value">{{item2.DefectItem}}</span>{{ $t('UI.维修人') }}<span class="right-value">{{item2.Operator}}</span>{{ $t('UI.开始时间') }}<span class="right-value">{{ item2.time }}</span>
                           <!-- 维修结果<span class="right-value">{{ item2.result }}</span>  -->
                         </div>
                         <div v-if="item2.ResumeType==310" style="white-space: nowrap;">
@@ -97,36 +93,20 @@
                           <!-- 保养项目<span class="right-value">{{ item2.MaintenanceProject }}</span> -->
                           开始时间<span class="right-value">{{ item2.time }}</span>
                         </div>
-                        <div v-if="item2.ResumeType==210" style="white-space: nowrap;">
-                          工单号<span class="right-value">{{item2.OrderNO}}</span>
-                          产品编码<span class="right-value">{{item2.ProductCode}}</span>
-                          模具编码<span class="right-value">{{ item2.MoldCode }}</span>
-                          调机员<span class="right-value">{{ item2.Operator }}</span>
-                          操作时间<span class="right-value">{{ item2.time }}</span>
+                        <div v-if="item2.ResumeType==210" style="white-space: nowrap;">{{ $t('UI.工单号') }}<span class="right-value">{{item2.OrderNO}}</span>{{ $t('UI.产品编码') }}<span class="right-value">{{item2.ProductCode}}</span>{{ $t('UI.模具编码') }}<span class="right-value">{{ item2.MoldCode }}</span>{{ $t('UI.调机员') }}<span class="right-value">{{ item2.Operator }}</span>{{ $t('UI.操作时间') }}<span class="right-value">{{ item2.time }}</span>
                         </div>
                       </div>
                       <!-- 单号结束 -->
                       <div v-if="item2.type === 1&&(item2.ResumeType==300||item2.ResumeType==310||item2.ResumeType==210)" :class="item2.ResumeType==300?'right-item-300 right-item':item2.ResumeType==310?'right-item-310 right-item':item2.ResumeType==210?'right-item-210 right-item':'right-item'" :style="{height:'30px',background:item2.ResumeType==300?'#fceff0':item2.ResumeType==310?'#fffaee':item2.ResumeType==210?'#f4f5fe':'#ffffff'}">
-                        <div v-if="item2.ResumeType==300" style="white-space: nowrap;">
-                          维修单号<span class="right-value">{{item2.OrderNO}}</span>
-                          维修结果<span class="right-value">{{item2.RepairResult}}</span>
-                          维修时长<span class="right-value">{{item2.OperatingTime}}</span>
-                          完成时间<span class="right-value">{{ item2.time }}</span>
+                        <div v-if="item2.ResumeType==300" style="white-space: nowrap;">{{ $t('UI.维修单号') }}<span class="right-value">{{item2.OrderNO}}</span>{{ $t('UI.维修结果') }}<span class="right-value">{{item2.RepairResult}}</span>{{ $t('UI.维修时长') }}<span class="right-value">{{item2.OperatingTime}}</span>{{ $t('UI.完成时间') }}<span class="right-value">{{ item2.time }}</span>
                         </div>
                         <div v-if="item2.ResumeType==310" style="white-space: nowrap;">
                           <!-- 保养单号<span class="right-value">{{item2.OrderNO}}</span> -->
                           <!-- 保养员<span class="right-value">{{item2.Operator}}</span> -->
                           <!-- 保养项目<span class="right-value">{{ item2.MaintenanceProject }}</span> -->
-                          保养时长<span class="right-value">{{ item2.OperatingTime }}</span>
-                          完成时间<span class="right-value">{{ item2.time }}</span>
+                          保养时长<span class="right-value">{{ item2.OperatingTime }}</span>{{ $t('UI.完成时间') }}<span class="right-value">{{ item2.time }}</span>
                         </div>
-                        <div v-if="item2.ResumeType==210" style="white-space: nowrap;">
-                          工单号<span class="right-value">{{item2.OrderNO}}</span>
-                          产品编码<span class="right-value">{{item2.ProductCode}}</span>
-                          模具编码<span class="right-value">{{ item2.MoldCode }}</span>
-                          调机员<span class="right-value">{{ item2.Operator }}</span>
-                          调机时长<span class="right-value">{{ item2.OperatingTime }}</span>
-                          结束时间<span class="right-value">{{ item2.time }}</span>
+                        <div v-if="item2.ResumeType==210" style="white-space: nowrap;">{{ $t('UI.工单号') }}<span class="right-value">{{item2.OrderNO}}</span>{{ $t('UI.产品编码') }}<span class="right-value">{{item2.ProductCode}}</span>{{ $t('UI.模具编码') }}<span class="right-value">{{ item2.MoldCode }}</span>{{ $t('UI.调机员') }}<span class="right-value">{{ item2.Operator }}</span>{{ $t('UI.调机时长') }}<span class="right-value">{{ item2.OperatingTime }}</span>{{ $t('UI.结束时间') }}<span class="right-value">{{ item2.time }}</span>
                         </div>
                       </div>
                     </div>

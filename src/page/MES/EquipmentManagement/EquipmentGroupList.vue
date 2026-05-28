@@ -2,8 +2,8 @@
   <div v-dialogDrag style="height:100%">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
-        <el-tooltip content="编辑设备组" placement="top">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Edit')">编辑</el-button>
+        <el-tooltip :content="$t('UI.编辑设备组')" placement="top">
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
         </el-tooltip>
         <el-row class="t-search-container">
 
@@ -13,74 +13,74 @@
     </div>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight - 60 + 'px' }">
       <el-table :height="$store.state.maxTableHeight - 60" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <!-- <el-table-column prop="WorkCenterName" :label="$t('UI.Ctl_WorkCenter_Title')">
+        <!-- <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
         </el-table-column> -->
-        <!-- <el-table-column prop="EquipmentGroupName" :label="$t('UI.Ctl_Equipment_Group')">
+        <!-- <el-table-column prop="EquipmentGroupName" :label="$t('UI.分组')">
         </el-table-column> -->
-        <el-table-column prop="EquipmentCode" :label="$t('UI.Ctl_Equipment_Code_Title')">
+        <el-table-column prop="EquipmentCode" :label="$t('UI.编码')">
         </el-table-column>
-        <el-table-column prop="EquipmentName" :label="$t('UI.Ctl_Equipment_Name_Title')">
+        <el-table-column prop="EquipmentName" :label="$t('UI.名称')">
         </el-table-column>
-        <el-table-column prop="EquipmentSpec" :label="$t('UI.Ctl_Equipment_Spec_Title')">
+        <el-table-column prop="EquipmentSpec" :label="$t('UI.规格')">
         </el-table-column>
-        <!-- <el-table-column prop="ProductionDate" :formatter="DateTimeFormat" :label="$t('UI.Ctl_Equipment_ProductionDate_Title')">
+        <!-- <el-table-column prop="ProductionDate" :formatter="DateTimeFormat" :label="$t('UI.生产日期')">
         </el-table-column> -->
-        <!-- <el-table-column prop="LifeCircleYear" :label="$t('UI.Ctl_Equipment_LifeCircleYear_Title')">
+        <!-- <el-table-column prop="LifeCircleYear" :label="$t('UI.保质期')">
         </el-table-column> -->
-        <!-- <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+        <!-- <el-table-column prop="Memo" :label="$t('UI.备注')">
         </el-table-column> -->
       </el-table>
     </div>
 
     <!-- 弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="设备组" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.设备组')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_SN')" prop="SN">
-              <el-input-number v-model="formData.SN" :placeholder="$t('UI.Ctl_InputText_Title')" :min="1">
+            <el-form-item :label="$t('UI.序号')" prop="SN">
+              <el-input-number v-model="formData.SN" :placeholder="$t('UI.输入文本')" :min="1">
               </el-input-number>
             </el-form-item>
           </el-col>
           <!-- 生产中心 -->
           <!-- <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title')" prop="WorkCenterId">
-              <el-select disabled v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectWorkCenter(formData.WorkCenterId)">
+            <el-form-item :label="$t('UI.生产中心')" prop="WorkCenterId">
+              <el-select disabled v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectWorkCenter(formData.WorkCenterId)">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col> -->
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_EquipmentGroupCode')" prop="EquipmentGroupCode">
-              <el-input v-model="formData.EquipmentGroupCode" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.编码')" prop="EquipmentGroupCode">
+              <el-input v-model="formData.EquipmentGroupCode" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_EquipmentGroupName')" prop="EquipmentGroupName">
-              <el-input v-model="formData.EquipmentGroupName" :placeholder="$t('UI.Ctl_InputText_Title')">
+            <el-form-item :label="$t('UI.名称')" prop="EquipmentGroupName">
+              <el-input v-model="formData.EquipmentGroupName" :placeholder="$t('UI.输入文本')">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-              <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.备注')">
+              <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName">
-        <el-tab-pane label="设备" name="first">
+        <el-tab-pane :label="$t('UI.设备')" name="first">
           <el-container style="height: 400px; border: 1px solid #eee;">
             <el-aside style="border-right:1px solid #eee;width:50%">
               <div style="margin-top: 15px">
-                <el-input placeholder="搜索设备编码" v-model="searchValue" class="aside-input-search" @keyup.enter="searchEquipment">
+                <el-input :placeholder="$t('UI.搜索设备编码')" v-model="searchValue" class="aside-input-search" @keyup.enter="searchEquipment">
                   <template #prefix>
                     <i class="el-input__icon el-icon-search"></i>
                   </template>
                   <template #suffix>
-                    <span class="aside-sousuo" @click="searchEquipment">搜索</span>
+                    <span class="aside-sousuo" @click="searchEquipment">{{ $t('UI.搜索') }}</span>
                   </template>
                 </el-input>
               </div>
@@ -122,9 +122,9 @@
             </el-main>
           </el-container>
           <!-- <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
-            <el-table-column prop="EquipmentCode" :label="$t('UI.Ctl_Equipment_Code_Title')">
+            <el-table-column prop="EquipmentCode" :label="$t('UI.编码')">
               <template #default="scope">
-                <el-select v-model="scope.row.EquipmentCode" filterable clearable :placeholder="$t('UI.Ctl_Sales_PleaseChoose')" v-on:change="SelectEquipment(scope.row.EquipmentCode,scope.$index,scope.row)">
+                <el-select v-model="scope.row.EquipmentCode" filterable clearable :placeholder="$t('UI.请选择')" v-on:change="SelectEquipment(scope.row.EquipmentCode,scope.$index,scope.row)">
                   <el-option v-for="(item,index) in EquipmentListForSelect" :key="index" :value="item.EquipmentCode" :label="item.EquipmentCode">
                     <span style="float: left">{{ item.EquipmentCode }}</span>
                     <span style="        float: right;   color: #8492a6; font-size: 13px ">{{ item.EquipmentName }}</span>
@@ -132,7 +132,7 @@
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column prop="EquipmentName" :label="$t('UI.Ctl_Equipment_Name_Title')">
+            <el-table-column prop="EquipmentName" :label="$t('UI.名称')">
               <template #default="scope">
                 {{scope.row.EquipmentName}}
               </template>
@@ -149,7 +149,7 @@
                 {{scope.row.EqClassName}}
               </template>
             </el-table-column>
-            <el-table-column prop="EquipmentSpec" :label="$t('UI.Ctl_Equipment_Spec_Title')">
+            <el-table-column prop="EquipmentSpec" :label="$t('UI.规格')">
               <template #default="scope">
                 {{scope.row.EquipmentSpec}}
               </template>
@@ -162,7 +162,7 @@
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
               </template>
@@ -173,9 +173,9 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{
-            $t("UI.Func_Save_Title")
+            $t("UI.确定")
           }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -200,15 +200,15 @@ export default {
       EquipmentGroupList: [],
       ruleForm: {
         SN: [
-          { required: true, message: "请填写序号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写序号'), trigger: "change" }
         ],
         // WorkCenterId: [
-        //   { required: true, message: "请选择生产中心", trigger: "change" }
+        //   { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         // ],
         EquipmentGroupCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
-        EquipmentGroupName: [{ required: true, message: "请填写名称", trigger: "change" }]
+        EquipmentGroupName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: "change" }]
       },
       importVisible: false,
 
@@ -329,7 +329,7 @@ export default {
     //列表-翻頁
     initEquipmentListForSelectPagination() {
       // if (!this.formData.WorkCenterId) {
-      //   this.$message.error("请选择生产中心");
+      //   this.$message.error(this.$t('UI.请选择生产中心'));
       //   return
       // }
       this.loadingEquipmentList = true
@@ -405,7 +405,7 @@ export default {
 
     addDetail: function () {
       if (!this.formData.WorkCenterId) {
-        this.$message.warning('请先选择生产中心');
+        this.$message.warning(this.$t('UI.请先选择生产中心'));
         return
       }
       var d = {
@@ -423,7 +423,7 @@ export default {
             arr.push(item.EquipmentId)
           })
           if (new Set(arr).size !== arr.length) {
-            this.$message.warning("同一个设备组里面不允许有重复的设备")
+            this.$message.warning(this.$t('UI.同一个设备组里面不允许有重复的设备'))
             return
           }
           let URL = "/api/EquipmentGroup/Update"
@@ -435,7 +435,7 @@ export default {
             }
           }
           if (!flag) {
-            this.$message.warning("请选择设备")
+            this.$message.warning(this.$t('UI.请选择设备'))
             return
           }
           if (this.edit_loading) {
@@ -446,7 +446,7 @@ export default {
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
             if (res.status == 200) {
               doc.editVisible = false;
-              doc.$message.success("保存成功")
+              doc.$message.success(this.$t('UI.保存成功'))
               doc.InitData();
               this.$emit('initEquipmentGroup')
             } else {

@@ -1,11 +1,11 @@
 ﻿<template>
-  <div style="position:relative;width:100%;height:100%" v-dialogDrag>
+  <div style="position:relative;width:100%;height:100%" v-dialogDrag :style="{ '--form-red-msg': JSON.stringify($t('UI.不存在该点位')) }">
     <!-- class="container" -->
     <div style="position:relative;width:100%;height:100%">
       <div class="all">
         <div class="crumbs">
           <el-breadcrumb :separator-icon="ArrowRight">
-            <el-breadcrumb-item>监控绘制</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ $t('UI.监控绘制') }}</el-breadcrumb-item>
             <!-- <el-breadcrumb-item :to="{ path: '/EnergyScada' }">监控绘制</el-breadcrumb-item> -->
             <el-breadcrumb-item>
               {{ formData.FrameName }}
@@ -13,24 +13,24 @@
           </el-breadcrumb>
         </div>
         <div style="position:absolute;right:0;top:0;display:flex">
-          <!-- <div v-show="leftChecked=='组态'" style="right:20px;font-size:13px;color:#333;display:flex;align-items:center;height:30px;bottom:0;cursor:pointer" @click=" clickExcel">
+          <!-- <div v-show="leftChecked==$t('UI.组态')" style="right:20px;font-size:13px;color:#333;display:flex;align-items:center;height:30px;bottom:0;cursor:pointer" @click=" clickExcel">
             
           </div> -->
 
           <el-upload ref="uploadExcel" class="uploadExcel" action="" accept=".json" :file-list="fileListImport" :on-change="changeFile" :limit="1" :show-file-list="false" :before-upload="beforeUploadFile" :auto-upload="false" style="display:none">
           </el-upload>
-          <el-button @click="handleCommand('fanHui')">返回</el-button>
-          <el-button @click="handleCommand('daKai')">打开</el-button>
-          <el-button @click="handleCommand('daochu')">导出</el-button>
-          <el-button @click="handleCommand('baoCun')">保存</el-button>
-          <el-button @click="handleCommand('yunXing')">运行</el-button>
-          <el-button @click="handleCommand('cheXiao')">撤销</el-button>
-          <el-button @click="handleCommand('huiFu')">恢复</el-button>
-          <el-button v-show="leftChecked=='组态'" @click="clickExcel">快速绑定</el-button>
+          <el-button @click="handleCommand('fanHui')">{{ $t('UI.返回') }}</el-button>
+          <el-button @click="handleCommand('daKai')">{{ $t('UI.打开') }}</el-button>
+          <el-button @click="handleCommand('daochu')">{{ $t('UI.导出') }}</el-button>
+          <el-button @click="handleCommand('baoCun')">{{ $t('UI.保存') }}</el-button>
+          <el-button @click="handleCommand('yunXing')">{{ $t('UI.运行') }}</el-button>
+          <el-button @click="handleCommand('cheXiao')">{{ $t('UI.撤销') }}</el-button>
+          <el-button @click="handleCommand('huiFu')">{{ $t('UI.恢复') }}</el-button>
+          <el-button v-show="leftChecked==$t('UI.组态')" @click="clickExcel">{{ $t('UI.快速绑定') }}</el-button>
           <div style="padding:0 10px">|</div>
           <div style="right:280px;font-size:12px;color:#333;display:flex;align-items:center;height:30px;bottom:0;">
             <i class="zt-icon-shizhong ztIconfont" style="font-weight:bold"></i>
-            <span style="margin-left:2px;text-decoration: underline;">{{isSaving==1?'保存中..':isSaving==2?'已保存':isSaving==3?'保存失败':''}}</span>
+            <span style="margin-left:2px;text-decoration: underline;">{{isSaving==1?$t('UI.保存中..'):isSaving==2?$t('UI.已保存'):isSaving==3?$t('UI.保存失败'):''}}</span>
           </div>
 
         </div>
@@ -49,35 +49,29 @@
               </template>
             </el-image>
             <!-- <span style="margin:0 8px;color:#999;font-size:22px">|</span> -->
-            <span style="font-weight:bold;font-size:20px;margin-left:10px">能源SCADA</span>
+            <span style="font-weight:bold;font-size:20px;margin-left:10px">{{ $t('UI.能源SCADA') }}</span>
             <!-- <img src="../../../assets/img/logo-jiuku.png" alt="" height="30"> -->
           </div>
           <div class="menu-down-container">
             <el-dropdown @command="handleCommand" class="menu-down" popper-class="popper-menu" trigger="click">
-              <span class="el-dropdown-link">
-                文件
-              </span>
+              <span class="el-dropdown-link">{{ $t('UI.文件') }}</span>
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item command="daKai">
                     <el-upload ref="uploadExcel" class="uploadExcel" action="" accept=".json" :file-list="fileListImport" :on-change="changeFile" :limit="1" :show-file-list="false" :before-upload="beforeUploadFile" :auto-upload="false" style="display:none">
-                    </el-upload>
-                    打开
-                  </el-dropdown-item>
-                  <el-dropdown-item command="daochu">导出</el-dropdown-item>
-                  <el-dropdown-item command="baoCun">保存 <span class="popper-item-more">Ctrl+S</span></el-dropdown-item>
-                  <el-dropdown-item command="yunXing">运行</el-dropdown-item>
+                    </el-upload>{{ $t('UI.打开') }}</el-dropdown-item>
+                  <el-dropdown-item command="daochu">{{ $t('UI.导出') }}</el-dropdown-item>
+                  <el-dropdown-item command="baoCun">{{ $t('UI.保存') }}<span class="popper-item-more">Ctrl+S</span></el-dropdown-item>
+                  <el-dropdown-item command="yunXing">{{ $t('UI.运行') }}</el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
             <el-dropdown @command="handleCommand" class="menu-down" popper-class="popper-menu">
-              <span class="el-dropdown-link">
-                编辑
-              </span>
+              <span class="el-dropdown-link">{{ $t('UI.编辑') }}</span>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="cheXiao">撤销 <span class="popper-item-more">Ctrl+Z</span></el-dropdown-item>
-                  <el-dropdown-item command="huiFu">恢复 <span class="popper-item-more">Ctrl+Y</span></el-dropdown-item>
+                  <el-dropdown-item command="cheXiao">{{ $t('UI.撤销') }}<span class="popper-item-more">Ctrl+Z</span></el-dropdown-item>
+                  <el-dropdown-item command="huiFu">{{ $t('UI.恢复') }}<span class="popper-item-more">Ctrl+Y</span></el-dropdown-item>
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
@@ -90,36 +84,34 @@
           </div>
           <div style="position:absolute;right:280px;font-size:12px;color:#333;display:flex;align-items:center;height:30px;bottom:0;">
             <i class="zt-icon-shizhong ztIconfont" style="font-weight:bold"></i>
-            <span style="margin-left:2px;text-decoration: underline;">{{isSaving==1?'保存中..':isSaving==2?'已保存':isSaving==3?'保存失败':''}}</span>
+            <span style="margin-left:2px;text-decoration: underline;">{{isSaving==1?$t('UI.保存中..'):isSaving==2?$t('UI.已保存'):isSaving==3?$t('UI.保存失败'):''}}</span>
           </div>
 
-          <div v-show="leftChecked=='组态'" style="position:absolute;right:20px;font-size:13px;color:#333;display:flex;align-items:center;height:30px;bottom:0;cursor:pointer" @click=" clickExcel">
-            快速绑定
-          </div>
+          <div v-show="leftChecked==$t('UI.组态')" style="position:absolute;right:20px;font-size:13px;color:#333;display:flex;align-items:center;height:30px;bottom:0;cursor:pointer" @click=" clickExcel">{{ $t('UI.快速绑定') }}</div>
           <!-- <div class="logo-right"><img src="../../../assets/img/prettech-logo.png" /> </div> -->
         </div>
         <div class="content-container">
           <div class="left-container">
-            <div :class="leftChecked=='形状'?'left-item left-item-checked':'left-item'" @click="changeLeftType('形状')">
+            <div :class="leftChecked==$t('UI.形状')?'left-item left-item-checked':'left-item'" @click="changeLeftType($t('UI.形状'))">
               <i class="zt-icon-line-shapexingzhuanggongju-01 ztIconfont"></i>
-              <div class="left-item-name">形状</div>
+              <div class="left-item-name">{{ $t('UI.形状') }}</div>
             </div>
-            <div :class="leftChecked=='组态'?'left-item left-item-checked':'left-item'" @click="changeLeftType('组态')">
+            <div :class="leftChecked==$t('UI.组态')?'left-item left-item-checked':'left-item'" @click="changeLeftType($t('UI.组态'))">
               <i class="zt-icon-combination ztIconfont"></i>
-              <div class="left-item-name">组态</div>
+              <div class="left-item-name">{{ $t('UI.组态') }}</div>
             </div>
-            <div :class="leftChecked=='产品'?'left-item left-item-checked':'left-item'" @click="changeLeftType('产品')">
+            <div :class="leftChecked==$t('UI.产品')?'left-item left-item-checked':'left-item'" @click="changeLeftType($t('UI.产品'))">
               <i class="zt-icon-chanpinku ztIconfont"></i>
-              <div class="left-item-name">产品</div>
+              <div class="left-item-name">{{ $t('UI.产品') }}</div>
             </div>
-            <div :class="leftChecked=='通用'?'left-item left-item-checked':'left-item'" @click="changeLeftType('通用')">
+            <div :class="leftChecked==$t('UI.通用')?'left-item left-item-checked':'left-item'" @click="changeLeftType($t('UI.通用'))">
               <i class="zt-icon-jiance-baogaotongyong ztIconfont"></i>
-              <div class="left-item-name">通用</div>
+              <div class="left-item-name">{{ $t('UI.通用') }}</div>
             </div>
           </div>
           <div class="left-more-container">
             <div class="left-search">
-              <el-input v-model="searchLeftValue" class="w-50 m-2" placeholder="搜索" clearable @keyup.enter="toSearchLeft" @change="changeSearchInput">
+              <el-input v-model="searchLeftValue" class="w-50 m-2" :placeholder="$t('UI.搜索')" clearable @keyup.enter="toSearchLeft" @change="changeSearchInput">
               </el-input>
               <el-icon :size='16' class="left-search-icon" @click="toSearchLeft">
                 <Search />
@@ -171,29 +163,29 @@
                     </template>
                   </el-popover>
                 </div>
-                <div v-else style="text-align:center;font-size:12px;color:#666">暂无数据</div>
+                <div v-else style="text-align:center;font-size:12px;color:#666">{{ $t('UI.暂无数据') }}</div>
               </div>
 
             </div>
           </div>
           <div class="right-container">
             <!-- <div class="right-header-container">
-          <el-tooltip class="box-item" effect="dark" content="帮助" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.帮助')" placement="bottom">
             <i class="zt-icon-bangzhu ztIconfont header-icons"></i>
           </el-tooltip>
-          <el-tooltip class="box-item" effect="dark" content="运行" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.运行')" placement="bottom">
             <i class="zt-icon-yunhang ztIconfont header-icons" @click="toRun"></i>
           </el-tooltip>
-          <el-tooltip class="box-item" effect="dark" content="恢复 Ctrl+Shift+Z" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.恢复') + ' Ctrl+Shift+Z'" placement="bottom">
             <i class="zt-icon-weibiaoti546 ztIconfont header-icons" @click="handlerHistoryRedo"></i>
           </el-tooltip>
-          <el-tooltip class="box-item" effect="dark" content="撤销 Ctrl+Z" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.撤销') + ' Ctrl+Z'" placement="bottom">
             <i class="zt-icon-weibiaoti545 ztIconfont header-icons" @click="handlerHistoryUndo"></i>
           </el-tooltip>
-          <el-tooltip class="box-item" effect="dark" content="保存" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.保存')" placement="bottom">
             <i class="zt-icon-baocun ztIconfont header-icons" @click="handlerSend('click')"></i>
           </el-tooltip>
-          <el-tooltip class="box-item" effect="dark" content="打开" placement="bottom">
+          <el-tooltip class="box-item" effect="dark" :content="$t('UI.打开')" placement="bottom">
             <i class="zt-icon-dakaiwenjian ztIconfont header-icons"></i>
           </el-tooltip>
         </div> -->
@@ -209,13 +201,13 @@
                 <div id="contextMenu">
                   <el-menu>
                     <el-menu-item index="1" id="contextMenu-copy">
-                      <span class="contextMenu-do">复制 <span style="color:#ada9a9;float:right;font-size:12px">Ctrl+C</span></span>
+                      <span class="contextMenu-do">{{ $t('UI.复制') }}<span style="color:#ada9a9;float:right;font-size:12px">Ctrl+C</span></span>
                     </el-menu-item>
                     <el-menu-item index="2" id="contextMenu-paste">
-                      <span class="contextMenu-do">粘贴 <span style="color:#ada9a9;float:right;margin-left:16px;font-size:12px">Ctrl+V</span></span>
+                      <span class="contextMenu-do">{{ $t('UI.粘贴') }}<span style="color:#ada9a9;float:right;margin-left:16px;font-size:12px">Ctrl+V</span></span>
                     </el-menu-item>
                     <el-menu-item index="3" id="contextMenu-delete">
-                      <span class="contextMenu-do">删除</span>
+                      <span class="contextMenu-do">{{ $t('UI.删除') }}</span>
                     </el-menu-item>
                   </el-menu>
                 </div>
@@ -225,7 +217,7 @@
                   <!--start- 页面设置 -->
                   <div v-if="clickBlank">
                     <div class="edit-header">
-                      <div class="edit-header-item">页面设置</div>
+                      <div class="edit-header-item">{{ $t('UI.页面设置') }}</div>
                     </div>
                     <div class="edit-detail-item-container">
                       <div class="edit-detail-item">
@@ -233,17 +225,15 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem1" />
                             <CaretRight v-show="!showRightItem1" />
-                          </el-icon>
-                          大小
-                        </div>
+                          </el-icon>{{ $t('UI.大小') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem1?'156px':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label edit-form-label-page">页面尺寸</div>
+                            <div class="edit-form-label edit-form-label-page">{{ $t('UI.页面尺寸') }}</div>
                             <div class="edit-form-value">
-                              <el-select v-model="formPage.pageSize" size="small" placeholder="请选择" @change="changePageSize(formPage.pageSize)">
-                                <el-option :label="'单联'+pageSizeList[0][0]+'*'+pageSizeList[0][1]" :value="1"></el-option>
-                                <el-option :label="'双联'+pageSizeList[1][0]+'*'+pageSizeList[1][1]" :value="2"></el-option>
-                                <el-option :label="'三联'+pageSizeList[2][0]+'*'+pageSizeList[2][1]" :value="3"></el-option>
+                              <el-select v-model="formPage.pageSize" size="small" :placeholder="$t('UI.请选择')" @change="changePageSize(formPage.pageSize)">
+                                <el-option :label="$t('UI.单联')+pageSizeList[0][0]+'*'+pageSizeList[0][1]" :value="1"></el-option>
+                                <el-option :label="$t('UI.双联')+pageSizeList[1][0]+'*'+pageSizeList[1][1]" :value="2"></el-option>
+                                <el-option :label="$t('UI.三联')+pageSizeList[2][0]+'*'+pageSizeList[2][1]" :value="3"></el-option>
                               </el-select>
                             </div>
                             <!-- <div class="edit-form-value">
@@ -253,7 +243,7 @@
                         </div> -->
                           </div>
                           <!-- <div class="edit-form-item">
-                        <div class="edit-form-label edit-form-label-page">宽度</div>
+                        <div class="edit-form-label edit-form-label-page">{{ $t('UI.宽度') }}</div>
                         <div class="edit-form-value">
                           <el-input-number :min="10" :step="1" :controls="false" v-model="formPage.pageWidth" size="small" @input="changePageSize">
                           </el-input-number>
@@ -261,23 +251,23 @@
                         </div>
                       </div> -->
                           <div class="edit-form-item">
-                            <div class="edit-form-label edit-form-label-page">显示网格线</div>
+                            <div class="edit-form-label edit-form-label-page">{{ $t('UI.显示网格线') }}</div>
                             <div class="edit-form-value" style="width:calc(100% - 230px)">
                               <el-switch v-model="formPage.pageLineShow" @click="changePageLineShow"></el-switch>
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label edit-form-label-page">背景颜色</div>
+                            <div class="edit-form-label edit-form-label-page">{{ $t('UI.背景颜色') }}</div>
                             <div class="edit-form-value">
-                              <el-select v-model="formPage.pageColor" size="small" placeholder="请选择" @change="changePageColor(formPage.pageColor)">
-                                <el-option label="浅色" :value="0"></el-option>
-                                <el-option label="深色" :value="1"></el-option>
+                              <el-select v-model="formPage.pageColor" size="small" :placeholder="$t('UI.请选择')" @change="changePageColor(formPage.pageColor)">
+                                <el-option :label="$t('UI.浅色')" :value="0"></el-option>
+                                <el-option :label="$t('UI.深色')" :value="1"></el-option>
                               </el-select>
                               <!-- <el-color-picker v-model="formPage.pageColor" @change="changePageColor(formPage.pageColor)"></el-color-picker> -->
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label edit-form-label-page">背景图片</div>
+                            <div class="edit-form-label edit-form-label-page">{{ $t('UI.背景图片') }}</div>
                             <div class="edit-form-value">
                               <el-popover placement="bottom-start" :width="225" :trigger="triggerType" :visible="pageBackPopoverVisible">
                                 <template #reference>
@@ -295,14 +285,14 @@
                                       </el-icon>
                                     </div>
                                     <div class="page-back-image-left-btns">
-                                      <div class="page-back-image-left-btn" @click="choosePageBackImg">选择图片</div>
-                                      <div class="page-back-image-left-btn" v-show="graphBackgroundOption.image" @click="clearPageBackImg">清除</div>
+                                      <div class="page-back-image-left-btn" @click="choosePageBackImg">{{ $t('UI.选择图片') }}</div>
+                                      <div class="page-back-image-left-btn" v-show="graphBackgroundOption.image" @click="clearPageBackImg">{{ $t('UI.清除') }}</div>
                                     </div>
                                   </div>
                                   <div class="page-back-image-right">
-                                    <div style="font-size:12px;color:#666;margin-bottom:8px">填充方式</div>
+                                    <div style="font-size:12px;color:#666;margin-bottom:8px">{{ $t('UI.填充方式') }}</div>
                                     <div>
-                                      <newOption v-model="formPage.backImageType" placeholder="请选择" :optionData="pageBackImageTypes" value="value" label="label" @changeSelect="changePageBackImageTypes"></newOption>
+                                      <newOption v-model="formPage.backImageType" :placeholder="$t('UI.请选择')" :optionData="pageBackImageTypes" value="value" label="label" @changeSelect="changePageBackImageTypes"></newOption>
                                     </div>
                                   </div>
                                 </div>
@@ -319,24 +309,22 @@
                   <!-- start-节点设置 -->
                   <div v-if="!clickBlank">
                     <div class="edit-header">
-                      <div :class="editAction=='shuxing'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='shuxing'">属性</div>
-                      <div :class="editAction=='canshu'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='canshu'">参数</div>
-                      <div :class="editAction=='dongzuo'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='dongzuo'">动作</div>
+                      <div :class="editAction=='shuxing'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='shuxing'">{{ $t('UI.属性') }}</div>
+                      <div :class="editAction=='canshu'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='canshu'">{{ $t('UI.参数') }}</div>
+                      <div :class="editAction=='dongzuo'?'edit-header-item edit-header-item-current':'edit-header-item'" @click="editAction='dongzuo'">{{ $t('UI.动作') }}</div>
                     </div>
                     <!--start- 属性设置 -->
                     <div class="edit-detail-item-container" v-show="editAction=='shuxing'">
                       <!-- 属性-大小 -->
-                      <div class="edit-detail-item" v-show="editTitle != '编辑连线'">
+                      <div class="edit-detail-item" v-show="editTitle != $t('UI.编辑连线')">
                         <div class="edit-detail-head" @click="showRightItem2=!showRightItem2">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem2" />
                             <CaretRight v-show="!showRightItem2" />
-                          </el-icon>
-                          大小
-                        </div>
+                          </el-icon>{{ $t('UI.大小') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem2?'58px':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">高度</div>
+                            <div class="edit-form-label">{{ $t('UI.高度') }}</div>
                             <div class="edit-form-value">
                               <el-input-number v-if="componentName=='ProgressLevel'" :min="2" :step="1" :controls="false" v-model="form.nodeWidth" @change="changeNode('nodeWidth', form.nodeWidth)">
                               </el-input-number>
@@ -346,7 +334,7 @@
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label">宽度</div>
+                            <div class="edit-form-label">{{ $t('UI.宽度') }}</div>
                             <div class="edit-form-value">
 
                               <el-input-number v-if="componentName=='ProgressLevel'" :min="2" :step="1" :controls="false" v-model="form.nodeHeight" @change="changeNode('nodeHeight', form.nodeHeight)">
@@ -364,41 +352,39 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem3" />
                             <CaretRight v-show="!showRightItem3" />
-                          </el-icon>
-                          外观
-                        </div>
-                        <div class="edit-form-item-container" :style="{height:showRightItem3&&(editTitle != '编辑连线'&&editTitle != '编辑图片'&&!isVueComponent)?'auto':showRightItem3?'auto':'0'}">
+                          </el-icon>{{ $t('UI.外观') }}</div>
+                        <div class="edit-form-item-container" :style="{height:showRightItem3&&(editTitle != $t('UI.编辑连线')&&editTitle != $t('UI.编辑图片')&&!isVueComponent)?'auto':showRightItem3?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">层级</div>
+                            <div class="edit-form-label">{{ $t('UI.层级') }}</div>
                             <div class="edit-form-value">
                               <el-input-number :step="1" :controls="false" v-model="form.zIndex" size="small" @change="changeNode('zIndex', form.zIndex)">
                               </el-input-number>
                             </div>
                           </div>
-                          <div class="edit-form-item" v-if="editTitle != '编辑连线'">
+                          <div class="edit-form-item" v-if="editTitle != $t('UI.编辑连线')">
                             <div style="width:118px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
                                 <el-input-number v-model="form.cellX" size="small" :precision="1" :step="1" @change="changeNode('cellX',form.cellX)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">起点X</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.起点X') }}</div>
                             </div>
                             <div style="width:118px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
                                 <el-input-number v-model="form.cellY" size="small" :precision="1" :step="1" @change="changeNode('cellY',form.cellY)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">起点Y</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.起点Y') }}</div>
                             </div>
                           </div>
-                          <div class="edit-form-item" v-if="editTitle != '编辑连线'&&editTitle != '编辑图片'&&!isVueComponent">
+                          <div class="edit-form-item" v-if="editTitle != $t('UI.编辑连线')&&editTitle != $t('UI.编辑图片')&&!isVueComponent">
                             <div class="edit-form-item-more">
                               <el-color-picker v-model="form.fill" @change="changeNode('fill', form.fill)"></el-color-picker>
-                              <div class="edit-form-item-more-text">填充颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.填充颜色') }}</div>
                             </div>
                             <div class="edit-form-item-more">
                               <el-color-picker v-model="form.stroke" @change="changeNode('stroke', form.stroke)"></el-color-picker>
-                              <div class="edit-form-item-more-text">边框颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.边框颜色') }}</div>
                             </div>
                             <div style="width:112px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
@@ -406,7 +392,7 @@
                                 </el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">边框宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.边框宽度') }}</div>
                             </div>
                           </div>
                           <span v-if="componentName=='ValveBattle'">
@@ -416,13 +402,13 @@
                                 <div class="edit-form-value" style="width:100%">
                                   <el-input-number :step="1" :min="1" v-model="formCompenent.itemWidth" size="small" @change="changeFormCompenent('itemWidth', formCompenent.itemWidth)"></el-input-number>
                                 </div>
-                                <div class="edit-form-item-more-text">X轴宽</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.X轴宽') }}</div>
                               </div>
                               <div style="width:118px;margin-right:10px" class="edit-form-item-more">
                                 <div class="edit-form-value" style="width:100%">
                                   <el-input-number :step="1" :min="1" v-model="formCompenent.itemHeight" size="small" @change="changeFormCompenent('itemHeight', formCompenent.itemHeight)"></el-input-number>
                                 </div>
-                                <div class="edit-form-item-more-text">Y轴宽</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.Y轴宽') }}</div>
                               </div>
                             </div>
                             <div class="edit-form-item">
@@ -430,44 +416,42 @@
                                 <div class="edit-form-value" style="width:100%">
                                   <el-input-number v-model="formCompenent.lineWidth" size="small" :min="1" :precision="1" :step="1" @change="changeFormCompenent('lineWidth',formCompenent.lineWidth)"></el-input-number>
                                 </div>
-                                <div class="edit-form-item-more-text">管线粗细</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.管线粗细') }}</div>
                               </div>
                               <div style="width:118px;margin-right:10px" class="edit-form-item-more">
                                 <div class="edit-form-value" style="width:100%">
                                   <el-input-number v-model="formCompenent.dotcircleR" size="small" :min="1" :precision="1" :step="1" @change="changeFormCompenent('dotcircleR',formCompenent.dotcircleR)"></el-input-number>
                                 </div>
-                                <div class="edit-form-item-more-text">阀点半径</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.阀点半径') }}</div>
                               </div>
                             </div>
                             <div class="edit-form-item">
                               <div class="edit-form-item-more">
                                 <el-color-picker :predefine="defaultValveColors" v-model="formCompenent.colorLine" @change="changeFormCompenent('colorLine', formCompenent.colorLine)"></el-color-picker>
-                                <div class="edit-form-item-more-text">管线颜色</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.管线颜色') }}</div>
                               </div>
                               <div class="edit-form-item-more">
                                 <el-color-picker :predefine="defaultValveColors" v-model="formCompenent.colorFlowLine" @change="changeFormCompenent('colorFlowLine', formCompenent.colorFlowLine)"></el-color-picker>
-                                <div class="edit-form-item-more-text">流水颜色</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.流水颜色') }}</div>
                               </div>
                               <div class="edit-form-item-more">
                                 <el-color-picker :predefine="defaultValveColors" v-model="formCompenent.colorValve" @change="changeFormCompenent('colorValve', formCompenent.colorValve)"></el-color-picker>
-                                <div class="edit-form-item-more-text">阀门颜色</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.阀门颜色') }}</div>
                               </div>
                             </div>
                           </span>
                         </div>
                       </div>
                       <!-- 属性-文本 -->
-                      <div class="edit-detail-item" v-if="editTitle != '编辑连线'&&!isVueComponent">
+                      <div class="edit-detail-item" v-if="editTitle != $t('UI.编辑连线')&&!isVueComponent">
                         <div class="edit-detail-head" @click="showRightItem4=!showRightItem4">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem4" />
                             <CaretRight v-show="!showRightItem4" />
-                          </el-icon>
-                          文本
-                        </div>
+                          </el-icon>{{ $t('UI.文本') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem4?'87px':'0'}">
                           <div class="edit-form-item" v-show="!selectCell.data||(selectCell.data&&!selectCell.data.hiddenText)">
-                            <div class="edit-form-label">文本内容</div>
+                            <div class="edit-form-label">{{ $t('UI.文本内容') }}</div>
                             <div class="edit-form-value">
                               <el-input v-model="form.labelText" size="small" @change="changeNode('labelText', form.labelText)">
                               </el-input>
@@ -476,7 +460,7 @@
                           <div class="edit-form-item">
                             <div class="edit-form-item-more">
                               <el-color-picker v-model="form.fontFill" @change="changeNode('fontFill', form.fontFill)"></el-color-picker>
-                              <div class="edit-form-item-more-text">颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.颜色') }}</div>
                             </div>
                             <div style="width:201px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
@@ -484,7 +468,7 @@
                                 </el-input-number>
                                 <span class="edit-form-value-suffix">pt</span>
                               </div>
-                              <div class="edit-form-item-more-text">字号</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.字号') }}</div>
                             </div>
                           </div>
                         </div>
@@ -495,53 +479,49 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem5" />
                             <CaretRight v-show="!showRightItem5" />
-                          </el-icon>
-                          图片
-                        </div>
+                          </el-icon>{{ $t('UI.图片') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem5?'150px':'0'}">
                           <div class="edit-form-item" style="justify-content: center;">
                             <el-image :src="form.xlinkHref" style="width: 120px; height: 120px; background: #f2f2f2;" fit="contain"></el-image>
                           </div>
                           <el-upload v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.type=='defaultImage'" style="display:flex;justify-content: center;" accept=".jpg,.jpeg,.png,.ico,.svg" :before-upload="beforeUpload" :http-request="(file)=>imgUploadUrlStatusDefine2(file) " :show-file-list="false">
-                            <div style="color:#176bff;font-size:12px;text-align:center;line-height:20px;cursor:pointer;text-decoration: underline">更改图片</div>
+                            <div style="color:#176bff;font-size:12px;text-align:center;line-height:20px;cursor:pointer;text-decoration: underline">{{ $t('UI.更改图片') }}</div>
                           </el-upload>
                         </div>
                       </div>
 
                       <!-- 属性-线条 -->
-                      <div class="edit-detail-item" v-if="editTitle == '编辑连线'">
+                      <div class="edit-detail-item" v-if="editTitle == $t('UI.编辑连线')">
                         <div class="edit-detail-head" @click="showRightItem13=!showRightItem13">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem13" />
                             <CaretRight v-show="!showRightItem13" />
-                          </el-icon>
-                          线条外观
-                        </div>
+                          </el-icon>{{ $t('UI.线条外观') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem13&&(form.sourceX||form.sourceX==0)?'290px':showRightItem13?'174px':'0'}">
                           <div class="edit-form-item">
                             <div class="edit-form-item-more" style="width:50px">
                               <el-color-picker v-model="form.outstroke" :disabled="form.dynamicsStroke" size="small" @change="changeEdgeStrokeOut"></el-color-picker>
-                              <div class="edit-form-item-more-text">管线颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.管线颜色') }}</div>
                             </div>
                             <div class="edit-form-item-more" style="width:50px">
                               <el-color-picker v-model="form.stroke" :disabled="form.dynamicsStroke" size="small" @change="changeEdgeStroke"></el-color-picker>
-                              <div class="edit-form-item-more-text">流水颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.流水颜色') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
-                              <el-select v-model="form.connector" size="small" placeholder="请选择" @change="changeEdgeConnector">
-                                <el-option label="直角" value="normal"></el-option>
-                                <el-option label="圆角" value="rounded"></el-option>
-                                <el-option label="平滑" value="smooth"></el-option>
-                                <el-option label="跳线(两线交叉)" value="jumpover"></el-option>
+                              <el-select v-model="form.connector" size="small" :placeholder="$t('UI.请选择')" @change="changeEdgeConnector">
+                                <el-option :label="$t('UI.直角')" value="normal"></el-option>
+                                <el-option :label="$t('UI.圆角')" value="rounded"></el-option>
+                                <el-option :label="$t('UI.平滑')" value="smooth"></el-option>
+                                <el-option :label="$t('UI.跳线(两线交叉)')" value="jumpover"></el-option>
                               </el-select>
-                              <div class="edit-form-item-more-text">样式</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.样式') }}</div>
                             </div>
                             <div style="width:66px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
                                 <el-input-number :controls="false" v-model="form.strokeWidth" size="small" @change="changeEdgeStrokeWidth" :min="3" :step="1" :max="50"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">管线宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.管线宽度') }}</div>
                             </div>
                           </div>
                           <div class="edit-form-item" v-show="form.sourceX||form.sourceX==0||form.sourceY||form.sourceY==0">
@@ -550,14 +530,14 @@
                                 <el-input-number v-model="form.sourceX" size="small" :precision="1" :step="1" @change="changeEdgePosition('sourceX',form.sourceX)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">起点X</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.起点X') }}</div>
                             </div>
                             <div style="width:118px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
                                 <el-input-number v-model="form.sourceY" size="small" :precision="1" :step="1" @change="changeEdgePosition('sourceY',form.sourceY)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">起点Y</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.起点Y') }}</div>
                             </div>
                           </div>
                           <div class="edit-form-item" v-show="form.targetX||form.targetX==0||form.targetY||form.targetY==0">
@@ -566,14 +546,14 @@
                                 <el-input-number v-model="form.targetX" size="small" :precision="1" :step="1" @change="changeEdgePosition('targetX',form.targetX)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">终点X</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.终点X') }}</div>
                             </div>
                             <div style="width:118px;margin-right:10px" class="edit-form-item-more">
                               <div class="edit-form-value" style="width:100%">
                                 <el-input-number v-model="form.targetY" size="small" :precision="1" :step="1" @change="changeEdgePosition('targetY',form.targetY)"></el-input-number>
                                 <!-- <span class="edit-form-value-suffix">px</span> -->
                               </div>
-                              <div class="edit-form-item-more-text">终点Y</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.终点Y') }}</div>
                             </div>
                           </div>
                           <div class="edit-form-item">
@@ -587,7 +567,7 @@
                               <div class="edit-form-value">
                                 <el-switch v-model="form.isArrows" @change="changeEdgeArrows"></el-switch>
                               </div>
-                              <div class="edit-form-item-more-text">双向箭头</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.双向箭头') }}</div>
                             </div>
                             <!-- <div style="width:78px" class="edit-form-item-more" v-if="!form.isShowArrow">
                           <div class="edit-form-value">
@@ -601,55 +581,53 @@
                               <div class="edit-form-value">
                                 <el-switch v-model="form.isTools" @change="changeEdgeTools"></el-switch>
                               </div>
-                              <div class="edit-form-item-more-text">调整线条</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.调整线条') }}</div>
                             </div>
                             <div style="width:50px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-switch v-model="form.isAnit" @change="changeEdgeAnit"></el-switch>
                               </div>
-                              <div class="edit-form-item-more-text">流动线条</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.流动线条') }}</div>
                             </div>
                             <div style="width:50px" class="edit-form-item-more" v-show="form.isAnit">
                               <div class="edit-form-value">
                                 <el-input-number class="inputnumber-no-px" v-model="form.strokeDasharray" :min="2" :max="50" :controls="false" @change="changeEdgeAnitStrokeDasharray(form.strokeDasharray)"></el-input-number>
                               </div>
-                              <div class="edit-form-item-more-text">流水宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.流水宽度') }}</div>
                             </div>
                             <div style="width:70px" class="edit-form-item-more">
                               <div class="edit-form-value">
-                                <el-button @click="changeEdgeflow">点击切换</el-button>
+                                <el-button @click="changeEdgeflow">{{ $t('UI.点击切换') }}</el-button>
                               </div>
-                              <div class="edit-form-item-more-text">切换方向</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.切换方向') }}</div>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div class="edit-detail-item" v-if="editTitle == '编辑连线'&&form.labels&&form.labels.length>0">
+                      <div class="edit-detail-item" v-if="editTitle == $t('UI.编辑连线')&&form.labels&&form.labels.length>0">
                         <div class="edit-detail-head" @click="showRightItem14=!showRightItem14">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem14" />
                             <CaretRight v-show="!showRightItem14" />
-                          </el-icon>
-                          线条标签
-                        </div>
+                          </el-icon>{{ $t('UI.线条标签') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem14?'auto':'0'}">
                           <div class="edit-form-item" v-for="(item,index) in form.labels" :key="index">
-                            <div class="edit-form-label">标签内容</div>
+                            <div class="edit-form-label">{{ $t('UI.标签内容') }}</div>
                             <div class="edit-form-value">
-                              <el-input v-model="item.attrs.label.text" size="small" placeholder="标签文字，空则没有" @change="changeEdgeLabel"></el-input>
+                              <el-input v-model="item.attrs.label.text" size="small" :placeholder="$t('UI.标签文字，空则没有')" @change="changeEdgeLabel"></el-input>
                             </div>
                             <div v-if="item.attrs.label.text" class="label-style">
                               <div style="width:78px" class="edit-form-item-more">
                                 <el-color-picker v-model="item.attrs.label.fontColor" size="mini" @change="changeEdgeLabel"></el-color-picker>
-                                <div class="edit-form-item-more-text">字体颜色</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.字体颜色') }}</div>
                               </div>
                               <div style="width:78px" class="edit-form-item-more">
                                 <el-color-picker v-model="item.attrs.body.fill" size="mini" @change="changeEdgeLabel"></el-color-picker>
-                                <div class="edit-form-item-more-text">背景颜色：</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.背景颜色') }}</div>
                               </div>
                               <div style="width:78px" class="edit-form-item-more">
                                 <el-color-picker v-model="item.attrs.body.stroke" size="mini" @change="changeEdgeLabel"></el-color-picker>
-                                <div class="edit-form-item-more-text">描边颜色：</div>
+                                <div class="edit-form-item-more-text">{{ $t('UI.描边颜色') }}</div>
                               </div>
                             </div>
                           </div>
@@ -667,14 +645,14 @@
                         </div>
                         <div class="edit-form-item-container" :style="{height:showRightItem15&&formCompenent.href?'260px':showRightItem15?'30px':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">链接地址</div>
+                            <div class="edit-form-label">{{ $t('UI.链接地址') }}</div>
                             <div class="edit-form-value">
                               <el-input v-model="formCompenent.href" size="small" @change="changeFormCompenent('href', formCompenent.href)"></el-input>
                             </div>
                           </div>
                           <div class="edit-form-item" v-show="formCompenent.href">
                             <div class="see-box">
-                              <h5 style="font-size: 12px;color: #999999;">预览</h5>
+                              <h5 style="font-size: 12px;color: #999999;">{{ $t('UI.预览') }}</h5>
                               <div class="see-item">
                                 <iframe width="100%" height="200px" :src="formCompenent.href" style="border: none;"></iframe>
                               </div>
@@ -688,27 +666,25 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem15" />
                             <CaretRight v-show="!showRightItem15" />
-                          </el-icon>
-                          时间
-                        </div>
+                          </el-icon>{{ $t('UI.时间') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem15?'58px':'0'}">
                           <div class="edit-form-item">
                             <div style="width:50px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.fontColor" @change="changeFormCompenent('fontColor', formCompenent.fontColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">字体颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.字体颜色') }}</div>
                             </div>
                             <div style="width:70px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="10" :step="1" v-model="formCompenent.fontSize" size="small" @change="changeFormCompenent('fontSize', formCompenent.fontSize)"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">字体大小</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.字体大小') }}</div>
                             </div>
                             <div style="width:120px;margin-right:10px" class="edit-form-item-more">
-                              <el-select v-model="formCompenent.formatData" size="small" placeholder="请选择" @change="changeFormCompenent('formatData',formCompenent.formatData)" clearable>
+                              <el-select v-model="formCompenent.formatData" size="small" :placeholder="$t('UI.请选择')" @change="changeFormCompenent('formatData',formCompenent.formatData)" clearable>
                                 <el-option :label="item.label" :value="item.value" v-for="(item,index) in DateTimeFormatOptions" :key="index"></el-option>
                               </el-select>
-                              <div class="edit-form-item-more-text">时间格式</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.时间格式') }}</div>
                             </div>
                           </div>
                         </div>
@@ -719,52 +695,50 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem16" />
                             <CaretRight v-show="!showRightItem16" />
-                          </el-icon>
-                          液位
-                        </div>
+                          </el-icon>{{ $t('UI.液位') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem16?'auto':'0'}">
                           <div class="edit-form-item">
                             <div style="width:50px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.lineColor" @change="changeFormCompenent('lineColor', formCompenent.lineColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">背景颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.背景颜色') }}</div>
                             </div>
                             <div style="width:62px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.inColor" @change="changeFormCompenent('inColor', formCompenent.inColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">内填充颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.内填充颜色') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="1" :step="1" v-model="formCompenent.strokeWidth" size="small" @change="changeFormCompenent('strokeWidth', formCompenent.strokeWidth)"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.宽度') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="0" :max="100" :step="1" v-model="formCompenent.percentage" size="small" @change="changeFormCompenent('percentage', formCompenent.percentage)"></el-input-number>
                                 <span class="edit-form-value-suffix">%</span>
                               </div>
-                              <div class="edit-form-item-more-text">百分比</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.百分比') }}</div>
                             </div>
                           </div>
                           <div class="edit-form-item">
                             <div style="width:112px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.borderColor" @change="changeFormCompenent('borderColor', formCompenent.borderColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">外边框颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.外边框颜色') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="0" :step="1" v-model="formCompenent.borderWidth" size="small" @change="changeFormCompenent('borderWidth', formCompenent.borderWidth)"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">外边框宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.外边框宽度') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="0" :step="1" v-model="formCompenent.radiusWidth" size="small" @change="changeFormCompenent('radiusWidth', formCompenent.radiusWidth)"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">圆角</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.圆角') }}</div>
                             </div>
                           </div>
                         </div>
@@ -775,52 +749,50 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem17" />
                             <CaretRight v-show="!showRightItem17" />
-                          </el-icon>
-                          进度条
-                        </div>
+                          </el-icon>{{ $t('UI.进度条') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem17?'auto':'0'}">
                           <div class="edit-form-item">
                             <div style="width:50px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.lineColor" @change="changeFormCompenent('lineColor', formCompenent.lineColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">外框颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.外框颜色') }}</div>
                             </div>
                             <div style="width:50px" class="edit-form-item-more">
                               <el-color-picker v-model="formCompenent.inColor" @change="changeFormCompenent('inColor', formCompenent.inColor)"></el-color-picker>
-                              <div class="edit-form-item-more-text">内框颜色</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.内框颜色') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="1" :step="1" v-model="formCompenent.strokeWidth" size="small" @change="changeFormCompenent('strokeWidth', formCompenent.strokeWidth)"></el-input-number>
                                 <span class="edit-form-value-suffix">px</span>
                               </div>
-                              <div class="edit-form-item-more-text">宽度</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.宽度') }}</div>
                             </div>
                             <div style="width:60px" class="edit-form-item-more">
                               <div class="edit-form-value">
                                 <el-input-number :controls="false" :min="0" :max="100" :step="1" v-model="formCompenent.percentage" size="small" @change="changeFormCompenent('percentage', formCompenent.percentage)"></el-input-number>
                                 <span class="edit-form-value-suffix">%</span>
                               </div>
-                              <div class="edit-form-item-more-text">百分比</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.百分比') }}</div>
                             </div>
                           </div>
                           <div class="edit-form-item">
                             <div style="width:80px" class="edit-form-item-more">
                               <el-switch v-model="formCompenent.showText" @change="changeFormCompenent('showText', formCompenent.showText)"></el-switch>
-                              <div class="edit-form-item-more-text">显示数值</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.显示数值') }}</div>
                             </div>
                             <div style="width:134px" class="edit-form-item-more" v-show="formCompenent.showText">
                               <el-radio-group v-model="formCompenent.textInside" @change="changeFormCompenent('textInside', formCompenent.textInside)">
-                                <el-radio :label="true">内部</el-radio>
-                                <el-radio :label="false">外部</el-radio>
+                                <el-radio :label="true">{{ $t('UI.内部') }}</el-radio>
+                                <el-radio :label="false">{{ $t('UI.外部') }}</el-radio>
                               </el-radio-group>
-                              <div class="edit-form-item-more-text">数值位置</div>
+                              <div class="edit-form-item-more-text">{{ $t('UI.数值位置') }}</div>
                             </div>
                           </div>
                         </div>
                       </div>
 
                       <!-- 属性-链接桩 -->
-                      <!-- <div class="edit-detail-item" v-if="editTitle != '编辑连线'">
+                      <!-- <div class="edit-detail-item" v-if="editTitle != $t('UI.编辑连线')">
                     <div class="edit-detail-head" @click="showRightItem19=!showRightItem19">
                       <el-icon class="edit-detail-head-icon" :size="16">
                         <CaretBottom v-show="showRightItem19" />
@@ -863,20 +835,18 @@
                       <!-- 几何图形的参数 -->
                       <!-- 参数-文本 -->
                       <div :class="formDefault.red?
-                            'formRed formRedTop edit-detail-item':'edit-detail-item'" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB=='几何图形'">
+                            'formRed formRedTop edit-detail-item':'edit-detail-item'" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB==$t('UI.几何图形')">
                         <div class="edit-detail-head" @click="showRightItem37=!showRightItem37">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem37" />
                             <CaretRight v-show="!showRightItem37" />
-                          </el-icon>
-                          文本
-                        </div>
+                          </el-icon>{{ $t('UI.文本') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem37?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value">
 
-                              <el-input clearable placeholder="分组.点位" v-model="formDefault.textGroupItemName" :class="formDefault.red?
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formDefault.textGroupItemName" :class="formDefault.red?
                             'inputRed ':''" @change="changePointIdDefaultItemName(formDefault,formDefault.textGroupItemName,'textPointId','red')"></el-input>
                               <!-- <el-select filterable placeholder="请选择点位" v-model="formDefault.textPointId" clearable @change="changePointIdDefault(formDefault,formDefault.textPointId,'textGroupItemName')">
                             <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in filterPointList(pointList,'')" :key="index">
@@ -888,17 +858,15 @@
                         </div>
                       </div>
                       <!-- 参数-外观 -->
-                      <div class="edit-detail-item" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB=='几何图形'">
+                      <div class="edit-detail-item" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB==$t('UI.几何图形')">
                         <div class="edit-detail-head" @click="showRightItem38=!showRightItem38">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem38" />
                             <CaretRight v-show="!showRightItem38" />
-                          </el-icon>
-                          外观颜色
-                        </div>
+                          </el-icon>{{ $t('UI.外观颜色') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem38?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value">
                               <!-- <el-select filterable placeholder="请选择点位" v-model="formDefault.back.pointId" clearable @change="changePointId(formDefault.back,formDefault.back.pointId,'groupItemName','几何图形')">
                             <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in filterPointList(pointList,'运行状态')" :key="index">
@@ -906,15 +874,15 @@
                             </el-option>
                           </el-select> -->
 
-                              <el-input clearable placeholder="分组.点位" v-model="formDefault.back.groupItemName" :class="formDefault.back.red?
-                            'inputRed ':''" @change="changePointItemName(formDefault.back,formDefault.back.groupItemName,'pointId','red','几何图形')"></el-input>
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formDefault.back.groupItemName" :class="formDefault.back.red?
+                            'inputRed ':''" @change="changePointItemName(formDefault.back,formDefault.back.groupItemName,'pointId','red',$t('UI.几何图形'))"></el-input>
                             </div>
                           </div>
                           <el-radio-group class="parameterRadioGroup">
                             <!-- 选中的默认定义 -->
                             <div class="edit-form-item-container-in">
                               <div class="edit-form-item">
-                                <div class="edit-form-label">值定义</div>
+                                <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                                 <div class="edit-form-value"> </div>
                               </div>
                               <div class="edit-form-item" v-for="(item0,index0) in formDefault.back.defineList" :key="index0" style="padding-right:8px">
@@ -923,7 +891,7 @@
                                   <!-- <el-radio :label="item0.value"></el-radio> -->
                                 </div>
                                 <div style="width:60px" class="edit-form-item-more">
-                                  <el-select placeholder="请选择" v-model="item0.operator" @change="changeDefaultParameter">
+                                  <el-select :placeholder="$t('UI.请选择')" v-model="item0.operator" @change="changeDefaultParameter">
                                     <el-option :label="item.label" :value="item.value" v-for="(item,index) in numberSymbolList" :key="index"></el-option>
                                   </el-select>
                                 </div>
@@ -932,12 +900,12 @@
                                     <el-input v-model="item0.value" @change="changeDefaultParameter"></el-input>
                                   </div>
                                 </div>
-                                <el-tooltip content="填充色" placement="bottom">
+                                <el-tooltip :content="$t('UI.填充色')" placement="bottom">
                                   <div style="width:25px" class="edit-form-item-more">
                                     <el-color-picker v-model="item0.fillColor" @change="changeDefaultParameter"></el-color-picker>
                                   </div>
                                 </el-tooltip>
-                                <el-tooltip content="边框色" placement="bottom">
+                                <el-tooltip :content="$t('UI.边框色')" placement="bottom">
                                   <div style="width:25px" class="edit-form-item-more">
                                     <el-color-picker v-model="item0.borderColor" @change="changeDefaultParameter"></el-color-picker>
                                   </div>
@@ -946,39 +914,37 @@
                             </div>
 
                           </el-radio-group>
-                          <div class="edit-add-btn" @click="addDefineFormDefault">添加定义</div>
+                          <div class="edit-add-btn" @click="addDefineFormDefault">{{ $t('UI.添加定义') }}</div>
                         </div>
                       </div>
                       <!-- 参数-写值定义 -->
-                      <div class="edit-detail-item" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB=='几何图形'">
+                      <div class="edit-detail-item" v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB==$t('UI.几何图形')">
                         <div class="edit-detail-head" @click="showRightItem43=!showRightItem43">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem37" />
                             <CaretRight v-show="!showRightItem43" />
-                          </el-icon>
-                          写值定义
-                        </div>
+                          </el-icon>{{ $t('UI.写值定义') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem43?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value">
 
-                              <el-input clearable placeholder="分组.点位" v-model="formDefault.writeValue.groupItemName" :class="formDefault.writeValue.red?
-                            'inputRed ':''" @change="changePointItemName(formDefault.writeValue,formDefault.writeValue.groupItemName,'pointId','red','几何图形')"></el-input>
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formDefault.writeValue.groupItemName" :class="formDefault.writeValue.red?
+                            'inputRed ':''" @change="changePointItemName(formDefault.writeValue,formDefault.writeValue.groupItemName,'pointId','red',$t('UI.几何图形'))"></el-input>
                             </div>
                           </div>
                           <el-radio-group class="parameterRadioGroup">
                             <!-- 选中的默认定义 -->
                             <div class="edit-form-item-container-in">
                               <div class="edit-form-item">
-                                <div class="edit-form-label">定义</div>
+                                <div class="edit-form-label">{{ $t('UI.定义') }}</div>
                                 <div class="edit-form-value"> </div>
                               </div>
                               <div class="edit-form-item" v-if="formDefault.writeValue&&formDefault.writeValue.defineList" v-show="formDefault.writeValue.defineList.length>0">
                                 <div style="width:49px" class="edit-form-item-more"></div>
-                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">操作条件</div>
-                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">原始值</div>
-                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">写入值</div>
+                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">{{ $t('UI.操作条件') }}</div>
+                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">{{ $t('UI.原始值') }}</div>
+                                <div style="width:60px;font-size: 12px;color:#999999" class="edit-form-item-more">{{ $t('UI.写入值') }}</div>
                               </div>
                               <template v-if="formDefault.writeValue&&formDefault.writeValue.defineList">
                                 <div class="edit-form-item" v-for="(item0,index0) in formDefault.writeValue.defineList" :key="index0" style="padding-right:8px">
@@ -987,18 +953,18 @@
                                     <!-- <el-radio :label="item0.value"></el-radio> -->
                                   </div>
                                   <div style="width:60px" class="edit-form-item-more">
-                                    <el-select placeholder="请选择" v-model="item0.operator" @change="changeDefaultParameter">
+                                    <el-select :placeholder="$t('UI.请选择')" v-model="item0.operator" @change="changeDefaultParameter">
                                       <el-option :label="item.label" :value="item.value" v-for="(item,index) in numberSymbolList" :key="index"></el-option>
                                     </el-select>
                                   </div>
                                   <div style="width:55px" class="edit-form-item-more">
                                     <div class="edit-form-value edit-form-value-line">
-                                      <el-input v-model="item0.value" @change="changeDefaultParameter" placeholder="原始值"></el-input>
+                                      <el-input v-model="item0.value" @change="changeDefaultParameter" :placeholder="$t('UI.原始值')"></el-input>
                                     </div>
                                   </div>
                                   <div style="width:55px" class="edit-form-item-more">
                                     <div class="edit-form-value edit-form-value-line">
-                                      <el-input v-model="item0.newValue" @change="changeDefaultParameter" placeholder="写入值"></el-input>
+                                      <el-input v-model="item0.newValue" @change="changeDefaultParameter" :placeholder="$t('UI.写入值')"></el-input>
                                     </div>
                                   </div>
                                 </div>
@@ -1007,7 +973,7 @@
                             </div>
 
                           </el-radio-group>
-                          <div class="edit-add-btn" @click="addDefineFormWriteValue">添加定义</div>
+                          <div class="edit-add-btn" @click="addDefineFormWriteValue">{{ $t('UI.添加定义') }}</div>
                         </div>
                       </div>
                       <!-- 属性-阀阵 -->
@@ -1016,24 +982,22 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem18" />
                             <CaretRight v-show="!showRightItem18" />
-                          </el-icon>
-                          基础
-                        </div>
+                          </el-icon>{{ $t('UI.基础') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem18?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">编码</div>
+                            <div class="edit-form-label">{{ $t('UI.编码') }}</div>
                             <div class="edit-form-value">
                               <el-input disabled v-model="formCompenent.ValveArrayCode" size="small"></el-input>
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label">名称</div>
+                            <div class="edit-form-label">{{ $t('UI.名称') }}</div>
                             <div class="edit-form-value">
                               <el-input disabled v-model="formCompenent.ValveArrayName" size="small"></el-input>
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label">尺寸</div>
+                            <div class="edit-form-label">{{ $t('UI.尺寸') }}</div>
                             <div class="edit-form-value">
                               <el-input disabled v-model="formCompenent.tdtrNum" size="small"></el-input>
                             </div>
@@ -1101,9 +1065,7 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem29" />
                             <CaretRight v-show="!showRightItem29" />
-                          </el-icon>
-                          量程设置
-                        </div>
+                          </el-icon>{{ $t('UI.量程设置') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem29?'auto':'0'}">
                           <!-- <div class="edit-form-item">
                         <div class="edit-form-label">最大量程</div>
@@ -1112,9 +1074,9 @@
                         </div>
                       </div> -->
                           <div class="edit-form-item" :style="{'margin-bottom':formCompenent.maxred?'25px':'5px'}">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value">
-                              <el-input clearable placeholder="分组.点位" v-model="formCompenent.maxGroupItemName" :class="formCompenent.maxred?'inputRed ':''" @change="changePointItemName(formCompenent,formCompenent.maxGroupItemName,'maxPointId','maxred');changeFormCompenent('maxPointId', formCompenent.maxPointId,);changeFormCompenent('maxGroupItemName', formCompenent.maxGroupItemName)"></el-input>
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formCompenent.maxGroupItemName" :class="formCompenent.maxred?'inputRed ':''" @change="changePointItemName(formCompenent,formCompenent.maxGroupItemName,'maxPointId','maxred');changeFormCompenent('maxPointId', formCompenent.maxPointId,);changeFormCompenent('maxGroupItemName', formCompenent.maxGroupItemName)"></el-input>
                             </div>
                           </div>
                         </div>
@@ -1124,14 +1086,12 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem40" />
                             <CaretRight v-show="!showRightItem40" />
-                          </el-icon>
-                          实际液位
-                        </div>
+                          </el-icon>{{ $t('UI.实际液位') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem40?'auto':'0'}">
                           <div class="edit-form-item" :style="{'margin-bottom':formCompenent.red?'25px':'5px'}">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value">
-                              <el-input clearable placeholder="分组.点位" v-model="formCompenent.groupItemName" :class="formCompenent.red?'inputRed ':''" @change="changePointItemName(formCompenent,formCompenent.groupItemName,'pointId','red');changeFormCompenent('pointId', formCompenent.pointId);changeFormCompenent('groupItemName', formCompenent.groupItemName)"></el-input>
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formCompenent.groupItemName" :class="formCompenent.red?'inputRed ':''" @change="changePointItemName(formCompenent,formCompenent.groupItemName,'pointId','red');changeFormCompenent('pointId', formCompenent.pointId);changeFormCompenent('groupItemName', formCompenent.groupItemName)"></el-input>
                               <!-- <el-select filterable placeholder="请选择点位" v-model="formCompenent.pointId" clearable @change="changeFormCompenent('pointId', formCompenent.pointId,'LiquidMeterPoint',formCompenent)">
                             <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in filterPointList(pointList,'')" :key="index">
                               <span>{{ item.poName }}</span>
@@ -1146,12 +1106,10 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem41" />
                             <CaretRight v-show="!showRightItem41" />
-                          </el-icon>
-                          液位报警
-                        </div>
+                          </el-icon>{{ $t('UI.液位报警') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem41?'auto':'0'}">
                           <div class="edit-form-item" style="width:100%;margin-top:4px">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value ">
                               <el-input v-model="formCompenent.alarmGroupItemName" :class="formCompenent.valuered?'inputRed':''" @change="changePointItemName(formCompenent,formCompenent.alarmGroupItemName,'alarmPointId','valuered');changeFormCompenent('alarmPointId', formCompenent.alarmPointId);changeFormCompenent('alarmGroupItemName', formCompenent.alarmGroupItemName)"></el-input>
                             </div>
@@ -1160,7 +1118,7 @@
                             <!-- 选中的默认定义 -->
                             <div class="edit-form-item-container-in" style='padding-bottom:18px'>
                               <div class="edit-form-item">
-                                <div class="edit-form-label">值定义</div>
+                                <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                                 <div class="edit-form-value"> </div>
                               </div>
                               <div v-for="(item0,index0) in formCompenent.defineList" :key="index0">
@@ -1212,14 +1170,12 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem44" />
                             <CaretRight v-show="!showRightItem44" />
-                          </el-icon>
-                          报警点位
-                        </div>
+                          </el-icon>{{ $t('UI.报警点位') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem44?'auto':'0'}">
                           <div class="edit-form-item" style="width:100%;margin-top:4px">
-                            <div class="edit-form-label">点位</div>
+                            <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                             <div class="edit-form-value ">
-                              <el-input clearable placeholder="分组.点位" v-model="formDefault.textGroupItemName" :class="formDefault.red?
+                              <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="formDefault.textGroupItemName" :class="formDefault.red?
                             'inputRed ':''" @change="changePointIdDefaultItemName(formDefault,formDefault.textGroupItemName,'textPointId','red')"></el-input>
                             </div>
                           </div>
@@ -1234,20 +1190,18 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem27" />
                             <CaretRight v-show="!showRightItem27" />
-                          </el-icon>
-                          基础
-                        </div>
+                          </el-icon>{{ $t('UI.基础') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem27?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">酒罐名称</div>
+                            <div class="edit-form-label">{{ $t('UI.酒罐名称') }}</div>
                             <div class="edit-form-value">
-                              <el-select filterable placeholder="请选择" v-model="form.TankId" @change="changeTank(form.TankId,TankList)">
+                              <el-select filterable :placeholder="$t('UI.请选择')" v-model="form.TankId" @change="changeTank(form.TankId,TankList)">
                                 <el-option :label="item.TankName" :value="item.TankId" v-for="(item,index) in TankList" :key="index"></el-option>
                               </el-select>
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label">酒罐编码</div>
+                            <div class="edit-form-label">{{ $t('UI.酒罐编码') }}</div>
                             <div class="edit-form-value">
                               <el-input disabled v-model="form.TankCode" size="small"></el-input>
                             </div>
@@ -1267,25 +1221,23 @@
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem31" />
                             <CaretRight v-show="!showRightItem31" />
-                          </el-icon>
-                          属性
-                        </div>
+                          </el-icon>{{ $t('UI.属性') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem31?'auto':'0'}">
                           <div class="edit-form-item-container-in" v-for="(item0,index0) in form.TankDAQTagItems" :key="index0">
                             <div class="edit-form-item" style="padding-right:8px">
                               <div style="width:20px" class="edit-form-item-more">
                               </div>
-                              <el-tooltip content="是否显示" placement="left">
+                              <el-tooltip :content="$t('UI.是否显示')" placement="left">
                                 <el-switch style="width:36px" v-model="item0.checked" @change="changeTankSwitch(item0)"></el-switch>
                               </el-tooltip>
-                              <el-input style="width:202px" disabled v-model="item0.ParamTypeName" placeholder="参数名称"></el-input>
+                              <el-input style="width:202px" disabled v-model="item0.ParamTypeName" :placeholder="$t('UI.参数名称')"></el-input>
 
                             </div>
                           </div>
                         </div>
                       </div>
                       <!-- 参数-路线-->
-                      <!-- <div class="edit-detail-item" v-if="editTitle == '编辑连线'">
+                      <!-- <div class="edit-detail-item" v-if="editTitle == $t('UI.编辑连线')">
                     <div class="edit-detail-head" @click="showRightItem28=!showRightItem28">
                       <el-icon class="edit-detail-head-icon" :size="16">
                         <CaretBottom v-show="showRightItem28" />
@@ -1305,20 +1257,18 @@
                   </div> -->
 
                       <!-- 参数-基础-能源仪表 -->
-                      <div class="edit-detail-item" style="height:100%" v-if="selectCell.data&&parameterData&&parameterData.basics&&editTitle != '编辑连线'&&selectCell.data.attributes&&selectCell.data.attributes.categoryB=='能源仪表'">
+                      <div class="edit-detail-item" style="height:100%" v-if="selectCell.data&&parameterData&&parameterData.basics&&editTitle != $t('UI.编辑连线')&&selectCell.data.attributes&&selectCell.data.attributes.categoryB==$t('UI.能源仪表')">
                         <div class="meter-container">
                           <div class="edit-detail-head" @click="showRightItem6=!showRightItem6">
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem6" />
                               <CaretRight v-show="!showRightItem6" />
-                            </el-icon>
-                            基础
-                          </div>
+                            </el-icon>{{ $t('UI.基础') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem6?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">编号<span class="redstar">*</span></div>
+                              <div class="edit-form-label">{{ $t('UI.编号') }}<span class="redstar">*</span></div>
                               <div class="edit-form-value">
-                                <el-select v-if="!canEdit" filterable placeholder="请选择" v-model="parameterData.basics.code" @change="changeShiTi(parameterData.basics.code,shiTiList)">
+                                <el-select v-if="!canEdit" filterable :placeholder="$t('UI.请选择')" v-model="parameterData.basics.code" @change="changeShiTi(parameterData.basics.code,shiTiList)">
                                   <el-option :label="item.code+'【'+item.name+'】'" :value="item.code" v-for="(item,index) in shiTiList" :key="index">
                                   </el-option>
                                 </el-select>
@@ -1326,16 +1276,16 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">名称<span class="redstar">*</span> </div>
+                              <div class="edit-form-label">{{ $t('UI.名称') }}<span class="redstar">*</span> </div>
                               <div class="edit-form-value">
                                 <el-input disabled v-model="parameterData.basics.name" v-if="!canEdit"> </el-input>
                                 <el-input v-else v-model="MeterFormData.MeterName"></el-input>
                               </div>
                             </div>
-                            <template v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB=='能源仪表'">
+                            <template v-if="selectCell.data&&selectCell.data.attributes&&selectCell.data.attributes.categoryB==$t('UI.能源仪表')">
                               <div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">介质<span class="redstar">*</span></div>
+                                  <div class="edit-form-label">{{ $t('UI.介质') }}<span class="redstar">*</span></div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.EnergyName" disabled v-if="!canEdit"></el-input>
                                     <el-select v-model="MeterFormData.EnergyId" filterable clearable v-else @change="changeEnergy()">
@@ -1344,7 +1294,7 @@
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">类型<span class="redstar">*</span></div>
+                                  <div class="edit-form-label">{{ $t('UI.类型') }}<span class="redstar">*</span></div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.DigitalEntityTypeName" disabled v-if="!canEdit"></el-input>
                                     <el-select v-model="MeterFormData.DigitalEntityTypeId" filterable clearable v-else @change="changeDigitalEntityType">
@@ -1353,10 +1303,10 @@
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">归属</div>
+                                  <div class="edit-form-label">{{ $t('UI.归属') }}</div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.PhysicalModelTypeName" disabled v-if="!canEdit"></el-input>
-                                    <el-select v-model="MeterFormData.PhysicalModelType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-else @change="selectPhysicalModelType">
+                                    <el-select v-model="MeterFormData.PhysicalModelType" filterable clearable :placeholder="$t('UI.请选择')" v-else @change="selectPhysicalModelType">
                                       <el-option v-for="item in PhysicalModelTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                                     </el-select>
                                   </div>
@@ -1365,24 +1315,24 @@
                                   <div class="edit-form-label">{{PhysicalModelIDLabel+':'}}</div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.PhysicalModelName" disabled v-if="!canEdit"></el-input>
-                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1000" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1000" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                                       <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
                                     </el-select>
-                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1001" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1001" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                                       <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
                                     </el-select>
-                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1002" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1002" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                                       <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                                     </el-select>
-                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1003" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                                    <el-select v-else-if="MeterFormData.PhysicalModelType==1003" v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                                       <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                                     </el-select>
-                                    <el-select v-else v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                                    <el-select v-else v-model="MeterFormData.PhysicalModelId" filterable clearable :placeholder="$t('UI.请选择')">
                                     </el-select>
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">父级仪表</div>
+                                  <div class="edit-form-label">{{ $t('UI.父级仪表') }}</div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.ParentMeterName" disabled v-if="!canEdit"></el-input>
                                     <el-select v-model="MeterFormData.ParentMeterId" filterable clearable v-else>
@@ -1391,7 +1341,7 @@
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">能源阶段</div>
+                                  <div class="edit-form-label">{{ $t('UI.能源阶段') }}</div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.EnergyStageName" disabled v-if="!canEdit"></el-input>
                                     <el-select v-model="MeterFormData.EnergyStageId" filterable clearable v-else>
@@ -1400,7 +1350,7 @@
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">供应商</div>
+                                  <div class="edit-form-label">{{ $t('UI.供应商') }}</div>
                                   <div class="edit-form-value">
                                     <el-input v-model="parameterData.basics.SupplierName" disabled v-if="!canEdit"></el-input>
                                     <el-select v-model="MeterFormData.SupplierId" filterable clearable v-else>
@@ -1416,21 +1366,21 @@
                                   </div>
                                 </div> -->
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">是否手动</div>
+                                  <div class="edit-form-label">{{ $t('UI.是否手动') }}</div>
                                   <div class="edit-form-value">
                                     <el-checkbox disabled v-model="parameterData.basics.IsManual" style="float:right" v-if="!canEdit" :true-value="1" :false-value="0"></el-checkbox>
                                     <el-checkbox v-model="MeterFormData.IsManual" style="float:right" v-else :true-value="1" :false-value="0"></el-checkbox>
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">是否虚拟</div>
+                                  <div class="edit-form-label">{{ $t('UI.是否虚拟') }}</div>
                                   <div class="edit-form-value">
                                     <el-checkbox disabled v-model="parameterData.basics.IsVirtual" style="float:right" v-if="!canEdit" :true-value="1" :false-value="0"></el-checkbox>
                                     <el-checkbox v-model="MeterFormData.IsVirtual" style="float:right" v-else :true-value="1" :false-value="0"></el-checkbox>
                                   </div>
                                 </div>
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">是否可用</div>
+                                  <div class="edit-form-label">{{ $t('UI.是否可用') }}</div>
                                   <div class="edit-form-value">
                                     <el-checkbox disabled v-model="parameterData.basics.IsEnable" style="float:right" v-if="!canEdit" :true-value="1" :false-value="0"></el-checkbox>
                                     <el-checkbox v-model="MeterFormData.IsEnable" style="float:right" v-else :true-value="1" :false-value="0"></el-checkbox>
@@ -1444,19 +1394,17 @@
                               <el-icon class="edit-detail-head-icon" :size="16">
                                 <CaretBottom v-show="showRightItem45" />
                                 <CaretRight v-show="!showRightItem45" />
-                              </el-icon>
-                              属性
-                            </div>
+                              </el-icon>{{ $t('UI.属性') }}</div>
                             <div class="edit-form-item-container" :style="{height:showRightItem45?'auto':'0'}" v-if="false">
                               <div class="edit-form-item" v-for="(item,index) in parameterData.basics.MeterPropItem" :key="index">
                                 <div class="edit-form-label" style="width:32px">
-                                  <el-tooltip content="是否显示" placement="left">
+                                  <el-tooltip :content="$t('UI.是否显示')" placement="left">
                                     <el-switch v-model="item.checked" @change="changeMeterPropSwitch(item)"></el-switch>
                                   </el-tooltip>
                                 </div>
                                 <div class="edit-form-label ">{{item.MeterPropName}}</div>
                                 <div class="edit-form-value" style="width:calc(100% - 130px)">
-                                  <el-select :disabled="!canEdit" v-model="item.MeterPropValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-if="item.DataSourceType=='SelectItem'" style="width:100%">
+                                  <el-select :disabled="!canEdit" v-model="item.MeterPropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="item.DataSourceType=='SelectItem'" style="width:100%">
                                     <el-option v-for="item in item.MeterPropDict" :key="item.MeterPropDictValue" :value="item.MeterPropDictValue" :label="item.MeterPropDictValue"></el-option>
                                   </el-select>
                                   <div v-else>
@@ -1467,7 +1415,7 @@
                                     <!-- Float -->
                                     <el-input-number v-model="item.MeterPropValue" :disabled="!canEdit" v-else-if="item.ValueType==1230"></el-input-number>
                                     <!-- String 1290-->
-                                    <el-input v-model="item.MeterPropValue" :disabled="!canEdit" v-else placeholder="请输入属性值"></el-input>
+                                    <el-input v-model="item.MeterPropValue" :disabled="!canEdit" v-else :placeholder="$t('UI.请输入属性值')"></el-input>
 
                                   </div>
                                 </div>
@@ -1477,19 +1425,17 @@
                               <el-icon class="edit-detail-head-icon" :size="16">
                                 <CaretBottom v-show="showRightItem46" />
                                 <CaretRight v-show="!showRightItem46" />
-                              </el-icon>
-                              参数
-                            </div>
+                              </el-icon>{{ $t('UI.参数') }}</div>
                             <div class="edit-form-item-container" :style="{height:showRightItem46?'auto':'0'}">
                               <div class="edit-form-item" v-for="(item,index) in parameterData.basics.MeterParamItem" :key="index">
                                 <div class="edit-form-label" style="width:32px">
-                                  <el-tooltip content="是否显示" placement="left">
+                                  <el-tooltip :content="$t('UI.是否显示')" placement="left">
                                     <el-switch v-model="item.checked" @change="changeMeterParamSwitch(item)"></el-switch>
                                   </el-tooltip>
                                 </div>
                                 <div class="edit-form-label">{{item.ParamName}}</div>
                                 <div class="edit-form-value" style="width:calc(100% - 130px)">
-                                  <el-input v-model="item.TagFullName" :disabled="!canEdit" placeholder="请输入点位"></el-input>
+                                  <el-input v-model="item.TagFullName" :disabled="!canEdit" :placeholder="$t('UI.请输入点位')"></el-input>
                                 </div>
                               </div>
                             </div>
@@ -1504,7 +1450,7 @@
                           <div class="edit-form-item" v-for="(item,index) in parameterData.basics.EqMeter" :key="index">
                             <div class="edit-form-label">设备名称</div>
                             <div class="edit-form-value">
-                              <el-select v-model="item.EqId" filterable :clearable="false" :placeholder="$t('UI.Ctl_Sales_PleaseChoose')" v-on:change="SelectEq(item)" :disabled="!canEdit">
+                              <el-select v-model="item.EqId" filterable :clearable="false" :placeholder="$t('UI.请选择')" v-on:change="SelectEq(item)" :disabled="!canEdit">
                                 <el-option v-for="(item, index) in EqList" :key="index" :value="item.EqId" :label="item.EqName">
                                 </el-option>
                               </el-select>
@@ -1518,14 +1464,12 @@
                               <el-icon class="edit-detail-head-icon" :size="16">
                                 <CaretBottom v-show="showRightItem45" />
                                 <CaretRight v-show="!showRightItem45" />
-                              </el-icon>
-                              属性
-                            </div>
+                              </el-icon>{{ $t('UI.属性') }}</div>
                             <div class="edit-form-item-container" :style="{height:showRightItem45?'auto':'0'}" v-if="false">
                               <div class="edit-form-item" v-for="(item,index) in MeterFormData.MeterPropItem" :key="index">
                                 <div class="edit-form-label">{{item.MeterPropName}}</div>
                                 <div class="edit-form-value">
-                                  <el-select :disabled="!canEdit" v-model="item.MeterPropValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-if="item.DataSourceType=='SelectItem'" style="width:100%">
+                                  <el-select :disabled="!canEdit" v-model="item.MeterPropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="item.DataSourceType=='SelectItem'" style="width:100%">
                                     <el-option v-for="item in item.MeterPropDict" :key="item.MeterPropDictValue" :value="item.MeterPropDictValue" :label="item.MeterPropDictValue"></el-option>
                                   </el-select>
                                   <div v-else>
@@ -1536,7 +1480,7 @@
                                     <!-- Float -->
                                     <el-input-number v-model="item.MeterPropValue" :disabled="!canEdit" v-else-if="item.ValueType==1230"></el-input-number>
                                     <!-- String 1290-->
-                                    <el-input v-model="item.MeterPropValue" :disabled="!canEdit" v-else placeholder="请输入属性值"></el-input>
+                                    <el-input v-model="item.MeterPropValue" :disabled="!canEdit" v-else :placeholder="$t('UI.请输入属性值')"></el-input>
 
                                   </div>
                                 </div>
@@ -1546,15 +1490,13 @@
                               <el-icon class="edit-detail-head-icon" :size="16">
                                 <CaretBottom v-show="showRightItem46" />
                                 <CaretRight v-show="!showRightItem46" />
-                              </el-icon>
-                              参数
-                            </div>
+                              </el-icon>{{ $t('UI.参数') }}</div>
                             <div class="edit-form-item-container" :style="{height:showRightItem46?'auto':'0'}">
                               <div class="edit-form-item" v-for="(item,index) in MeterFormData.MeterParamItem" :key="index">
                                 <div class="edit-form-label">{{item.ParamName}}</div>
                                 <div class="edit-form-value">
                                   <!-- <el-input v-model="item.TagFullName" :disabled="!canEdit" placeholder="请输入点位"></el-input> -->
-                                  <el-input clearable placeholder="请输入点位" v-model="item.TagFullName" :class="item.red? 'inputRed ':''" @change="changePointItemName(item,item.TagFullName,'TagId','red')"></el-input>
+                                  <el-input clearable :placeholder="$t('UI.请输入点位')" v-model="item.TagFullName" :class="item.red? 'inputRed ':''" @change="changePointItemName(item,item.TagFullName,'TagId','red')"></el-input>
                                 </div>
                               </div>
                             </div>
@@ -1569,7 +1511,7 @@
                           <div class="edit-form-item" v-for="(item,index) in MeterFormData.EqMeter" :key="index">
                             <div class="edit-form-label">设备名称</div>
                             <div class="edit-form-value">
-                              <el-select v-model="item.EqId" filterable :clearable="false" :placeholder="$t('UI.Ctl_Sales_PleaseChoose')" v-on:change="SelectEq(item)" :disabled="!canEdit">
+                              <el-select v-model="item.EqId" filterable :clearable="false" :placeholder="$t('UI.请选择')" v-on:change="SelectEq(item)" :disabled="!canEdit">
                                 <el-option v-for="(item, index) in EqList" :key="index" :value="item.EqId" :label="item.EqName">
                                 </el-option>
                               </el-select>
@@ -1581,25 +1523,23 @@
 
                         </div>
                         <div style="position:absolute;bottom:0px;left:0;right:0;height:60px;display:flex;align-items: center;justify-content: center;">
-                          <el-button style="background-color: var(--color-theme1);border-color: var(--color-theme1);color:#fff" v-if="canEdit" @click="saveMeter" :loading="edit_loading">保存</el-button>
-                          <el-button v-if="canEdit" @click="cancelMeter">取消</el-button>
-                          <el-button style="background-color: var(--color-theme1);border-color: var(--color-theme1);color:#fff" v-if="!canEdit" @click="addMeter">新建仪表</el-button>
+                          <el-button style="background-color: var(--color-theme1);border-color: var(--color-theme1);color:#fff" v-if="canEdit" @click="saveMeter" :loading="edit_loading">{{ $t('UI.保存') }}</el-button>
+                          <el-button v-if="canEdit" @click="cancelMeter">{{ $t('UI.取消') }}</el-button>
+                          <el-button style="background-color: var(--color-theme1);border-color: var(--color-theme1);color:#fff" v-if="!canEdit" @click="addMeter">{{ $t('UI.新建仪表') }}</el-button>
                           <!-- <el-button style="background-color: var(--color-theme1);border-color: var(--color-theme1);color:#fff" v-if="!canEdit&&parameterData.basics&&parameterData.basics.code" @click="editMeter">编辑仪表</el-button> -->
                         </div>
                       </div>
 
                       <!-- 参数-基础-非能源仪表 -->
-                      <div class="edit-detail-item" v-else-if="selectCell.data&&parameterData&&parameterData.basics&&editTitle != '编辑连线'&&selectCell.data.attributes.categoryB!='能源仪表'">
+                      <div class="edit-detail-item" v-else-if="selectCell.data&&parameterData&&parameterData.basics&&editTitle != $t('UI.编辑连线')&&selectCell.data.attributes.categoryB!=$t('UI.能源仪表')">
                         <div class="edit-detail-head" @click="showRightItem6=!showRightItem6">
                           <el-icon class="edit-detail-head-icon" :size="16">
                             <CaretBottom v-show="showRightItem6" />
                             <CaretRight v-show="!showRightItem6" />
-                          </el-icon>
-                          基础
-                        </div>
+                          </el-icon>{{ $t('UI.基础') }}</div>
                         <div class="edit-form-item-container" :style="{height:showRightItem6?'auto':'0'}">
                           <div class="edit-form-item">
-                            <div class="edit-form-label">编号<span class="redstar">*</span></div>
+                            <div class="edit-form-label">{{ $t('UI.编号') }}<span class="redstar">*</span></div>
                             <div class="edit-form-value">
                               <!-- <el-select filterable placeholder="请选择" v-model="parameterData.basics.code" @change="changeShiTi(parameterData.basics.code,shiTiList)">
                             <el-option :label="item.code+'【'+item.name+'】'" :value="item.code" v-for="(item,index) in shiTiList" :key="index">
@@ -1609,28 +1549,26 @@
                             </div>
                           </div>
                           <div class="edit-form-item">
-                            <div class="edit-form-label">名称<span class="redstar">*</span> </div>
+                            <div class="edit-form-label">{{ $t('UI.名称') }}<span class="redstar">*</span> </div>
                             <div class="edit-form-value">
                               <el-input v-model="parameterData.basics.name"> </el-input>
                             </div>
                           </div>
                         </div>
                       </div>
-                      <div class="edit-detail-item-container-in" v-if="selectCell.data&&(parameterData.basics||parameterData.flowBasics)&&editTitle != '编辑连线'&&selectCell.data.attributes.categoryB!='能源仪表'" :style="{top:showRightItem6&&parameterData&&(parameterData.basics)?'117px':(parameterData&&(parameterData.basics))?'57px':'0'}">
+                      <div class="edit-detail-item-container-in" v-if="selectCell.data&&(parameterData.basics||parameterData.flowBasics)&&editTitle != $t('UI.编辑连线')&&selectCell.data.attributes.categoryB!=$t('UI.能源仪表')" :style="{top:showRightItem6&&parameterData&&(parameterData.basics)?'117px':(parameterData&&(parameterData.basics))?'57px':'0'}">
                         <!-- 参数-流量计 -->
                         <div class="edit-detail-item" v-if="parameterData&&parameterData.flowBasics">
                           <div class="edit-detail-head" @click="showRightItem30=!showRightItem30">
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem30" />
                               <CaretRight v-show="!showRightItem30" />
-                            </el-icon>
-                            属性
-                          </div>
+                            </el-icon>{{ $t('UI.属性') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem30?'auto':'0'}">
                             <div class="edit-form-item-container-in" v-for="(item0,index0) in parameterData.flowBasics" :key="index0">
                               <div class="edit-form-item">
                                 <div style="width:49px" class="edit-form-label">
-                                  点位
+                                  {{ $t('UI.点位') }}
                                   <!-- <i class="zt-icon-jian1 ztIconfont" @click="deleteDefine(index0,parameterData.flowBasics)"></i> -->
                                 </div>
                                 <div class="edit-form-value">
@@ -1640,27 +1578,25 @@
                                 </el-option>
                               </el-select> -->
 
-                                  <el-input clearable placeholder="分组.点位" v-model="item0.groupItemName" :class="item0.red?
+                                  <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="item0.groupItemName" :class="item0.red?
                             'inputRed ':''" @change="changePointItemName(item0,item0.groupItemName,'pointId','red','flow')"></el-input>
                                 </div>
                               </div>
                               <div class="edit-form-item" style="padding-right:8px">
                                 <div style="width:49px" class="edit-form-item-more">
                                 </div>
-                                <el-tooltip content="是否显示" placement="left">
+                                <el-tooltip :content="$t('UI.是否显示')" placement="left">
                                   <el-switch style="width:36px" v-model="item0.checked" @change="changeFlowSwitch(parameterData.flowBasics,item0)"></el-switch>
                                 </el-tooltip>
                                 <!-- @input="changeInputFlowLabelName(parameterData.flowBasics,item0)" -->
-                                <el-input style="width:70px" v-model="item0.labelName" placeholder="名称" readonly></el-input>
-                                <el-input style="width:70px" v-model="item0.unitName" placeholder="单位" @change="changeInputFlowUnitName(parameterData.flowBasics,item0)"></el-input>
+                                <el-input style="width:70px" v-model="item0.labelName" :placeholder="$t('UI.名称')" readonly></el-input>
+                                <el-input style="width:70px" v-model="item0.unitName" :placeholder="$t('UI.单位')" @change="changeInputFlowUnitName(parameterData.flowBasics,item0)"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" style="margin-bottom:24px">
-                              <div style="width:49px" class="edit-form-label">
-                                清零点位
-                              </div>
+                              <div style="width:49px" class="edit-form-label">{{ $t('UI.清零点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.basics.clearGroupItemName" :class="parameterData.basics.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.basics.clearGroupItemName" :class="parameterData.basics.red?
                             'inputRed ':''" @change="changePointItemName(parameterData.basics,parameterData.basics.clearGroupItemName,'pointId','red','flow')"></el-input>
                               </div>
                             </div>
@@ -1673,22 +1609,20 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem7" />
                               <CaretRight v-show="!showRightItem7" />
-                            </el-icon>
-                            运行状态
-                          </div>
+                            </el-icon>{{ $t('UI.运行状态') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem7?'auto':'0'}">
                             <!-- <div class="edit-form-item">
                           <div class="edit-form-label">设备参数</div>
                           <div class="edit-form-value">
-                            <el-select v-model="parameterData.status.ParamTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeParamType(parameterData.status,parameterData.status.ParamTypeId)">
+                            <el-select v-model="parameterData.status.ParamTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeParamType(parameterData.status,parameterData.status.ParamTypeId)">
                               <el-option v-for="(item, index) in ParamTypeList" :key="index" :value="item.ParamTypeId" :label="item.ParamName"></el-option>
                             </el-select>
                           </div>
                         </div> -->
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.status.groupItemName" :class="parameterData.status.red?'inputRed':''" @change="changePointItemName(parameterData.status,parameterData.status.groupItemName,'pointId','red')"></el-input>
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.status.groupItemName" :class="parameterData.status.red?'inputRed':''" @change="changePointItemName(parameterData.status,parameterData.status.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.status.pointId" clearable @change="changePointId(parameterData.status,parameterData.status.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in filterPointList(pointList,'运行状态')" :key="index">
                                 <span>{{ item.poName }}</span>
@@ -1700,7 +1634,7 @@
                               <!-- 选中的默认定义 -->
                               <div class="edit-form-item-container-in">
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">值定义</div>
+                                  <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                                   <div class="edit-form-value"> </div>
                                 </div>
                                 <div class="edit-form-item" v-for="(item0,index0) in parameterData.status.defineList" :key="index0" style="padding-right:8px">
@@ -1709,7 +1643,7 @@
                                     <!-- <el-radio :label="item0.value"></el-radio> -->
                                   </div>
                                   <div style="width:60px" class="edit-form-item-more">
-                                    <el-select placeholder="请选择" v-model="item0.operator">
+                                    <el-select :placeholder="$t('UI.请选择')" v-model="item0.operator">
                                       <el-option :label="item.label" :value="item.value" v-for="(item,index) in numberSymbolList" :key="index"></el-option>
                                     </el-select>
                                   </div>
@@ -1719,7 +1653,7 @@
                                     </div>
                                   </div>
                                   <div style="width:70px" class="edit-form-item-more">
-                                    <el-select placeholder="请选择" v-model="item0.type">
+                                    <el-select :placeholder="$t('UI.请选择')" v-model="item0.type">
                                       <el-option :label="item" :value="item" v-for="(item,index) in statusList" :key="index"></el-option>
                                     </el-select>
                                   </div>
@@ -1747,7 +1681,7 @@
                               </div>
 
                             </el-radio-group>
-                            <div class="edit-add-btn" @click="addDefineStatus">添加定义</div>
+                            <div class="edit-add-btn" @click="addDefineStatus">{{ $t('UI.添加定义') }}</div>
                           </div>
                         </div>
                         <!-- 参数-模式 -->
@@ -1756,20 +1690,18 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem8" />
                               <CaretRight v-show="!showRightItem8" />
-                            </el-icon>
-                            控制模式
-                          </div>
+                            </el-icon>{{ $t('UI.控制模式') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem8?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.modes.groupItemName" :class="parameterData.modes.red?'inputRed':''" @change="changePointItemName(parameterData.modes,parameterData.modes.groupItemName,'pointId','red')"></el-input>
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.modes.groupItemName" :class="parameterData.modes.red?'inputRed':''" @change="changePointItemName(parameterData.modes,parameterData.modes.groupItemName,'pointId','red')"></el-input>
                               </div>
                             </div>
                             <el-radio-group class="parameterRadioGroup">
                               <div class="">
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">值定义</div>
+                                  <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                                   <div class="edit-form-value"> </div>
                                 </div>
                                 <div class="edit-form-item" style="padding-right:8px" v-for="(item0,index0) in parameterData.modes.defineList" :key="index0">
@@ -1851,15 +1783,13 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem34" />
                               <CaretRight v-show="!showRightItem34" />
-                            </el-icon>
-                            维修模式
-                          </div>
+                            </el-icon>{{ $t('UI.维修模式') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem34?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
 
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.repairMode.groupItemName" :class="parameterData.repairMode.red?'inputRed':''" @change="changePointItemName(parameterData.repairMode,parameterData.repairMode.groupItemName,'pointId','red')"></el-input>
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.repairMode.groupItemName" :class="parameterData.repairMode.red?'inputRed':''" @change="changePointItemName(parameterData.repairMode,parameterData.repairMode.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.repairMode.pointId" clearable @change="changePointId(parameterData.repairMode,parameterData.repairMode.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in filterPointList(pointList,'')" :key="index">
                                 <span>{{ item.poName }}</span>
@@ -1871,7 +1801,7 @@
                               <!-- edit-form-item-container-in -->
                               <div class="">
                                 <div class="edit-form-item">
-                                  <div class="edit-form-label">值定义</div>
+                                  <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                                   <div class="edit-form-value"> </div>
                                 </div>
                                 <div class="edit-form-item" style="padding-right:8px" v-for="(item0,index0) in parameterData.repairMode.defineList" :key="index0">
@@ -1945,31 +1875,29 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem20" />
                               <CaretRight v-show="!showRightItem20" />
-                            </el-icon>
-                            运行控制
-                          </div>
+                            </el-icon>{{ $t('UI.运行控制') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem20?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">开</div>
+                              <div class="edit-form-label">{{ $t('UI.开') }}</div>
                               <div class="edit-form-value">
 
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.controls.openGroupItemName" :class="parameterData.controls.openRed?'inputRed':''" @change="changePointItemName(parameterData.controls,parameterData.controls.openGroupItemName,'openPointId','openRed')"></el-input>
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.controls.openGroupItemName" :class="parameterData.controls.openRed?'inputRed':''" @change="changePointItemName(parameterData.controls,parameterData.controls.openGroupItemName,'openPointId','openRed')"></el-input>
 
                               </div>
                             </div>
 
                             <div class="edit-form-item">
-                              <div class="edit-form-label">关</div>
+                              <div class="edit-form-label">{{ $t('UI.关') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.controls.closeGroupItemName" :class="parameterData.controls.closeRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.controls.closeGroupItemName" :class="parameterData.controls.closeRed?
                             'inputRed inputRedTop':''" @change="changePointItemName(parameterData.controls,parameterData.controls.closeGroupItemName,'closePointId','closeRed')"></el-input>
 
                               </div>
                             </div>
-                            <div class="edit-form-item" v-if="selectCell.data.attributes.categoryB=='阀门'">
-                              <div class="edit-form-label">停止</div>
+                            <div class="edit-form-item" v-if="selectCell.data.attributes.categoryB==$t('UI.阀门')">
+                              <div class="edit-form-label">{{ $t('UI.停止') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.controls.stopGroupItemName" :class="parameterData.controls.stopRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.controls.stopGroupItemName" :class="parameterData.controls.stopRed?
                             'inputRed inputRedTop':''" @change="changePointItemName(parameterData.controls,parameterData.controls.stopGroupItemName,'stopPointId','stopRed')"></el-input>
 
                               </div>
@@ -1983,14 +1911,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem32" />
                               <CaretRight v-show="!showRightItem32" />
-                            </el-icon>
-                            远程反馈
-                          </div>
+                            </el-icon>{{ $t('UI.远程反馈') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem32?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.yuanChengFeedback.groupItemName" :class="parameterData.yuanChengFeedback.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.yuanChengFeedback.groupItemName" :class="parameterData.yuanChengFeedback.red?
                             'inputRed':''" @change="changePointItemName(parameterData.yuanChengFeedback,parameterData.yuanChengFeedback.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.yuanChengFeedback.pointId" clearable @change="changePointId(parameterData.yuanChengFeedback,parameterData.yuanChengFeedback.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2000,7 +1926,7 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">值定义</div>
+                              <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                               <div class="edit-form-value"> </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2015,7 +1941,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="远程"></el-input>
+                                <el-input readonly :value="$t('UI.远程')"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2030,7 +1956,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="就地"></el-input>
+                                <el-input readonly :value="$t('UI.就地')"></el-input>
                               </div>
                             </div>
                           </div>
@@ -2041,14 +1967,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem9" />
                               <CaretRight v-show="!showRightItem9" />
-                            </el-icon>
-                            控制延迟
-                          </div>
+                            </el-icon>{{ $t('UI.控制延迟') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem9?'116px':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">延迟开</div>
+                              <div class="edit-form-label">{{ $t('UI.延迟开') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.delays.openGroupItemName" :class="parameterData.delays.openRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.delays.openGroupItemName" :class="parameterData.delays.openRed?
                             'inputRed':''" @change="changePointItemName(parameterData.delays,parameterData.delays.openGroupItemName,'openPointId','openRed')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.delays.openPointId" clearable @change="changePointId(parameterData.delays,parameterData.delays.openPointId,'openGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2058,17 +1982,17 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">默认</div>
+                              <div class="edit-form-label">{{ $t('UI.默认') }}</div>
                               <div class="edit-form-value">
                                 <el-input-number :min="0" :controls="false" v-model="parameterData.delays.openTime">
                                 </el-input-number>
-                                <span class="edit-form-value-suffix">秒</span>
+                                <span class="edit-form-value-suffix">{{ $t('UI.秒') }}</span>
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">延迟关</div>
+                              <div class="edit-form-label">{{ $t('UI.延迟关') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.delays.closeGroupItemName" :class="parameterData.delays.closeRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.delays.closeGroupItemName" :class="parameterData.delays.closeRed?
                             'inputRed':''" @change="changePointItemName(parameterData.delays,parameterData.delays.closeGroupItemName,'closePointId','closeRed')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.delays.closePointId" clearable @change="changePointId(parameterData.delays,parameterData.delays.closePointId,'closeGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2078,11 +2002,11 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">默认</div>
+                              <div class="edit-form-label">{{ $t('UI.默认') }}</div>
                               <div class="edit-form-value">
                                 <el-input-number :min="0" :controls="false" v-model="parameterData.delays.closeTime">
                                 </el-input-number>
-                                <span class="edit-form-value-suffix">秒</span>
+                                <span class="edit-form-value-suffix">{{ $t('UI.秒') }}</span>
                               </div>
                             </div>
                           </div>
@@ -2093,14 +2017,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem35" />
                               <CaretRight v-show="!showRightItem35" />
-                            </el-icon>
-                            延迟报警
-                          </div>
+                            </el-icon>{{ $t('UI.延迟报警') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem9?'116px':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">开阀延迟</div>
+                              <div class="edit-form-label">{{ $t('UI.开阀延迟') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.delaysAlarm.openGroupItemName" :class="parameterData.delaysAlarm.openRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.delaysAlarm.openGroupItemName" :class="parameterData.delaysAlarm.openRed?
                             'inputRed':''" @change="changePointItemName(parameterData.delaysAlarm,parameterData.delaysAlarm.openGroupItemName,'openPointId','openRed')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.delaysAlarm.openPointId" clearable @change="changePointId(parameterData.delaysAlarm,parameterData.delaysAlarm.openPointId,'openGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2110,17 +2032,17 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">时间</div>
+                              <div class="edit-form-label">{{ $t('UI.时间') }}</div>
                               <div class="edit-form-value">
                                 <el-input-number :min="0" :controls="false" v-model="parameterData.delaysAlarm.openTime">
                                 </el-input-number>
-                                <span class="edit-form-value-suffix">秒</span>
+                                <span class="edit-form-value-suffix">{{ $t('UI.秒') }}</span>
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">关阀延迟</div>
+                              <div class="edit-form-label">{{ $t('UI.关阀延迟') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.delaysAlarm.closeGroupItemName" :class="parameterData.delaysAlarm.closeRed?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.delaysAlarm.closeGroupItemName" :class="parameterData.delaysAlarm.closeRed?
                             'inputRed':''" @change="changePointItemName(parameterData.delaysAlarm,parameterData.delaysAlarm.closeGroupItemName,'closePointId','closeRed')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.delaysAlarm.closePointId" clearable @change="changePointId(parameterData.delaysAlarm,parameterData.delaysAlarm.closePointId,'closeGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2130,29 +2052,27 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">时间</div>
+                              <div class="edit-form-label">{{ $t('UI.时间') }}</div>
                               <div class="edit-form-value">
                                 <el-input-number :min="0" :controls="false" v-model="parameterData.delaysAlarm.closeTime">
                                 </el-input-number>
-                                <span class="edit-form-value-suffix">秒</span>
+                                <span class="edit-form-value-suffix">{{ $t('UI.秒') }}</span>
                               </div>
                             </div>
                           </div>
                         </div>
                         <!-- 参数-电机频率-泵-->
-                        <div class="edit-detail-item" v-if="parameterData&&parameterData.machineRate&&selectCell.data && selectCell.data.attributes && selectCell.data.attributes.categoryB == '泵'">
+                        <div class="edit-detail-item" v-if="parameterData&&parameterData.machineRate&&selectCell.data && selectCell.data.attributes && selectCell.data.attributes.categoryB == $t('UI.泵')">
                           <div class="edit-detail-head" @click="showRightItem22=!showRightItem22">
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem22" />
                               <CaretRight v-show="!showRightItem22" />
-                            </el-icon>
-                            电机频率
-                          </div>
+                            </el-icon>{{ $t('UI.电机频率') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem22?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">设定</div>
+                              <div class="edit-form-label">{{ $t('UI.设定') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.machineRate.settingGroupItemName" :class="parameterData.machineRate.red0?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.machineRate.settingGroupItemName" :class="parameterData.machineRate.red0?
                             'inputRed ':''" @change="changePointItemName(parameterData.machineRate,parameterData.machineRate.settingGroupItemName,'settingPointId','red0')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.machineRate.settingPointId" clearable @change="changePointId(parameterData.machineRate,parameterData.machineRate.settingPointId,'settingGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2162,9 +2082,9 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">反馈</div>
+                              <div class="edit-form-label">{{ $t('UI.反馈') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.machineRate.feedbackGroupItemName" :class="parameterData.machineRate.red1?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.machineRate.feedbackGroupItemName" :class="parameterData.machineRate.red1?
                             'inputRed inputRedTop':''" @change="changePointItemName(parameterData.machineRate,parameterData.machineRate.feedbackGroupItemName,'feedbackPointId','red1')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.machineRate.feedbackPointId" clearable @change="changePointId(parameterData.machineRate,parameterData.machineRate.feedbackPointId,'feedbackGroupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2182,14 +2102,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem33" />
                               <CaretRight v-show="!showRightItem33" />
-                            </el-icon>
-                            开度控制
-                          </div>
+                            </el-icon>{{ $t('UI.开度控制') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem33?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" :class="parameterData.kaiDu.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" :class="parameterData.kaiDu.red?
                             'inputRed inputRedNo':''" v-model="parameterData.kaiDu.groupItemName" @change="changePointItemName(parameterData.kaiDu,parameterData.kaiDu.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.kaiDu.pointId" clearable @change="changePointId(parameterData.kaiDu,parameterData.kaiDu.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2207,14 +2125,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem39" />
                               <CaretRight v-show="!showRightItem39" />
-                            </el-icon>
-                            开度反馈
-                          </div>
+                            </el-icon>{{ $t('UI.开度反馈') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem39?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" :class="parameterData.kaiDuFeedback.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" :class="parameterData.kaiDuFeedback.red?
                             'inputRed inputRedNo':''" v-model="parameterData.kaiDuFeedback.groupItemName" @change="changePointItemName(parameterData.kaiDuFeedback,parameterData.kaiDuFeedback.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.kaiDu.pointId" clearable @change="changePointId(parameterData.kaiDu,parameterData.kaiDu.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2231,14 +2147,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem24" />
                               <CaretRight v-show="!showRightItem24" />
-                            </el-icon>
-                            故障复位
-                          </div>
+                            </el-icon>{{ $t('UI.故障复位') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem24?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.faultShield.groupItemName" :class="parameterData.faultShield.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.faultShield.groupItemName" :class="parameterData.faultShield.red?
                             'inputRed ':''" @change="changePointItemName(parameterData.faultShield,parameterData.faultShield.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.faultShield.pointId" clearable @change="changePointId(parameterData.faultShield,parameterData.faultShield.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2248,7 +2162,7 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">值定义</div>
+                              <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                               <div class="edit-form-value"> </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2263,7 +2177,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="开启"></el-input>
+                                <el-input readonly :value="$t('UI.开启')"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2278,7 +2192,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="关闭"></el-input>
+                                <el-input readonly :value="$t('UI.关闭')"></el-input>
                               </div>
                             </div>
                           </div>
@@ -2289,14 +2203,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem25" />
                               <CaretRight v-show="!showRightItem25" />
-                            </el-icon>
-                            故障反馈
-                          </div>
+                            </el-icon>{{ $t('UI.故障反馈') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem25?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.faultFeedback.groupItemName" :class="parameterData.faultFeedback.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.faultFeedback.groupItemName" :class="parameterData.faultFeedback.red?
                             'inputRed ':''" @change="changePointItemName(parameterData.faultFeedback,parameterData.faultFeedback.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.faultFeedback.pointId" clearable @change="changePointId(parameterData.faultFeedback,parameterData.faultFeedback.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2306,7 +2218,7 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">值定义</div>
+                              <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                               <div class="edit-form-value"> </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px" v-for="(item0,index0) in parameterData.faultFeedback.defineList" :key="index0">
@@ -2348,14 +2260,12 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem26" />
                               <CaretRight v-show="!showRightItem26" />
-                            </el-icon>
-                            模拟仿真
-                          </div>
+                            </el-icon>{{ $t('UI.模拟仿真') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem26?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.analogSimulation.groupItemName" :class="parameterData.analogSimulation.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.analogSimulation.groupItemName" :class="parameterData.analogSimulation.red?
                             'inputRed ':''" @change="changePointItemName(parameterData.analogSimulation,parameterData.analogSimulation.groupItemName,'pointId','red')"></el-input>
                                 <!-- <el-select filterable placeholder="请选择点位" v-model="parameterData.analogSimulation.pointId" clearable @change="changePointId(parameterData.analogSimulation,parameterData.analogSimulation.pointId,'groupItemName')">
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2365,7 +2275,7 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">值定义</div>
+                              <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                               <div class="edit-form-value"> </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2380,7 +2290,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="开启"></el-input>
+                                <el-input readonly :value="$t('UI.开启')"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2395,7 +2305,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="关闭"></el-input>
+                                <el-input readonly :value="$t('UI.关闭')"></el-input>
                               </div>
                             </div>
                           </div>
@@ -2406,19 +2316,17 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem42" />
                               <CaretRight v-show="!showRightItem42" />
-                            </el-icon>
-                            互锁状态
-                          </div>
+                            </el-icon>{{ $t('UI.互锁状态') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem42?'auto':'0'}">
                             <div class="edit-form-item">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
-                                <el-input clearable placeholder="分组.点位" v-model="parameterData.suoDing.groupItemName" :class="parameterData.suoDing.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="parameterData.suoDing.groupItemName" :class="parameterData.suoDing.red?
                             'inputRed':''" @change="changePointItemName(parameterData.suoDing,parameterData.suoDing.groupItemName,'pointId','red')"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">值定义</div>
+                              <div class="edit-form-label">{{ $t('UI.值定义') }}</div>
                               <div class="edit-form-value"> </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2433,7 +2341,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="锁定"></el-input>
+                                <el-input readonly :value="$t('UI.锁定')"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" style="padding-right:8px">
@@ -2448,7 +2356,7 @@
                                 </div>
                               </div>
                               <div style="width:70px" class="edit-form-item-more">
-                                <el-input readonly value="自由"></el-input>
+                                <el-input readonly :value="$t('UI.自由')"></el-input>
                               </div>
                             </div>
                           </div>
@@ -2459,9 +2367,7 @@
                             <el-icon class="edit-detail-head-icon" :size="16">
                               <CaretBottom v-show="showRightItem11" />
                               <CaretRight v-show="!showRightItem11" />
-                            </el-icon>
-                            信息统计
-                          </div>
+                            </el-icon>{{ $t('UI.信息统计') }}</div>
                           <div class="edit-form-item-container" :style="{height:showRightItem11?'auto':'0'}">
                             <div class="edit-form-item-container-in" v-for="(item0,index0) in parameterData.infoStatistics" :key="index0">
                               <div class="edit-form-item">
@@ -2470,7 +2376,7 @@
                                   <i class="zt-icon-jian1 ztIconfont" @click="deleteDefine(index0,parameterData.infoStatistics)"></i>
                                 </div>
                                 <div class="edit-form-value" style="display: flex;">
-                                  <el-input v-model="item0.name" placeholder="请输入名称"></el-input>
+                                  <el-input v-model="item0.name" :placeholder="$t('UI.请输入名称')"></el-input>
                                   <!-- <el-popover placement="left" :width="400" trigger="hover" :show-arrow="false">
                                 <template #reference>
                                   <i class="zt-icon-gengduo ztIconfont "></i>
@@ -2482,9 +2388,9 @@
                                 </div>
                               </div>
                               <div class="edit-form-item">
-                                <div class="edit-form-label">点位</div>
+                                <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                                 <div class="edit-form-value">
-                                  <el-input clearable placeholder="分组.点位" v-model="item0.groupItemName" :class="item0.red?
+                                  <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="item0.groupItemName" :class="item0.red?
                             'inputRed ':''" @change="changePointItemName(item0,item0.groupItemName,'pointId','red')"></el-input>
                                   <!-- <el-select filterable placeholder="请选择点位" v-model="item0.pointId" clearable @change="changePointId(item0,item0.pointId,'groupItemName')">
                                 <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2494,13 +2400,13 @@
                                 </div>
                               </div>
                               <div class="edit-form-item">
-                                <div class="edit-form-label">单位</div>
+                                <div class="edit-form-label">{{ $t('UI.单位') }}</div>
                                 <div class="edit-form-value">
                                   <el-input v-model="item0.unit"></el-input>
                                 </div>
                               </div>
                             </div>
-                            <div class="edit-add-btn" @click="addDefineInfoStatistics">添加统计</div>
+                            <div class="edit-add-btn" @click="addDefineInfoStatistics">{{ $t('UI.添加统计') }}</div>
                           </div>
                         </div>
                       </div>
@@ -2508,7 +2414,7 @@
                     <!--start- 动作设置 -->
                     <div class="edit-detail-item-container" v-show="editAction=='dongzuo'">
                       <!--  动作 -->
-                      <div class="edit-detail-item" v-if="editTitle != '编辑连线'">
+                      <div class="edit-detail-item" v-if="editTitle != $t('UI.编辑连线')">
                         <div class="edit-form-item-container" :style="{height:'auto'}">
                           <div class="edit-form-item-container-in" v-for="(item0,index0) in actionList" :key="index0">
                             <div class="edit-form-item">
@@ -2517,7 +2423,7 @@
                                 <i class="zt-icon-jian1 ztIconfont" @click="deleteDefine(index0,actionList,'action')"></i>
                               </div>
                               <div class="edit-form-value" style="display: flex;">
-                                <el-input v-model="item0.name" @change="changeActions" placeholder="请输入名称"></el-input>
+                                <el-input v-model="item0.name" @change="changeActions" :placeholder="$t('UI.请输入名称')"></el-input>
                                 <!-- <el-popover placement="left" :width="400" trigger="hover" :show-arrow="false">
                               <template #reference>
                                 <i class="zt-icon-gengduo ztIconfont "></i>
@@ -2529,9 +2435,9 @@
                               </div>
                             </div>
                             <div class="edit-form-item">
-                              <div class="edit-form-label">交互</div>
+                              <div class="edit-form-label">{{ $t('UI.交互') }}</div>
                               <div class="edit-form-value">
-                                <el-select placeholder="请选择" v-model="item0.interactive" @change="changeActions">
+                                <el-select :placeholder="$t('UI.请选择')" v-model="item0.interactive" @change="changeActions">
                                   <el-option :label="item.name" :value="item.value" v-for="(item,index) in interactiveList" :key="index"></el-option>
                                 </el-select>
                               </div>
@@ -2545,10 +2451,10 @@
                           </div>
                         </div> -->
                             <div class="edit-form-item" v-if="item0.interactive==2">
-                              <div class="edit-form-label">点位</div>
+                              <div class="edit-form-label">{{ $t('UI.点位') }}</div>
                               <div class="edit-form-value">
 
-                                <el-input clearable placeholder="分组.点位" v-model="item0.groupItemName" :class="item0.red?
+                                <el-input clearable :placeholder="$t('UI.分组.点位')" v-model="item0.groupItemName" :class="item0.red?
                             'inputRed ':''" @change="changePointItemName(item0,item0.groupItemName,'pointId','red');changeActions('point',item0,item0.pointId)"></el-input>
                                 <!-- <el-select filterable placeholder="请选择" v-model="item0.pointId" @change="changeActions('point',item0,item0.pointId)" clearable>
                               <el-option :label="pointLabel(item)" :value="item.poId" v-for="(item,index) in pointList" :key="index">
@@ -2558,19 +2464,19 @@
                               </div>
                             </div>
                             <div class="edit-form-item" v-if="item0.interactive==2">
-                              <div class="edit-form-label">点位值</div>
+                              <div class="edit-form-label">{{ $t('UI.点位值') }}</div>
                               <div class="edit-form-value">
                                 <el-input v-model="item0.groupItemValue" @change="changeActions"></el-input>
                               </div>
                             </div>
                             <div class="edit-form-item" v-if="item0.interactive==1">
-                              <div class="edit-form-label">地址</div>
+                              <div class="edit-form-label">{{ $t('UI.地址') }}</div>
                               <div class="edit-form-value">
                                 <el-input v-model="item0.href" @change="changeActions"></el-input>
                               </div>
                             </div>
                           </div>
-                          <div class="edit-add-btn" @click="addAction">添加动作</div>
+                          <div class="edit-add-btn" @click="addAction">{{ $t('UI.添加动作') }}</div>
                         </div>
                       </div>
                     </div>
@@ -2607,7 +2513,7 @@
               </div>
             </div>
             <!-- <div class="right-bottom-container">
-          <div style="position:absolute;left:16px;font-size:12px;color:#333"><span style="display:inline-block;width:125px">{{lastUpdateTime}}</span> <span style="margin-left:16px">{{isSaving==1?'保存中..':isSaving==2?'已保存':isSaving==3?'保存失败':''}}</span></div>
+          <div style="position:absolute;left:16px;font-size:12px;color:#333"><span style="display:inline-block;width:125px">{{lastUpdateTime}}</span> <span style="margin-left:16px">{{isSaving==1?$t('UI.保存中..'):isSaving==2?$t('UI.已保存'):isSaving==3?$t('UI.保存失败'):''}}</span></div>
           <i class="zt-icon-jian ztIconfont" style="position:absolute;right:141px;cursor:pointer;font-size:17px" @click="zoomOutSmall"></i>
           <i class="zt-icon-jia ztIconfont" style="position:absolute;right:102px;cursor:pointer;font-size:17px" @click="zoomInLarge"></i>
           <el-dropdown @command="handleTags" style="position:absolute;right:41px;cursor:pointer;color:#262626;font-size:12px">
@@ -2628,7 +2534,7 @@
         </div>
 
         <!-- 选择背景图片弹出框 -->
-        <el-dialog title="插入图片" v-model="backImgVisible" custom-class="diglog-small backImgDialog" :close-on-click-modal="false" :append-to-body="true" draggable>
+        <el-dialog :title="$t('UI.插入图片')" v-model="backImgVisible" custom-class="diglog-small backImgDialog" :close-on-click-modal="false" :append-to-body="true" draggable>
           <div>
             <el-upload v-model:file-list="fileList" list-type="picture-card" accept=".jpg,.jpeg,.png,.ico,.svg" :before-upload="beforeUpload" :http-request="imgUploadUrl">
               <el-icon>
@@ -2648,32 +2554,32 @@
           </div>
           <template #footer>
             <span class="dialog-footer">
-              <el-button type="primary" @click="submitBackImage" class='dialog-footer-sure'>确 定</el-button>
-              <el-button @click="CancelbackImgVisible" class='dialog-footer-cancel'>取 消</el-button>
+              <el-button type="primary" @click="submitBackImage" class='dialog-footer-sure'>{{ $t('UI.确 定') }}</el-button>
+              <el-button @click="CancelbackImgVisible" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
             </span>
           </template>
         </el-dialog>
 
         <!-- 修改图片弹出框 -->
-        <el-dialog title="选择图片" v-model="chooseImgVisible" custom-class=" backImgDialog" :width='602' top="20px" :close-on-click-modal="false" :append-to-body="true" draggable>
+        <el-dialog :title="$t('UI.选择图片')" v-model="chooseImgVisible" custom-class=" backImgDialog" :width='602' top="20px" :close-on-click-modal="false" :append-to-body="true" draggable>
           <div style="max-height:600px;overflow:auto">
             <el-image :class="currentBackImg2.imgIcon==item.imgIcon?'chooseImgItem chooseImgItemChecked':'chooseImgItem '" :src="item.imgIcon" fit="contain" v-for="(item,index) in fileList2" :key="index" @click="chooseBackFile2(item)" />
           </div>
           <template #footer>
             <span class="dialog-footer">
-              <el-button type="primary" @click="submitChooseImage" class='dialog-footer-sure'>确 定</el-button>
-              <el-button @click="chooseImgVisible=false" class='dialog-footer-cancel'>取 消</el-button>
+              <el-button type="primary" @click="submitChooseImage" class='dialog-footer-sure'>{{ $t('UI.确 定') }}</el-button>
+              <el-button @click="chooseImgVisible=false" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
             </span>
           </template>
         </el-dialog>
-        <el-dialog title="选择管道" v-model="routeVisible" custom-class="diglog-medium" :close-on-click-modal="false" :append-to-body="true" top="20px">
+        <el-dialog :title="$t('UI.选择管道')" v-model="routeVisible" custom-class="diglog-medium" :close-on-click-modal="false" :append-to-body="true" top="20px">
           <div>
             <div class="table-main " :style="{ height: maxTableHeight -150+ 'px' }">
               <div>
                 <el-row class="labelno" :gutter="10">
                   <el-col :span="5">
                     <el-form-item>
-                      <el-input v-model="searchDataRoute.PipelineCode" clearable prefix-icon="el-icon-search" placeholder="编号" @keyup.enter="searchReferenceSubmit"></el-input>
+                      <el-input v-model="searchDataRoute.PipelineCode" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.编号')" @keyup.enter="searchReferenceSubmit"></el-input>
                     </el-form-item>
                   </el-col>
 
@@ -2695,7 +2601,7 @@
               </el-col> -->
                   <el-col :span="4">
                     <el-form-item>
-                      <el-button icon="el-icon-search" @click="searchReferenceSubmit">查询</el-button>
+                      <el-button icon="el-icon-search" @click="searchReferenceSubmit">{{ $t('UI.查询') }}</el-button>
                     </el-form-item>
                   </el-col>
                 </el-row>
@@ -2704,15 +2610,15 @@
                 <el-table :height="maxTableHeight-180 " row-key="PipelineId" @select="handleSelectionChange" @select-all="handleSelectAll" :data="tableDataPipeline" border ref="multipleTableMain" header-cell-class-name="table-header">
                   <el-table-column type="selection" width="55">
                   </el-table-column>
-                  <el-table-column prop="PipelineCode" label="编号">
+                  <el-table-column prop="PipelineCode" :label="$t('UI.编号')">
                   </el-table-column>
-                  <el-table-column prop="StartNodeCode" label="首节点">
+                  <el-table-column prop="StartNodeCode" :label="$t('UI.首节点')">
                   </el-table-column>
-                  <el-table-column prop="EndNodeName" label="末节点">
+                  <el-table-column prop="EndNodeName" :label="$t('UI.末节点')">
                   </el-table-column>
-                  <el-table-column prop="PipelineType" label="管线类型">
+                  <el-table-column prop="PipelineType" :label="$t('UI.管线类型')">
                     <template #default="scope">
-                      {{scope.row.PipelineType=='Solid'?'实线':scope.row.PipelineType=='Dashed'?'虚线':scope.row.PipelineType}}
+                      {{scope.row.PipelineType=='Solid'?$t('UI.实线'):scope.row.PipelineType=='Dashed'?$t('UI.虚线'):scope.row.PipelineType}}
                     </template>
                   </el-table-column>
                 </el-table>
@@ -2725,13 +2631,13 @@
           </div>
           <template #footer>
             <span class="dialog-footer">
-              <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure" :disabled="multipleSelection.length==0">{{$t('UI.Func_Reference_Title')}}</el-button>
-              <el-button @click="routeVisible = false" class='dialog-footer-cancel'>{{$t('UI.Func_Cancel_Title')}}</el-button>
+              <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure" :disabled="multipleSelection.length==0">{{$t('UI.引用')}}</el-button>
+              <el-button @click="routeVisible = false" class='dialog-footer-cancel'>{{$t('UI.取消')}}</el-button>
             </span>
           </template>
         </el-dialog>
 
-        <dialogImport ref="uploadExcel" v-model:visible="importVisible" :loadingExcel1="loadingExcel1" :loadingExcel2="loadingExcel2" @submitImport="submitImport" title="阀门绑定" type="组态绑定"></dialogImport>
+        <dialogImport ref="uploadExcel" v-model:visible="importVisible" :loadingExcel1="loadingExcel1" :loadingExcel2="loadingExcel2" @submitImport="submitImport" :title="$t('UI.阀门绑定')" :type="$t('UI.组态绑定')"></dialogImport>
       </div>
     </div>
   </div>
@@ -2805,15 +2711,15 @@ export default {
   },
   data() {
     return {
-      name: "监控绘制",
+      name: this.$t('UI.监控绘制'),
       EnterpriseName: "",
       EnterpriseShortName: "",
       EnterpriseLogo: "",
       importVisible: false,
       formDefault: {},
-      // TankDAQTagItemsAll: [{ ParamTypeName: '酒品' }, { ParamTypeName: '批次' }, { ParamTypeName: '酒量' }],
+      // TankDAQTagItemsAll: [{ ParamTypeName: this.$t('UI.酒品') }, { ParamTypeName: this.$t('UI.批次') }, { ParamTypeName: this.$t('UI.酒量') }],
       TankDAQTagItemsAll: [],
-      FlowMeterAll: [{ labelName: '瞬时流量', flowItemId: 1 }, { labelName: '累计流量', flowItemId: 2 }],
+      FlowMeterAll: [{ labelName: this.$t('UI.瞬时流量'), flowItemId: 1 }, { labelName: this.$t('UI.累计流量'), flowItemId: 2 }],
       fileListImport: [],
       defaultValveColors: ["#3C3C3C", '#e1e1e1'],//#3C3C3C 对应浅色背景。#1e1e1e对应深色背景
       predefineColorsProgressLevel: ['#1D6F1E', '#96180E', '#F0F414', '#253682'],
@@ -2929,7 +2835,7 @@ export default {
       showRightItem47: true,
       searchLeftValue: "",
       Search: Search,
-      leftChecked: '形状',
+      leftChecked: this.$t('UI.形状'),
       editBool: true,
       initiateCenterHeight: 0,
       initiateCenterWidth: 0,
@@ -2953,11 +2859,11 @@ export default {
       backImgVisible: false,
       chooseImgVisible: false,
       pageBackImageTypes: [
-        { label: "自适应", value: 'cover' },
-        { label: "填充", value: 'fill' },
-        { label: "按图形伸展", value: 'contain' },
-        { label: "原始尺寸", value: 'selfSize' },
-        { label: "平铺", value: 'repeat' },
+        { label: this.$t('UI.自适应'), value: 'cover' },
+        { label: this.$t('UI.填充'), value: 'fill' },
+        { label: this.$t('UI.按图形伸展'), value: 'contain' },
+        { label: this.$t('UI.原始尺寸'), value: 'selfSize' },
+        { label: this.$t('UI.平铺'), value: 'repeat' },
       ],
       lastScale: 100,
       pageSizeList: pageSizeList,//单屏，双屏，三屏的宽高
@@ -2973,20 +2879,20 @@ export default {
       },
       clickBlank: true,//点击空白处
       DateTimeFormatOptions: [
-        { label: "年月日时分秒", value: "YYYY-MM-DD HH:mm:ss" },
-        { label: "年月日时分", value: "YYYY-MM-DD HH:mm" },
-        { label: "年月日", value: "YYYY-MM-DD" },
-        { label: "年月", value: "YYYY-MM" },
-        { label: "年", value: "YYYY" },
-        { label: "月日", value: "MM-DD" },
-        { label: "月", value: "MM" },
-        { label: "日", value: "DD" },
-        { label: "时分秒", value: "HH:mm:ss" },
-        { label: "时分", value: "HH:mm" },
-        { label: "时", value: "HH" },
-        { label: "分秒", value: "mm:ss" },
-        { label: "分", value: "mm" },
-        { label: "秒", value: "ss" },
+        { label: this.$t('UI.年月日时分秒'), value: "YYYY-MM-DD HH:mm:ss" },
+        { label: this.$t('UI.年月日时分'), value: "YYYY-MM-DD HH:mm" },
+        { label: this.$t('UI.年月日'), value: "YYYY-MM-DD" },
+        { label: this.$t('UI.年月'), value: "YYYY-MM" },
+        { label: this.$t('UI.年'), value: "YYYY" },
+        { label: this.$t('UI.月日'), value: "MM-DD" },
+        { label: this.$t('UI.月'), value: "MM" },
+        { label: this.$t('UI.日'), value: "DD" },
+        { label: this.$t('UI.时分秒'), value: "HH:mm:ss" },
+        { label: this.$t('UI.时分'), value: "HH:mm" },
+        { label: this.$t('UI.时'), value: "HH" },
+        { label: this.$t('UI.分秒'), value: "mm:ss" },
+        { label: this.$t('UI.分'), value: "mm" },
+        { label: this.$t('UI.秒'), value: "ss" },
       ],
       translateX: 0,
       translateY: 0,
@@ -2994,7 +2900,7 @@ export default {
       dragType: "",
       isVueComponent: false,
       componentName: "",//节点组件的名字
-      actionOptions: ['事件1', '事件2'],//节点和线绑定操作事件
+      actionOptions: [this.$t('UI.事件1'), this.$t('UI.事件2')],//节点和线绑定操作事件
       graph: null,
       isChange: false,
       isPortsShow: false,
@@ -3088,7 +2994,7 @@ export default {
           this.parameterDataNew = false
           return
         } else {
-          if (this.selectCell.data && this.selectCell.data.attributes && (this.selectCell.data.attributes.categoryB == '阀门' || this.selectCell.data.attributes.categoryB == '泵' || this.selectCell.data.attributes.categoryB == '流量计' || this.selectCell.data.attributes.categoryB == '能源仪表')) {
+          if (this.selectCell.data && this.selectCell.data.attributes && (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门') || this.selectCell.data.attributes.categoryB == this.$t('UI.泵') || this.selectCell.data.attributes.categoryB == this.$t('UI.流量计') || this.selectCell.data.attributes.categoryB == this.$t('UI.能源仪表'))) {
             this.selectCell.setData({ parameters: "" })
             this.selectCell.setData({ parameters: JSON.parse(JSON.stringify(newv)) })
             // this.selectCell.setData({ parameters: JSON.parse(JSON.stringify(newv)) })
@@ -3218,7 +3124,7 @@ export default {
     document.getElementById("contextMenu-copy").onclick = function () {
       if (doc.actionCell) {
         doc.graph.copy([doc.actionCell])
-        doc.$message.success("复制成功")
+        doc.$message.success(this.$t('UI.复制成功'))
         setTimeout(() => {
           menu.style.display = "none"
           doc.actionCell = ""
@@ -3397,16 +3303,16 @@ export default {
             })
             this.EnergyStageList = [{
               Key: 1,
-              Description: "购入存储"
+              Description: this.$t('UI.购入存储')
             }, {
               Key: 2,
-              Description: "加工转换"
+              Description: this.$t('UI.加工转换')
             }, {
               Key: 3,
-              Description: "输送分配"
+              Description: this.$t('UI.输送分配')
             }, {
               Key: 4,
-              Description: "最终使用"
+              Description: this.$t('UI.最终使用')
             }]
             resolve()
           }
@@ -3495,7 +3401,7 @@ export default {
 
             })
           })
-          // TankDAQTagItemsAll: [{ ParamTypeName: '酒品' }, { ParamTypeName: '批次' }, { ParamTypeName: '酒量' }],
+          // TankDAQTagItemsAll: [{ ParamTypeName: this.$t('UI.酒品') }, { ParamTypeName: this.$t('UI.批次') }, { ParamTypeName: this.$t('UI.酒量') }],
         }
       });
     },
@@ -3546,11 +3452,11 @@ export default {
       var extension = file.name.substring(file.name.lastIndexOf('.') + 1);
       var size = file.size / 1024 / 1024;
       if (extension !== 'json') {
-        this.$message.warning("上传json格式的文件")
+        this.$message.warning(this.$t('UI.上传json格式的文件'))
         return false;
       }
       // if (size > 5) {
-      //   this.$message.warning("文件大小不得超过5M")
+      //   this.$message.warning(this.$t('UI.文件大小不得超过5M'))
       //   return false;
       // }
     },
@@ -3559,7 +3465,7 @@ export default {
     },
     submitImport(excelData, n) {//1 覆盖  ，2 不覆盖
       if (!excelData || excelData.length == 0) {
-        this.$message.warning("未选择文件")
+        this.$message.warning(this.$t('UI.未选择文件'))
         return
       }
       if (n == 1) {
@@ -3571,65 +3477,65 @@ export default {
       let antvData = this.getResult()
       let cells = JSON.parse(JSON.stringify(antvData.cells))
       cells.forEach(item0 => {
-        if (item0.data && item0.data.attributes && item0.data.attributes.categoryB == '阀门' && item0.data.parameters && item0.data.parameters.basics && item0.data.parameters.basics.code) {
+        if (item0.data && item0.data.attributes && item0.data.attributes.categoryB == this.$t('UI.阀门') && item0.data.parameters && item0.data.parameters.basics && item0.data.parameters.basics.code) {
           excelData.forEach(item1 => {
-            if (item1['名称'] && item1['名称'] == item0.data.parameters.basics.code) {
-              if (item1['运行状态'] && item0.data.parameters.status) {
-                item0.data.parameters.status.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.status.groupItemName) ? item1['运行状态'] : item0.data.parameters.status.groupItemName
-                item0.data.parameters.status.pointId = n == 1 || (n == 2 && !item0.data.parameters.status.pointId) ? this.getIdByePointItemName(item1['运行状态']) : item0.data.parameters.status.pointId
+            if (item1[this.$t('UI.名称')] && item1[this.$t('UI.名称')] == item0.data.parameters.basics.code) {
+              if (item1[this.$t('UI.运行状态')] && item0.data.parameters.status) {
+                item0.data.parameters.status.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.status.groupItemName) ? item1[this.$t('UI.运行状态')] : item0.data.parameters.status.groupItemName
+                item0.data.parameters.status.pointId = n == 1 || (n == 2 && !item0.data.parameters.status.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.运行状态')]) : item0.data.parameters.status.pointId
 
               }
-              if (item1['控制模式'] && item0.data.parameters.modes) {
-                item0.data.parameters.modes.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.modes.groupItemName) ? item1['控制模式'] : item0.data.parameters.modes.groupItemName
-                item0.data.parameters.modes.pointId = n == 1 || (n == 2 && !item0.data.parameters.modes.pointId) ? this.getIdByePointItemName(item1['控制模式']) : item0.data.parameters.modes.pointId
+              if (item1[this.$t('UI.控制模式')] && item0.data.parameters.modes) {
+                item0.data.parameters.modes.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.modes.groupItemName) ? item1[this.$t('UI.控制模式')] : item0.data.parameters.modes.groupItemName
+                item0.data.parameters.modes.pointId = n == 1 || (n == 2 && !item0.data.parameters.modes.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.控制模式')]) : item0.data.parameters.modes.pointId
               }
-              if (item1['维修模式'] && item0.data.parameters.repairMode) {
-                item0.data.parameters.repairMode.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.repairMode.groupItemName) ? item1['维修模式'] : item0.data.parameters.repairMode.groupItemName
-                item0.data.parameters.repairMode.pointId = n == 1 || (n == 2 && !item0.data.parameters.repairMode.pointId) ? this.getIdByePointItemName(item1['维修模式']) : item0.data.parameters.repairMode.pointId
+              if (item1[this.$t('UI.维修模式')] && item0.data.parameters.repairMode) {
+                item0.data.parameters.repairMode.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.repairMode.groupItemName) ? item1[this.$t('UI.维修模式')] : item0.data.parameters.repairMode.groupItemName
+                item0.data.parameters.repairMode.pointId = n == 1 || (n == 2 && !item0.data.parameters.repairMode.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.维修模式')]) : item0.data.parameters.repairMode.pointId
               }
-              if (item1['运行控制-开'] && item0.data.parameters.controls) {
-                item0.data.parameters.controls.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.controls.openGroupItemName) ? item1['运行控制-开'] : item0.data.parameters.controls.openGroupItemName
-                item0.data.parameters.controls.openPointId = n == 1 || (n == 2 && !item0.data.parameters.controls.openPointId) ? this.getIdByePointItemName(item1['运行控制-开']) : item0.data.parameters.controls.openPointId
+              if (item1[this.$t('UI.运行控制-开')] && item0.data.parameters.controls) {
+                item0.data.parameters.controls.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.controls.openGroupItemName) ? item1[this.$t('UI.运行控制-开')] : item0.data.parameters.controls.openGroupItemName
+                item0.data.parameters.controls.openPointId = n == 1 || (n == 2 && !item0.data.parameters.controls.openPointId) ? this.getIdByePointItemName(item1[this.$t('UI.运行控制-开')]) : item0.data.parameters.controls.openPointId
               }
-              if (item1['运行控制-关'] && item0.data.parameters.controls) {
-                item0.data.parameters.controls.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.controls.closeGroupItemName) ? item1['运行控制-关'] : item0.data.parameters.controls.closeGroupItemName
-                item0.data.parameters.controls.closePointId = n == 1 || (n == 2 && !item0.data.parameters.controls.closePointId) ? this.getIdByePointItemName(item1['运行控制-关']) : item0.data.parameters.controls.closePointId
+              if (item1[this.$t('UI.运行控制-关')] && item0.data.parameters.controls) {
+                item0.data.parameters.controls.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.controls.closeGroupItemName) ? item1[this.$t('UI.运行控制-关')] : item0.data.parameters.controls.closeGroupItemName
+                item0.data.parameters.controls.closePointId = n == 1 || (n == 2 && !item0.data.parameters.controls.closePointId) ? this.getIdByePointItemName(item1[this.$t('UI.运行控制-关')]) : item0.data.parameters.controls.closePointId
               }
-              if (item1['故障复位'] && item0.data.parameters.faultShield) {
-                item0.data.parameters.faultShield.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.faultShield.groupItemName) ? item1['故障复位'] : item0.data.parameters.faultShield.groupItemName
-                item0.data.parameters.faultShield.pointId = n == 1 || (n == 2 && !item0.data.parameters.faultShield.pointId) ? this.getIdByePointItemName(item1['故障复位']) : item0.data.parameters.faultShield.pointId
+              if (item1[this.$t('UI.故障复位')] && item0.data.parameters.faultShield) {
+                item0.data.parameters.faultShield.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.faultShield.groupItemName) ? item1[this.$t('UI.故障复位')] : item0.data.parameters.faultShield.groupItemName
+                item0.data.parameters.faultShield.pointId = n == 1 || (n == 2 && !item0.data.parameters.faultShield.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.故障复位')]) : item0.data.parameters.faultShield.pointId
               }
-              if (item1['延迟开时间'] && item0.data.parameters.delays) {
-                item0.data.parameters.delays.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delays.openGroupItemName) ? item1['延迟开时间'] : item0.data.parameters.delays.openGroupItemName
-                item0.data.parameters.delays.openPointId = n == 1 || (n == 2 && !item0.data.parameters.delays.openPointId) ? this.getIdByePointItemName(item1['延迟开时间']) : item0.data.parameters.delays.openPointId
+              if (item1[this.$t('UI.延迟开时间')] && item0.data.parameters.delays) {
+                item0.data.parameters.delays.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delays.openGroupItemName) ? item1[this.$t('UI.延迟开时间')] : item0.data.parameters.delays.openGroupItemName
+                item0.data.parameters.delays.openPointId = n == 1 || (n == 2 && !item0.data.parameters.delays.openPointId) ? this.getIdByePointItemName(item1[this.$t('UI.延迟开时间')]) : item0.data.parameters.delays.openPointId
               }
-              if (item1['延迟关时间'] && item0.data.parameters.delays) {
-                item0.data.parameters.delays.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delays.closeGroupItemName) ? item1['延迟关时间'] : item0.data.parameters.delays.closeGroupItemName
-                item0.data.parameters.delays.closePointId = n == 1 || (n == 2 && !item0.data.parameters.delays.closePointId) ? this.getIdByePointItemName(item1['延迟关时间']) : item0.data.parameters.delays.closePointId
+              if (item1[this.$t('UI.延迟关时间')] && item0.data.parameters.delays) {
+                item0.data.parameters.delays.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delays.closeGroupItemName) ? item1[this.$t('UI.延迟关时间')] : item0.data.parameters.delays.closeGroupItemName
+                item0.data.parameters.delays.closePointId = n == 1 || (n == 2 && !item0.data.parameters.delays.closePointId) ? this.getIdByePointItemName(item1[this.$t('UI.延迟关时间')]) : item0.data.parameters.delays.closePointId
               }
-              if (item1['开延迟报警时间'] && item0.data.parameters.delaysAlarm) {
-                item0.data.parameters.delaysAlarm.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.openGroupItemName) ? item1['开延迟报警时间'] : item0.data.parameters.delaysAlarm.openGroupItemName
-                item0.data.parameters.delaysAlarm.openPointId = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.openPointId) ? this.getIdByePointItemName(item1['开延迟报警时间']) : item0.data.parameters.delaysAlarm.openPointId
+              if (item1[this.$t('UI.开延迟报警时间')] && item0.data.parameters.delaysAlarm) {
+                item0.data.parameters.delaysAlarm.openGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.openGroupItemName) ? item1[this.$t('UI.开延迟报警时间')] : item0.data.parameters.delaysAlarm.openGroupItemName
+                item0.data.parameters.delaysAlarm.openPointId = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.openPointId) ? this.getIdByePointItemName(item1[this.$t('UI.开延迟报警时间')]) : item0.data.parameters.delaysAlarm.openPointId
               }
-              if (item1['关延迟报警时间'] && item0.data.parameters.delaysAlarm) {
-                item0.data.parameters.delaysAlarm.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.closeGroupItemName) ? item1['关延迟报警时间'] : item0.data.parameters.delaysAlarm.closeGroupItemName
-                item0.data.parameters.delaysAlarm.closePointId = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.closePointId) ? this.getIdByePointItemName(item1['关延迟报警时间']) : item0.data.parameters.delaysAlarm.closePointId
+              if (item1[this.$t('UI.关延迟报警时间')] && item0.data.parameters.delaysAlarm) {
+                item0.data.parameters.delaysAlarm.closeGroupItemName = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.closeGroupItemName) ? item1[this.$t('UI.关延迟报警时间')] : item0.data.parameters.delaysAlarm.closeGroupItemName
+                item0.data.parameters.delaysAlarm.closePointId = n == 1 || (n == 2 && !item0.data.parameters.delaysAlarm.closePointId) ? this.getIdByePointItemName(item1[this.$t('UI.关延迟报警时间')]) : item0.data.parameters.delaysAlarm.closePointId
               }
-              if (item1['开度设置'] && item0.data.parameters.kaiDu) {
-                item0.data.parameters.kaiDu.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.kaiDu.groupItemName) ? item1['开度设置'] : item0.data.parameters.kaiDu.groupItemName
-                item0.data.parameters.kaiDu.pointId = n == 1 || (n == 2 && !item0.data.parameters.kaiDu.pointId) ? this.getIdByePointItemName(item1['开度设置']) : item0.data.parameters.kaiDu.pointId
+              if (item1[this.$t('UI.开度设置')] && item0.data.parameters.kaiDu) {
+                item0.data.parameters.kaiDu.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.kaiDu.groupItemName) ? item1[this.$t('UI.开度设置')] : item0.data.parameters.kaiDu.groupItemName
+                item0.data.parameters.kaiDu.pointId = n == 1 || (n == 2 && !item0.data.parameters.kaiDu.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.开度设置')]) : item0.data.parameters.kaiDu.pointId
               }
-              if (item1['开度反馈'] && item0.data.parameters.kaiDuFeedback) {
-                item0.data.parameters.kaiDuFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.kaiDuFeedback.groupItemName) ? item1['开度反馈'] : item0.data.parameters.kaiDuFeedback.groupItemName
-                item0.data.parameters.kaiDuFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.kaiDuFeedback.pointId) ? this.getIdByePointItemName(item1['开度反馈']) : item0.data.parameters.kaiDuFeedback.pointId
+              if (item1[this.$t('UI.开度反馈')] && item0.data.parameters.kaiDuFeedback) {
+                item0.data.parameters.kaiDuFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.kaiDuFeedback.groupItemName) ? item1[this.$t('UI.开度反馈')] : item0.data.parameters.kaiDuFeedback.groupItemName
+                item0.data.parameters.kaiDuFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.kaiDuFeedback.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.开度反馈')]) : item0.data.parameters.kaiDuFeedback.pointId
               }
-              if (item1['远程反馈'] && item0.data.parameters.yuanChengFeedback) {
-                item0.data.parameters.yuanChengFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.yuanChengFeedback.groupItemName) ? item1['远程反馈'] : item0.data.parameters.yuanChengFeedback.groupItemName
-                item0.data.parameters.yuanChengFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.yuanChengFeedback.pointId) ? this.getIdByePointItemName(item1['远程反馈']) : item0.data.parameters.yuanChengFeedback.pointId
+              if (item1[this.$t('UI.远程反馈')] && item0.data.parameters.yuanChengFeedback) {
+                item0.data.parameters.yuanChengFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.yuanChengFeedback.groupItemName) ? item1[this.$t('UI.远程反馈')] : item0.data.parameters.yuanChengFeedback.groupItemName
+                item0.data.parameters.yuanChengFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.yuanChengFeedback.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.远程反馈')]) : item0.data.parameters.yuanChengFeedback.pointId
               }
-              if (item1['故障反馈'] && item0.data.parameters.faultFeedback) {
-                item0.data.parameters.faultFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.faultFeedback.groupItemName) ? item1['故障反馈'] : item0.data.parameters.faultFeedback.groupItemName
-                item0.data.parameters.faultFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.faultFeedback.pointId) ? this.getIdByePointItemName(item1['故障反馈']) : item0.data.parameters.faultFeedback.pointId
+              if (item1[this.$t('UI.故障反馈')] && item0.data.parameters.faultFeedback) {
+                item0.data.parameters.faultFeedback.groupItemName = n == 1 || (n == 2 && !item0.data.parameters.faultFeedback.groupItemName) ? item1[this.$t('UI.故障反馈')] : item0.data.parameters.faultFeedback.groupItemName
+                item0.data.parameters.faultFeedback.pointId = n == 1 || (n == 2 && !item0.data.parameters.faultFeedback.pointId) ? this.getIdByePointItemName(item1[this.$t('UI.故障反馈')]) : item0.data.parameters.faultFeedback.pointId
               }
             }
 
@@ -3668,19 +3574,19 @@ export default {
             let json = JSON.parse(data)
             let bool = true
             if (!json.cells || !json.graphBackground || !json.graphPage) {
-              doc.$message.error("文件格式不正确")
+              doc.$message.error(this.$t('UI.文件格式不正确'))
               bool = false
               return;
             }
             let cells = json.cells
             if (!(cells instanceof Array) || !(json.graphBackground instanceof Object) || !(json.graphPage instanceof Object)) {
-              doc.$message.error("文件格式不正确")
+              doc.$message.error(this.$t('UI.文件格式不正确'))
               bool = false
               return;
             }
             cells.forEach(c => {
               if (!c.shape || !c.id) {
-                doc.$message.error("文件格式不正确")
+                doc.$message.error(this.$t('UI.文件格式不正确'))
                 bool = false
                 return;
               }
@@ -3694,7 +3600,7 @@ export default {
             doc.drawAntv()
             doc.handlerSend('click')
           } catch (err) {
-            doc.$message.error("文件格式不正确")
+            doc.$message.error(this.$t('UI.文件格式不正确'))
             return;
           }
 
@@ -4281,7 +4187,7 @@ export default {
           }
         })
       }
-      if (type == "几何图形") {
+      if (type == this.$t('UI.几何图形')) {
         let defaultParameter = this.selectCell.data.defaultParameter ? this.selectCell.data.defaultParameter : {
           textPointId: "",
           textGroupItemName: "",
@@ -4317,7 +4223,7 @@ export default {
           }
         })
       }
-      if (type == "几何图形") {
+      if (type == this.$t('UI.几何图形')) {
         let defaultParameter = this.selectCell.data.defaultParameter ? this.selectCell.data.defaultParameter : {
           textPointId: "",
           textGroupItemName: "",
@@ -4331,46 +4237,46 @@ export default {
     },
     filterPointList(pointList, ParamTypeLabel) {
       let ParamCode = ''
-      if (ParamTypeLabel == '运行状态') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行状态')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveStatus'//阀门状态
         }
-        if (this.selectCell.data.attributes.categoryB == '泵') {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.泵')) {
           ParamCode = 'PumpStatus'//泵状态
         }
       }
 
-      if (ParamTypeLabel == '运行模式') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行模式')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveRunningMode'//阀门运行模式
         }
-        if (this.selectCell.data.attributes.categoryB == '泵') {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.泵')) {
           ParamCode = 'PumpRunningMode'//泵运行模式
         }
       }
-      if (ParamTypeLabel == '运行控制-开' || ParamTypeLabel == '控制反馈-开') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行控制-开') || ParamTypeLabel == this.$t('UI.控制反馈-开')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveOpen'//阀门开
         }
-        if (this.selectCell.data.attributes.categoryB == '泵') {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.泵')) {
           ParamCode = 'PumpStart'//泵启动
         }
       }
-      if (ParamTypeLabel == '运行控制-开到位' || ParamTypeLabel == '控制反馈-开到位') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行控制-开到位') || ParamTypeLabel == this.$t('UI.控制反馈-开到位')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveOpenComplete'//阀门开到位
         }
       }
-      if (ParamTypeLabel == '运行控制-关到位' || ParamTypeLabel == '控制反馈-关到位') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行控制-关到位') || ParamTypeLabel == this.$t('UI.控制反馈-关到位')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveCloseComplete'//阀门关到位
         }
       }
-      if (ParamTypeLabel == '运行控制-关' || ParamTypeLabel == '控制反馈-关') {
-        if (this.selectCell.data.attributes.categoryB == '阀门') {
+      if (ParamTypeLabel == this.$t('UI.运行控制-关') || ParamTypeLabel == this.$t('UI.控制反馈-关')) {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.阀门')) {
           ParamCode = 'ValveClose'//阀门关
         }
-        if (this.selectCell.data.attributes.categoryB == '泵') {
+        if (this.selectCell.data.attributes.categoryB == this.$t('UI.泵')) {
           ParamCode = 'PumpStop'//泵停止
         }
       }
@@ -4620,7 +4526,7 @@ export default {
     },
     getHeight(list, h, number) {//list 总数组。h 一行高度.number一行的数量
       let categoryA = list[0] ? list[0].data.attributes.categoryA : ""
-      // if (categoryA == "产品") {
+      // if (categoryA == this.$t('UI.产品')) {
       //   h = 26
       //   number = 1
       // }
@@ -5424,7 +5330,7 @@ export default {
         //   zIndex: this.menuItem.zIndex,
         //   attrs: {
         //     text: {
-        //       text: '瞬时流量',
+        //       text: this.$t('UI.瞬时流量'),
         //       fontSize: 16,
         //       fill: '#000'
         //     },
@@ -5504,9 +5410,9 @@ export default {
           data: {//液位计的属性
             attributes: {
               type: 'vueComponentProgressLevel',
-              categoryA: "组态",
-              categoryB: "动态图形",
-              name: "液位"
+              categoryA: this.$t('UI.组态'),
+              categoryB: this.$t('UI.动态图形'),
+              name: this.$t('UI.液位')
             },
             percentage: 50,
             strokeWidth: 7,
@@ -5619,26 +5525,26 @@ export default {
       if (this.selectCell) this.selectCell.removeTools() // 删除修改线的工具
       this.selectCell = cell
       this.parameterData = {}
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '阀门') {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.阀门')) {
         this.parameterData = JSON.parse(JSON.stringify(parametersFaMen))
         this.statusList = this.$store.state.statusFamenList
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '泵') {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.泵')) {
         this.parameterData = JSON.parse(JSON.stringify(parametersBeng))
         this.statusList = this.$store.state.statusList
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '流量计') {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.流量计')) {
         let obj = { basics: {}, flowBasics: this.FlowMeterAll }
         this.parameterData = JSON.parse(JSON.stringify(obj))
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '能源仪表') {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.能源仪表')) {
         let obj = { basics: {}, }
         this.parameterData = JSON.parse(JSON.stringify(obj))
       }
       console.log(cell)
       this.formDefault = {}
       //针对几何图形
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '几何图形') {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.几何图形')) {
         this.formDefault = {
           textPointId: "",
           textGroupItemName: "",
@@ -5669,7 +5575,7 @@ export default {
         }
       }
 
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '几何图形' && cell.data.defaultParameter) {
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.几何图形') && cell.data.defaultParameter) {
         for (let n in cell.data.defaultParameter) {
           this.formDefault[n] = cell.data.defaultParameter[n]
         }
@@ -5681,10 +5587,10 @@ export default {
       }
       if (cell.data && cell.data.parameters) {
         for (let n in cell.data.parameters) {
-          if (n == 'flowBasics' && cell.data && cell.data.attributes && cell.data.attributes.categoryB == '流量计' && cell.data.parameters.flowBasics && cell.data.parameters.flowBasics.length == 0) {
+          if (n == 'flowBasics' && cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.流量计') && cell.data.parameters.flowBasics && cell.data.parameters.flowBasics.length == 0) {
             //
           } else {
-            if (n == 'flowBasics' && cell.data && cell.data.attributes && cell.data.attributes.categoryB == '流量计' && cell.data.parameters.flowBasics && cell.data.parameters.flowBasics.length == 1 && !cell.data.parameters.flowBasics[0].labelName) {//遗留的之前的流量计，做兼容
+            if (n == 'flowBasics' && cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.流量计') && cell.data.parameters.flowBasics && cell.data.parameters.flowBasics.length == 1 && !cell.data.parameters.flowBasics[0].labelName) {//遗留的之前的流量计，做兼容
               //
             } else {
               this.parameterData[n] = cell.data.parameters[n]
@@ -5704,18 +5610,18 @@ export default {
       if (this.parameterData.modes && !this.parameterData.modes.defaultType) {
         this.parameterData.modes.defaultType = null //默认选中的为null
       }
-      if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == '阀门' || cell.data.attributes.categoryB == '泵')) {
+      if (cell.data && cell.data.attributes && (cell.data.attributes.categoryB == this.$t('UI.阀门') || cell.data.attributes.categoryB == this.$t('UI.泵'))) {
         let defineList_modes = [
           {
             operator: "=",// ==
             value: "false", // 1024
-            type: "自动",
+            type: this.$t('UI.自动'),
             imgUrl: ""
           },
           {
             operator: "=",// ==
             value: "true", // 1024
-            type: "手动",
+            type: this.$t('UI.手动'),
             imgUrl: ""
           }
         ]
@@ -5730,13 +5636,13 @@ export default {
           {
             operator: "=",// ==
             value: "true", // 1024
-            type: "故障",
+            type: this.$t('UI.故障'),
             imgUrl: ""
           },
           {
             operator: "=",// ==
             value: "false", // 1024
-            type: "正常",
+            type: this.$t('UI.正常'),
             imgUrl: ""
           }
         ]
@@ -5747,18 +5653,18 @@ export default {
           this.parameterData.faultFeedback.defineList = defineList_faultFeedback
         }
         /////
-        if (cell.data.attributes.categoryB == '阀门' || cell.data.attributes.categoryB == '泵') {
+        if (cell.data.attributes.categoryB == this.$t('UI.阀门') || cell.data.attributes.categoryB == this.$t('UI.泵')) {
           let defineList_repairMode = [
             {
               operator: "=",// ==
               value: "true", // 1024
-              type: "维修",
+              type: this.$t('UI.维修'),
               imgUrl: ""
             },
             {
               operator: "=",// ==
               value: "false", // 1024
-              type: "正常",
+              type: this.$t('UI.正常'),
               imgUrl: ""
             }
           ]
@@ -5789,7 +5695,7 @@ export default {
       // 编辑node节点
       // if (cell.isNode() && cell.data && cell.data.attributes && cell.data.attributes.type && (cell.data.attributes.type.includes('default') || cell.data.attributes.type.includes('vueComponent'))) {
       if (cell.isNode() && cell.shape == "rect" || cell.data && cell.data.attributes && cell.data.attributes.type.includes('vueComponent')) {
-        this.editTitle = '编辑节点'
+        this.editTitle = this.$t('UI.编辑节点')
         const body = cell.attrs.body || cell.attrs.rect || cell.attrs.polygon || cell.attrs.circle
         this.form = {
           labelText: (cell.attrs.text && cell.attrs.text.text) || '',
@@ -5806,7 +5712,7 @@ export default {
         this.editDrawer = true
       }
       // if (cell.isNode() && cell.data.attributes.type && cell.data.attributes.type.includes('progressBar')) {//编辑进度条-html
-      //   this.editTitle = '编辑进度条'
+      //   this.editTitle = this.$t('UI.编辑进度条')
       //   let htmlDiv = cell.html()
       //   let progressOut = htmlDiv.querySelector(".antv-progress-out")
       //   let progressIn = htmlDiv.querySelector(".antv-progress-in")
@@ -5839,7 +5745,7 @@ export default {
       // 编辑图片节点 
       // if (cell.isNode() && cell.data && cell.data.attributes.type && cell.data.attributes.type.includes('Image')) {
       if (cell.isNode() && cell.shape == 'image') {
-        this.editTitle = '编辑图片'
+        this.editTitle = this.$t('UI.编辑图片')
         const attrs = cell.attrs || { body: { fill: '' }, label: { text: '', fill: '' }, image: { xlinkHref: '', height: 80, width: 80 } }
         this.form = {
           nodeWidth: cell.size().width,
@@ -5860,7 +5766,7 @@ export default {
       this.checkedPipelineIndex = 0
       // 编辑线
       if (!cell.isNode() && (cell.shape === 'double-edge' || cell.shape === 'edge')) {
-        this.editTitle = '编辑连线'
+        this.editTitle = this.$t('UI.编辑连线')
         this.form = {
           sourceX: cell.source.x,
           sourceY: cell.source.y,
@@ -5981,9 +5887,9 @@ export default {
         this.formCompenent.alarmGroupItemName = cell.data.alarmGroupItemName
         this.formCompenent.defineList = cell.data.defineList && cell.data.defineList.length == 3 ? cell.data.defineList :
           [
-            { color: "#409eff", operator: '=', value: undefined, valueName: '低' },
-            { color: "#409eff", operator: '=', value: undefined, valueName: '高' },
-            { color: "#409eff", operator: '=', value: undefined, valueName: '超高' }
+            { color: "#409eff", operator: '=', value: undefined, valueName: this.$t('UI.低') },
+            { color: "#409eff", operator: '=', value: undefined, valueName: this.$t('UI.高') },
+            { color: "#409eff", operator: '=', value: undefined, valueName: this.$t('UI.超高') }
           ]
       }
       if (this.componentName === 'ProgressBar') {
@@ -6075,16 +5981,16 @@ export default {
         }
 
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '阀门') {//阀门的时候，获取基础下拉框
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.阀门')) {//阀门的时候，获取基础下拉框
         this.shiTiList = this.ValveList
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '泵') {//泵的时候，获取基础下拉框
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.泵')) {//泵的时候，获取基础下拉框
         this.shiTiList = this.PumpList
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '能源仪表') {//仪表的时候，获取基础下拉框
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.能源仪表')) {//仪表的时候，获取基础下拉框
         this.shiTiList = this.MeterList
       }
-      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == '流量计') {//泵的时候，获取基础下拉框
+      if (cell.data && cell.data.attributes && cell.data.attributes.categoryB == this.$t('UI.流量计')) {//泵的时候，获取基础下拉框
         this.shiTiList = this.liuLiangJiList
         // this.parameterData.flowBasics = this.FlowMeterAll
         // this.form.FlowMeterItems.forEach(b => {
@@ -6098,10 +6004,10 @@ export default {
           let bool_shunshi = false
           if (parentChildren.length > 0) {
             parentChildren.forEach(a => {
-              if (a.label == "累计流量") {//有累计流量的框
+              if (a.label == this.$t('UI.累计流量')) {//有累计流量的框
                 bool_leiji = true
               }
-              if (a.label == "瞬时流量") {//有累计流量的框
+              if (a.label == this.$t('UI.瞬时流量')) {//有累计流量的框
                 bool_shunshi = true
               }
               // this.form.FlowMeterItems.forEach(b => {
@@ -6113,7 +6019,7 @@ export default {
           }
           // if (!bool_leiji && this.parameterData.flowBasics) {//没有累计流量输入框了，把右侧的属性隐藏--手动删除了累计流量框的情况
           //   this.parameterData.flowBasics.forEach(a => {
-          //     if (a.labelName == '累计流量') {
+          //     if (a.labelName == this.$t('UI.累计流量')) {
           //       a.checked = false
           //       a.pointId = ""
           //       a.unitName = ""
@@ -6123,7 +6029,7 @@ export default {
           // }
           // if (!bool_shunshi && this.parameterData.flowBasics) {//没有瞬时流量输入框了，把右侧的属性隐藏--手动删除了瞬时流量框的情况
           //   this.parameterData.flowBasics.forEach(a => {
-          //     if (a.labelName == '瞬时流量') {
+          //     if (a.labelName == this.$t('UI.瞬时流量')) {
           //       a.checked = false
           //       a.pointId = ""
           //       a.unitName = ""
@@ -6279,11 +6185,11 @@ export default {
       const issvg = file.type == "image/svg+xml";
       const isLt2M = file.size / 1024 / 1024 < 2;
       if (!ispng && !isjpg && !isjpeg && !isicon && !issvg) {
-        this.$message.warning("不支持的图片格式");
+        this.$message.warning(this.$t('UI.不支持的图片格式'));
         return false;
       }
       if (!isLt2M) {
-        this.$message.warning("图片大小不能超过2M");
+        this.$message.warning(this.$t('UI.图片大小不能超过2M'));
         return false;
       }
       return true;
@@ -6867,7 +6773,7 @@ export default {
           this.parameterData.basics.name = arr[0].name
           this.parameterData.basics.code = arr[0].code
           // this.parameterData.basics.id = arr[0].id
-          if (this.selectCell.data && this.selectCell.data.attributes && this.selectCell.data.attributes.categoryB == "能源仪表") {
+          if (this.selectCell.data && this.selectCell.data.attributes && this.selectCell.data.attributes.categoryB == this.$t('UI.能源仪表')) {
 
             // this.parameterData.basics.EnergyAreaName = arr[0].EnergyAreaName
             this.parameterData.basics.EnergyName = arr[0].EnergyName
@@ -7251,27 +7157,27 @@ export default {
     },
     saveMeter() {
       if (!this.MeterFormData.MeterCode) {
-        this.$message.warning("编号不能为空")
+        this.$message.warning(this.$t('UI.编号不能为空'))
         return
       }
       if (!this.MeterFormData.MeterName) {
-        this.$message.warning("名称不能为空")
+        this.$message.warning(this.$t('UI.名称不能为空'))
         return
       }
       if (!this.MeterFormData.EnergyId) {
-        this.$message.warning("介质不能为空")
+        this.$message.warning(this.$t('UI.介质不能为空'))
         return
       }
       if (!this.MeterFormData.DigitalEntityTypeId) {
-        this.$message.warning("类型不能为空")
+        this.$message.warning(this.$t('UI.类型不能为空'))
         return
       }
       if (!this.MeterFormData.PhysicalModelType) {
-        this.$message.warning("归属不能为空")
+        this.$message.warning(this.$t('UI.归属不能为空'))
         return
       }
       if (!this.MeterFormData.PhysicalModelId) {
-        this.$message.warning(this.PhysicalModelIDLabel + "不能为空")
+        this.$message.warning(this.PhysicalModelIDLabel + this.$t('UI.不能为空'))
         return
       }
 
@@ -7323,7 +7229,7 @@ export default {
         .then((res) => {
           this.edit_loading = false;
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            doc.$message.success(doc.$t("UI.保存成功"));
             this.canEdit = false
             this.getMeterList().then(r => {
               this.changeShiTi(MeterFormData.MeterCode, this.shiTiList)
@@ -7461,7 +7367,7 @@ export default {
       for (let i = 0; i < this.formDefault.back.defineList.length; i++) {
         let item = this.formDefault.back.defineList[i]
         if (!item.operator || !item.value) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的定义")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的定义'))
           return
         }
       }
@@ -7481,7 +7387,7 @@ export default {
       for (let i = 0; i < this.formDefault.writeValue.defineList.length; i++) {
         let item = this.formDefault.writeValue.defineList[i]
         if (!item.operator || !item.value || !item.newValue) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的定义")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的定义'))
           return
         }
       }
@@ -7499,7 +7405,7 @@ export default {
       for (let i = 0; i < this.parameterData.status.defineList.length; i++) {
         let item = this.parameterData.status.defineList[i]
         if (!item.operator || !item.value || !item.type) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的定义")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的定义'))
           return
         }
       }
@@ -7518,7 +7424,7 @@ export default {
       for (let i = 0; i < this.formCompenent.defineList.length; i++) {
         let item = this.formCompenent.defineList[i]
         if (!item.operator || !item.color || item.value == undefined) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的定义")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的定义'))
           return
         }
       }
@@ -7537,7 +7443,7 @@ export default {
       for (let i = 0; i < this.parameterData.modes.defineList.length; i++) {
         let item = this.parameterData.modes.defineList[i]
         if (!item.operator || !item.value || !item.type) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的定义")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的定义'))
           return
         }
       }
@@ -7555,7 +7461,7 @@ export default {
       for (let i = 0; i < this.parameterData.alarms.length; i++) {
         let item = this.parameterData.alarms[i]
         if (!item.pointId || !item.value || !item.operator || !item.value || !item.name) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的内容")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的内容'))
           return
         }
       }
@@ -7575,7 +7481,7 @@ export default {
       for (let i = 0; i < this.parameterData.flowBasics.length; i++) {
         let item = this.parameterData.flowBasics[i]
         if (!item.pointId || !item.labelName || !item.unitName) {
-          this.$message.warning("第" + (i + 1) + "行还有未填写的内容")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行还有未填写的内容'))
           return
         }
       }
@@ -7614,12 +7520,12 @@ export default {
     //组态-参数-流量计切换switch
     changeFlowSwitch(flowBasics, item0) {
       if (item0.checked && (!item0.pointId)) {
-        this.$message.warning("请选择点位")
+        this.$message.warning(this.$t('UI.请选择点位'))
         item0.checked = false
         return
       }
       if (item0.checked && (!item0.unitName)) {
-        this.$message.warning("请填写单位")
+        this.$message.warning(this.$t('UI.请填写单位'))
         item0.checked = false
         return
       }
@@ -7627,10 +7533,10 @@ export default {
         return a.shape != 'image'
       })
       let parentChildren = this.selectCell.parent.children.filter(a => {//不包含清零按钮
-        return a.shape != 'image' && (a.label == '瞬时流量' || a.label == '累计流量')
+        return a.shape != 'image' && (a.label == this.$t('UI.瞬时流量') || a.label == this.$t('UI.累计流量'))
       })
       if (item0.checked) {//选中 
-        let itemY = item0.labelName == '瞬时流量' ? this.selectCell.position().y + this.selectCell.size().height + 6 : this.selectCell.position().y + this.selectCell.size().height + 4 + 32 * 1
+        let itemY = item0.labelName == this.$t('UI.瞬时流量') ? this.selectCell.position().y + this.selectCell.size().height + 6 : this.selectCell.position().y + this.selectCell.size().height + 4 + 32 * 1
         // let itemY = this.selectCell.parent.position().y + 60 + 32 * parentChildren.length//60是流量计图片的高度减去10
         // const parent1 = this.graph.addNode({//瞬时流量这一行的父级
         //   x: this.selectCell.parent.position().x,
@@ -7696,7 +7602,7 @@ export default {
           },
         })
         let parent1_4;
-        if (item0.labelName == '累计流量') {
+        if (item0.labelName == this.$t('UI.累计流量')) {
           parent1_4 = this.graph.addNode({//清零
             x: this.selectCell.position().x - (135 - this.selectCell.size().width) / 2 + 84,
             y: this.selectCell.position().y + this.selectCell.size().height + 6,
@@ -7705,7 +7611,7 @@ export default {
             zIndex: 3,
             data: {
               hiddenText: true,
-              labelName: "清零",
+              labelName: this.$t('UI.清零'),
               parameters: {
                 hiddenParameters: true,//在组态呈现页面，点击不弹出框
                 flowClearBtn: true,//清零按钮
@@ -7714,7 +7620,7 @@ export default {
             },
             attrs: {
               text: {
-                text: "清零",//输入框的值
+                text: this.$t('UI.清零'),//输入框的值
                 fontSize: 14,
                 fill: '#ffffff'
               },
@@ -7772,9 +7678,9 @@ export default {
         //   })
         // })
         //如果隐藏了累计流量，把清零按钮也去掉
-        if (item0.labelName == '累计流量') {
+        if (item0.labelName == this.$t('UI.累计流量')) {
           parentChildrenAll.forEach(a => {
-            if (a.label == '清零') {
+            if (a.label == this.$t('UI.清零')) {
               this.graph.removeNode(a.id)
             }
           })
@@ -7829,7 +7735,7 @@ export default {
           }
         })
         if (num > 3) {
-          this.$message.warning("最多选择3个显示")
+          this.$message.warning(this.$t('UI.最多选择3个显示'))
           item0.checked = false
           return
         }
@@ -7880,7 +7786,7 @@ export default {
       for (let i = 0; i < this.parameterData.infoStatistics.length; i++) {
         let item = this.parameterData.infoStatistics[i]
         if (!item.pointId) {
-          this.$message.warning("第" + (i + 1) + "行请选择点位")
+          this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行请选择点位'))
           return
         }
       }
@@ -7896,12 +7802,12 @@ export default {
     },
     // 删除节点
     handlerDel() {
-      this.$confirm(`确定删除选中对象吗?`, '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
+      this.$confirm(this.$t('UI.确定删除选中对象吗?'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
         type: 'warning'
       }).then(() => {
-        if (this.editTitle == '编辑连线') {
+        if (this.editTitle == this.$t('UI.编辑连线')) {
           this.changeEdgeTools(false)
         }
         const cells = this.graph.getSelectedCells()
@@ -7920,7 +7826,7 @@ export default {
       // this.$emit('finish', JSON.stringify(tempGroupJson))
       let data = this.getResult(type)
       if (data.cells && data.cells.length == 0 && type == "click") {//偶发现象突然全部清空画布内容?
-        this.$message.warning("画布内容不能为空")
+        this.$message.warning(this.$t('UI.画布内容不能为空'))
         return
       }
       if (this.formData.FrameId) {
@@ -7931,7 +7837,7 @@ export default {
             // this.lastUpdateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss")
             this.isSaving = 2
             if (type == 'click') {
-              this.$message.success("保存成功");
+              this.$message.success(this.$t('UI.保存成功'));
             }
           } else {
             this.isSaving = 3
@@ -8670,7 +8576,7 @@ div::-webkit-scrollbar-thumb:hover {
 
 ::v-deep .formRed:before {
   position: absolute;
-  content: "不存在该点位";
+  content: var(--form-red-msg);
   bottom: -12px;
   left: 62px;
   color: #ff0000;
@@ -8683,7 +8589,7 @@ div::-webkit-scrollbar-thumb:hover {
 
 ::v-deep .inputRed:after {
   position: absolute;
-  content: "不存在该点位";
+  content: var(--form-red-msg);
   bottom: -28px;
   left: 0;
   color: #ff0000;

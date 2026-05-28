@@ -1,49 +1,47 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="打印模板" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.打印模板')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.PrintTemplateName" placeholder="模板名称" filterable clearable style="width: 100%">
+            <el-input v-model="searchData.PrintTemplateName" :placeholder="$t('UI.模板名称')" filterable clearable style="width: 100%">
             </el-input>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.DataSourceName" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-select v-model="searchData.DataSourceName" filterable clearable :placeholder="$t('UI.请选择')">
               <el-option v-for="(item,index) in DataSourceNameList" :key="index" :value="item.value" :label="item.name"></el-option>
             </el-select>
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default={$index}>{{  $index+1 }}</template>
           </el-table-column>
           <!-- <el-table-column prop="TemplateType" label="模板类型">
           </el-table-column> -->
 
-          <el-table-column prop="PrintTemplateName" label="模板名称">
+          <el-table-column prop="PrintTemplateName" :label="$t('UI.模板名称')">
           </el-table-column>
-          <el-table-column prop="DataSourceName" label="模板数据源">
+          <el-table-column prop="DataSourceName" :label="$t('UI.模板数据源')">
             <template #default="{row,$index}">
               {{ getDataSourceName(row) }}
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="70" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="70" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
-                  <el-button text class="main-operation-button" @click="handleSet($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    设计</el-button>
-                  <el-button text class="main-operation-button" @click="handleExport($index, row)">
-                    导出</el-button>
+                    {{$t('UI.删除')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleSet($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设计') }}</el-button>
+                  <el-button text class="main-operation-button" @click="handleExport($index, row)">{{ $t('UI.导出') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -60,32 +58,32 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="打印模板" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.打印模板')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="110px" :rules="ruleForm" :loading="loadingEdit">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="模板名称" prop="PrintTemplateName">
+            <el-form-item :label="$t('UI.模板名称')" prop="PrintTemplateName">
               <el-input v-model="formData.PrintTemplateName" autocomplete="off"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="模板数据源" prop="DataSourceName">
-              <el-select v-model="formData.DataSourceName" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.模板数据源')" prop="DataSourceName">
+              <el-select v-model="formData.DataSourceName" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item,index) in DataSourceNameList" :key="index" :value="item.value" :label="item.name"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="模板文件">
+            <el-form-item :label="$t('UI.模板文件')">
               <el-upload ref="upload" accept=".repx" :file-list="fileList" :limit="1" :on-change="handleChange" :on-exceed="handleExceed" :auto-upload="false" :on-remove="handleRemove">
                 <template #trigger>
-                  <el-button :loading="dialogLoadingImg">选择文件</el-button>
+                  <el-button :loading="dialogLoadingImg">{{ $t('UI.选择文件') }}</el-button>
                 </template>
               </el-upload>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
@@ -94,13 +92,13 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="cancelEdit" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 打印模板设计 -->
-    <el-dialog :append-to-body="false" title="模板设计" v-model="editVisibleDesign" :close-on-click-modal="false" fullscreen custom-class="dialog-full">
+    <el-dialog :append-to-body="false" :title="$t('UI.模板设计')" v-model="editVisibleDesign" :close-on-click-modal="false" fullscreen custom-class="dialog-full">
       <ReportSet v-if="editVisibleDesign" :PrintTemplateId="PrintTemplateId" :actionType="actionType"></ReportSet>
     </el-dialog>
   </div>
@@ -126,7 +124,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "PrintTemplateName"
         },
 
@@ -143,7 +141,7 @@ export default {
       tableData: [],
       ruleForm: {
         PrintTemplateName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
 
       },
@@ -251,7 +249,7 @@ export default {
         var url = "/api/reporting/DeletePrintTemplate";
         doc.$http.get(url, { id: row.PrintTemplateId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -349,7 +347,7 @@ export default {
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
       } catch (error) {
-        console.error('导出 REPX 文件失败:', error);
+        console.error(this.$t('UI.导出 REPX 文件失败'), error);
       }
     },
 
@@ -391,7 +389,7 @@ export default {
           // doc.formData.TemplateFile = this.currentJson ? (this.currentJson) : ""
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.PrintTemplateId) {
                 doc.searchData.PageIndex = 1;

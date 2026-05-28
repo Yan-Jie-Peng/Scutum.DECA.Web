@@ -1,41 +1,39 @@
 ﻿<template>
   <div>
     <div class="container">
-      <SearchToolbar title="多级能耗分析" :show-quick="false" :show-query="false" :show-refresh="false">
+      <SearchToolbar :title="$t('UI.多级能耗分析')" :show-quick="false" :show-query="false" :show-refresh="false">
         <template #actions>
           <div class="t-search-out2">
-            <el-select placeholder="能源介质" v-model="searchData.EnergyId" filterable clearable>
+            <el-select :placeholder="$t('UI.能源介质')" v-model="searchData.EnergyId" filterable clearable>
               <el-option v-for="(item, index) in EnergyList" :key="index" :value="item.EnergyId" :label="item.EnergyName"></el-option>
             </el-select>
           </div>
           <div class="t-search-out2">
-            <el-select placeholder="工厂模型" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
+            <el-select :placeholder="$t('UI.工厂模型')" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
               <el-option v-for="(item, index) in PhysicalModelTypeList" :key="index" :value="item.Key" :label="item.Description"></el-option>
             </el-select>
           </div>
           <div class="t-search-out2">
-            <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+            <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
             </el-select>
-            <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+            <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
             </el-select>
-            <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+            <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
             </el-select>
-            <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+            <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
             </el-select>
-            <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+            <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
             </el-select>
           </div>
           <div class="t-search-out2">
-            <el-date-picker style="width:400px !important" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间">
+            <el-date-picker style="width:400px !important" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')">
             </el-date-picker>
           </div>
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+55 + 'px' }">
@@ -45,7 +43,7 @@
           </div> -->
           <div class="report-content" v-loading="loading">
             <div v-if="noData" style="position: relative;width:100%;height:calc(100% )" class="no-data">
-              <div style="position: absolute;width:100%;top:0;bottom:0;left:0;text-align:center;padding-top:20px" v-if="!loading">暂无数据</div>
+              <div style="position: absolute;width:100%;top:0;bottom:0;left:0;text-align:center;padding-top:20px" v-if="!loading">{{ $t('UI.暂无数据') }}</div>
             </div>
             <div v-else style="position: relative;width:100%;height:calc(100% )" class="not-no-data">
               <div id="echarts_lp1" style="height:100%"></div>
@@ -80,11 +78,9 @@
 
     <!-- 弹出框 -->
     <div class="edit-container" v-if="editVisible">
-      <span class="edit-container-head">
-        阶段设置
-      </span>
+      <span class="edit-container-head">{{ $t('UI.阶段设置') }}</span>
       <span class="edit-container-footer">
-        <el-button type="info" @click="editVisible = false" class="dialog-footer-cancel">取消</el-button>
+        <el-button type="info" @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
       </span>
       <div class="edit-content">
         <EnergyPhase></EnergyPhase>
@@ -118,10 +114,10 @@ export default {
       EnergyList: [],
       ruleForm: {
         PumpCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         PumpName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -263,7 +259,7 @@ export default {
     },
     handleAdd() {
       this.editVisible = true;
-      this.dialogName = "新增";
+      this.dialogName = this.$t('UI.新增');
 
     },
     buildTree(array, ParentId = null) {

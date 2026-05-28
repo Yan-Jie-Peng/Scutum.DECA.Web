@@ -3,33 +3,31 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="SparePartsCode" :label="$t('UI.Ctl_SpareParts_Code_Title')">
+          <el-table-column prop="SparePartsCode" :label="$t('UI.备件编号')">
           </el-table-column>
-          <el-table-column prop="SparePartsName" :label="$t('UI.Ctl_SpareParts_Name_Title')">
+          <el-table-column prop="SparePartsName" :label="$t('UI.备件名称')">
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button type="text" @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button type="text" @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button type="text" @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button type="text" @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -47,34 +45,34 @@
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_SpareParts_Code_Title')" prop="SparePartsCode">
-                <el-input v-model="formData.SparePartsCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+              <el-form-item :label="$t('UI.备件编号')" prop="SparePartsCode">
+                <el-input v-model="formData.SparePartsCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_SpareParts_Name_Title')" prop="SparePartsName">
-                <el-input v-model="formData.SparePartsName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-              </el-form-item>
-            </el-col>
-          </el-row>
-          <el-row>
-            <el-col :span="8">
-              <el-form-item label="备件外编码" prop="SparePartsExternalCode">
-                <el-input v-model="formData.SparePartsExternalCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="8">
-              <el-form-item label="规格型号" prop="SparePartsSpc">
-                <el-input v-model="formData.SparePartsSpc" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+              <el-form-item :label="$t('UI.备件名称')" prop="SparePartsName">
+                <el-input v-model="formData.SparePartsName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_UnitGroup_Title')+':'" prop="UnitGroupId">
+              <el-form-item :label="$t('UI.备件外编码')" prop="SparePartsExternalCode">
+                <el-input v-model="formData.SparePartsExternalCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="8">
+              <el-form-item :label="$t('UI.规格型号')" prop="SparePartsSpc">
+                <el-input v-model="formData.SparePartsSpc" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          <el-row>
+            <el-col :span="8">
+              <el-form-item :label="$t('UI.单位组')+':'" prop="UnitGroupId">
                 <el-input class="input-with-select">
                   <template #prepend>
-                    <el-select v-model="formData.UnitGroupId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="SelectUnitGroup">
+                    <el-select v-model="formData.UnitGroupId" filterable clearable :placeholder="$t('UI.请选择')" @change="SelectUnitGroup">
                       <el-option v-for="(item,index) in UnitGroupList" :value="item.UnitGroupId" :label="item.UnitGroupName" :key="index"></el-option>
                     </el-select>
                   </template>
@@ -85,15 +83,15 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.Ctl_Unit_Title')+':'" prop="MainUnitId">
-                <el-select v-model="formData.MainUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-form-item :label="$t('UI.单位')+':'" prop="MainUnitId">
+                <el-select v-model="formData.MainUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="(item,index) in UnitList" :value="item.UnitId" :label="item.UnitName" :key="index"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item label="库存单位:" prop="StockUnitId">
-                <el-select v-model="formData.StockUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-form-item :label="$t('UI.库存单位') + ':'" prop="StockUnitId">
+                <el-select v-model="formData.StockUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="(item,index) in UnitList" :value="item.UnitId" :label="item.UnitName" :key="index"></el-option>
                 </el-select>
               </el-form-item>
@@ -101,8 +99,8 @@
           </el-row>
           <el-row>
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-                <el-input type="textarea" autosize v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+              <el-form-item :label="$t('UI.备注')+':'">
+                <el-input type="textarea" autosize v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -110,8 +108,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -138,16 +136,16 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "备件编号",
+          label: this.$t('UI.备件编号'),
           value: "SparePartsCode"
         },
         {
-          label: "备件名称",
+          label: this.$t('UI.备件名称'),
           value: "SparePartsName"
         }
       ],
       edit_loading: false, //防止重复提交
-      dialogName: "备件",
+      dialogName: this.$t('UI.备件'),
       importVisible: false, //数据导入
       searchData: {
         optionValue: "SparePartsCode",
@@ -158,14 +156,14 @@ export default {
       tableData: [],
       ruleForm: {
         SparePartsCode: [
-          { required: true, message: "请输入备件编号", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入备件编号'), trigger: "change" }
         ],
         SparePartsName: [
-          { required: true, message: "请输入备件名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入备件名称'), trigger: "change" }
         ],
-        UnitGroupId: [{ required: true, message: '请选择单位组', trigger: 'change' }],
-        MainUnitId: [{ required: true, message: '请选择单位', trigger: 'change' }],
-        StockUnitId: [{ required: true, message: '请选择库存单位', trigger: 'change' }],
+        UnitGroupId: [{ required: true, message: this.$t('UI.请选择单位组'), trigger: 'change' }],
+        MainUnitId: [{ required: true, message: this.$t('UI.请选择单位'), trigger: 'change' }],
+        StockUnitId: [{ required: true, message: this.$t('UI.请选择库存单位'), trigger: 'change' }],
       },
       editVisible: false,
       TotalCount: 0,
@@ -310,7 +308,7 @@ export default {
         var url = "/api/SpareParts/DeleteById";
         doc.$http.get(url, { id: row.SparePartsId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -352,7 +350,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.SparePartsId) {
                 doc.searchData.PageIndex = 1;

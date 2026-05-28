@@ -34,7 +34,7 @@
         </template>
       </template>
       <div :class="collapse ? 'logo-container-collapse logo-container' : 'logo-container'">
-        <div class="logo-text " v-if="!collapse">{{$t('UI.Sidebar_Top_Title')}}</div>
+        <div class="logo-text " v-if="!collapse">{{$t('UI.功能列表')}}</div>
         <i :class="collapse ?'shousuo-collapse shousuo s-iconfont s-icon-23suojin':'s-iconfont s-icon-22jianshaosuojin shousuo'" @click="collapseChage"></i>
       </div>
     </el-menu>
@@ -122,12 +122,12 @@ export default {
           this.$store.commit("setEnum", r3.data);
           this.getData()
           if (result1.length == 0) {
-            this.$alert('当前账号没有任何菜单权限，请联系管理员添加菜单权限。', '提示', {
-              cancelButtonText: "确定",
+            this.$alert(this.$t('UI.当前账号没有任何菜单权限，请联系管理员添加菜单权限。'), this.$t('UI.提示'), {
+              cancelButtonText: this.$t('UI.确定'),
             }).then(() => {
             }).catch(() => {
             });
-            // this.$message.error("当前账号没有任何菜单权限");
+            // this.$message.error(this.$t('UI.当前账号没有任何菜单权限'));
             // this.$router.push('/login')
           }
         })

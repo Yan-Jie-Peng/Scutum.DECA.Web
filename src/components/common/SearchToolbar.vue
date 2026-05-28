@@ -6,19 +6,19 @@
         <slot name="title"></slot>
         <div class="search-right">
           <div v-if="showQuick" class="search-toolbar-quick">
-            <el-input :model-value="quickValue" :placeholder="quickPlaceholder" clearable @update:model-value="onQuickValueChange" @keyup.enter="handleQuickEnter" @blur="handleQuickBlur" />
+            <el-input :model-value="quickValue" :placeholder="$t(quickPlaceholder)" clearable @update:model-value="onQuickValueChange" @keyup.enter="handleQuickEnter" @blur="handleQuickBlur" />
           </div>
           <el-popover v-if="showQuery" :visible="popoverVisible" :placement="placement" :width="popoverWidth" trigger="click" :popper-class="popperClass" @update:visible="onPopoverVisibleUpdate">
             <template #reference>
-              <el-button class="search-toolbar-query-btn" type="danger" plain>{{ queryLabel }}</el-button>
+              <el-button class="search-toolbar-query-btn" type="danger" plain>{{ $t(queryLabel) }}</el-button>
             </template>
             <div class="search-toolbar-popover">
               <div class="search-toolbar-popover-filters">
                 <slot name="filters"></slot>
               </div>
               <div class="search-toolbar-popover-footer">
-                <el-button class="search-toolbar-btn-apply" @click="handleApply">{{ applyLabel }}</el-button>
-                <el-button class="search-toolbar-btn-reset" @click="handleReset">{{ resetLabel }}</el-button>
+                <el-button class="search-toolbar-btn-apply" @click="handleApply">{{ $t(applyLabel) }}</el-button>
+                <el-button class="search-toolbar-btn-reset" @click="handleReset">{{ $t(resetLabel) }}</el-button>
               </div>
             </div>
           </el-popover>
@@ -43,7 +43,7 @@ export default {
     },
     queryLabel: {
       type: String,
-      default: '高级筛选'
+      default: 'UI.高级筛选'
     },
     showRefresh: {
       type: Boolean,
@@ -63,15 +63,15 @@ export default {
     },
     quickPlaceholder: {
       type: String,
-      default: '快速查找'
+      default: 'UI.快速查找'
     },
     applyLabel: {
       type: String,
-      default: '确定'
+      default: 'UI.确定'
     },
     resetLabel: {
       type: String,
-      default: '重置'
+      default: 'UI.重置'
     },
     popoverWidth: {
       type: [Number, String],

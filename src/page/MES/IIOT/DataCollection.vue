@@ -3,7 +3,7 @@
     <div class="container" v-loading="loading">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="通道列表" v-model:quickValue="ChannelName" quick-placeholder="通道名称" :show-query="false" @quick-apply="refershChannel" @quick-blur="refershChannel" @refresh="refershChannel">
+          <SearchToolbar :title="$t('UI.通道列表')" v-model:quickValue="ChannelName" :quick-placeholder="$t('UI.通道名称')" :show-query="false" @quick-apply="refershChannel" @quick-blur="refershChannel" @refresh="refershChannel">
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="treeData" :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box','overflow-y':'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
             <template #default="{ node, data }">
@@ -32,54 +32,54 @@
         <div class="right-panel">
           <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm" v-if="operationType=='Channel'">
             <div class="right-title">
-              <div class="title" v-if="!formData.ChannelId">添加通道</div>
-              <div class="title" v-else>编辑通道</div>
-              <el-button text @click="handleDelete('Channel')" :disabled="DisabledBtn(suffix+'Delete')" v-if="formData.ChannelId">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+              <div class="title" v-if="!formData.ChannelId">{{ $t('UI.添加通道') }}</div>
+              <div class="title" v-else>{{ $t('UI.编辑通道') }}</div>
+              <el-button text @click="handleDelete('Channel')" :disabled="DisabledBtn(suffix+'Delete')" v-if="formData.ChannelId">{{ $t("UI.删除") }}</el-button>
             </div>
             <el-row :style="{width:'500px',margin:'auto','max-height':$store.state.maxTableHeight + 48 + 'px'}">
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Channel_ChannelName_Title') + ':'" prop="ChannelName">
-                  <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.ChannelName">
+                <el-form-item :label="$t('UI.通道名称') + ':'" prop="ChannelName">
+                  <el-input :placeholder="$t('UI.输入文本')" v-model="formData.ChannelName">
                   </el-input>
                 </el-form-item>
               </el-col>
               <!-- Serial -->
               <template v-if="formData.ChannelType==1010">
                 <el-col :span="24">
-                  <el-form-item label="端口:" prop="SerialChannel.PortName">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.SerialChannel.PortName">
+                  <el-form-item :label="$t('UI.端口') + ':'" prop="SerialChannel.PortName">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.SerialChannel.PortName">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="波特率:" prop="SerialChannel.BaudRate">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.SerialChannel.BaudRate">
+                  <el-form-item :label="$t('UI.波特率') + ':'" prop="SerialChannel.BaudRate">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.SerialChannel.BaudRate">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="奇偶校验:" prop="SerialChannel.Parity">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.SerialChannel.Parity">
+                  <el-form-item :label="$t('UI.奇偶校验') + ':'" prop="SerialChannel.Parity">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formData.SerialChannel.Parity">
                       <el-option v-for="(item, index) in ParityList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                       </el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="数据位:" prop="SerialChannel.DataBits">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.SerialChannel.DataBits">
+                  <el-form-item :label="$t('UI.数据位') + ':'" prop="SerialChannel.DataBits">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.SerialChannel.DataBits">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="停止位:" prop="SerialChannel.StopBits">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.SerialChannel.StopBits">
+                  <el-form-item :label="$t('UI.停止位') + ':'" prop="SerialChannel.StopBits">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.SerialChannel.StopBits">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
                   <el-form-item label="Handshake:" prop="SerialChannel.Handshake">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.SerialChannel.Handshake">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.SerialChannel.Handshake">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
@@ -88,180 +88,180 @@
               <template v-if="formData.ChannelType==1020">
                 <el-col :span="24">
                   <el-form-item label="IP:" prop="TcpipChannel.IPAddress">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.TcpipChannel.IPAddress">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.TcpipChannel.IPAddress">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="端口:" prop="TcpipChannel.Port">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.TcpipChannel.Port">
+                  <el-form-item :label="$t('UI.端口') + ':'" prop="TcpipChannel.Port">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.TcpipChannel.Port">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
               </template>
               <!-- <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Channel_ChannelType_Title') + ':'" prop="ChannelType">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ChannelType" :disabled="!TypeEdit">
+                <el-form-item :label="$t('UI.通讯协议') + ':'" prop="ChannelType">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formData.ChannelType" :disabled="!TypeEdit">
                     <el-option v-for="(item, index) in ChannelTypeList" :key="index" :value="item.RawValue" :label="item.DisplayName">
                     </el-option>
                   </el-select>
                 </el-form-item>
               </el-col> -->
               <el-col :span="24">
-                <el-form-item label="扫描类型:" prop="ScanType">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ScanType">
+                <el-form-item :label="$t('UI.扫描类型') + ':'" prop="ScanType">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="formData.ScanType">
                     <el-option v-for="(item, index) in ScanTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                     </el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="扫描间隔:" prop="ScanInterval">
-                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.ScanInterval">
+                <el-form-item :label="$t('UI.扫描间隔') + ':'" prop="ScanInterval">
+                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.ScanInterval">
                   </el-input-number>
                   <div class="number-suffix">ms</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="超时间隔:" prop="TimeoutInterval">
-                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.TimeoutInterval">
+                <el-form-item :label="$t('UI.超时间隔') + ':'" prop="TimeoutInterval">
+                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.TimeoutInterval">
                   </el-input-number>
                   <div class="number-suffix">ms</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="重试次数:" prop="RetryTimes">
-                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.RetryTimes">
+                <el-form-item :label="$t('UI.重试次数') + ':'" prop="RetryTimes">
+                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.RetryTimes">
                   </el-input-number>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="自动恢复间隔:" prop="AutoRecoveryInterval">
-                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.AutoRecoveryInterval">
+                <el-form-item :label="$t('UI.自动恢复间隔') + ':'" prop="AutoRecoveryInterval">
+                  <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.AutoRecoveryInterval">
                   </el-input-number>
                   <div class="number-suffix">ms</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'" prop="Memo">
-                  <el-input :placeholder="$t('UI.Ctl_InputMemo_Title')" v-model="formData.Memo" type="textarea" :autosize="{minRows:3}"></el-input>
+                <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
+                  <el-input :placeholder="$t('UI.输入备注')" v-model="formData.Memo" type="textarea" :autosize="{minRows:3}"></el-input>
                 </el-form-item>
               </el-col>
               <div style="width:100%;text-align:right;padding-top:20px" v-if="!DisabledBtn(suffix+'Edit')">
-                <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-                <el-button @click="operationType = ''" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+                <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+                <el-button @click="operationType = ''" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
               </div>
             </el-row>
           </el-form>
           <el-form ref="formData" :model="formData" label-width="150px" :rules="ruleForm" v-if="operationType=='Device'">
             <div class="right-title">
-              <div class="title" v-if="!formData.DeviceId">添加设备</div>
-              <div class="title" v-else>编辑设备</div>
-              <el-button text @click="handleDelete('Device')" :disabled="DisabledBtn(suffix+'Delete')" v-if="formData.DeviceId">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+              <div class="title" v-if="!formData.DeviceId">{{ $t('UI.添加设备') }}</div>
+              <div class="title" v-else>{{ $t('UI.编辑设备') }}</div>
+              <el-button text @click="handleDelete('Device')" :disabled="DisabledBtn(suffix+'Delete')" v-if="formData.DeviceId">{{ $t("UI.删除") }}</el-button>
             </div>
             <el-row :style="{width:'500px',margin:'auto','overflow-y':'scroll','max-height':$store.state.maxTableHeight + 48 + 'px' }">
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Device_DeviceName_Title') + ':'" prop="DeviceName">
-                  <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.DeviceName">
+                <el-form-item :label="$t('UI.设备名称') + ':'" prop="DeviceName">
+                  <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DeviceName">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Device_DeviceType_Title') + ':'" prop="DeviceTypeId">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable v-model="formData.DeviceTypeId" @change="changeDeviceType" :disabled="formData.DeviceId">
+                <el-form-item :label="$t('UI.设备类型') + ':'" prop="DeviceTypeId">
+                  <el-select :placeholder="$t('UI.请选择')" filterable clearable v-model="formData.DeviceTypeId" @change="changeDeviceType" :disabled="formData.DeviceId">
                     <el-option v-for="(item, index) in DeviceTypeList" :key="index" :value="item.DeviceTypeId" :label="item.DeviceTypeName">
                     </el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="通信协议:" prop="CommPortocolLabel">
-                  <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.CommPortocolLabel" disabled>
+                <el-form-item :label="$t('UI.通信协议') + ':'" prop="CommPortocolLabel">
+                  <el-input :placeholder="$t('UI.输入文本')" v-model="formData.CommPortocolLabel" disabled>
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item label="设备型号:" prop="DeviceModel">
-                  <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.DeviceModel">
+                <el-form-item :label="$t('UI.设备型号') + ':'" prop="DeviceModel">
+                  <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DeviceModel">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Device_DeviceSN_Title') + ':'" prop="DeviceSn">
-                  <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.DeviceSn">
+                <el-form-item :label="$t('UI.序列号') + ':'" prop="DeviceSn">
+                  <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DeviceSn">
                   </el-input>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Device_IsEnable_Title') + ':'" prop="IsEnable">
+                <el-form-item :label="$t('UI.是否启用') + ':'" prop="IsEnable">
                   <el-switch v-model="formData.IsEnable"></el-switch>
                 </el-form-item>
               </el-col>
               <!-- OpcUa -->
               <template v-if="formData.CommPortocol==1010">
                 <el-col :span="24">
-                  <el-form-item label="启用URL:" prop="OpcUaDevice.EnableEndpointUrl">
+                  <el-form-item :label="$t('UI.启用URL') + ':'" prop="OpcUaDevice.EnableEndpointUrl">
                     <el-switch v-model="formData.OpcUaDevice.EnableEndpointUrl"></el-switch>
                   </el-form-item>
                   <el-form-item label="URL:" prop="OpcUaDevice.EndpointUrl">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.OpcUaDevice.EndpointUrl">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.OpcUaDevice.EndpointUrl">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Device_UserName_Title') + ':'" prop="OpcUaDevice.UserName">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.OpcUaDevice.UserName">
+                  <el-form-item :label="$t('UI.用户') + ':'" prop="OpcUaDevice.UserName">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.OpcUaDevice.UserName">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Device_Password_Title') + ':'" prop="OpcUaDevice.Password">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.OpcUaDevice.Password">
+                  <el-form-item :label="$t('UI.密码') + ':'" prop="OpcUaDevice.Password">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.OpcUaDevice.Password">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="消息加密方式:" prop="OpcUaDevice.SecurityMode">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.OpcUaDevice.SecurityMode">
+                  <el-form-item :label="$t('UI.消息加密方式') + ':'" prop="OpcUaDevice.SecurityMode">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formData.OpcUaDevice.SecurityMode">
                       <el-option v-for="(item, index) in SecurityModeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                       </el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="认证方式:" prop="OpcUaDevice.AuthMode">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.OpcUaDevice.AuthMode">
+                  <el-form-item :label="$t('UI.认证方式') + ':'" prop="OpcUaDevice.AuthMode">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formData.OpcUaDevice.AuthMode">
                       <el-option v-for="(item, index) in AuthModeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                       </el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="证书文件:" prop="OpcUaDevice.CertificateFile">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.OpcUaDevice.CertificateFile">
+                  <el-form-item :label="$t('UI.证书文件') + ':'" prop="OpcUaDevice.CertificateFile">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.OpcUaDevice.CertificateFile">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="私钥文件:" prop="OpcUaDevice.PrivateKeyFile">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.OpcUaDevice.PrivateKeyFile">
+                  <el-form-item :label="$t('UI.私钥文件') + ':'" prop="OpcUaDevice.PrivateKeyFile">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.OpcUaDevice.PrivateKeyFile">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="每次读取最大节点数:" prop="OpcUaDevice.MaxNodesPerRead">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.OpcUaDevice.MaxNodesPerRead">
+                  <el-form-item :label="$t('UI.每次读取最大节点数') + ':'" prop="OpcUaDevice.MaxNodesPerRead">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.OpcUaDevice.MaxNodesPerRead">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="启用订阅:" prop="OpcUaDevice.EnableSubscription">
+                  <el-form-item :label="$t('UI.启用订阅') + ':'" prop="OpcUaDevice.EnableSubscription">
                     <el-switch v-model="formData.OpcUaDevice.EnableSubscription"></el-switch>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="发布间隔:" prop="OpcUaDevice.PublishingInterval">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.OpcUaDevice.PublishingInterval">
+                  <el-form-item :label="$t('UI.发布间隔') + ':'" prop="OpcUaDevice.PublishingInterval">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.OpcUaDevice.PublishingInterval">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
@@ -269,14 +269,14 @@
               <!-- Mqtt -->
               <template v-if="formData.CommPortocol==1020">
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Device_UserName_Title') + ':'" prop="MqttDevice.UserName">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.MqttDevice.UserName">
+                  <el-form-item :label="$t('UI.用户') + ':'" prop="MqttDevice.UserName">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.MqttDevice.UserName">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Device_Password_Title') + ':'" prop="MqttDevice.Password">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.MqttDevice.Password">
+                  <el-form-item :label="$t('UI.密码') + ':'" prop="MqttDevice.Password">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.MqttDevice.Password">
                     </el-input>
                   </el-form-item>
                 </el-col>
@@ -284,8 +284,8 @@
               <!-- ModbusTcp -->
               <template v-if="formData.CommPortocol==1030">
                 <el-col :span="24">
-                  <el-form-item label="站号:" prop="ModbusTcpDevice.Station">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.ModbusTcpDevice.Station">
+                  <el-form-item :label="$t('UI.站号') + ':'" prop="ModbusTcpDevice.Station">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.ModbusTcpDevice.Station">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
@@ -294,25 +294,25 @@
               <template v-if="formData.CommPortocol==1040">
                 <el-col :span="24">
                   <el-form-item label="DtuId:" prop="ModbusRtuDevice.DtuId">
-                    <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.ModbusRtuDevice.DtuId">
+                    <el-input :placeholder="$t('UI.输入文本')" v-model="formData.ModbusRtuDevice.DtuId">
                     </el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="站号:" prop="ModbusRtuDevice.Station">
-                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" v-model="formData.ModbusRtuDevice.Station">
+                  <el-form-item :label="$t('UI.站号') + ':'" prop="ModbusRtuDevice.Station">
+                    <el-input-number :min="0" :controls="false" :placeholder="$t('UI.输入数字')" v-model="formData.ModbusRtuDevice.Station">
                     </el-input-number>
                   </el-form-item>
                 </el-col>
               </template>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'" prop="Memo">
-                  <el-input :placeholder="$t('UI.Ctl_InputMemo_Title')" v-model="formData.Memo" type="textarea" :autosize="{minRows:3}"></el-input>
+                <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
+                  <el-input :placeholder="$t('UI.输入备注')" v-model="formData.Memo" type="textarea" :autosize="{minRows:3}"></el-input>
                 </el-form-item>
               </el-col>
               <div style="width:100%;text-align:right;padding-top:20px" v-if="!DisabledBtn(suffix+'Edit')">
-                <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-                <el-button @click="operationType = ''" class=" dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+                <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+                <el-button @click="operationType = ''" class=" dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
               </div>
             </el-row>
           </el-form>
@@ -343,50 +343,50 @@ export default {
       formData: {},
       ruleForm: {
         ChannelName: [
-          { required: true, message: this.$t("UI.Msg_Channel_ChannelName"), trigger: "change" },
+          { required: true, message: this.$t("UI.请输入通道名称"), trigger: "change" },
         ],
         ChannelType: [
-          { required: true, message: this.$t("UI.Msg_Channel_ChannelType"), trigger: "change" },
+          { required: true, message: this.$t("UI.请选择通讯协议"), trigger: "change" },
         ],
         ScanType: [
-          { required: true, message: "请选择扫描类型", trigger: "change" },
+          { required: true, message: this.$t('UI.请选择扫描类型'), trigger: "change" },
         ],
         "SerialChannel.PortName": [
-          { required: true, message: "请输入端口", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入端口'), trigger: "change" },
         ],
         "SerialChannel.BaudRate": [
-          { required: true, message: "请输入波特率", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入波特率'), trigger: "change" },
         ],
         "SerialChannel.Parity": [
-          { required: true, message: "请选择奇偶校验", trigger: "change" },
+          { required: true, message: this.$t('UI.请选择奇偶校验'), trigger: "change" },
         ],
         "SerialChannel.DataBits": [
-          { required: true, message: "请输入数据位", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入数据位'), trigger: "change" },
         ],
         "SerialChannel.StopBits": [
-          { required: true, message: "请输入停止位", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入停止位'), trigger: "change" },
         ],
         "TcpipChannel.IPAddress": [
-          { required: true, message: "请输入IP", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入IP'), trigger: "change" },
         ],
         "TcpipChannel.Port": [
-          { required: true, message: "请输入端口", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入端口'), trigger: "change" },
         ],
 
         "DeviceTypeId": [
-          { required: true, message: this.$t('UI.Msg_Device_DeviceType'), trigger: "change" },
+          { required: true, message: this.$t('UI.请选择设备类型'), trigger: "change" },
         ],
         "DeviceName": [
-          { required: true, message: this.$t('UI.Msg_Device_DeviceName'), trigger: "change" },
+          { required: true, message: this.$t('UI.请输入设备名称'), trigger: "change" },
         ],
         "OpcUaDevice.EndpointUrl": [
-          { required: true, message: this.$t('UI.Msg_Device_DeviceIPAddress'), trigger: "change" },
+          { required: true, message: this.$t('UI.请输入IP地址'), trigger: "change" },
         ],
         "OpcUaDevice.SecurityMode": [
-          { required: true, message: "请输入URL", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入URL'), trigger: "change" },
         ],
         "OpcUaDevice.AuthMode": [
-          { required: true, message: "请选择认证方式", trigger: "change" },
+          { required: true, message: this.$t('UI.请选择认证方式'), trigger: "change" },
         ],
       },
       DeviceTypeList: [],
@@ -842,7 +842,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.getData();
               if ((this.operationType == "Channel" && !doc.formData.ChannelId) || (this.operationType == "Device" && !this.formData.DeviceId)) {
                 this.operationType = ""
@@ -857,15 +857,15 @@ export default {
     handleDelete(type) {
       let doc = this
       if (type == "Channel") {
-        this.$confirm(this.$t("UI.Msg_Channel_Delete"), this.$t("UI.Msg_System_Notes"), {
-          confirmButtonText: this.$t("UI.Func_Continue_Title"),
-          cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+        this.$confirm(this.$t("UI.确定删除通道吗?"), this.$t("UI.提示"), {
+          confirmButtonText: this.$t("UI.继续"),
+          cancelButtonText: this.$t("UI.取消"),
           type: 'warning'
         }).then(() => {
           var url = '/api/Iot/DeleteChannelById?id=' + this.formData.ChannelId
           doc.$http.post(url).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.currentNodeKey = this.formData.parentId
               doc.getData();
               doc.operationType = ""
@@ -878,15 +878,15 @@ export default {
         });
       }
       if (type == "Device") {
-        this.$confirm("确定删除设备吗？", this.$t("UI.Msg_System_Notes"), {
-          confirmButtonText: this.$t("UI.Func_Continue_Title"),
-          cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+        this.$confirm(this.$t('UI.确定删除设备吗？'), this.$t("UI.提示"), {
+          confirmButtonText: this.$t("UI.继续"),
+          cancelButtonText: this.$t("UI.取消"),
           type: 'warning'
         }).then(() => {
           var url = '/api/Iot/DeleteDeviceById?id=' + this.formData.DeviceId
           doc.$http.post(url).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.currentNodeKey = this.formData.parentId
               doc.getData();
               doc.operationType = ""

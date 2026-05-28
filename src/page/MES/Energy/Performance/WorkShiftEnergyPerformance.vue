@@ -3,28 +3,26 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button>导出</el-button>
+          <el-button>{{ $t('UI.导出') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" :shortcuts="shortcuts">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" :shortcuts="shortcuts">
               </el-date-picker>
             </div>
             <div class="t-search-out2">
-              <el-select placeholder="班次" clearable v-model="searchData.WorkShiftId">
+              <el-select :placeholder="$t('UI.班次')" clearable v-model="searchData.WorkShiftId">
                 <el-option v-for="item in WorkShiftList" :key="item.WorkShiftId" :value="item.WorkShiftId" :label="item.WorkShiftName"></el-option>
               </el-select>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+58 + 'px' }">
         <el-table v-if="EnergyList.length>0&&WorkShiftList.length>0" :height="$store.state.maxTableHeight+58" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" :span-method="objectSpanMethod" show-summary>
-          <el-table-column prop="Date" label="日期" width="200" class-name="class-name1">
+          <el-table-column prop="Date" :label="$t('UI.日期')" width="200" class-name="class-name1">
           </el-table-column>
-          <el-table-column prop="WorkShiftName" label="班次" width="200" class-name="class-name1">
+          <el-table-column prop="WorkShiftName" :label="$t('UI.班次')" width="200" class-name="class-name1">
           </el-table-column>
           <el-table-column :label="item.EnergyName" v-for="(item,index) in EnergyList" :key="index">
             <el-table-column :prop="item.EnergyCode" :label="'能耗('+item.EnergyUnitName+')'" min-width="80" class-name="class-name1">
@@ -38,7 +36,7 @@
           </el-table-column>
 
         </el-table>
-        <div v-else style="font-size:14px;height:100%;display:flex;align-items:center;justify-content:center">暂无数据</div>
+        <div v-else style="font-size:14px;height:100%;display:flex;align-items:center;justify-content:center">{{ $t('UI.暂无数据') }}</div>
       </div>
 
     </div>
@@ -88,31 +86,31 @@ export default {
     const lastDayOfQuarter = doc.$moment().quarter(quarter).endOf('quarter');//本季度最后一天
     this.shortcuts = [
       {
-        text: "今日",
+        text: this.$t('UI.今日'),
         value: function () {
           return [doc.$moment().format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本周",
+        text: this.$t('UI.本周'),
         value: function () {
           return [doc.$moment().locale('zh-cn').startOf("week").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本月",
+        text: this.$t('UI.本月'),
         value: function () {
           return [doc.$moment().startOf("month").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "当季",
+        text: this.$t('UI.当季'),
         value: function () {
           return [firstDayOfQuarter, lastDayOfQuarter]
         }
       },
       {
-        text: "当年",
+        text: this.$t('UI.当年'),
         value: function () {
           return [doc.$moment().startOf("year").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -188,7 +186,7 @@ export default {
     },
     getData() {
       if (this.EnergyList.length == 0) {
-        this.$message.warning("没有能源介质")
+        this.$message.warning(this.$t('UI.没有能源介质'))
         return
       }
       const datesInRange = this.getDatesInRange(this.$moment(this.searchData.DataRangeList[0]), this.$moment(this.searchData.DataRangeList[1]));
@@ -227,7 +225,7 @@ export default {
         // this.$http.post(url1, "").then(res => {
         //   if (res.status == 200) {
         // let result = JSON.parse(res.data)
-        let result = [{ "Date": "2025-11-30", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 139 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 345 },] }, { "Date": "2025-12-01", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 184 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 455 },] }, { "Date": "2025-12-02", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 492 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 370 },] }, { "Date": "2025-12-03", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 295 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 108 },] }, { "Date": "2025-12-04", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 169 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 267 },] }, { "Date": "2025-12-05", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 201 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 223 },] }, { "Date": "2025-12-06", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": "白班", "Consumption": 409 }, { "WorkShiftId": 4, "WorkShiftName": "小夜班", "Consumption": 331 },] }]
+        let result = [{ "Date": "2025-11-30", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 139 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 345 },] }, { "Date": "2025-12-01", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 184 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 455 },] }, { "Date": "2025-12-02", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 492 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 370 },] }, { "Date": "2025-12-03", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 295 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 108 },] }, { "Date": "2025-12-04", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 169 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 267 },] }, { "Date": "2025-12-05", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 201 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 223 },] }, { "Date": "2025-12-06", "workShiftConsumptions": [{ "WorkShiftId": 1, "WorkShiftName": this.$t('UI.白班'), "Consumption": 409 }, { "WorkShiftId": 4, "WorkShiftName": this.$t('UI.小夜班'), "Consumption": 331 },] }]
         this.tableData.forEach(item1 => {
           result.forEach(item2 => {
             if (item1.Date == item2.Date) {

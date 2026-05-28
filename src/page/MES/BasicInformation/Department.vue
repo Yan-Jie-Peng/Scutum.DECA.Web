@@ -3,32 +3,30 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
-          <!-- <el-button type="primary" @click="ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'sync'"> {{$t("UI.Func_Sync_Title")}} </el-button> -->
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <!-- <el-button type="primary" @click="ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'sync'"> {{$t("UI.同步")}} </el-button> -->
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="DepartmentCode" :label="$t('UI.Ctl_DepartmentCode_Title')">
+          <el-table-column prop="DepartmentCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="DepartmentName" :label="$t('UI.Ctl_DepartmentName_Title')">
+          <el-table-column prop="DepartmentName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">用户配置</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.用户配置') }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -45,45 +43,45 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_ParentID_Title') + ':'" prop="ParentId">
-              <el-select v-model="formData.ParentId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.上级部门') + ':'" prop="ParentId">
+              <el-select v-model="formData.ParentId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in DepartmentList" :key="index" :value="item.DepartmentId" :label="item.DepartmentName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_DepartmentCode_Title') + ':'" prop="DepartmentCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.DepartmentCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="DepartmentCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DepartmentCode">
               </el-input>
             </el-form-item>
           </el-col>
 
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_DepartmentName_Title') + ':'" prop="DepartmentName">
-              <el-input v-model="formData.DepartmentName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="DepartmentName">
+              <el-input v-model="formData.DepartmentName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_IsEndpoint_Title') + ':'" prop="IsEndpoint">
+            <el-form-item :label="$t('UI.底级') + ':'" prop="IsEndpoint">
               <el-switch v-model="formData.IsEndpoint"> </el-switch>
             </el-form-item>
           </el-col>
 
           <el-col :span="16">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" v-show="formData.IsEndpoint">
-        <el-tab-pane label="用户列表" name="first">
+        <el-tab-pane :label="$t('UI.用户列表')" name="first">
           <div class="item-out">
             <div class="item-container" v-for="(item,index) in UserTableData" :key="index">
               <el-checkbox v-model="item.checked" @change="changeChecked(item)" :disabled="item.IsBindDepartment&&!item.checked&&item.DepartmentId!=formData.DepartmentId">
                 {{item.UserName}}
               </el-checkbox>
-              <el-tooltip effect="dark" content="设为Leader" placement="top-start">
+              <el-tooltip effect="dark" :content="$t('UI.设为Leader')" placement="top-start">
                 <el-radio v-show="item.checked" v-model="leaderValue" @change="changeRadio(item)" :label="item.UserId"> </el-radio>
               </el-tooltip>
             </div>
@@ -92,8 +90,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -112,11 +110,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "DepartmentCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "DepartmentName"
         }
       ],
@@ -124,7 +122,7 @@ export default {
       MemberId: "",
       UserName: "",
       edit_loading: false, //防止重复提交
-      dialogName: "部门",
+      dialogName: this.$t('UI.部门'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -140,10 +138,10 @@ export default {
       tableData: [],
       ruleForm: {
         DepartmentCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         DepartmentName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -170,7 +168,7 @@ export default {
         doc.$http.get("/api/ERPSync/DepartmentSync").then(res => {
           doc.loadingERPSync = false
           if (res.status == 200) {
-            doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+            doc.$message.success(doc.$t('UI.同步成功'))
             doc.getData()
           } else {
             doc.getData()
@@ -310,7 +308,7 @@ export default {
         var url = "/api/Department/DeleteById";
         doc.$http.get(url, { id: row.DepartmentId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -329,7 +327,7 @@ export default {
       this.canEdit = true;
       this.leaderValue = ""
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -390,7 +388,7 @@ export default {
             doc.formData.DepartmentId &&
             doc.formData.ParentId == doc.formData.DepartmentId
           ) {
-            return doc.$message.error("上级部门不能选择本部门");
+            return doc.$message.error(this.$t('UI.上级部门不能选择本部门'));
           }
           if (doc.formData.ParentId == "") {
             doc.formData.ParentId = 0;
@@ -419,7 +417,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitDepartmentList();
               if (!doc.formData.DepartmentId) {
@@ -451,7 +449,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.leaderValue = ""
       this.$forceUpdate();
 

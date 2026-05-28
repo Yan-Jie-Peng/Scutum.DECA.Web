@@ -3,15 +3,15 @@
     <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
         <div class="t-search-out1">
-          <el-input v-model="searchData.UserCode" :placeholder="$t('UI.Ctl_User_Code_Title')" clearable />
+          <el-input v-model="searchData.UserCode" :placeholder="$t('UI.账号')" clearable />
         </div>
         <div class="t-search-out1">
-          <el-input v-model="searchData.UserName" :placeholder="$t('UI.Ctl_User_Name_Title')" clearable />
+          <el-input v-model="searchData.UserName" :placeholder="$t('UI.名称')" clearable />
         </div>
       </template>
       <template #actions>
         <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
       </template>
     </SearchToolbar>
@@ -20,38 +20,37 @@
         <!-- <el-table-column label="" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column> -->
-        <!-- <el-table-column prop="UserCode" :label="$t('UI.Ctl_User_Code_Title')">
+        <!-- <el-table-column prop="UserCode" :label="$t('UI.账号')">
         </el-table-column> -->
-        <el-table-column prop="UserName" :label="$t('UI.Ctl_User_Name_Title')">
+        <el-table-column prop="UserName" :label="$t('UI.名称')">
           <template #default="{row}">
             {{ row.UserCode }} {{ row.UserName }}
           </template>
         </el-table-column>
-        <!-- <el-table-column prop="MobilePhone" :label="$t('UI.Ctl_User_MobilePhone_Title')"></el-table-column> -->
-        <el-table-column prop="IsEnable" :label="$t('UI.Ctl_User_IsUsed_Title')" width="80">
+        <!-- <el-table-column prop="MobilePhone" :label="$t('UI.手机')"></el-table-column> -->
+        <el-table-column prop="IsEnable" :label="$t('UI.状态')" width="80">
           <template #default="{row}">
             <el-tag v-if="row.IsEnable" type="success">{{
-              $t("UI.Ctl_Used_Title")
+              $t("UI.启用")
             }}</el-tag>
-            <el-tag v-else type="danger">{{ $t("UI.Ctl_UnUsed_Title") }}</el-tag>
+            <el-tag v-else type="danger">{{ $t("UI.停用") }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="90" align="center">
+        <el-table-column :label="$t('UI.操作')" width="90" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" @click="handleLook(row)">
-                  查看</el-button>
+                <el-button text class="main-operation-button" @click="handleLook(row)">{{ $t('UI.查看') }}</el-button>
                 <el-button text class="main-operation-button" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  {{$t('UI.编辑')}}</el-button>
                 <el-button text class="main-operation-button" @click="handleDelete($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                  {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                  {{$t('UI.删除')}}</el-button>
                 <el-button text class="main-operation-button" @click="handleReset($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  {{$t('UI.Ctl_ResetPassword_Title')}}</el-button>
+                  {{$t('UI.重置密码')}}</el-button>
                 <el-button text class="main-operation-button" @click="handleStop($index, row)" v-if="row.IsEnable" :disabled="DisabledBtn(suffix+'Edit')">
-                  {{$t('UI.Ctl_UnUsed_Title')}}</el-button>
+                  {{$t('UI.停用')}}</el-button>
                 <el-button text class="main-operation-button" @click="handleStop($index, row)" :disabled="DisabledBtn(suffix+'Edit')" v-if="!row.IsEnable">
-                  {{$t('UI.Ctl_Used_Title')}}</el-button>
+                  {{$t('UI.启用')}}</el-button>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -74,8 +73,8 @@
           <el-col :span="12">
             <!-- <el-form-item label="账号(手机)" prop="MobilePhone">
               <el-input v-model="formData.MobilePhone" clearable :readonly="
-                  dialogName == $t('UI.Func_ViewDetails_Title') ||
-                    dialogName == $t('UI.Func_Update_Title') ||
+                  dialogName == $t('UI.查看') ||
+                    dialogName == $t('UI.编辑') ||
                     formData.passwordMD5
                 ">
                 <template #append>
@@ -98,28 +97,28 @@
                 </template>
               </el-input>
             </el-form-item> -->
-            <el-form-item :label="$t('UI.Ctl_User_Code_Title') + ':'" prop="UserCode">
-              <el-input v-model="formData.UserCode" clearable :disabled="dialogName == $t('UI.Func_ViewDetails_Title')">
+            <el-form-item :label="$t('UI.账号') + ':'" prop="UserCode">
+              <el-input v-model="formData.UserCode" clearable :disabled="dialogName == $t('UI.查看')">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_Name_Title') + ':'" prop="UserName">
-              <el-input v-model="formData.UserName" clearable :disabled="dialogName == $t('UI.Func_ViewDetails_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="UserName">
+              <el-input v-model="formData.UserName" clearable :disabled="dialogName == $t('UI.查看')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_MobilePhone_Title') + ':'" prop="MobilePhone">
-              <el-input v-model="formData.MobilePhone" clearable :disabled="dialogName == $t('UI.Func_ViewDetails_Title')">
+            <el-form-item :label="$t('UI.手机') + ':'" prop="MobilePhone">
+              <el-input v-model="formData.MobilePhone" clearable :disabled="dialogName == $t('UI.查看')">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_EMail_Title') + ':'" prop="EMail">
+            <el-form-item :label="$t('UI.邮箱') + ':'" prop="EMail">
               <el-input v-model="formData.EMail" clearable :disabled="
-                  dialogName == $t('UI.Func_ViewDetails_Title') ||
+                  dialogName == $t('UI.查看') ||
                     formData.passwordMD5
                 "></el-input>
             </el-form-item>
@@ -127,28 +126,28 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_User_Telephone_Title') + ':'" prop="Telephone">
-              <el-input v-model="formData.Telephone" clearable :disabled="dialogName == $t('UI.Func_ViewDetails_Title')"></el-input>
+            <el-form-item :label="$t('UI.固话') + ':'" prop="Telephone">
+              <el-input v-model="formData.Telephone" clearable :disabled="dialogName == $t('UI.查看')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="!formData.UserId && !formData.passwordMD5">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Nav_System_Pwd') + ':'" prop="Password">
+            <el-form-item :label="$t('UI.密码') + ':'" prop="Password">
               <el-input type="password" v-model="formData.Password" clearable :show-password="true" autocomplete="new-password"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Nav_System_PwdAg') + ':'" prop="PasswordRepeat">
+            <el-form-item :label="$t('UI.重复密码') + ':'" prop="PasswordRepeat">
               <el-input type="password" v-model="formData.PasswordRepeat" clearable :show-password="true" autocomplete="new-password"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" clearable :disabled="
-                  dialogName == $t('UI.Func_ViewDetails_Title') ||
+                  dialogName == $t('UI.查看') ||
                     formData.passwordMD5
                 "></el-input>
             </el-form-item>
@@ -158,25 +157,25 @@
 
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading" v-if="dialogName != $t('UI.Func_ViewDetails_Title')">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button plain @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading" v-if="dialogName != $t('UI.查看')">{{ $t("UI.确定") }}</el-button>
+          <el-button plain @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 重置密码弹出框 -->
-    <el-dialog :title="$t('UI.Ctl_ResetPassword_Title')" v-model="passwordVisible" class="dialog-mini" top="34vh">
+    <el-dialog :title="$t('UI.重置密码')" v-model="passwordVisible" class="dialog-mini" top="34vh">
       <el-form ref="formPassword" :model="formDataPassword" label-width="120px" :rules="ruleFormReset">
-        <el-form-item :label="$t('UI.Nav_System_NewPwd') + ':'" prop="defaultPwd">
+        <el-form-item :label="$t('UI.新密码') + ':'" prop="defaultPwd">
           <el-input type="password" v-model="formDataPassword.defaultPwd" clearable show-password></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Nav_System_NewPwdAg') + ':'" prop="defaultPwd2">
+        <el-form-item :label="$t('UI.重复新密码') + ':'" prop="defaultPwd2">
           <el-input type="password" v-model="formDataPassword.defaultPwd2" clearable show-password></el-input>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="savePassword" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="passwordVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="savePassword" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="passwordVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -227,24 +226,24 @@ export default {
       tableData: [],
       ruleForm: {
         UserName: [
-          { required: true, message: "请填写姓名", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写姓名'), trigger: "change" }
         ],
         UserCode: [
-          { required: true, message: "请填写账号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写账号'), trigger: "change" }
         ],
         Password: [
-          { required: true, message: "请填写密码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写密码'), trigger: "change" }
         ],
         PasswordRepeat: [
-          { required: true, message: "请重复密码", trigger: "change" }
+          { required: true, message: this.$t('UI.请重复密码'), trigger: "change" }
         ]
       },
       ruleFormReset: {
         defaultPwd: [
-          { required: true, message: "请填写密码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写密码'), trigger: "change" }
         ],
         defaultPwd2: [
-          { required: true, message: "请填写重复密码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写重复密码'), trigger: "change" }
         ]
       },
       editVisible: false,
@@ -288,9 +287,9 @@ export default {
           if (res.status == 200) {
             let result = JSON.parse(res.data)
             if (result.length == 0) {
-              doc.$message.success("已全部同步完成")
+              doc.$message.success(this.$t('UI.已全部同步完成'))
             } else {
-              doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+              doc.$message.success(doc.$t('UI.同步成功'))
               doc.$emit("reloadData")
             }
           } else {
@@ -326,7 +325,7 @@ export default {
       let doc = this;
       return new Promise(function (resolve, reject) {
         if (doc.formData.MobilePhone.trim() == "") {
-          doc.$message.warning(doc.$t("UI.Msg_MobilePhone"));
+          doc.$message.warning(doc.$t("UI.请输入手机号"));
           return;
         }
         var url = "/api/Member/GetByMobilePhone";
@@ -342,10 +341,10 @@ export default {
               doc.formData.Memo = result.Memo ? result.Memo : "";
               doc.formData.passwordMD5 = result.Password;
               doc.$message.warning(
-                "该手机号已存在会员账号，将引用会员账号的密码和名称、邮箱、备注"
+                this.$t('UI.该手机号已存在会员账号，将引用会员账号的密码和名称、邮箱、备注')
               );
             } else {
-              doc.$message.warning(doc.$t("UI.Msg_MobilePhone_None"));
+              doc.$message.warning(doc.$t("UI.该手机号还未创建，请继续填写账号信息"));
               doc.formData.UserName = "";
               doc.formData.EMail = "";
               doc.formData.Memo = "";
@@ -485,7 +484,7 @@ export default {
     // 删除操作
     handleDelete(index, row) {
       if (row.UserCode == "admin") {
-        this.$message.warning(this.$t("UI.Msg_System_AdminSucess"));
+        this.$message.warning(this.$t("UI.系统内置用户，不能改变"));
         return;
       }
       let self = this;
@@ -503,7 +502,7 @@ export default {
         Promise.all([p1()])
           .then(([e1]) => {
             if (e1.status == 200) {
-              self.$message.success(self.$t("UI.Msg_System_DeleteSucess"));
+              self.$message.success(self.$t("UI.删除成功"));
               self.getData();
             } else if (e1.status != 200) {
               let str = self.resMessage(e1.message);
@@ -533,7 +532,7 @@ export default {
             this.formDataPassword.defaultPwd !=
             this.formDataPassword.defaultPwd2
           ) {
-            this.$message.warning(this.$t("UI.Msg_User_TwoDiffPassword"));
+            this.$message.warning(this.$t("UI.两次密码不同"));
             return;
           }
           //ims端
@@ -552,7 +551,7 @@ export default {
           Promise.all([p1()])
             .then(([e1]) => {
               if (e1.status == 200) {
-                this.$message.success(this.$t("UI.Msg_System_Success"));
+                this.$message.success(this.$t("UI.保存成功"));
                 this.passwordVisible = false;
               } else if (e1.status != 200) {
                 let str = self.resMessage(e1.message);
@@ -568,19 +567,19 @@ export default {
     //停用
     handleStop(index, row) {
       if (row.UserCode == "admin") {
-        this.$message.warning(this.$t("UI.Msg_System_AdminSucess"));
+        this.$message.warning(this.$t("UI.系统内置用户，不能改变"));
         return;
       }
       let text = row.IsEnable
-        ? this.$t("UI.Ctl_UnUsed")
-        : this.$t("UI.Ctl_IsUsed");
+        ? this.$t("UI.确定停用吗")
+        : this.$t("UI.确定启用吗");
       let msg = row.IsEnable
-        ? this.$t("UI.Msg_System_DisUsedSucess")
-        : this.$t("UI.Msg_System_ResetUsedSucess");
+        ? this.$t("UI.停用成功")
+        : this.$t("UI.启用成功");
       let url = row.IsEnable ? "/api/SystemMgmt/DisableUser" : "/api/SystemMgmt/EnableUser";
-      this.$confirm(text + "？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(text + "？", this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning"
       })
         .then(() => {
@@ -613,7 +612,7 @@ export default {
     handleEdit(index, row) {
       this.activeName = "first";
       this.UserRoles = [];
-      this.dialogName = this.$t("UI.Func_Update_Title");
+      this.dialogName = this.$t("UI.编辑");
       this.editVisible = true;
       this.UserId = row.UserId;
       this.$nextTick(function () {
@@ -630,7 +629,7 @@ export default {
     handleLook(row) {
       this.activeName = "first";
       this.UserRoles = [];
-      this.dialogName = this.$t("UI.Func_ViewDetails_Title");
+      this.dialogName = this.$t("UI.查看");
       this.editVisible = true;
       this.UserId = row.UserId;
       this.$nextTick(function () {
@@ -688,7 +687,7 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           // if (!regularMobile(this.formData.MobilePhone)) {
-          //   this.$message.warning("手机号码格式不正确");
+          //   this.$message.warning(this.$t('UI.手机号码格式不正确'));
           //   return;
           // }
 
@@ -733,7 +732,7 @@ export default {
             //     this.edit_loading = false;
             //     if (res2.status == 200) {
             //       doc.TenantMember();
-            //       doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            //       doc.$message.success(doc.$t("UI.保存成功"));
             //       doc.editVisible = false;
             //       doc.getData();
             //       doc.fun3(); //更新member
@@ -747,18 +746,18 @@ export default {
               this.formData.UserName == undefined ||
               this.formData.UserName.trim() == ""
             ) {
-              doc.$message.warning(doc.$t("UI.Msg_User_Name"));
+              doc.$message.warning(doc.$t("UI.请输入名称"));
               return;
             }
             if (
               this.formData.Password == undefined ||
               this.formData.Password.trim() == ""
             ) {
-              doc.$message.warning(doc.$t("UI.Msg_User_Password"));
+              doc.$message.warning(doc.$t("UI.请输入密码"));
               return;
             }
             if (this.formData.Password != this.formData.PasswordRepeat) {
-              doc.$message.warning(doc.$t("UI.Msg_User_TwoDiffPassword"));
+              doc.$message.warning(doc.$t("UI.两次密码不同"));
               return;
             }
             formObj.Password = hex_md5(formObj.Password);
@@ -771,7 +770,7 @@ export default {
             this.fun1(URL, formObj).then(res2 => {
               this.edit_loading = false;
               if (res2.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
               } else {
@@ -799,7 +798,7 @@ export default {
             //       this.fun1(URL, formObj).then(res2 => {
             //         this.edit_loading = false;
             //         if (res2.status == 200) {
-            //           doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            //           doc.$message.success(doc.$t("UI.保存成功"));
             //           doc.editVisible = false;
             //           doc.getData();
             //         } else {
@@ -812,18 +811,18 @@ export default {
             //         this.formData.UserName == undefined ||
             //         this.formData.UserName.trim() == ""
             //       ) {
-            //         doc.$message.warning(doc.$t("UI.Msg_User_Name"));
+            //         doc.$message.warning(doc.$t("UI.请输入名称"));
             //         return;
             //       }
             //       if (
             //         doc.formData.Password == undefined ||
             //         doc.formData.Password.trim() == ""
             //       ) {
-            //         doc.$message.warning(doc.$t("UI.Msg_User_Password"));
+            //         doc.$message.warning(doc.$t("UI.请输入密码"));
             //         return;
             //       }
             //       if (doc.formData.Password != doc.formData.PasswordRepeat) {
-            //         doc.$message.warning(doc.$t("UI.Msg_User_TwoDiffPassword"));
+            //         doc.$message.warning(doc.$t("UI.两次密码不同"));
             //         return;
             //       }
             // formObj.Password = hex_md5(formObj.Password);
@@ -836,7 +835,7 @@ export default {
             //           this.fun1(URL, formObj).then(res2 => {
             //             this.edit_loading = false;
             //             if (res2.status == 200) {
-            //               doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            //               doc.$message.success(doc.$t("UI.保存成功"));
             //               doc.editVisible = false;
             //               doc.getData();
             //             } else {
@@ -860,7 +859,7 @@ export default {
             this.fun1(URL, formObj).then(res2 => {
               this.edit_loading = false;
               if (res2.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
               } else {
@@ -903,7 +902,7 @@ export default {
       let urlCloudUpdate = "/api/Member/Update";
       let obj = { ...doc.memberInfo };
       obj.UserName = doc.formData.UserName;
-      doc.$$httpCloud.post(urlCloudUpdate, JSON.stringify(obj)).then(() => { });
+      doc.$httpCloud.post(urlCloudUpdate, JSON.stringify(obj)).then(() => { });
     },
     //该账户在member里面已经有了，给账号建立tenant关系
     TenantMember() {
@@ -948,7 +947,7 @@ export default {
       this.isEdit = true;
       this.editVisible = true;
       this.activeName = "first";
-      this.dialogName = this.$t("UI.Func_Add_Title");
+      this.dialogName = this.$t("UI.新增");
       this.edit_loading = false;
       this.$forceUpdate();
       this.UserRoles = [];

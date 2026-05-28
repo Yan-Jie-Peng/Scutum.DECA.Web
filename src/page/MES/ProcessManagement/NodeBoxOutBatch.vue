@@ -13,7 +13,7 @@
           <div class="node-box-label">
             <!-- {{item1[label]}} -->
             <el-input v-model="item1[label]" :readonly="!canAdd"></el-input>
-            <el-tooltip content="添加工步" placement='left' :teleported="false" v-if="canAdd">
+            <el-tooltip :content="$t('UI.添加工步')" placement='left' :teleported="false" v-if="canAdd">
               <i class='el-icon-plus node-btn-leftTop' @click.stop="handleAddStep(item1)"></i>
             </el-tooltip>
             <div class="node-box-children-con" v-if="item1.OperationStep&&item1.OperationStep.length>0">
@@ -25,12 +25,12 @@
             </div>
           </div>
           <div class="node-btn" v-if="canAdd">
-            <el-tooltip content="添加工序" placement='right' :teleported="false">
+            <el-tooltip :content="$t('UI.添加工序')" placement='right' :teleported="false">
               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAdd(data,'bottom',item1)"></el-button>
             </el-tooltip>
           </div>
           <div class="node-btn-right" v-if="canAdd">
-            <el-tooltip content="添加工序" placement='top' :teleported="false">
+            <el-tooltip :content="$t('UI.添加工序')" placement='top' :teleported="false">
               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAdd(data,'right',item1,list)"></el-button>
             </el-tooltip>
           </div>
@@ -43,7 +43,7 @@
         </template>
       </div>
       <div class="node-btn-all" v-if="list&&list.length>1&&canAdd">
-        <el-tooltip content="添加工序" placement='right' :teleported="false">
+        <el-tooltip :content="$t('UI.添加工序')" placement='right' :teleported="false">
           <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAdd(data,'all',null,null,upIndex,upList,lastChild)"></el-button>
         </el-tooltip>
       </div>

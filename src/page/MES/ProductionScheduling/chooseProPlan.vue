@@ -1,18 +1,16 @@
 <template>
   <div>
-    <el-dialog :title="title" v-model="innerVisible" class="dialog-large" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" v-model="innerVisible" class="dialog-large" v-dialogDrag top="2vh" :append-to-body="true">
       <div class="transfer-container">
         <div class="transfer-left">
           <div v-loading="innerLoading1">
             <div style="display: flex">
               <div style="width:calc(100% - 70px )">
-                <el-input placeholder="订单号" style="margin-bottom:10px;width:calc(100% )" v-model="dialogSearch1.ProdPlanNo" clearable></el-input>
-                <el-date-picker style="margin-bottom:10px;width:calc(100% )" v-model="dialogSearch1.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+                <el-input :placeholder="$t('UI.订单号')" style="margin-bottom:10px;width:calc(100% )" v-model="dialogSearch1.ProdPlanNo" clearable></el-input>
+                <el-date-picker style="margin-bottom:10px;width:calc(100% )" v-model="dialogSearch1.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
                 </el-date-picker>
               </div>
-              <div class="t-refresh-out" @click="searchLeft" style="width: 64px;margin-left:6px;line-height: 65px;height: 100%;">
-                查询
-              </div>
+              <div class="t-refresh-out" @click="searchLeft" style="width: 64px;margin-left:6px;line-height: 65px;height: 100%;">{{ $t('UI.查询') }}</div>
             </div>
             <div class="border reference" :style="{height:$store.state.maxTableHeight-100+'px'}">
               <div class="task-list auto-order-list" :style="{height:$store.state.maxTableHeight-100 - 34+'px',overflow:'auto'}">
@@ -24,10 +22,10 @@
                         <i class="scutumfont scutum-xitongguanli set-icon"></i>
                       </template>
                       <div style="margin-bottom:10px">
-                        <el-button link @click.stop="reSave(order)">重排</el-button>
+                        <el-button link @click.stop="reSave(order)">{{ $t('UI.重排') }}</el-button>
                       </div>
                       <div>
-                        <el-button link @click.stop="toDelete(order)">删除</el-button>
+                        <el-button link @click.stop="toDelete(order)">{{ $t('UI.删除') }}</el-button>
                       </div>
                     </el-popover>
                   </div>
@@ -75,15 +73,15 @@
             <!--@*引用内容*@-->
             <div class="border reference" style="display: flex;position: relative;justify-content: space-between;">
               <div style="width: 25%;border-right: 1px solid #e8e8e8;padding-right: 10px;box-sizing: border-box;">
-                <div class="title-name title-name-1">生产订单</div>
+                <div class="title-name title-name-1">{{ $t('UI.生产订单') }}</div>
                 <div class="border reference" :style="{'max-height':$store.state.maxTableHeight-100-210+'px',overflow:'auto'}">
                   <div class="task-list auto-order-list">
                     <div class="auto-order-card" v-for="order in CenterList" :key="'auto-'+order.id">
-                      <div class="card-header">订单号: {{ order.MfgOrderNo }}</div>
+                      <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
                       <div class="card-body">
-                        <div class="row">产品名称: {{ order.ProductName }}</div>
-                        <div class="row">产品规格: {{ order.ProductModelNo }}</div>
-                        <div class="row">订单数量: {{ order.Qty }}</div>
+                        <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
+                        <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
+                        <div class="row">{{ $t('UI.订单数量') }}: {{ order.Qty }}</div>
                         <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD")  }}</div>
                         <div class="process-grid" v-if="order.processes">
                           <div class="grid-item" v-for="(process,index) in order.processes" :key="index">
@@ -96,7 +94,7 @@
                   </div>
                 </div>
 
-                <div class="title-name title-name-1">排产因子</div>
+                <div class="title-name title-name-1">{{ $t('UI.排产因子') }}</div>
                 <div class="factor-list">
                   <div v-for="factor in ApsFactorItems" :key="factor.id" class="factor-item" :class="{ 'is-selected': true }">
                     <i class="scutumfont scutum-gouxuan1"></i>
@@ -108,64 +106,60 @@
               </div>
               <div style="width: calc(75% - 10px);">
                 <div class="title-name title-name-1">
-                  <span>生产工单</span>
+                  <span>{{ $t('UI.生产工单') }}</span>
                   <div style="position:absolute;right:-8px;top:10px">
                     <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check" @change="changeStatus">
-                      <el-checkbox label="100" class="checkItem-status checkItem-status-orange">等待中</el-checkbox>
-                      <el-checkbox label="200" class="checkItem-status checkItem-status-purple">待生产</el-checkbox>
-                      <el-checkbox label="210" class="checkItem-status checkItem-status-green">进行中</el-checkbox>
-                      <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">已挂起</el-checkbox>
-                      <el-checkbox label="300" class="checkItem-status checkItem-status-blue">已完成</el-checkbox>
-                      <el-checkbox label="400" class="checkItem-status checkItem-status-gray">已关闭</el-checkbox>
+                      <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+                      <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
+                      <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+                      <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
+                      <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
+                      <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
                     </el-checkbox-group>
                   </div>
                 </div>
                 <!--@*明细列表*@-->
-                <el-table class="dialogInventoryTableSingle" ref="tableRef" :data="RightList" :height="$store.state.maxTableHeight-100-18" row-key="WorkOrderId" :empty-text="$t('UI.Nav_System_NoRecord')" @selection-change="handleSelectChange">
+                <el-table class="dialogInventoryTableSingle" ref="tableRef" :data="RightList" :height="$store.state.maxTableHeight-100-18" row-key="WorkOrderId" :empty-text="$t('UI.没有数据')" @selection-change="handleSelectChange">
 
                   <el-table-column type="selection" width="55" :reserve-selection="true" />
-                  <el-table-column prop="WorkOrderNo" label="工单号" align="center" min-width="150">
+                  <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" align="center" min-width="150">
                   </el-table-column>
-                  <el-table-column prop="OperationName" label="工序" align="center">
+                  <el-table-column prop="OperationName" :label="$t('UI.工序')" align="center">
                   </el-table-column>
-                  <el-table-column prop="ProductCode" label="产品编码" align="center" min-width="150">
+                  <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" align="center" min-width="150">
                   </el-table-column>
-                  <el-table-column prop="ProductName" label="产品名称" align="center" min-width="150">
+                  <el-table-column prop="ProductName" :label="$t('UI.产品名称')" align="center" min-width="150">
                   </el-table-column>
-                  <el-table-column prop="ProductModelNo" label="产品规格" align="center" show-overflow-tooltip="" min-width="150">
+                  <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')" align="center" show-overflow-tooltip="" min-width="150">
                   </el-table-column>
-                  <el-table-column prop="Qty" label="工单数量" align="center">
+                  <el-table-column prop="Qty" :label="$t('UI.工单数量')" align="center">
                   </el-table-column>
-                  <el-table-column prop="WorkOrderStatus" label="工单状态" align="center">
+                  <el-table-column prop="WorkOrderStatus" :label="$t('UI.工单状态')" align="center">
                     <template #default="{row,$index}">
-                      <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">等待中</div>
-                      <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">待生产</div>
-                      <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">运行中</div>
-                      <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">已挂起</div>
-                      <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">已完成</div>
-                      <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">已关闭</div>
+                      <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+                      <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+                      <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.运行中') }}</div>
+                      <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+                      <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
+                      <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
                     </template>
                   </el-table-column>
                   <el-table-column prop="StartDateTime" style="width:160px" align="center" :formatter="DateTimeFormat">
                     <template #header>
-                      <div>计划</div>
-                      <div>开始日期</div>
+                      <div>{{ $t('UI.计划') }}</div>
+                      <div>{{ $t('UI.开始日期') }}</div>
                     </template>
                   </el-table-column>
                   <el-table-column prop="EndDateTime" style="width:160px" align="center" :formatter="DateTimeFormat">
                     <template #header>
-                      <div>计划</div>
-                      <div>结束日期</div>
+                      <div>{{ $t('UI.计划') }}</div>
+                      <div>{{ $t('UI.结束日期') }}</div>
                     </template>
                   </el-table-column>
                 </el-table>
                 <div style="display:flex;justify-content:right;margin-top:14px">
-                  <div class="t-refresh-out" style="margin-right:10px;background-color: #f94d4d;width:80px" @click="unCheck">
-                    取消发布
-                  </div>
-                  <div class="t-refresh-out" style="margin-right:10px;background-color: #12cf15;width:80px" @click="toCheck">
-                    发布
-                  </div>
+                  <div class="t-refresh-out" style="margin-right:10px;background-color: #f94d4d;width:80px" @click="unCheck">{{ $t('UI.取消发布') }}</div>
+                  <div class="t-refresh-out" style="margin-right:10px;background-color: #12cf15;width:80px" @click="toCheck">{{ $t('UI.发布') }}</div>
                 </div>
               </div>
 
@@ -176,7 +170,7 @@
 
       <!-- <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template> -->
     </el-dialog>
@@ -215,18 +209,18 @@ export default {
       checkedLeftIds: [],
       checkedRightIds: [],
       unscheduledOrders: [
-        // { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] },
-        // { id: 'o2', orderNo: 'PO-202602-002', productName: '无线降噪耳机', productSpec: '入耳式 白色', deliveryDate: this.$moment().add(30, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p2-1', name: 'CNC加工', qty: 8000, estHours: 72, setupTime: 240, teardownTime: 120 }, { id: 'p2-2', name: '外壳阳极氧化', qty: 8000, estHours: 36, setupTime: 120, teardownTime: 60 }] },
-        // { id: 'o3', orderNo: 'PO-202602-003', productName: '智能手表', productSpec: '运动版 黑', deliveryDate: this.$moment().add(25, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p3-1', name: '屏幕贴合', qty: 5000, estHours: 24, setupTime: 60, teardownTime: 30 }, { id: 'p3-2', name: '整机组装', qty: 5000, estHours: 36, setupTime: 120, teardownTime: 60 }] }
+        // { id: 'o1', orderNo: 'PO-202602-001', productName: this.$t('UI.智能手机 旗舰版'), productSpec: this.$t('UI.256GB 钛合金'), deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: this.$t('UI.SMT贴片'), qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: this.$t('UI.主板测试'), qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: this.$t('UI.整机组装'), qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: this.$t('UI.智能手机 旗舰版'), productSpec: this.$t('UI.256GB 钛合金'), deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: this.$t('UI.SMT贴片'), qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: this.$t('UI.主板测试'), qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: this.$t('UI.整机组装'), qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: this.$t('UI.智能手机 旗舰版'), productSpec: this.$t('UI.256GB 钛合金'), deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: this.$t('UI.SMT贴片'), qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: this.$t('UI.主板测试'), qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: this.$t('UI.整机组装'), qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] }, { id: 'o1', orderNo: 'PO-202602-001', productName: this.$t('UI.智能手机 旗舰版'), productSpec: this.$t('UI.256GB 钛合金'), deliveryDate: this.$moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: this.$t('UI.SMT贴片'), qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: this.$t('UI.主板测试'), qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: this.$t('UI.整机组装'), qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] },
+        // { id: 'o2', orderNo: 'PO-202602-002', productName: this.$t('UI.无线降噪耳机'), productSpec: this.$t('UI.入耳式 白色'), deliveryDate: this.$moment().add(30, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p2-1', name: this.$t('UI.CNC加工'), qty: 8000, estHours: 72, setupTime: 240, teardownTime: 120 }, { id: 'p2-2', name: this.$t('UI.外壳阳极氧化'), qty: 8000, estHours: 36, setupTime: 120, teardownTime: 60 }] },
+        // { id: 'o3', orderNo: 'PO-202602-003', productName: this.$t('UI.智能手表'), productSpec: this.$t('UI.运动版 黑'), deliveryDate: this.$moment().add(25, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p3-1', name: this.$t('UI.屏幕贴合'), qty: 5000, estHours: 24, setupTime: 60, teardownTime: 30 }, { id: 'p3-2', name: this.$t('UI.整机组装'), qty: 5000, estHours: 36, setupTime: 120, teardownTime: 60 }] }
       ],
 
       // 自动排产算法因子配置
       // scheduleFactors: [
-      //   { id: 'f1', name: '订单优先级', selected: true, order: 1 },
-      //   { id: 'f3', name: '设备利用率', selected: true, order: 2 },
-      //   { id: 'f2', name: '工时均衡', selected: false, order: null },
-      //   { id: 'f4', name: '降低在制品库存', selected: false, order: null },
-      //   { id: 'f5', name: '交期达成', selected: false, order: null }
+      //   { id: 'f1', name: this.$t('UI.订单优先级'), selected: true, order: 1 },
+      //   { id: 'f3', name: this.$t('UI.设备利用率'), selected: true, order: 2 },
+      //   { id: 'f2', name: this.$t('UI.工时均衡'), selected: false, order: null },
+      //   { id: 'f4', name: this.$t('UI.降低在制品库存'), selected: false, order: null },
+      //   { id: 'f5', name: this.$t('UI.交期达成'), selected: false, order: null }
       // ],
     }
   },
@@ -238,7 +232,7 @@ export default {
       default: false,
     },
     title: {
-      default: "排产历史"
+      default: 'UI.排产历史'
     },
     filters: {
       default: [],
@@ -329,7 +323,7 @@ export default {
         return a.WorkOrderStatus == 200
       })
       if (arr.length == 0) {
-        this.$message.warning("请选择待生产的工单")
+        this.$message.warning(this.$t('UI.请选择待生产的工单'))
         return
       }
 
@@ -338,7 +332,7 @@ export default {
       })
       this.$http.post("/api/OrderMgmt/uncheckWorkOrders?userId=" + this.$store.state.UserId, JSON.stringify(ids)).then(res => {
         if (res.status == 200) {
-          this.$message.success("操作成功");
+          this.$message.success(this.$t('UI.操作成功'));
           this.WorkOrderSelection = []
           this.$refs.tableRef.clearSelection()
           this.InitDataLeft(1)
@@ -352,7 +346,7 @@ export default {
         return a.WorkOrderStatus == 100
       })
       if (arr.length == 0) {
-        this.$message.warning("请选择等待中的工单")
+        this.$message.warning(this.$t('UI.请选择等待中的工单'))
         return
       }
       let ids = arr.map(a => {
@@ -360,7 +354,7 @@ export default {
       })
       this.$http.post("/api/OrderMgmt/checkWorkOrders?userId=" + this.$store.state.UserId, JSON.stringify(ids)).then(res => {
         if (res.status == 200) {
-          this.$message.success("操作成功");
+          this.$message.success(this.$t('UI.操作成功'));
           this.WorkOrderSelection = []
           this.$refs.tableRef.clearSelection()
           this.InitDataLeft(1)
@@ -435,7 +429,7 @@ export default {
             doc.CenterList = []
             doc.RightAllList = []
             doc.ApsFactorItems = []
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitDataLeft()
           }
           else {

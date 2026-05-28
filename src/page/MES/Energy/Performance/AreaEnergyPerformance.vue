@@ -5,24 +5,22 @@
         <div class="t-search-input-box t-search-input-box-2-btn ">
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" :shortcuts="shortcuts">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" :shortcuts="shortcuts">
               </el-date-picker>
             </div>
             <div class="t-search-out2">
-              <el-select placeholder="能源" clearable v-model="searchData.EnergyId">
+              <el-select :placeholder="$t('UI.能源')" clearable v-model="searchData.EnergyId">
                 <el-option v-for="item in EnergyList" :key="item.EnergyId" :value="item.EnergyId" :label="item.EnergyName"></el-option>
               </el-select>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
-            <el-button style="margin-left:10px" @click="resetSearch">重置</el-button>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+            <el-button style="margin-left:10px" @click="resetSearch">{{ $t('UI.重置') }}</el-button>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+58 + 'px' }">
         <el-table :height="$store.state.maxTableHeight+58" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column prop="Date" label="日期" min-width="120" class-name="class-name1">
+          <el-table-column prop="Date" :label="$t('UI.日期')" min-width="120" class-name="class-name1">
           </el-table-column>
           <el-table-column :label="'区域_'+(index+1)" v-for="(item,index) in 5" :key="index" class-name="class-name1" min-width="120px">
             <template #default="{row}">
@@ -90,31 +88,31 @@ export default {
     const lastDayOfQuarter = doc.$moment().quarter(quarter).endOf('quarter');//本季度最后一天
     this.shortcuts = [
       {
-        text: "今日",
+        text: this.$t('UI.今日'),
         value: function () {
           return [doc.$moment().format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本周",
+        text: this.$t('UI.本周'),
         value: function () {
           return [doc.$moment().locale('zh-cn').startOf("week").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本月",
+        text: this.$t('UI.本月'),
         value: function () {
           return [doc.$moment().startOf("month").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "当季",
+        text: this.$t('UI.当季'),
         value: function () {
           return [firstDayOfQuarter, lastDayOfQuarter]
         }
       },
       {
-        text: "当年",
+        text: this.$t('UI.当年'),
         value: function () {
           return [doc.$moment().startOf("year").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -157,7 +155,7 @@ export default {
     },
     getData() {
       // if (this.EnergyList.length == 0) {
-      //   this.$message.warning("没有能源介质")
+      //   this.$message.warning(this.$t('UI.没有能源介质'))
       //   return
       // }
 

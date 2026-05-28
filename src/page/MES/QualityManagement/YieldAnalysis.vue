@@ -6,19 +6,17 @@
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <div class="tab-out">
-                <div :class="currentTab=='7d'?'current-tab tab-item':'tab-item'" @click="clickTab('7d')">近7日</div>
-                <div :class="currentTab=='30d'?'current-tab tab-item':'tab-item'" @click="clickTab('30d')">近30日</div>
-                <div :class="currentTab=='tm'?'current-tab tab-item':'tab-item'" @click="clickTab('tm')">本月</div>
-                <div :class="currentTab=='ty'?'current-tab tab-item':'tab-item'" @click="clickTab('ty')">本年</div>
+                <div :class="currentTab=='7d'?'current-tab tab-item':'tab-item'" @click="clickTab('7d')">{{ $t('UI.近7日') }}</div>
+                <div :class="currentTab=='30d'?'current-tab tab-item':'tab-item'" @click="clickTab('30d')">{{ $t('UI.近30日') }}</div>
+                <div :class="currentTab=='tm'?'current-tab tab-item':'tab-item'" @click="clickTab('tm')">{{ $t('UI.本月') }}</div>
+                <div :class="currentTab=='ty'?'current-tab tab-item':'tab-item'" @click="clickTab('ty')">{{ $t('UI.本年') }}</div>
               </div>
             </div>
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate" :clearable="false">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate" :clearable="false">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
@@ -100,7 +98,7 @@ export default {
         }],
         series: [
           {
-            name: '合格数量',
+            name: this.$t('UI.合格数量'),
             type: 'bar',
             stack: 'total',
             itemStyle: {
@@ -109,7 +107,7 @@ export default {
             data: []
           },
           {
-            name: '不合格数量',
+            name: this.$t('UI.不合格数量'),
             type: 'bar',
             stack: 'total',
             itemStyle: {
@@ -119,11 +117,11 @@ export default {
           },
 
           {
-            name: '良率',
+            name: this.$t('UI.良率'),
             type: 'line',
             smooth: false,
             yAxisIndex: 1,
-            tooltip: { valueFormatter: (value) => value + ' 基' },
+            tooltip: { valueFormatter: (value) => value + this.$t('UI.基') },
             itemStyle: {
               normal: {
                 color: "rgba(74, 192, 109, 1)",

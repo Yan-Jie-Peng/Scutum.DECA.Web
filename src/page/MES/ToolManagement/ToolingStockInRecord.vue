@@ -1,20 +1,20 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="工具入库" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.工具入库')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageZoneId" placeholder="存储区" clearable filterable @change="changeSStorageZone">
+            <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable @change="changeSStorageZone">
               <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageUnitId" placeholder="存储单元" clearable filterable @change="changeSStorageUnit">
+            <el-select v-model="searchData.StorageUnitId" :placeholder="$t('UI.存储单元')" clearable filterable @change="changeSStorageUnit">
               <el-option v-for="item in SStorageUnitList" :key="item.StorageUnitId" :label="item.StorageUnitName" :value="item.StorageUnitId" />
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageCellId" placeholder="存储单元格" clearable filterable>
+            <el-select v-model="searchData.StorageCellId" :placeholder="$t('UI.存储单元格')" clearable filterable>
               <el-option v-for="item in SStorageCellList" :key="item.StorageCellId" :label="item.StorageCellName" :value="item.StorageCellId" />
             </el-select>
           </div>
@@ -22,40 +22,40 @@
             <tooling-select v-model="searchData.ToolingId" :filters="filters"></tooling-select>
           </div>
           <div class="t-search-out1">
-            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间" @change="changeDate">
+            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate">
             </el-date-picker>
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="StorageZoneName" label="存储区">
+          <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')">
           </el-table-column>
-          <el-table-column prop="StorageUnitName" label="存储单元">
+          <el-table-column prop="StorageUnitName" :label="$t('UI.存储单元')">
           </el-table-column>
-          <el-table-column prop="StorageCellName" label="存储单元格">
+          <el-table-column prop="StorageCellName" :label="$t('UI.存储单元格')">
           </el-table-column>
-          <el-table-column prop="ToolingName" label="工具">
+          <el-table-column prop="ToolingName" :label="$t('UI.工具')">
           </el-table-column>
-          <el-table-column prop="Qty" label="数量">
+          <el-table-column prop="Qty" :label="$t('UI.数量')">
           </el-table-column>
-          <el-table-column prop="Memo" label="备注">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column prop="OpUserName" label="操作人">
+          <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
           </el-table-column>
-          <el-table-column prop="OpDateTime" label="操作时间" :formatter="DateTimeFormat">
+          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -71,47 +71,47 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="存储区:" prop="StorageZoneId">
-              <el-select v-model="formData.StorageZoneId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeStorageZone">
+            <el-form-item :label="$t('UI.存储区') + ':'" prop="StorageZoneId">
+              <el-select v-model="formData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeStorageZone">
                 <el-option v-for="(item, index) in StorageZoneList" :key="index" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="存储单元:" prop="StorageUnitId">
-              <el-select v-model="formData.StorageUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeStorageUnit">
+            <el-form-item :label="$t('UI.存储单元') + ':'" prop="StorageUnitId">
+              <el-select v-model="formData.StorageUnitId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeStorageUnit">
                 <el-option v-for="(item, index) in StorageUnitList" :key="index" :value="item.StorageUnitId" :label="item.StorageUnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="存储单元格:" prop="StorageCellId">
-              <el-select v-model="formData.StorageCellId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.存储单元格') + ':'" prop="StorageCellId">
+              <el-select v-model="formData.StorageCellId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in StorageCellList" :key="index" :value="item.StorageCellId" :label="item.StorageCellName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="工具:" prop="ToolingId">
-              <tooling-select v-model="formData.ToolingId" :name="formData.ToolingName" :placeholder="$t('UI.Ctl_Select_Title')"></tooling-select>
+            <el-form-item :label="$t('UI.工具') + ':'" prop="ToolingId">
+              <tooling-select v-model="formData.ToolingId" :name="formData.ToolingName" :placeholder="$t('UI.请选择')"></tooling-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="数量:" prop="Qty">
-              <el-input-number :min="0" :controls="false" v-model="formData.Qty" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+            <el-form-item :label="$t('UI.数量') + ':'" prop="Qty">
+              <el-input-number :min="0" :controls="false" v-model="formData.Qty" :placeholder="$t('UI.输入数字')"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
-              <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.备注') + ':'">
+              <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -144,25 +144,25 @@ export default {
       tableData: [],
       ruleForm: {
         ToolingStockBizType: [
-          { required: true, message: "请选择业务类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择业务类型'), trigger: "change" }
         ],
         StorageZoneId: [
-          { required: true, message: "请选择存储区", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择存储区'), trigger: "change" }
         ],
         StorageUnitId: [
-          { required: true, message: "请选择存储单元", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择存储单元'), trigger: "change" }
         ],
         StorageCellId: [
-          { required: true, message: "请选择存储单元格", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择存储单元格'), trigger: "change" }
         ],
         ToolingId: [
-          { required: true, message: "请选择工具", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工具'), trigger: "change" }
         ],
         BatchNo: [
-          { required: true, message: "请填写批次号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写批次号'), trigger: "change" }
         ],
         Qty: [
-          { required: true, message: "请填写数量", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -414,7 +414,7 @@ export default {
         var url = "/api/ToolingMgmt/DeleteToolingStockRecordById";
         doc.$http.get(url, { id: row.ToolingStockRecordId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -428,7 +428,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first"
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.StorageUnitList = []
       this.StorageCellList = []
       this.$forceUpdate();
@@ -464,7 +464,7 @@ export default {
       this.activeName = "first"
       this.edit_loading = false
       this.editVisible = true;
-      this.dialogName = this.$t('UI.Func_Edit_Title');
+      this.dialogName = this.$t('UI.编辑');
       var doc = this;
       var url = "/api/ToolingMgmt/GetToolingStockRecordById";
       doc.$http.get(url, { id: row.ToolingStockRecordId }).then(res => {
@@ -491,7 +491,7 @@ export default {
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               this.getData();
               doc.editVisible = false;
             } else {

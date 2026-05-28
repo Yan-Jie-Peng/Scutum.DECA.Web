@@ -4,30 +4,28 @@
       <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
       <el-form-item>
         <div style="display: flex;justify-content:right;width: 100%;">
-          <el-input v-if="filterItems.indexOf('SipCode')>-1" v-model="searchData.SipCode" placeholder="质检编码" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+          <el-input v-if="filterItems.indexOf('SipCode')>-1" v-model="searchData.SipCode" :placeholder="$t('UI.质检编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
           <!-- <input type="text" v-model="searchData.SipCode" placeholder="编码"> -->
-          <el-input v-if="filterItems.indexOf('SipName')>-1" v-model="searchData.SipName" placeholder="质检名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-          <div class="search-btn-popover" @click="refreshSearch">
-            查询
-          </div>
+          <el-input v-if="filterItems.indexOf('SipName')>-1" v-model="searchData.SipName" :placeholder="$t('UI.质检名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+          <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </div>
       </el-form-item>
 
       <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="SipId" @selection-change="handleSelectChange" @select="handleSelect">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
-        <el-table-column property="SipTypeName" label="质检类型">
+        <el-table-column property="SipTypeName" :label="$t('UI.质检类型')">
           <template #default="{row}">{{getSipType(row.SipType)}}</template>
         </el-table-column>
-        <el-table-column property="SipCode" label="质检编码" />
-        <el-table-column property="SipName" label="质检名称" />
+        <el-table-column property="SipCode" :label="$t('UI.质检编码')" />
+        <el-table-column property="SipName" :label="$t('UI.质检名称')" />
       </el-table>
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
       </div>
     </div>
     <div style="width:100%;text-align:right;padding-top:20px">
-      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+      <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+      <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
     </div>
   </div>
 </template>
@@ -63,7 +61,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "质检名称",
+      default: 'UI.质检名称',
     },
     InventoryId: {
       default: "",

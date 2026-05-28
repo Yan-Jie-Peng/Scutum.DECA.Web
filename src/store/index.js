@@ -9,6 +9,7 @@ import { ElMessage } from 'element-plus';
 import { services } from "@/utils/request";
 import { resMessage } from "../assets/js/public"
 import moment from 'moment'//导入文件 
+import i18n from '../language/i18n.js'
 let timerLicense
 export default createStore({
   state: {
@@ -58,8 +59,8 @@ export default createStore({
     YellowPage: localStorage.getItem('YellowPage'),//超级黄页的值，是否有超级黄页
     downloadUrl: "https://ims-factory.obs.cn-east-3.myhuaweicloud.com/Template",
     EditTemplate: localStorage.getItem('EditTemplate'),
-    ReportSourceList: [{ name: "测试数据源", value: "/api/ReportTemplate/PrintDataTestlist" },],
-    ERPSyncLoading: "同步中，请耐心等待...",
+    ReportSourceList: [{ name: '测试数据源', value: "/api/ReportTemplate/PrintDataTestlist" },],
+    ERPSyncLoading: 'UI.同步中，请耐心等待...',
     leftType: "IIOT",//左侧菜单分类 IIOT  MES
     navType: localStorage.getItem('navType'),//菜单路由所属的大类
     SystemSettingArgs: localStorage.getItem('SystemSettingArgs') ? JSON.parse(localStorage.getItem('SystemSettingArgs')) : {},//系统设置项
@@ -410,20 +411,20 @@ export default createStore({
                 let ExpirationDate = moment(result.ExpirationDate).format("YYYY-MM-DD")
                 let today = moment().format("YYYY-MM-DD")
                 if (moment(today).isAfter(moment(ExpirationDate))) { //授权过期
-                  reject([1, "授权到期，是否下载授权并上传"])
+                  reject([1, i18n.global.t('UI.授权到期，是否下载授权并上传')])
                 } else {
                   resolve(true)
                   context.dispatch("timerGetLicense")
                 }
               } else {
-                reject([1, "授权到期，是否下载授权并上传"]) //授权过期
+                reject([1, i18n.global.t('UI.授权到期，是否下载授权并上传')]) //授权过期
               }
             } else {
-              reject([1, "没有授权，是否下载授权并上传"])
+              reject([1, i18n.global.t('UI.没有授权，是否下载授权并上传')])
             }
           })
           .catch(err => {
-            reject([0, "访问地址连接失败，请检查"])
+            reject([0, i18n.global.t('UI.访问地址连接失败，请检查')])
           });
       })
 

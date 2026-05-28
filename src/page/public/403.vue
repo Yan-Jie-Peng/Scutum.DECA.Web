@@ -1,8 +1,8 @@
 <template>
   <div class="error-page">
     <div class="error-container">
-      <el-button class="btn1" @click="goBack">返回上一页</el-button>
-      <el-button class="btn2" @click="goHome">返回首页</el-button>
+      <el-button class="btn1" @click="goBack">{{ $t('UI.返回上一页') }}</el-button>
+      <el-button class="btn2" @click="goHome">{{ $t('UI.返回首页') }}</el-button>
     </div>
   </div>
 </template>

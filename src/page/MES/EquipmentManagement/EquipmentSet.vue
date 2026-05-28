@@ -1,10 +1,10 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit" type="primary">保存</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit" type="primary">{{ $t('UI.保存') }}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path:backUrl}">设备</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path:backUrl}">{{ $t('UI.设备') }}</el-breadcrumb-item>
           <el-breadcrumb-item>
             {{ name }}
           </el-breadcrumb-item>
@@ -25,15 +25,15 @@
             <el-col style="width:calc(100% - 210px)">
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="品牌" prop="Brand">
-                    <el-input v-model="formData.Brand" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.品牌')" prop="Brand">
+                    <el-input v-model="formData.Brand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Class_Title') + ':'" prop="EqClassId">
+                  <el-form-item :label="$t('UI.分类') + ':'" prop="EqClassId">
                     <!-- <el-input class="input-with-select"> -->
                     <!-- <template #prepend> -->
-                    <el-select :disabled="!canEdit" v-model="formData.EqClassId" clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                    <el-select :disabled="!canEdit" v-model="formData.EqClassId" clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="(item, index) in classItems" :value="item.EqClassId" :label="item.EqClassName" :key="index">
                         <span style="float: left">{{
                           item.EqClassCode
@@ -49,8 +49,8 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-                    <el-select :disabled="!canEdit" v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+                    <el-select :disabled="!canEdit" v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                     </el-select>
                   </el-form-item>
@@ -58,120 +58,120 @@
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Code_Title') + ':'" prop="EquipmentCode">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.编码') + ':'" prop="EquipmentCode">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Name_Title') + ':'" prop="EquipmentName">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="EquipmentName">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Spec_Title') + ':'" prop="EquipmentSpec">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentSpec" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.规格') + ':'" prop="EquipmentSpec">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentSpec" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <!-- <el-col :span="8">
-                  <el-form-item label="设备类型:" prop="EquipmentTypeId">
-                    <el-select :disabled="!canEdit" v-model="formData.EquipmentTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeEquipmentType(formData.EquipmentTypeId)">
+                  <el-form-item :label="$t('UI.设备类型')+':'" prop="EquipmentTypeId">
+                    <el-select :disabled="!canEdit" v-model="formData.EquipmentTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEquipmentType(formData.EquipmentTypeId)">
                       <el-option v-for="item in EquipmentTypeList" :key="item.EquipmentTypeId" :value="item.EquipmentTypeId" :label="item.EquipmentTypeName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col> -->
                 <!-- <el-col :span="8">
-                  <el-form-item label="资产编号:">
-                    <el-input :disabled="!canEdit" v-model="formData.AssetCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.资产编号')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.AssetCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="出厂编号:">
-                    <el-input :disabled="!canEdit" v-model="formData.ExFactoryCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.出厂编号')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.ExFactoryCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="出厂日期:">
-                    <el-date-picker :disabled="!canEdit" v-model="formData.ExFactoryDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" autocomplete="off">
+                  <el-form-item :label="$t('UI.出厂日期')+':'">
+                    <el-date-picker :disabled="!canEdit" v-model="formData.ExFactoryDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="生产厂家:">
-                    <el-input :disabled="!canEdit" v-model="formData.Manufacturer" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.生产厂家')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.Manufacturer" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="设备功率（单位kw）:">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentPower" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <el-row>
-                <el-col :span="8">
-                  <el-form-item label="设备尺寸（单位mm）:">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentSize" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="8">
-                  <el-form-item label="设备重量（单位kg）:">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentWeight" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="8">
-                  <el-form-item label="控制系统:">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentControlSystem" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.设备功率（单位kw）')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentPower" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="实测CT(S):">
-                    <el-input :disabled="!canEdit" v-model="formData.MeasuredCT" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.设备尺寸（单位mm）')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentSize" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="验收时间:">
-                    <el-date-picker :disabled="!canEdit" v-model="formData.AcceptanceDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" autocomplete="off">
+                  <el-form-item :label="$t('UI.设备重量（单位kg）')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentWeight" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.控制系统')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.EquipmentControlSystem" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.实测CT(S)')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.MeasuredCT" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item :label="$t('UI.验收时间')+':'">
+                    <el-date-picker :disabled="!canEdit" v-model="formData.AcceptanceDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="质保期（年）:">
-                    <el-input :disabled="!canEdit" v-model="formData.WarrantyPeriod" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.质保期（年）')+':'">
+                    <el-input :disabled="!canEdit" v-model="formData.WarrantyPeriod" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col> -->
               </el-row>
               <el-row>
                 <!-- <el-col :span="8">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_LifeCircleYear_Title')+':'">
-                    <el-input-number v-model="formData.LifeCircleYear"  :precision="0" :min="0" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.保质期')+':'">
+                    <el-input-number v-model="formData.LifeCircleYear"  :precision="0" :min="0" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col> -->
 
                 <!-- <el-col :span="8">
-                  <el-form-item label="是否注塑机:">
+                  <el-form-item :label="$t('UI.是否注塑机')+':'">
                     <el-switch :disabled="!canEdit" v-model="formData.IsInjectionMachine" @change="changeInjectionMachine"></el-switch>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8" v-show="formData.IsInjectionMachine">
-                  <el-form-item label="注射单元数量:">
-                    <el-input-number @change="changeInjectionUnit" :disabled="!canEdit" :min="0" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.注射单元数量')+':'">
+                    <el-input-number @change="changeInjectionUnit" :disabled="!canEdit" :min="0" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="生产属性:" prop="ProductionAttr">
+                  <el-form-item :label="$t('UI.生产属性')+':'" prop="ProductionAttr">
                     <el-radio :disabled="!canEdit" v-model="formData.ProductionAttr" :label="1">
-                      <span>主机 <el-tooltip content="主机：主要用于生产的设备" placement="top">
+                      <span>{{ $t('UI.主机') }} <el-tooltip :content="$t('UI.主机：主要用于生产的设备')" placement="top">
                           <i class="el-icon-question" style="color: var(--color-theme2);font-size:14px"></i>
                         </el-tooltip>
                       </span>
                     </el-radio>
                     <el-radio :disabled="!canEdit" v-model="formData.ProductionAttr" :label="2">
-                      <span>辅机 <el-tooltip content="辅机：如模温机、烘料机以及产线配套的辅助生产设备" placement="top">
+                      <span>{{ $t('UI.辅机') }} <el-tooltip :content="$t('UI.辅机：如模温机、烘料机以及产线配套的辅助生产设备')" placement="top">
                           <i class="el-icon-question" style="color: var(--color-theme2);font-size:14px"></i>
                         </el-tooltip>
                       </span>
@@ -180,22 +180,22 @@
                   </el-form-item>
                 </el-col> -->
                 <el-col :span="16">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
-                    <el-input :disabled="!canEdit" type="textarea" autosize v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                  <el-form-item :label="$t('UI.备注') + ':'">
+                    <el-input :disabled="!canEdit" type="textarea" autosize v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
               <!-- <el-row>
                 <el-col :span="8">
-                  <el-form-item label="是否有设备手册:">
+                  <el-form-item :label="$t('UI.是否有设备手册')+':'">
                     <el-switch :disabled="!canEdit" v-model="formData.HasEquipmentManual" @change="changeManual"></el-switch>
                   </el-form-item>
                 </el-col>
                 <el-col :span="16">
-                  <el-form-item label="设备手册" v-if="formData.HasEquipmentManual">
+                  <el-form-item :label="$t('UI.设备手册')" v-if="formData.HasEquipmentManual">
                     <el-upload ref="uploadFile" action="" :show-file-list="true" :on-remove="onRemove1" :on-change="onChange1" :file-list="fileList1" :auto-upload="false">
                       <template #trigger>
-                        <el-button type="primary">选择文件</el-button>
+                        <el-button type="primary">{{ $t('UI.选择文件') }}</el-button>
                       </template>
                     </el-upload>
                     <div class="upload-download" v-if="fileList1.length>0">
@@ -210,25 +210,25 @@
           <div style="margin-top:20px;border-top: 1px solid #ebeef5" v-if="false">
             <el-row style="margin-top:20px">
               <el-col style="margin-right: 20px">
-                <el-form-item label="是否注塑机:">
+                <el-form-item :label="$t('UI.是否注塑机') + ':'">
                   <el-switch :disabled="!canEdit" v-model="formData.IsInjectionMachine" @change="changeInjectionMachine"></el-switch>
                 </el-form-item>
               </el-col>
               <el-col v-show="formData.IsInjectionMachine" style="margin-right: 20px">
-                <el-form-item label="注射单元数量:">
-                  <el-input-number @change="changeInjectionUnit" :disabled="!canEdit" :min="1" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input-number>
+                <el-form-item :label="$t('UI.注射单元数量') + ':'">
+                  <el-input-number @change="changeInjectionUnit" :disabled="!canEdit" :min="1" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
                 </el-form-item>
               </el-col>
               <el-col>
-                <el-form-item label="生产属性:" prop="ProductionAttr">
+                <el-form-item :label="$t('UI.生产属性') + ':'" prop="ProductionAttr">
                   <el-radio v-model="formData.ProductionAttr" :label="1">
-                    <span>主机 <el-tooltip content="主机：主要用于生产的设备" placement="top">
+                    <span>{{ $t('UI.主机') }}<el-tooltip :content="$t('UI.主机：主要用于生产的设备')" placement="top">
                         <i class="el-icon-question" style="color: var(--color-theme2);font-size:14px"></i>
                       </el-tooltip>
                     </span>
                   </el-radio>
                   <el-radio :disabled="formData.IsInjectionMachine" v-model="formData.ProductionAttr" :label="2">
-                    <span>辅机 <el-tooltip content="辅机：如模温机、烘料机以及产线配套的辅助生产设备" placement="top">
+                    <span>{{ $t('UI.辅机') }}<el-tooltip :content="$t('UI.辅机：如模温机、烘料机以及产线配套的辅助生产设备')" placement="top">
                         <i class="el-icon-question" style="color: var(--color-theme2);font-size:14px"></i>
                       </el-tooltip>
                     </span>
@@ -242,28 +242,28 @@
           <div style="margin-top:10px">
             <!-- <el-row :gutter="30" style="margin-bottom:10px">
               <el-col :span="12" style='max-width:500px'>
-                <el-form-item label="锁模力(t)">
+                <el-form-item :label="$t('UI.锁模力(t)')">
                   <el-row :gutter="30">
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.ClampingForceMin" @change="changeClampingForceMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.ClampingForceMin" @change="changeClampingForceMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                     <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="formData.ClampingForceMin" v-model="formData.ClampingForceMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="formData.ClampingForceMin" v-model="formData.ClampingForceMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                   </el-row>
                 </el-form-item>
               </el-col>
 
               <el-col :span="12" style='max-width:500px'>
-                <el-form-item label="模厚(mm)">
+                <el-form-item :label="$t('UI.模厚(mm)')">
                   <el-row :gutter="30">
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.MoldDepthMin" @change="changeMoldDepthMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.MoldDepthMin" @change="changeMoldDepthMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                     <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="formData.MoldDepthMin" v-model="formData.MoldDepthMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="formData.MoldDepthMin" v-model="formData.MoldDepthMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                   </el-row>
                 </el-form-item>
@@ -271,27 +271,27 @@
             </el-row>
             <el-row :gutter="30" style="margin-bottom:10px">
               <el-col :span="12" style='max-width:500px'>
-                <el-form-item label="格林住间距-H">
+                <el-form-item :label="$t('UI.格林住间距-H')">
                   <el-row :gutter="30">
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.HTiebarMin" @change="changeHTiebarMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.HTiebarMin" @change="changeHTiebarMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                     <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="formData.HTiebarMin" :max="4000" v-model="formData.HTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="formData.HTiebarMin" :max="4000" v-model="formData.HTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                   </el-row>
                 </el-form-item>
               </el-col>
               <el-col :span="12" style='max-width:500px'>
-                <el-form-item label="格林住间距-V">
+                <el-form-item :label="$t('UI.格林住间距-V')">
                   <el-row :gutter="30">
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.VTiebarMin" @change="changeVTiebarMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="formData.VTiebarMin" @change="changeVTiebarMin" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                     <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                     <el-col :span="12">
-                      <el-input-number :disabled="!canEdit" :controls="false" :min="formData.VTiebarMin" :max="4000" v-model="formData.VTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number :disabled="!canEdit" :controls="false" :min="formData.VTiebarMin" :max="4000" v-model="formData.VTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-col>
                   </el-row>
                 </el-form-item>
@@ -299,70 +299,70 @@
             </el-row>
             <el-row v-show="formData.IsInjectionMachine">
               <el-col :span="6">
-                <el-form-item label="注塑机驱动方式:">
-                  <el-select :disabled="!canEdit" v-model="formData.DriveMode" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-form-item :label="$t('UI.注塑机驱动方式')+':'">
+                  <el-select :disabled="!canEdit" v-model="formData.DriveMode" filterable clearable :placeholder="$t('UI.请选择')">
                     <el-option v-for="item in DriveModeList" :key="item.DriveMode" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="注塑机结构:">
-                  <el-select :disabled="!canEdit" v-model="formData.Structure" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-form-item :label="$t('UI.注塑机结构')+':'">
+                  <el-select :disabled="!canEdit" v-model="formData.Structure" filterable clearable :placeholder="$t('UI.请选择')">
                     <el-option v-for="item in StructureList" :key="item.Structure" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="码模板类型:">
-                  <el-select :disabled="!canEdit" v-model="formData.ClampSlotType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-form-item :label="$t('UI.码模板类型')+':'">
+                  <el-select :disabled="!canEdit" v-model="formData.ClampSlotType" filterable clearable :placeholder="$t('UI.请选择')">
                     <el-option v-for="item in ClampSlotTypeList" :key="item.ClampSlotType" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                   </el-select>
                 </el-form-item>
               </el-col>
               <el-col :span="6">
-                <el-form-item label="注射单元数量:">
-                  <el-input-number :disabled="!canEdit" :min="0" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input-number>
+                <el-form-item :label="$t('UI.注射单元数量')+':'">
+                  <el-input-number :disabled="!canEdit" :min="0" v-model="formData.InjectionUnit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
                 </el-form-item>
               </el-col>
             </el-row> -->
           </div>
           <el-tabs v-model="activeName" style="position:relative;margin:20px" v-show="formData.IsInjectionMachine" v-if="false">
-            <el-tab-pane :label="'注塑单元参数'+(index+1)" :name="index+''" v-for="(item,index) in tabList" :key="index">
+            <el-tab-pane :label="$t('UI.注塑单元参数')+(index+1)" :name="index+''" v-for="(item,index) in tabList" :key="index">
               <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="锁模力(t)">
+                  <el-form-item :label="$t('UI.锁模力(t)')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.ClampingForceMin" @change="changeClampingForceMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.ClampingForceMin" @change="changeClampingForceMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.ClampingForceMin" v-model="item.ClampingForceMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.ClampingForceMin" v-model="item.ClampingForceMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <!-- <el-form-item label="模厚(mm)">
+                  <!-- <el-form-item :label="$t('UI.模厚(mm)')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MoldDepthMin" @change="changeMoldDepthMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MoldDepthMin" @change="changeMoldDepthMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MoldDepthMin" v-model="item.MoldDepthMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MoldDepthMin" v-model="item.MoldDepthMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item> -->
-                  <el-form-item label="射出压力">
+                  <el-form-item :label="$t('UI.射出压力')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionPressureMin" @change="changeInjectionPressureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionPressureMin" @change="changeInjectionPressureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionPressureMin" v-model="item.InjectionPressureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionPressureMin" v-model="item.InjectionPressureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
@@ -371,58 +371,28 @@
 
               <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="射出速度">
+                  <el-form-item :label="$t('UI.射出速度')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionSpeedMin" @change="changeInjectionSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionSpeedMin" @change="changeInjectionSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionSpeedMin" v-model="item.InjectionSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionSpeedMin" v-model="item.InjectionSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="射出时间">
+                  <el-form-item :label="$t('UI.射出时间')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionTimeMin" @change="changeInjectionTimeMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionTimeMin" @change="changeInjectionTimeMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionTimeMin" v-model="item.InjectionTimeMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                    </el-row>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-
-              <el-row :gutter="30" style="margin-bottom:10px">
-                <el-col :span="12">
-                  <el-form-item label="保压压力">
-                    <el-row :gutter="30">
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldinglPresureMin" @change="changeHoldingPresureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldinglPresureMin" v-model="item.HoldingPresureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                    </el-row>
-                  </el-form-item>
-                </el-col>
-
-                <el-col :span="12">
-                  <el-form-item label="保压时间">
-                    <el-row :gutter="30">
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldingTimeMin" @change="changeHoldingTimeMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldingTimeMin" v-model="item.HoldingTimeMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.InjectionTimeMin" v-model="item.InjectionTimeMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
@@ -431,58 +401,28 @@
 
               <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="保压速度">
+                  <el-form-item :label="$t('UI.保压压力')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldingSpeedMin" @change="changeHoldingSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldinglPresureMin" @change="changeHoldingPresureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldingSpeedMin" v-model="item.HoldingSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldinglPresureMin" v-model="item.HoldingPresureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="计量位置">
+                  <el-form-item :label="$t('UI.保压时间')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasurePositionMin" @change="changeMeasurePositionMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldingTimeMin" @change="changeHoldingTimeMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasurePositionMin" v-model="item.MeasurePositionMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                    </el-row>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-
-              <el-row :gutter="30" style="margin-bottom:10px">
-                <el-col :span="12">
-                  <el-form-item label="计量转速">
-                    <el-row :gutter="30">
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasureSpeedMin" @change="changeMeasureSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasureSpeedMin" v-model="item.MeasureSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                    </el-row>
-                  </el-form-item>
-                </el-col>
-
-                <el-col :span="12">
-                  <el-form-item label="计量背压">
-                    <el-row :gutter="30">
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasureBackPressureMin" @change="changeMeasureBackPressureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
-                      </el-col>
-                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
-                      <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasureBackPressureMin" v-model="item.MeasureBackPressureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldingTimeMin" v-model="item.HoldingTimeMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
@@ -491,52 +431,112 @@
 
               <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="开模位置">
+                  <el-form-item :label="$t('UI.保压速度')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.OpeningPositionMin" @change="changeOpeningPositionMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HoldingSpeedMin" @change="changeHoldingSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.OpeningPositionMin" v-model="item.OpeningPositionMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.HoldingSpeedMin" v-model="item.HoldingSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                    </el-row>
+                  </el-form-item>
+                </el-col>
+
+                <el-col :span="12">
+                  <el-form-item :label="$t('UI.计量位置')">
+                    <el-row :gutter="30">
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasurePositionMin" @change="changeMeasurePositionMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasurePositionMin" v-model="item.MeasurePositionMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                    </el-row>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+
+              <el-row :gutter="30" style="margin-bottom:10px">
+                <el-col :span="12">
+                  <el-form-item :label="$t('UI.计量转速')">
+                    <el-row :gutter="30">
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasureSpeedMin" @change="changeMeasureSpeedMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasureSpeedMin" v-model="item.MeasureSpeedMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                    </el-row>
+                  </el-form-item>
+                </el-col>
+
+                <el-col :span="12">
+                  <el-form-item :label="$t('UI.计量背压')">
+                    <el-row :gutter="30">
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.MeasureBackPressureMin" @change="changeMeasureBackPressureMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.MeasureBackPressureMin" v-model="item.MeasureBackPressureMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                    </el-row>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+
+              <el-row :gutter="30" style="margin-bottom:10px">
+                <el-col :span="12">
+                  <el-form-item :label="$t('UI.开模位置')">
+                    <el-row :gutter="30">
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.OpeningPositionMin" @change="changeOpeningPositionMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                      </el-col>
+                      <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
+                      <el-col :span="12">
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.OpeningPositionMin" v-model="item.OpeningPositionMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="格林柱间距-H">
-                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HTiebar" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.格林柱间距-H')">
+                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HTiebar" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="6">
-                  <el-form-item label="格林柱间距-V">
-                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.VTiebar" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.格林柱间距-V')">
+                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.VTiebar" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="单模板上模厚度">
+                  <el-form-item :label="$t('UI.单模板上模厚度')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.SUpperMoldThickMin" @change="changeSUpperMoldThickMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.SUpperMoldThickMin" @change="changeSUpperMoldThickMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.SUpperMoldThickMin" v-model="item.SUpperMoldThickMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.SUpperMoldThickMin" v-model="item.SUpperMoldThickMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="双模板上模厚度">
+                  <el-form-item :label="$t('UI.双模板上模厚度')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.DUpperMoldThickMin" @change="changeDUpperMoldThickMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.DUpperMoldThickMin" @change="changeDUpperMoldThickMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.DUpperMoldThickMin" v-model="item.DUpperMoldThickMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :max="4000" :min="item.DUpperMoldThickMin" v-model="item.DUpperMoldThickMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
@@ -546,27 +546,27 @@
 
               <!-- <el-row :gutter="30" style="margin-bottom:10px">
                 <el-col :span="12">
-                  <el-form-item label="格林住间距-H">
+                  <el-form-item :label="$t('UI.格林住间距-H')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HTiebarMin" @change="changeHTiebarMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.HTiebarMin" @change="changeHTiebarMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="item.HTiebarMin" :max="4000" v-model="item.HTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="item.HTiebarMin" :max="4000" v-model="item.HTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="格林住间距-V">
+                  <el-form-item :label="$t('UI.格林住间距-V')">
                     <el-row :gutter="30">
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.VTiebarMin" @change="changeVTiebarMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.VTiebarMin" @change="changeVTiebarMin(item)" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                       <el-col style="width:20px;position:absolute;left:calc(50% - 18px)">-</el-col>
                       <el-col :span="12">
-                        <el-input-number :disabled="!canEdit" :controls="false" :min="item.VTiebarMin" :max="4000" v-model="item.VTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                        <el-input-number :disabled="!canEdit" :controls="false" :min="item.VTiebarMin" :max="4000" v-model="item.VTiebarMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                       </el-col>
                     </el-row>
                   </el-form-item>
@@ -575,22 +575,22 @@
 
               <!-- <el-row>
                 <el-col :span="8">
-                  <el-form-item label="注塑机驱动方式:">
-                    <el-select :disabled="!canEdit" v-model="item.DriveMode" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.注塑机驱动方式')+':'">
+                    <el-select :disabled="!canEdit" v-model="item.DriveMode" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in DriveModeList" :key="item.DriveMode" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="注塑机结构:">
-                    <el-select :disabled="!canEdit" v-model="item.Structure" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.注塑机结构')+':'">
+                    <el-select :disabled="!canEdit" v-model="item.Structure" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in StructureList" :key="item.Structure" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="码模板类型:">
-                    <el-select :disabled="!canEdit" v-model="item.ClampSlotType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.码模板类型')+':'">
+                    <el-select :disabled="!canEdit" v-model="item.ClampSlotType" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in ClampSlotTypeList" :key="item.ClampSlotType" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                     </el-select>
                   </el-form-item>
@@ -599,20 +599,20 @@
 
               <el-row>
                 <el-col :span="8">
-                  <el-form-item label="注塑方式:">
-                    <el-select :disabled="!canEdit" v-model="item.Structure" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.注塑方式') + ':'">
+                    <el-select :disabled="!canEdit" v-model="item.Structure" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in StructureList" :key="item.Structure" :value="item.DictionaryKey" :label="item.DictionaryKey"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="螺杆直径:" style="padding-right: 35px">
-                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.ScrewDiameter" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.螺杆直径') + ':'" style="padding-right: 35px">
+                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.ScrewDiameter" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item label="最大理论射出克重:" label-width="150">
-                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionWeightMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                  <el-form-item :label="$t('UI.最大理论射出克重') + ':'" label-width="150">
+                    <el-input-number :disabled="!canEdit" :controls="false" :min="0" :max="4000" v-model="item.InjectionWeightMax" size="small" autocompleel-input-numberte="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -645,16 +645,16 @@ export default {
       edit_loading1: false,
       ruleFormInventory: {
         InventoryClassGrade: [
-          { required: true, message: "请选择分类等级", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择分类等级'), trigger: "change" }
         ],
         ParentId: [
-          { required: true, message: "请选择父类", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择父类'), trigger: "change" }
         ],
         InventoryClassCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         InventoryClassName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
       },
       formInventory: {},
@@ -696,37 +696,37 @@ export default {
         HasEquipmentManual: false
       },
       ruleForm: {
-        Brand: [{ required: true, message: "请填写品牌", trigger: "change" }],
+        Brand: [{ required: true, message: this.$t('UI.请填写品牌'), trigger: "change" }],
         EqClassId: [
-          { required: true, message: "请选择设备分类", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }
         ],
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
-        // EquipmentName: [{ required: true, message: '请填写名称', trigger: 'change' }],
+        // EquipmentName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: 'change' }],
         EquipmentCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         EquipmentTypeId: [
-          { required: true, message: "请选择设备类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备类型'), trigger: "change" }
         ],
         ProductionAttr: [
-          { required: true, message: "请选择生产属性", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产属性'), trigger: "change" }
         ],
       },
       ruleFormSpec: {
         PackSpcLevel: [
-          { required: true, message: "请填写等级", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写等级'), trigger: "change" }
         ],
         PackSpcCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         PackSpcName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
-        UPC: [{ required: true, message: "请填写UPC", trigger: "change" }],
-        EAN: [{ required: true, message: "请填写EAN", trigger: "change" }],
-        Quantity: [{ required: true, message: "请填写数量", trigger: "change" }]
+        UPC: [{ required: true, message: this.$t('UI.请填写UPC'), trigger: "change" }],
+        EAN: [{ required: true, message: this.$t('UI.请填写EAN'), trigger: "change" }],
+        Quantity: [{ required: true, message: this.$t('UI.请填写数量'), trigger: "change" }]
       },
       InventoryClassList: [],
       UnitGroupList: [],
@@ -738,40 +738,40 @@ export default {
       InventoryClassGrade: [],
       // DriveModeList: [
       //   {
-      //     DictionaryKey: "液压",
-      //     DictionaryValue: "液压"
+      //     DictionaryKey: this.$t('UI.液压'),
+      //     DictionaryValue: this.$t('UI.液压')
       //   },
       //   {
-      //     DictionaryKey: "混合动力",
-      //     DictionaryValue: "混合动力"
+      //     DictionaryKey: this.$t('UI.混合动力'),
+      //     DictionaryValue: this.$t('UI.混合动力')
       //   },
       //   {
-      //     DictionaryKey: "全自动",
-      //     DictionaryValue: "全自动"
+      //     DictionaryKey: this.$t('UI.全自动'),
+      //     DictionaryValue: this.$t('UI.全自动')
       //   }
       // ],
       StructureList: [
         {
-          DictionaryKey: "卧式",
-          DictionaryValue: "卧式"
+          DictionaryKey: this.$t('UI.卧式'),
+          DictionaryValue: this.$t('UI.卧式')
         },
         {
-          DictionaryKey: "立式",
-          DictionaryValue: "立式"
+          DictionaryKey: this.$t('UI.立式'),
+          DictionaryValue: this.$t('UI.立式')
         }
       ],
       // ClampSlotTypeList: [
       //   {
-      //     DictionaryKey: "传统码模",
-      //     DictionaryValue: "传统码模"
+      //     DictionaryKey: this.$t('UI.传统码模'),
+      //     DictionaryValue: this.$t('UI.传统码模')
       //   },
       //   {
-      //     DictionaryKey: "快速码模",
-      //     DictionaryValue: "快速码模"
+      //     DictionaryKey: this.$t('UI.快速码模'),
+      //     DictionaryValue: this.$t('UI.快速码模')
       //   },
       //   {
-      //     DictionaryKey: "磁力码模",
-      //     DictionaryValue: "磁力码模"
+      //     DictionaryKey: this.$t('UI.磁力码模'),
+      //     DictionaryValue: this.$t('UI.磁力码模')
       //   }
       // ],
       fileList1: []
@@ -787,16 +787,16 @@ export default {
         vm.getDetail();
         if (to.path == "/EquipmentSetShow") {
           vm.canEdit = false
-          vm.name = "查看";
+          vm.name = this.$t('UI.查看');
           vm.backUrl = "/EquipmentListRecycle"
         } else {
           vm.canEdit = true
-          vm.name = "编辑";
+          vm.name = this.$t('UI.编辑');
           vm.backUrl = "/Equipment"
         }
       } else {
         vm.canEdit = true
-        vm.name = "新增";
+        vm.name = this.$t('UI.新增');
         vm.backUrl = "/Equipment"
         vm.refreshPage()
       }
@@ -814,16 +814,16 @@ export default {
     //   this.getDetail();
     //   // if (this.$route.path == "/EquipmentSetShow") {
     //   //   this.canEdit = false
-    //   //   this.name = "查看";
+    //   //   this.name = this.$t('UI.查看');
     //   //   this.backUrl = "/EquipmentListRecycle"
     //   // } else {
     //   //   this.canEdit = true
-    //   //   this.name = "编辑";
+    //   //   this.name = this.$t('UI.编辑');
     //   //   this.backUrl = "/Equipment"
     //   // }
     // } else {
     //   this.canEdit = true
-    //   this.name = "新增";
+    //   this.name = this.$t('UI.新增');
     //   this.backUrl = "/Equipment"
     // }
     // this.InitClass();
@@ -1129,7 +1129,7 @@ export default {
         this.submitUrl = res
         this.ImageUrl = this.$getPathByServerPath(this.submitUrl)
       }).catch(() => {
-        this.$message.error("上传失败，请重新上传");
+        this.$message.error(this.$t('UI.上传失败，请重新上传'));
       })
 
     },
@@ -1342,14 +1342,14 @@ export default {
 
           //         let EqClassId = doc.formData.EqClassId
           //         bus.$emit("update-equipmentNum");
-          //         if (doc.name == "新增") {
+          //         if (doc.name == this.$t('UI.新增')) {
           //           doc.refreshPage();
           //         } else {
           //           if (this.oldClass != this.formData.EqClassId) {
           //             bus.$emit("update-equipment", this.oldClass);
           //           }
           //         }
-          //         doc.$message.success(doc.$t("UI.Msg_System_Success"));
+          //         doc.$message.success(doc.$t("UI.保存成功"));
           //         bus.$emit("update-equipment", EqClassId);
           //         let result = JSON.parse(res.data)
           //         doc.fileList1 = result.EquipmentManuals
@@ -1369,14 +1369,14 @@ export default {
             if (res.status == 200) {
               let EqClassId = doc.formData.EqClassId
               bus.$emit("update-equipmentNum");
-              if (doc.name == "新增") {
+              if (doc.name == this.$t('UI.新增')) {
                 doc.refreshPage();
               } else {
                 if (this.oldClass != this.formData.EqClassId) {
                   bus.$emit("update-equipment", this.oldClass);
                 }
               }
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               bus.$emit("update-equipment", EqClassId);
             } else {
               doc.$message.error(doc.resMessage(res));

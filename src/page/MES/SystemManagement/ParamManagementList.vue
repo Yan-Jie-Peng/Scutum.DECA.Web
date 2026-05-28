@@ -4,50 +4,50 @@
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.ParamCode" placeholder="参数编码" clearable />
+            <el-input v-model="searchData.ParamCode" :placeholder="$t('UI.参数编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.ParamName" placeholder="参数名称" clearable />
+            <el-input v-model="searchData.ParamName" :placeholder="$t('UI.参数名称')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
         <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ParamCode" label="参数编码">
+          <el-table-column prop="ParamCode" :label="$t('UI.参数编码')">
           </el-table-column>
-          <el-table-column prop="ParamName" label="参数名称">
+          <el-table-column prop="ParamName" :label="$t('UI.参数名称')">
           </el-table-column>
-          <el-table-column prop="DataSrcType" label="数据源类型">
+          <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')">
             <template #default="scope">
-              <span v-if="scope.row.DataSrcType=='Input'">文本</span>
-              <span v-if="scope.row.DataSrcType=='Enum'">枚举</span>
-              <span v-if="scope.row.DataSrcType=='Range'">范围</span>
+              <span v-if="scope.row.DataSrcType=='Input'">{{ $t('UI.文本') }}</span>
+              <span v-if="scope.row.DataSrcType=='Enum'">{{ $t('UI.枚举') }}</span>
+              <span v-if="scope.row.DataSrcType=='Range'">{{ $t('UI.范围') }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="ValueType" label="值类型">
+          <el-table-column prop="ValueType" :label="$t('UI.值类型')">
             <template #default="scope">
               {{getValueType(scope.row)}}
             </template>
           </el-table-column>
-          <el-table-column prop="ValuePrecision" label="值精度">
+          <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')">
           </el-table-column>
-          <el-table-column prop="ValueDefault" label="默认值">
+          <el-table-column prop="ValueDefault" :label="$t('UI.默认值')">
             <template #default="scope">
               {{getValueDefault(scope.row)}}
             </template>
           </el-table-column>
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="100" align="center">
+          <el-table-column :label="$t('UI.操作')" width="100" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -64,36 +64,36 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="参数分类:">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ParamBizType" disabled>
+            <el-form-item :label="$t('UI.参数分类') + ':'">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ParamBizType" disabled>
                 <el-option v-for="(item) in classItems" :key="item.value" :value="item.value" :label="item.label">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="参数编码:" prop="ParamCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.ParamCode">
+            <el-form-item :label="$t('UI.参数编码') + ':'" prop="ParamCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.ParamCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="参数名称:" prop="ParamName">
-              <el-input v-model="formData.ParamName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.参数名称') + ':'" prop="ParamName">
+              <el-input v-model="formData.ParamName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="数据源类型" prop="DataSrcType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.DataSrcType" clearable @change="changeDataSrcType">
-                <el-option value="Input" label="文本"> </el-option>
-                <el-option value="Enum" label="枚举值"> </el-option>
-                <el-option value="Range" label="范围"> </el-option>
+            <el-form-item :label="$t('UI.数据源类型')" prop="DataSrcType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.DataSrcType" clearable @change="changeDataSrcType">
+                <el-option value="Input" :label="$t('UI.文本')"> </el-option>
+                <el-option value="Enum" :label="$t('UI.枚举值')"> </el-option>
+                <el-option value="Range" :label="$t('UI.范围')"> </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.DataSrcType=='Input'">
-            <el-form-item label="值类型" prop="ValueType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ValueType" clearable @change="changeValueType">
+            <el-form-item :label="$t('UI.值类型')" prop="ValueType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ValueType" clearable @change="changeValueType">
                 <el-option v-for="(item) in ValueTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
@@ -107,29 +107,29 @@
           1231,Double
           1290,String -->
           <el-col :span="12" v-if="formData.ValueType=='1230'||formData.ValueType=='1231'&&formData.DataSrcType=='Input'">
-            <el-form-item label="值精度" prop="ValuePrecision">
+            <el-form-item :label="$t('UI.值精度')" prop="ValuePrecision">
               <el-input-number :min="0" v-model="formData.ValuePrecision" :precision="0" :max="10"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.DataSrcType!='Enum'">
-            <el-form-item label="默认值:" prop="ValueDefault">
-              <el-input v-model="formData.ValueDefault" :placeholder="$t('UI.Ctl_InputText_Title')" v-if="formData.ValueType!='1210'"></el-input>
+            <el-form-item :label="$t('UI.默认值') + ':'" prop="ValueDefault">
+              <el-input v-model="formData.ValueDefault" :placeholder="$t('UI.输入文本')" v-if="formData.ValueType!='1210'"></el-input>
               <el-radio-group v-model="formData.ValueDefault" v-else>
-                <el-radio value="1" label="1">是</el-radio>
-                <el-radio value="0" label="0">否</el-radio>
+                <el-radio value="1" label="1">{{ $t('UI.是') }}</el-radio>
+                <el-radio value="0" label="0">{{ $t('UI.否') }}</el-radio>
               </el-radio-group>
             </el-form-item>
           </el-col>
 
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-tabs v-model="activeNameType" style="position:relative;margin-top:16px" v-if="formData.DataSrcType=='Enum'||formData.DataSrcType=='Range'">
-          <el-tab-pane label="枚举项" name="first" v-if="formData.DataSrcType=='Enum'">
-            <el-table :data="formData.ParamDict" :max-height=" $store.state.maxTableHeight- 400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
+          <el-tab-pane :label="$t('UI.枚举项')" name="first" v-if="formData.DataSrcType=='Enum'">
+            <el-table :data="formData.ParamDict" :max-height=" $store.state.maxTableHeight- 400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
               <el-table-column prop="ParamKey" label="Key">
                 <template #default="scope">
                   <el-input v-model="scope.row.ParamKey"></el-input>
@@ -140,43 +140,43 @@
                   <el-input v-model="scope.row.ParamValue"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="IsDefault" label="是否默认值">
+              <el-table-column prop="IsDefault" :label="$t('UI.是否默认值')">
                 <template #default="scope">
                   <el-switch v-model="scope.row.IsDefault" @change="changeDefaultSwitch(scope.$index,scope.row)"></el-switch>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="80" fixed="right">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="ItemBtn" icon="el-icon-delete" @click="DeleteDetail(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="范围" name="first" v-if="formData.DataSrcType=='Range'">
-            <el-table :data="formData.ParamRange" :max-height=" $store.state.maxTableHeight- 400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
+          <el-tab-pane :label="$t('UI.范围')" name="first" v-if="formData.DataSrcType=='Range'">
+            <el-table :data="formData.ParamRange" :max-height=" $store.state.maxTableHeight- 400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
               <el-table-column prop="ParamKey" label="Key">
                 <template #default="scope">
                   <el-input v-model="scope.row.ParamKey"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="ParamMinValue" label="最小值">
+              <el-table-column prop="ParamMinValue" :label="$t('UI.最小值')">
                 <template #default="scope">
                   <el-input v-model="scope.row.ParamMinValue"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="ParamMaxValue" label="最大值">
+              <el-table-column prop="ParamMaxValue" :label="$t('UI.最大值')">
                 <template #default="scope">
                   <el-input v-model="scope.row.ParamMaxValue"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="ParamStdValue" label="标准值">
+              <el-table-column prop="ParamStdValue" :label="$t('UI.标准值')">
                 <template #default="scope">
                   <el-input v-model="scope.row.ParamStdValue"></el-input>
                 </template>
@@ -188,8 +188,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -218,16 +218,16 @@ export default {
       tableData: [],
       ruleForm: {
         ParamCode: [
-          { required: true, message: "请输入参数编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入参数编码'), trigger: "change" }
         ],
         ParamName: [
-          { required: true, message: "请输入参数名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入参数名称'), trigger: "change" }
         ],
         DataSrcType: [
-          { required: true, message: "请选择数据源类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择数据源类型'), trigger: "change" }
         ],
         ValueType: [
-          { required: true, message: "请选择值类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择值类型'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -252,9 +252,9 @@ export default {
     getValueDefault(row) {
       if (row.ValueType == '1210' && row.ValueDefault) {
         if (row.ValueDefault == "0") {
-          return "否"
+          return this.$t('UI.否')
         } else if (row.ValueDefault == "1") {
-          return "是"
+          return this.$t('UI.是')
         } else {
           return row.ValueDefault
         }
@@ -402,7 +402,7 @@ export default {
         var url = '/api/DigitalEntity/DeleteParamById';
         doc.$http.get(url, { 'id': row.ParamId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.InitData();
           }
           else {
@@ -421,7 +421,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -447,35 +447,35 @@ export default {
           let url1 = doc.formData.ParamId ? '/api/DigitalEntity/UpdateParam' : '/api/DigitalEntity/CreateParam';
           if (this.formData.DataSrcType == "Range") {
             if (this.formData.ParamRange.length == 0 || (!this.formData.ParamRange[0].ParamMinValue && !this.formData.ParamRange[0].ParamMaxValue)) {
-              this.$message.warning("请填写范围")
+              this.$message.warning(this.$t('UI.请填写范围'))
               return
             }
           }
           if (this.formData.DataSrcType == "Enum") {
             if (this.formData.ParamDict.length == 0) {
-              this.$message.warning("请添加枚举项")
+              this.$message.warning(this.$t('UI.请添加枚举项'))
               return
             }
             let ParamKeys = []
             let ParamValues = []
             for (let i = 0; i < this.formData.ParamDict.length; i++) {
               if (!this.formData.ParamDict[i].ParamKey) {
-                this.$message.warning("请填写枚举项第" + (i + 1) + "行的key值")
+                this.$message.warning(this.$t('UI.请填写枚举项第') + (i + 1) + this.$t('UI.行的key值'))
                 return
               } if (!this.formData.ParamDict[i].ParamValue) {
-                this.$message.warning("请填写枚举项第" + (i + 1) + "行的Value值")
+                this.$message.warning(this.$t('UI.请填写枚举项第') + (i + 1) + this.$t('UI.行的Value值'))
                 return
               }
               if (ParamKeys.indexOf(this.formData.ParamDict[i].ParamKey) < 0) {
                 ParamKeys.push(this.formData.ParamDict[i].ParamKey)
               } else {
-                this.$message.warning("枚举项Key不可以重复")
+                this.$message.warning(this.$t('UI.枚举项Key不可以重复'))
                 return
               }
               if (ParamValues.indexOf(this.formData.ParamDict[i].ParamValue) < 0) {
                 ParamValues.push(this.formData.ParamDict[i].ParamValue)
               } else {
-                this.$message.warning("枚举项Value不可以重复")
+                this.$message.warning(this.$t('UI.枚举项Value不可以重复'))
                 return
               }
             }
@@ -487,7 +487,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitData();
             } else {
@@ -514,7 +514,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

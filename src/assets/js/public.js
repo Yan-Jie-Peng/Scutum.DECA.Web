@@ -119,9 +119,9 @@ export function DateAndTimeFormat(value) {
 }
 //删除
 export function confirmMsg(callback) {
-  this.$confirm(this.$t("UI.Msg_System_Continue"), this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(this.$t("UI.此操作将永久删除该记录，是否继续?"), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -131,9 +131,9 @@ export function confirmMsg(callback) {
 
 //同步
 export function confirmERPSync(callback) {
-  this.$confirm("是否立即执行同步操作？同步过程中，不可以操作页面。", this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(i18n.global.t('UI.是否立即执行同步操作？同步过程中，不可以操作页面。'), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -142,9 +142,9 @@ export function confirmERPSync(callback) {
 }
 //审查
 export function confirmCheckMsg(callback) {
-  this.$confirm(this.$t("UI.Msg_System_IsCheck"), this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(this.$t("UI.确认审核?"), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -153,9 +153,9 @@ export function confirmCheckMsg(callback) {
 }
 //撤审
 export function confirmUnCheckMsg(callback) {
-  this.$confirm(this.$t("UI.Msg_System_CancelCheck"), this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(this.$t("UI.确认撤销审核?"), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -164,9 +164,9 @@ export function confirmUnCheckMsg(callback) {
 }
 //完成
 export function confirmCompleteMsg(callback) {
-  this.$confirm(this.$t("UI.Msg_System_Complete"), this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(this.$t("UI.确认已完成?"), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -175,9 +175,9 @@ export function confirmCompleteMsg(callback) {
 }
 //关闭
 export function confirmCloseMsg(callback) {
-  this.$confirm(this.$t("UI.Msg_System_Close"), this.$t("UI.Msg_System_Notes"), {
-    confirmButtonText: this.$t("UI.Func_Continue_Title"),
-    cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+  this.$confirm(this.$t("UI.关闭该单据，是否继续?"), this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.继续"),
+    cancelButtonText: this.$t("UI.取消"),
     type: 'warning'
   }).then(() => {
     callback();
@@ -245,49 +245,49 @@ export function ProcessType(OrderProcess) {
 export function ProcessLabel(OrderProcess) {
   switch (parseInt(OrderProcess)) {
     case 100:
-      return '创建'
+      return i18n.global.t('UI.创建')
       break;
     case 200:
-      return '审核'
+      return i18n.global.t('UI.审核')
       break;
     case 201:
-      return '撤审'
+      return i18n.global.t('UI.撤审')
       break;
     case 210:
-      return '执行'
+      return i18n.global.t('UI.执行')
       break;
     case 220:
-      return '暂停'
+      return i18n.global.t('UI.暂停')
       break;
     case 221:
-      return '恢复'
+      return i18n.global.t('UI.恢复')
       break;
     case 230:
-      return '停止'
+      return i18n.global.t('UI.停止')
       break;
     case 240:
-      return '调机'
+      return i18n.global.t('UI.调机')
       break;
     case 241:
-      return '调机完成'
+      return i18n.global.t('UI.调机完成')
       break;
     case 250:
-      return '清线'
+      return i18n.global.t('UI.清线')
       break;
     case 251:
-      return '清线完成'
+      return i18n.global.t('UI.清线完成')
       break;
     case 231:
-      return '再执行'
+      return i18n.global.t('UI.再执行')
       break;
     case 300:
-      return '完成'
+      return i18n.global.t('UI.完成')
       break;
     case 400:
-      return '关闭'
+      return i18n.global.t('UI.关闭')
       break;
     case 410:
-      return '取消关闭'
+      return i18n.global.t('UI.取消关闭')
       break;
   }
 }
@@ -328,14 +328,13 @@ export function getLoginSuccessInfo() {
         sortFilter2.filterConditions.push({ FieldName: 'NavItemType', FieldValues: ['100', '200'], Operator: 'Or' })
         sortFilter2.filterConditions.push({ FieldName: 'IsVisible', FieldValues: [true], Operator: 'Equals' })
         doc.$http.post(url, JSON.stringify(sortFilter2)).then(r1 => {
-
           if (r1.status == 200) {
             let result1 = doc.$store.state.UserCode.indexOf(doc.$store.state.accountCodeAdmin) > -1 ? JSON.parse(r1.data).Collection : JSON.parse(r1.data)
             doc.$store.commit("setNav", JSON.stringify(result1));
             if (result1.length == 0) {
               reject1()
-              doc.$alert('当前账号没有任何菜单权限，请联系管理员添加菜单权限。', '提示', {
-                cancelButtonText: "确定",
+              doc.$alert(i18n.global.t('UI.当前账号没有任何菜单权限，请联系管理员添加菜单权限。'), i18n.global.t('UI.提示'), {
+                cancelButtonText: i18n.global.t('UI.确定'),
               }).then(() => {
               }).catch(() => {
               });

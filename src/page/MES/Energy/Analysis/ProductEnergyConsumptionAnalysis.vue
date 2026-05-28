@@ -5,7 +5,7 @@
         <el-tab-pane :label="item.EnergyName" :name="item.EnergyId+''" v-for="(item,index) in classItems" :key="item.EnergyId">
           <ProductEnergyConsumptionAnalysisList v-if="activeName==item.EnergyId+''" :ref="'Energy'+index" :EnergyId="item.EnergyId" :EnergyUnitName="item.EnergyUnitName" :EnergyList="classItems"> </ProductEnergyConsumptionAnalysisList>
         </el-tab-pane>
-        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">暂无数据</div>
+        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">{{ $t('UI.暂无数据') }}</div>
       </el-tabs>
     </div>
   </div>

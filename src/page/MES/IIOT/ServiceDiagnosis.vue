@@ -6,17 +6,13 @@
           <el-row class="t-search-container" v-show="!loading1">
 
             <div class="t-search-out2">
-              <el-input v-model="searchHostName" placeholder="服务地址" @keyup.enter="refreshSearch()"></el-input>
+              <el-input v-model="searchHostName" :placeholder="$t('UI.服务地址')" @keyup.enter="refreshSearch()"></el-input>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              刷新
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.刷新') }}</div>
             <div class="t-refresh-out t-refresh-out1" @click="setEnableDaqMonitor" v-show="show1">
-              {{EnableDaqMonitor?"取消监控":"监控"}}
+              {{EnableDaqMonitor?$t('UI.取消监控'):$t('UI.监控')}}
             </div>
-            <div class="t-refresh-out t-refresh-out2" @click="toClear">
-              清空
-            </div>
+            <div class="t-refresh-out t-refresh-out2" @click="toClear">{{ $t('UI.清空') }}</div>
           </el-row>
         </div>
       </div>
@@ -30,18 +26,18 @@
             <div>
             </div>
           </div>
-          <div v-show="tableData.length==0&&!loading0" style="width:100%;height:100%;display: flex;justify-content: center;    align-items: center;color:#909399">暂无数据</div>
+          <div v-show="tableData.length==0&&!loading0" style="width:100%;height:100%;display: flex;justify-content: center;    align-items: center;color:#909399">{{ $t('UI.暂无数据') }}</div>
         </div>
       </div>
 
     </div>
     <el-dialog class="dialog-medium" :append-to-body="false" :title="searchLog" v-model="editVisible" :close-on-click-modal="false">
       <el-table :max-height="$store.state.maxTableHeight-200" :data="dialogList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column prop="LogTime" label="时间" :formatter="DateTimeFormatHMS">
+        <el-table-column prop="LogTime" :label="$t('UI.时间')" :formatter="DateTimeFormatHMS">
         </el-table-column>
-        <el-table-column prop="ActionName" label="操作">
+        <el-table-column prop="ActionName" :label="$t('UI.操作')">
         </el-table-column>
-        <el-table-column prop="LogMessage" label="信息">
+        <el-table-column prop="LogMessage" :label="$t('UI.信息')">
         </el-table-column>
       </el-table>
       <div class="pagination">
@@ -49,7 +45,7 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -148,16 +144,16 @@ export default {
     },
     setEnableDaqMonitor() {
       let doc = this
-      let text = this.EnableDaqMonitor ? "确定取消监控吗？" : "确定监控吗？"
-      this.$confirm(text, this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      let text = this.EnableDaqMonitor ? this.$t('UI.确定取消监控吗？') : this.$t('UI.确定监控吗？')
+      this.$confirm(text, this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         let url = doc.EnableDaqMonitor ? "/api/DataAcquisition/DisableDaqMonitor" : "/api/DataAcquisition/EnableDaqMonitor"
         doc.$http.post(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success("操作成功");
+            doc.$message.success(this.$t('UI.操作成功'));
             doc.getSystemSetting()
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -168,15 +164,15 @@ export default {
     },
     toClear() {
       let doc = this
-      this.$confirm("确定清空吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定清空吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         let url = "/api/DataAcquisition/ClearLog"
         doc.$http.post(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success("清空成功");
+            doc.$message.success(this.$t('UI.清空成功'));
           } else {
             doc.$message.error(doc.resMessage(res));
           }

@@ -1,7 +1,7 @@
 <template>
   <div class="container" v-dialogDrag>
-    <el-button class="initBtn" style="right:120px" @click="Reset" :disabled="DisabledBtn(suffix+'Edit')">重置</el-button>
-    <el-button class="initBtn" :disabled="DisabledBtn(suffix+'Add')" type="primary" @click="toInitialize">初始化</el-button>
+    <el-button class="initBtn" style="right:120px" @click="Reset" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.重置') }}</el-button>
+    <el-button class="initBtn" :disabled="DisabledBtn(suffix+'Add')" type="primary" @click="toInitialize">{{ $t('UI.初始化') }}</el-button>
     <el-tabs>
       <el-tab-pane :label="item.Description" v-for="item,index in SystemClientList" :key="index">
         <NavigationList :ref="'ref'+index" :SystemClient="item.Key"></NavigationList>
@@ -38,15 +38,15 @@ export default {
 
     },
     toInitialize() {
-      this.$confirm("确定初始化菜单吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定初始化菜单吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
 
         this.$http.get("/api/SystemMgmt/InitNavItem?language=" + this.lang).then(res => {
           if (res.status == 200) {
-            this.$message.success("操作成功")
+            this.$message.success(this.$t('UI.操作成功'))
             this.SystemClientList.forEach(item, index => {
               this.$ref['ref' + index].getData()
             })

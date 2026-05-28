@@ -4,22 +4,22 @@
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.AlarmSourceName" placeholder="报警来源名称" clearable />
+            <el-input v-model="searchData.AlarmSourceName" :placeholder="$t('UI.报警来源名称')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.ParamSourceName" placeholder="参数源名称" clearable />
+            <el-input v-model="searchData.ParamSourceName" :placeholder="$t('UI.参数源名称')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.ParamName" placeholder="参数名称" clearable />
+            <el-input v-model="searchData.ParamName" :placeholder="$t('UI.参数名称')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
         <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
           <!-- <el-table-column prop="AlarmSourceType" label="报警来源名称" >
@@ -27,30 +27,30 @@
               {{getAlarmSourceType(scope.row)}}
             </template>
           </el-table-column> -->
-          <el-table-column prop="AlarmSourceName" label="报警来源名称">
+          <el-table-column prop="AlarmSourceName" :label="$t('UI.报警来源名称')">
           </el-table-column>
-          <el-table-column prop="AlarmType" label="报警方式">
+          <el-table-column prop="AlarmType" :label="$t('UI.报警方式')">
             <template #default="scope">
               {{getAlarmType(scope.row)}}
             </template>
           </el-table-column>
-          <el-table-column prop="ParamSourceName" label="参数源名称">
+          <el-table-column prop="ParamSourceName" :label="$t('UI.参数源名称')">
           </el-table-column>
-          <el-table-column prop="ParamName" label="参数名称">
+          <el-table-column prop="ParamName" :label="$t('UI.参数名称')">
           </el-table-column>
-          <el-table-column prop="TotalCount" label="累计报警次数">
+          <el-table-column prop="TotalCount" :label="$t('UI.累计报警次数')">
           </el-table-column>
-          <el-table-column prop="TotalDuration" label="累计报警时长">
+          <el-table-column prop="TotalDuration" :label="$t('UI.累计报警时长')">
             <template #default="scope">
               {{getTime(scope.row)}}
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <!-- <el-button text @click="handleShow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{ $t("UI.Func_ViewDetails_Title") }}</el-button> -->
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <!-- <el-button text @click="handleShow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{ $t("UI.查看") }}</el-button> -->
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -67,85 +67,85 @@
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="参数源:" prop="ParamSource">
-              <el-select :disabled="!canEdit" v-model="formData.ParamSource" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectParamSource">
+            <el-form-item :label="$t('UI.参数源') + ':'" prop="ParamSource">
+              <el-select :disabled="!canEdit" v-model="formData.ParamSource" filterable clearable :placeholder="$t('UI.请选择')" @change="selectParamSource">
                 <el-option v-for="item in ParamSourceList" :key="item.Key" :value="item.Key" :label="item.Description"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="参数源名称:" prop="ParamSourceId">
-              <el-select v-if="formData.ParamSource==1010" :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeParamSource">
+            <el-form-item :label="$t('UI.参数源名称') + ':'" prop="ParamSourceId">
+              <el-select v-if="formData.ParamSource==1010" :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeParamSource">
                 <el-option v-for="item in EqList" :key="item.EqId" :value="item.EqId" :label="item.EqName"></el-option>
               </el-select>
-              <el-select v-else-if="formData.ParamSource==1020" :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeParamSource">
+              <el-select v-else-if="formData.ParamSource==1020" :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeParamSource">
                 <el-option v-for="item in MeterList" :key="item.MeterId" :value="item.MeterId" :label="item.MeterName"></el-option>
               </el-select>
-              <el-select v-else :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select v-else :disabled="!canEdit" v-model="formData.ParamSourceId" filterable clearable :placeholder="$t('UI.请选择')">
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.AlarmSourceType==1020">
-            <el-form-item label="安灯类型:" prop="AndonTypeId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.AndonTypeId" :disabled="dialogName == $t('UI.Func_Update_Title')" @change="changeAndonType">
+            <el-form-item :label="$t('UI.安灯类型') + ':'" prop="AndonTypeId">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.AndonTypeId" :disabled="dialogName == $t('UI.编辑')" @change="changeAndonType">
                 <el-option v-for="(item) in AndonTypeList" :key="item.AndonTypeId" :value="item.AndonTypeId" :label="item.AndonTypeName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="参数:" prop="ParamId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ParamId" :disabled="!canEdit" @change="changeParam">
+            <el-form-item :label="$t('UI.参数') + ':'" prop="ParamId">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ParamId" :disabled="!canEdit" @change="changeParam">
                 <el-option v-for="(item) in ParamList" :key="item.ParamId" :value="item.ParamId" :label="item.ParamName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="报警方式:" prop="AlarmType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.AlarmType" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.报警方式') + ':'" prop="AlarmType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.AlarmType" :disabled="!canEdit">
                 <el-option v-for="(item) in AlarmTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.AlarmSourceType!=1020">
-            <el-form-item label="报警条件:" prop="CompareMethod">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.CompareMethod" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.报警条件') + ':'" prop="CompareMethod">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.CompareMethod" :disabled="!canEdit">
                 <el-option v-for="(item) in CompareMethodList" :key="item.Key" :value="item.Key" :label="item.Description">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12" v-if="formData.AlarmSourceType!=1020">
-            <el-form-item label="上限值:" prop="Threshold">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.Threshold" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.上限值') + ':'" prop="Threshold">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.Threshold" :disabled="!canEdit">
               </el-input>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col> -->
         </el-row>
         <el-tabs v-model="activeName" style="position:relative;margin-top:16px">
-          <el-tab-pane label="报警策略" name="first">
-            <el-table :data="formData.AlarmPolicy" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-              <el-table-column prop="TriggerType" label="触发类型" min-width="120px">
+          <el-tab-pane :label="$t('UI.报警策略')" name="first">
+            <el-table :data="formData.AlarmPolicy" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+              <el-table-column prop="TriggerType" :label="$t('UI.触发类型')" min-width="120px">
                 <template #default="scope">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.TriggerType" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.TriggerType" :disabled="!canEdit">
                     <el-option v-for="(item) in TriggerTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
                     </el-option>
                   </el-select>
                 </template>
               </el-table-column>
-              <el-table-column prop="TriggerThreshold" label="上限值" min-width="120px">
+              <el-table-column prop="TriggerThreshold" :label="$t('UI.上限值')" min-width="120px">
                 <template #default="scope">
                   <el-input-number :control="false" :precision="0" v-model="scope.row.TriggerThreshold" :disabled="!canEdit"></el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="" label="推送用户" min-width="180px">
+              <el-table-column prop="" :label="$t('UI.推送用户')" min-width="180px">
                 <template #default="scope">
                   <div class="add-icon" v-if="canEdit"><i class="el-icon-circle-plus-outline" @click="selectUser(scope.row,scope.$index,1)"></i></div>
                   <div>
@@ -155,7 +155,7 @@
                   </div>
                 </template>
               </el-table-column>
-              <el-table-column prop="" label="触发IO" width="" min-width="160px">
+              <el-table-column prop="" :label="$t('UI.触发IO')" width="" min-width="160px">
                 <template #default="scope">
                   <div class="add-icon" v-if="canEdit"><i class="el-icon-circle-plus-outline" @click="selectTag(scope.row,scope.$index,1)"></i></div>
                   <div class="io-out" v-for="item,index in scope.row.HaltExecPolicy" :key="index">
@@ -163,7 +163,7 @@
                     <div class="io-con">
                       <div class="io-tag">{{item.TagFullName}}</div>
                       <div class="io-value">
-                        <el-input placeholder="IO值写入设定" v-model="item.TagValue" :disabled="!canEdit"> </el-input>
+                        <el-input :placeholder="$t('UI.IO值写入设定')" v-model="item.TagValue" :disabled="!canEdit"> </el-input>
                       </div>
                     </div>
                   </div>
@@ -171,36 +171,36 @@
               </el-table-column>
               <el-table-column align="center" width="80" fixed="right" v-if="canEdit">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button circle icon="el-icon-plus" @click="addPolicy()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deletePolicy(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <el-tab-pane label="处理方式" name="second">
-            <el-table :data="formData.AlarmHandler" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-              <el-table-column prop="AlarmHandlerType" label="触发类型" min-width="120px">
+          <el-tab-pane :label="$t('UI.处理方式')" name="second">
+            <el-table :data="formData.AlarmHandler" :max-height=" $store.state.maxTableHeight- 300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+              <el-table-column prop="AlarmHandlerType" :label="$t('UI.触发类型')" min-width="120px">
                 <template #default="scope">
-                  <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.AlarmHandlerType" :disabled="!canEdit">
+                  <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.AlarmHandlerType" :disabled="!canEdit">
                     <el-option v-for="(item) in AlarmHandlerTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
                     </el-option>
                   </el-select>
                 </template>
               </el-table-column>
-              <el-table-column prop="" label="处理详情" min-width="240px">
+              <el-table-column prop="" :label="$t('UI.处理详情')" min-width="240px">
                 <template #default="scope">
                   <div v-if="scope.row.AlarmHandlerType==1010">
                     <div style="display:flex;margin-bottom:4px">
-                      <el-input placeholder="标题" v-model="scope.row.MsgTitleFormat" style="width:calc(50% - 10px);margin-right:20px" :disabled="!canEdit"> </el-input>
-                      <el-input placeholder="内容" v-model="scope.row.MsgContentFormat" style="width:calc(50% - 10px)" :disabled="!canEdit"> </el-input>
+                      <el-input :placeholder="$t('UI.标题')" v-model="scope.row.MsgTitleFormat" style="width:calc(50% - 10px);margin-right:20px" :disabled="!canEdit"> </el-input>
+                      <el-input :placeholder="$t('UI.内容')" v-model="scope.row.MsgContentFormat" style="width:calc(50% - 10px)" :disabled="!canEdit"> </el-input>
                     </div>
-                    <div class="user-title">推送用户<i class="el-icon-circle-plus-outline" @click="selectUser(scope.row,scope.$index,2)" v-if="canEdit"></i></div>
+                    <div class="user-title">{{ $t('UI.推送用户') }}<i class="el-icon-circle-plus-outline" @click="selectUser(scope.row,scope.$index,2)" v-if="canEdit"></i></div>
                     <div>
                       <div class="tag-item" v-for="item,index in scope.row.AlarmMsgToUser" :key="index">
                         <span>{{item.UserName}}</span><i class="el-icon-close" @click="clearUser(scope.row,index,2)" v-if="canEdit"></i>
@@ -209,23 +209,23 @@
                   </div>
                   <div v-if="scope.row.AlarmHandlerType==1020">
                     <div style="display:flex">
-                      <el-select placeholder="点位" v-model="scope.row.TagId" style="width:calc(50% - 10px);margin-right:20px" :disabled="!canEdit">
+                      <el-select :placeholder="$t('UI.点位')" v-model="scope.row.TagId" style="width:calc(50% - 10px);margin-right:20px" :disabled="!canEdit">
                         <el-option v-for="(item) in AllTagList1" :key="item.TagId" :value="item.TagId" :label="item.TagFullName">
                         </el-option>
                       </el-select>
-                      <el-input placeholder="IO值写入设定" v-model="scope.row.TagValue" style="width:calc(50% - 10px)" :disabled="!canEdit"> </el-input>
+                      <el-input :placeholder="$t('UI.IO值写入设定')" v-model="scope.row.TagValue" style="width:calc(50% - 10px)" :disabled="!canEdit"> </el-input>
                     </div>
                   </div>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="80" fixed="right" v-if="canEdit">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button circle icon="el-icon-plus" @click="addHandler()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deleteHandler(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -236,25 +236,25 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
-    <el-dialog class="diglog-medium" :append-to-body="false" title="用户" v-model="UserVisible" :close-on-click-modal="false">
+    <el-dialog class="diglog-medium" :append-to-body="false" :title="$t('UI.用户')" v-model="UserVisible" :close-on-click-modal="false">
       <el-form>
         <el-row class="labelno" :gutter="10">
           <el-col :span="5">
             <el-form-item>
-              <el-input v-model="UserName" clearable prefix-icon="el-icon-search" placeholder="输入用户名称"></el-input>
+              <el-input v-model="UserName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.输入用户名称')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="19">
             <el-form-item>
               <el-button icon="el-icon-search" @click="InitDialogUser">{{
-                $t("UI.Func_Search_Title")
+                $t("UI.查询")
               }}</el-button>
-              <span style="float:right;line-height:30px">已选 {{checkUserList.length}} 条</span>
+              <span style="float:right;line-height:30px">{{ $t('UI.已选') }} {{ checkUserList.length }} {{ $t('UI.条') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -264,25 +264,25 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="ReferenceUserSubmit" class="dialog-footer-sure">{{ $t("UI.Func_Reference_Title") }}</el-button>
-          <el-button @click="UserVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="ReferenceUserSubmit" class="dialog-footer-sure">{{ $t("UI.引用") }}</el-button>
+          <el-button @click="UserVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
-    <el-dialog class="diglog-medium" :append-to-body="false" title="点位" v-model="TagVisible" :close-on-click-modal="false">
+    <el-dialog class="diglog-medium" :append-to-body="false" :title="$t('UI.点位')" v-model="TagVisible" :close-on-click-modal="false">
       <el-form>
         <el-row class="labelno" :gutter="10">
           <el-col :span="5">
             <el-form-item>
-              <el-input v-model="TagFullName" clearable prefix-icon="el-icon-search" placeholder="输入点位名称"></el-input>
+              <el-input v-model="TagFullName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.输入点位名称')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="19">
             <el-form-item>
               <el-button icon="el-icon-search" @click="InitDialogTag">{{
-                $t("UI.Func_Search_Title")
+                $t("UI.查询")
               }}</el-button>
-              <span style="float:right;line-height:30px">已选 {{checkTagList.length}} 条</span>
+              <span style="float:right;line-height:30px">{{ $t('UI.已选') }} {{ checkTagList.length }} {{ $t('UI.条') }}</span>
             </el-form-item>
           </el-col>
         </el-row>
@@ -292,8 +292,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="ReferenceTagSubmit" class="dialog-footer-sure">{{ $t("UI.Func_Reference_Title") }}</el-button>
-          <el-button @click="TagVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="ReferenceTagSubmit" class="dialog-footer-sure">{{ $t("UI.引用") }}</el-button>
+          <el-button @click="TagVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -323,36 +323,36 @@ export default {
       tableData: [],
       ruleForm: {
         ParamSource: [
-          { required: true, message: "请选择参数源", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择参数源'), trigger: "change" }
         ],
         ParamSourceId: [
-          { required: true, message: "请选择参数源名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择参数源名称'), trigger: "change" }
         ],
         ParamId: [
-          { required: true, message: "请选择参数", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择参数'), trigger: "change" }
         ],
         AlarmType: [
-          { required: true, message: "请选择报警方式", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择报警方式'), trigger: "change" }
         ],
         CompareMethod: [
-          { required: true, message: "请选择报警条件", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择报警条件'), trigger: "change" }
         ],
         Threshold: [
-          { required: true, message: "请填写上限值", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写上限值'), trigger: "change" }
         ],
         AndonTypeId: [
-          { required: true, message: "请选择安灯类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择安灯类型'), trigger: "change" }
         ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      AlarmTypeList: [{ Key: 1010, Description: "仅一次" }, { Key: 1020, Description: "连续" }],
-      ParamSourceList: [{ Key: 1010, Description: "设备" }, { Key: 1020, Description: "仪表" }],
+      AlarmTypeList: [{ Key: 1010, Description: this.$t('UI.仅一次') }, { Key: 1020, Description: this.$t('UI.连续') }],
+      ParamSourceList: [{ Key: 1010, Description: this.$t('UI.设备') }, { Key: 1020, Description: this.$t('UI.仪表') }],
       AllCompareMethodList: [{ Key: 1010, Description: "＝" }, { Key: 1020, Description: "≠" }, { Key: 1030, Description: "＞" }, { Key: 1040, Description: "≥" }, { Key: 1050, Description: "＜" }, { Key: 1060, Description: "≤" }],
       CompareMethodList: [],
-      TriggerTypeList: [{ Key: 1010, Description: "时间限制" }, { Key: 1020, Description: "次数限制" }],
-      AlarmHandlerTypeList: [{ Key: 1010, Description: "消息推送" }, { Key: 1020, Description: '触发IO' }],
+      TriggerTypeList: [{ Key: 1010, Description: this.$t('UI.时间限制') }, { Key: 1020, Description: this.$t('UI.次数限制') }],
+      AlarmHandlerTypeList: [{ Key: 1010, Description: this.$t('UI.消息推送') }, { Key: 1020, Description: this.$t('UI.触发IO') }],
       EqList: [],
       MeterList: [],
       selectPolicyIndex: "",
@@ -431,7 +431,7 @@ export default {
       if (this.formData.AndonTypeId && this.formData.ParamSourceId) {
         this.getAndonList(this.formData.AndonTypeId, this.formData.ParamSourceId).then(res => {
           if (res.length > 0) {
-            this.$message.error("当前设备在当前安灯类型下已存在报警设置")
+            this.$message.error(this.$t('UI.当前设备在当前安灯类型下已存在报警设置'))
             this.formData.AndonTypeId = ""
           }
         })
@@ -492,19 +492,19 @@ export default {
       const formatTime = (num) => (num < 10 ? '0' + num : num);
       let str = ""
       if (days > 0) {
-        str = str + days + "天 "
+        str = str + days + this.$t('UI.天')
       }
       if (hours > 0) {
-        str = str + hours + "时 "
+        str = str + hours + this.$t('UI.时')
       }
       if (minutes > 0) {
-        str = str + minutes + "分 "
+        str = str + minutes + this.$t('UI.分')
       }
       if (remainingSeconds > 0) {
-        str = str + remainingSeconds + "秒 "
+        str = str + remainingSeconds + this.$t('UI.秒')
       }
       if (str == "") {
-        str = "0秒"
+        str = this.$t('UI.0秒')
       }
       // 组合为DD:HH:MM:SS格式
       return str
@@ -534,7 +534,7 @@ export default {
       if (this.formData.AndonTypeId && this.formData.ParamSourceId) {
         this.getAndonList(this.formData.AndonTypeId, this.formData.ParamSourceId).then(res => {
           if (res.length > 0) {
-            this.$message.error("当前设备在当前安灯类型下已存在报警设置")
+            this.$message.error(this.$t('UI.当前设备在当前安灯类型下已存在报警设置'))
             this.formData.ParamSourceId = ""
           }
         })
@@ -892,7 +892,7 @@ export default {
         var url = '/api/Alarming/DeleteAlarmById';
         doc.$http.get(url, { 'id': row.AlarmId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.InitData();
           }
           else {
@@ -910,7 +910,7 @@ export default {
       var doc = this;
       this.canEdit = false;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.formData = {}
@@ -954,7 +954,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.formData = {}
@@ -1069,16 +1069,16 @@ export default {
           delete formData.AndonTypeId
           for (let i = 0; i < formData.AlarmPolicy.length; i++) {
             if (!formData.AlarmPolicy[i].TriggerType) {
-              this.$message.warning("请选择触发类型")
+              this.$message.warning(this.$t('UI.请选择触发类型'))
               return
             }
             if (!formData.AlarmPolicy[i].TriggerThreshold) {
-              this.$message.warning("请填写上限值")
+              this.$message.warning(this.$t('UI.请填写上限值'))
               return
             }
             for (let j = 0; j < formData.AlarmPolicy[i].HaltExecPolicy.length; j++) {
               if (!formData.AlarmPolicy[i].HaltExecPolicy[j].TagValue) {
-                this.$message.warning("请填写报警策略IO值")
+                this.$message.warning(this.$t('UI.请填写报警策略IO值'))
                 return
               }
             }
@@ -1087,16 +1087,16 @@ export default {
           let arrAlarmMsgHandler = []
           for (let i = 0; i < formData.AlarmHandler.length; i++) {
             if (!formData.AlarmHandler[i].AlarmHandlerType) {
-              this.$message.warning("请选择触发类型")
+              this.$message.warning(this.$t('UI.请选择触发类型'))
               return
             }
             if (formData.AlarmHandler[i].AlarmHandlerType == 1010) {//消息推送
               if (!formData.AlarmHandler[i].MsgTitleFormat) {
-                this.$message.warning("请填写处理方式为消息推送的标题")
+                this.$message.warning(this.$t('UI.请填写处理方式为消息推送的标题'))
                 return
               }
               if (!formData.AlarmHandler[i].MsgContentFormat) {
-                this.$message.warning("请填写处理方式为消息推送的内容")
+                this.$message.warning(this.$t('UI.请填写处理方式为消息推送的内容'))
                 return
               }
               arrAlarmMsgHandler.push({
@@ -1110,11 +1110,11 @@ export default {
             }
             if (formData.AlarmHandler[i].AlarmHandlerType == 1020) {//IO触发
               if (!formData.AlarmHandler[i].TagId) {
-                this.$message.warning("请选择处理方式的点位")
+                this.$message.warning(this.$t('UI.请选择处理方式的点位'))
                 return
               }
               if (!formData.AlarmHandler[i].TagValue) {
-                this.$message.warning("请填写处理方式的IO值写入设定")
+                this.$message.warning(this.$t('UI.请填写处理方式的IO值写入设定'))
                 return
               }
               arrAlarmIoHandler.push({
@@ -1133,7 +1133,7 @@ export default {
           this.$http.post(url1, JSON.stringify(formData)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitData();
             } else {
@@ -1160,7 +1160,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
       this.ParamList = [];
       this.CompareMethodList = this.AllCompareMethodList

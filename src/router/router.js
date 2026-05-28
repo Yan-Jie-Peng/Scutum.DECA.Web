@@ -28,7 +28,7 @@ const routes = [
         name: "home",
         component: () => import(/* webpackChunkName: "other" */ '../page/MES/home.vue'),
         meta: {
-          title: '首页', noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
+          title: 'UI.首页', noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
         },
       },
     ],
@@ -52,12 +52,12 @@ const routes = [
       {
         path: '/WorkingCalendar',
         component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/WorkingCalendar.vue'),
-        meta: { title: '工作日历' },
+        meta: { title: 'UI.工作日历' },
       },
       {
         path: '/PlanScheduling',
         component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/PlanScheduling.vue'),
-        meta: { title: '排产排程' },
+        meta: { title: 'UI.排产排程' },
       },
     ]
   },
@@ -70,23 +70,23 @@ const routes = [
       {
         path: '/MfgOrder',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/MfgOrder.vue'),
-        meta: { title: '生产订单' },
+        meta: { title: 'UI.生产订单' },
       },
       {
         path: '/WorkOrder',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkOrder/WorkOrder.vue'),
-        meta: { title: '生产工单' },
+        meta: { title: 'UI.生产工单' },
       },
 
       {
         path: '/WorkCpltOrder',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkCpltOrder.vue'),
-        meta: { title: '完工报产' },
+        meta: { title: 'UI.完工报产' },
       },
       {
         path: '/WorkOrderScheduling',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkOrder/WorkOrderScheduling.vue'),
-        meta: { title: '生产排班' },
+        meta: { title: 'UI.生产排班' },
       },
 
 
@@ -101,27 +101,27 @@ const routes = [
       {
         path: '/OnsiteStorageZone',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStorageZone.vue'),
-        meta: { title: '线边库' },
+        meta: { title: 'UI.线边库' },
       },
       {
         path: '/OnsiteStorageMateriaDef',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStorageMateriaDef.vue'),
-        meta: { title: '物料存储区' },
+        meta: { title: 'UI.物料存储区' },
       },
       {
         path: '/MaterialReq',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialReq.vue'),
-        meta: { title: '物料需求' },
+        meta: { title: 'UI.物料需求' },
       },
       {
         path: '/OnsiteStockRecord',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStockRecord.vue'),
-        meta: { title: '领料' },
+        meta: { title: 'UI.领料' },
       },
       {
         path: '/OnsiteCurrentStock',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteCurrentStock.vue'),
-        meta: { title: '现存量' },
+        meta: { title: 'UI.现存量' },
       },
     ]
   },
@@ -134,42 +134,42 @@ const routes = [
       {
         path: '/Process',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Process.vue'),
-        meta: { title: '工艺路线' },
+        meta: { title: 'UI.工艺路线' },
       },
       {
         path: '/Bom',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Bom.vue'),
-        meta: { title: '物料清单' },
+        meta: { title: 'UI.物料清单' },
       },
       {
         path: '/Recipe',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Recipe.vue'),
-        meta: { title: '配方' },
+        meta: { title: 'UI.配方' },
       },
       {
         path: '/RecipeSet',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/RecipeSet.vue'),
-        meta: { title: '配方详情', noRequireAuth: true },
+        meta: { title: 'UI.配方详情', noRequireAuth: true },
       },
       {
         path: '/Procedure',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Procedure.vue'),
-        meta: { title: '程式' },
+        meta: { title: 'UI.程式' },
       },
       {
         path: '/Routing',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Routing.vue'),
-        meta: { title: '工艺路线' },
+        meta: { title: 'UI.工艺路线' },
       },
       {
         path: '/RoutingSet',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/RoutingSet.vue'),
-        meta: { title: '工艺路线流程' },
+        meta: { title: 'UI.工艺路线流程' },
       },
       {
         path: '/Sop',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Sop.vue'),
-        meta: { title: '作业指导书' },
+        meta: { title: 'UI.作业指导书' },
       },]
   },
   //模具管理
@@ -181,97 +181,97 @@ const routes = [
       {
         path: '/Mold',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/Mold.vue'),
-        meta: { title: '模具信息' },
+        meta: { title: 'UI.模具信息' },
       },
       {
         path: '/MoldPosition',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldPosition.vue'),
-        meta: { title: '模具位置' },
+        meta: { title: 'UI.模具位置' },
       },
       {
         path: '/MoldMonitor',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldMonitor.vue'),
-        meta: { title: '模具监控' },
+        meta: { title: 'UI.模具监控' },
       },
       {
         path: '/MoldUsagePlan',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldUseRecord.vue'),
-        meta: { title: '模具使用计划' },
+        meta: { title: 'UI.模具使用计划' },
       }, {
         path: '/MoldInspectionItem',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldInspectionItem.vue'),
-        meta: { title: '检查项目' },
+        meta: { title: 'UI.检查项目' },
       }, {
         path: '/MoldInspectionSpec',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldInspectionSpec.vue'),
-        meta: { title: '检查规程' },
+        meta: { title: 'UI.检查规程' },
       }, {
         path: '/MoldInspectionOrder',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldInspectionOrder.vue'),
-        meta: { title: '检查单' },
+        meta: { title: 'UI.检查单' },
       }, {
         path: '/MoldStockInit',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldStockRecord.vue'),
-        meta: { title: '初始化' },
+        meta: { title: 'UI.初始化' },
       }, {
         path: '/MoldStockIn',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldStockRecordIn.vue'),
-        meta: { title: '入库' },
+        meta: { title: 'UI.入库' },
       }, {
         path: '/MoldStockOut',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldStockRecordOut.vue'),
-        meta: { title: '出库' },
+        meta: { title: 'UI.出库' },
       },
       {
         path: '/MoldFailure',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldFailure.vue'),
-        meta: { title: '故障档案' },
+        meta: { title: 'UI.故障档案' },
       }, {
         path: '/MoldMaintenanceItem',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldMaintenanceItem.vue'),
-        meta: { title: '保养项目' },
+        meta: { title: 'UI.保养项目' },
       }, {
         path: '/MoldMaintenanceSpec',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldMaintenanceSpec.vue'),
-        meta: { title: '保养规程' },
+        meta: { title: 'UI.保养规程' },
       },
       {
         path: '/MoldMaintenanceOrder',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldMaintenanceOrder.vue'),
-        meta: { title: '保养单' },
+        meta: { title: 'UI.保养单' },
       },
       {
         path: '/MoldMaintenanceRecord',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldMaintenanceRecord.vue'),
-        meta: { title: '模具维保记录' },
+        meta: { title: 'UI.模具维保记录' },
       },
       {
         path: '/MoldRepairRequest',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldRepairRequisitionOrder.vue'),
-        meta: { title: '维修申请单' },
+        meta: { title: 'UI.维修申请单' },
       },
       {
         path: '/MoldRepairOrder',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldRepairOrder.vue'),
-        meta: { title: '维修单' },
+        meta: { title: 'UI.维修单' },
       },
       {
         path: '/MoldFailureDeclare',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldFailureDeclareRecord.vue'),
-        meta: { title: '故障申报' },
+        meta: { title: 'UI.故障申报' },
       },
       {
         path: '/MoldResume',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldResume.vue'),
         meta: {
-          title: '模具履历',
+          title: 'UI.模具履历',
           noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
         },
       },
       {
         path: '/MoldStockInOutRecord',
         component: () => import(/* webpackChunkName: "MoldManagement" */ '../page/MES/MoldManagement/MoldStockInOutRecord.vue'),
-        meta: { title: '出入库台账' },
+        meta: { title: 'UI.出入库台账' },
       },]
   },
   // 设备管理
@@ -282,107 +282,107 @@ const routes = [
     children: [{
       path: '/Equipment',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Equipment/Equipment.vue'),
-      meta: { title: '设备信息' },
+      meta: { title: 'UI.设备信息' },
     }, {
       path: '/EquipmentSet',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentSet.vue'),
-      meta: { title: '设备详情' },
+      meta: { title: 'UI.设备详情' },
     }, {
       path: '/EquipmentSetShow',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentSet.vue'),
-      meta: { title: '设备查看' },
+      meta: { title: 'UI.设备查看' },
     }, {
       path: '/EquipmentGroup',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentGroup.vue'),
-      meta: { title: '设备组' },
+      meta: { title: 'UI.设备组' },
     }, {
       path: '/EquipmentFailure',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentFailure.vue'),
-      meta: { title: '故障信息' },
+      meta: { title: 'UI.故障信息' },
     }, {
       path: '/EquipmentInspectionSpecification',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionSpecification.vue'),
-      meta: { title: '点检规格书' },
+      meta: { title: 'UI.点检规格书' },
     }, {
       path: '/EquipmentInspectionOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionOrder.vue'),
-      meta: { title: '点检单' },
+      meta: { title: 'UI.点检单' },
     }, {
       path: '/EquipmentInspectionOrderPlan',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionOrderPlan.vue'),
-      meta: { title: '点检计划' },
+      meta: { title: 'UI.点检计划' },
     }, {
       path: '/EquipmentMaintenanceSpecification',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentMaintenanceSpecification.vue'),
-      meta: { title: '维保规格书' },
+      meta: { title: 'UI.维保规格书' },
     }, {
       path: '/EquipmentMaintenanceOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentMaintenanceOrder.vue'),
-      meta: { title: '维保单' },
+      meta: { title: 'UI.维保单' },
     }, {
       path: '/EquipmentMaintenanceOrderPlan',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentMaintenanceOrderPlan.vue'),
-      meta: { title: '维保计划' },
+      meta: { title: 'UI.维保计划' },
     }, {
       path: '/EquipmentRepairRequisitionOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentRepairRequisitionOrder.vue'),
-      meta: { title: '维修申请' },
+      meta: { title: 'UI.维修申请' },
     }, {
       path: '/EquipmentRepairOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentRepairOrder.vue'),
-      meta: { title: '维修单' },
+      meta: { title: 'UI.维修单' },
     }, {
       path: '/EquipmentPartInfo',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/SpareParts.vue'),
-      meta: { title: '备件信息' },
+      meta: { title: 'UI.备件信息' },
     }, {
       path: '/ProductionLine',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/ProductionLine.vue'),
-      meta: { title: '产线' },
+      meta: { title: 'UI.产线' },
     }, {
       path: '/ProductionLineRecycle',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/ProductionLineRecycle.vue'),
-      meta: { title: '产线回收站' },
+      meta: { title: 'UI.产线回收站' },
     }, {
       path: '/EquipmentMonitor',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentMonitor.vue'),
-      meta: { title: '设备监控' },
+      meta: { title: 'UI.设备监控' },
     }, {
       path: '/EquipmentParamsChange',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentParamsChange.vue'),
-      meta: { title: '参数变更记录' },
+      meta: { title: 'UI.参数变更记录' },
     }, {
       path: '/EquipmentAlarm',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentAlarm.vue'),
-      meta: { title: '设备报警记录' },
+      meta: { title: 'UI.设备报警记录' },
     }, {
       path: '/EquipmentProduction',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentProduction.vue'),
-      meta: { title: '设备产量统计' },
+      meta: { title: 'UI.设备产量统计' },
     }, {
       path: '/EquipmentRunningList',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentRunningList.vue'),
-      meta: { title: '设备运行统计' },
+      meta: { title: 'UI.设备运行统计' },
     }, {
       path: '/EquipmentRunningRecord',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentRunningRecord.vue'),
-      meta: { title: '设备运行记录' },
+      meta: { title: 'UI.设备运行记录' },
     }, {
       path: '/EquipmentEnergyRecord',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentEnergyRecord.vue'),
-      meta: { title: '设备能耗统计' },
+      meta: { title: 'UI.设备能耗统计' },
     }, {
       path: '/ProcessRecord',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/ProcessRecord.vue'),
-      meta: { title: '成品工艺记录' },
+      meta: { title: 'UI.成品工艺记录' },
     }, {
       path: '/EquipmentProductionAndEnergy',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentProductionAndEnergy.vue'),
-      meta: { title: '产量能耗明细' },
+      meta: { title: 'UI.产量能耗明细' },
     }, {
       path: '/EquipmentDebug',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Equipment/EquipmentDebug.vue'),
-      meta: { title: '设备调机' },
+      meta: { title: 'UI.设备调机' },
     }]
   },
   //工具管理 
@@ -393,27 +393,27 @@ const routes = [
     children: [{
       path: '/Tool',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/Tool.vue'),
-      meta: { title: '工具档案' },
+      meta: { title: 'UI.工具档案' },
     },
     {
       path: '/ToolingStockInRecord',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingStockInRecord.vue'),
-      meta: { title: '工具入库' },
+      meta: { title: 'UI.工具入库' },
     },
     {
       path: '/ToolingStockOutRecord',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingStockOutRecord.vue'),
-      meta: { title: '工具出库' },
+      meta: { title: 'UI.工具出库' },
     },
     {
       path: '/ToolingCurrentStock',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingCurrentStock.vue'),
-      meta: { title: '工具现存量' },
+      meta: { title: 'UI.工具现存量' },
     },
     {
       path: '/ToolingStockRecord',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingStockRecord.vue'),
-      meta: { title: '工具台账' },
+      meta: { title: 'UI.工具台账' },
     },
     ]
   },
@@ -426,80 +426,80 @@ const routes = [
       {
         path: '/PhysicalModel',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/PhysicalModel.vue'),
-        meta: { title: '工厂模型' },
+        meta: { title: 'UI.工厂模型' },
       },
       {
         path: '/Enterprise',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Enterprise.vue'),
-        meta: { title: '企业' },
+        meta: { title: 'UI.企业' },
       },
       {
         path: '/Site',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Site.vue'),
-        meta: { title: '工厂' },
+        meta: { title: 'UI.工厂' },
       },
       {
         path: '/Area',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Area.vue'),
-        meta: { title: '区域' },
+        meta: { title: 'UI.区域' },
       },
       {
         path: '/Inventory',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Inventory/Inventory.vue'),
-        meta: { title: '存货' },
+        meta: { title: 'UI.存货' },
       },
       {
         path: '/InventorySet',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Inventory/InventorySet.vue'),
-        meta: { title: '存货详情', noRequireAuth: true },
+        meta: { title: 'UI.存货详情', noRequireAuth: true },
       },
       {
         path: '/Customer',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Customer.vue'),
-        meta: { title: '客户' },
+        meta: { title: 'UI.客户' },
       },
       {
         path: '/Supplier',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Supplier.vue'),
-        meta: { title: '供应商' },
+        meta: { title: 'UI.供应商' },
       },
       {
         path: '/Unit',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Unit.vue'),
-        meta: { title: '单位' },
+        meta: { title: 'UI.单位' },
       },
       {
         path: '/WorkCenter',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/WorkCenter.vue'),
-        meta: { title: '生产中心' },
+        meta: { title: 'UI.生产中心' },
       }, {
         path: '/WarehousePosition',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/WarehouseLocation.vue'),
-        meta: { title: '库位' },
+        meta: { title: 'UI.库位' },
       }, {
         path: '/Warehouse',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Warehouse.vue'),
-        meta: { title: '仓库' },
+        meta: { title: 'UI.仓库' },
       }, {
         path: '/Position',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Position.vue'),
-        meta: { title: '货位' },
+        meta: { title: 'UI.货位' },
       }, {
         path: '/WorkShift',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/WorkShift.vue'),
-        meta: { title: '班次' },
+        meta: { title: 'UI.班次' },
       }, {
         path: '/WorkGroup',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/WorkGroup.vue'),
-        meta: { title: '班组' },
+        meta: { title: 'UI.班组' },
       }, {
         path: '/Department',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Department.vue'),
-        meta: { title: '部门' },
+        meta: { title: 'UI.部门' },
       }, {
         path: '/StorageZone',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/StorageZone.vue'),
-        meta: { title: '存储区' },
+        meta: { title: 'UI.存储区' },
       },
     ],
   },
@@ -513,20 +513,20 @@ const routes = [
       {
         path: '/DataLink',
         component: () => import(/* webpackChunkName: "IIOT" */ '../page/MES/IIOT/DataCollection.vue'),
-        meta: { title: '通讯连接' },
+        meta: { title: 'UI.通讯连接' },
       },
       {
         path: '/DataMonitor',
         component: () => import(/* webpackChunkName: "IIOT" */ '../page/MES/IIOT/DataMonitor.vue'),
-        meta: { title: '在线诊断' },
+        meta: { title: 'UI.在线诊断' },
       }, {
         path: '/ServiceDiagnosis',
         component: () => import(/* webpackChunkName: "IIOT" */ '../page/MES/IIOT/ServiceDiagnosis.vue'),
-        meta: { title: '服务诊断' },
+        meta: { title: 'UI.服务诊断' },
       }, {
         path: '/iiotLog',
         component: () => import(/* webpackChunkName: "IIOT" */ '../page/MES/IIOT/iiotLog.vue'),
-        meta: { title: '采集日志' },
+        meta: { title: 'UI.采集日志' },
       },
     ]
   },
@@ -539,129 +539,129 @@ const routes = [
       {
         path: '/User',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/User.vue'),
-        meta: { title: '用户列表' },
+        meta: { title: 'UI.用户列表' },
       },
       {
         path: '/Authority',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Authority.vue'),
-        meta: { title: '菜单权限' },
+        meta: { title: 'UI.菜单权限' },
       },
       {
         path: '/AclMenuManagementSet',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/AclMenuManagementSet.vue'),
-        meta: { title: '菜单权限详情', noRequireAuth: true },
+        meta: { title: 'UI.菜单权限详情', noRequireAuth: true },
       },
       {
         path: '/AclFunctionManagement',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/AclFunctionManagement.vue'),
-        meta: { title: '功能权限' },
+        meta: { title: 'UI.功能权限' },
       },
       {
         path: '/AclFunctionManagementSet',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/AclFunctionManagementSet.vue'),
-        meta: { title: '功能权限详情', noRequireAuth: true },
+        meta: { title: 'UI.功能权限详情', noRequireAuth: true },
       },
       {
         path: '/AclWorkManagement',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/AclWorkManagement.vue'),
-        meta: { title: '工作域权限' },
+        meta: { title: 'UI.工作域权限' },
       },
       {
         path: '/AclWorkManagementSet',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/AclWorkManagementSet.vue'),
-        meta: { title: '工作域权限详情' },
+        meta: { title: 'UI.工作域权限详情' },
       },
       {
         path: '/SystemMsgSetting',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/SystemMsgSetting.vue'),
-        meta: { title: '系统消息设置' },
+        meta: { title: 'UI.系统消息设置' },
       },
       {
         path: '/OrderNo',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/OrderNo.vue'),
-        meta: { title: '单据号设置' },
+        meta: { title: 'UI.单据号设置' },
       },
       {
         path: '/Owner',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Owner.vue'),
-        meta: { title: '所有者' },
+        meta: { title: 'UI.所有者' },
       },
       {
         path: '/Role',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Role.vue'),
-        meta: { title: '角色管理' },
+        meta: { title: 'UI.角色管理' },
       },
 
       {
         path: '/Navigation',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Navigation.vue'),
-        meta: { title: '菜单管理', noRequireAuth: true },
+        meta: { title: 'UI.菜单管理', noRequireAuth: true },
       },
       {
         path: '/NavigationSetAdmin',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/NavigationSet.vue'),
-        meta: { title: '菜单管理设置', noRequireAuth: true },
+        meta: { title: 'UI.菜单管理设置', noRequireAuth: true },
       },
       {
         path: '/Dictionary',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Dictionary.vue'),
-        meta: { title: '用户字典' },
+        meta: { title: 'UI.用户字典' },
       },
       {
         path: '/SystemSetting',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/SystemSetting.vue'),
-        meta: { title: '系统设置' },
+        meta: { title: 'UI.系统设置' },
       },
       {
         path: '/OperateLog',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/OperateLog.vue'),
-        meta: { title: '操作日志' },
+        meta: { title: 'UI.操作日志' },
       },
       {
         path: '/LoginLog',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/LoginLog.vue'),
-        meta: { title: '登录日志' },
+        meta: { title: 'UI.登录日志' },
       },
       {
         path: '/SystemMessage',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/SystemMessage.vue'),
-        meta: { title: '系统消息' },
+        meta: { title: 'UI.系统消息' },
       },
       {
         path: '/K3ERPSync',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/K3ERPSync.vue'),
-        meta: { title: '一键同步' },
+        meta: { title: 'UI.一键同步' },
       },
 
       {
         path: '/Subtitle',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Subtitle.vue'),
-        meta: { title: '滚动字幕' },
+        meta: { title: 'UI.滚动字幕' },
       },
       {
         path: '/SystemDictionary',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/SystemDictionary.vue'),
-        meta: { title: '系统字典' },
+        meta: { title: 'UI.系统字典' },
       },
       {
         path: '/MailServer',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/MailServer.vue'),
-        meta: { title: '邮箱服务' },
+        meta: { title: 'UI.邮箱服务' },
       },
       {
         path: '/BackupStrategy',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/BackupStrategy.vue'),
-        meta: { title: '数据库备份策略' },
+        meta: { title: 'UI.数据库备份策略' },
       },
       {
         path: '/Prop',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/PropManagement.vue'),
-        meta: { title: '属性设置' },
+        meta: { title: 'UI.属性设置' },
       },
       {
         path: '/Param',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/ParamManagement.vue'),
-        meta: { title: '参数设置' },
+        meta: { title: 'UI.参数设置' },
       },
 
     ],
@@ -676,17 +676,17 @@ const routes = [
   //     {
   //       path: '/ReportList',
   //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportList.vue'),
-  //       meta: { title: '报告模板' },
+  //       meta: { title: 'UI.报告模板' },
   //     },
   //     {
   //       path: '/ReportSet',
   //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportSet.vue'),
-  //       meta: { title: '报告模板配置', noRequireAuth: true },
+  //       meta: { title: 'UI.报告模板配置', noRequireAuth: true },
   //     },
   //     {
   //       path: '/ReportPolicy',
   //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportPolicy.vue'),
-  //       meta: { title: '报告策略' },
+  //       meta: { title: 'UI.报告策略' },
   //     },
   //   ]
   // },
@@ -699,12 +699,12 @@ const routes = [
       {
         path: '/PrintReport',
         component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/PrintReport.vue'),
-        meta: { title: '标签打印' },
+        meta: { title: 'UI.标签打印' },
       },
       {
         path: '/ReportSet',
         component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/ReportSet.vue'),
-        meta: { title: '标签打印配置', noRequireAuth: true },
+        meta: { title: 'UI.标签打印配置', noRequireAuth: true },
       },
 
     ]
@@ -718,7 +718,7 @@ const routes = [
       {
         path: '/SystemLicense',
         component: () => import(/* webpackChunkName: "System" */ '../page/MES/System/LicenseSet.vue'),
-        meta: { title: '系统授权', noRequireAuth: true },
+        meta: { title: 'UI.系统授权', noRequireAuth: true },
       },
     ]
   },
@@ -728,7 +728,7 @@ const routes = [
     name: "/LicenseImport",
     component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/System/LicenseImport.vue'),
     meta: {
-      title: '导入授权文件',
+      title: 'UI.导入授权文件',
       noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
     },
   },
@@ -738,7 +738,7 @@ const routes = [
     name: "/Report",
     component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/Report.vue'),
     meta: {
-      title: '报告下载',
+      title: 'UI.报告下载',
       noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
     },
   },
@@ -751,12 +751,12 @@ const routes = [
       {
         path: '/AndonPolicy',
         component: () => import(/* webpackChunkName: "Andon" */ '../page/MES/Andon/RequestSet.vue'),
-        meta: { title: '安灯策略' },
+        meta: { title: 'UI.安灯策略' },
       },
       {
         path: '/AndonRecord',
         component: () => import(/* webpackChunkName: "Andon" */ '../page/MES/Andon/Request.vue'),
-        meta: { title: '安灯记录' },
+        meta: { title: 'UI.安灯记录' },
       },
     ]
   },
@@ -769,13 +769,13 @@ const routes = [
       {
         path: '/Dashboard',
         component: () => import(/* webpackChunkName: "Alarm" */ '../page/MES/Dashboard/DashboardList.vue'),
-        meta: { title: '大屏看板' },
+        meta: { title: 'UI.大屏看板' },
       },
       {
         path: '/DashboardConfig',
         component: () => import(/* webpackChunkName: "Alarm" */ '../page/MES/Dashboard/DashboardConfig.vue'),
         meta: {
-          title: '看板配置', noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
+          title: 'UI.看板配置', noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
         },
       },
     ]
@@ -789,140 +789,140 @@ const routes = [
       {
         path: '/Energy',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Energy.vue'),
-        meta: { title: '能源介质' },
+        meta: { title: 'UI.能源介质' },
       },
       {
         path: '/Meter',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Meter.vue'),
-        meta: { title: '仪表' },
+        meta: { title: 'UI.仪表' },
       },
       {
         path: '/MeterManualRecord',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/MeterManualRecord.vue'),
-        meta: { title: '手工抄表' },
+        meta: { title: 'UI.手工抄表' },
       },
       {
         path: '/EnergyPrice',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyPrice.vue'),
-        meta: { title: '能源计价' },
+        meta: { title: 'UI.能源计价' },
       },
       {
         path: '/EnergyStage',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyStage.vue'),
-        meta: { title: '能源阶段' },
+        meta: { title: 'UI.能源阶段' },
       },
       {
         path: '/EnergyScada',
         name: "EnergyScada",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyScada.vue'),
-        meta: { title: '能源监控' },
+        meta: { title: 'UI.能源监控' },
       },
       {
         path: '/EnergyScadaConfig',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyScadaConfig.vue'),
-        meta: { title: '监控绘制', noRequireAuth: true },
+        meta: { title: 'UI.监控绘制', noRequireAuth: true },
       },
       {
         path: '/EnergyPerformance',
         name: "EnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/EnergyPerformance.vue'),
-        meta: { title: '多级能耗' },
+        meta: { title: 'UI.多级能耗' },
       },
       {
         path: '/EquipmentEnergyPerformance',
         name: "EquipmentEnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/EquipmentEnergyPerformance.vue'),
-        meta: { title: '设备能耗' },
+        meta: { title: 'UI.设备能耗' },
       },
       {
         path: '/AreaEnergyPerformance',
         name: "AreaEnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/AreaEnergyPerformance.vue'),
-        meta: { title: '区域能耗' },
+        meta: { title: 'UI.区域能耗' },
       },
       {
         path: '/WorkCenterEnergyPerformance',
         name: "WorkCenterEnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/WorkCenterEnergyPerformance.vue'),
-        meta: { title: '生产中心能耗' },
+        meta: { title: 'UI.生产中心能耗' },
       },
       {
         path: '/ProductEnergyPerformance',
         name: "ProductEnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/ProductEnergyPerformance.vue'),
-        meta: { title: '产品能耗' },
+        meta: { title: 'UI.产品能耗' },
       },
       {
         path: '/WorkShiftEnergyPerformance',
         name: "WorkShiftEnergyPerformance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Performance/WorkShiftEnergyPerformance.vue'),
-        meta: { title: '班次能耗' },
+        meta: { title: 'UI.班次能耗' },
       },
       {
         path: '/EnergyOverview',
         name: "EnergyOverview",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyOverview.vue'),
-        meta: { title: '能源概况', },
+        meta: { title: 'UI.能源概况', },
       },
 
       {
         path: '/MeterHistory',
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/MeterHistory.vue'),
-        meta: { title: '仪表计量' },
+        meta: { title: 'UI.仪表计量' },
       },
       {
         path: '/EnergyConsumptionAnalysis',
         name: "EnergyConsumptionAnalysis",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/EnergyConsumptionAnalysis.vue'),
-        meta: { title: '多级能耗分析' },
+        meta: { title: 'UI.多级能耗分析' },
       },
       {
         path: '/AreaEnergyConsumptionAnalysis',
         name: "AreaEnergyConsumptionAnalysis",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/AreaEnergyConsumptionAnalysis.vue'),
-        meta: { title: '区域能耗分析' },
+        meta: { title: 'UI.区域能耗分析' },
       },
       {
         path: '/WorkCenterEnergyConsumptionAnalysis',
         name: "WorkCenterEnergyConsumptionAnalysis",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/WorkCenterEnergyConsumptionAnalysis.vue'),
-        meta: { title: '生产中心能耗分析' },
+        meta: { title: 'UI.生产中心能耗分析' },
       },
       {
         path: '/EquipmentEnergyConsumptionAnalysis',
         name: "EquipmentEnergyConsumptionAnalysis",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/EquipmentEnergyConsumptionAnalysis.vue'),
-        meta: { title: '设备能耗分析' },
+        meta: { title: 'UI.设备能耗分析' },
       },
       {
         path: '/ProductEnergyConsumptionAnalysis',
         name: "ProductEnergyConsumptionAnalysis",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/ProductEnergyConsumptionAnalysis.vue'),
-        meta: { title: '产品能耗分析' },
+        meta: { title: 'UI.产品能耗分析' },
       },
       {
         path: '/EnergyBalance',
         name: "EnergyBalance",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Analysis/EnergyBalance.vue'),
-        meta: { title: '能源平衡分析' },
+        meta: { title: 'UI.能源平衡分析' },
       },
       {
         path: '/IndicatorPhysical',
         name: "IndicatorPhysical",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Indicator/IndicatorPhysical.vue'),
-        meta: { title: '多级能耗指标' },
+        meta: { title: 'UI.多级能耗指标' },
       },
       {
         path: '/IndicatorPhysicalToProduct',
         name: "IndicatorPhysicalToProduct",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Indicator/IndicatorPhysicalToProduct.vue'),
-        meta: { title: '产品能耗指标' },
+        meta: { title: 'UI.产品能耗指标' },
       },
       {
         path: '/EnergyConsumptionPrediction',
         name: "EnergyConsumptionPrediction",
         component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/Prediction/EnergyConsumptionPrediction.vue'),
-        meta: { title: '能耗预测' },
+        meta: { title: 'UI.能耗预测' },
       },
     ]
   },
@@ -935,51 +935,51 @@ const routes = [
       {
         path: '/Sip',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Sip.vue'),
-        meta: { title: '质检规格书' },
+        meta: { title: 'UI.质检规格书' },
       }, {
         path: '/InspOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspOrder.vue'),
-        meta: { title: '检验单' },
+        meta: { title: 'UI.检验单' },
       }, {
         path: '/SipBizType',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipBizType.vue'),
-        meta: { title: 'Sip业务类型' },
+        meta: { title: 'UI.Sip业务类型' },
       }, {
         path: '/InspDefect',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspDefect.vue'),
-        meta: { title: '不良原因' },
+        meta: { title: 'UI.不良原因' },
       }, {
         path: '/InspItem',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspItem.vue'),
-        meta: { title: '检验项目' },
+        meta: { title: 'UI.检验项目' },
       }, {
         path: '/AqlStandard',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/AqlStandard.vue'),
-        meta: { title: 'AQL标准' },
+        meta: { title: 'UI.AQL标准' },
       }, {
         path: '/SamplingPlan',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SamplingPlan.vue'),
-        meta: { title: '抽样计划' },
+        meta: { title: 'UI.抽样计划' },
       }, {
         path: '/SipParam',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipParam.vue'),
-        meta: { title: '质检项目' },
+        meta: { title: 'UI.质检项目' },
       }, {
         path: '/YieldAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/YieldAnalysis.vue'),
-        meta: { title: '良率分析' },
+        meta: { title: 'UI.良率分析' },
       }, {
         path: '/StatisticalProcessAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
-        meta: { title: '统计过程分析' },
+        meta: { title: 'UI.统计过程分析' },
       }, {
         path: '/YieldAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/YieldAnalysis.vue'),
-        meta: { title: '良率分析' },
+        meta: { title: 'UI.良率分析' },
       }, {
         path: '/StatisticalProcessAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
-        meta: { title: '统计过程分析' },
+        meta: { title: 'UI.统计过程分析' },
       },
     ]
   },
@@ -992,12 +992,12 @@ const routes = [
       {
         path: '/Alarm',
         component: () => import(/* webpackChunkName: "Alarm" */ '../page/MES/Alarm/Alarm.vue'),
-        meta: { title: '报警设置' },
+        meta: { title: 'UI.报警设置' },
       },
       {
         path: '/AlarmRecord',
         component: () => import(/* webpackChunkName: "Alarm" */ '../page/MES/Alarm/AlarmRecord.vue'),
-        meta: { title: '报警记录' },
+        meta: { title: 'UI.报警记录' },
       },
     ]
   },
@@ -1013,7 +1013,7 @@ const routes = [
     path: '/EnergyScadaView',
     component: () => import(/* webpackChunkName: "Energy" */ '../page/MES/Energy/EnergyScadaView.vue'),
     meta: {
-      title: 'EnergyScadaView',
+      title: 'UI.能源监控',
       noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
     },
   },

@@ -28,23 +28,23 @@
           </div>
           <div style="width:calc(100% - 240px)">
             <el-descriptions class="description" title="" :column="3">
-              <el-descriptions-item label="企业编码:">{{EnterpriseForm.EnterpriseCode}}</el-descriptions-item>
-              <el-descriptions-item label="企业名称:">{{EnterpriseForm.EnterpriseName}}</el-descriptions-item>
-              <el-descriptions-item label="企业简称:">{{EnterpriseForm.EnterpriseShortName}}</el-descriptions-item>
-              <el-descriptions-item label="公司标语:" :span="3">{{EnterpriseForm.EnterpriseSlogan}}</el-descriptions-item>
-              <el-descriptions-item label="备注:" :span="3">{{EnterpriseForm.Memo}}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.企业编码') + ':'">{{EnterpriseForm.EnterpriseCode}}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.企业名称') + ':'">{{EnterpriseForm.EnterpriseName}}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.企业简称') + ':'">{{EnterpriseForm.EnterpriseShortName}}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.公司标语') + ':'" :span="3">{{EnterpriseForm.EnterpriseSlogan}}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.备注') + ':'" :span="3">{{EnterpriseForm.Memo}}</el-descriptions-item>
             </el-descriptions>
           </div>
           <div class="btn-con1">
-            <el-button @click.stop="handleEdit('Enterprise')" :disabled="DisabledBtn(suffix+'Edit')">编辑</el-button>
-            <el-button @click.stop="handleAdd('Site')" :disabled="DisabledBtn(suffix+'Add')">添加工厂</el-button>
+            <el-button @click.stop="handleEdit('Enterprise')" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+            <el-button @click.stop="handleAdd('Site')" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加工厂') }}</el-button>
           </div>
         </div>
         <div class="pane-layout">
           <div class="left-panel" style="width:400px;">
-            <SearchToolbar title="工厂模型" :show-quick="false" :show-query="false" :show-refresh="false">
+            <SearchToolbar :title="$t('UI.工厂模型')" :show-quick="false" :show-query="false" :show-refresh="false">
               <template #actions>
-                <el-button class="add-action-btn tree-con-btn" @click="handleAdd('Enterprise')" :disabled="DisabledBtn(suffix+'Add')" v-if="treeData.length==0&&!loading">添加企业</el-button>
+                <el-button class="add-action-btn tree-con-btn" @click="handleAdd('Enterprise')" :disabled="DisabledBtn(suffix+'Add')" v-if="treeData.length==0&&!loading">{{ $t('UI.添加企业') }}</el-button>
               </template>
             </SearchToolbar>
             <el-tree class="custom-tree" ref="tree" :indent="0" :data="treeData" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'400px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
@@ -87,11 +87,11 @@
                 </el-tab-pane>
               </el-tabs>
               <div style="position:absolute;top:6px;right:0" v-if="showEdit == false">
-                <el-button @click="editEnterprise" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.Ctl_Edit_Title')}}</el-button>
+                <el-button @click="editEnterprise" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.编辑')}}</el-button>
               </div>
               <div style="position:absolute;top:6px;right:0" v-if="showEdit">
-                <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.Nav_Save')}}</el-button>
-                <el-button @click="cancelSave">{{$t('UI.Func_Cancel_Title')}}</el-button>
+                <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.保存')}}</el-button>
+                <el-button @click="cancelSave">{{$t('UI.取消')}}</el-button>
               </div>
             </div> -->
             <div>
@@ -108,10 +108,10 @@
                 </el-tab-pane>
                 <el-tab-pane label="区域" name="Area" v-if="clickType=='Site'">
                 </el-tab-pane> -->
-                <el-tab-pane label="生产中心" name="WorkCenter" v-if="clickType=='Area'">
+                <el-tab-pane :label="$t('UI.生产中心')" name="WorkCenter" v-if="clickType=='Area'">
                   <WorkCenter :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight - 54 " v-if="clickType=='Area'" @updateList="updateList"></WorkCenter>
                 </el-tab-pane>
-                <el-tab-pane label="存储区" name="StorageZone" v-if="clickType=='Area'">
+                <el-tab-pane :label="$t('UI.存储区')" name="StorageZone" v-if="clickType=='Area'">
                   <StorageZone :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight - 54 " v-if="clickType=='Area'" @updateList="updateList"></StorageZone>
                 </el-tab-pane>
                 <!-- <el-tab-pane label="生产单元" name="WorkUnit" v-if="clickType=='WorkCenter'">
@@ -132,28 +132,28 @@
       <el-form ref="formData" :model="formData" :label-width="formType=='StorageZone'?'120px':'100px'" :rules="ruleForm">
         <el-row :gutter="10" v-if="formType=='Enterprise'">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Owner_Code_Title')+':'" prop="EnterpriseCode">
+            <el-form-item :label="$t('UI.编码')+':'" prop="EnterpriseCode">
               <el-input v-model="formData.EnterpriseCode" clearable>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Owner_Name_Title')+':'" prop="EnterpriseName">
+            <el-form-item :label="$t('UI.名称')+':'" prop="EnterpriseName">
               <el-input v-model="formData.EnterpriseName" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Owner_ShortName_Title')+':'" prop="EnterpriseShortName">
+            <el-form-item :label="$t('UI.简称')+':'" prop="EnterpriseShortName">
               <el-input v-model="formData.EnterpriseShortName" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Owner_Slogan_Title')+':'" prop="EnterpriseSlogan">
+            <el-form-item :label="$t('UI.公司标语')+':'" prop="EnterpriseSlogan">
               <el-input v-model="formData.EnterpriseSlogan" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'" prop="Memo">
+            <el-form-item :label="$t('UI.备注')+':'" prop="Memo">
               <el-input type="textarea" :autosize="{ minRows: 2}" v-model="formData.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
@@ -173,106 +173,106 @@
         </el-row>
         <el-row :gutter="10" v-if="formType=='Site'">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Code_Title') + ':'" prop="SiteCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.SiteCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="SiteCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.SiteCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Name_Title') + ':'" prop="SiteName">
-              <el-input v-model="formData.SiteName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="SiteName">
+              <el-input v-model="formData.SiteName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="formType=='Area'">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Site_ID_Title') + ':'" prop="SiteId">
-              <el-select v-model="formData.SiteId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.工厂') + ':'" prop="SiteId">
+              <el-select v-model="formData.SiteId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in SiteList" :key="index" :value="item.SiteId" :label="item.SiteName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Code_Title') + ':'" prop="AreaCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.AreaCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="AreaCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.AreaCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Name_Title') + ':'" prop="AreaName">
-              <el-input v-model="formData.AreaName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="AreaName">
+              <el-input v-model="formData.AreaName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="formType=='WorkCenter'">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Area_ID_Title') + ':'" prop="AreaId">
-              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="类型:" prop="WorkCenterType">
-              <el-select v-model="formData.WorkCenterType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.类型') + ':'" prop="WorkCenterType">
+              <el-select v-model="formData.WorkCenterType" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in WorkCenterTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Code_Title') + ':'" prop="WorkCenterCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.WorkCenterCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="WorkCenterCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.WorkCenterCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Name_Title') + ':'" prop="WorkCenterName">
-              <el-input v-model="formData.WorkCenterName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="WorkCenterName">
+              <el-input v-model="formData.WorkCenterName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="formType=='StorageZone'">
           <el-col :span="24">
-            <el-form-item label="区域:" prop="AreaId">
-              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="编码:" prop="StorageZoneCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.StorageZoneCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="StorageZoneCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.StorageZoneCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称:" prop="StorageZoneName">
-              <el-input v-model="formData.StorageZoneName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="StorageZoneName">
+              <el-input v-model="formData.StorageZoneName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否有存储单元:" prop="HasStorageUnit">
+            <el-form-item :label="$t('UI.是否有存储单元') + ':'" prop="HasStorageUnit">
               <el-switch v-model="formData.HasStorageUnit">
               </el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'" prop="Memo">
+            <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -280,8 +280,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -306,11 +306,11 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "ProcedureCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "ProcedureName"
         }
       ],
@@ -336,52 +336,52 @@ export default {
       FilterId: "",
       ruleForm: {
         EnterpriseCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         EnterpriseName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         EnterpriseShortName: [
-          { required: true, message: "请输入简称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入简称'), trigger: "change" }
         ],
         SiteCode: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Code'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         SiteName: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Name'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
 
         SiteId: [
-          { required: true, message: this.$t('UI.Msg_Site_ID'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工厂'), trigger: "change" }
         ],
         AreaCode: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Code'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         AreaName: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Name'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
 
         AreaId: [
-          { required: true, message: this.$t('UI.Msg_Area_ID'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         WorkCenterType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         WorkCenterCode: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Code'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         WorkCenterName: [
-          { required: true, message: this.$t('UI.Msg_WorkCenter_Name'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
 
         AreaId: [
-          { required: true, message: "请选择区域", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         StorageZoneCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         StorageZoneName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -442,11 +442,11 @@ export default {
       const isicon = file.type == "image/x-icon";
       const isLt2M = file.size / 1024 / 1024 < 2;
       if (!ispng && !isjpg && !isjpeg && !isicon) {
-        this.$message.warning("不支持的图片格式");
+        this.$message.warning(this.$t('UI.不支持的图片格式'));
         return false;
       }
       if (!isLt2M) {
-        this.$message.warning("图片大小不能超过2M");
+        this.$message.warning(this.$t('UI.图片大小不能超过2M'));
         return false;
       }
       return true;
@@ -687,7 +687,7 @@ export default {
           var url = "/api/FactoryModel/DeleteSiteById";
           doc.$http.get(url, { id: node.data.SiteId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               if (node.data.id == doc.currentNodeKey) {
                 doc.currentNodeKey = ""
               }
@@ -701,7 +701,7 @@ export default {
           var url = "/api/FactoryModel/DeleteAreaById";
           doc.$http.get(url, { id: node.data.AreaId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               if (node.data.id == doc.currentNodeKey) {
                 doc.currentNodeKey = ""
               }
@@ -715,7 +715,7 @@ export default {
           var url = "/api/FactoryModel/DeleteWorkCenterById";
           doc.$http.get(url, { id: node.data.WorkCenterId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               if (node.data.id == doc.currentNodeKey) {
                 doc.currentNodeKey = ""
               }
@@ -729,7 +729,7 @@ export default {
           var url = "/api/FactoryModel/DeleteStorageZoneById";
           doc.$http.get(url, { id: node.data.StorageZoneId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               if (node.data.id == doc.currentNodeKey) {
                 doc.currentNodeKey = ""
               }
@@ -755,7 +755,7 @@ export default {
       this.formType = type
       this.$nextTick(function () {
         if (type == "Enterprise") {
-          this.dialogName = "企业"
+          this.dialogName = this.$t('UI.企业')
           this.$http
             .get("/api/FactoryModel/GetEnterprise")
             .then(res => {
@@ -776,19 +776,19 @@ export default {
             })
         }
         if (type == "Site") {
-          this.dialogName = "工厂"
+          this.dialogName = this.$t('UI.工厂')
           doc.formData = JSON.parse(JSON.stringify(node.data));
         }
         if (type == "Area") {
-          this.dialogName = "区域"
+          this.dialogName = this.$t('UI.区域')
           doc.formData = JSON.parse(JSON.stringify(node.data));
         }
         if (type == "WorkCenter") {
-          this.dialogName = "生产中心"
+          this.dialogName = this.$t('UI.生产中心')
           doc.formData = JSON.parse(JSON.stringify(node.data));
         }
         if (type == "StorageZone") {
-          this.dialogName = "存储区"
+          this.dialogName = this.$t('UI.存储区')
           doc.formData = JSON.parse(JSON.stringify(node.data));
         }
       });
@@ -817,7 +817,7 @@ export default {
                   doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
                     this.edit_loading = false
                     if (res.status == 200) {
-                      doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                      doc.$message.success(doc.$t("UI.保存成功"));
                       doc.getData();
                       doc.saveSite(formSite)
                       doc.file = '';
@@ -829,13 +829,13 @@ export default {
                   });
                 }).catch(() => {
                   this.edit_loading = false
-                  this.$message.error("上传失败，请重新上传");
+                  this.$message.error(this.$t('UI.上传失败，请重新上传'));
                 })
               } else {
                 doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
                   this.edit_loading = false
                   if (res.status == 200) {
-                    doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                    doc.$message.success(doc.$t("UI.保存成功"));
                     doc.getData();
                     doc.saveSite(formSite)
                     doc.editVisible = false
@@ -849,7 +849,7 @@ export default {
                 doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
                   this.edit_loading = false
                   if (res.status == 200) {
-                    doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                    doc.$message.success(doc.$t("UI.保存成功"));
                     doc.getData();
                     doc.saveSite(formSite)
                     doc.editVisible = false
@@ -861,7 +861,7 @@ export default {
                 doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
                   this.edit_loading = false
                   if (res.status == 200) {
-                    doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                    doc.$message.success(doc.$t("UI.保存成功"));
                     doc.getData();
                     doc.saveSite(formSite)
                     doc.editVisible = false
@@ -882,7 +882,7 @@ export default {
             this.edit_loading = true
             this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
                 doc.$emit("updateList")
@@ -902,7 +902,7 @@ export default {
             this.edit_loading = true
             this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
                 doc.$emit("updateList")
@@ -922,7 +922,7 @@ export default {
             this.edit_loading = true
             this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
                 doc.$emit("updateList")
@@ -942,7 +942,7 @@ export default {
             this.edit_loading = true
             this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.editVisible = false;
                 doc.getData();
                 doc.$emit("updateList")
@@ -1006,7 +1006,7 @@ export default {
       this.formType = type
       this.$nextTick(function () {
         if (type == "Enterprise") {
-          this.dialogName = "企业"
+          this.dialogName = this.$t('UI.企业')
           this.formData = {
             EnterpriseSlogan: "",
             EnterpriseLogo: "",
@@ -1014,7 +1014,7 @@ export default {
           }
         }
         if (type == "Site") {
-          this.dialogName = "工厂"
+          this.dialogName = this.$t('UI.工厂')
           this.formData = {
             Memo: "",
             EnterpriseId: this.EnterpriseForm.EnterpriseId

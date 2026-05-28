@@ -3,46 +3,44 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
-          <!-- <el-button type="primary" @click="ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'sync'"> {{$t("UI.Func_Sync_Title")}} </el-button> -->
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <!-- <el-button type="primary" @click="ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'sync'"> {{$t("UI.同步")}} </el-button> -->
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="WarehouseCode" :label="$t('UI.Ctl_Warehouse_Code_Title')">
+          <el-table-column prop="WarehouseCode" :label="$t('UI.仓库编码')">
           </el-table-column>
-          <el-table-column prop="WarehouseName" :label="$t('UI.Ctl_Warehouse_Name_Title')">
+          <el-table-column prop="WarehouseName" :label="$t('UI.仓库名称')">
           </el-table-column>
-          <el-table-column prop="AreaName" :label="$t('UI.Ctl_Area_Name_Title')">
+          <el-table-column prop="AreaName" :label="$t('UI.区域')">
           </el-table-column>
-          <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_HasPosition_Title')">
+          <el-table-column prop="IsNoticeRole" :label="$t('UI.启用货位')">
             <template #default="{row}">
               <el-tag v-if="row.HasPosition" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_AllowMinusStock_Title')">
+          <el-table-column prop="IsNoticeRole" :label="$t('UI.允许负库存')">
             <template #default="{row}">
               <el-tag v-if="row.AllowMinusStock" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -59,8 +57,8 @@
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Area_ID_Title') + ':'" prop="AreaId">
-              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
             </el-form-item>
@@ -69,28 +67,28 @@
 
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_Code_Title') + ':'" prop="WarehouseCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.WarehouseCode">
+            <el-form-item :label="$t('UI.仓库编码') + ':'" prop="WarehouseCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.WarehouseCode">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_Name_Title') + ':'" prop="WarehouseName">
-              <el-input v-model="formData.WarehouseName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.仓库名称') + ':'" prop="WarehouseName">
+              <el-input v-model="formData.WarehouseName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_HasPosition_Title') + ':'" prop="HasPosition">
+            <el-form-item :label="$t('UI.启用货位') + ':'" prop="HasPosition">
               <el-switch v-model="formData.HasPosition">
               </el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_AllowMinusStock_Title') + ':'" prop="AllowMinusStock">
+            <el-form-item :label="$t('UI.允许负库存') + ':'" prop="AllowMinusStock">
               <el-switch v-model="formData.AllowMinusStock">
               </el-switch>
             </el-form-item>
@@ -98,7 +96,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'" prop="Memo">
+            <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -106,8 +104,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -125,22 +123,22 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "WarehouseCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "WarehouseName"
         },
         {
-          label: "生产中心",
+          label: this.$t('UI.生产中心'),
           value: "WorkCenterName"
         }
       ],
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
-      dialogName: "仓库",
+      dialogName: this.$t('UI.仓库'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -154,13 +152,13 @@ export default {
       tableData: [],
       ruleForm: {
         AreaId: [
-          { required: true, message: "请选择区域", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         WarehouseCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         WarehouseName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -200,7 +198,7 @@ export default {
         doc.$http.get("/api/ERPSync/WarehouseSync").then(res => {
           doc.loadingERPSync = false
           if (res.status == 200) {
-            doc.$message.success(doc.$t('UI.Msg_System_SyncSucess'))
+            doc.$message.success(doc.$t('UI.同步成功'))
             doc.getData()
           } else {
             doc.getData()
@@ -311,7 +309,7 @@ export default {
         var url = "/api/Warehouse/DeleteById";
         doc.$http.get(url, { id: row.WarehouseId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -329,7 +327,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -350,7 +348,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.WarehouseId) {
                 doc.searchData.PageIndex = 1;
@@ -391,7 +389,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

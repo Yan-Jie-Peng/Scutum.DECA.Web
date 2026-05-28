@@ -2,13 +2,13 @@
   <div class="">
     <el-container class="container" v-loading="loading">
       <el-aside width="400px">
-        <SearchToolbar title="用户管理" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+        <SearchToolbar :title="$t('UI.用户管理')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
         <el-tabs v-model="message">
-          <el-tab-pane label="角色列表" name="first">
+          <el-tab-pane :label="$t('UI.角色列表')" name="first">
             <RoleList @toSet="toSet0" @reloadData="reloadData2" ref="list2" :clickItem="clickItem" :VisitorType="VisitorType"></RoleList>
             <!-- <div class="t-search-box">
               <div class="t-search-input-box t-search-input-box-2-btn ">
-                <el-button @click="handleAddR" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+                <el-button @click="handleAddR" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
                 <el-row class="t-search-container">
                   <div class="t-search-out2">
                     <newOptionInput v-model="searchDataR.optionValue" @search="toSearchR" :optionData="optionData0R" ref="newOptionInput1R"></newOptionInput>
@@ -27,12 +27,12 @@
               </el-table-column>
             </el-table> -->
           </el-tab-pane>
-          <el-tab-pane label="用户列表" name="second">
+          <el-tab-pane :label="$t('UI.用户列表')" name="second">
             <template v-if="message === 'second'">
               <UserList @toSet="toSet0" @reloadData="reloadData0" ref="list1" :clickItem="clickItem" :VisitorType="VisitorType"></UserList>
               <!-- <div class="t-search-box">
                 <div class="t-search-input-box t-search-input-box-2-btn ">
-                  <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.Func_Create_Title") }}</el-button>
+                  <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
                   <el-row class="t-search-container">
                     <div class="t-search-out2">
                       <newOptionInput v-model="searchData.optionValue" @search="toSearch" :optionData="optionData0" ref="newOptionInput1"></newOptionInput>
@@ -63,38 +63,38 @@
         <SearchToolbar title="" :show-quick="false" :show-query="false" :show-refresh="false">
           <template #title>
             <el-breadcrumb :separator-icon="ArrowRight" style="line-height:28px">
-              <el-breadcrumb-item>权限配置</el-breadcrumb-item>
+              <el-breadcrumb-item>{{ $t('UI.权限配置') }}</el-breadcrumb-item>
               <el-breadcrumb-item v-if="VisitorType">{{ VisitorTypeName }}</el-breadcrumb-item>
               <el-breadcrumb-item v-if="VisitorType">{{VisitorName }}</el-breadcrumb-item>
             </el-breadcrumb>
           </template>
           <template #actions>
-            <el-button v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">保存</el-button>
-            <!-- <el-button type="primary" @click="toInitialize" :disabled="DisabledBtn(suffix+'Edit')">初始化</el-button> -->
+            <el-button v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
+            <!-- <el-button type="primary" @click="toInitialize" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.初始化') }}</el-button> -->
           </template>
         </SearchToolbar>
         <!-- <div style="height:40px;line-height:40px;position: relative">
           <el-breadcrumb :separator-icon="ArrowRight" style="line-height:40px">
-            <el-breadcrumb-item>权限配置</el-breadcrumb-item>
+            <el-breadcrumb-item>{{ $t('UI.权限配置') }}</el-breadcrumb-item>
             <el-breadcrumb-item v-if="VisitorType">{{ VisitorTypeName }}</el-breadcrumb-item>
             <el-breadcrumb-item v-if="VisitorType">{{VisitorName }}</el-breadcrumb-item>
           </el-breadcrumb>
-          <el-button style="position:absolute;right:90px;top:6px" v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">保存</el-button>
-          <el-button type="primary" @click="toInitialize" style="position:absolute;right:0;top:6px" :disabled="DisabledBtn(suffix+'Edit')">初始化</el-button>
+          <el-button style="position:absolute;right:90px;top:6px" v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
+          <el-button type="primary" @click="toInitialize" style="position:absolute;right:0;top:6px" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.初始化') }}</el-button>
         </div> -->
         <div style="margin-top: 10px;">
           <!-- highlight-current-row  -->
           <el-checkbox-group v-model="checkList">
             <el-table :height="$store.state.maxTableHeight + 48" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading3" :span-method="objectSpanMethod">
-              <el-table-column label="系统模块" min-width="25%">
+              <el-table-column :label="$t('UI.系统模块')" min-width="25%">
                 <template #default="{row,$index}">{{ row.SystemModuleName }}</template>
               </el-table-column>
-              <el-table-column label="系统功能" min-width="25%">
+              <el-table-column :label="$t('UI.系统功能')" min-width="25%">
                 <template #default="{row,$index}">{{ row.SystemFunctionName }}</template>
               </el-table-column>
-              <el-table-column label="权限配置">
+              <el-table-column :label="$t('UI.权限配置')">
                 <template #header>
-                  全选/全不选 <el-tooltip :content="!switchBool?'全选':'取消全选'" placement="top"><el-switch v-model="switchBool" @change="changeSwitch" v-if="clickItem.RoleName||clickItem.UserName"></el-switch></el-tooltip>
+                  {{ $t('UI.全选/全不选') }} <el-tooltip :content="!switchBool?$t('UI.全选'):$t('UI.取消全选')" placement="top"><el-switch v-model="switchBool" @change="changeSwitch" v-if="clickItem.RoleName||clickItem.UserName"></el-switch></el-tooltip>
                 </template>
                 <template #default="{row,$index}">
                   <el-checkbox :label="item.SystemRightId" v-for="(item,index) in row.SystemRight" :key="item.SystemRightId">{{item.SystemRightName}}</el-checkbox>
@@ -141,17 +141,17 @@ export default {
       },
       optionData0: [
         {
-          label: "工号",
+          label: this.$t('UI.工号'),
           value: "UserCode"
         },
         {
-          label: "姓名",
+          label: this.$t('UI.姓名'),
           value: "UserName"
         }
       ],
       optionData0R: [
         {
-          label: "角色名称",
+          label: this.$t('UI.角色名称'),
           value: "RoleName"
         }
       ],
@@ -299,14 +299,14 @@ export default {
       })
     },
     toInitialize() {
-      this.$confirm("确定初始化权限吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定初始化权限吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         this.$http.get("/api/SystemMgmt/InitPermission?language=" + this.lang).then(res => {
           if (res.status == 200) {
-            this.$message.success("操作成功")
+            this.$message.success(this.$t('UI.操作成功'))
             this.message = "first"
             this.InitData()
             this.VisitorType = ""
@@ -421,10 +421,10 @@ export default {
         if (res.status == 200) {
           let result = JSON.parse(res.data)
           if (type == 'Role') {
-            this.VisitorTypeName = "角色"
+            this.VisitorTypeName = this.$t('UI.角色')
             this.VisitorName = this.clickItem.RoleName
           } else {
-            this.VisitorTypeName = "用户"
+            this.VisitorTypeName = this.$t('UI.用户')
             this.VisitorName = this.clickItem.UserName
           }
           if (isClick == 'click') {
@@ -452,7 +452,7 @@ export default {
       this.$http.post("/api/SystemMgmt/SetSystemFunctionPermission?visitorType=" + this.VisitorType + "&visitorId=" + this.VisitorId, JSON.stringify(arr)).then(res => {
         this.loadingEdit = false
         if (res.status == 200) {
-          this.$message.success("保存成功")
+          this.$message.success(this.$t('UI.保存成功'))
           this.toSet0(this.clickItem, this.VisitorType)
         } else {
           let str = this.resMessage(res)
@@ -497,7 +497,7 @@ export default {
       this.isEdit = true;
       this.editVisible = true;
       this.activeName = "first";
-      this.dialogName = this.$t("UI.Func_Add_Title");
+      this.dialogName = this.$t("UI.新增");
       this.edit_loading = false;
       this.$forceUpdate();
       this.UserRoles = [];

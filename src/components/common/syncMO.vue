@@ -1,34 +1,34 @@
 ﻿<template>
   <!-- 同步订单 -->
   <div>
-    <el-dialog :title="title" class="dialog-large" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" class="dialog-large" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
       <el-form label-width="100px" v-loading="innerLoading">
         <div style="display:flex;justify-content:right;margin-bottom:10px">
           <div style="width:260px;margin-right:10px">
-            <el-date-picker v-model="dialogSearch.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+            <el-date-picker v-model="dialogSearch.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
             </el-date-picker>
           </div>
 
-          <el-button @click="refreshData">查询</el-button>
+          <el-button @click="refreshData">{{ $t('UI.查询') }}</el-button>
         </div>
         <!--@*引用内容*@-->
         <div class="border reference">
           <!--@*明细列表*@-->
-          <el-table class="dialogInventoryTableSingle" :data="DataList" :height="$store.state.maxTableHeight -200" row-key="MfgOrderId" @selection-change="ManufacturingOrderChange" ref="refTableDialogMO" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <el-table class="dialogInventoryTableSingle" :data="DataList" :height="$store.state.maxTableHeight -200" row-key="MfgOrderId" @selection-change="ManufacturingOrderChange" ref="refTableDialogMO" :empty-text="$t('UI.没有数据')">
             <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column prop="ProdOrderNo" width="160" label="销售订单号">
+            <el-table-column prop="ProdOrderNo" width="160" :label="$t('UI.销售订单号')">
             </el-table-column>
-            <el-table-column label="订单号" prop="MfgOrderNo" width="165"> </el-table-column>
-            <el-table-column label="订单类型" prop="MfgOrderTypeName" width="135">
+            <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
+            <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeName" width="135">
             </el-table-column>
-            <el-table-column label="订单日期" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-            <el-table-column label="区域" prop="AreaName" width="120px"> </el-table-column>
-            <el-table-column label="产品编码" prop="ProductCode"> </el-table-column>
-            <el-table-column label="产品名称" prop="ProductName"> </el-table-column>
-            <el-table-column label="规格型号" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
-            <el-table-column label="数量" prop="Qty" width="80"> </el-table-column>
-            <el-table-column label="计划开始时间" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-            <el-table-column label="计划结束时间" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+            <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
+            <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
+            <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
+            <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+            <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
+            <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
+            <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+            <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
           </el-table>
           <div class="pagination">
             <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="dialogSearch.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="dialogSearch.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
@@ -37,8 +37,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2" :loading="loadingSync">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2" :loading="loadingSync">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -74,7 +74,7 @@ export default {
       default: false,
     },
     title: {
-      default: "同步订单"
+      default: 'UI.同步订单'
     },
     filters: {
       default: [],
@@ -153,7 +153,7 @@ export default {
         }
       }).catch(e => {
         doc.innerLoading = false;
-        this.$message.error("请求失败")
+        this.$message.error(this.$t('UI.请求失败'))
       })
       // var sortFilter = {
       //   pageCondition: {

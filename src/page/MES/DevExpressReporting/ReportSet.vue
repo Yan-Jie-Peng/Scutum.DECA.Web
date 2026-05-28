@@ -57,7 +57,7 @@ export default {
         requestOptions: requestOptions,
         callbacks: {// 事件回调配置 (可选)
           OnServerError: function (s, e) {
-            doc.$message.error("DevExpress 服务端报错:", e.Error.data)
+            doc.$message.error(this.$t('UI.DevExpress 服务端报错'), e.Error.data)
           },
           // 2. 新增：拦截菜单初始化，拿到官方的 Save 动作
           CustomizeMenuActions: (s, e) => {

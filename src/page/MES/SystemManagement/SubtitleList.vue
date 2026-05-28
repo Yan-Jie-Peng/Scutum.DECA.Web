@@ -2,14 +2,14 @@
   <div v-dialogDrag>
     <!-- class="container" -->
     <div>
-      <SearchToolbar title="系统公告" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.系统公告')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.SubtitleType" :placeholder="$t('UI.Ctl_Subtitle_SubtitleType_Title')" clearable />
+            <el-input v-model="searchData.SubtitleType" :placeholder="$t('UI.类型')" clearable />
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.Func_Create_Title') }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
@@ -17,22 +17,25 @@
           <!-- <el-table-column label="" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column> -->
-          <el-table-column prop="SubtitleSN" :label="$t('UI.Ctl_Subtitle_SubtitleSN_Title')" width="55">
+          <el-table-column prop="SubtitleSN" :label="$t('UI.序号')" width="55">
           </el-table-column>
-          <el-table-column prop="SubtitleTypeId" :label="$t('UI.Ctl_Subtitle_SubtitleType_Title')" :formatter="formatName">
+          <el-table-column prop="SubtitleTypeId" :label="$t('UI.类型')" :formatter="formatName">
           </el-table-column>
-          <el-table-column prop="SubtitleContext" :label="$t('UI.Ctl_Subtitle_SubtitleContext_Title')" min-width="350px" show-overflow-tooltip>
-          </el-table-column>
-          <el-table-column prop="IsEnable" :label="$t('UI.Ctl_Subtitle_IsEnable_Title')">
-            <template #default="{row}">
-              {{row.IsEnable==1?$t('UI.Ctl_Yes_Title'):$t('UI.Ctl_No_Title')}}
+          <el-table-column prop="SubtitleContext" :label="$t('UI.内容')" min-width="350px" show-overflow-tooltip>
+            <template #default="{scope}">
+              <div v-html="scope.row.SubtitleContext"></div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column prop="IsEnable" :label="$t('UI.是否启用')">
+            <template #default="{row}">
+              {{row.IsEnable==1?$t('UI.是'):$t('UI.否')}}
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -47,32 +50,32 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.Ctl_Subtitle_SubtitleSN_Title')" prop="SubtitleSN">
-          <el-input-number v-model="formData.SubtitleSN" :placeholder="$t('UI.Ctl_InputNumber_Title')" :min="0"></el-input-number>
+        <el-form-item :label="$t('UI.序号')" prop="SubtitleSN">
+          <el-input-number v-model="formData.SubtitleSN" :placeholder="$t('UI.输入数字')" :min="0"></el-input-number>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Subtitle_SubtitleType_Title')" prop="SubtitleTypeId">
+        <el-form-item :label="$t('UI.类型')" prop="SubtitleTypeId">
           <el-input class="input-with-select">
             <template #prepend>
-              <el-select v-model="formData.SubtitleTypeId" :placeholder="$t('UI.Ctl_Select_Title')" filterable clearable>
+              <el-select v-model="formData.SubtitleTypeId" :placeholder="$t('UI.请选择')" filterable clearable>
                 <el-option v-for="item,index in SubtitleTypeList" :value="item.SubtitleTypeId" :label="item.SubtitleTypeName" :key="index"></el-option>
               </el-select>
             </template>
             <template #append>
-              <el-button @click="showSubtitleType">配置</el-button>
+              <el-button @click="showSubtitleType">{{ $t('UI.配置') }}</el-button>
             </template>
           </el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Subtitle_SubtitleContext_Title')" prop="SubtitleContext">
-          <el-input type="textarea" :autosize="{ minRows: 3 }" v-model="formData.SubtitleContext" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+        <el-form-item :label="$t('UI.内容')" prop="SubtitleContext">
+          <el-input type="textarea" :autosize="{ minRows: 3 }" v-model="formData.SubtitleContext" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Subtitle_IsEnable_Title')" prop="IsEnable">
+        <el-form-item :label="$t('UI.是否启用')" prop="IsEnable">
           <el-switch v-model="formData.IsEnable"></el-switch>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -89,7 +92,7 @@ export default {
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
-      dialogName: this.$t('UI.Ctl_Subtitle_Title'),
+      dialogName: this.$t('UI.系统公告'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
@@ -101,13 +104,13 @@ export default {
       tableData: [],
       ruleForm: {
         SubtitleSN: [
-          { required: true, message: this.$t('UI.Msg_Subtitle_SubtitleSN'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入序号'), trigger: "change" }
         ],
         SubtitleTypeId: [
-          { required: true, message: this.$t('UI.Msg_Subtitle_SubtitleType'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         SubtitleContext: [
-          { required: true, message: this.$t('UI.Msg_Subtitle_SubtitleContext'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入内容'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -198,7 +201,7 @@ export default {
         var url = "/api/Dashboard/DeleteSubtitleById";
         doc.$http.get(url, { id: row.SubtitleId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -237,7 +240,7 @@ export default {
           }
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.SubtitleId) {
                 doc.searchData.PageIndex = 1;

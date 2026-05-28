@@ -1,16 +1,16 @@
 ﻿<template>
   <div>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.Nav_Save')}}</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.保存')}}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/Authority' }">菜单权限</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/Authority' }">{{ $t('UI.菜单权限') }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ name }}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
       <div class="tree-container" v-loading="loading">
         <el-tabs v-model="type">
-          <el-tab-pane label="管理平台" name="first" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
+          <el-tab-pane :label="$t('UI.管理平台')" name="first" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
             <div class="checkbox-container" v-for="(item0,index0) in dataList0" :key="index0">
               <!-- 一级菜单 -->
               <div class="left-container">
@@ -60,7 +60,7 @@
               </div>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="移动端" name="second" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
+          <el-tab-pane :label="$t('UI.移动端')" name="second" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
             <div class="checkbox-container" v-for="(item0,index0) in dataList1" :key="index0">
               <!-- 一级菜单 -->
               <div class="left-container">
@@ -371,7 +371,7 @@ export default {
       this.$http.post('/api/SystemMgmt/SetSystemFunctionPermission?VisitorId=' + this.$route.query.id + "&VisitorType=" + this.$route.query.type + "&entryType=NavigationItem", JSON.stringify(ACL)).then(res => {
         this.edit_loading = false
         if (res.status == 200) {
-          this.$message.success('保存成功')
+          this.$message.success(this.$t('UI.保存成功'))
         } else {
           let str = this.resMessage(res)
           this.$message.error(str)

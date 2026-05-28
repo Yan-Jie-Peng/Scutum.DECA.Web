@@ -3,9 +3,9 @@
     <div class="container container1" v-loading="loading">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="单位组列表" :show-quick="false" :show-query="false" :show-refresh="false">
+          <SearchToolbar :title="$t('UI.单位组列表')" :show-quick="false" :show-query="false" :show-refresh="false">
             <template #actions>
-              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">添加单位组</el-button>
+              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加单位组') }}</el-button>
             </template>
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="classItems" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="UnitGroupId" :current-node-key="currentNodeKey" @node-click="clickNode">
@@ -35,28 +35,28 @@
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="单位组" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.单位组')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="单位组编码:" prop="UnitGroupCode">
+            <el-form-item :label="$t('UI.单位组编码') + ':'" prop="UnitGroupCode">
               <el-input v-model="formData.UnitGroupCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="单位组名称:" prop="UnitGroupName">
+            <el-form-item :label="$t('UI.单位组名称') + ':'" prop="UnitGroupName">
               <el-input v-model="formData.UnitGroupName">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="固定转换率:" prop="IsFixedExchangeRate">
+            <el-form-item :label="$t('UI.固定转换率') + ':'" prop="IsFixedExchangeRate">
               <el-switch v-model="formData.IsFixedExchangeRate"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -64,8 +64,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -104,10 +104,10 @@ export default {
       formData: {},
       ruleForm: {
         UnitGroupCode: [
-          { required: true, message: "请输入单位组编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入单位组编码'), trigger: "change" }
         ],
         UnitGroupName: [
-          { required: true, message: "请输入单位组名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入单位组名称'), trigger: "change" }
         ]
       },
       UnitGroupId: "",
@@ -192,7 +192,7 @@ export default {
           var url = '/api/MasterData/DeleteGroupById';
           doc.$http.get(url, { 'id': row.UnitGroupId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.InitClass();
             }
             else {
@@ -214,7 +214,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitClass();
             } else {
@@ -231,7 +231,7 @@ export default {
         var url = '/api/MasterData/DeleteGroupById';
         doc.$http.get(url, { 'id': row.data.UnitGroupId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.InitClass();
             if (doc.currentNodeKey == row.data.UnitGroupId) {
               doc.currentNodeKey = ""

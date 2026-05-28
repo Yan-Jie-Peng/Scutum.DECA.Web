@@ -5,7 +5,7 @@
         <div class="col-left">
           <div class="t-search-box">
             <div class="t-search-input-box t-search-input-box-2-btn ">
-              <el-button @click="handleAdd">添加</el-button>
+              <el-button @click="handleAdd">{{ $t('UI.添加') }}</el-button>
               <!-- <el-row class="t-search-container">
                 <div class="t-search-out2">
                   <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
@@ -18,14 +18,14 @@
           </div>
           <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
             <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading" @row-click="rowClick" :row-class-name="rowClass">
-              <el-table-column :label="$t('UI.Ctl_NO_Title')">
+              <el-table-column :label="$t('UI.序号')">
                 <template #default="{$index}">{{ $index + 1 }}</template>
               </el-table-column>
-              <el-table-column prop="MoldShelvesCode" label="名称">
+              <el-table-column prop="MoldShelvesCode" :label="$t('UI.名称')">
               </el-table-column>
-              <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="60" align="center" fixed="right">
+              <el-table-column :label="$t('UI.操作')" width="60" align="center" fixed="right">
                 <template #default="scope">
-                  <el-tooltip content="删除" placement="top">
+                  <el-tooltip :content="$t('UI.删除')" placement="top">
                     <el-button circle class="itemBtn" icon="el-icon-delete" @click.stop="handleDelete(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -54,31 +54,31 @@
         <div class="col-right">
           <el-form ref="form" :model="formData" label-width="72px" :rules="ruleForm">
             <el-tabs v-model="activeName">
-              <el-tab-pane label="模具货架" name="first" key="模具货架">
-                <el-form-item label="名称" prop="MoldShelvesCode">
+              <el-tab-pane :label="$t('UI.模具货架')" name="first" key="模具货架">
+                <el-form-item :label="$t('UI.名称')" prop="MoldShelvesCode">
                   <el-input v-model="formData.MoldShelvesCode" autocomplete="off"></el-input>
                 </el-form-item>
-                <el-form-item label="行数" prop="RowCount">
+                <el-form-item :label="$t('UI.行数')" prop="RowCount">
                   <el-input-number :min="1" :max="200" v-model="formData.RowCount" @change="changeNumRow" :precision="0"></el-input-number>
                 </el-form-item>
               </el-tab-pane>
             </el-tabs>
             <el-tabs v-model="activeName" v-if="showRightType==2||showRightType==3">
-              <el-tab-pane label="每行数量" name="first">
-                <el-form-item label="数量">
+              <el-tab-pane :label="$t('UI.每行数量')" name="first">
+                <el-form-item :label="$t('UI.数量')">
                   <el-input-number :min="1" :max="200" v-model="ColNum" :precision="0" @change="changeNumCol"></el-input-number>
                 </el-form-item>
               </el-tab-pane>
             </el-tabs>
             <el-tabs v-model="activeName" v-if="showRightType==3">
-              <el-tab-pane label="位置编码" name="first">
-                <el-form-item label="编码">
+              <el-tab-pane :label="$t('UI.位置编码')" name="first">
+                <el-form-item :label="$t('UI.编码')">
                   <el-input v-model="MoldPositionCode" @change="changeBlockCode"></el-input>
                 </el-form-item>
               </el-tab-pane>
             </el-tabs>
 
-            <el-button class="saveBtn" @click="saveEdit" :loading="edit_loading">保存</el-button>
+            <el-button class="saveBtn" @click="saveEdit" :loading="edit_loading">{{ $t('UI.保存') }}</el-button>
 
           </el-form>
         </div>
@@ -103,10 +103,10 @@ export default {
       ruleForm: {
 
         MoldShelvesCode: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         RowCount: [
-          { required: true, message: "请填写行数", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写行数'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -381,7 +381,7 @@ export default {
         var url = "/api/MoldPosition/DeleteById";
         doc.$http.get(url, { id: row.MoldShelvesId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -399,7 +399,7 @@ export default {
 
             for (let j = 0; j < this.dataList[i].columnConfig.length; j++) {
               if (!this.dataList[i].columnConfig[j].MoldPositionCode) {
-                this.$message.warning("请点击货架填写位置编码")
+                this.$message.warning(this.$t('UI.请点击货架填写位置编码'))
                 return
               }
               let MoldPositionObj = {
@@ -430,7 +430,7 @@ export default {
           this.$http.post(URL, JSON.stringify(formData)).then(res => {
             this.edit_loading = false;
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitData();
             } else {

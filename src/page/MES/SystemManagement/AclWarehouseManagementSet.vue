@@ -1,35 +1,35 @@
 ﻿<template>
   <div>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="'1020401000'">{{$t('UI.Nav_Save')}}</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="'1020401000'">{{$t('UI.保存')}}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/AclWarehouseManagement' }">仓库权限</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/AclWarehouseManagement' }">{{ $t('UI.仓库权限') }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ name }}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
       <div class="tree-container" v-loading="loading">
-        <el-table :data="DataList" @selection-change="DataChange" ref="multipleTable" :empty-text="$t('UI.Nav_System_NoRecord')" class="moTable">
+        <el-table :data="DataList" @selection-change="DataChange" ref="multipleTable" :empty-text="$t('UI.没有数据')" class="moTable">
           <el-table-column type="selection" width="55"> </el-table-column>
-          <el-table-column prop="WorkCenterName" :label="$t('UI.Ctl_WorkCenter_Title')" width="90">
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="90">
           </el-table-column>
-          <el-table-column prop="WarehouseCode" :label="$t('UI.Ctl_Warehouse_Code_Title')" width="90">
+          <el-table-column prop="WarehouseCode" :label="$t('UI.仓库编码')" width="90">
           </el-table-column>
-          <el-table-column prop="WarehouseName" :label="$t('UI.Ctl_Warehouse_Name_Title')" width="350">
+          <el-table-column prop="WarehouseName" :label="$t('UI.仓库名称')" width="350">
           </el-table-column>
-          <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_HasPosition_Title')" width="100">
+          <el-table-column prop="IsNoticeRole" :label="$t('UI.启用货位')" width="100">
             <template #default="{row}">
               <el-tag v-if="row.HasPosition" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_AllowMinusStock_Title')" width="100">
+          <el-table-column prop="IsNoticeRole" :label="$t('UI.允许负库存')" width="100">
             <template #default="{row}">
               <el-tag v-if="row.AllowMinusStock" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.Ctl_Memo_Title')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
         </el-table>
       </div>
@@ -149,7 +149,7 @@ export default {
       this.$http.post('/api/SystemMgmt/SetSystemFunctionPermission', JSON.stringify(submitObj)).then(res => {
         this.edit_loading = false
         if (res.status == 200) {
-          this.$message.success('保存成功')
+          this.$message.success(this.$t('UI.保存成功'))
         } else {
           let str = this.resMessage(res)
           this.$message.error(str)

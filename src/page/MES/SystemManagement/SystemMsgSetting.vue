@@ -8,12 +8,10 @@
               <newOptionInput v-model="searchData.optionValue" @search="toSearch" :optionData="optionData0" ref="newOptionInput1"></newOptionInput>
             </div>
             <!-- <div :class="showMoreSearch?'t-moreSearch t-moreSearch-show':'t-moreSearch'" @click="setShowMore">
-              <div class='t-moreSearchText'>高级搜索</div>
+              <div class='t-moreSearchText'>{{ $t('UI.高级搜索') }}</div>
               <i :class="showMoreSearch?'s-icon-gengduo1-show s-icon-gengduo1 s-iconfont':'s-icon-gengduo1 s-iconfont' "></i>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <!-- <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-more-item">
@@ -23,58 +21,58 @@
               <el-input v-model="aaa" clearable></el-input>
             </div>
             <div class="m-more-action-row">
-              <el-button>搜索</el-button>
-              <el-button>重置</el-button>
+              <el-button>{{ $t('UI.搜索') }}</el-button>
+              <el-button>{{ $t('UI.重置') }}</el-button>
             </div>
           </el-row> -->
         </div>
       </div>
       <div class="table-main" :style="{height:$store.state.maxTableHeight+'px'}">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="KeyType" label="类型" width="80"></el-table-column>
-          <el-table-column prop="KeyCode" label="编码" width="100">
+          <el-table-column prop="KeyType" :label="$t('UI.类型')" width="80"></el-table-column>
+          <el-table-column prop="KeyCode" :label="$t('UI.编码')" width="100">
             <template #default="{row}">
               <el-button text @click="handleLook(row)" style="padding:3px 0px">
                 {{ row.KeyCode }}
               </el-button>
             </template>
           </el-table-column>
-          <el-table-column prop="KeyName" label="名称" width="150"></el-table-column>
-          <el-table-column prop="Description" label="描述" show-overflow-tooltip=""></el-table-column>
-          <el-table-column prop="IsNoticeOwner" label="通知本人" width="100">
+          <el-table-column prop="KeyName" :label="$t('UI.名称')" width="150"></el-table-column>
+          <el-table-column prop="Description" :label="$t('UI.描述')" show-overflow-tooltip=""></el-table-column>
+          <el-table-column prop="IsNoticeOwner" :label="$t('UI.通知本人')" width="100">
             <template #default="{row}">
               <span class=""></span>
               <el-tag class="trueTag" v-if="row.IsNoticeOwner">·</el-tag>
               <el-tag class="falseTag" v-else style="">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="IsNoticeRole" label="通知角色" width="100">
+          <el-table-column prop="IsNoticeRole" :label="$t('UI.通知角色')" width="100">
             <template #default="{row}">
               <el-tag v-if="row.IsNoticeRole" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="IsNoticeLeader" label="通知领导" width="100">
+          <el-table-column prop="IsNoticeLeader" :label="$t('UI.通知领导')" width="100">
             <template #default="{row}">
               <el-tag v-if="row.IsNoticeLeader" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="IsPush" label="是否推送通知（APP）" width="100">
+          <el-table-column prop="IsPush" :label="$t('UI.是否推送通知（APP）')" width="100">
             <template #default="{row}">
               <el-tag v-if="row.IsPush" class="trueTag">·</el-tag>
               <el-tag v-else class="falseTag">·</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="150">
+          <el-table-column :label="$t('UI.操作')" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" style="padding: 3px 0" :disabled="DisabledBtn(suffix+'Edit')">修改</el-button>
-                <el-button text v-if="!row.IsEnable" @click="handleEnable($index, row)" style="padding: 3px 0" v-has="suffix+'enable'">启用</el-button>
-                <el-button text v-if="row.IsEnable" @click="handleEnable($index, row)" style="padding: 3px 0" v-has="suffix+'unEnable'">停用</el-button>
+                <el-button text @click="handleEdit($index, row)" style="padding: 3px 0" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.修改') }}</el-button>
+                <el-button text v-if="!row.IsEnable" @click="handleEnable($index, row)" style="padding: 3px 0" v-has="suffix+'enable'">{{ $t('UI.启用') }}</el-button>
+                <el-button text v-if="row.IsEnable" @click="handleEnable($index, row)" style="padding: 3px 0" v-has="suffix+'unEnable'">{{ $t('UI.停用') }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -91,66 +89,66 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="类型" prop="KeyName">
-              <el-input v-model="formData.KeyType" clearable :readonly="dialogName == '查看' || dialogName == '编辑'">
+            <el-form-item :label="$t('UI.类型')" prop="KeyName">
+              <el-input v-model="formData.KeyType" clearable :readonly="dialogName == $t('UI.查看') || dialogName == $t('UI.编辑')">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="编码" prop="KeyCode">
-              <el-input v-model="formData.KeyCode" clearable :readonly="dialogName == '查看' || dialogName == '编辑'"></el-input>
+            <el-form-item :label="$t('UI.编码')" prop="KeyCode">
+              <el-input v-model="formData.KeyCode" clearable :readonly="dialogName == $t('UI.查看') || dialogName == $t('UI.编辑')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="名称" prop="KeyName">
-              <el-input v-model="formData.KeyName" clearable :readonly="dialogName == '查看' || dialogName == '编辑'"></el-input>
+            <el-form-item :label="$t('UI.名称')" prop="KeyName">
+              <el-input v-model="formData.KeyName" clearable :readonly="dialogName == $t('UI.查看') || dialogName == $t('UI.编辑')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="描述">
-              <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Description" clearable :readonly="dialogName == '查看' || dialogName == '编辑'"></el-input>
+            <el-form-item :label="$t('UI.描述')">
+              <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Description" clearable :readonly="dialogName == $t('UI.查看') || dialogName == $t('UI.编辑')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="8">
             <el-form-item label="">
-              <el-checkbox label="通知本人" v-model="formData.IsNoticeOwner"></el-checkbox>
+              <el-checkbox :label="$t('UI.通知本人')" v-model="formData.IsNoticeOwner"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="">
-              <el-checkbox label="通知角色" v-model="formData.IsNoticeRole" @change="changeRole(formData.IsNoticeRole)"></el-checkbox>
+              <el-checkbox :label="$t('UI.通知角色')" v-model="formData.IsNoticeRole" @change="changeRole(formData.IsNoticeRole)"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="">
-              <el-checkbox label="通知领导" v-model="formData.IsNoticeLeader"></el-checkbox>
+              <el-checkbox :label="$t('UI.通知领导')" v-model="formData.IsNoticeLeader"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item label="">
-              <el-checkbox label="推送通知（APP）" v-model="formData.IsPush"></el-checkbox>
+              <el-checkbox :label="$t('UI.推送通知（APP）')" v-model="formData.IsPush"></el-checkbox>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" v-if="formData.IsNoticeRole">
-        <el-tab-pane label="角色分配" name="first">
-          <el-transfer ref="myTransfer" filterable filter-placeholder="请输入角色名称" :props="{
+        <el-tab-pane :label="$t('UI.角色分配')" name="first">
+          <el-transfer ref="myTransfer" filterable :filter-placeholder="$t('UI.请输入角色名称')" :props="{
               key: 'RoleId',
               label: 'RoleName'
-            }" :titles="['角色列表', '角色分配']" v-model="RoleIDs" :data="RoleList" v-if="editVisible"> </el-transfer>
+            }" :titles="[$t('UI.角色列表'), $t('UI.角色分配')]" v-model="RoleIDs" :data="RoleList" v-if="editVisible"> </el-transfer>
         </el-tab-pane>
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" class="dialog-footer-sure" @click="saveEdit" :loading="edit_loading" v-if="dialogName != '查看'">确 定</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveEdit" :loading="edit_loading" v-if="dialogName != $t('UI.查看')">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -165,11 +163,11 @@ export default {
       suffix: 'System:SystemMsgSetting:',
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "KeyCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "KeyName"
         }
       ],
@@ -205,8 +203,8 @@ export default {
       multipleSelectionRole: [],
       tableData: [],
       ruleForm: {
-        KeyCode: [{ required: true, message: "请填写编码", trigger: "change" }],
-        KeyName: [{ required: true, message: "请填写名称", trigger: "change" }]
+        KeyCode: [{ required: true, message: this.$t('UI.请填写编码'), trigger: "change" }],
+        KeyName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: "change" }]
       },
       editVisible: false,
       TotalCount: 0,
@@ -330,7 +328,7 @@ export default {
     handleEdit(index, row) {
       this.activeName = "first";
       this.RoleIDs = [];
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.SystemMsgSettingId = row.SystemMsgSettingId;
       this.$nextTick(function () {
@@ -344,21 +342,21 @@ export default {
       let text
       if (row.IsEnable) {
         url = "/api/SystemMsgSetting/UnEnable"
-        text = "确定停用吗？"
+        text = this.$t('UI.确定停用吗？')
       } else {
         url = "/api/SystemMsgSetting/Enable"
-        text = "确定启用吗？"
+        text = this.$t('UI.确定启用吗？')
       }
       let doc = this
-      this.$confirm(text, this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(text, this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         doc.$http.get(url, { id: row.SystemMsgSettingId })
           .then(res => {
             if (res.status == 200) {
-              doc.$message.success("操作成功")
+              doc.$message.success(this.$t('UI.操作成功'))
               doc.getData();
             } else {
               let str = doc.resMessage(res);
@@ -373,7 +371,7 @@ export default {
     handleLook(row) {
       this.activeName = "first";
       this.RoleIDs = [];
-      this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      this.dialogName = this.$t('UI.查看');
       this.editVisible = true;
       this.SystemMsgSettingId = row.SystemMsgSettingId;
       this.$nextTick(function () {
@@ -415,7 +413,7 @@ export default {
       var url = "/api/SystemMsgSetting/Update";
       doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
         if (res.status == 200) {
-          doc.$message.success(doc.$t("UI.Msg_System_Success"));
+          doc.$message.success(doc.$t("UI.保存成功"));
           doc.editVisible = false;
           doc.getData();
         } else {

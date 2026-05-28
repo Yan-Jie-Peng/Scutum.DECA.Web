@@ -3,7 +3,7 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
@@ -13,7 +13,7 @@
                   ? 't-moreSearch t-moreSearch-show'
                   : 't-moreSearch'
               " @click="setShowMore">
-              <div class="t-moreSearchText">高级搜索</div>
+              <div class="t-moreSearchText">{{ $t('UI.高级搜索') }}</div>
               <i :class="
                   showMoreSearch
                     ? 's-icon-gengduo1-show s-icon-gengduo1 s-iconfont'
@@ -21,66 +21,64 @@
                 "></i>
             </div>
 
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
           <el-row class="t-search-container-more" v-show="showMoreSearch">
             <div class="t-search-out1">
-              <newOption :filterable="true" v-model="searchData.EquipmentId" placeholder="设备" :optionData="EquipmentList" value="EquipmentId" label="EquipmentCode" @changeSelect="refreshSearch"></newOption>
+              <newOption :filterable="true" v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentCode" @changeSelect="refreshSearch"></newOption>
             </div>
             <div style="margin-right:8px">
-              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="refreshSearch">
+              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="refreshSearch">
               </el-date-picker>
             </div>
             <div class="m-more-action-row">
-              <el-button @click="refreshSearch">搜索</el-button>
-              <el-button @click="resetSearch">重置</el-button>
+              <el-button @click="refreshSearch">{{ $t('UI.搜索') }}</el-button>
+              <el-button @click="resetSearch">{{ $t('UI.重置') }}</el-button>
             </div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentRequistionOrderNO" :label="$t('UI.Ctl_RepairRequisitionOrderNO')">
+          <el-table-column prop="EquipmentRequistionOrderNO" :label="$t('UI.申请单号')">
           </el-table-column>
-          <el-table-column prop="EquipmentRequistionOrderDate" :formatter="DateTimeFormat" :label="$t('UI.Ctl_RepairRequisitionOrderDate')">
+          <el-table-column prop="EquipmentRequistionOrderDate" :formatter="DateTimeFormat" :label="$t('UI.单据日期')">
           </el-table-column>
-          <el-table-column prop="EquipmentCode" :label="$t('UI.Ctl_Equipment_Title')">
+          <el-table-column prop="EquipmentCode" :label="$t('UI.设备')">
           </el-table-column>
-          <el-table-column prop="EquipmentFailureName" :label="$t('UI.Ctl_EquipmentFailure_Title')">
+          <el-table-column prop="EquipmentFailureName" :label="$t('UI.设备故障')">
           </el-table-column>
 
-          <el-table-column prop="EquipmentRequistionOrderStatus" :label="$t('UI.Ctl_RepairRequisitionOrderStatus')">
+          <el-table-column prop="EquipmentRequistionOrderStatus" :label="$t('UI.单据状态')">
             <template #default="scope">
-              <el-tag :type="scope.row.EquipmentRequistionOrderStatus === '100' ? 'success' :scope.row.EquipmentRequistionOrderStatus === '200' ? 'warning' :scope.row.EquipmentRequistionOrderStatus === '300' ? 'danger':'info' " disable-transitions>{{$t(scope.row.EquipmentRequistionOrderStatus === '100'? 'UI.Ctl_Create_Title' : scope.row.EquipmentRequistionOrderStatus === '200' ? 'UI.Ctl_Check_Title' : scope.row.EquipmentRequistionOrderStatus === '300' ? 'UI.Ctl_Complete_Title' : 'UI.Ctl_Close_Title')}}</el-tag>
+              <el-tag :type="scope.row.EquipmentRequistionOrderStatus === '100' ? 'success' :scope.row.EquipmentRequistionOrderStatus === '200' ? 'warning' :scope.row.EquipmentRequistionOrderStatus === '300' ? 'danger':'info' " disable-transitions>{{$t(scope.row.EquipmentRequistionOrderStatus === '100'? 'UI.新建' : scope.row.EquipmentRequistionOrderStatus === '200' ? 'UI.审核' : scope.row.EquipmentRequistionOrderStatus === '300' ? 'UI.完成' : 'UI.关闭')}}</el-tag>
             </template>
           </el-table-column>
 
-          <el-table-column label="功能" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.功能')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleRepair($index, row)" class="table-btn" :disabled="DisabledBtn(suffixOrder+'Add')" v-if="!row.IsDone&&row.EquipmentRequistionOrderStatus === '200'">维修</el-button>
-                <span v-else-if="row.IsDone" style="color:#8076a3">已维修</span>
+                <el-button text @click="handleRepair($index, row)" class="table-btn" :disabled="DisabledBtn(suffixOrder+'Add')" v-if="!row.IsDone&&row.EquipmentRequistionOrderStatus === '200'">{{ $t('UI.维修') }}</el-button>
+                <span v-else-if="row.IsDone" style="color:#8076a3">{{ $t('UI.已维修') }}</span>
               </div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" width="80" align="center">
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
 
                 </template>
                 <div class="table-set-btn">
@@ -98,47 +96,47 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="140px" :rules="ruleForm" v-loading="dialogLoading">
-        <el-form-item :label="$t('UI.Ctl_RepairRequisitionOrderNO')" prop="EquipmentRequistionOrderNO">
-          <el-input v-model="formData.EquipmentRequistionOrderNO" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" disabled></el-input>
+        <el-form-item :label="$t('UI.申请单号')" prop="EquipmentRequistionOrderNO">
+          <el-input v-model="formData.EquipmentRequistionOrderNO" autocomplete="off" :placeholder="$t('UI.输入文本')" disabled></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_RepairRequisitionOrderDate')" prop="EquipmentRequistionOrderDate">
-          <el-date-picker :disabled="!canEdit" v-model="formData.EquipmentRequistionOrderDate" type="date" :placeholder="$t('UI.Ctl_InputDate_Title')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+        <el-form-item :label="$t('UI.单据日期')" prop="EquipmentRequistionOrderDate">
+          <el-date-picker :disabled="!canEdit" v-model="formData.EquipmentRequistionOrderDate" type="date" :placeholder="$t('UI.输入日期')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
           </el-date-picker>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Equipment_Title')" prop="EquipmentId">
-          <el-select :disabled="!canEdit" v-model="formData.EquipmentId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+        <el-form-item :label="$t('UI.设备')" prop="EquipmentId">
+          <el-select :disabled="!canEdit" v-model="formData.EquipmentId" filterable clearable :placeholder="$t('UI.请选择')">
             <el-option :disabled="item.disabled" v-for="item in EquipmentList" :key="item.EquipmentId" :value="item.EquipmentId" :label="item.EquipmentCode+'    '+item.EquipmentName">
               <span style="float: left">{{ item.EquipmentCode }}</span>
               <span style="float: right; color: #8492a6; font-size: 13px">{{ item.EquipmentName }}</span>
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_EquipmentFailureCode_Title')" prop="EquipmentFailureId">
-          <el-select :disabled="!canEdit" v-model="formData.EquipmentFailureId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+        <el-form-item :label="$t('UI.故障编码')" prop="EquipmentFailureId">
+          <el-select :disabled="!canEdit" v-model="formData.EquipmentFailureId" filterable clearable :placeholder="$t('UI.请选择')">
             <el-option v-for="item in EquipmentFailureList" :key="item.EquipmentFailureId" :value="item.EquipmentFailureId" :label="item.EquipmentFailureCode">
               <span style="float: left">{{ item.EquipmentFailureCode }}</span>
               <span style="float: right; color: #8492a6; font-size: 13px">{{ item.EquipmentFailureName }}</span>
             </el-option>
           </el-select>
         </el-form-item>
-        <el-form-item label="故障描述">
+        <el-form-item :label="$t('UI.故障描述')">
           <el-input :disabled="!canEdit" v-model="formData.EquipmentFailureContent" autocomplete="off"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-          <el-input :disabled="!canEdit" type="textarea" :autosize='{minRows: 3}' v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+        <el-form-item :label="$t('UI.备注')">
+          <el-input :disabled="!canEdit" type="textarea" :autosize='{minRows: 3}' v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
         </el-form-item>
       </el-form>
       <el-tabs v-model="activeName">
-        <el-tab-pane name="image" label="图样资料">
+        <el-tab-pane name="image" :label="$t('UI.图样资料')">
           <el-row>
             <UploadCardList :disabled="!canEdit" v-model:fileList="formData.Attachment"></UploadCardList>
             <el-col v-if="
                 formData.Attachment && formData.Attachment.length == 0&&!canEdit
-              ">暂无拍照信息</el-col>
+              ">{{ $t('UI.暂无拍照信息') }}</el-col>
           </el-row>
         </el-tab-pane>
         <!-- <el-tab-pane name="first" label="单据日志" v-if="!canEdit">
-          <el-table :data="OrderProcessingRecord" :empty-text="$t('UI.Nav_System_NoRecord')">
+          <el-table :data="OrderProcessingRecord" :empty-text="$t('UI.没有数据')">
             <el-table-column prop="OperationDateTime" label="操作时间" :formatter="DateTimeFormat">
             </el-table-column>
             <el-table-column prop="OrderProcess" label="单据进程">
@@ -153,25 +151,25 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!-- 设备维修单 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="维修单" v-model="repairVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.维修单')" v-model="repairVisible" :close-on-click-modal="false">
       <div>
         <el-form ref="formRepair" :model="formDataRepair" label-width="90px" :rules="ruleFormRepair">
           <el-row>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_RepairOrderNO')" prop="RepairOrderNO">
-                <el-input v-model="formDataRepair.RepairOrderNO" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" disabled></el-input>
+              <el-form-item :label="$t('UI.维修单据号')" prop="RepairOrderNO">
+                <el-input v-model="formDataRepair.RepairOrderNO" autocomplete="off" :placeholder="$t('UI.输入文本')" disabled></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_RepairOrderDate')" prop="RepairOrderDate">
-                <el-date-picker v-model="formDataRepair.RepairOrderDate" type="date" :placeholder="$t('UI.Ctl_InputDate_Title')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+              <el-form-item :label="$t('UI.维修日期')" prop="RepairOrderDate">
+                <el-date-picker v-model="formDataRepair.RepairOrderDate" type="date" :placeholder="$t('UI.输入日期')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
                 </el-date-picker>
               </el-form-item>
             </el-col>
@@ -179,42 +177,42 @@
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="业务类型" prop="BusinessType">
-                <el-select v-model="formDataRepair.BusinessType" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-form-item :label="$t('UI.业务类型')" prop="BusinessType">
+                <el-select v-model="formDataRepair.BusinessType" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="item in BusinessTypeList" :key="item.DictionaryKey" :value="item.DictionaryKey" :label="item.DictionaryValue"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_RepairRequisitionOrderNO')" prop="EquipmentRequistionOrderNO">
-                <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataRepair.EquipmentRequistionOrderNO" readonly>
+              <el-form-item :label="$t('UI.申请单号')" prop="EquipmentRequistionOrderNO">
+                <el-input :placeholder="$t('UI.请选择')" v-model="formDataRepair.EquipmentRequistionOrderNO" readonly>
                 </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item label="维修说明" prop="EquipmentRepairContent">
-                <el-input v-model="formDataRepair.EquipmentRepairContent" autocomplete="off" placeholder="输入维修说明"></el-input>
+              <el-form-item :label="$t('UI.维修说明')" prop="EquipmentRepairContent">
+                <el-input v-model="formDataRepair.EquipmentRepairContent" autocomplete="off" :placeholder="$t('UI.输入维修说明')"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_EquipmentCode')">
-                <el-input v-model="formDataRepair.EquipmentCode" autocomplete="off" disabled :placeholder="$t('UI.Ctl_InputText_Title')"> </el-input>
+              <el-form-item :label="$t('UI.设备编码')">
+                <el-input v-model="formDataRepair.EquipmentCode" autocomplete="off" disabled :placeholder="$t('UI.输入文本')"> </el-input>
               </el-form-item>
             </el-col>
 
           </el-row>
           <el-row>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_StartTime')" prop="StartTime">
-                <el-date-picker v-model="formDataRepair.StartTime" type="date" :placeholder="$t('UI.Ctl_InputDate_Title')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+              <el-form-item :label="$t('UI.开始时间')" prop="StartTime">
+                <el-date-picker v-model="formDataRepair.StartTime" type="date" :placeholder="$t('UI.输入日期')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_EndTime')" prop="EndTime">
-                <el-date-picker v-model="formDataRepair.EndTime" type="date" :placeholder="$t('UI.Ctl_InputDate_Title')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+              <el-form-item :label="$t('UI.结束时间')" prop="EndTime">
+                <el-date-picker v-model="formDataRepair.EndTime" type="date" :placeholder="$t('UI.输入日期')" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
                 </el-date-picker>
               </el-form-item>
             </el-col>
@@ -222,16 +220,16 @@
           <el-row>
 
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                <el-input v-model="formDataRepair.Memo" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+              <el-form-item :label="$t('UI.备注')">
+                <el-input v-model="formDataRepair.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
               </el-form-item>
             </el-col>
           </el-row>
         </el-form>
         <el-tabs v-model="activeNameRepair">
-          <el-tab-pane label="设备维修单消耗记录" name="first">
+          <el-tab-pane :label="$t('UI.设备维修单消耗记录')" name="first">
             <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="repairVisible">
-              <el-table-column label="零件编码">
+              <el-table-column :label="$t('UI.零件编码')">
                 <template #default="scope">
                   <el-select v-model="scope.row.SparePartsId" filterable clearable @change="
                       SelectProduct( scope.$index,scope.row)
@@ -241,35 +239,35 @@
                 </template>
               </el-table-column>
 
-              <el-table-column label="零件名称">
+              <el-table-column :label="$t('UI.零件名称')">
                 <template #default="scope">
                   {{scope.row.SparePartsName}}
                 </template>
               </el-table-column>
 
-              <el-table-column label="批号">
+              <el-table-column :label="$t('UI.批号')">
                 <template #default="scope">
                   <el-input v-model="scope.row.LotNO"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column label="数量">
+              <el-table-column :label="$t('UI.数量')">
                 <template #default="scope">
                   <el-input-number :controls="false" v-model="scope.row.Quantity" :min="0"></el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column label="备注">
+              <el-table-column :label="$t('UI.备注')">
                 <template #default="scope">
                   <el-input v-model="scope.row.Memo"></el-input>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="60">
                 <template #header>
-                  <el-tooltip content="添加" placement="right">
+                  <el-tooltip :content="$t('UI.添加')" placement="right">
                     <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                   </el-tooltip>
                 </template>
                 <template #default="scope">
-                  <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                  <el-tooltip :content="$t('UI.删除')" placement="right">
                     <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                   </el-tooltip>
                 </template>
@@ -280,8 +278,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveRepair" :loading="repair_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="repairVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveRepair" :loading="repair_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="repairVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -302,25 +300,25 @@ export default {
       formDataRepair2: {},
       ruleFormRepair: {
         RepairOrderNO: [
-          { required: true, message: "请输入维修单据号", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入维修单据号'), trigger: "change" }
         ],
         RepairOrderDate: [
-          { required: true, message: "请选择维修日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择维修日期'), trigger: "change" }
         ],
         BusinessType: [
-          { required: true, message: "请选择业务类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择业务类型'), trigger: "change" }
         ],
         EquipmentRequistionOrderNO: [
-          { required: true, message: "请选择维修申请单号", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择维修申请单号'), trigger: "change" }
         ],
         EquipmentRepairContent: [
-          { required: true, message: "请输入维修说明", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入维修说明'), trigger: "change" }
         ],
         StartTime: [
-          { required: true, message: "请选择开始时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
         EndTime: [
-          { required: true, message: "请选择结束时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ],
       },
       repairVisible: false,
@@ -334,7 +332,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: "单据号",
+          label: this.$t('UI.单据号'),
           value: "RepairRequisitionOrderNO"
         }
       ],
@@ -343,7 +341,7 @@ export default {
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
-      dialogName: "维修申请单",
+      dialogName: this.$t('UI.维修申请单'),
       importVisible: false, //数据导入
       activeName: "image",
       searchData: {
@@ -359,16 +357,16 @@ export default {
       tableData: [],
       ruleForm: {
         EquipmentRequistionOrderNO: [
-          { required: true, message: "申请单号不能为空", trigger: "change" }
+          { required: true, message: this.$t('UI.申请单号不能为空'), trigger: "change" }
         ],
         EquipmentRequistionOrderDate: [
-          { required: true, message: "请填写单据日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写单据日期'), trigger: "change" }
         ],
         EquipmentId: [
-          { required: true, message: "请选择设备", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备'), trigger: "change" }
         ],
         EquipmentFailureId: [
-          { required: true, message: "请选择故障", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择故障'), trigger: "change" }
         ],
       },
 
@@ -486,13 +484,13 @@ export default {
         if (valid) {
           let doc = this;
           if (this.$moment(this.formDataRepair.StartTime).diff(this.$moment(this.formDataRepair.EndTime)) > 0) {
-            this.$message.warning("开始时间不能晚于结束时间")
+            this.$message.warning(this.$t('UI.开始时间不能晚于结束时间'))
             return
           }
           if (doc.DetailItems.length > 0) {
             for (let i = 0; i < doc.DetailItems.length; i++) {
               if (!doc.DetailItems[i].SparePartsId) {
-                this.$message.warning("请选择零件编码")
+                this.$message.warning(this.$t('UI.请选择零件编码'))
                 return
               }
             }
@@ -509,7 +507,7 @@ export default {
           // doc.formDataRepair.LastUpdateDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
           this.$http.post(url1, JSON.stringify(doc.formDataRepair)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.repairVisible = false;
               doc.getData();
             } else {
@@ -712,7 +710,7 @@ export default {
                 doc.resetCode = true
                 doc.code0 = ""
               }
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EquipmentMaintenanceOrderId) {
                 doc.searchData.PageIndex = 1;
@@ -769,7 +767,7 @@ export default {
           doc.$http.get(url, { "id": row.EquipmentRepairRequisitionOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
               doc.edit_loading = false
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -780,7 +778,7 @@ export default {
             var url = '/api/EquipmentRepairRequisitionOrder/Check';
             doc.$http.get(url, { "id": row.EquipmentRepairRequisitionOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+                doc.$message.success(doc.$t("UI.审核成功"));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -789,7 +787,7 @@ export default {
           })
         }
       } else {
-        doc.$message.warning(doc.$t("UI.Msg_Sales_HadCheck"));
+        doc.$message.warning(doc.$t("UI.单据已审核，不用再次审核"));
         return;
       }
     },
@@ -801,7 +799,7 @@ export default {
         var url = '/api/EquipmentRepairRequisitionOrder/UnCheck';
         doc.$http.get(url, { "id": row.EquipmentRepairRequisitionOrderId, "unhandlerId": doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+            doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -815,7 +813,7 @@ export default {
         var url = "/api/EquipmentRepairRequisitionOrder/DeleteById";
         doc.$http.get(url, { id: row.EquipmentRepairRequisitionOrderId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));

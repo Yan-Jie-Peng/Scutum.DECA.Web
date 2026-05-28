@@ -5,87 +5,87 @@
       <el-table class="el-table" :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
         <el-table-column type="selection" :reserve-selection="true" fixed="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+        <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
 
-        <el-table-column label="订单号" prop="MfgOrderNo" width="180px">
+        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="180px">
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
                 <span :class="searchData2.ManufacturingOrderNO?'search-header search-header-1':'search-header'">
-                  订单号
+                  {{ $t('UI.订单号') }}
                   <span class="s-icon-shaixuan s-iconfont"></span>
                 </span>
               </template>
-              <el-input placeholder="订单号" v-model="searchData2.ManufacturingOrderNO" clearable style="width:200px"></el-input>
+              <el-input :placeholder="$t('UI.订单号')" v-model="searchData2.ManufacturingOrderNO" clearable style="width:200px"></el-input>
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column prop="WorkOrderNo" label="工单号" width="180px">
+        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="180px">
           <!-- <template #default="{row,$index}">
             <el-popover placement="right" trigger="hover" :disabled="!row.ProItems">
               <template #reference>
                 <span class="show-link" @click="show($index,row)">{{row.OrderNO}}</span>
               </template>
               <el-table v-if="row.ProItems" :data="row.ProItems" :max-height="$store.state.maxTableHeight-300" header-cell-class-name="table-header" style="width:400px">
-                <el-table-column prop="WorkOrderPropName" label="属性名称" width="200">
+                <el-table-column prop="WorkOrderPropName" :label="$t('UI.属性名称')" width="200">
                 </el-table-column>
-                <el-table-column prop="WorkOrderPropValue" label="属性值" width="200">
+                <el-table-column prop="WorkOrderPropValue" :label="$t('UI.属性值')" width="200">
                 </el-table-column>
               </el-table>
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column prop="WorkOrderDate" width="130" label="工单日期" :formatter="DateTimeFormat">
+        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
         </el-table-column>
-        <el-table-column prop="WorkOrderStatus" width="80" label="状态">
+        <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')">
           <template #default="{row,$index}">
-            <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">等待中</div>
-            <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">待生产</div>
-            <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">进行中</div>
-            <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">已挂起</div>
-            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">已完成</div>
-            <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">已关闭</div>
+            <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+            <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+            <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+            <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
+            <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="区域" prop="AreaName" width="120px">
+        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px">
         </el-table-column>
-        <el-table-column label="生产中心" prop="WorkCenterName" width="120px">
+        <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="120px">
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
                 <span :class="searchData2.WorkCenterId?'search-header search-header-1':'search-header'">
-                  生产中心
+                  {{ $t('UI.生产中心') }}
                   <span class="s-icon-shaixuan s-iconfont"></span>
                 </span>
               </template>
               <div class="t-search-out1" style="width:130px">
-                <newOption v-model="searchData2.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName"></newOption>
+                <newOption v-model="searchData2.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName"></newOption>
               </div>
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column label="产品编码" prop="ProductCode" width="180px">
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" width="180px">
         </el-table-column>
-        <el-table-column label="产品名称" prop="ProductName" min-width="180px">
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="180px">
         </el-table-column>
-        <el-table-column label="产品规格" prop="ProductModelNo" min-width="180px">
+        <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="180px">
         </el-table-column>
-        <el-table-column label="工序" prop="OperationName">
+        <el-table-column :label="$t('UI.工序')" prop="OperationName">
         </el-table-column>
-        <el-table-column label="数量" prop="Qty">
+        <el-table-column :label="$t('UI.数量')" prop="Qty">
         </el-table-column>
-        <el-table-column label="已确认完工" prop="ReviewedCpltQty" width="100">
+        <el-table-column :label="$t('UI.已确认完工')" prop="ReviewedCpltQty" width="100">
         </el-table-column>
-        <el-table-column label="待确认完工" prop="UnReviewedCpltQty" width="100">
+        <el-table-column :label="$t('UI.待确认完工')" prop="UnReviewedCpltQty" width="100">
         </el-table-column>
-        <el-table-column label="计划开始时间" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
-        <el-table-column label="计划结束时间" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
 
-        <el-table-column label="工单类型" prop="WorkOrderTypeName" width="120px">
+        <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
           <template #default="{row}">
             {{getWorkOrderType(row)}}
           </template>
@@ -93,17 +93,17 @@
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
                 <span :class="searchData2.WorkOrderTypeId?'search-header search-header-1':'search-header'">
-                  工单类型
+                  {{ $t('UI.工单类型') }}
                   <span class="s-icon-shaixuan s-iconfont"></span>
                 </span>
               </template>
               <div class="t-search-out1" style="width:130px">
-                <newOption v-model="searchData2.WorkOrderTypeId" placeholder="工单类型" :optionData="WorkOrderTypeList" value="WorkOrderTypeId" label="WorkOrderTypeName" @changeSelect="changeSelectWorkOrderTypeId"></newOption>
+                <newOption v-model="searchData2.WorkOrderTypeId" :placeholder="$t('UI.工单类型')" :optionData="WorkOrderTypeList" value="WorkOrderTypeId" label="WorkOrderTypeName" @changeSelect="changeSelectWorkOrderTypeId"></newOption>
               </div>
             </el-popover>
           </template> -->
         </el-table-column>
-        <!-- <el-table-column prop="ProcessSegmentName" label="工序" width="80" v-if="$store.state.EnterpriseCode=='QianHong'">
+        <!-- <el-table-column prop="ProcessSegmentName" :label="$t('UI.工序')" width="80" v-if="$store.state.EnterpriseCode=='QianHong'">
         </el-table-column> -->
 
         <el-table-column prop="" :label="item.WorkOrderPropName" v-for="(item,index) in tableProps" :key="index" width="100px">
@@ -112,47 +112,39 @@
           </template>
         </el-table-column>
 
-        <!-- <el-table-column prop="AuditUserName" label="审核人">
+        <!-- <el-table-column prop="AuditUserName" :label="$t('UI.审核人')">
         </el-table-column>
-        <el-table-column prop="AuditDateTime" label="审核时间" :formatter="DateTimeFormatHM" width="140px">
+        <el-table-column prop="AuditDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="140px">
         </el-table-column> -->
-        <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" width="60" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                 <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  {{$t('UI.编辑')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                  {{$t('UI.Ctl_Delete_Title')}}</el-button>
-                <el-button text class="main-operation-button" v-show="SplitVisiable(row)" @click="handleSplit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  拆分</el-button>
-                <el-button text class="main-operation-button" v-show="checkVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                  审核</el-button>
-                <el-button text class="main-operation-button" v-show="uncheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                  撤审</el-button>
-                <el-button text class="main-operation-button" v-show="StartupVisiable(row)" @click="startup($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  启动</el-button>
+                  {{$t('UI.删除')}}</el-button>
+                <el-button text class="main-operation-button" v-show="SplitVisiable(row)" @click="handleSplit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</el-button>
+                <el-button text class="main-operation-button" v-show="checkVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                <el-button text class="main-operation-button" v-show="StartupVisiable(row)" @click="startup($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.启动') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="SuspendVisiable(row)" @click="suspend($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  暂停</el-button> -->
+                  {{ $t('UI.暂停') }}</el-button> -->
                 <!-- <el-button text class="main-operation-button" v-show="ResumeVisiable(row)" @click="resume($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  启动</el-button> -->
-                <el-button text class="main-operation-button" v-show="stopVisiable(row)" @click="toStop($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  挂起</el-button>
+                  {{ $t('UI.启动') }}</el-button> -->
+                <el-button text class="main-operation-button" v-show="stopVisiable(row)" @click="toStop($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.挂起') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  恢复</el-button> -->
-                <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="Complete($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  完成</el-button>
-                <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  关闭</el-button>
-                <el-button text class="main-operation-button" v-show="row.WorkOrderStatus == '210'" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                  报工</el-button>
+                  {{ $t('UI.恢复') }}</el-button> -->
+                <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="Complete($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.完成') }}</el-button>
+                <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
+                <el-button text class="main-operation-button" v-show="row.WorkOrderStatus == '210'" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="BindEquipVisiable(row)" @click="BindEquip($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
-                  更换生产单元</el-button>
+                  {{ $t('UI.更换生产单元') }}</el-button>
                 <el-button text class="main-operation-button" v-show="changeMoldVisiable(row)" @click="changeMoldRow($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
-                  更换模具</el-button> -->
+                  {{ $t('UI.更换模具') }}</el-button> -->
                 <!-- <div class="main-operation-button" v-show="scheduleVisiable(row)" @click="schedule($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
-                  排产</div> -->
+                  {{ $t('UI.排产') }}</div> -->
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
@@ -196,7 +188,7 @@ export default {
       EquipmentId: "",
       WorkOrderId: "",
       dialogBindEquipVisible: false,
-      reason_tz: [{ value: "插单" }, { value: "临时停止生产" }, { value: "交货期延长" }],
+      reason_tz: [{ value: this.$t('UI.插单') }, { value: this.$t('UI.临时停止生产') }, { value: this.$t('UI.交货期延长') }],
       EquipmentHaltDictionaryListChild: [],
       EquipmentHaltDictionaryList: [],
       reasontzMemo: "",
@@ -228,7 +220,7 @@ export default {
       dataList: [],
       classItems: [],
       ruleFormeEuipment: {
-        EquipmentId: [{ required: true, message: '请选择变更设备', trigger: 'change' }]
+        EquipmentId: [{ required: true, message: this.$t('UI.请选择变更设备'), trigger: 'change' }]
       },
       lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',
       tableProps: []
@@ -286,12 +278,12 @@ export default {
     },
     checkList() {
       if (this.multipleSelection.length == 0) {
-        this.$message.warning("请选择需要审核的订单")
+        this.$message.warning(this.$t('UI.请选择需要审核的订单'))
         return
       }
       for (let i = 0; i < this.multipleSelection.length; i++) {
         if (this.multipleSelection[i].WorkOrderStatus != '100') {
-          this.$message.warning("请选择新建状态的订单")
+          this.$message.warning(this.$t('UI.请选择新建状态的订单'))
           return
         }
       }
@@ -302,14 +294,14 @@ export default {
         return a.WorkOrderId
       })
       let doc = this
-      this.$confirm("确定批量审核吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定批量审核吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         this.$http.post("/api/OrderMgmt/checkWorkOrders?userId=" + doc.$store.state.UserId, JSON.stringify(ids)).then(res => {
           if (res.status == 200) {
-            doc.$message.success("操作成功");
+            doc.$message.success(this.$t('UI.操作成功'));
             doc.multipleSelection = []
             doc.$refs.multipleTable.clearSelection()
             doc.$bus.$emit("refreshWorkOrder")
@@ -323,12 +315,12 @@ export default {
     },
     uncheckList() {
       if (this.multipleSelection.length == 0) {
-        this.$message.warning("请选择需要撤审的订单")
+        this.$message.warning(this.$t('UI.请选择需要撤审的订单'))
         return
       }
       for (let i = 0; i < this.multipleSelection.length; i++) {
         if (this.multipleSelection[i].WorkOrderStatus != '200') {
-          this.$message.warning("请选择审核状态的订单")
+          this.$message.warning(this.$t('UI.请选择审核状态的订单'))
           return
         }
       }
@@ -339,14 +331,14 @@ export default {
         return a.WorkOrderId
       })
       let doc = this
-      this.$confirm("确定批量撤审吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定批量撤审吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         this.$http.post("/api/OrderMgmt/uncheckWorkOrders?userId=" + doc.$store.state.UserId, JSON.stringify(ids)).then(res => {
           if (res.status == 200) {
-            doc.$message.success("操作成功");
+            doc.$message.success(this.$t('UI.操作成功'));
             doc.multipleSelection = []
             doc.$refs.multipleTable.clearSelection()
             doc.$bus.$emit("refreshWorkOrder")
@@ -384,9 +376,9 @@ export default {
     changeStarter(index, row) {
       let doc = this
       if (row.SStarterId != "") {
-        this.$confirm("确认指定该用户为启动人", this.$t("UI.Msg_System_Notes"), {
-          confirmButtonText: this.$t("UI.Func_Save_Title"),
-          cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+        this.$confirm(this.$t('UI.确认指定该用户为启动人'), this.$t("UI.提示"), {
+          confirmButtonText: this.$t("UI.确定"),
+          cancelButtonText: this.$t("UI.取消"),
           type: 'warning'
         })
           .then(_ => {
@@ -394,7 +386,7 @@ export default {
             doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': row.SStarterId }).then(res => {
               if (res.status == 200) {
                 row.showselect = false
-                doc.$message.success("指定成功")
+                doc.$message.success(this.$t('UI.指定成功'))
                 doc.$emit("updateList", ["list0"])
               }
               else {
@@ -443,16 +435,16 @@ export default {
     //启动
     startup(index, row) {
       var doc = this;
-      this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmStart"), this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.启动该单据，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
           var url = '/api/OrderMgmt/StartWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_JobOrder_StartSucess"))
+              doc.$message.success(doc.$t("UI.启动成功"))
               doc.$emit("updateList", ["list0", "list1"])
               doc.$bus.$emit("refreshWorkOrder")
             }
@@ -468,9 +460,9 @@ export default {
     check(index, row) {
 
       var doc = this;
-      this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmCheck"), this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.审核该单据，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
@@ -479,7 +471,7 @@ export default {
           var url = '/api/OrderMgmt/checkWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"))
+              doc.$message.success(doc.$t("UI.审核成功"))
               doc.$refs.multipleTable.clearSelection()
               doc.$emit("updateList", ["list0", "list1"])
               doc.$bus.$emit("refreshWorkOrder")
@@ -506,16 +498,16 @@ export default {
     uncheck(index, row) {
 
       var doc = this;
-      this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmUnCheck"), this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.撤审该单据，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
           var url = '/api/OrderMgmt/uncheckWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"))
+              doc.$message.success(doc.$t("UI.撤销审核成功"))
 
               doc.$refs.multipleTable.clearSelection()
               doc.$emit("updateList", ["list0", "list1"])
@@ -535,7 +527,7 @@ export default {
         var url = '/api/OrderMgmt/closeWorkOrder';
         doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_CloseSucess"));
+            doc.$message.success(doc.$t("UI.关闭成功"));
             doc.$emit("updateList", ["list0", "list1", "list2", "list4"])
             doc.$bus.$emit("refreshWorkOrder")
           } else {
@@ -547,15 +539,15 @@ export default {
     //完成
     Complete(index, row) {
       let doc = this
-      this.$confirm("完成该工单，是否继续", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.完成该工单，是否继续'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         var url = '/api/OrderMgmt/cpltWorkOrder';
         doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success("完成成功");
+            doc.$message.success(this.$t('UI.完成成功'));
             doc.$emit("updateList", ["list1", "list3"])
             doc.$bus.$emit("refreshWorkOrder")
           } else {
@@ -573,7 +565,7 @@ export default {
         var url = '/api/OrderMgmt/DeleteWorkOrderById';
         doc.$http.get(url, { 'id': row.WorkOrderId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.$emit("updateList", ["list0"])
             doc.$bus.$emit("refreshWorkOrder")
           }
@@ -586,16 +578,16 @@ export default {
     //暂停工单
     suspend(index, row) {
       var doc = this;
-      this.$confirm("暂停该工单，是否继续?", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.暂停该工单，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
           var url = '/api/OrderMgmt/SuspendWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("暂停成功")
+              doc.$message.success(this.$t('UI.暂停成功'))
               doc.$emit("updateList", ["list1", "list2"])
               doc.$bus.$emit("refreshWorkOrder")
             }
@@ -609,16 +601,16 @@ export default {
     //恢复工单
     resume(index, row) {
       var doc = this;
-      this.$confirm("继续该工单，是否继续?", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.继续该工单，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
           var url = '/api/OrderMgmt/startWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'WorkOrder': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("恢复工单成功!");
+              doc.$message.success(this.$t('UI.恢复工单成功!'));
               doc.$emit("updateList", ["list2", "list1"])
               doc.$bus.$emit("refreshWorkOrder")
             }
@@ -636,10 +628,10 @@ export default {
         value: 'yes'
       });
       this.$msgbox({
-        title: '提示',
+        title: this.$t('UI.提示'),
         message: () =>
           h('div', null, [
-            h('p', { style: 'margin-bottom: 10px;' }, '挂起工单,是否释放生产资源？'),
+            h('p', { style: 'margin-bottom: 10px;' }, this.$t('UI.挂起工单,是否释放生产资源？')),
             h(
               // 渲染 el-radio-group
               ElRadioGroup,
@@ -651,21 +643,21 @@ export default {
               },
               {
                 default: () => [
-                  h(ElRadio, { label: 'yes' }, { default: () => '是' }),
-                  h(ElRadio, { label: 'no' }, { default: () => '否' }),
+                  h(ElRadio, { label: 'yes' }, { default: () => this.$t('UI.是') }),
+                  h(ElRadio, { label: 'no' }, { default: () => this.$t('UI.否') }),
                 ],
               }
             ),
           ]),
         showCancelButton: true,
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
       }).then(() => {
         let bool = state.value == 'yes' ? true : false
         var url = '/api/OrderMgmt/suspendWorkOrder?id=' + row.WorkOrderId + "&userId=" + doc.$store.state.UserId + "&isRelease=" + bool
         doc.$http.get(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success("挂起工单成功!");
+            doc.$message.success(this.$t('UI.挂起工单成功!'));
             doc.$emit("updateList", ["list2", "list1"])
             doc.$bus.$emit("refreshWorkOrder")
           }
@@ -679,16 +671,16 @@ export default {
     // 恢复
     toContinue(index, row) {
       var doc = this;
-      this.$confirm("恢复该工单，是否继续?", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Save_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t("UI.恢复该工单，是否继续?"), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       })
         .then(_ => {
           var url = '/api/OrderMgmt/startWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("恢复工单成功!");
+              doc.$message.success(this.$t('UI.恢复工单成功!'));
               doc.$bus.$emit("refreshWorkOrder")
               doc.$emit("updateList", [])
             }
@@ -898,33 +890,33 @@ export default {
             var aoa = [
               ['WorkCenterName', 'SalesOrderNO', 'ManufacturingOrderNO', 'OrderNO', 'WorkOrderDate', 'DeliveryDate', 'WorkOrderTypeName', 'ProductCode', 'ProductName', 'ProductSpc', 'ProcessName', 'EquipmentName', 'Quantity', 'StartDateTime', 'EndDateTime'],
               [
-                "生产中心",
-                "销售订单号",
-                "订单号",
-                "工单号",
-                "工单日期",
-                "交货日期",
-                "工单类型",
-                "产品编码",
-                "产品名称",
-                "产品规格",
-                "工序",
-                "设备",
-                "数量",
-                "计划开始日期",
-                "计划结束日期",
+                this.$t('UI.生产中心'),
+                this.$t('UI.销售订单号'),
+                this.$t('UI.订单号'),
+                this.$t('UI.工单号'),
+                this.$t('UI.工单日期'),
+                this.$t('UI.交货日期'),
+                this.$t('UI.工单类型'),
+                this.$t('UI.产品编码'),
+                this.$t('UI.产品名称'),
+                this.$t('UI.产品规格'),
+                this.$t('UI.工序'),
+                this.$t('UI.设备'),
+                this.$t('UI.数量'),
+                this.$t('UI.计划开始日期'),
+                this.$t('UI.计划结束日期'),
               ],
             ];
             if (this.$store.state.SystemSettingArgs && this.$store.state.SystemSettingArgs.EnableMoldManagement == true) {
               aoa[0].push('MoldName')
-              aoa[1].push('模具')
+              aoa[1].push(this.$t('UI.模具'))
             }
             this.tableProps.forEach((item, index) => {
               aoa[0].push('WorkOrderPropValue' + (index + 1))
               aoa[1].push(item.WorkOrderPropName)
             })
             aoa[0].push('Memo')
-            aoa[1].push('备注')
+            aoa[1].push(this.$t('UI.备注'))
             for (var i = 0; i < result.length; i++) {
               let arr = [
                 result[i].WorkCenterName,
@@ -957,7 +949,7 @@ export default {
             }
             var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
             let excelNmae =
-              "生产工单" +
+              this.$t('UI.生产工单') +
               this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
               ".xlsx";
             this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
@@ -975,7 +967,7 @@ export default {
     InitData: function () {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "WorkOrderId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "StartDateTime", Operator: "ASC" }, { FieldName: "WorkCenterName", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" },],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize

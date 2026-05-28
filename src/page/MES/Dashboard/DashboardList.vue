@@ -1,20 +1,20 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="看板管理" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <SearchToolbar :title="$t('UI.看板管理')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
         <el-table :height="$store.state.maxTableHeight + 48" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="DashboardTypeName" label="看板类型">
+          <el-table-column prop="DashboardTypeName" :label="$t('UI.看板类型')">
           </el-table-column>
-          <el-table-column prop="DashboardName" label="看板名称">
+          <el-table-column prop="DashboardName" :label="$t('UI.看板名称')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">看板配置</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.看板配置') }}</el-button>
               </div>
             </template>
           </el-table-column>

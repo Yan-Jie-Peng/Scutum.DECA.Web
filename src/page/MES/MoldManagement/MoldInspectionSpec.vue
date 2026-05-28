@@ -3,43 +3,41 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="MoldInspectionName" label="名称">
+          <el-table-column prop="MoldInspectionName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="MoldInspectionName" label="检查类型">
+          <el-table-column prop="MoldInspectionName" :label="$t('UI.检查类型')">
             <template #default="{row,$index}">
               {{getMoldInspectionType(row.MoldInspectionType)}}
             </template>
           </el-table-column>
-          <el-table-column prop="IsDefault" label="是否默认">
+          <el-table-column prop="IsDefault" :label="$t('UI.是否默认')">
             <template #default="{row,$index}">
               <el-switch v-model="row.IsDefault" disabled></el-switch>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="70" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="70" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="handleShow($index, row)">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow($index, row)">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -60,25 +58,25 @@
       <el-form ref="formData" :model="formData" label-width="80px" :rules="ruleForm" v-loading="dialogLoading">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="名称" prop="MoldInspectionName">
-              <el-input v-model="formData.MoldInspectionName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称')" prop="MoldInspectionName">
+              <el-input v-model="formData.MoldInspectionName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="检查类型" prop="MoldInspectionType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.MoldInspectionType" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.检查类型')" prop="MoldInspectionType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.MoldInspectionType" clearable :disabled="!canEdit">
                 <el-option v-for="(item) in MoldInspectionTypeList" :key="item.key" :value="item.key" :label="item.value">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="是否默认" prop="IsDefault">
+            <el-form-item :label="$t('UI.是否默认')" prop="IsDefault">
               <el-switch v-model="formData.IsDefault" :disabled="!canEdit"></el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -86,26 +84,24 @@
       </el-form>
       <el-tabs v-model="activeNameDtl">
         <!-- 工单详情 -->
-        <el-tab-pane label="检查项目" name="detail">
-          <el-table :data="formData.MoldInspectionSpecDetail" ref="demoTable" :empty-text="$t('UI.Nav_System_NoRecord')">
-            <el-table-column prop="MoldInspectionItemId" label="检查项目" align="center">
+        <el-tab-pane :label="$t('UI.检查项目')" name="detail">
+          <el-table :data="formData.MoldInspectionSpecDetail" ref="demoTable" :empty-text="$t('UI.没有数据')">
+            <el-table-column prop="MoldInspectionItemId" :label="$t('UI.检查项目')" align="center">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span @click="InitInspectionItemList">检查项目 <i class="el-icon-refresh" style="cursor: pointer"></i></span>
+                <span @click="InitInspectionItemList">{{ $t('UI.检查项目') }}<i class="el-icon-refresh" style="cursor: pointer"></i></span>
               </template>
               <template #default="scope">
                 <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.MoldInspectionItemId" placeholder="" :filterable="true" :optionData="InspectionItemList" value="MoldInspectionItemId" :inputArray="InspectionItemInputList" :labelArray="InspectionItemLabelList" listPosition="right" :loading="loadingInspectionItem" @changeSelect="MoldInspectionItemId=>changeInspectionItem(MoldInspectionItemId,scope.row)"></newOptionList>
               </template>
             </el-table-column>
-            <el-table-column prop="IsRequired" label="是否必填" width="100px">
-              <template #header>
-                是否必填
-              </template>
+            <el-table-column prop="IsRequired" :label="$t('UI.是否必填')" width="100px">
+              <template #header>{{ $t('UI.是否必填') }}</template>
               <template #default="scope">
                 <el-switch v-model="scope.row.IsRequired" :disabled="!canEdit"></el-switch>
               </template>
             </el-table-column>
-            <el-table-column prop="Memo" label="备注" width="180px">
+            <el-table-column prop="Memo" :label="$t('UI.备注')" width="180px">
               <template #default="scope">
                 <el-input v-model="scope.row.Memo" :disabled="!canEdit">
                 </el-input>
@@ -113,12 +109,12 @@
             </el-table-column>
             <el-table-column align="center" width="100" fixed="right" v-if="canEdit">
               <template #header>
-                <el-tooltip content="添加" placement="right">
+                <el-tooltip :content="$t('UI.添加')" placement="right">
                   <el-button circle icon="el-icon-plus" @click="addDetail()"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
               </template>
@@ -128,8 +124,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -153,7 +149,7 @@ export default {
       InspectionItemList: [],
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "MoldInspectionName"
         }
       ],
@@ -174,10 +170,10 @@ export default {
       tableData: [],
       ruleForm: {
         MoldInspectionName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         MoldInspectionType: [
-          { required: true, message: "请输入检查类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入检查类型'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -320,7 +316,7 @@ export default {
         var url = "/api/MoldInspectionSpec/DeleteById";
         doc.$http.get(url, { id: row.MoldInspectionSpecId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -338,7 +334,7 @@ export default {
       var doc = this;
       this.canEdit = false;
       this.activeName = "first";
-      this.dialogName = "查看"
+      this.dialogName = this.$t('UI.查看')
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -362,7 +358,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -387,12 +383,12 @@ export default {
         if (valid) {
           let doc = this;
           if (this.formData.MoldInspectionSpecDetail.length == 0) {
-            doc.$message.warning("请添加检查项目");
+            doc.$message.warning(this.$t('UI.请添加检查项目'));
             return
           }
           for (let i = 0; i < this.formData.MoldInspectionSpecDetail.length; i++) {
             if (!this.formData.MoldInspectionSpecDetail[i].MoldInspectionItemId) {
-              doc.$message.warning("第" + (i + 1) + "行检查项目不能为空");
+              doc.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行检查项目不能为空'));
               return
             }
           }
@@ -405,7 +401,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.MoldInspectionSpecId) {//新增
                 doc.searchData.PageIndex = 1;
@@ -438,7 +434,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

@@ -1,12 +1,22 @@
 import routes from './router'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import i18n from '../language/i18n.js'
+import store from '../store'
 
 import ModuleFunctionJson from "@/assets/js/ModuleFunction"
+
+/** meta.title 存 'UI.xxx' 键，在此翻译 */
+export function resolveRouteTitle(title) {
+  if (title && typeof title === 'string' && title.startsWith('UI.')) {
+    return i18n.global.t(title)
+  }
+  return title
+}
+
 const router = createRouter({
   history: createWebHashHistory(),
   routes
 })
-import store from '../store'
 
 router.beforeEach((to, from, next) => {
   let arr = store.state.navigation ? JSON.parse(store.state.navigation) : []
@@ -21,7 +31,7 @@ router.beforeEach((to, from, next) => {
   //   }
   // })
   if (to.meta.showTitle && to.meta.title) {
-    document.title = to.meta.title //网站标题等于路由标题
+    document.title = resolveRouteTitle(to.meta.title)
   }
   if (arr.length == 0 && !to.meta.noRequireAuth) {
     next({ path: '/blankPage' }) //没有菜单权限

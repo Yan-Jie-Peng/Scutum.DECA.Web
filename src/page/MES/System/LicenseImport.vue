@@ -1,19 +1,19 @@
 <template>
   <div>
-    <el-dialog :title="$t('UI.Msg_System_Notes')" v-model="licenseVisible" class="dialog-small" :close-on-click-modal="false" :append-to-body="false" style="width:500px !important">
+    <el-dialog :title="$t('UI.提示')" v-model="licenseVisible" class="dialog-small" :close-on-click-modal="false" :append-to-body="false" style="width:500px !important">
       <div style="display:flex;align-items:center;margin-bottom:30px" v-if="!isComponent"><el-icon style="color:red;font-size:20px;margin-right:5px">
           <Warning />
-        </el-icon>{{$t('UI.License_Info')}}</div>
+        </el-icon>{{$t('UI.客户端还未激活，请导入授权文件。')}}</div>
       <div style="display:flex; justify-content: space-between;align-items: center;">
-        <div>{{$t('UI.License_Label')}}</div>
+        <div>{{$t('UI.授权许可')}}</div>
         <el-input style="width:310px" readonly v-model="fileName"></el-input>
         <el-upload ref="upload" action="" accept=".lic" :show-file-list="false" :limit="1" :on-exceed="handleExceed" :http-request="imgUploadUrl" :on-change="changeFile">
-          <el-button>{{$t('UI.License_search')}}</el-button>
+          <el-button>{{$t('UI.浏览...')}}</el-button>
         </el-upload>
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" class='dialog-footer-sure' @click="submitImport" :disabled="fileName==''" :loading="loading">{{$t('UI.License_Save')}}</el-button>
+          <el-button type="primary" class='dialog-footer-sure' @click="submitImport" :disabled="fileName==''" :loading="loading">{{$t('UI.导入')}}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -55,11 +55,11 @@ export default {
       var extension = file.name.substring(file.name.lastIndexOf('.') + 1);
       var size = file.size / 1024 / 1024;
       // if (extension !== 'lic') {
-      //   this.$message.warning("上传lic格式的文件")
+      //   this.$message.warning(this.$t('UI.上传lic格式的文件'))
       //   return false;
       // }
       // if (size > 5) {
-      //   this.$message.warning("文件大小不得超过5M")
+      //   this.$message.warning(this.$t('UI.文件大小不得超过5M'))
       //   return false;
       // }
     },
@@ -75,7 +75,7 @@ export default {
     },
     submitImport() {
       if (!this.file) {
-        this.$message.warning("请上传文件")
+        this.$message.warning(this.$t('UI.请上传文件'))
         return
       }
       this.loading = true
@@ -114,7 +114,7 @@ export default {
         })
         .catch(e => {
           this.loading = false
-          this.$message.error("上传失败，请重新上传");
+          this.$message.error(this.$t('UI.上传失败，请重新上传'));
         });
     },
   },

@@ -11,37 +11,37 @@
     </div>
 
     <!-- 弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="类型" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.类型')" v-model="editVisible" :close-on-click-modal="false">
       <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible&&listVisible">
-        <el-table-column prop="SubtitleTypeName" label="类型名称" min-width="120px">
+        <el-table-column prop="SubtitleTypeName" :label="$t('UI.类型名称')" min-width="120px">
           <template #default="scope">
             <el-input v-model="scope.row.SubtitleTypeName" :disabled="!scope.row.isEdit">
             </el-input>
           </template>
         </el-table-column>
-        <el-table-column prop="Frequency" label="播放频率" min-width="100px">
+        <el-table-column prop="Frequency" :label="$t('UI.播放频率')" min-width="100px">
           <template #default="scope">
-            <el-input-number v-model="scope.row.Frequency" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :min="0" :disabled="!scope.row.isEdit"></el-input-number>
+            <el-input-number v-model="scope.row.Frequency" autocomplete="off" :placeholder="$t('UI.输入文本')" :min="0" :disabled="!scope.row.isEdit"></el-input-number>
           </template>
         </el-table-column>
-        <el-table-column prop="ForeColor" label="文字颜色" min-width="100px">
+        <el-table-column prop="ForeColor" :label="$t('UI.文字颜色')" min-width="100px">
           <template #default="scope">
             <el-color-picker v-model="scope.row.ForeColor" :disabled="!scope.row.isEdit" />
           </template>
         </el-table-column>
-        <el-table-column prop="BackColor" label="背景颜色" min-width="100px">
+        <el-table-column prop="BackColor" :label="$t('UI.背景颜色')" min-width="100px">
           <template #default="scope">
             <el-color-picker v-model="scope.row.BackColor" :disabled="!scope.row.isEdit" />
           </template>
         </el-table-column>
-        <!-- <el-table-column prop="IsShowAlways" label="是否一直显示" min-width="100px">
+        <!-- <el-table-column prop="IsShowAlways" :label="$t('UI.是否一直显示')" min-width="100px">
           <template #default="scope">
             <el-switch v-model="scope.row.IsShowAlways" :disabled="!scope.row.isEdit"></el-switch>
           </template>
         </el-table-column> -->
         <el-table-column align="center" width="100">
           <template #header>
-            <el-tooltip content="添加" placement="right">
+            <el-tooltip :content="$t('UI.添加')" placement="right">
               <el-button circle icon="el-icon-plus" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')"></el-button>
             </el-tooltip>
           </template>
@@ -49,10 +49,10 @@
             <!-- <el-tooltip content="保存" placement="right">
               <el-button circle v-show="scope.row.isEdit" type="success" icon="el-icon-document-checked" @click="handleSave(scope.$index, scope.row)"></el-button>
             </el-tooltip> -->
-            <el-tooltip content="编辑" placement="right">
+            <el-tooltip :content="$t('UI.编辑')" placement="right">
               <el-button circle v-show="!scope.row.isEdit" icon="el-icon-edit-outline" class="itemBtn" @click="handleEdit(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
             </el-tooltip>
-            <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+            <el-tooltip :content="$t('UI.删除')" placement="right">
               <el-button circle v-show="!scope.row.isEdit||!scope.row.SubtitleTypeId" class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')"></el-button>
             </el-tooltip>
             <!-- <el-tooltip content="取消" placement="right">
@@ -64,7 +64,7 @@
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm" v-if="!listVisible">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="类型名称:" prop="SubtitleTypeName">
+            <el-form-item :label="$t('UI.类型名称') + ':'" prop="SubtitleTypeName">
               <el-input v-model="formData.SubtitleTypeName">
               </el-input>
             </el-form-item>
@@ -72,28 +72,28 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="播放频率:" prop="Frequency">
-              <el-input-number v-model="formData.Frequency" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :min="0"></el-input-number>
+            <el-form-item :label="$t('UI.播放频率') + ':'" prop="Frequency">
+              <el-input-number v-model="formData.Frequency" autocomplete="off" :placeholder="$t('UI.输入文本')" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="文字颜色:" prop="ForeColor">
+            <el-form-item :label="$t('UI.文字颜色') + ':'" prop="ForeColor">
               <el-color-picker v-model="formData.ForeColor" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="背景颜色:" prop="BackColor">
+            <el-form-item :label="$t('UI.背景颜色') + ':'" prop="BackColor">
               <el-color-picker v-model="formData.BackColor" />
             </el-form-item>
           </el-col>
         </el-row>
         <!-- <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="是否一直显示:" prop="IsShowAlways">
+            <el-form-item :label="$t('UI.是否一直显示') + ':'" prop="IsShowAlways">
               <el-switch v-model="formData.IsShowAlways"></el-switch>
             </el-form-item>
           </el-col>
@@ -101,8 +101,8 @@
       </el-form>
       <template #footer v-if="!listVisible">
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -131,10 +131,10 @@ export default {
       formData: {},
       ruleForm: {
         SubtitleTypeName: [
-          { required: true, message: "请输入类型名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入类型名称'), trigger: "change" }
         ],
         Frequency: [
-          { required: true, message: "请输入播放频率", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入'), trigger: "change" }
         ],
       }
     }
@@ -170,7 +170,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.listVisible = true;
               doc.InitSubtitleType();
             } else {
@@ -187,7 +187,7 @@ export default {
           var url = '/api/Dashboard/DeleteSubtitleTypeById';
           doc.$http.get(url, { "ID": row.SubtitleTypeId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.InitSubtitleType();
             }
             else {

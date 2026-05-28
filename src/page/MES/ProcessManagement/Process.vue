@@ -3,70 +3,68 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd('Process')" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
+          <el-button @click="handleAdd('Process')" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <el-checkbox-group v-model="CheckListList" @change="refreshSearch" style="display:inline-block" class="chart-check">
-                <el-checkbox label="100" class="checkItem checkItem1" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">新建</el-checkbox>
-                <el-checkbox label="200" class="checkItem checkItem2" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">审核</el-checkbox>
+                <el-checkbox label="100" class="checkItem checkItem1" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.新建') }}</el-checkbox>
+                <el-checkbox label="200" class="checkItem checkItem2" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.审核') }}</el-checkbox>
                 <!-- <el-checkbox label="300" class="checkItem checkItem3" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">发布</el-checkbox> -->
                 <!-- <el-checkbox label="500" class="checkItem checkItem5" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">失效</el-checkbox> -->
               </el-checkbox-group>
             </div>
             <div class="t-search-out1">
-              <newOption v-model="searchData.ProductId" placeholder="产品" :optionData="InventoryList" value="InventoryId" label="InventoryName" @changeSelect="refreshSearch"></newOption>
+              <newOption v-model="searchData.ProductId" :placeholder="$t('UI.产品')" :optionData="InventoryList" value="InventoryId" label="InventoryName" @changeSelect="refreshSearch"></newOption>
             </div>
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProductName" label="产品名称">
+          <el-table-column prop="ProductName" :label="$t('UI.产品名称')">
           </el-table-column>
-          <el-table-column prop="ProcessCode" label="编码">
+          <el-table-column prop="ProcessCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="ProcessName" label="名称">
+          <el-table-column prop="ProcessName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="ProcessDesignNo" label="设计编号">
+          <el-table-column prop="ProcessDesignNo" :label="$t('UI.设计编号')">
           </el-table-column>
-          <el-table-column prop="ProcessVersion" label="版本">
+          <el-table-column prop="ProcessVersion" :label="$t('UI.版本')">
           </el-table-column>
-          <el-table-column prop="ProcessStatus" label="状态" min-width="80">
+          <el-table-column prop="ProcessStatus" :label="$t('UI.状态')" min-width="80">
             <template #default="{row}">
-              <el-tag v-if="row.ProcessStatus=='100'" class="el-tag--100">新建</el-tag>
-              <el-tag v-if="row.ProcessStatus=='200'" class="el-tag--200">审核</el-tag>
-              <el-tag v-if="row.ProcessStatus=='300'" class="el-tag--300">发布</el-tag>
-              <el-tag v-if="row.ProcessStatus=='500'" class="el-tag--500">失效</el-tag>
+              <el-tag v-if="row.ProcessStatus=='100'" class="el-tag--100">{{ $t('UI.新建') }}</el-tag>
+              <el-tag v-if="row.ProcessStatus=='200'" class="el-tag--200">{{ $t('UI.审核') }}</el-tag>
+              <el-tag v-if="row.ProcessStatus=='300'" class="el-tag--300">{{ $t('UI.发布') }}</el-tag>
+              <el-tag v-if="row.ProcessStatus=='500'" class="el-tag--500">{{ $t('UI.失效') }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <!-- <el-button text class="main-operation-button" @click="design($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     流程设计</el-button> -->
-                  <el-button text class="main-operation-button" @click="handleShow('Process', row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow('Process', row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit('Process', row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.ProcessId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.ProcessId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.ProcessId)" :disabled="DisabledBtn(suffix+'Publish')">
                     发布</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.ProcessId)" :disabled="DisabledBtn(suffix+'Publish')">
                     撤销发布</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow('Process', row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <!-- <el-button text  class="main-operation-button"  v-show="DefaultVisiable(row)" @click="DefaultRow($index, row)" v-has="suffix+'default'">
                     设置默认</el-button> -->
                 </template>
@@ -89,15 +87,15 @@
       <el-form ref="formDataP" :model="formDataP" label-width="120px" :rules="ruleFormP">
         <el-row :gutter="10" v-if="addType=='Process'">
           <el-col :span="8">
-            <el-form-item label="生产中心:" prop="WorkCenterId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataP.WorkCenterId" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formDataP.WorkCenterId" clearable :disabled="!canEdit">
                 <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_ProductionPlan_ProductName')+':'" prop="ProductId" :disabled="!canEdit">
-              <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataP.ProductName" readonly :disabled="!canEdit">
+            <el-form-item :label="$t('UI.产品')+':'" prop="ProductId" :disabled="!canEdit">
+              <el-input :placeholder="$t('UI.请选择')" v-model="formDataP.ProductName" readonly :disabled="!canEdit">
                 <template #append>
                   <el-button @click="showProduct(-1)" icon="el-icon-search"></el-button>
                 </template>
@@ -105,134 +103,134 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="编码:" prop="ProcessCode">
-              <el-input v-model="formDataP.ProcessCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.编码') + ':'" prop="ProcessCode">
+              <el-input v-model="formDataP.ProcessCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="名称:" prop="ProcessName">
-              <el-input v-model="formDataP.ProcessName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessName">
+              <el-input v-model="formDataP.ProcessName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="设计编号:" prop="ProcessDesignNo">
-              <el-input v-model="formDataP.ProcessDesignNo" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.设计编号') + ':'" prop="ProcessDesignNo">
+              <el-input v-model="formDataP.ProcessDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="版本:" prop="ProcessVersion">
-              <el-input v-model="formDataP.ProcessVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.版本') + ':'" prop="ProcessVersion">
+              <el-input v-model="formDataP.ProcessVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formDataP.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="addType=='Stage'">
           <el-col :span="24">
-            <el-form-item label="生产单元:" prop="WorkUnits" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip :disabled="!canEdit">
+            <el-form-item :label="$t('UI.生产单元') + ':'" prop="WorkUnits" :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip :disabled="!canEdit">
                 <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称:" prop="ProcessStageName">
-              <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessStageName">
+              <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="序号:" prop="ProcessStageSN">
-              <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+            <el-form-item :label="$t('UI.序号') + ':'" prop="ProcessStageSN">
+              <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="addType=='Operation'">
           <el-col :span="24">
-            <el-form-item label="名称:" prop="ProcessOperationName">
-              <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessOperationName">
+              <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="序号:" prop="ProcessOperationSN">
-              <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+            <el-form-item :label="$t('UI.序号') + ':'" prop="ProcessOperationSN">
+              <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10" v-if="addType=='Action'">
           <el-col :span="24">
-            <el-form-item label="类型:" prop="ProcessActionType">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessActionType" clearable :disabled="!canEdit">
+            <el-form-item :label="$t('UI.类型') + ':'" prop="ProcessActionType">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessActionType" clearable :disabled="!canEdit">
                 <el-option v-for="item in ProcessActionTypeList" :key="item.Key" :value="item.Key" :label="item.Description"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称:" prop="ProcessActionName">
-              <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessActionName">
+              <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="序号:" prop="ProcessActionSN">
-              <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+            <el-form-item :label="$t('UI.序号') + ':'" prop="ProcessActionSN">
+              <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-tabs v-model="activeName" v-if="addType=='Action'">
-          <el-tab-pane name="first" label="参数">
+          <el-tab-pane name="first" :label="$t('UI.参数')">
             <div class="border" style="margin-top: 10px;">
-              <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                <el-table-column prop="ParamId" label="参数" width="140px">
+              <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                <el-table-column prop="ParamId" :label="$t('UI.参数')" width="140px">
                   <template #default="scope">
-                    <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectParam(scope.row)">
+                    <el-select :disabled="!canEdit" v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectParam(scope.row)">
                       <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                     </el-select>
                   </template>
                 </el-table-column>
-                <el-table-column prop="DataSrcType" label="数据源类型">
+                <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')">
                   <template #default="scope">
-                    <span v-if="scope.row.DataSrcType=='Input'">文本</span>
-                    <span v-if="scope.row.DataSrcType=='Enum'">枚举</span>
-                    <span v-if="scope.row.DataSrcType=='Range'">范围</span>
+                    <span v-if="scope.row.DataSrcType=='Input'">{{ $t('UI.文本') }}</span>
+                    <span v-if="scope.row.DataSrcType=='Enum'">{{ $t('UI.枚举') }}</span>
+                    <span v-if="scope.row.DataSrcType=='Range'">{{ $t('UI.范围') }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column prop="ValueType" label="值类型">
+                <el-table-column prop="ValueType" :label="$t('UI.值类型')">
                   <template #default="scope">
                     {{getValueType(scope.row)}}
                   </template>
                 </el-table-column>
-                <el-table-column prop="ValuePrecision" label="值精度">
+                <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')">
                 </el-table-column>
-                <el-table-column prop="ValueDefault" label="默认值">
+                <el-table-column prop="ValueDefault" :label="$t('UI.默认值')">
                   <template #default="scope">
                     {{getValueDefault(scope.row)}}
                   </template>
                 </el-table-column>
                 <el-table-column align="center" width="100" fixed="right">
                   <template #header>
-                    <el-tooltip content="添加" placement="right">
+                    <el-tooltip :content="$t('UI.添加')" placement="right">
                       <el-button v-show="canEdit" circle icon="el-icon-plus" @click="addParam()"></el-button>
                     </el-tooltip>
                   </template>
                   <template #default="scope">
-                    <el-tooltip content="删除" placement="right">
+                    <el-tooltip :content="$t('UI.删除')" placement="right">
                       <el-button v-show="canEdit" circle class="ItemBtn" icon="el-icon-delete" @click="deleteParam(scope.$index, scope.row)"></el-button>
                     </el-tooltip>
                   </template>
@@ -244,8 +242,8 @@
       </el-form>
       <div style="text-align:center;margin-top:10px">
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </div>
 
@@ -255,30 +253,30 @@
             <div style="height: 40px;width: 100%;border-bottom: 1px solid #dfe3e8;padding-left:12px ">
               <el-breadcrumb separator="/">
                 <el-breadcrumb-item><span class="el-breadcrumb-item-bold">{{DesignData.ProcessName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Stage'">工艺阶段</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Stage'">{{ $t('UI.工艺阶段') }}</el-breadcrumb-item>
                 <el-breadcrumb-item v-if="configType=='Operation'||configType=='Action'"><span class="el-breadcrumb-item-bold" @click="clickBreadCrumb('Stage')">{{StageData.ProcessStageName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Operation'">工艺操作</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Operation'">{{ $t('UI.工艺操作') }}</el-breadcrumb-item>
                 <el-breadcrumb-item v-if="configType=='Action'"><span class="el-breadcrumb-item-bold" @click="clickBreadCrumb('Operation')">{{OperationData.ProcessOperationName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Action'">工艺动作</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Action'">{{ $t('UI.工艺动作') }}</el-breadcrumb-item>
               </el-breadcrumb>
             </div>
             <div style="height: calc(100% - 40px);overflow: scroll;">
               <div style="display:flex;align-items: center;padding:12px;box-sizing:border-box;flex-direction: column;justify-content: center;" @click="clickEmpty">
                 <div class="node-box-out">
                   <div class="node-box node-box1">
-                    <div class="node-box-label">开始</div>
+                    <div class="node-box-label">{{ $t('UI.开始') }}</div>
                     <div class="node-btn" v-if="configType=='Stage'&&!canAdd('Stage')&&canEdit">
-                      <el-tooltip content='添加工艺阶段' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺阶段')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Stage',DesignData,'top-top')"></el-button>
                       </el-tooltip>
                     </div>
                     <div class="node-btn" v-if="configType=='Operation'&&!canAdd('Operation')&&canEdit">
-                      <el-tooltip content='添加工艺操作' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺操作')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Operation',StageData,'top-top')"></el-button>
                       </el-tooltip>
                     </div>
                     <div class="node-btn" v-if="configType=='Action'&&!canAdd('Action')&&canEdit">
-                      <el-tooltip content='添加工艺动作' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺动作')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddAction(0,OperationData)"></el-button>
                       </el-tooltip>
                     </div>
@@ -310,7 +308,7 @@
                       <div :class="currentNode==item1.ProcessActionId&&item1.isNew?'node-box-current node-box-new node-box':currentNode==item1.ProcessActionId&&!item1.isNew?'node-box-current node-box':currentNode!=item1.ProcessActionId&&item1.isNew?'node-box-new node-box':'node-box'" @click.stop="clickNode(item1,'Action')">
                         <div class="node-box-label">{{item1.ProcessActionName}}</div>
                         <div class="node-btn" v-if="!canAdd('Action')&&canEdit">
-                          <el-tooltip content='添加工艺动作' placement='right' :teleported="false">
+                          <el-tooltip :content="$t('UI.添加工艺动作')" placement='right' :teleported="false">
                             <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddAction(index1+1,OperationData)"></el-button>
                           </el-tooltip>
                         </div>
@@ -328,7 +326,7 @@
                 <div class="node-box-out">
                   <div class="line"></div>
                   <div class="node-box node-box1">
-                    <div class="node-box-label">结束</div>
+                    <div class="node-box-label">{{ $t('UI.结束') }}</div>
                   </div>
                 </div>
               </div>
@@ -336,124 +334,124 @@
           </div>
           <div style="width:300px;position:relative">
             <div class="config-head">
-              <div class="config-head-title" v-if="configType=='Stage'">工艺阶段配置</div>
-              <div class="config-head-title" v-if="configType=='Operation'">工艺操作配置</div>
-              <div class="config-head-title" v-if="configType=='Action'">工艺动作配置</div>
+              <div class="config-head-title" v-if="configType=='Stage'">{{ $t('UI.工艺阶段配置') }}</div>
+              <div class="config-head-title" v-if="configType=='Operation'">{{ $t('UI.工艺操作配置') }}</div>
+              <div class="config-head-title" v-if="configType=='Action'">{{ $t('UI.工艺动作配置') }}</div>
               <div>
-                <el-button type="info" @click="saveEditC" v-if="canConfig&&canEdit" :loading="edit_loadingC" class="dialog-footer-sure">确定</el-button>
+                <el-button type="info" @click="saveEditC" v-if="canConfig&&canEdit" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
                 <!-- <el-button @click="handleAddC('Stage',DesignData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Stage'&&!currentNode">添加工艺阶段</el-button> -->
-                <el-button class="save-btn" @click="deleteRowC('Stage')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Stage'&&currentNode&&canEdit">删除</el-button>
+                <el-button class="save-btn" @click="deleteRowC('Stage')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Stage'&&currentNode&&canEdit">{{ $t('UI.删除') }}</el-button>
                 <!-- <el-button @click="handleAddC('Operation',StageData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Operation'&&!currentNode">添加工艺操作</el-button> -->
-                <el-button class="save-btn" @click="deleteRowC('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Operation'&&currentNode&&canEdit">删除</el-button>
+                <el-button class="save-btn" @click="deleteRowC('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Operation'&&currentNode&&canEdit">{{ $t('UI.删除') }}</el-button>
                 <!-- <el-button @click="handleAddC('Action',OperationData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Action'&&!currentNode">添加工艺动作</el-button> -->
-                <el-button class="save-btn" @click="deleteRowC('Action')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Action'&&currentNode&&canEdit">删除</el-button>
+                <el-button class="save-btn" @click="deleteRowC('Action')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Action'&&currentNode&&canEdit">{{ $t('UI.删除') }}</el-button>
               </div>
             </div>
             <div class="config-con">
               <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
                 <el-row :gutter="10" v-if="configType=='Stage'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="生产单元:" prop="WorkUnits">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip :disabled="!canEdit">
+                    <el-form-item :label="$t('UI.生产单元') + ':'" prop="WorkUnits">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip :disabled="!canEdit">
                         <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessStageName">
-                      <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessStageName">
+                      <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessStageSN">
-                      <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-row :gutter="10" v-if="configType=='Operation'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessOperationName">
-                      <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessOperationName">
+                      <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessOperationSN">
-                      <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                      <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-row :gutter="10" v-if="configType=='Action'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="类型:" prop="ProcessActionType">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessActionType" clearable :disabled="!canEdit">
+                    <el-form-item :label="$t('UI.类型') + ':'" prop="ProcessActionType">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessActionType" clearable :disabled="!canEdit">
                         <el-option v-for="item in ProcessActionTypeList" :key="item.Key" :value="item.Key" :label="item.Description"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessActionName">
-                      <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessActionName">
+                      <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessActionSN">
-                      <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                      <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-tabs v-model="activeName" v-if="configType=='Action'&&canConfig">
-                  <el-tab-pane name="first" label="参数">
+                  <el-tab-pane name="first" :label="$t('UI.参数')">
                     <div class="border" style="margin-top: 10px;">
-                      <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                        <el-table-column prop="ParamId" label="参数" width="140px">
+                      <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                        <el-table-column prop="ParamId" :label="$t('UI.参数')" width="140px">
                           <template #default="scope">
-                            <el-select v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectParam(scope.row)" :disabled="!canEdit">
+                            <el-select v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectParam(scope.row)" :disabled="!canEdit">
                               <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                             </el-select>
                           </template>
                         </el-table-column>
-                        <el-table-column prop="DataSrcType" label="数据源类型" width="100px">
+                        <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')" width="100px">
                           <template #default="scope">
-                            <span v-if="scope.row.DataSrcType=='Input'">文本</span>
-                            <span v-if="scope.row.DataSrcType=='Enum'">枚举</span>
-                            <span v-if="scope.row.DataSrcType=='Range'">范围</span>
+                            <span v-if="scope.row.DataSrcType=='Input'">{{ $t('UI.文本') }}</span>
+                            <span v-if="scope.row.DataSrcType=='Enum'">{{ $t('UI.枚举') }}</span>
+                            <span v-if="scope.row.DataSrcType=='Range'">{{ $t('UI.范围') }}</span>
                           </template>
                         </el-table-column>
-                        <el-table-column prop="ValueType" label="值类型">
+                        <el-table-column prop="ValueType" :label="$t('UI.值类型')">
                           <template #default="scope">
                             {{getValueType(scope.row)}}
                           </template>
                         </el-table-column>
-                        <el-table-column prop="ValuePrecision" label="值精度">
+                        <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')">
                         </el-table-column>
-                        <el-table-column prop="ValueDefault" label="默认值">
+                        <el-table-column prop="ValueDefault" :label="$t('UI.默认值')">
                           <template #default="scope">
                             {{getValueDefault(scope.row)}}
                           </template>
                         </el-table-column>
                         <el-table-column align="center" width="60" fixed="right" v-if="canEdit">
                           <template #header>
-                            <el-tooltip content="添加" placement="right">
+                            <el-tooltip :content="$t('UI.添加')" placement="right">
                               <el-button circle icon="el-icon-plus" @click="addParam()"></el-button>
                             </el-tooltip>
                           </template>
                           <template #default="scope">
-                            <el-tooltip content="删除" placement="right">
+                            <el-tooltip :content="$t('UI.删除')" placement="right">
                               <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deleteParam(scope.$index, scope.row)"></el-button>
                             </el-tooltip>
                           </template>
@@ -465,13 +463,13 @@
               </el-form>
             </div>
             <!-- <div class="config-bottom">
-              <el-button type="info" @click="saveEditC" v-if="canConfig&&canEdit" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
+              <el-button type="info" @click="saveEditC" v-if="canConfig&&canEdit" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
             </div> -->
           </div>
         </div>
       </div>
     </el-dialog>
-    <el-dialog class="dialog-medium" :append-to-body="false" title="流程设计" top="5vh" v-model="dialogDesignVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.流程设计')" top="5vh" v-model="dialogDesignVisible" :close-on-click-modal="false">
       <!-- <div style="margin-bottom:20px;margin-left:20px">
         <span style="margin-right:20px;line-height:28px;font-weight:bold;font-size:18px">{{DesignData.ProcessName}}</span>
         <el-button size="small" @click="handleAdd('Stage',DesignData)" :disabled="DisabledBtn(suffix+'Add')">添加阶段</el-button>
@@ -482,30 +480,30 @@
             <div style="height: 40px;width: 100%;border-bottom: 1px solid #dfe3e8;">
               <el-breadcrumb separator="/">
                 <el-breadcrumb-item><span class="el-breadcrumb-item-bold">{{DesignData.ProcessName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Stage'">工艺阶段</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Stage'">{{ $t('UI.工艺阶段') }}</el-breadcrumb-item>
                 <el-breadcrumb-item v-if="configType=='Operation'||configType=='Action'"><span class="el-breadcrumb-item-bold" @click="clickBreadCrumb('Stage')">{{StageData.ProcessStageName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Operation'">工艺操作</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Operation'">{{ $t('UI.工艺操作') }}</el-breadcrumb-item>
                 <el-breadcrumb-item v-if="configType=='Action'"><span class="el-breadcrumb-item-bold" @click="clickBreadCrumb('Operation')">{{OperationData.ProcessOperationName}}</span></el-breadcrumb-item>
-                <el-breadcrumb-item v-if="configType=='Action'">工艺动作</el-breadcrumb-item>
+                <el-breadcrumb-item v-if="configType=='Action'">{{ $t('UI.工艺动作') }}</el-breadcrumb-item>
               </el-breadcrumb>
             </div>
             <div style="height: calc(100% - 40px);overflow: scroll;">
               <div style="display:flex;align-items: center;padding:12px;box-sizing:border-box;flex-direction: column;justify-content: center;" @click="clickEmpty">
                 <div class="node-box-out">
                   <div class="node-box node-box1">
-                    <div class="node-box-label">开始</div>
+                    <div class="node-box-label">{{ $t('UI.开始') }}</div>
                     <div class="node-btn" v-if="configType=='Stage'&&!canAdd('Stage')">
-                      <el-tooltip content='添加工艺阶段' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺阶段')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Stage',DesignData,'top-top')"></el-button>
                       </el-tooltip>
                     </div>
                     <div class="node-btn" v-if="configType=='Operation'&&!canAdd('Operation')">
-                      <el-tooltip content='添加工艺操作' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺操作')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Operation',StageData,'top-top')"></el-button>
                       </el-tooltip>
                     </div>
                     <div class="node-btn" v-if="configType=='Action'&&!canAdd('Action')">
-                      <el-tooltip content='添加工艺动作' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工艺动作')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddAction(0,OperationData)"></el-button>
                       </el-tooltip>
                     </div>
@@ -528,16 +526,16 @@
                         <div :class="currentNode==item1.ProcessStageId&&item1.isNew?'node-box-current node-box-new node-box':currentNode==item1.ProcessStageId&&!item1.isNew?'node-box-current node-box':currentNode!=item1.ProcessStageId&&item1.isNew?'node-box-new node-box':'node-box'" @click.stop="clickNode(item1,'Stage')">
                           <div class="node-box-label">{{item1.ProcessStageName}}</div>
                           <div class="node-btn">
-                            <el-tooltip content='添加工艺阶段' placement='right' :teleported="false">
+                            <el-tooltip :content="$t('UI.添加工艺阶段')" placement='right' :teleported="false">
                               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Stage',DesignData,item1.ProcessStageSN+1)"></el-button>
                             </el-tooltip>
                           </div>
                           <div class="node-btn-right">
-                            <el-tooltip content='添加工艺阶段' placement='top' :teleported="false">
+                            <el-tooltip :content="$t('UI.添加工艺阶段')" placement='top' :teleported="false">
                               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Stage',DesignData,item1.ProcessStageSN+1)"></el-button>
                             </el-tooltip>
                           </div>
-                          <el-tooltip content='进入工艺操作' placement='top' :teleported="false">
+                          <el-tooltip :content="$t('UI.进入工艺操作')" placement='top' :teleported="false">
                             <i class='el-icon-search node-btn-leftTop' @click.stop="toNextLevel(item1,'Operation')" v-if="!item1.isNew"></i>
                           </el-tooltip>
                         </div>
@@ -581,7 +579,7 @@
 
                       </div>
                       <div class="node-btn-all" v-if="item.length>1">
-                        <el-tooltip content='添加工艺阶段' placement='right' :teleported="false">
+                        <el-tooltip :content="$t('UI.添加工艺阶段')" placement='right' :teleported="false">
                           <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Stage',DesignData,item[0].ProcessStageSN+1)"></el-button>
                         </el-tooltip>
                       </div>
@@ -605,16 +603,16 @@
                         <div :class="currentNode==item1.ProcessOperationId&&item1.isNew?'node-box-current node-box-new node-box':currentNode==item1.ProcessOperationId&&!item1.isNew?'node-box-current node-box':currentNode!=item1.ProcessOperationId&&item1.isNew?'node-box-new node-box':'node-box'" @click.stop="clickNode(item1,'Operation')">
                           <div class="node-box-label">{{item1.ProcessOperationName}}</div>
                           <div class="node-btn">
-                            <el-tooltip content='添加工艺操作' placement='right' :teleported="false">
+                            <el-tooltip :content="$t('UI.添加工艺操作')" placement='right' :teleported="false">
                               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Operation',StageData,item1.ProcessOperationSN+1)"></el-button>
                             </el-tooltip>
                           </div>
                           <div class="node-btn-right">
-                            <el-tooltip content='添加工艺操作' placement='top' :teleported="false">
+                            <el-tooltip :content="$t('UI.添加工艺操作')" placement='top' :teleported="false">
                               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddC('Operation',StageData,item1.ProcessOperationSN+1)"></el-button>
                             </el-tooltip>
                           </div>
-                          <el-tooltip content='进入工艺动作' placement='top' :teleported="false">
+                          <el-tooltip :content="$t('UI.进入工艺动作')" placement='top' :teleported="false">
                             <i class='el-icon-search node-btn-leftTop' @click.stop="toNextLevel(item1,'Action')" v-if="!item1.isNew"></i>
                           </el-tooltip>
                         </div>
@@ -638,7 +636,7 @@
                       <div :class="currentNode==item1.ProcessActionId&&item1.isNew?'node-box-current node-box-new node-box':currentNode==item1.ProcessActionId&&!item1.isNew?'node-box-current node-box':currentNode!=item1.ProcessActionId&&item1.isNew?'node-box-new node-box':'node-box'" @click.stop="clickNode(item1,'Action')">
                         <div class="node-box-label">{{item1.ProcessActionName}}</div>
                         <div class="node-btn" v-if="!canAdd('Action')">
-                          <el-tooltip content='添加工艺动作' placement='right' :teleported="false">
+                          <el-tooltip :content="$t('UI.添加工艺动作')" placement='right' :teleported="false">
                             <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddAction(index1+1,OperationData)"></el-button>
                           </el-tooltip>
                         </div>
@@ -663,7 +661,7 @@
                         <div :class="currentNode==item1.ProcessActionId&&item1.isNew?'node-box-current node-box-new node-box':currentNode==item1.ProcessActionId&&!item1.isNew?'node-box-current node-box':currentNode!=item1.ProcessActionId&&item1.isNew?'node-box-new node-box':'node-box'" @click.stop="clickNode(item1,'Action')">
                           <div class="node-box-label">{{item1.ProcessActionName}}</div>
                           <div class="node-btn" v-if="!canAdd('Action')">
-                            <el-tooltip content='添加工艺动作' placement='right' :teleported="false">
+                            <el-tooltip :content="$t('UI.添加工艺动作')" placement='right' :teleported="false">
                               <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAddAction(index1+1,OperationData)"></el-button>
                             </el-tooltip>
                           </div>
@@ -685,7 +683,7 @@
                 <div class="node-box-out">
                   <div class="line"></div>
                   <div class="node-box node-box1">
-                    <div class="node-box-label">结束</div>
+                    <div class="node-box-label">{{ $t('UI.结束') }}</div>
                   </div>
                 </div>
               </div>
@@ -693,122 +691,122 @@
           </div>
           <div style="width:300px;position:relative">
             <div class="config-head">
-              <div class="config-head-title" v-if="configType=='Stage'">工艺阶段配置</div>
-              <div class="config-head-title" v-if="configType=='Operation'">工艺操作配置</div>
-              <div class="config-head-title" v-if="configType=='Action'">工艺动作配置</div>
+              <div class="config-head-title" v-if="configType=='Stage'">{{ $t('UI.工艺阶段配置') }}</div>
+              <div class="config-head-title" v-if="configType=='Operation'">{{ $t('UI.工艺操作配置') }}</div>
+              <div class="config-head-title" v-if="configType=='Action'">{{ $t('UI.工艺动作配置') }}</div>
               <!-- <el-button @click="handleAddC('Stage',DesignData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Stage'&&!currentNode">添加工艺阶段</el-button> -->
-              <el-button type="info" @click="saveEditC" v-if="canConfig" :loading="edit_loadingC" class="dialog-footer-sure">确定</el-button>
-              <el-button @click="deleteRowC('Stage')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Stage'&&currentNode">删除工艺阶段</el-button>
+              <el-button type="info" @click="saveEditC" v-if="canConfig" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
+              <el-button @click="deleteRowC('Stage')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Stage'&&currentNode">{{ $t('UI.删除工艺阶段') }}</el-button>
               <!-- <el-button @click="handleAddC('Operation',StageData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Operation'&&!currentNode">添加工艺操作</el-button> -->
-              <el-button @click="deleteRowC('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Operation'&&currentNode">删除工艺操作</el-button>
+              <el-button @click="deleteRowC('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Operation'&&currentNode">{{ $t('UI.删除工艺操作') }}</el-button>
               <!-- <el-button @click="handleAddC('Action',OperationData)" :disabled="DisabledBtn(suffix+'Add')" v-if="configType=='Action'&&!currentNode">添加工艺动作</el-button> -->
-              <el-button @click="deleteRowC('Action')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Action'&&currentNode">删除工艺动作</el-button>
+              <el-button @click="deleteRowC('Action')" :disabled="DisabledBtn(suffix+'Delete')" v-if="configType=='Action'&&currentNode">{{ $t('UI.删除工艺动作') }}</el-button>
             </div>
             <div class="config-con">
               <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
                 <el-row :gutter="10" v-if="configType=='Stage'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="生产单元:" prop="WorkUnits">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip>
+                    <el-form-item :label="$t('UI.生产单元') + ':'" prop="WorkUnits">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="formData.WorkUnits" multiple clearable collapse-tags collapse-tags-tooltip>
                         <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessStageName">
-                      <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessStageName">
+                      <el-input v-model="formData.ProcessStageName" :placeholder="$t('UI.输入文本')"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessStageSN">
-                      <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number v-model="formData.ProcessStageSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-row :gutter="10" v-if="configType=='Operation'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessOperationName">
-                      <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessOperationName">
+                      <el-input v-model="formData.ProcessOperationName" :placeholder="$t('UI.输入文本')"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessOperationSN">
-                      <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number v-model="formData.ProcessOperationSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-row :gutter="10" v-if="configType=='Action'&&canConfig">
                   <el-col :span="24">
-                    <el-form-item label="类型:" prop="ProcessActionType">
-                      <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProcessActionType" clearable>
+                    <el-form-item :label="$t('UI.类型') + ':'" prop="ProcessActionType">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessActionType" clearable>
                         <el-option v-for="item in ProcessActionTypeList" :key="item.Key" :value="item.Key" :label="item.Description"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="名称:" prop="ProcessActionName">
-                      <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                    <el-form-item :label="$t('UI.名称') + ':'" prop="ProcessActionName">
+                      <el-input v-model="formData.ProcessActionName" :placeholder="$t('UI.输入文本')"></el-input>
                     </el-form-item>
                   </el-col>
                   <!-- <el-col :span="24">
                     <el-form-item label="序号:" prop="ProcessActionSN">
-                      <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')"></el-input-number>
+                      <el-input-number v-model="formData.ProcessActionSN" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="24">
-                    <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                    <el-form-item :label="$t('UI.备注') + ':'">
                       <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
                     </el-form-item>
                   </el-col>
                 </el-row>
                 <el-tabs v-model="activeName" v-if="configType=='Action'&&canConfig">
-                  <el-tab-pane name="first" label="参数">
+                  <el-tab-pane name="first" :label="$t('UI.参数')">
                     <div class="border" style="margin-top: 10px;">
-                      <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-                        <el-table-column prop="ParamId" label="参数" width="140px">
+                      <el-table :max-height="$store.state.maxTableHeight -400" :data="formData.ProcessParam" highlight-current-row :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+                        <el-table-column prop="ParamId" :label="$t('UI.参数')" width="140px">
                           <template #default="scope">
-                            <el-select v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="selectParam(scope.row)">
+                            <el-select v-model="scope.row.ParamId" filterable clearable :placeholder="$t('UI.请选择')" @change="selectParam(scope.row)">
                               <el-option v-for="(item, index) in ParamList" :key="index" :value="item.ParamId" :label="item.ParamName"></el-option>
                             </el-select>
                           </template>
                         </el-table-column>
-                        <el-table-column prop="DataSrcType" label="数据源类型">
+                        <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')">
                           <template #default="scope">
-                            <span v-if="scope.row.DataSrcType=='Input'">文本</span>
-                            <span v-if="scope.row.DataSrcType=='Enum'">枚举</span>
-                            <span v-if="scope.row.DataSrcType=='Range'">范围</span>
+                            <span v-if="scope.row.DataSrcType=='Input'">{{ $t('UI.文本') }}</span>
+                            <span v-if="scope.row.DataSrcType=='Enum'">{{ $t('UI.枚举') }}</span>
+                            <span v-if="scope.row.DataSrcType=='Range'">{{ $t('UI.范围') }}</span>
                           </template>
                         </el-table-column>
-                        <el-table-column prop="ValueType" label="值类型">
+                        <el-table-column prop="ValueType" :label="$t('UI.值类型')">
                           <template #default="scope">
                             {{getValueType(scope.row)}}
                           </template>
                         </el-table-column>
-                        <el-table-column prop="ValuePrecision" label="值精度">
+                        <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')">
                         </el-table-column>
-                        <el-table-column prop="ValueDefault" label="默认值">
+                        <el-table-column prop="ValueDefault" :label="$t('UI.默认值')">
                           <template #default="scope">
                             {{getValueDefault(scope.row)}}
                           </template>
                         </el-table-column>
                         <el-table-column align="center" width="60" fixed="right">
                           <template #header>
-                            <el-tooltip content="添加" placement="right">
+                            <el-tooltip :content="$t('UI.添加')" placement="right">
                               <el-button circle icon="el-icon-plus" @click="addParam()"></el-button>
                             </el-tooltip>
                           </template>
                           <template #default="scope">
-                            <el-tooltip content="删除" placement="right">
+                            <el-tooltip :content="$t('UI.删除')" placement="right">
                               <el-button circle class="ItemBtn" icon="el-icon-delete" @click="deleteParam(scope.$index, scope.row)"></el-button>
                             </el-tooltip>
                           </template>
@@ -820,7 +818,7 @@
               </el-form>
             </div>
             <!-- <div class="config-bottom">
-              <el-button type="info" @click="saveEditC" v-if="canConfig" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
+              <el-button type="info" @click="saveEditC" v-if="canConfig" :loading="edit_loadingC" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
             </div> -->
           </div>
         </div>
@@ -853,15 +851,15 @@ export default {
       loading0: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "ProcessCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "ProcessName"
         },
         {
-          label: "版本",
+          label: this.$t('UI.版本'),
           value: "ProcessVersion"
         }
       ],
@@ -883,44 +881,44 @@ export default {
       tableData: [],
       ruleFormP: {
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         ProcessCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         ProcessName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         ProcessDesignNo: [
-          { required: true, message: "请填写设计编号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写设计编号'), trigger: "change" }
         ],
         ProcessVersion: [
-          { required: true, message: "请填写版本", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写版本'), trigger: "change" }
         ],
       },
       ruleForm: {
         ProcessStageName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         ProcessStageSN: [
-          { required: true, message: "请填写序号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写序号'), trigger: "change" }
         ],
 
         ProcessOperationName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         ProcessOperationSN: [
-          { required: true, message: "请填写序号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写序号'), trigger: "change" }
         ],
 
         ProcessActionName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         ProcessActionSN: [
-          { required: true, message: "请填写序号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写序号'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -1199,9 +1197,9 @@ export default {
         }
       } else if (row.ValueType == '1210' && row.ValueDefault) {
         if (row.ValueDefault == "0") {
-          return "否"
+          return this.$t('UI.否')
         } else if (row.ValueDefault == "1") {
-          return "是"
+          return this.$t('UI.是')
         } else {
           return row.ValueDefault
         }
@@ -1795,7 +1793,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1812,7 +1810,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1823,9 +1821,9 @@ export default {
     //发布
     publish: function (val) {
       var doc = this;
-      this.$confirm("确定要发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -1834,7 +1832,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("发布成功");
+                doc.$message.success(this.$t('UI.发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -1846,9 +1844,9 @@ export default {
     //撤销发布
     unpublish: function (val) {
       var doc = this;
-      this.$confirm("确定要撤销发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -1857,7 +1855,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("撤销发布成功");
+                doc.$message.success(this.$t('UI.撤销发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -1874,7 +1872,7 @@ export default {
           var url = "/api/Process/DeleteProcessById";
           doc.$http.get(url, { id: row.ProcessId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1885,7 +1883,7 @@ export default {
           var url = "/api/Process/DeleteProcessStageById";
           doc.$http.get(url, { id: row.ProcessStageId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDesignData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1896,7 +1894,7 @@ export default {
           var url = "/api/Process/GetProcessOperationById";
           doc.$http.get(url, { id: row.ProcessOperationId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDesignData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1907,7 +1905,7 @@ export default {
           var url = "/api/Process/DeleteProcessActionById";
           doc.$http.get(url, { id: row.ProcessActionId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              doc.$message.success(doc.$t("UI.删除成功"));
               doc.getDesignData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -2025,7 +2023,7 @@ export default {
             doc.$http.post(url, JSON.stringify(json)).then(res => {
               doc.edit_loadingC = false
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.refreshData(doc.configType)
                 doc.currentNode = ""
                 doc.canConfig = false
@@ -2037,7 +2035,7 @@ export default {
             // var url = "/api/Process/DeleteProcessStageById";
             // doc.$http.get(url, { id: doc.currentNode }).then(res => {
             //   if (res.status == 200) {
-            //     doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            //     doc.$message.success(doc.$t("UI.删除成功"));
             //     doc.currentNode = ""
             //     doc.canConfig = false
             //     doc.getStageList();
@@ -2081,7 +2079,7 @@ export default {
             doc.$http.post(url, JSON.stringify(json)).then(res => {
               doc.edit_loadingC = false
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.refreshData(doc.configType)
                 doc.currentNode = ""
                 doc.canConfig = false
@@ -2093,7 +2091,7 @@ export default {
             // var url = "/api/Process/GetProcessOperationById";
             // doc.$http.get(url, { id: doc.currentNode }).then(res => {
             //   if (res.status == 200) {
-            //     doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            //     doc.$message.success(doc.$t("UI.删除成功"));
             //     doc.currentNode = ""
             //     doc.canConfig = false
             //     doc.getOperationList();
@@ -2126,7 +2124,7 @@ export default {
               doc.$http.post(url, JSON.stringify(newArr)).then(res => {
                 doc.edit_loadingC = false
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.refreshData(doc.configType)
                   doc.currentNode = ""
                   doc.canConfig = false
@@ -2138,7 +2136,7 @@ export default {
               // var url = "/api/Process/DeleteProcessActionById";
               // doc.$http.get(url, { id: doc.currentNode }).then(res => {
               //   if (res.status == 200) {
-              //     doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+              //     doc.$message.success(doc.$t("UI.删除成功"));
               //     doc.currentNode = ""
               //     doc.canConfig = false
               //     doc.getActionList();
@@ -2160,7 +2158,7 @@ export default {
     // 编辑操作
     handleShow(type, row) {
       this.canEdit = false
-      this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      this.dialogName = this.$t('UI.查看');
       this.editVisible = true;
       this.edit_loading = false
       this.addType = type
@@ -2169,7 +2167,7 @@ export default {
     // 编辑操作
     handleEdit(type, row) {
       this.canEdit = true;
-      this.dialogName = "编辑工艺"
+      this.dialogName = this.$t('UI.编辑工艺')
       this.editVisible = true;
       this.edit_loading = false
       this.addType = type
@@ -2255,7 +2253,7 @@ export default {
           this.$http.post(url1, JSON.stringify(this.formDataP)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               if (this.addType == "Process") {
                 if (!doc.formDataP.ProcessId) {//新增
                   doc.searchData.PageIndex = 1;
@@ -2534,7 +2532,7 @@ export default {
           this.$http.post(url1, type == 1 ? JSON.stringify(json) : JSON.stringify(formData)).then(res => {
             doc.edit_loadingC = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.formData.isNew = false
               // if (this.configType == "Stage") {
               //   doc.formData.ProcessStageId = JSON.parse(res.data)
@@ -2578,7 +2576,7 @@ export default {
       this.edit_loading = false
       this.activeName = "first";
       this.addType = type
-      this.dialogName = "新增工艺"
+      this.dialogName = this.$t('UI.新增工艺')
       this.$forceUpdate();
       this.$nextTick(function () {
         this.formDataP = {

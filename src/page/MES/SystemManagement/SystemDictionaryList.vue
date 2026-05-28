@@ -6,22 +6,20 @@
           <div class="t-search-out2">
             <newOptionInput v-model="searchData.optionValue" @search="toSearch" :optionData="optionData0" ref="newOptionInput1"></newOptionInput>
           </div>
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
     </div>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
       <el-table :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column type="index" :label="$t('UI.Ctl_NO_Title')" width="50px">
+        <el-table-column type="index" :label="$t('UI.序号')" width="50px">
         </el-table-column>
-        <el-table-column prop="SystemDictionaryIndexId" :label="$t('UI.Ctl_SystemDictionary_Index_Title')">
+        <el-table-column prop="SystemDictionaryIndexId" :label="$t('UI.系统字典分类')">
           <template #default={row}>{{getIndex(row)}}</template>
         </el-table-column>
-        <el-table-column prop="SystemDictionaryKey" :label="$t('UI.Ctl_SystemDictionary_Key_Title')">
+        <el-table-column prop="SystemDictionaryKey" :label="$t('UI.键名')">
         </el-table-column>
-        <el-table-column prop="SystemDictionaryValue" :label="$t('UI.Ctl_SystemDictionary_Value_Title')">
+        <el-table-column prop="SystemDictionaryValue" :label="$t('UI.键值')">
           <template #default={row}>{{getValue(row)}}</template>
         </el-table-column>
       </el-table>
@@ -41,11 +39,11 @@ export default {
       importVisible: false,
       optionData0: [
         {
-          label: this.$t('UI.Ctl_SystemDictionary_Key_Title'),
+          label: this.$t('UI.键名'),
           value: "SystemDictionaryKey"
         },
         {
-          label: this.$t('UI.Ctl_SystemDictionary_Value_Title'),
+          label: this.$t('UI.键值'),
           value: "SystemDictionaryValue"
         }
       ],

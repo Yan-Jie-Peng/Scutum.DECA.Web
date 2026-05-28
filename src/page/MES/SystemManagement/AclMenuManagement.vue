@@ -2,7 +2,7 @@
   <div class="">
     <div class="container">
       <el-tabs v-model="message">
-        <el-tab-pane label="角色列表" name="first">
+        <el-tab-pane :label="$t('UI.角色列表')" name="first">
           <div class="t-search-box">
             <div class="t-search-input-box t-search-input-box-2-btn ">
               <!-- 查询条件 -->
@@ -10,9 +10,7 @@
                 <div class="t-search-out2">
                   <newOptionInput v-model="searchDataR.optionValue" ref="newOptionInput1R" @search="toSearchR" :optionData="optionData0R"></newOptionInput>
                 </div>
-                <div class="t-refresh-out" @click="refreshSearchR">
-                  查询
-                </div>
+                <div class="t-refresh-out" @click="refreshSearchR">{{ $t('UI.查询') }}</div>
               </el-row>
             </div>
           </div>
@@ -24,7 +22,7 @@
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="用户列表" name="second">
+        <el-tab-pane :label="$t('UI.用户列表')" name="second">
           <template v-if="message === 'second'">
             <div class="t-search-box">
               <div class="t-search-input-box t-search-input-box-2-btn ">
@@ -33,9 +31,7 @@
                   <div class="t-search-out2">
                     <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
                   </div>
-                  <div class="t-refresh-out" @click="refreshSearch">
-                    查询
-                  </div>
+                  <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
                 </el-row>
               </div>
             </div>
@@ -78,17 +74,17 @@ export default {
       },
       optionData0: [
         {
-          label: "工号",
+          label: this.$t('UI.工号'),
           value: "UserCode"
         },
         {
-          label: "姓名",
+          label: this.$t('UI.姓名'),
           value: "UserName"
         }
       ],
       optionData0R: [
         {
-          label: "角色名称",
+          label: this.$t('UI.角色名称'),
           value: "RoleName"
         }
       ],

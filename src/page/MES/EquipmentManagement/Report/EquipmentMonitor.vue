@@ -3,24 +3,24 @@
     <div class="t-search-box" style="padding-left:5px;padding-right:5px;">
       <div class="t-search-input-box t-search-input-box-2-btn ">
         <div class="state-item-container">
-          <div class="state-item" :current="EqMachineRunningStatus==''?1:-1" style="background:#fff;border:1px solid #999;color:#000;line-height:27px" @click="changeState('')">{{$t('UI.Equipment_All')}} {{AllNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3010'?1:-1" style="background:#4b7bda" @click="changeState('3010')">{{$t('UI.Equipment_Free')}} {{FreeNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3020'?1:-1" style="background:#00b450" @click="changeState('3020')">{{$t('UI.Equipment_Running')}} {{RunningNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3030'?1:-1" style="background:#eb1e1e" @click="changeState('3030')">{{$t('UI.Equipment_Fail')}} {{FailNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3040'?1:-1" style="background:#414657" @click="changeState('3040')">{{$t('UI.Equipment_Offline')}} {{OfflineNum}}</div>
+          <div class="state-item" :current="EqMachineRunningStatus==''?1:-1" style="background:#fff;border:1px solid #999;color:#000;line-height:27px" @click="changeState('')">{{$t('UI.全部')}} {{AllNum}}</div>
+          <div class="state-item" :current="EqMachineRunningStatus=='3010'?1:-1" style="background:#4b7bda" @click="changeState('3010')">{{$t('UI.待机')}} {{FreeNum}}</div>
+          <div class="state-item" :current="EqMachineRunningStatus=='3020'?1:-1" style="background:#00b450" @click="changeState('3020')">{{$t('UI.生产')}} {{RunningNum}}</div>
+          <div class="state-item" :current="EqMachineRunningStatus=='3030'?1:-1" style="background:#eb1e1e" @click="changeState('3030')">{{$t('UI.故障')}} {{FailNum}}</div>
+          <div class="state-item" :current="EqMachineRunningStatus=='3040'?1:-1" style="background:#414657" @click="changeState('3040')">{{$t('UI.离线')}} {{OfflineNum}}</div>
         </div>
         <el-row class="t-search-container">
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.Ctl_Device_DeviceType_Title')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false"></newOption>
+            <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.设备类型')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.Ctl_WorkCenter_Title')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
+            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
           </div>
           <div class="t-search-out2">
             <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
           </div>
           <div class="t-refresh-out" @click="refreshSearch">
-            {{$t("UI.Func_Search_Title")}}
+            {{$t("UI.查询")}}
           </div>
         </el-row>
       </div>
@@ -43,25 +43,25 @@
 
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t('UI.Ctl_WHManagement_WorkCenter_Title')}}</div>
+            <div class="textGray">{{$t('UI.生产中心')}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.WorkCenterName}}</div>
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t('UI.Ctl_EquipmentCode')}}</div>
+            <div class="textGray">{{$t('UI.设备编码')}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.EqMachineCode}}</div>
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t('UI.Ctl_EquipmentName')}}</div>
+            <div class="textGray">{{$t('UI.设备名称')}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.EqMachineName}}</div>
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t('UI.Ctl_RunningEquipmentStatus_Title')}}</div>
+            <div class="textGray">{{$t('UI.运行状态')}}</div>
             <div class="textWhite" v-if="item.EqMachineRunningStatus" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;" :state="item.EqMachineRunningStatus"> <span v-show="item.EquipmentTypeCode!='Stamping'">【{{item.workingMode?item.workingMode:"-"}}】</span>{{item.EqMachineRunningStatus}}</div>
-            <div class="textWhite" v-else style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;color:#eb7900">【{{$t('UI.Ctl_EquipmentStatus_offline')}}】</div>
+            <div class="textWhite" v-else style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;color:#eb7900">【{{$t('UI.未联机')}}】</div>
           </div>
           <!-- 注塑机 -->
           <div class="text-item">
-            <div class="textGray">{{$t("UI.Equipment_Item_Text2")}}</div>
+            <div class="textGray">{{$t("UI.今日 / 昨日产量")}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{getOutPut(item.MonitorParam.TodayOutput)}} / {{getOutPut(item.MonitorParam.YesterdayOutput)}}</div>
           </div>
           <!-- <div class="text-item">
@@ -69,20 +69,20 @@
               <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{(item.TodayHealthRate * 100).toFixed(0)}}% </div>
             </div> -->
           <div class="text-item">
-            <div class="textGray">{{$t("UI.Equipment_EquipmentAvailability")}}</div>
+            <div class="textGray">{{$t("UI.开动率")}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.MonitorParam?getOee(item.MonitorParam.TodayOee):""}} </div>
           </div>
 
           <div class="text-item">
-            <div class="textGray">{{$t("UI.Equipment_Item_Text1")}}</div>
+            <div class="textGray">{{$t("UI.生产周期")}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"> {{item.processingTimeReal}} </div>
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t("UI.Equipment_Production")}}</div>
+            <div class="textGray">{{$t("UI.生产产品")}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.ProductNames?item.ProductNames:"-"}} </div>
           </div>
           <div class="text-item">
-            <div class="textGray">{{$t("UI.Ctl_BOM_SPEC_Title")}}</div>
+            <div class="textGray">{{$t("UI.产品规格")}}</div>
             <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.CurrentWorkOrder&&item.CurrentWorkOrder.ProductSpc?item.CurrentWorkOrder.ProductSpc:"-"}} </div>
           </div>
 
@@ -104,10 +104,10 @@
     <div class="pagination">
       <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
     </div>
-    <el-dialog class="dialog-medium dialog-medium-monitor" :append-to-body="false" :title="$t('UI.Equipment_Monitor')" v-model="dialogVisible" :close-on-click-modal="false" top="30px" @close="closeDialog">
+    <el-dialog class="dialog-medium dialog-medium-monitor" :append-to-body="false" :title="$t('UI.设备监控')" v-model="dialogVisible" :close-on-click-modal="false" top="30px" @close="closeDialog">
       <el-tabs v-model="activeNameType" style="position:relative;margin-top:16px" v-loading="dialogLoading">
         <!-- 设定参数 -->
-        <el-tab-pane :label="$t('UI.Setting')" name="first" v-if="showSheding">
+        <el-tab-pane :label="$t('UI.设定')" name="first" v-if="showSheding">
           <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container data-out1">
             <div v-for="(item,index) in filterList(DataList1)" :key='index'>
               <div class="tagImgContainer" :style="{height:'24px'}" v-if="item">
@@ -128,25 +128,25 @@
               </div>
             </div>
             <div v-show="DataList1.length==0" class="no-data1">
-              {{$t('UI.Ctl_NoData_Title')}}
+              {{$t('UI.暂无数据')}}
             </div>
           </div>
 
         </el-tab-pane>
         <!-- 统计参数 -->
-        <el-tab-pane label="工艺" name="second" v-if="showTongJi">
+        <el-tab-pane :label="$t('UI.工艺')" name="second" v-if="showTongJi">
           <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container">
             <div class="table-out data-out1">
               <div class="table-head">
-                <div class="table-col" style="width:27%">{{$t('UI.Ctl_Equipment_ParamName_Title')}}</div>
+                <div class="table-col" style="width:27%">{{$t('UI.参数名称')}}</div>
                 <div class="table-col" style="width:25%">
                   <i class="s-iconfont s-icon-xiala left" @click="next()" v-if="CurrentIndex<TimeList.length-1"></i>
                   <span style="word-break: break-word;">{{getCurrentTime()}}</span>
                   <i class="s-iconfont s-icon-xiala right" @click="prev()" v-if="CurrentIndex>0"></i>
                 </div>
-                <div class="table-col" style="width:16%">{{$t('UI.Ctl_Equipment_Max')}}</div>
-                <div class="table-col" style="width:16%">{{$t('UI.Ctl_Equipment_Min')}}</div>
-                <div class="table-col" style="width:16%">{{$t('UI.Ctl_Equipment_Average')}}</div>
+                <div class="table-col" style="width:16%">{{$t('UI.最大值')}}</div>
+                <div class="table-col" style="width:16%">{{$t('UI.最小值')}}</div>
+                <div class="table-col" style="width:16%">{{$t('UI.平均值')}}</div>
               </div>
               <div class="table-body" v-show="DataList2.length>0">
                 <div class="table-row" v-for="item,index in DataList2" :key="index">
@@ -158,31 +158,31 @@
                 </div>
               </div>
               <div v-show="DataList2.length==0" class="no-data1">
-                {{$t('UI.Ctl_NoData_Title')}}
+                {{$t('UI.暂无数据')}}
               </div>
             </div>
           </div>
         </el-tab-pane>
         <!-- 报警 -->
-        <el-tab-pane :label="$t('UI.Alarm')" name="third" v-if="showAlarm">
+        <el-tab-pane :label="$t('UI.报警')" name="third" v-if="showAlarm">
           <div style="display:flex;justify-content:left">
             <div style="width:400px;margin-right:10px">
-              <el-date-picker v-model="AlarmDataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.Ctl_WorkOrder_To_Title')" :start-placeholder="$t('UI.Ctl_WorkOrder_StartDate_Title')" :end-placeholder="$t('UI.Ctl_WorkOrder_EndDate_Title')" :clearable="false">
+              <el-date-picker v-model="AlarmDataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
               </el-date-picker>
             </div>
             <div class="t-refresh-out" @click="loadDataAlarm">
-              {{$t("UI.Func_Search_Title")}}
+              {{$t("UI.查询")}}
             </div>
-            <el-button style="margin-left:10px" @click="exportAlarm"> {{$t("UI.Func_Export_Title")}}</el-button>
+            <el-button style="margin-left:10px" @click="exportAlarm"> {{$t("UI.导出")}}</el-button>
 
           </div>
 
           <div :style="{'max-height': $store.state.maxTableHeight-100+'px',}" class="data-container">
             <div class="table-out data-out1">
               <div class="table-head">
-                <div class="table-col" style="width:25%">开始时间</div>
-                <div class="table-col" style="width:25%">结束时间</div>
-                <div class="table-col" style="width:50%">{{$t("UI.Alarm_content")}}</div>
+                <div class="table-col" style="width:25%">{{ $t('UI.开始时间') }}</div>
+                <div class="table-col" style="width:25%">{{ $t('UI.结束时间') }}</div>
+                <div class="table-col" style="width:50%">{{$t("UI.报警内容")}}</div>
               </div>
               <div class="table-body" v-show="DataList3.length>0">
                 <div class="table-row" v-for="item,index in DataList3" :key="index">
@@ -192,19 +192,19 @@
                 </div>
               </div>
               <div v-show="DataList3.length==0" class="no-data1">
-                {{$t('UI.Ctl_NoData_Title')}}
+                {{$t('UI.暂无数据')}}
               </div>
             </div>
           </div>
         </el-tab-pane>
         <!-- 概览参数 -->
-        <el-tab-pane :label="$t('UI.Overview')" name="four" v-if="showGaiLan">
+        <el-tab-pane :label="$t('UI.概览')" name="four" v-if="showGaiLan">
           <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container">
             <div class="table-out data-out1">
               <div class="table-head">
-                <div class="table-col" style="width:50%">{{$t('UI.Ctl_Equipment_ParamName_Title')}}</div>
+                <div class="table-col" style="width:50%">{{$t('UI.参数名称')}}</div>
 
-                <div class="table-col" style="width:50%">{{$t('UI.Ctl_IParamValue__Title')}}</div>
+                <div class="table-col" style="width:50%">{{$t('UI.参数值')}}</div>
               </div>
               <div class="table-body" v-show="DataList4.length>0">
                 <div class="table-row" v-for="item,index in DataList4" :key="index">
@@ -214,17 +214,17 @@
                 </div>
               </div>
               <div v-show="DataList4.length==0" class="no-data1">
-                {{$t('UI.Ctl_NoData_Title')}}
+                {{$t('UI.暂无数据')}}
               </div>
             </div>
           </div>
         </el-tab-pane>
       </el-tabs>
-      <div v-if="!showSheding&&!showTongJi&&!showAlarm&&!showGaiLan&&!dialogLoading" class="no-data" :style="{height:$store.state.maxTableHeight-300+'px'}"> {{$t('UI.Ctl_NoData_Title')}}</div>
+      <div v-if="!showSheding&&!showTongJi&&!showAlarm&&!showGaiLan&&!dialogLoading" class="no-data" :style="{height:$store.state.maxTableHeight-300+'px'}"> {{$t('UI.暂无数据')}}</div>
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="dialogVisible = false;">{{
-            $t("UI.Func_Cancel_Title")
+            $t("UI.取消")
           }}</el-button>
         </span>
       </template>
@@ -244,11 +244,11 @@ export default {
       dialogVisible: false,
       optionData0: [
         {
-          label: this.$t("UI.Ctl_Equipment_Code_Title"),
+          label: this.$t("UI.编码"),
           value: "EqMachineCode"
         },
         {
-          label: this.$t("UI.Ctl_Equipment_Name_Title"),
+          label: this.$t("UI.名称"),
           value: "EqMachineName"
         }
       ],
@@ -473,7 +473,7 @@ export default {
           let result = JSON.parse(res.data)
           this.DataList2 = result ? result : []
           // this.DataList2 = [{/////
-          //   EquipmentParamName: '参数1',
+          //   EquipmentParamName: this.$t('UI.参数1'),
           //   Values: [{
           //     time: "2023-12-05 20:12",
           //     value: 1
@@ -485,7 +485,7 @@ export default {
           //     value: 0
           //   }]
           // }, {
-          //   EquipmentParamName: '参数2',
+          //   EquipmentParamName: this.$t('UI.参数2'),
           //   Values: [{
           //     time: "2023-12-05 20:12",
           //     value: 4
@@ -497,7 +497,7 @@ export default {
           //     value: 8
           //   }]
           // }, {
-          //   EquipmentParamName: '参数3',
+          //   EquipmentParamName: this.$t('UI.参数3'),
           //   Values: [{
           //     time: "2023-12-05 20:12",
           //     value: null
@@ -537,10 +537,10 @@ export default {
           // this.DataList3 = [{
           //   StartTime: "2025-10-10 10:00:00",
           // EndTime:"",//
-          //   AlarmMsg: "报警1"
+          //   AlarmMsg: this.$t('UI.报警1')
           // }, {
           //   StartTime: "2025-10-12 10:00:00",
-          //   AlarmMsg: "报警2"
+          //   AlarmMsg: this.$t('UI.报警2')
           // }]
         } else {
           this.$message.error(this.resMessage(res));
@@ -551,7 +551,7 @@ export default {
 
       var result = this.DataList3;
       var aoa = [
-        [this.$t("UI.Ctl_EquipmentName"), "开始时间", "结束时间", this.$t("UI.Alarm_content")]
+        [this.$t("UI.设备名称"), this.$t('UI.开始时间'), this.$t('UI.结束时间'), this.$t("UI.报警内容")]
       ];
       for (var i = 0; i < result.length; i++) {
         result[i].StartTime = this.$moment(result[i].StartTime).format("YYYY-MM-DD HH:mm")
@@ -560,7 +560,7 @@ export default {
         aoa.push(arr)
       }
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelName = this.$t("UI.Equipment_Monitor") + this.$t("UI.Alarm") + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelName = this.$t("UI.设备监控") + this.$t("UI.报警") + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelName);
     },
     filterList(list) {//只显示有的
@@ -903,11 +903,11 @@ export default {
     },
     getData() {
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.Msg_Device_DeviceType"));
+        this.$message.warning(this.$t("UI.请选择设备类型"));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.Ctl_Select_Title") + this.$t("UI.Ctl_WorkCenter_Title"));
+        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
         return
       }
       this.AlarmInfos = {}
@@ -953,7 +953,7 @@ export default {
             })
             this.DataList = result0
             if (this.DataList.length == 0) {
-              this.NoText = this.$t('UI.Ctl_NoData_Title')
+              this.NoText = this.$t('UI.暂无数据')
             } else {
               this.getAlarms()
             }
@@ -976,7 +976,7 @@ export default {
       this.DataList.forEach(item => {
         this.$http.post("/api/Equipment/GetEquipmentAlarmInfo?equipmentId=" + item.EquipmentId + "&language=" + this.lang).then(res => {
           if (res.status == 200) {
-            // let data1 = ['故障1', '故障2', '故障3']///
+            // let data1 = [this.$t('UI.故障1'), this.$t('UI.故障2'), this.$t('UI.故障3')]///
             // res.data = JSON.stringify(data1)///
             let result = JSON.parse(res.data)
             if (result.length > 0) {
@@ -997,11 +997,11 @@ export default {
     //分析全部设备当天的运行状态等情况
     getEquipmentAnalysisByToday() {
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.Msg_Device_DeviceType"));
+        this.$message.warning(this.$t("UI.请选择设备类型"));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.Ctl_Select_Title") + this.$t("UI.Ctl_WorkCenter_Title"));
+        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
         return
       }
       if (analysisStatus) {
@@ -1060,11 +1060,11 @@ export default {
     //搜索
     refreshSearch() {
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.Msg_Device_DeviceType"));
+        this.$message.warning(this.$t("UI.请选择设备类型"));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.Ctl_Select_Title") + this.$t("UI.Ctl_WorkCenter_Title"));
+        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
         return
       }
       this.loading = true
@@ -1074,11 +1074,11 @@ export default {
     handleSizeChange(val) {
 
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.Msg_Device_DeviceType"));
+        this.$message.warning(this.$t("UI.请选择设备类型"));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.Ctl_Select_Title") + this.$t("UI.Ctl_WorkCenter_Title"));
+        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
         return
       }
       this.loading = true
@@ -1090,11 +1090,11 @@ export default {
     handleCurrentChange(val) {
 
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.Msg_Device_DeviceType"));
+        this.$message.warning(this.$t("UI.请选择设备类型"));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.Ctl_Select_Title") + this.$t("UI.Ctl_WorkCenter_Title"));
+        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
         return
       }
       this.loading = true
@@ -1107,16 +1107,16 @@ export default {
       // if (obj) {
       //   item.status = obj.EqMachineRunningStatus
       //   if (obj.EqMachineRunningStatus == 3010) {
-      //     item.EqMachineRunningStatus = "待机"
+      //     item.EqMachineRunningStatus = this.$t('UI.待机')
       //   }
       //   if (obj.EqMachineRunningStatus == 3020) {
-      //     item.EqMachineRunningStatus = "生产"
+      //     item.EqMachineRunningStatus = this.$t('UI.生产')
       //   }
       //   if (obj.EqMachineRunningStatus == 3030) {
-      //     item.EqMachineRunningStatus = "故障"
+      //     item.EqMachineRunningStatus = this.$t('UI.故障')
       //   }
       //   if (obj.EqMachineRunningStatus == 3040) {
-      //     item.EqMachineRunningStatus = "离线"
+      //     item.EqMachineRunningStatus = this.$t('UI.离线')
       //   }
       //   return obj.EqMachineRunningStatus
       // }

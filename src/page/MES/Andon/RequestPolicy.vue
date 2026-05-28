@@ -3,41 +3,39 @@
     <div>
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.Func_Create_Title')}}</el-button>
-          <!-- <el-button :disabled="DisabledBtn(suffix+'Add')" @click="showType" type="primary">{{$t('UI.Ctl_RequestPolicy_RequestType_Title')}}</el-button> -->
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
+          <!-- <el-button :disabled="DisabledBtn(suffix+'Add')" @click="showType" type="primary">{{$t('UI.呼叫类型')}}</el-button> -->
           <el-row class="t-search-container">
             <!-- <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div> -->
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="AndonTypeName" :label="$t('UI.Ctl_RequestPolicy_RequestType_Title')">
+          <el-table-column prop="AndonTypeName" :label="$t('UI.呼叫类型')">
             <!-- <template #default="{row}">
               <div>
                 {{ getPolicyTypeName(row.RequestPolicyId) }}
               </div>
             </template> -->
           </el-table-column>
-          <el-table-column prop="AdnRequestPersons" :label="$t('UI.Ctl_RequestPolicy_AdnRequestPersons_Title')">
+          <el-table-column prop="AdnRequestPersons" :label="$t('UI.安灯处理')">
           </el-table-column>
-          <el-table-column prop="ThresholdTime" :label="$t('UI.Ctl_RequestPolicy_ThresholdTime_Title')">
+          <el-table-column prop="ThresholdTime" :label="$t('UI.等待阈值(min)')">
           </el-table-column>
-          <el-table-column prop="AdnRequestSuperiorPersons" :label="$t('UI.Ctl_RequestPolicy_AdnRequestSuperiorPersons_Title')">
+          <el-table-column prop="AdnRequestSuperiorPersons" :label="$t('UI.超阈值处理')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -54,15 +52,15 @@
       <el-form ref="form" :model="formData" label-width="180px" :rules="ruleForm">
         <el-row :gutter="10" :style="{'max-height':$store.state.maxTableHeight-140+'px',overflow:'auto'}">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_RequestPolicy_RequestType_Title') + ':'" prop="AndonTypeId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.AndonTypeId">
+            <el-form-item :label="$t('UI.呼叫类型') + ':'" prop="AndonTypeId">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formData.AndonTypeId">
                 <el-option v-for="(item, index) in RequestTypeList" :key="index" :value="item.AndonTypeId" :label="item.AndonTypeName">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_RequestPolicy_AdnRequestPersons_Title') + ':'" prop="checkList">
+            <el-form-item :label="$t('UI.安灯处理') + ':'" prop="checkList">
               <div class="item-out" v-loading="loadingUser" v-if="UsersList.length>0">
                 <div class="item-container" v-for="(item,index) in UsersList" :key="index">
                   <el-checkbox v-model="item.checked" @change="changeChecked(item)">
@@ -73,12 +71,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_RequestPolicy_ThresholdTime_Title') + ':'" prop="ThresholdTime">
+            <el-form-item :label="$t('UI.等待阈值(min)') + ':'" prop="ThresholdTime">
               <el-input-number v-model="formData.ThresholdTime" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_RequestPolicy_AdnRequestSuperiorPersons_Title') + ':'" prop="checkList2">
+            <el-form-item :label="$t('UI.超阈值处理') + ':'" prop="checkList2">
               <div class="item-out" v-loading="loadingUser" v-if="UsersList2.length>0">
                 <div class="item-container" v-for="(item,index) in UsersList2" :key="index">
                   <el-checkbox v-model="item.checked" @change="changeChecked2(item)">
@@ -126,19 +124,19 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 呼叫类型 -->
-    <el-dialog draggable custom-class="dialog-small " :append-to-body="true" :title="$t('UI.Ctl_RequestPolicy_RequestType_Title')" v-model="typeVisible" :close-on-click-modal="false" top='60px' v-if="typeVisible">
+    <el-dialog draggable custom-class="dialog-small " :append-to-body="true" :title="$t('UI.呼叫类型')" v-model="typeVisible" :close-on-click-modal="false" top='60px' v-if="typeVisible">
       <div>
         <RequestType pageFrom="controlHome" v-if="currentCommand==1" @refreshRequestType="getRequestType"></RequestType>
       </div>
       <!-- <template #footer>
         <span class="dialog-footer">
-          <el-button @click="typeVisible = false;currentCommand=0" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="typeVisible = false;currentCommand=0" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template> -->
     </el-dialog>
@@ -157,7 +155,7 @@ export default {
       loading: false,
       optionData0: [
         {
-          label: this.$t('UI.Ctl_RequestPolicy_RequestType_Title'),
+          label: this.$t('UI.呼叫类型'),
           value: "RequestPolicyName"
         }
       ],
@@ -174,16 +172,16 @@ export default {
       tableData: [],
       ruleForm: {
         AndonTypeId: [
-          { required: true, message: this.$t('UI.Msg_RequestPolicy_RequestType'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择呼叫类型'), trigger: "change" }
         ],
         ThresholdTime: [
-          { required: true, message: this.$t('UI.Msg_RequestPolicy_ThresholdTime'), trigger: "change" }
+          { required: true, message: this.$t('UI.请输入等待阈值'), trigger: "change" }
         ],
         checkList: [
-          { required: true, message: this.$t('UI.Msg_RequestPolicy_AdnRequestPersons'), trigger: "input" }
+          { required: true, message: this.$t('UI.请选择安灯处理'), trigger: "input" }
         ],
         checkList2: [
-          { required: true, message: this.$t('UI.Msg_RequestPolicy_AdnRequestSuperiorPersons'), trigger: "input" }
+          { required: true, message: this.$t('UI.请选择超阈值处理'), trigger: "input" }
         ]
       },
       editVisible: false,
@@ -301,7 +299,7 @@ export default {
           if (res.status == 200) {
             let result = JSON.parse(res.data).Collection
             doc.RequestTypeList = result
-            if (this.RequestTypeList.length == 1 && this.editVisible && this.dialogName == '新增') {
+            if (this.RequestTypeList.length == 1 && this.editVisible && this.dialogName == this.$t('UI.新增')) {
               this.formData.AndonTypeId = this.RequestTypeList[0].AndonTypeId
             }
             resolve(res)
@@ -391,7 +389,7 @@ export default {
         var url = "/api/AndonRequestPolicy/DeleteById?id=" + row.RequestPolicyId;
         doc.$http.post(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -409,7 +407,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.checkList = [];
@@ -473,7 +471,7 @@ export default {
           this.formData.AdnRequestSuperiorPerson = AdnRequestSuperiorPerson;
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.RequestPolicyId) {//新增
                 doc.searchData.PageIndex = 1;
@@ -506,7 +504,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.checkList = [];
       this.UsersList.forEach(item => {
         item.checked = false

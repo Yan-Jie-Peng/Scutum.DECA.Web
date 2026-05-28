@@ -3,36 +3,34 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <!-- <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div> -->
             <div class="t-search-out2">
-              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" @change="changeDate" :clearable="false">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate" :clearable="false">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="MeterName" label="仪表">
+          <el-table-column prop="MeterName" :label="$t('UI.仪表')">
           </el-table-column>
-          <el-table-column prop="RecordDateTime" label="时间" :formatter="DateTimeFormatHMS">
+          <el-table-column prop="RecordDateTime" :label="$t('UI.时间')" :formatter="DateTimeFormatHMS">
           </el-table-column>
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -50,48 +48,48 @@
 
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="仪表:" prop="MeterId">
-              <el-select :disabled="!canEdit" v-model="formData.MeterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeMeter">
+            <el-form-item :label="$t('UI.仪表') + ':'" prop="MeterId">
+              <el-select :disabled="!canEdit" v-model="formData.MeterId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeMeter">
                 <el-option v-for="item in MeterList" :key="item.MeterId" :value="item.MeterId" :label="item.MeterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="时间:" prop="RecordDateTime">
-              <el-date-picker value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" type="datetime" :placeholder="$t('UI.Ctl_InputDate_Title')" v-model="formData.RecordDateTime">
+            <el-form-item :label="$t('UI.时间') + ':'" prop="RecordDateTime">
+              <el-date-picker value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" type="datetime" :placeholder="$t('UI.输入日期')" v-model="formData.RecordDateTime">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" style="position:relative;margin-top:16px">
-        <el-tab-pane label="详情" name="first">
-          <el-table :data="formData.MeterManualReadingRecordDetail" max-height="300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-            <el-table-column prop="MeterParamId" label="参数">
+        <el-tab-pane :label="$t('UI.详情')" name="first">
+          <el-table :data="formData.MeterManualReadingRecordDetail" max-height="300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+            <el-table-column prop="MeterParamId" :label="$t('UI.参数')">
               <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.MeterParamId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-select :disabled="!canEdit" v-model="scope.row.MeterParamId" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="item in MeterParamList" :key="item.MeterParamId" :value="item.MeterParamId" :label="item.MeterParamName"></el-option>
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column prop="MeterParamValue" label="参数值">
+            <el-table-column prop="MeterParamValue" :label="$t('UI.参数值')">
               <template #default="scope">
                 <el-input v-model="scope.row.MeterParamValue"></el-input>
               </template>
             </el-table-column>
             <el-table-column align="center" width="80" v-if="canEdit" fixed="right">
               <template #header>
-                <el-tooltip content="添加" placement="left">
+                <el-tooltip :content="$t('UI.添加')" placement="left">
                   <el-button circle icon="el-icon-plus" @click="add1"></el-button>
                 </el-tooltip>
               </template>
               <template #default="{row,$index}">
-                <el-tooltip content="删除" placement="left">
+                <el-tooltip :content="$t('UI.删除')" placement="left">
                   <el-button circle icon="el-icon-delete" @click="delete1($index,row)"></el-button>
                 </el-tooltip>
               </template>
@@ -101,8 +99,8 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -122,7 +120,7 @@ export default {
       MeterList: [],
       optionData0: [
         {
-          label: "仪表",
+          label: this.$t('UI.仪表'),
           value: "MeterName"
         },
       ],
@@ -144,10 +142,10 @@ export default {
       tableData: [],
       ruleForm: {
         MeterId: [
-          { required: true, message: "请选择仪表", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择仪表'), trigger: "change" }
         ],
         RecordDateTime: [
-          { required: true, message: "请选择时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择时间'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -266,7 +264,7 @@ export default {
         var url = "/api/MeterManualReadingRecord/Delete";
         doc.$http.get(url, { id: row.MeterManualReadingRecordId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -284,7 +282,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -304,12 +302,12 @@ export default {
         if (valid) {
           let doc = this;
           if (this.formData.MeterManualReadingRecordDetail.length == 0) {
-            this.$message.warning("详情不能为空")
+            this.$message.warning(this.$t('UI.详情不能为空'))
             return
           }
           for (let i = 0; i < this.formData.MeterManualReadingRecordDetail.length; i++) {
             if (!this.formData.MeterManualReadingRecordDetail[i].MeterParamValue) {
-              this.$message.warning("详情第" + (i + 1) + "行参数值不能为空")
+              this.$message.warning(this.$t('UI.详情第') + (i + 1) + this.$t('UI.行参数值不能为空'))
               return
             }
           }
@@ -322,7 +320,7 @@ export default {
           doc.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.MeterManualReadingRecordId) {
                 doc.searchData.PageIndex = 1;
@@ -353,7 +351,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

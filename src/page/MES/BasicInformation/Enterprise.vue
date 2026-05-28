@@ -9,39 +9,39 @@
           <el-col style="width:100%;float:left">
             <el-row :gutter="10">
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_CID_Title')+'：'" prop="EnterpriseId">
+                <el-form-item :label="$t('UI.企业ID')+'：'" prop="EnterpriseId">
                   <el-input v-if="showEdit" v-model="form.EnterpriseId" clearable :disabled="showEdit == false" @change="changeCId">
                   </el-input>
                   <div v-else class="text-show">{{form.EnterpriseId?form.EnterpriseId:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Code_Title')+'：'" prop="EnterpriseCode">
+                <el-form-item :label="$t('UI.编码')+'：'" prop="EnterpriseCode">
                   <el-input v-if="showEdit" v-model="form.EnterpriseCode" clearable :disabled="showEdit == false">
                   </el-input>
                   <div v-else class="text-show">{{form.EnterpriseCode?form.EnterpriseCode:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Name_Title')+'：'" prop="EnterpriseName">
+                <el-form-item :label="$t('UI.名称')+'：'" prop="EnterpriseName">
                   <el-input v-if="showEdit" v-model="form.EnterpriseName" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.EnterpriseName?form.EnterpriseName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_ShortName_Title')+'：'" prop="EnterpriseShortName">
+                <el-form-item :label="$t('UI.简称')+'：'" prop="EnterpriseShortName">
                   <el-input v-if="showEdit" v-model="form.EnterpriseShortName" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.EnterpriseShortName?form.EnterpriseShortName:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Owner_Slogan_Title')+'：'" prop="EnterpriseSlogan">
+                <el-form-item :label="$t('UI.公司标语')+'：'" prop="EnterpriseSlogan">
                   <el-input v-if="showEdit" v-model="form.EnterpriseSlogan" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.EnterpriseSlogan?form.EnterpriseSlogan:"-"}}</div>
                 </el-form-item>
               </el-col>
               <el-col :span="24">
-                <el-form-item :label="$t('UI.Ctl_Memo_Title')+'：'" prop="Memo">
+                <el-form-item :label="$t('UI.备注')+'：'" prop="Memo">
                   <el-input type="textarea" :autosize="{ minRows: 2}" v-if="showEdit" v-model="form.Memo" clearable :disabled="showEdit == false"></el-input>
                   <div v-else class="text-show">{{form.Memo?form.Memo:"-"}}</div>
                 </el-form-item>
@@ -69,11 +69,11 @@
               </el-col>
               <el-col :span="24" style="margin-top:20px">
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit == false">
-                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.Ctl_Edit_Title')}}</el-button>
+                  <el-button @click="showEdit = true" type="primary" :disabled="DisabledBtn(suffix+'Edit')" class="dialog-footer-sure">{{$t('UI.编辑')}}</el-button>
                 </div>
                 <div class="dialog-footer" style="padding-left:100px" v-if="showEdit">
-                  <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.Nav_Save')}}</el-button>
-                  <el-button @click="cancelSave">{{$t('UI.Func_Cancel_Title')}}</el-button>
+                  <el-button @click="OwnerSubmit" :loading="edit_loading" class="dialog-footer-sure">{{$t('UI.保存')}}</el-button>
+                  <el-button @click="cancelSave">{{$t('UI.取消')}}</el-button>
                 </div>
               </el-col>
             </el-row>
@@ -138,11 +138,11 @@ export default {
       file: "",
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "KeyCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "KeyName"
         }
       ],
@@ -179,25 +179,25 @@ export default {
       tableData: [],
       ruleForm: {
         EnterpriseId: [
-          { required: true, message: "请输入CID", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入CID'), trigger: "change" }
         ],
         EnterpriseCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         EnterpriseName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         EnterpriseShortName: [
-          { required: true, message: "请输入简称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入简称'), trigger: "change" }
         ],
       },
       ruleFormAddress: {
         AddressType: [
-          { required: true, message: "请输入地址类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入地址类型'), trigger: "change" }
         ]
       },
       ruleFormAddressChild: {
-        Address: [{ required: true, message: "请输入地址", trigger: "change" }]
+        Address: [{ required: true, message: this.$t('UI.请输入地址'), trigger: "change" }]
       },
       editVisible: false,
       TotalCount: 0,
@@ -236,7 +236,7 @@ export default {
     },
     addAddress: function () {
       var doc = this;
-      doc.dialogName = this.$t("UI.Func_Add_Title");
+      doc.dialogName = this.$t("UI.新增");
       doc.formAddress = {
         id: new Date().getTime(),
         CompanyAddressId: 0,
@@ -269,11 +269,11 @@ export default {
       const isicon = file.type == "image/x-icon";
       const isLt2M = file.size / 1024 / 1024 < 2;
       if (!ispng && !isjpg && !isjpeg && !isicon) {
-        this.$message.warning("不支持的图片格式");
+        this.$message.warning(this.$t('UI.不支持的图片格式'));
         return false;
       }
       if (!isLt2M) {
-        this.$message.warning("图片大小不能超过2M");
+        this.$message.warning(this.$t('UI.图片大小不能超过2M'));
         return false;
       }
       return true;
@@ -378,7 +378,7 @@ export default {
 
                 doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                   if (res.status == 200) {
-                    doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                    doc.$message.success(doc.$t("UI.保存成功"));
                     doc.getData();
                     doc.saveSite(formSite)
                     doc.file = '';
@@ -388,12 +388,12 @@ export default {
 
                 });
               }).catch(() => {
-                this.$message.error("上传失败，请重新上传");
+                this.$message.error(this.$t('UI.上传失败，请重新上传'));
               })
             } else {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.saveSite(formSite)
                   doc.showEdit = false;
@@ -406,7 +406,7 @@ export default {
             if (!doc.ImageUrl) {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.saveSite(formSite)
                   doc.showEdit = false;
@@ -418,7 +418,7 @@ export default {
             } else {
               doc.$http.post(url, JSON.stringify(doc.form)).then(res => {
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
                   doc.saveSite(formSite)
                   doc.showEdit = false;

@@ -4,27 +4,25 @@
       <div class="t-search-input-box t-search-input-box-2-btn ">
         <el-row class="t-search-container">
           <div class="t-search-out2">
-            <el-select placeholder="工厂模型" v-model="searchData.PhysicalModelType" @change="selectSearchPhysicalModelType">
+            <el-select :placeholder="$t('UI.工厂模型')" v-model="searchData.PhysicalModelType" @change="selectSearchPhysicalModelType">
               <el-option v-for="(item, index) in PhysicalModelTypeList" :key="index" :value="item.Key" :label="item.Description"></el-option>
             </el-select>
           </div>
           <el-radio-group v-model="searchData.dateType" style="margin-right:10px" @change="changeDateType">
-            <el-radio-button label="日"></el-radio-button>
-            <el-radio-button label="月"></el-radio-button>
-            <el-radio-button label="年"></el-radio-button>
+            <el-radio-button :label="$t('UI.日')"></el-radio-button>
+            <el-radio-button :label="$t('UI.月')"></el-radio-button>
+            <el-radio-button :label="$t('UI.年')"></el-radio-button>
           </el-radio-group>
           <div class="t-search-out2">
-            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" :shortcuts="shortcuts" v-if="searchData.dateType=='日'">
+            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" :shortcuts="shortcuts" v-if="searchData.dateType=='日'">
             </el-date-picker>
-            <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="monthrange" value-format="YYYY-MM" format="YYYY-MM" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" v-if="searchData.dateType=='月'">
+            <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="monthrange" value-format="YYYY-MM" format="YYYY-MM" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" v-if="searchData.dateType=='月'">
             </el-date-picker>
-            <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="yearrange" value-format="YYYY" format="YYYY" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false" v-if="searchData.dateType=='年'">
+            <el-date-picker style="width:300px;" v-model="searchData.DataRangeList" type="yearrange" value-format="YYYY" format="YYYY" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false" v-if="searchData.dateType=='年'">
             </el-date-picker>
           </div>
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
-          <el-button style="margin-left:10px" @click="resetSearch">重置</el-button>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+          <el-button style="margin-left:10px" @click="resetSearch">{{ $t('UI.重置') }}</el-button>
         </el-row>
       </div>
     </div>
@@ -34,24 +32,24 @@
         <el-col :span="12" style="width:100%;height:100%;">
           <div class="report-container-in">
             <div class="title-content">
-              <div class="title">产品能耗趋势</div>
+              <div class="title">{{ $t('UI.产品能耗趋势') }}</div>
               <div class="title-content-search" style="width:410px;height:28px">
-                <el-select style="margin-right:10px" v-model="searchData.InventoryId" filterable clearable placeholder="产品" @change="refresh">
+                <el-select style="margin-right:10px" v-model="searchData.InventoryId" filterable clearable :placeholder="$t('UI.产品')" @change="refresh">
                   <el-option v-for="item in InventoryList" :key="item.InventoryId" :value="item.InventoryId" :label="item.InventoryName"></el-option>
                 </el-select>
-                <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象" @change="refresh">
+                <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh">
                   <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                 </el-select>
-                <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象" @change="refresh">
+                <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh">
                   <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                 </el-select>
-                <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象" @change="refresh">
+                <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh">
                   <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
                 </el-select>
-                <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象" @change="refresh">
+                <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh">
                   <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
                 </el-select>
-                <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+                <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 </el-select>
               </div>
             </div>
@@ -60,7 +58,7 @@
               </div>
               <div style="width:100%;height:calc(50%);padding:0 20px;box-sizing:border-box">
                 <el-table :height="$store.state.maxTableHeight/2+58/2-40/2-20-55/2" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header">
-                  <el-table-column prop="Date" label="日期" align="center">
+                  <el-table-column prop="Date" :label="$t('UI.日期')" align="center">
                   </el-table-column>
                   <el-table-column prop="Qty" :label="'产品能耗('+ EnergyUnitName +')'" align="center">
                   </el-table-column>
@@ -77,21 +75,21 @@
           <div style="width:100%;height:calc(50% - 10px);margin-bottom:20px">
             <div class="report-container-in">
               <div class="title-content">
-                <div class="title">产品能耗占比</div>
+                <div class="title">{{ $t('UI.产品能耗占比') }}</div>
                 <div class="title-content-search" style="width:200px;height:28px">
-                  <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelID2" filterable clearable placeholder="工厂对象" @change="refresh1">
+                  <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelID2" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh1">
                     <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelID2" filterable clearable placeholder="工厂对象" @change="refresh1">
+                  <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelID2" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh1">
                     <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelID2" filterable clearable placeholder="工厂对象" @change="refresh1">
+                  <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelID2" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh1">
                     <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelID2" filterable clearable placeholder="工厂对象" @change="refresh1">
+                  <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelID2" filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh1">
                     <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
                   </el-select>
-                  <el-select v-else v-model="searchData.PhysicalModelID2" filterable clearable placeholder="工厂对象">
+                  <el-select v-else v-model="searchData.PhysicalModelID2" filterable clearable :placeholder="$t('UI.工厂对象')">
                   </el-select>
                 </div>
               </div>
@@ -105,24 +103,24 @@
           <div style="width:100%;height:calc(50% - 10px)">
             <div class="report-container-in">
               <div class="title-content">
-                <div class="title">产品能耗对比</div>
+                <div class="title">{{ $t('UI.产品能耗对比') }}</div>
                 <div class="title-content-search" style="width:410px;height:28px">
-                  <el-select style="margin-right:10px" v-model="searchData.InventoryID3" filterable clearable placeholder="产品" @change="refresh2">
+                  <el-select style="margin-right:10px" v-model="searchData.InventoryID3" filterable clearable :placeholder="$t('UI.产品')" @change="refresh2">
                     <el-option v-for="item in InventoryList" :key="item.InventoryId" :value="item.InventoryId" :label="item.InventoryName"></el-option>
                   </el-select>
-                  <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable placeholder="工厂对象" @change="refresh2">
+                  <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh2">
                     <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable placeholder="工厂对象" @change="refresh2">
+                  <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh2">
                     <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable placeholder="工厂对象" @change="refresh2">
+                  <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh2">
                     <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
                   </el-select>
-                  <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable placeholder="工厂对象" @change="refresh2">
+                  <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable :placeholder="$t('UI.工厂对象')" @change="refresh2">
                     <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
                   </el-select>
-                  <el-select v-else v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable placeholder="工厂对象">
+                  <el-select v-else v-model="searchData.PhysicalModelID3" multiple collapse-tags collapse-tags-tooltip filterable clearable :placeholder="$t('UI.工厂对象')">
                   </el-select>
                 </div>
               </div>
@@ -160,7 +158,7 @@ export default {
       searchData: {
         InventoryId: "",
         InventoryID3: "",
-        dateType: "月",
+        dateType: this.$t('UI.月'),
         DataRangeList: [this.$moment().add(-11, "months").format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")],
       },
       shortcuts: [],
@@ -217,31 +215,31 @@ export default {
     const lastDayOfQuarter = doc.$moment().quarter(quarter).endOf('quarter');//本季度最后一天
     this.shortcuts = [
       {
-        text: "今日",
+        text: this.$t('UI.今日'),
         value: function () {
           return [doc.$moment().format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本周",
+        text: this.$t('UI.本周'),
         value: function () {
           return [doc.$moment().locale('zh-cn').startOf("week").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "本月",
+        text: this.$t('UI.本月'),
         value: function () {
           return [doc.$moment().startOf("month").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
       },
       {
-        text: "当季",
+        text: this.$t('UI.当季'),
         value: function () {
           return [firstDayOfQuarter, lastDayOfQuarter]
         }
       },
       {
-        text: "当年",
+        text: this.$t('UI.当年'),
         value: function () {
           return [doc.$moment().startOf("year").format("YYYY-MM-DD"), doc.$moment().format("YYYY-MM-DD")]
         }
@@ -282,13 +280,13 @@ export default {
       this.getData()
     },
     changeDateType(val) {
-      if (val == "日") {
+      if (val == this.$t('UI.日')) {
         this.searchData.DataRangeList = [this.$moment().add(-9, "days").format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")]
       }
-      if (val == "月") {
+      if (val == this.$t('UI.月')) {
         this.searchData.DataRangeList = [this.$moment().add(-11, "month").format("YYYY-MM"), this.$moment().format("YYYY-MM")]
       }
-      if (val == "年") {
+      if (val == this.$t('UI.年')) {
         this.searchData.DataRangeList = [this.$moment().add(-4, "years").format("YYYY"), this.$moment().format("YYYY")]
       }
     },
@@ -296,7 +294,7 @@ export default {
       this.searchData = {
         InventoryId: this.InventoryList.length > 0 ? this.InventoryList[0].InventoryId : "",
         InventoryID3: this.InventoryList.length > 0 ? this.InventoryList[0].InventoryId : "",
-        dateType: "月",
+        dateType: this.$t('UI.月'),
         DataRangeList: [this.$moment().add(-11, "months").format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")],
       }
       if (this.PhysicalModelTypeList.length > 0) {
@@ -345,15 +343,15 @@ export default {
     },
     getData() {
       let startDate, endDate
-      if (this.searchData.dateType == "日") {
+      if (this.searchData.dateType == this.$t('UI.日')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")
       }
-      if (this.searchData.dateType == "月") {
+      if (this.searchData.dateType == this.$t('UI.月')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).startOf("month").format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).endOf("month").add(1, 'day').format("YYYY-MM-DD")
       }
-      if (this.searchData.dateType == "年") {
+      if (this.searchData.dateType == this.$t('UI.年')) {
         startDate = this.$moment(this.searchData.DataRangeList[0]).startOf("year").format("YYYY-MM-DD")
         endDate = this.$moment(this.searchData.DataRangeList[1]).endOf("year").add(1, 'day').format("YYYY-MM-DD")
       }
@@ -388,13 +386,13 @@ export default {
               let json = []
               date.forEach(item => {
                 let arr
-                if (this.searchData.dateType == "日") {
+                if (this.searchData.dateType == this.$t('UI.日')) {
                   arr = this.EnergyPdConsRecords.filter(a => { return this.$moment(a.StatsDate).format('YYYY-MM-DD') == item })
                 }
-                if (this.searchData.dateType == "月") {
+                if (this.searchData.dateType == this.$t('UI.月')) {
                   arr = this.EnergyPdConsRecords.filter(a => { return this.$moment(a.StatsDate).format('YYYY-MM') == item })
                 }
-                if (this.searchData.dateType == "年") {
+                if (this.searchData.dateType == this.$t('UI.年')) {
                   arr = this.EnergyPdConsRecords.filter(a => { return this.$moment(a.StatsDate).format('YYYY') == item })
                 }
                 let obj = {
@@ -446,7 +444,7 @@ export default {
         },
         legend: {
           top: 10,
-          data: ['产品能耗', '单位能耗']
+          data: [this.$t('UI.产品能耗'), this.$t('UI.单位能耗')]
         },
         grid: {
           top: 40,
@@ -468,12 +466,12 @@ export default {
           position: "right",
         }],
         series: [{
-          name: "产品能耗",
+          name: this.$t('UI.产品能耗'),
           data: data,
           type: 'line',
           smooth: false
         }, {
-          name: "单位能耗",
+          name: this.$t('UI.单位能耗'),
           data: data1,
           type: 'line',
           yAxisIndex: 1,
@@ -485,7 +483,7 @@ export default {
       myChart.setOption(option);
     },
     setChart2() {
-      let source = [['product', '总能耗', '单位能耗']]
+      let source = [['product', this.$t('UI.总能耗'), this.$t('UI.单位能耗')]]
       let ids = []
       this.EnergyPdConsRecords.forEach(item => {
         if (!ids.includes(item.ProductId)) {
@@ -502,7 +500,7 @@ export default {
         tooltip: {},
         title: [
           {
-            text: "总能耗",
+            text: this.$t('UI.总能耗'),
             left: "25%",
             top: "65%",
             textAlign: "center",
@@ -512,7 +510,7 @@ export default {
             },
           },
           {
-            text: "单位能耗",
+            text: this.$t('UI.单位能耗'),
             left: "75%",
             top: "65%",
             textAlign: "center",
@@ -525,7 +523,7 @@ export default {
         dataset: {
           source: source
           // [
-          //   ['product', '总能耗', '单位能耗'],
+          //   ['product', this.$t('UI.总能耗'), this.$t('UI.单位能耗')],
           //   ['Milk Tea', 86.5, 92.1],
           //   ['Matcha Latte', 41.1, 30.4],
           //   ['Cheese Cocoa', 24.1, 67.2],
@@ -539,7 +537,7 @@ export default {
             center: ['25%', '35%'],
             encode: {
               itemName: 'product',
-              value: '总能耗'
+              value: this.$t('UI.总能耗')
             }
           },
           {
@@ -548,7 +546,7 @@ export default {
             center: ['75%', '35%'],
             encode: {
               itemName: 'product',
-              value: '单位能耗'
+              value: this.$t('UI.单位能耗')
             }
           },
         ]
@@ -654,21 +652,21 @@ export default {
     },
     getDatesInRange(start, end, type) {
       let dates = [];
-      if (type == "日") {
+      if (type == this.$t('UI.日')) {
         let currentDate = start.startOf('day');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY-MM-DD"));
           currentDate.add(1, 'days');
         }
       }
-      if (type == "月") {
+      if (type == this.$t('UI.月')) {
         let currentDate = start.startOf('month');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY-MM"));
           currentDate.add(1, 'months');
         }
       }
-      if (type == "年") {
+      if (type == this.$t('UI.年')) {
         let currentDate = start.startOf('year');
         while (currentDate.isSameOrBefore(end)) {
           dates.push(this.$moment(currentDate.clone()).format("YYYY"));
@@ -807,7 +805,7 @@ export default {
         var filter = [];
         filter.push({
           FieldName: "IndicatorName",
-          FieldValues: [this.searchData.dateType + "能耗"],
+          FieldValues: [this.searchData.dateType + this.$t('UI.能耗')],
           Operator: "Equals"
         });
         filter.push({

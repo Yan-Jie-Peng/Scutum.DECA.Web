@@ -3,53 +3,51 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="importExcel" :disabled="DisabledBtn(suffix+'Add')">导入生产月计划</el-button>
-          <el-button text @click="exportExcel" :disabled="DisabledBtn(suffix+'Add')"><i class="el-icon-download"></i>下载模板</el-button>
+          <el-button @click="importExcel" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.导入生产月计划') }}</el-button>
+          <el-button text @click="exportExcel" :disabled="DisabledBtn(suffix+'Add')"><i class="el-icon-download"></i>{{ $t('UI.下载模板') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
-              <el-select placeholder="工厂模型" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
+              <el-select :placeholder="$t('UI.工厂模型')" v-model="searchData.PhysicalModelType" filterable clearable @change="selectSearchPhysicalModelType">
                 <el-option v-for="(item, index) in PhysicalModelTypeList" :key="index" :value="item.Key" :label="item.Description"></el-option>
               </el-select>
             </div>
             <div class="t-search-out2">
-              <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-if="searchData.PhysicalModelType==1003" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1002" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in WorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1001" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
               </el-select>
-              <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else-if="searchData.PhysicalModelType==1000" v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
                 <el-option v-for="item in SiteList" :key="item.SiteId" :value="item.SiteId" :label="item.SiteName"></el-option>
               </el-select>
-              <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable placeholder="工厂对象">
+              <el-select v-else v-model="searchData.PhysicalModelId" filterable clearable :placeholder="$t('UI.工厂对象')">
               </el-select>
             </div>
             <div class="t-search-out2">
-              <el-date-picker v-model="searchData.Month" type="month" value-format="YYYY-MM" format="YYYY-MM" placeholder="月份" :clearable="false">
+              <el-date-picker v-model="searchData.Month" type="month" value-format="YYYY-MM" format="YYYY-MM" :placeholder="$t('UI.月份')" :clearable="false">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+55 - 80 + 'px' }">
         <el-table :height="$store.state.maxTableHeight+55 - 80" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column prop="InventoryCode" label="产品编码" width="200" fixed="left">
+          <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" width="200" fixed="left">
           </el-table-column>
-          <el-table-column prop="InventoryName" label="产品名称" width="200" fixed="left">
+          <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" width="200" fixed="left">
           </el-table-column>
-          <el-table-column prop="Quantity" label="产量" width="200" fixed="left">
+          <el-table-column prop="Quantity" :label="$t('UI.产量')" width="200" fixed="left">
           </el-table-column>
           <el-table-column :label="item.EnergyName" v-for="(item,index) in EnergyList" :key="index">
-            <el-table-column label="同比月份单位能耗" min-width="120">
+            <el-table-column :label="$t('UI.同比月份单位能耗')" min-width="120">
               <template #default="{row}">{{getTongBi(row,item)}}</template>
             </el-table-column>
-            <el-table-column label="平均每日单位能耗" min-width="120">
+            <el-table-column :label="$t('UI.平均每日单位能耗')" min-width="120">
               <template #default="{row}">{{getPingJun(row,item)}}</template>
             </el-table-column>
           </el-table-column>
@@ -71,7 +69,7 @@
           </div>
         </div>
         <div class="btn-out">
-          <el-button type="primary" @click="prediction" :disabled="DisabledBtn(suffix+'Add')">预测</el-button>
+          <el-button type="primary" @click="prediction" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.预测') }}</el-button>
         </div>
       </div>
     </div>
@@ -101,10 +99,10 @@ export default {
       EnergyList: [],
       ruleForm: {
         PumpCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         PumpName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       importVisible: false, //数据导入
@@ -310,19 +308,19 @@ export default {
     },
     handleAdd() {
       this.editVisible = true;
-      this.dialogName = "新增";
+      this.dialogName = this.$t('UI.新增');
     },
     refreshSearch() {
       if (!this.searchData.PhysicalModelType) {
-        this.$message.warning("请选择工厂模型")
+        this.$message.warning(this.$t('UI.请选择工厂模型'))
         return
       }
       if (!this.searchData.PhysicalModelId) {
-        this.$message.warning("请选择工厂对象")
+        this.$message.warning(this.$t('UI.请选择工厂对象'))
         return
       }
       if (!this.searchData.Month) {
-        this.$message.warning("请选择预测月份")
+        this.$message.warning(this.$t('UI.请选择预测月份'))
         return
       }
       this.getData()
@@ -332,15 +330,15 @@ export default {
       this.TongBiEnergyPdConsRecords = []
       this.PingJunEnergyPdConsRecords = []
       if (!this.searchData.PhysicalModelType) {
-        // this.$message.warning("请选择工厂模型")
+        // this.$message.warning(this.$t('UI.请选择工厂模型'))
         return
       }
       if (!this.searchData.PhysicalModelId) {
-        // this.$message.warning("请选择工厂对象")
+        // this.$message.warning(this.$t('UI.请选择工厂对象'))
         return
       }
       if (!this.searchData.Month) {
-        // this.$message.warning("请选择预测月份")
+        // this.$message.warning(this.$t('UI.请选择预测月份'))
         return
       }
       this.getDataTongBi()
@@ -425,25 +423,25 @@ export default {
     submitImport(excelData) {
       console.log(excelData)
       if (excelData.length == 0) {
-        this.$message.warning("请先上传导入文件")
+        this.$message.warning(this.$t('UI.请先上传导入文件'))
         return
       }
       let json = []
       excelData.forEach(item => {
-        if (item["产量"]) {
-          let arr = this.InventoryList.filter(a => { return a.InventoryCode == item["产品编码"] })
+        if (item[this.$t('UI.产量')]) {
+          let arr = this.InventoryList.filter(a => { return a.InventoryCode == item[this.$t('UI.产品编码')] })
           if (arr.length > 0) {
             let obj = {
               InventoryId: arr[0].InventoryId,
               InventoryCode: arr[0].InventoryCode,
               InventoryName: arr[0].InventoryName,
-              Quantity: item["产量"],
+              Quantity: item[this.$t('UI.产量')],
             }
             json.push(obj)
           }
         }
       })
-      this.$message.success("导入成功");
+      this.$message.success(this.$t('UI.导入成功'));
       this.importVisible = false;
       this.tableData = json
       this.getData()
@@ -459,9 +457,9 @@ export default {
           var result = JSON.parse(res.data).Collection;
           var aoa = [
             [
-              "产品编码",
-              "产品名称",
-              "产量",
+              this.$t('UI.产品编码'),
+              this.$t('UI.产品名称'),
+              this.$t('UI.产量'),
             ],
           ];
 
@@ -476,7 +474,7 @@ export default {
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
           let excelNmae =
-            "生产月计划" +
+            this.$t('UI.生产月计划') +
             this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
             ".xlsx";
           this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);

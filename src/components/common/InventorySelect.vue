@@ -3,7 +3,7 @@
     <el-popover placement="bottom" :visible="visiblePop">
       <template #reference>
         <div style="height: 100%;" @click="showPop">
-          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName?searchName:placeholder }}</div>
+          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName ? searchName : $t(placeholder) }}</div>
           <i class="el-icon-arrow-down"></i>
         </div>
       </template>
@@ -12,23 +12,21 @@
         <el-form-item>
 
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('InventoryTypeId')>-1" v-model="searchData.InventoryTypeId" style="width:130px;margin-right:10px" clearable placeholder="类型">
+            <el-select v-if="filterItems.indexOf('InventoryTypeId')>-1" v-model="searchData.InventoryTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in InventoryTypeList" :key="item.InventoryTypeId" :value="item.InventoryTypeId" :label="item.InventoryTypeName"></el-option>
             </el-select>
-            <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" placeholder="产品编码" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+            <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
             <!-- <input type="text" v-model="searchData.InventoryCode" placeholder="产品编码"> -->
-            <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" placeholder="产品名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-            <div class="search-btn-popover" @click="refreshSearch">
-              查询
-            </div>
+            <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" :placeholder="$t('UI.产品名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+            <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </div>
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
-          <el-table-column property="InventoryCode" label="产品编码" />
-          <el-table-column property="InventoryName" label="产品名称" />
-          <el-table-column property="InventoryModelNo" label="产品规格" />
+          <el-table-column property="InventoryCode" :label="$t('UI.产品编码')" />
+          <el-table-column property="InventoryName" :label="$t('UI.产品名称')" />
+          <el-table-column property="InventoryModelNo" :label="$t('UI.产品规格')" />
         </el-table>
         <div class="pagination">
           <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
@@ -69,7 +67,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "产品名称",
+      default: 'UI.产品名称',
     },
     filters: {//可以传入额外的查询条件
       default: function () {

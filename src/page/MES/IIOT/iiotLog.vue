@@ -9,23 +9,23 @@
           <template #label>
             <span class="top-state-name">{{item.Name}}</span>
 
-            （ <span class="top-state-num" :state="item.Key">{{item.Name=="全部"&&!loadingAll?dataAll.length: item.Num}}</span>）
+            （ <span class="top-state-num" :state="item.Key">{{item.Name==$t('UI.全部')&&!loadingAll?dataAll.length: item.Num}}</span>）
           </template>
         </el-tab-pane>
       </el-tabs>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight -60+ 'px' }">
         <el-table :height="$store.state.maxTableHeight-60" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="100">
+          <el-table-column :label="$t('UI.序号')" width="100">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="Message" label="信息">
+          <el-table-column prop="Message" :label="$t('UI.信息')">
           </el-table-column>
-          <el-table-column prop="Level" label="级别" width="150">
+          <el-table-column prop="Level" :label="$t('UI.级别')" width="150">
             <template #default="{row}">
               <div class="   text-title-head" :name="row.Level"> {{row.Level}}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="Time" label="时间" :formatter="DateTimeFormatHMS" width="180">
+          <el-table-column prop="Time" :label="$t('UI.时间')" :formatter="DateTimeFormatHMS" width="180">
           </el-table-column>
 
         </el-table>
@@ -58,7 +58,7 @@ export default {
       loadingAll: true,
       currentItem: {
         Key: "All",
-        Name: "全部"
+        Name: this.$t('UI.全部')
       },
     }
   },
@@ -81,7 +81,7 @@ export default {
             })
             this.LevelList.unshift({
               Key: "All",
-              Name: "全部"
+              Name: this.$t('UI.全部')
             })
             resolve()
           }
@@ -149,7 +149,7 @@ export default {
         FieldValues: [EndDateTime],
         Operator: 'equals'
       });
-      if (this.currentItem.Name != "全部") {
+      if (this.currentItem.Name != this.$t('UI.全部')) {
         filters.push({
           FieldName: 'Level',
           FieldValues: [this.currentItem.Key],

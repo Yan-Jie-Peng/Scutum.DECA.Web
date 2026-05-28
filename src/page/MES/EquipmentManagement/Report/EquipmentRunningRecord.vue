@@ -4,25 +4,23 @@
       <div class="t-search-input-box t-search-input-box-3-btn ">
         <el-row class="t-search-container">
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.EquipmentTypeId" placeholder="设备类型" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
+            <newOption v-model="searchData.EquipmentTypeId" :placeholder="$t('UI.设备类型')" :optionData="EquipmentTypeList" value="EquipmentTypeId" label="EquipmentTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
+            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.EquipmentId" placeholder="设备" :optionData="filterEquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
+            <newOption v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="filterEquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
           </div>
           <div class="t-search-out2" style="width:200px">
-            <el-date-picker style="height: 30px" v-model="searchData.DataRange" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" placeholder="请选择日期">
+            <el-date-picker style="height: 30px" v-model="searchData.DataRange" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.请选择日期')">
             </el-date-picker>
           </div>
           <!-- <div class="t-search-out2">
             <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
           </div> -->
 
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+52 + 'px' }">
@@ -30,19 +28,19 @@
         <div class="legend">
           <div class="legend-item" style="padding-top:0">
             <div class="legend-color " :style="{'background':color1}"></div>
-            <div class="legend-font">待机</div>
+            <div class="legend-font">{{ $t('UI.待机') }}</div>
           </div>
           <div class="legend-item">
             <div class="legend-color " :style="{'background':color2}"></div>
-            <div class="legend-font">生产</div>
+            <div class="legend-font">{{ $t('UI.生产') }}</div>
           </div>
           <div class="legend-item">
             <div class="legend-color " :style="{'background':color3}"></div>
-            <div class="legend-font">故障</div>
+            <div class="legend-font">{{ $t('UI.故障') }}</div>
           </div>
           <div class="legend-item">
             <div class="legend-color " :style="{'background':color4}"></div>
-            <div class="legend-font">离线</div>
+            <div class="legend-font">{{ $t('UI.离线') }}</div>
           </div>
 
         </div>
@@ -60,11 +58,11 @@ export default {
     return {
       optionData0: [
         {
-          label: "设备编码",
+          label: this.$t('UI.设备编码'),
           value: "EquipmentCode"
         },
         {
-          label: "设备名称",
+          label: this.$t('UI.设备名称'),
           value: "EquipmentName"
         }
       ],
@@ -136,11 +134,11 @@ export default {
     },
     toSearch(v1, v2) {
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
       this.optionData0.forEach(item => {
@@ -189,11 +187,11 @@ export default {
     },
     refreshSearch() {
       if (!this.searchData.EquipmentTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
       this.initcharts()
@@ -269,7 +267,7 @@ export default {
     },
     initcharts() {
       if (!this.searchData.DataRange) {
-        this.$message.warning("请输入日期")
+        this.$message.warning(this.$t('UI.请输入日期'))
         return
       }
       // this.inputSearch = this.$refs.newOptionInput1.inputSearch;
@@ -329,7 +327,7 @@ export default {
               if (item0.EquipmentRunningStatus && item0.EquipmentRunningStatus.length > 0) {
                 item0.EquipmentProduceRate = item0.EquipmentProduceRate != 'NaN' ? item0.EquipmentProduceRate : 0
                 item0.EquipmentRunningStatus.forEach(item1 => {
-                  let EquipmentRunningStatusName = item1.EquipmentRunningStatus == 3010 ? "待机" : item1.EquipmentRunningStatus == 3020 ? "生产" : item1.EquipmentRunningStatus == 3030 ? "故障" : item1.EquipmentRunningStatus == 3040 ? "离线" : "-"
+                  let EquipmentRunningStatusName = item1.EquipmentRunningStatus == 3010 ? this.$t('UI.待机') : item1.EquipmentRunningStatus == 3020 ? this.$t('UI.生产') : item1.EquipmentRunningStatus == 3030 ? this.$t('UI.故障') : item1.EquipmentRunningStatus == 3040 ? this.$t('UI.离线') : "-"
                   let color = item1.EquipmentRunningStatus == 3010 ? this.color1 : item1.EquipmentRunningStatus == 3020 ? this.color2 : item1.EquipmentRunningStatus == 3030 ? this.color3 : item1.EquipmentRunningStatus == 3040 ? this.color4 : "#000"
                   let obj = { "name": EquipmentRunningStatusName, "value": [EquipmentNames.indexOf(item1.EquipmentName), this.$moment(item1.StartDateTime).format("YYYY/MM/DD HH:mm:ss"), this.$moment(item1.EndDateTime).format("YYYY/MM/DD HH:mm:ss")], "itemStyle": { "normal": { "color": color, "borderColor": "transparent" } } }
                   dataList.push(obj)
@@ -343,8 +341,8 @@ export default {
           echarts.init(document.getElementById("echarts")).dispose();
           let myChart = echarts.init(document.getElementById('echarts'));
           // let categories = ['XL01', 'XL02', 'XL03', 'XL04'];
-          // , "设备11", "设备12", "设备13", "设备14", "设备15", "设备16", "设备17", "设备18", "设备19", "设备20", "设备21", "设备22", "设备23", "设备24", "设备25", "设备26", "设备27", "设备28", "设备29", "设备30", "设备31"
-          // let categories = ["设备1", "设备2", "设备3", "设备4", "设备5", "设备6", , "设备11", "设备12", "设备13", "设备14", "设备15", "设备16", "设备17", "设备18", "设备19", "设备20", "设备21", "设备22", "设备23", "设备24", "设备25", "设备26", "设备27", "设备28", "设备29", "设备30", "设备31"]
+          // , this.$t('UI.设备11'), this.$t('UI.设备12'), this.$t('UI.设备13'), this.$t('UI.设备14'), this.$t('UI.设备15'), this.$t('UI.设备16'), this.$t('UI.设备17'), this.$t('UI.设备18'), this.$t('UI.设备19'), this.$t('UI.设备20'), this.$t('UI.设备21'), this.$t('UI.设备22'), this.$t('UI.设备23'), this.$t('UI.设备24'), this.$t('UI.设备25'), this.$t('UI.设备26'), this.$t('UI.设备27'), this.$t('UI.设备28'), this.$t('UI.设备29'), this.$t('UI.设备30'), this.$t('UI.设备31')
+          // let categories = [this.$t('UI.设备1'), this.$t('UI.设备2'), this.$t('UI.设备3'), this.$t('UI.设备4'), this.$t('UI.设备5'), this.$t('UI.设备6'), , this.$t('UI.设备11'), this.$t('UI.设备12'), this.$t('UI.设备13'), this.$t('UI.设备14'), this.$t('UI.设备15'), this.$t('UI.设备16'), this.$t('UI.设备17'), this.$t('UI.设备18'), this.$t('UI.设备19'), this.$t('UI.设备20'), this.$t('UI.设备21'), this.$t('UI.设备22'), this.$t('UI.设备23'), this.$t('UI.设备24'), this.$t('UI.设备25'), this.$t('UI.设备26'), this.$t('UI.设备27'), this.$t('UI.设备28'), this.$t('UI.设备29'), this.$t('UI.设备30'), this.$t('UI.设备31')]
           let categories = EquipmentNames
           let zoomStart = 0
           if (categories.length > 10) {//超过15个数据就缩放
@@ -352,23 +350,23 @@ export default {
           }
           let data1 = dataList
           // let data1 = [
-          //   { "name": "待机", "value": [0, "2023/04/18 14:18:08", "2023/04/18 14:58:19"], "itemStyle": { "normal": { "color": this.color1, "borderColor": "transparent" } } },
-          //   { "name": "生产", "value": [0, "2023/04/18 17:50:19", "2023/04/18 20:51:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.待机'), "value": [0, "2023/04/18 14:18:08", "2023/04/18 14:58:19"], "itemStyle": { "normal": { "color": this.color1, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [0, "2023/04/18 17:50:19", "2023/04/18 20:51:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
 
 
 
-          //   { "name": "生产", "value": [1, "2023/04/20 18:04:19", "2023/04/20 20:05:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
-          //   { "name": "生产", "value": [1, "2023/04/20 22:06:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [1, "2023/04/20 18:04:19", "2023/04/20 20:05:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [1, "2023/04/20 22:06:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
 
 
-          //   { "name": "生产", "value": [2, "2023/04/20 18:04:19", "2023/04/20 20:05:19", "2023/04/20 22:06:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
-          //   { "name": "生产", "value": [2, "2023/04/20 22:06:19", "2023/04/21 15:07:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [2, "2023/04/20 18:04:19", "2023/04/20 20:05:19", "2023/04/20 22:06:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [2, "2023/04/20 22:06:19", "2023/04/21 15:07:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
 
 
-          //   { "name": "离线", "value": [3, "2023/04/20 15:00:19", "2023/04/20 16:01:19", "2023/04/20 17:02:19"], "itemStyle": { "normal": { "color": this.color4, "borderColor": "transparent" } } },
-          //   { "name": "故障", "value": [3, "2023/04/20 17:02:19", "2023/04/20 18:03:19", "2023/04/20 18:04:19"], "itemStyle": { "normal": { "color": this.color3, "borderColor": "transparent" } } },
-          //   { "name": "生产", "value": [5, "2023/04/20 18:04:19", "2023/04/20 20:05:19", "2023/04/20 22:06:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
-          //   { "name": "生产", "value": [4, "2023/04/20 22:06:19", "2023/04/21 15:07:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.离线'), "value": [3, "2023/04/20 15:00:19", "2023/04/20 16:01:19", "2023/04/20 17:02:19"], "itemStyle": { "normal": { "color": this.color4, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.故障'), "value": [3, "2023/04/20 17:02:19", "2023/04/20 18:03:19", "2023/04/20 18:04:19"], "itemStyle": { "normal": { "color": this.color3, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [5, "2023/04/20 18:04:19", "2023/04/20 20:05:19", "2023/04/20 22:06:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
+          //   { "name": this.$t('UI.生产'), "value": [4, "2023/04/20 22:06:19", "2023/04/21 15:07:19", "2023/04/21 15:07:19"], "itemStyle": { "normal": { "color": this.color2, "borderColor": "transparent" } } },
           // ]
           let option = {
             tooltip: {
@@ -447,7 +445,7 @@ export default {
                       return a.EquipmentRunningStatus && a.EquipmentRunningStatus.length > 0 && a.EquipmentRunningStatus[0].EquipmentName == val
                     })
                     obj = obj ? obj : { EquipmentProduceRate: 0, EquipmentFaultRate: 0 }
-                    return '{val|' + val + "}\n{a|" + "设备开动率" + "}{b|" + obj.EquipmentProduceRate + "%" + "}\n{a1|" + "设备健康率}{b1|" + obj.EquipmentFaultRate + "%" + "}";
+                    return '{val|' + val + "}\n{a|" + this.$t('UI.设备开动率') + "}{b|" + obj.EquipmentProduceRate + "%" + "}\n{a1|" + this.$t('UI.设备健康率') + "}{b1|" + obj.EquipmentFaultRate + "%" + "}";
                   }
 
                 },

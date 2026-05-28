@@ -1,16 +1,16 @@
 <template>
   <div class="divInput" ref="divInputList" tabindex="0" @blur="blurDiv">
     <div :class="disabled?'input-new-list input-new-list-disabled':'input-new-list '" @click="openValue">
-      <input ref="inputInput" @blur="blurInput" tabindex="1" v-model="labelName" type="text" :placeholder="loading?'加载中...':placeholder" :disabled='(disabled)||loading' :readonly="!show" :style="{cursor:disabled?'pointer':'auto'}" @input="changeInput" @focus="focusInput">
+      <input ref="inputInput" @blur="blurInput" tabindex="1" v-model="labelName" type="text" :placeholder="loading ? $t('UI.加载中...') : placeholder" :disabled='(disabled)||loading' :readonly="!show" :style="{cursor:disabled?'pointer':'auto'}" @input="changeInput" @focus="focusInput">
       <i class="el-icon-close" @click.stop="clear" v-show="labelName&&labelName!=''&&!disabled"></i>
 
       <i class=" el-icon-arrow-down" :style="{transform: transforms,fontSize:'15px',color:'#C0C4CC',width:'24px',float:'right',lineHeight:'24px',textAlign:'center'}"></i>
     </div>
-    <div class="list" :style="{left:parentLeft+'px',top:parentTop+'px',width:parentWidth+'px'}" v-if="!loading&&show" v-show="noDataText=='暂无数据'||newOptionData.length>0">
+    <div class="list" :style="{left:parentLeft+'px',top:parentTop+'px',width:parentWidth+'px'}" v-if="!loading&&show" v-show="noDataText||newOptionData.length>0">
       <ul :style="{overflowY:newOptionData.length<=18?'auto':'scroll'}" @scroll="focusDiv" v-if="newOptionData.length>0">
         <li @click="getvalue(index,item)" v-for="(item,index) in newOptionData" :key="item.index">{{ labelText(item) }}</li>
       </ul>
-      <ul v-else-if="noDataText=='暂无数据'">
+      <ul v-else-if="noDataText">
         <li>{{noDataText}}</li>
       </ul>
     </div>
@@ -156,7 +156,7 @@ export default {
     optionData: {
       type: Array,
       default: function () {
-        return [{ label: "无", value: "" }]
+        return [{ label: this.$t('UI.无'), value: "" }]
       }
     }
   },
@@ -306,7 +306,7 @@ export default {
             self.newOptionData = arr
           }
           if (arr.length == 0) {
-            self.noDataText = "暂无数据"
+            self.noDataText = this.$t('UI.暂无数据')
           } else {
             self.noDataText = ""
           }

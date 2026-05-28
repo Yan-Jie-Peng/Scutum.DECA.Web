@@ -5,92 +5,92 @@
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem checkItem100">新建</el-checkbox>
-              <el-checkbox label="200" class="checkItem checkItem200">审核</el-checkbox>
+              <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
             <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.BomCode" placeholder="配方编码" clearable />
+            <el-input v-model="searchData.BomCode" :placeholder="$t('UI.配方编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.BomName" placeholder="配方名称" clearable />
+            <el-input v-model="searchData.BomName" :placeholder="$t('UI.配方名称')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.BomVersion" placeholder="版本" clearable />
+            <el-input v-model="searchData.BomVersion" :placeholder="$t('UI.版本')" clearable />
           </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">
-            {{ $t("UI.Func_Create_Title") }}
+            {{ $t("UI.添加") }}
           </el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column label="序号" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProductCode" label="产品">
+          <el-table-column prop="ProductCode" :label="$t('UI.产品')">
           </el-table-column>
-          <el-table-column prop="ProductName" label="产品名称">
+          <el-table-column prop="ProductName" :label="$t('UI.产品名称')">
           </el-table-column>
-          <!-- <el-table-column prop="ProductModelNo" label="产品规格">
+          <!-- <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')">
           </el-table-column>
-          <el-table-column prop="UnitName" label="单位">
+          <el-table-column prop="UnitName" :label="$t('UI.单位')">
           </el-table-column> -->
-          <el-table-column prop="BomCode" label="配方编码">
+          <el-table-column prop="BomCode" :label="$t('UI.配方编码')">
           </el-table-column>
-          <el-table-column prop="BomName" label="配方名称">
+          <el-table-column prop="BomName" :label="$t('UI.配方名称')">
           </el-table-column>
-          <el-table-column prop="BomDesignNo" label="设计编号">
+          <el-table-column prop="BomDesignNo" :label="$t('UI.设计编号')">
           </el-table-column>
-          <el-table-column prop="BomVersion" label="版本">
+          <el-table-column prop="BomVersion" :label="$t('UI.版本')">
           </el-table-column>
-          <el-table-column prop="BomStatus" label="状态" min-width="80">
+          <el-table-column prop="BomStatus" :label="$t('UI.状态')" min-width="80">
             <template #default="{row}">
-              <div :class="'tag-'+row.BomStatus" style="display: inline-block;">{{row.BomStatus=='100'?'新建':row.BomStatus=='200'?'审核':''}}</div>
+              <div :class="'tag-'+row.BomStatus" style="display: inline-block;">{{row.BomStatus=='100'?$t('UI.新建'):row.BomStatus=='200'?$t('UI.审核'):''}}</div>
             </template>
           </el-table-column>
-          <!-- <el-table-column prop="Operator" label="操作人" min-width="80">
+          <!-- <el-table-column prop="Operator" :label="$t('UI.操作人')" min-width="80">
           </el-table-column>
-          <el-table-column prop="OperateDateTime" label="操作时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="OperateDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
-          <el-table-column prop="Verifier" label="审核人" min-width="80">
+          <el-table-column prop="Verifier" :label="$t('UI.审核人')" min-width="80">
           </el-table-column>
-          <el-table-column prop="VerifyDateTime" label="审核时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="VerifyDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
-          <el-table-column prop="Publisher" label="发布人" min-width="80">
+          <el-table-column prop="Publisher" :label="$t('UI.发布人')" min-width="80">
           </el-table-column>
-          <el-table-column prop="PublishDateTime" label="发布时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="PublishDateTime" :label="$t('UI.发布时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column>
-          <el-table-column prop="LastUpdateUser" label="最后更新人" min-width="100">
+          <el-table-column prop="LastUpdateUser" :label="$t('UI.最后更新人')" min-width="100">
           </el-table-column>
-          <el-table-column prop="LastUpdateDateTime" label="最后更新时间" :formatter="DateTimeFormatHMS" min-width="140">
+          <el-table-column prop="LastUpdateDateTime" :label="$t('UI.最后更新时间')" :formatter="DateTimeFormatHMS" min-width="140">
           </el-table-column> -->
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.Func_ViewDetails_Title')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="OptVisiable(row)" @click="showOpt($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    替代料</el-button> -->
+                    {{$t('UI.替代料')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_Check_Title')}}</el-button>
+                    {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.Func_UnCheck_Title')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.BomId)" :disabled="DisabledBtn(suffix+'Publish')">
-                    发布</el-button>
+                    {{$t('UI.发布')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.BomId)" :disabled="DisabledBtn(suffix+'Publish')">
-                    撤销发布</el-button> -->
+                    {{$t('UI.撤销发布')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                   <!-- <el-button text  class="main-operation-button"  v-show="DefaultVisiable(row)" @click="DefaultRow($index, row)" v-has="suffix+'default'">
-                    设置默认</el-button> -->
+                    {{$t('UI.设置默认')}}</el-button> -->
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -111,185 +111,185 @@
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item label="产品:" prop="ProductId" :disabled="!canEdit">
-              <!-- <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formData.ProductName" readonly :disabled="!canEdit">
+            <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId" :disabled="!canEdit">
+              <!-- <el-input :placeholder="$t('UI.请选择')" v-model="formData.ProductName" readonly :disabled="!canEdit">
                 <template #append>
                   <el-button @click="showProduct(-1)" icon="el-icon-search"></el-button>
                 </template>
               </el-input> -->
-              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :filters="InventoryFilters" :name="formData.ProductCode" :placeholder="$t('UI.Ctl_Select_Title')" @change="val=>{formData.ProductCode=val.InventoryCode;formData.ProductName=val.InventoryName;formData.UnitName=val.MainUnitName}"></inventory-select>
+              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :filters="InventoryFilters" :name="formData.ProductCode" :placeholder="$t('UI.请选择')" @change="val=>{formData.ProductCode=val.InventoryCode;formData.ProductName=val.InventoryName;formData.UnitName=val.MainUnitName}"></inventory-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="产品名称:" prop="ProductName">
+            <el-form-item :label="$t('UI.产品名称') + ':'" prop="ProductName">
               <el-input placeholder="" v-model="formData.ProductName" disabled>
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="单位:" prop="UnitName">
+            <el-form-item :label="$t('UI.单位') + ':'" prop="UnitName">
               <el-input v-model="formData.UnitName" disabled></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="配方编码:" prop="BomCode">
-              <el-input v-model="formData.BomCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.配方编码') + ':'" prop="BomCode">
+              <el-input v-model="formData.BomCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="配方名称:" prop="BomName">
-              <el-input v-model="formData.BomName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.配方名称') + ':'" prop="BomName">
+              <el-input v-model="formData.BomName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="设计编号:" prop="BomDesignNo">
-              <el-input v-model="formData.BomDesignNo" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.设计编号') + ':'" prop="BomDesignNo">
+              <el-input v-model="formData.BomDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item label="版本:" prop="BomVersion">
-              <el-input v-model="formData.BomVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.版本') + ':'" prop="BomVersion">
+              <el-input v-model="formData.BomVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="16">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeNameDtl">
-        <el-tab-pane label="物料清单明细" name="detail">
-          <el-table :data="formData.BomComponent" ref="demoTable" :empty-text="$t('UI.Nav_System_NoRecord')" row-key="Id" :expand-row-keys="expandKeys" :cell-class-name="cellClassName" :max-height="$store.state.maxTableHeight-270">
+        <el-tab-pane :label="$t('UI.物料清单明细')" name="detail">
+          <el-table :data="formData.BomComponent" ref="demoTable" :empty-text="$t('UI.没有数据')" row-key="Id" :expand-row-keys="expandKeys" :cell-class-name="cellClassName" :max-height="$store.state.maxTableHeight-270">
             <!-- <el-table-column type="expand">
               <template #default="props">
                 <el-table :data="props.row.BomOpt" border class="table" ref="multipleTable" header-cell-class-name="table-header">
-                  <el-table-column label="物料编码" prop="MaterialCode"> </el-table-column>
-                  <el-table-column label="物料名称" prop="MaterialName"> </el-table-column>
-                  <el-table-column label="分子" prop="NQuantity"> </el-table-column>
-                  <el-table-column label="分母" prop="DQuantity"> </el-table-column>
-                  <el-table-column label="单位" prop="UnitName"> </el-table-column>
-                  <el-table-column label="误差控制" prop="ToleranceCtl">
+                  <el-table-column :label="$t('UI.物料编码')" prop="MaterialCode"> </el-table-column>
+                  <el-table-column :label="$t('UI.物料名称')" prop="MaterialName"> </el-table-column>
+                  <el-table-column :label="$t('UI.分子')" prop="NQuantity"> </el-table-column>
+                  <el-table-column :label="$t('UI.分母')" prop="DQuantity"> </el-table-column>
+                  <el-table-column :label="$t('UI.单位')" prop="UnitName"> </el-table-column>
+                  <el-table-column :label="$t('UI.误差控制')" prop="ToleranceCtl">
                     <template #default="{row}">
                       {{ getToleranceCtlType(row) }}
                     </template>
                   </el-table-column>
-                  <el-table-column label="上限" prop="UpperLimit"> </el-table-column>
-                  <el-table-column label="下限" prop="LowerLimit"> </el-table-column>
-                  <el-table-column label="损耗率" prop="WastageRate"> </el-table-column>
-                  <el-table-column label="备注" prop="Memo" header-align="center"> </el-table-column>
-                  <el-table-column label="操作" align="center" width="120" fixed="right" v-if="canEdit||canOpt">
+                  <el-table-column :label="$t('UI.上限')" prop="UpperLimit"> </el-table-column>
+                  <el-table-column :label="$t('UI.下限')" prop="LowerLimit"> </el-table-column>
+                  <el-table-column :label="$t('UI.损耗率')" prop="WastageRate"> </el-table-column>
+                  <el-table-column :label="$t('UI.备注')" prop="Memo" header-align="center"> </el-table-column>
+                  <el-table-column :label="$t('UI.操作')" align="center" width="120" fixed="right" v-if="canEdit||canOpt">
                     <template #default="{$index,row}">
                       <div class="table-set-btn">
-                        <el-button text @click="editOpt($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                        <el-button text @click="deleteOpt($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                        <el-button text @click="editOpt($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                        <el-button text @click="deleteOpt($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
                       </div>
                     </template>
                   </el-table-column>
                 </el-table>
               </template>
             </el-table-column> -->
-            <el-table-column label="物料" width="160">
+            <el-table-column :label="$t('UI.物料')" width="160">
               <template #header>
                 <div style="text-align:center">
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>物料</span>
+                  <span>{{ $t('UI.物料') }}</span>
                 </div>
               </template>
               <template #default="scope">
-                <!-- <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.InventoryId" :filterable="true" :optionData="InventoryList2" value="InventoryId" :inputArray="InventoryLabelList" :labelArray="InventoryLabelList" listPosition="right" :loading="loadingInventory2" @changeSelect="InventoryId=>{scope.row.InventoryId=InventoryId}" placeholder="请输入产品编码或名称" :showNumber="100"></newOptionList> -->
-                <!-- <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.MaterialCode" readonly :disabled="!canEdit">
+                <!-- <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.InventoryId" :filterable="true" :optionData="InventoryList2" value="InventoryId" :inputArray="InventoryLabelList" :labelArray="InventoryLabelList" listPosition="right" :loading="loadingInventory2" @changeSelect="InventoryId=>{scope.row.InventoryId=InventoryId}" :placeholder="$t('UI.请输入产品编码或名称')" :showNumber="100"></newOptionList> -->
+                <!-- <el-input :placeholder="$t('UI.请选择')" v-model="scope.row.MaterialCode" readonly :disabled="!canEdit">
                   <template #append>
                     <el-button @click="showProduct(scope.$index,'BomComponent')" icon="el-icon-search"></el-button>
                   </template>
                 </el-input> -->
                 <div style="height: 28px;">
-                  <inventory-select v-model="scope.row.MaterialId" :name="scope.row.MaterialCode" :filters="InventoryFilters1" :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit" @change="val => { scope.row.MaterialCode=val.InventoryCode; scope.row.MaterialName = val.InventoryName; scope.row.UnitName=val.MainUnitName}"></inventory-select>
+                  <inventory-select v-model="scope.row.MaterialId" :name="scope.row.MaterialCode" :filters="InventoryFilters1" :placeholder="$t('UI.请选择')" :disabled="!canEdit" @change="val => { scope.row.MaterialCode=val.InventoryCode; scope.row.MaterialName = val.InventoryName; scope.row.UnitName=val.MainUnitName}"></inventory-select>
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="物料名称" width="160">
+            <el-table-column :label="$t('UI.物料名称')" width="160">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>物料名称</span>
+                <span>{{ $t('UI.物料名称') }}</span>
               </template>
               <template #default="scope">
                 <el-input v-model="scope.row.MaterialName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column label="单位">
+            <el-table-column :label="$t('UI.单位')">
               <template #default="scope">
                 <el-input v-model="scope.row.UnitName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column label="分子">
+            <el-table-column :label="$t('UI.分子')">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>分子</span>
+                <span>{{ $t('UI.分子') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.NQuantity" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="分母">
+            <el-table-column :label="$t('UI.分母')">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>分母</span>
+                <span>{{ $t('UI.分母') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.DQuantity" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="误差控制" width="140">
+            <el-table-column :label="$t('UI.误差控制')" width="140">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>误差控制</span>
+                <span>{{ $t('UI.误差控制') }}</span>
               </template>
               <template #default="scope">
-                <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ToleranceCtl" clearable :disabled="!canEdit">
+                <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ToleranceCtl" clearable :disabled="!canEdit">
                   <el-option v-for="(item) in ToleranceCtlTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                   </el-option>
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="上限">
+            <el-table-column :label="$t('UI.上限')">
               <template #header>
                 <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-                <span>上限</span>
+                <span>{{ $t('UI.上限') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.UpperLimit" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="下限">
+            <el-table-column :label="$t('UI.下限')">
               <template #header>
                 <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-                <span>下限</span>
+                <span>{{ $t('UI.下限') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.LowerLimit" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="损耗率">
+            <el-table-column :label="$t('UI.损耗率')">
               <template #header>
                 <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-                <span>损耗率</span>
+                <span>{{ $t('UI.损耗率') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.WastageRate" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <!-- <el-table-column label="关键物料">
+            <!-- <el-table-column :label="$t('UI.关键物料')">
               <template #default="scope">
                 <el-switch v-model="scope.row.IsKeyMaterial" :disabled="!canEdit"></el-switch>
               </template>
             </el-table-column> -->
-            <!-- <el-table-column label="备注">
+            <!-- <el-table-column :label="$t('UI.备注')">
               <template #default="scope">
                 <el-input v-model="scope.row.Memo" :disabled="!canEdit">
                 </el-input>
@@ -297,102 +297,102 @@
             </el-table-column> -->
             <el-table-column align="center" width="100" fixed="right" v-if="canEdit||canOpt">
               <template #header>
-                <el-tooltip content="添加" placement="right">
+                <el-tooltip :content="$t('UI.添加')" placement="right">
                   <el-button circle icon="el-icon-plus" @click="addDetail()" v-if="!canOpt"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <!-- <el-tooltip content="替代料" placement="right">
+                <!-- <el-tooltip :content="$t('UI.替代料')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-connection" @click="handleOpt(scope.$index, scope.row)" v-if="canOpt||(formData.BomId&&scope.row.BomComponentId)"></el-button>
                 </el-tooltip> -->
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)" v-if="!canOpt"></el-button>
                 </el-tooltip>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="联副产品" name="output">
-          <el-table :data="formData.BomOutput" ref="demoTable" :empty-text="$t('UI.Nav_System_NoRecord')" :max-height="$store.state.maxTableHeight-270">
-            <el-table-column label="产品" width="160">
+        <el-tab-pane :label="$t('UI.联副产品')" name="output">
+          <el-table :data="formData.BomOutput" ref="demoTable" :empty-text="$t('UI.没有数据')" :max-height="$store.state.maxTableHeight-270">
+            <el-table-column :label="$t('UI.产品')" width="160">
               <template #header>
                 <div style="text-align:center">
                   <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>产品</span>
+                  <span>{{ $t('UI.产品') }}</span>
                 </div>
               </template>
               <template #default="scope">
-                <!-- <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ProductName" readonly :disabled="!canEdit">
+                <!-- <el-input :placeholder="$t('UI.请选择')" v-model="scope.row.ProductName" readonly :disabled="!canEdit">
                   <template #append>
                     <el-button @click="showProduct(scope.$index,'BomOutput')" icon="el-icon-search"></el-button>
                   </template>
                 </el-input> -->
-                <inventory-select :disabled="!canEdit" v-model="scope.row.ProductId" :filters="InventoryFilters" :name="scope.row.ProductCode" :placeholder="$t('UI.Ctl_Select_Title')" @change="val=>{scope.row.ProductCode=val.InventoryCode;scope.row.ProductName=val.InventoryName;scope.row.UnitName=val.MainUnitName}"></inventory-select>
+                <inventory-select :disabled="!canEdit" v-model="scope.row.ProductId" :filters="InventoryFilters" :name="scope.row.ProductCode" :placeholder="$t('UI.请选择')" @change="val=>{scope.row.ProductCode=val.InventoryCode;scope.row.ProductName=val.InventoryName;scope.row.UnitName=val.MainUnitName}"></inventory-select>
               </template>
             </el-table-column>
-            <el-table-column label="产品名称" width="160">
+            <el-table-column :label="$t('UI.产品名称')" width="160">
               <template #default="scope">
                 <el-input v-model="scope.row.ProductName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column label="单位">
+            <el-table-column :label="$t('UI.单位')">
               <template #default="scope">
                 <el-input v-model="scope.row.UnitName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column label="产品类型" width="110">
+            <el-table-column :label="$t('UI.产品类型')" width="110">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>产品类型</span>
+                <span>{{ $t('UI.产品类型') }}</span>
               </template>
               <template #default="scope">
-                <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ProductType" clearable :disabled="!canEdit">
+                <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ProductType" clearable :disabled="!canEdit">
                   <el-option v-for="(item) in ProductTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                   </el-option>
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="分子">
+            <el-table-column :label="$t('UI.分子')">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>分子</span>
+                <span>{{ $t('UI.分子') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :precision="0" :controls="false" v-model="scope.row.NQuantity" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="分母">
+            <el-table-column :label="$t('UI.分母')">
               <template #header>
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>分母</span>
+                <span>{{ $t('UI.分母') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.DQuantity" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="输出率下限">
+            <el-table-column :label="$t('UI.输出率下限')">
               <template #header>
                 <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-                <span>输出率下限</span>
+                <span>{{ $t('UI.输出率下限') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.OutputRateMinus" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="输出率上限">
+            <el-table-column :label="$t('UI.输出率上限')">
               <template #header>
                 <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-                <span>输出率上限</span>
+                <span>{{ $t('UI.输出率上限') }}</span>
               </template>
               <template #default="scope">
                 <el-input-number :min="0" :controls="false" v-model="scope.row.OutputRatePlus" :disabled="!canEdit">
                 </el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="备注">
+            <el-table-column :label="$t('UI.备注')">
               <template #default="scope">
                 <el-input v-model="scope.row.Memo" :disabled="!canEdit">
                 </el-input>
@@ -400,12 +400,12 @@
             </el-table-column>
             <el-table-column align="center" width="100" fixed="right" v-if="canEdit">
               <template #header>
-                <el-tooltip content="添加" placement="right">
+                <el-tooltip :content="$t('UI.添加')" placement="right">
                   <el-button circle icon="el-icon-plus" @click="addOutput()"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
                   <el-button circle class="itemBtn" icon="el-icon-delete" @click="deleteOutput(scope.$index, scope.row)"></el-button>
                 </el-tooltip>
               </template>
@@ -415,20 +415,20 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!--替代料-->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="替代料" v-model="dialogOptVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.替代料')" v-model="dialogOptVisible" :close-on-click-modal="false">
       <div class="border" style="margin-top: 10px">
         <el-form ref="formOpt" :model="formDataOpt" label-width="100px" :rules="ruleFormOpt">
           <el-row>
             <el-col :span="12">
-              <el-form-item label="物料:" prop="MaterialId">
-                <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataOpt.MaterialName" readonly>
+              <el-form-item :label="$t('UI.物料') + ':'" prop="MaterialId">
+                <el-input :placeholder="$t('UI.请选择')" v-model="formDataOpt.MaterialName" readonly>
                   <template #append>
                     <el-button @click="showProduct(-2)" icon="el-icon-search"></el-button>
                   </template>
@@ -436,51 +436,51 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="分子:" prop="NQuantity">
-                <el-input-number :min="0" :precision="0" :controls="false" v-model="formDataOpt.NQuantity" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.分子') + ':'" prop="NQuantity">
+                <el-input-number :min="0" :precision="0" :controls="false" v-model="formDataOpt.NQuantity" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="分母:" prop="DQuantity">
-                <el-input-number :min="0" :controls="false" v-model="formDataOpt.DQuantity" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.分母') + ':'" prop="DQuantity">
+                <el-input-number :min="0" :controls="false" v-model="formDataOpt.DQuantity" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="单位:" prop="UnitName">
+              <el-form-item :label="$t('UI.单位') + ':'" prop="UnitName">
                 <el-input v-model="formDataOpt.UnitName" disabled>
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="误差控制:" prop="ToleranceCtl">
-                <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataOpt.ToleranceCtl" clearable :disabled="!canEdit">
+              <el-form-item :label="$t('UI.误差控制') + ':'" prop="ToleranceCtl">
+                <el-select :placeholder="$t('UI.请选择')" v-model="formDataOpt.ToleranceCtl" clearable :disabled="!canEdit">
                   <el-option v-for="(item) in ToleranceCtlTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                   </el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="上限:" prop="UpperLimit">
-                <el-input-number :min="0" :controls="false" v-model="formDataOpt.UpperLimit" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.上限') + ':'" prop="UpperLimit">
+                <el-input-number :min="0" :controls="false" v-model="formDataOpt.UpperLimit" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="下限:" prop="LowerLimit">
-                <el-input-number :min="0" :controls="false" v-model="formDataOpt.LowerLimit" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.下限') + ':'" prop="LowerLimit">
+                <el-input-number :min="0" :controls="false" v-model="formDataOpt.LowerLimit" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="损耗率:" prop="WastageRate">
-                <el-input-number :min="0" :controls="false" v-model="formDataOpt.WastageRate" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.损耗率') + ':'" prop="WastageRate">
+                <el-input-number :min="0" :controls="false" v-model="formDataOpt.WastageRate" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+              <el-form-item :label="$t('UI.备注') + ':'">
                 <el-input type="textarea" autosize v-model="formDataOpt.Memo"></el-input>
               </el-form-item>
             </el-col>
@@ -488,95 +488,95 @@
         </el-form>
         <!--@*明细列表*@-->
         <el-table :data="BomItemOpt" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="dialogOptVisible&&false">
-          <el-table-column label="物料" width="250">
+          <el-table-column :label="$t('UI.物料')" width="250">
             <template #header>
               <div style="text-align:center">
                 <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>物料</span>
+                <span>{{ $t('UI.物料') }}</span>
               </div>
             </template>
             <template #default="scope">
-              <!-- <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.InventoryId" :filterable="true" :optionData="InventoryList2" value="InventoryId" :inputArray="InventoryLabelList" :labelArray="InventoryLabelList" listPosition="right" :loading="loadingInventory2" @changeSelect="InventoryId=>{scope.row.InventoryId=InventoryId}" placeholder="请输入产品编码或名称" :showNumber="100"></newOptionList> -->
-              <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.MaterialName" readonly :disabled="!canEdit">
+              <!-- <newOptionList :ref="'listSelect'+scope.$index" :disabled="!canEdit" :modelValue="scope.row.InventoryId" :filterable="true" :optionData="InventoryList2" value="InventoryId" :inputArray="InventoryLabelList" :labelArray="InventoryLabelList" listPosition="right" :loading="loadingInventory2" @changeSelect="InventoryId=>{scope.row.InventoryId=InventoryId}" placeholder="$t('UI.请输入产品编码或名称')" :showNumber="100"></newOptionList> -->
+              <el-input :placeholder="$t('UI.请选择')" v-model="scope.row.MaterialName" readonly :disabled="!canEdit">
                 <template #append>
                   <el-button @click="showProduct(scope.$index,'BomItemOpt')" icon="el-icon-search"></el-button>
                 </template>
               </el-input>
             </template>
           </el-table-column>
-          <el-table-column label="分子">
+          <el-table-column :label="$t('UI.分子')">
             <template #header>
               <span style="color:#f56c6c;margin-right:4px">*</span>
-              <span>分子</span>
+              <span>{{ $t('UI.分子') }}</span>
             </template>
             <template #default="scope">
               <el-input-number :min="0" :precision="0" :controls="false" v-model="scope.row.NQuantity" :disabled="!canEdit">
               </el-input-number>
             </template>
           </el-table-column>
-          <el-table-column label="分母">
+          <el-table-column :label="$t('UI.分母')">
             <template #header>
               <span style="color:#f56c6c;margin-right:4px">*</span>
-              <span>分母</span>
+              <span>{{ $t('UI.分母') }}</span>
             </template>
             <template #default="scope">
               <el-input-number :min="0" :controls="false" v-model="scope.row.DQuantity" :disabled="!canEdit">
               </el-input-number>
             </template>
           </el-table-column>
-          <el-table-column label="单位">
+          <el-table-column :label="$t('UI.单位')">
             <template #default="scope">
               <el-input v-model="scope.row.UnitName" disabled></el-input>
             </template>
           </el-table-column>
-          <el-table-column label="误差控制" width="140">
+          <el-table-column :label="$t('UI.误差控制')" width="140">
             <template #header>
               <span style="color:#f56c6c;margin-right:4px">*</span>
-              <span>误差控制</span>
+              <span>{{ $t('UI.误差控制') }}</span>
             </template>
             <template #default="scope">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="scope.row.ToleranceCtl" clearable :disabled="!canEdit">
+              <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ToleranceCtl" clearable :disabled="!canEdit">
                 <el-option v-for="(item) in ToleranceCtlTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName">
                 </el-option>
               </el-select>
             </template>
           </el-table-column>
-          <el-table-column label="上限">
+          <el-table-column :label="$t('UI.上限')">
             <template #header>
               <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-              <span>上限</span>
+              <span>{{ $t('UI.上限') }}</span>
             </template>
             <template #default="scope">
               <el-input-number :min="0" :controls="false" v-model="scope.row.UpperLimit" :disabled="!canEdit">
               </el-input-number>
             </template>
           </el-table-column>
-          <el-table-column label="下限">
+          <el-table-column :label="$t('UI.下限')">
             <template #header>
               <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-              <span>下限</span>
+              <span>{{ $t('UI.下限') }}</span>
             </template>
             <template #default="scope">
               <el-input-number :min="0" :controls="false" v-model="scope.row.LowerLimit" :disabled="!canEdit">
               </el-input-number>
             </template>
           </el-table-column>
-          <el-table-column label="损耗率">
+          <el-table-column :label="$t('UI.损耗率')">
             <template #header>
               <!-- <span style="color:#f56c6c;margin-right:4px">*</span> -->
-              <span>损耗率</span>
+              <span>{{ $t('UI.损耗率') }}</span>
             </template>
             <template #default="scope">
               <el-input-number :min="0" :controls="false" v-model="scope.row.WastageRate" :disabled="!canEdit">
               </el-input-number>
             </template>
           </el-table-column>
-          <!-- <el-table-column label="关键物料" >
+            <!-- <el-table-column :label="$t('UI.关键物料')" >
               <template #default="scope">
                 <el-switch v-model="scope.row.IsKeyMaterial" :disabled="!canEdit"></el-switch>
               </template>
             </el-table-column> -->
-          <el-table-column label="备注">
+          <el-table-column :label="$t('UI.备注')">
             <template #default="scope">
               <el-input v-model="scope.row.Memo" :disabled="!canEdit">
               </el-input>
@@ -584,12 +584,12 @@
           </el-table-column>
           <el-table-column width="60" fixed="right">
             <template #header>
-              <el-tooltip content="添加" placement="right">
+              <el-tooltip :content="$t('UI.添加')" placement="right">
                 <el-button circle icon="el-icon-plus" @click="addOpt()"></el-button>
               </el-tooltip>
             </template>
             <template #default="scope">
-              <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+              <el-tooltip :content="$t('UI.删除')" placement="right">
                 <el-button circle class="itemBtn" icon="el-icon-delete" @click="deleteOpt(scope.$index, scope.row)"></el-button>
               </el-tooltip>
             </template>
@@ -598,8 +598,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="submitOpt" :loading="edit_loadingO" v-if="canEdit||canOpt" class="dialog-footer-sure">确 定</el-button>
-          <el-button @click="dialogOptVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" @click="submitOpt" :loading="edit_loadingO" v-if="canEdit||canOpt" class="dialog-footer-sure">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="dialogOptVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -634,15 +634,15 @@ export default {
       loading0: false,
       optionData0: [
         {
-          label: "编码",
+          label: this.$t('UI.编码'),
           value: "BomCode"
         },
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "BomName"
         },
         {
-          label: "版本",
+          label: this.$t('UI.版本'),
           value: "BomVersion"
         }
       ],
@@ -669,27 +669,27 @@ export default {
       tableData: [],
       ruleForm: {
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         BomCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         BomName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         BomDesignNo: [
-          { required: true, message: "请填写设计编号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写设计编号'), trigger: "change" }
         ],
         BomVersion: [
-          { required: true, message: "请填写版本", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写版本'), trigger: "change" }
         ],
       },
       ruleFormOpt: {
         MaterialId: [
-          { required: true, message: "请选择物料", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择物料'), trigger: "change" }
         ],
         ToleranceCtl: [
-          { required: true, message: "请选择误差控制", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择误差控制'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -740,7 +740,7 @@ export default {
         if (this.indexMaterial == -1) {
           let arr = this.formData.BomOutput.filter(a => { return a.ProductId == val[0].InventoryId })
           if (arr.length > 0) {
-            this.$message.warning("产品不能与联副产品中的相同，请重新选择")
+            this.$message.warning(this.$t('UI.产品不能与联副产品中的相同，请重新选择'))
             return
           }
           this.formData.ProductId = val[0].InventoryId
@@ -761,12 +761,12 @@ export default {
           }
           if (this.typeInventory == "BomOutput") {
             if (val[0].InventoryId == this.formData.ProductId) {
-              this.$message.warning("联副产品不能与产品相同")
+              this.$message.warning(this.$t('UI.联副产品不能与产品相同'))
               return
             }
             let arr = this.formData.BomOutput.filter(a => { return a.ProductId == val[0].InventoryId })
             if (arr.length > 0) {
-              this.$message.warning("该联副产品已添加，请重新选择")
+              this.$message.warning(this.$t('UI.该联副产品已添加，请重新选择'))
               return
             }
             this.formData.BomOutput[this.indexMaterial].ProductId = val[0].InventoryId
@@ -989,7 +989,7 @@ export default {
         var url = "/api/ProcessMgmt/DeleteBomOptByID";
         doc.$http.get(url, { id: r.BomOptId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getByID(doc.formData.BomId);
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -1002,7 +1002,7 @@ export default {
         if (valid) {
           let doc = this;
           if (doc.formDataOpt.BomItemMaterialId == doc.formDataOpt.MaterialId) {
-            this.$message.warning("替代料物料不能与明细物料相同")
+            this.$message.warning(this.$t('UI.替代料物料不能与明细物料相同'))
             return
           }
           let url1 = doc.formDataOpt.BomOptId
@@ -1015,7 +1015,7 @@ export default {
           this.$http.post(url1, JSON.stringify(this.formDataOpt)).then(res => {
             doc.edit_loadingO = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.dialogOptVisible = false;
               doc.getByID(doc.formData.BomId)
             } else {
@@ -1025,20 +1025,20 @@ export default {
         }
       });
       // if (this.BomItemOpt.length == 0) {
-      //   this.$message.warning("请填写物料清单明细")
+      //   this.$message.warning(this.$t('UI.请填写物料清单明细'))
       //   return
       // }
       // for (let i = 0; i < this.BomItemOpt.length; i++) {
       //   if (!this.BomItemOpt[i].MaterialId) {
-      //     this.$message.warning("第" + (i + 1) + "行，物料不能为空")
+      //     this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行，物料不能为空'))
       //     return
       //   }
       //   if (!this.BomItemOpt[i].NQuantity) {
-      //     this.$message.warning("第" + (i + 1) + "行，分子大于0 ")
+      //     this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行，分子大于0'))
       //     return
       //   }
       //   if (!this.BomItemOpt[i].DQuantity) {
-      //     this.$message.warning("第" + (i + 1) + "行，分母大于0")
+      //     this.$message.warning(this.$t('UI.第') + (i + 1) + this.$t('UI.行，分母大于0'))
       //     return
       //   }
       // }
@@ -1158,7 +1158,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"));
+              doc.$message.success(doc.$t("UI.审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1175,7 +1175,7 @@ export default {
           .get(url, { id: val, Operator: doc.$store.state.UserName })
           .then((res) => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"));
+              doc.$message.success(doc.$t("UI.撤销审核成功"));
               doc.getData();
             } else {
               doc.$message.error(doc.resMessage(res));
@@ -1186,9 +1186,9 @@ export default {
     //发布
     publish: function (val) {
       var doc = this;
-      this.$confirm("确定要发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -1197,7 +1197,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("发布成功");
+                doc.$message.success(this.$t('UI.发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -1209,9 +1209,9 @@ export default {
     //撤销发布
     unpublish: function (val) {
       var doc = this;
-      this.$confirm("确定要撤销发布吗？", "提示", {
-        confirmButtonText: this.$t("UI.Func_Confirm_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
         type: "warning",
       })
         .then(() => {
@@ -1220,7 +1220,7 @@ export default {
             .get(url, { id: val, Operator: doc.$store.state.UserName })
             .then((res) => {
               if (res.status == 200) {
-                doc.$message.success("撤销发布成功");
+                doc.$message.success(this.$t('UI.撤销发布成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -1236,7 +1236,7 @@ export default {
         var url = "/api/ProcessMgmt/DeleteBomByID";
         doc.$http.get(url, { id: row.BomId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -1254,7 +1254,7 @@ export default {
     handleShow(index, row) {
       this.canEdit = false
       this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.Func_ViewDetails_Title');
+      this.dialogName = this.$t('UI.查看');
       this.editVisible = true;
       this.edit_loading = false
       this.canOpt = false
@@ -1265,7 +1265,7 @@ export default {
     handleEdit(index, row) {
       this.canEdit = true;
       this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.canOpt = false
@@ -1275,7 +1275,7 @@ export default {
     showOpt(index, row) {
       this.canEdit = false;
       this.activeNameDtl = "detail"
-      this.dialogName = "替代料";
+      this.dialogName = this.$t('UI.替代料');
       this.editVisible = true;
       this.edit_loading = false
       this.canOpt = true
@@ -1308,47 +1308,47 @@ export default {
       this.$refs["formData"].validate(valid => {
         if (valid) {
           if (this.formData.BomComponent.length == 0) {
-            this.$message.warning("请填写物料清单明细")
+            this.$message.warning(this.$t('UI.请填写物料清单明细'))
             return
           }
           let arr = this.formData.BomOutput.filter(a => { return a.ProductId == this.formData.ProductId })
           if (arr.length > 0) {
-            this.$message.warning("产品不能与联副产品中的相同，请重新选择")
+            this.$message.warning(this.$t('UI.产品不能与联副产品中的相同，请重新选择'))
             return
           }
           for (let i = 0; i < this.formData.BomComponent.length; i++) {
             if (!this.formData.BomComponent[i].MaterialId) {
-              this.$message.warning("物料清单明细第" + (i + 1) + "行，物料不能为空")
+              this.$message.warning(this.$t('UI.物料清单明细第') + (i + 1) + this.$t('UI.行，物料不能为空'))
               return
             }
             if (!this.formData.BomComponent[i].NQuantity) {
-              this.$message.warning("物料清单明细第" + (i + 1) + "行，分子大于0 ")
+              this.$message.warning(this.$t('UI.物料清单明细第') + (i + 1) + this.$t('UI.行，分子大于0'))
               return
             }
             if (!this.formData.BomComponent[i].DQuantity) {
-              this.$message.warning("物料清单明细第" + (i + 1) + "行，分母大于0")
+              this.$message.warning(this.$t('UI.物料清单明细第') + (i + 1) + this.$t('UI.行，分母大于0'))
               return
             }
             if (this.formData.BomComponent[i].ToleranceCtl === "" || this.formData.BomComponent[i].ToleranceCtl === null || this.formData.BomComponent[i].ToleranceCtl === undefined) {
-              this.$message.warning("物料清单明细第" + (i + 1) + "行，误差控制不能为空")
+              this.$message.warning(this.$t('UI.物料清单明细第') + (i + 1) + this.$t('UI.行，误差控制不能为空'))
               return
             }
           }
           for (let i = 0; i < this.formData.BomOutput.length; i++) {
             if (!this.formData.BomOutput[i].ProductId) {
-              this.$message.warning("联副产品第" + (i + 1) + "行，产品不能为空")
+              this.$message.warning(this.$t('UI.联副产品第') + (i + 1) + this.$t('UI.行，产品不能为空'))
               return
             }
             if (!this.formData.BomOutput[i].ProductType) {
-              this.$message.warning("联副产品第" + (i + 1) + "行，产品类型不能为空")
+              this.$message.warning(this.$t('UI.联副产品第') + (i + 1) + this.$t('UI.行，产品类型不能为空'))
               return
             }
             if (!this.formData.BomOutput[i].NQuantity) {
-              this.$message.warning("联副产品第" + (i + 1) + "行，分子大于0 ")
+              this.$message.warning(this.$t('UI.联副产品第') + (i + 1) + this.$t('UI.行，分子大于0'))
               return
             }
             if (!this.formData.BomOutput[i].DQuantity) {
-              this.$message.warning("联副产品第" + (i + 1) + "行，分母大于0")
+              this.$message.warning(this.$t('UI.联副产品第') + (i + 1) + this.$t('UI.行，分母大于0'))
               return
             }
           }
@@ -1365,7 +1365,7 @@ export default {
           this.$http.post(url1, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.BomId) {//新增
                 doc.searchData.PageIndex = 1;
@@ -1400,7 +1400,7 @@ export default {
       this.edit_loading = false
       this.activeName = "first";
       this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
       this.$nextTick(function () {
         this.formData = {

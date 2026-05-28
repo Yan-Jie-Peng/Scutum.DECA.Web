@@ -1,50 +1,48 @@
 <template>
   <div>
-    <el-dialog :title="title" v-model="innerVisible" class="dialog-large" v-dialogDrag top="2vh" :append-to-body="true">
+    <el-dialog :title="$t(title)" v-model="innerVisible" class="dialog-large" v-dialogDrag top="2vh" :append-to-body="true">
       <div class="transfer-container">
         <div class="transfer-left">
           <div v-loading="innerLoading1">
             <div style="display:flex;justify-content:right;margin-bottom:10px">
               <div class="t-search-out1" style="max-width:200px">
-                <el-input placeholder="订单号" style="margin-right:10px" v-model="dialogSearch1.MfgOrderNo" clearable></el-input>
+                <el-input :placeholder="$t('UI.订单号')" style="margin-right:10px" v-model="dialogSearch1.MfgOrderNo" clearable></el-input>
               </div>
               <div class="t-search-out1" style="max-width:200px">
                 <inventory-select v-model="dialogSearch1.ProductId"></inventory-select>
               </div>
               <div class="t-search-out1" style="max-width:250px">
-                <el-date-picker v-model="dialogSearch1.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="true">
+                <el-date-picker v-model="dialogSearch1.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="true">
                 </el-date-picker>
               </div>
-              <div class="t-refresh-out" @click="searchLeft">
-                查询
-              </div>
+              <div class="t-refresh-out" @click="searchLeft">{{ $t('UI.查询') }}</div>
             </div>
             <!--@*引用内容*@-->
             <div class="border reference">
               <!--@*明细列表*@-->
-              <el-table class="dialogInventoryTableSingle" :data="dataList1" :height="$store.state.maxTableHeight-100" row-key="MfgOrderId" :empty-text="$t('UI.Nav_System_NoRecord')" :row-class-name="rowClassNameLeft" @row-click="rowClickLeft">
-                <el-table-column prop="MfgOrderDate" label="下单日期" align="center">
+              <el-table class="dialogInventoryTableSingle" :data="dataList1" :height="$store.state.maxTableHeight-100" row-key="MfgOrderId" :empty-text="$t('UI.没有数据')" :row-class-name="rowClassNameLeft" @row-click="rowClickLeft">
+                <el-table-column prop="MfgOrderDate" :label="$t('UI.下单日期')" align="center">
                 </el-table-column>
-                <el-table-column prop="MfgOrderNo" label="订单号" align="center">
+                <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductCode" label="产品编码" align="center">
+                <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductName" label="产品名称" align="center">
+                <el-table-column prop="ProductName" :label="$t('UI.产品名称')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductModelNo" label="产品规格" align="center" show-overflow-tooltip="">
+                <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')" align="center" show-overflow-tooltip="">
                 </el-table-column>
-                <el-table-column prop="Qty" label="订单数量" align="center">
+                <el-table-column prop="Qty" :label="$t('UI.订单数量')" align="center">
                 </el-table-column>
                 <el-table-column prop="StartDateTime" style="width:80px" align="center" :formatter="DateTimeFormat">
                   <template #header>
-                    <div>计划</div>
-                    <div>开始日期</div>
+                    <div>{{ $t('UI.计划') }}</div>
+                    <div>{{ $t('UI.开始日期') }}</div>
                   </template>
                 </el-table-column>
                 <el-table-column prop="EndDateTime" style="width:80px" align="center" :formatter="DateTimeFormat">
                   <template #header>
-                    <div>计划</div>
-                    <div>结束日期</div>
+                    <div>{{ $t('UI.计划') }}</div>
+                    <div>{{ $t('UI.结束日期') }}</div>
                   </template>
                 </el-table-column>
               </el-table>
@@ -76,34 +74,34 @@
             <!--@*引用内容*@-->
             <div class="border reference">
               <!--@*明细列表*@-->
-              <el-table class="dialogInventoryTableSingle" :data="dataList2" :height="$store.state.maxTableHeight-100" row-key="MfgOrderId" :empty-text="$t('UI.Nav_System_NoRecord')" :row-class-name="rowClassNameRight" @row-click="rowClickRight">
-                <el-table-column label="优先级" align="center">
+              <el-table class="dialogInventoryTableSingle" :data="dataList2" :height="$store.state.maxTableHeight-100" row-key="MfgOrderId" :empty-text="$t('UI.没有数据')" :row-class-name="rowClassNameRight" @row-click="rowClickRight">
+                <el-table-column :label="$t('UI.优先级')" align="center">
                   <template #default="{row}">
                     <el-input-number :controls="false" v-model="row.Priority" @click.stop></el-input-number>
                   </template>
                 </el-table-column>
-                <el-table-column prop="MfgOrderDate" label="下单日期" align="center">
+                <el-table-column prop="MfgOrderDate" :label="$t('UI.下单日期')" align="center">
                 </el-table-column>
-                <el-table-column prop="MfgOrderNo" label="订单号" align="center">
+                <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductCode" label="产品编码" align="center">
+                <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductName" label="产品名称" align="center">
+                <el-table-column prop="ProductName" :label="$t('UI.产品名称')" align="center">
                 </el-table-column>
-                <el-table-column prop="ProductModelNo" label="产品规格" align="center" show-overflow-tooltip="">
+                <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')" align="center" show-overflow-tooltip="">
                 </el-table-column>
-                <el-table-column prop="Qty" label="订单数量" align="center">
+                <el-table-column prop="Qty" :label="$t('UI.订单数量')" align="center">
                 </el-table-column>
                 <el-table-column prop="StartDateTime" style="width:80px" align="center" :formatter="DateTimeFormat">
                   <template #header>
-                    <div>计划</div>
-                    <div>开始日期</div>
+                    <div>{{ $t('UI.计划') }}</div>
+                    <div>{{ $t('UI.开始日期') }}</div>
                   </template>
                 </el-table-column>
                 <el-table-column prop="EndDateTime" style="width:80px" align="center" :formatter="DateTimeFormat">
                   <template #header>
-                    <div>计划</div>
-                    <div>结束日期</div>
+                    <div>{{ $t('UI.计划') }}</div>
+                    <div>{{ $t('UI.结束日期') }}</div>
                   </template>
                 </el-table-column>
               </el-table>
@@ -115,8 +113,8 @@
 
       <template #footer>
         <span class="dialog-footer" style="display:flex;justify-content:center;margin-top:10px">
-          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">确 定</el-button>
-          <el-button @click="innerVisible = false" class="dialog-footer-cancel">取 消</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="saveForm2">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -155,7 +153,7 @@ export default {
       default: false,
     },
     title: {
-      default: "选择订单"
+      default: 'UI.选择订单'
     },
     filters: {
       default: [],

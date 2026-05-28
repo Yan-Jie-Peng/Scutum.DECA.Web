@@ -3,7 +3,7 @@
     <div class="container container-board">
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/Dashboard' }">大屏看板</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/Dashboard' }">{{ $t('UI.大屏看板') }}</el-breadcrumb-item>
           <el-breadcrumb-item>
             {{ DashboardUrlName }}
           </el-breadcrumb-item>
@@ -12,25 +12,25 @@
       <div class="board-out-config" :style="{width: '3840px',height: '2160px',transform: 'scale('+xScaleIn +','+yScaleIn +')','transform-origin': '0px 0px','background-image':getImg(DashboardBackgroundImage)}">
         <div class="main-config">
           <div class="main-head">
-            <el-input type="text" v-model="DashboardName" class="dashboard-name" placeholder="点击设置标题"></el-input>
+            <el-input type="text" v-model="DashboardName" class="dashboard-name" :placeholder="$t('UI.点击设置标题')"></el-input>
           </div>
 
           <el-upload ref="upload" class="upload-demo" :limit="1" :auto-upload="false" :on-exceed="handleExceed" :show-file-list="false" accept=".jpg,.jpeg,.png" :on-change="onChange" :http-request="{}">
             <template #trigger>
               <div class="set-backImg active-btn">
-                <div style="width: 100%;font-size: 35px;color: #000;text-align: center;padding-bottom: 5px;font-weight:bold">背景图</div>
+                <div style="width: 100%;font-size: 35px;color: #000;text-align: center;padding-bottom: 5px;font-weight:bold">{{ $t('UI.背景图') }}</div>
               </div>
             </template>
           </el-upload>
           <div class="main-right">
             <div @click="chooseCard" class="active-btn" style="width: 100%;height:calc(33% - 25px);background-color: #EBBB8D;display: flex;align-items: center;justify-content: center;">
-              <div style="font-size: 72px;width: 72px;line-height: 75px; color: #26293E;font-weight: bold;">选择卡片</div>
+              <div style="font-size: 72px;width: 72px;line-height: 75px; color: #26293E;font-weight: bold;">{{ $t('UI.选择卡片') }}</div>
             </div>
             <div @click="saveCard" class="active-btn" style="width: 100%;height:calc(33% - 25px);margin-top:50px;background-color: #EBBB8D;display: flex;align-items: center;justify-content: center;" v-if="!DisabledBtn(suffix+'Edit')">
-              <div style="font-size: 72px;width: 72px;line-height: 75px; color: #26293E;font-weight: bold;">保存</div>
+              <div style="font-size: 72px;width: 72px;line-height: 75px; color: #26293E;font-weight: bold;">{{ $t('UI.保存') }}</div>
             </div>
             <div @click="doReset" class="active-btn" style="width: 100%;height:calc(33% - 25px);margin-top:50px; background-color:#968C81;display: flex;align-items: center;justify-content: center;">
-              <div style="font-size: 72px;width: 72px;line-height: 120px; color: #FFFFFF;font-weight: bold;">重置</div>
+              <div style="font-size: 72px;width: 72px;line-height: 120px; color: #FFFFFF;font-weight: bold;">{{ $t('UI.重置') }}</div>
             </div>
           </div>
           <div class="main-center" :style="`--spacing: ${spacing};--XNum: ${XNum};--YNum:${YNum};--blockWidth:${blockWidth};--blockHeight:${blockHeight}`">
@@ -44,7 +44,7 @@
         </div>
         <div class="card-pop-container" v-if="showCardPop">
           <div class="card-pop-head">
-            <div @click="backCardPop" class="active-btn back-card-pop">返回</div>
+            <div @click="backCardPop" class="active-btn back-card-pop">{{ $t('UI.返回') }}</div>
           </div>
           <div class="card-container">
             <div class="card-item active-btn" v-for="(item,index) in allCardList" :key="index" @click="selectCard(item)">
@@ -143,7 +143,7 @@ export default {
       this.$uploadAttachment(file, "dashboard").then(res => {
         this.DashboardBackgroundImage = res
       }).catch(() => {
-        this.$message.error("上传失败，请重新上传");
+        this.$message.error(this.$t('UI.上传失败，请重新上传'));
       })
     },
     takePhoto() {
@@ -343,7 +343,7 @@ export default {
         return a.CardAddress == item.CardAddress
       })
       if (hasObj) {
-        this.$message.warning("不可以选择重复的卡片")
+        this.$message.warning(this.$t('UI.不可以选择重复的卡片'))
         return
       }
       if (this.currentClickBlockObj.minX == undefined) {
@@ -365,7 +365,7 @@ export default {
     //保存卡片
     saveCard() {
       // if (this.choosedCardList.length == 0) {
-      //   this.$message.warning('还未选择卡片');
+      //   this.$message.warning(this.$t('UI.还未选择卡片'));
       //   return
       // }
       let arr = []
@@ -396,7 +396,7 @@ export default {
       let url = this.DashboardId ? "/api/Dashboard/UpdateDashboard" : "/api/Dashboard/CreateDashboard"
       this.$http.post(url, JSON.stringify(data)).then(res => {
         if (res.status == 200) {
-          this.$message.success("保存成功");
+          this.$message.success(this.$t('UI.保存成功'));
           this.getCurrentDashboard()
         } else {
           this.$message.error(this.resMessage(res));

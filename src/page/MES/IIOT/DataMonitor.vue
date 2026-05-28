@@ -3,7 +3,7 @@
     <div class="container" v-loading="loading">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="通道列表" v-model:quickValue="ChannelName" quick-placeholder="通道名称" :show-query="false" @quick-apply="refershChannel" @quick-blur="refershChannel" @refresh="refershChannel">
+          <SearchToolbar :title="$t('UI.通道列表')" v-model:quickValue="ChannelName" :quick-placeholder="$t('UI.通道名称')" :show-query="false" @quick-apply="refershChannel" @quick-blur="refershChannel" @refresh="refershChannel">
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="treeData" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box','overflow-y':'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
             <template #default="{ node, data }">
@@ -54,10 +54,10 @@ export default {
       formData: {},
       ruleForm: {
         ChannelName: [
-          { required: true, message: "请输入通道名称", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入通道名称'), trigger: "change" },
         ],
         ChannelTypeId: [
-          { required: true, message: "请输入通讯协议", trigger: "change" },
+          { required: true, message: this.$t('UI.请输入通讯协议'), trigger: "change" },
         ],
       },
 
@@ -100,7 +100,7 @@ export default {
     // bus.$on('offS', () => {
     //   this.signalr.off("DynamicTag");
     //   this.signalr.stop().then(e => {
-    //     console.log("已断开")
+    //     console.log(this.$t('UI.已断开'))
     //     this.signalrStop = true
     //   })
     // })
@@ -121,7 +121,7 @@ export default {
     // if (this.signalr) {//
     //   this.signalr.off("DynamicTag");
     //   this.signalr.stop().then(e => {
-    //     console.log("已断开")
+    //     console.log(this.$t('UI.已断开'))
     //     doc.signalrStop = true
     //   })
     // }

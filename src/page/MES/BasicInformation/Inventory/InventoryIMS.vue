@@ -3,9 +3,9 @@
     <div class="container" v-loading="loading">
       <div class="pane-layout">
         <div class="left-panel">
-          <SearchToolbar title="存货分类" :show-quick="false" :show-query="false" :show-refresh="false">
+          <SearchToolbar :title="$t('UI.存货分类')" :show-quick="false" :show-query="false" :show-refresh="false">
             <template #actions>
-              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">添加分类</el-button>
+              <el-button class="add-action-btn" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加分类') }}</el-button>
             </template>
           </SearchToolbar>
           <el-tree class="custom-tree" ref="tree" :indent="0" :data="classItems" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'250px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="InventoryClassId" :current-node-key="currentNodeKey" @node-click="clickNode">
@@ -36,18 +36,18 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="存货分类" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.存货分类')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="父类:" prop="ParentId">
+            <el-form-item :label="$t('UI.父类') + ':'" prop="ParentId">
               <el-tree-select v-model="formData.ParentId" :props="{ value: 'InventoryClassId', label: 'InventoryClassName',children: 'children'}" :data="ParentList" check-strictly filterable node-key="InventoryClassId" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="编码:" prop="InventoryClassCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="InventoryClassCode">
               <el-input v-model="formData.InventoryClassCode">
               </el-input>
             </el-form-item>
@@ -55,7 +55,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="名称:" prop="InventoryClassName">
+            <el-form-item :label="$t('UI.名称') + ':'" prop="InventoryClassName">
               <el-input v-model="formData.InventoryClassName">
               </el-input>
             </el-form-item>
@@ -63,7 +63,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -71,8 +71,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -106,13 +106,13 @@ export default {
       formData: {},
       ruleForm: {
         InventoryClassGrade: [
-          { required: true, message: "请选择分类等级", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择分类等级'), trigger: "change" }
         ],
         InventoryClassCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         InventoryClassName: [
-          { required: true, message: "请选择名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择名称'), trigger: "change" }
         ]
       },
       searchData: {
@@ -189,7 +189,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.InventoryClassId) {
                 doc.searchData.PageIndex = 1;
@@ -208,7 +208,7 @@ export default {
         var url = '/api/MasterData/DeleteInventoryClassById';
         doc.$http.get(url, { 'id': node.data.InventoryClassId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.InitInventoryClass();
             if (doc.currentNodeKey == node.data.InventoryClassId) {
               doc.currentNodeKey = ""

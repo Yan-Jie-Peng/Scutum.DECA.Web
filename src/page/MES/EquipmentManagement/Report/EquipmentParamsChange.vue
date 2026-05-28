@@ -3,7 +3,7 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="exportExcel">导出</el-button>
+          <el-button @click="exportExcel">{{ $t('UI.导出') }}</el-button>
           <el-row class="t-search-container">
             <!-- <div class="t-search-out1" style="width:140px">
               <newOption v-model="searchData.DigitalEntityTypeId" placeholder="设备类型" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
@@ -12,44 +12,42 @@
               <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
             </div> -->
             <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.EqId" placeholder="设备" @changeSelect="getParamItem" :optionData="filterEquipmentList" value="EqId" label="EqName"></newOption>
+              <newOption v-model="searchData.EqId" :placeholder="$t('UI.设备')" @changeSelect="getParamItem" :optionData="filterEquipmentList" value="EqId" label="EqName"></newOption>
             </div>
             <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.ParamId" placeholder="参数" :optionData="ParamList" value="ParamId" label="ParamName"></newOption>
+              <newOption v-model="searchData.ParamId" :placeholder="$t('UI.参数')" :optionData="ParamList" value="ParamId" label="ParamName"></newOption>
             </div>
             <div class="t-search-out2" style="width:250px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
               </el-date-picker>
             </div>
             <!-- <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div> -->
 
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+52 + 'px' }">
         <el-table :height="$store.state.maxTableHeight+52" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
           <!-- <el-table-column prop="WorkCenterName" label="生产中心">
           </el-table-column> -->
-          <el-table-column prop="EqName" label="设备名称">
+          <el-table-column prop="EqName" :label="$t('UI.设备名称')">
           </el-table-column>
-          <el-table-column prop="EqCode" label="设备编码">
+          <el-table-column prop="EqCode" :label="$t('UI.设备编码')">
           </el-table-column>
-          <el-table-column prop="ParamName" label="参数名称">
+          <el-table-column prop="ParamName" :label="$t('UI.参数名称')">
           </el-table-column>
-          <el-table-column prop="PValue" label="变更前">
+          <el-table-column prop="PValue" :label="$t('UI.变更前')">
           </el-table-column>
-          <el-table-column prop="TagValue" label="变更后">
+          <el-table-column prop="TagValue" :label="$t('UI.变更后')">
           </el-table-column>
-          <el-table-column prop="LastUpdateTime" label="变更时间" :formatter="DateTimeFormatHM">
+          <el-table-column prop="LastUpdateTime" :label="$t('UI.变更时间')" :formatter="DateTimeFormatHM">
           </el-table-column>
 
         </el-table>
@@ -66,11 +64,11 @@ export default {
     return {
       optionData0: [
         {
-          label: "设备编码",
+          label: this.$t('UI.设备编码'),
           value: "EqCode"
         },
         {
-          label: "设备名称",
+          label: this.$t('UI.设备名称'),
           value: "EqName"
         }
       ],
@@ -140,11 +138,11 @@ export default {
     },
     toSearch(v1, v2) {
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
         return
       }
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
         return
       }
       this.optionData0.forEach(item => {
@@ -287,11 +285,11 @@ export default {
     //搜索
     refreshSearch() {
       // if (!this.searchData.DigitalEntityTypeId) {
-      //   this.$message.warning("请选择设备类型");
+      //   this.$message.warning(this.$t('UI.请选择设备类型'));
       //   return
       // }
       // if (!this.searchData.WorkCenterId) {
-      //   this.$message.warning("请选择生产中心");
+      //   this.$message.warning(this.$t('UI.请选择生产中心'));
       //   return
       // }
       this.searchData.PageIndex = 1;
@@ -409,7 +407,7 @@ export default {
       var result = this.tableData
       let arr0 = ["EqName", "EqCode", "ParamName", "PValue", "TagValue"]
       var aoa = [
-        ['设备名称', '设备编码', '参数名称', '变更前', '变更后'],
+        [this.$t('UI.设备名称'), this.$t('UI.设备编码'), this.$t('UI.参数名称'), this.$t('UI.变更前'), this.$t('UI.变更后')],
       ];
       for (var i = 0; i < result.length; i++) {
         let arr = []
@@ -419,9 +417,9 @@ export default {
         aoa.push(arr)
       }
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = "参数变更记录" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelNmae = this.$t('UI.参数变更记录') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success("导出成功")
+      this.$message.success(this.$t('UI.导出成功'))
 
     },
 

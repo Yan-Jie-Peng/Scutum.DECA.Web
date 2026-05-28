@@ -1,17 +1,17 @@
 <template>
   <div v-dialogDrag style="height:100%">
-    <SearchToolbar :title="$t('UI.Ctl_Equipment_Title')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <SearchToolbar :title="$t('UI.设备')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
         <div class="t-search-out1">
-          <el-input v-model="searchData.EqCode" :placeholder="$t('UI.Ctl_Equipment_Code_Title')" clearable />
+          <el-input v-model="searchData.EqCode" :placeholder="$t('UI.编码')" clearable />
         </div>
         <div class="t-search-out1">
-          <el-input v-model="searchData.EqName" :placeholder="$t('UI.Ctl_Equipment_Name_Title')" clearable />
+          <el-input v-model="searchData.EqName" :placeholder="$t('UI.名称')" clearable />
         </div>
       </template>
       <template #actions>
         <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-          $t("UI.Func_Create_Title")
+          $t("UI.添加")
         }}</el-button>
       </template>
     </SearchToolbar>
@@ -47,22 +47,22 @@
           </div>
           <div style="padding: 14px;width:calc(100% - 380px)">
             <el-descriptions class="description" title="" :column="4" v-if="showDescriptions">
-              <el-descriptions-item label="分类：">{{
+              <el-descriptions-item :label="$t('UI.分类') + ':'">{{
                     item.EqClassName
                   }}</el-descriptions-item>
-              <el-descriptions-item label="编码：">{{
+              <el-descriptions-item :label="$t('UI.编码') + ':'">{{
                     item.EqCode
                   }}</el-descriptions-item>
-              <el-descriptions-item label="名称：">{{
+              <el-descriptions-item :label="$t('UI.名称') + ':'">{{
                     item.EqName
                   }}</el-descriptions-item>
-              <el-descriptions-item label="品牌：">{{
+              <el-descriptions-item :label="$t('UI.品牌') + ':'">{{
                     item.EqBrand
                   }}</el-descriptions-item>
               <!-- <el-descriptions-item label="类型：">{{
                     item.DigitalEntityTypeName
                   }}</el-descriptions-item> -->
-              <el-descriptions-item label="规格：">{{ item.EqSpec }}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.规格') + ':'">{{ item.EqSpec }}</el-descriptions-item>
               <!-- <el-descriptions-item label="联网：">
                 <el-tag :type="
                       item.EqRunningStatus !=0
@@ -73,16 +73,16 @@
                         ? "已联网":"未联网"
                     }}</el-tag>
               </el-descriptions-item> -->
-              <el-descriptions-item label="设备类型：">
+              <el-descriptions-item :label="$t('UI.设备类型') + ':'">
                 {{item.DigitalEntityTypeName}}</el-descriptions-item>
             </el-descriptions>
           </div>
           <div style="display:flex;align-items:center;width:110px">
             <div style="width:109px;position:relative" class="btns">
-              <!-- <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="top" v-model:visible="item.toolVisible">
+              <!-- <el-tooltip :content="$t('UI.编辑')" placement="top" v-model:visible="item.toolVisible">
                 <el-button :disabled="DisabledBtn(suffix+'Edit')" circle class="itemBtn" icon="el-icon-edit-outline" @mouseenter="item.toolVisible = true" @mouseleave="item.toolVisible = false" @click.stop="handleEdit(index, item)" v-show=" item.IsEnable"></el-button>
               </el-tooltip> -->
-              <el-tooltip :content="$t('UI.Ctl_Equipment_DeleteEquipment_Title')" placement="top">
+              <el-tooltip :content="$t('UI.删除设备')" placement="top">
                 <el-button :disabled="DisabledBtn(suffix+'Delete')" circle class="itemBtn" icon="el-icon-delete" @click.prevent="handleDelete( item)"></el-button>
               </el-tooltip>
               <!-- <el-tooltip content="报废设备" placement="top">
@@ -91,7 +91,7 @@
                   <el-tooltip content="恢复报废" placement="top">
                     <el-button v-has="suffix+'undead'" circle class="itemBtn" icon="el-icon-circle-check" v-show="item.EquipmentCurrentStatus=='500'" @click.prevent="equipmentUnDead(index, item)"></el-button>
                   </el-tooltip> -->
-              <el-tooltip :content="$t('UI.Ctl_Equipment_SetParam_Title')" placement="right">
+              <el-tooltip :content="$t('UI.联网')" placement="right">
                 <el-button circle class="itemBtn" icon="el-icon-setting" @click="handleSet(index, item)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
               </el-tooltip>
               <!-- 
@@ -99,10 +99,10 @@
                 <el-button circle class="itemBtn" icon="el-icon-view" @click="handleEquipmentVita(index, item)"></el-button>
               </el-tooltip> -->
 
-              <el-tooltip content="编辑" placement="bottom">
+              <el-tooltip :content="$t('UI.编辑')" placement="bottom">
                 <el-button circle class="itemBtn" icon="el-icon-edit" @click="handleEdit(item)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
               </el-tooltip>
-              <el-tooltip content="安灯" placement="bottom">
+              <el-tooltip :content="$t('UI.安灯')" placement="bottom">
                 <el-button circle class="itemBtn" icon="el-icon-bell" @click="handleAndon(item)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
               </el-tooltip>
               <!-- <el-tooltip content="启用" placement="bottom">
@@ -121,12 +121,12 @@
       <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
     </div>
     <!-- 模板配置 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.Ctl_Equipment_SetParam_Title')" v-model="setVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.联网')" v-model="setVisible" :close-on-click-modal="false">
       <el-form ref="formParam" :model="formParam" label-width="80px" :rules="ruleFormSet" v-loading="dialogLoading">
         <el-row :gutter="10">
           <!-- <el-col :span="5">
             <el-form-item label="主/辅机" prop="EqZF">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formParam.EqZF" @change="changeZF" :clearable="false">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formParam.EqZF" @change="changeZF" :clearable="false">
                 <el-option v-for="(item, index) in ZFList" :key="index" :value="item.value" :label="item.text">
                 </el-option>
               </el-select>
@@ -134,15 +134,15 @@
           </el-col>
           <el-col :span="5">
             <el-form-item label="设备名称" prop="DigitalEntityId">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formParam.DigitalEntityId" @change="changeEq" :clearable="false">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formParam.DigitalEntityId" @change="changeEq" :clearable="false">
                 <el-option v-for="(item, index) in EquipmentList" :key="index" :value="item.value" :label="item.text">
                 </el-option>
               </el-select>
             </el-form-item>
           </el-col> -->
           <el-col :span="5">
-            <el-form-item :label="$t('UI.Ctl_Equipment_Device_Title') + ':'" prop="">
-              <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formParam.DeviceId" @change="changeDevice(formParam)" clearable>
+            <el-form-item :label="$t('UI.采集设备') + ':'" prop="">
+              <el-select :placeholder="$t('UI.请选择')" v-model="formParam.DeviceId" @change="changeDevice(formParam)" clearable>
                 <el-option v-for="(item, index) in DeviceList" :key="index" :value="item.DeviceId" :label="item.DeviceName">
                 </el-option>
               </el-select>
@@ -150,11 +150,11 @@
           </el-col>
           <!-- <el-col :span="5">
             <el-form-item label="点位过滤:" prop="">
-              <el-input v-model="formParam.TagName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" @change="changeDevice(formParam)"></el-input>
+              <el-input v-model="formParam.TagName" autocomplete="off" :placeholder="$t('UI.输入文本')" @change="changeDevice(formParam)"></el-input>
             </el-form-item>
           </el-col> -->
           <el-col :span="4">
-            <el-button @click="AutoTag()">自动匹配点位</el-button>
+            <el-button @click="AutoTag()">{{ $t('UI.自动匹配点位') }}</el-button>
           </el-col>
         </el-row>
         <el-tabs v-model="activeName" v-loading="loadingParam">
@@ -165,16 +165,16 @@
                 <template v-if="item.DigitalEntityParamClass.length==1">
                   <div v-for="(item2,index2) in item1.DigitalEntityParamAttr" :key="index2+'attr'">
                     <el-table max-height="320" :data="item1.DigitalEntityParamGroup" border ref="multipleTable" header-cell-class-name="table-header">
-                      <el-table-column width="120" label="序号">
+                      <el-table-column width="120" :label="$t('UI.序号')">
                         <template #default=" {row,$index}">
                           <span>{{$index + 1}}</span>
                         </template>
                       </el-table-column>
-                      <el-table-column prop="DigitalEntityParamGroupCode" :label="$t('UI.Ctl_Equipment_ParamKey_Title')" min-width="180px">
+                      <el-table-column prop="DigitalEntityParamGroupCode" :label="$t('UI.参数编码')" min-width="180px">
                       </el-table-column>
-                      <el-table-column prop="DigitalEntityParamGroupName" :label="$t('UI.Ctl_Equipment_ParamName_Title')" min-width="150px">
+                      <el-table-column prop="DigitalEntityParamGroupName" :label="$t('UI.参数名称')" min-width="150px">
                       </el-table-column>
-                      <el-table-column prop="DeviceTag" :label="$t('UI.Ctl_Equipment_DeviceTag_Title')" min-width="300px">
+                      <el-table-column prop="DeviceTag" :label="$t('UI.点位')" min-width="300px">
                         <template #default=" {row,$index}">
                           <!--  -->
                           <div>
@@ -182,7 +182,7 @@
                               <el-option v-for="(item, index) in DeviceTagList" :key="index" :value="item.TagFullName" :label="item.TagFullName ">
                               </el-option>
                             </el-select> -->
-                            <tag-select v-if="row.showselect&&item1.DigitalEntityParamAttr&&item2" :ref="'Select2'+$index+'_'+index2" v-model="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :name="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :filters="TagFilters" :placeholder="$t('UI.Ctl_Select_Title')" @change="(tag)=>changeSelect(tag.TagFullName, item,item2,row)" style="height: 28px;"></tag-select>
+                            <tag-select v-if="row.showselect&&item1.DigitalEntityParamAttr&&item2" :ref="'Select2'+$index+'_'+index2" v-model="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :name="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :filters="TagFilters" :placeholder="$t('UI.请选择')" @change="(tag)=>changeSelect(tag.TagFullName, item,item2,row)" style="height: 28px;"></tag-select>
                             <div class="show-out" v-else @click.stop="clickTag2(row,$index,index2,item1.DigitalEntityParamGroup)">{{getParamCodeObj(item,item2,row)}}</div>
                           </div>
                         </template>
@@ -206,7 +206,7 @@
                           <el-option v-for="(item, index) in DeviceTagList" :key="index" :value="item.TagFullName" :label="item.TagFullName">
                           </el-option>
                         </el-select> -->
-                        <tag-select v-if="row['showselect'+index2]" :ref="'Select3'+$index+index2" v-model="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :name="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :filters="TagFilters" :placeholder="$t('UI.Ctl_Select_Title')" @change="(tag)=>changeSelect(tag.TagFullName, item,item2,row,index2)" style="height: 28px;"></tag-select>
+                        <tag-select v-if="row['showselect'+index2]" :ref="'Select3'+$index+index2" v-model="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :name="ParamCodeTagFullName[item.DigitalEntityParamTypeId+'-'+item2.DigitalEntityParamAttrId+'-'+row.DigitalEntityParamGroupId]" :filters="TagFilters" :placeholder="$t('UI.请选择')" @change="(tag)=>changeSelect(tag.TagFullName, item,item2,row,index2)" style="height: 28px;"></tag-select>
                         <div class="show-out" v-else @click.stop="clickTag3(row,$index,index2,item1.DigitalEntityParamGroup)">{{getParamCodeObj(item,item2,row)}}</div>
                       </div>
                     </template>
@@ -220,44 +220,44 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="setParam" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="setVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="setParam" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="setVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 安灯配置 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.Ctl_Equipment_SetAndon_Title')" v-model="andonListVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.安灯配置')" v-model="andonListVisible" :close-on-click-modal="false">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAddAndon" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAddAndon" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </div>
       </div>
       <div class="table-main">
         <el-table :height="$store.state.maxTableHeight-200" :data="tableDataAndon" border ref="multipleTable" header-cell-class-name="table-header">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="RequestType" label="呼叫类型">
+          <el-table-column prop="RequestType" :label="$t('UI.呼叫类型')">
             <template #default="scope">
               <div>
                 {{getRequestTypeName(scope.row)}}
               </div>
             </template>
           </el-table-column>
-          <el-table-column prop="RequestTriggerExpression" label="触发表达式">
+          <el-table-column prop="RequestTriggerExpression" :label="$t('UI.触发表达式')">
           </el-table-column>
-          <el-table-column prop="OutputTagFullName" label="点位">
+          <el-table-column prop="OutputTagFullName" :label="$t('UI.点位')">
           </el-table-column>
-          <el-table-column prop="OutputTagValue" label="点位值">
+          <el-table-column prop="OutputTagValue" :label="$t('UI.点位值')">
           </el-table-column>
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click="handleEditAndon($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.Ctl_Edit_Title')}}</el-button>
+                    {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRowAndon($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.Ctl_Delete_Title')}}</el-button>
+                    {{$t('UI.删除')}}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
@@ -269,7 +269,7 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="andonListVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button @click="andonListVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -277,37 +277,37 @@
       <el-form ref="formAndon" :model="formDataAndon" label-width="110px" :rules="ruleFormAndon">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="呼叫类型" prop="RequestTypeId">
-              <el-select v-model="formDataAndon.RequestTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.呼叫类型')" prop="RequestTypeId">
+              <el-select v-model="formDataAndon.RequestTypeId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in RequestTypeList" :key="item.RequestTypeId" :value="item.RequestTypeId" :label="item.RequestTypeName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="触发表达式" prop="RequestTriggerExpression">
-              <el-input v-model="formDataAndon.RequestTriggerExpression" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.触发表达式')" prop="RequestTriggerExpression">
+              <el-input v-model="formDataAndon.RequestTriggerExpression" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="点位" prop="OutputTagFullName">
-              <el-input v-model="formDataAndon.OutputTagFullName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-              <!-- <el-select v-model="formDataAndon.OutputTagFullName" remote filterable clearable :placeholder="$t('UI.Ctl_InputText_Title')" :remote-method="query => {remoteMethodListReplace(query)} ">
+            <el-form-item :label="$t('UI.点位')" prop="OutputTagFullName">
+              <el-input v-model="formDataAndon.OutputTagFullName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+              <!-- <el-select v-model="formDataAndon.OutputTagFullName" remote filterable clearable :placeholder="$t('UI.输入文本')" :remote-method="query => {remoteMethodListReplace(query)} ">
                 <el-option v-for="(item,index) in DeviceTagList" :key="index" :value="item.TagName" :label="item.TagName"></el-option>
               </el-select> -->
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="点位值" prop="OutputTagValue">
-              <el-input v-model="formDataAndon.OutputTagValue" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.点位值')" prop="OutputTagValue">
+              <el-input v-model="formDataAndon.OutputTagValue" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveAndon" class="dialog-footer-sure" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="saveAndon" class="dialog-footer-sure" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="andonSetVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -330,10 +330,10 @@
             <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
               <el-row>
                 <el-col :span="12" v-if="fromType!=1">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Class_Title')+':'" prop="EqClassId">
+                  <el-form-item :label="$t('UI.分类')+':'" prop="EqClassId">
                     <el-input class="input-with-select">
                       <template #prepend>
-                        <el-select v-model="formData.EqClassId" clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+                        <el-select v-model="formData.EqClassId" clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                           <el-option v-for="(item, index) in EqClassList" :value="item.EqClassId" :label="item.EqClassName" :key="index">
                             <span style="float: left">{{
                           item.EqClassCode
@@ -350,36 +350,36 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="品牌:" prop="EqBrand">
-                    <el-input v-model="formData.EqBrand" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.品牌') + ':'" prop="EqBrand">
+                    <el-input v-model="formData.EqBrand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Code_Title') + ':'" prop="EqCode">
-                    <el-input :disabled="!canEdit" v-model="formData.EqCode" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.编码') + ':'" prop="EqCode">
+                    <el-input :disabled="!canEdit" v-model="formData.EqCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Name_Title') + ':'" prop="EqName">
-                    <el-input :disabled="!canEdit" v-model="formData.EqName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="EqName">
+                    <el-input :disabled="!canEdit" v-model="formData.EqName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t('UI.Ctl_Equipment_Spec_Title') + ':'" prop="EqSpec">
-                    <el-input :disabled="!canEdit" v-model="formData.EqSpec" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.规格') + ':'" prop="EqSpec">
+                    <el-input :disabled="!canEdit" v-model="formData.EqSpec" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="12">
-                  <el-form-item label="设备类型:" prop="DigitalEntityTypeId">
-                    <el-select :disabled="!canEdit||dialogName == '编辑设备'" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeDigitalEntityType">
+                  <el-form-item :label="$t('UI.设备类型') + ':'" prop="DigitalEntityTypeId">
+                    <el-select :disabled="!canEdit||dialogName == '编辑设备'" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeDigitalEntityType">
                       <el-option v-for="item in DigitalEntityTypeList" :key="item.DigitalEntityTypeId" :value="item.DigitalEntityTypeId" :label="item.DigitalEntityTypeName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                  <el-form-item :label="$t('UI.备注')+':'">
+                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -388,16 +388,16 @@
         </el-row>
       </div>
       <el-tabs v-model="activeNameType" style="position:relative;margin-top:16px;display:none">
-        <el-tab-pane label="设备属性" name="first">
-          <el-table :data="formData.EquipmentPropItem" max-height="360px" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header" :loading="loadingTab1">
-            <el-table-column prop="EquipmentPropId" label="属性名称">
+        <el-tab-pane :label="$t('UI.设备属性')" name="first">
+          <el-table :data="formData.EquipmentPropItem" max-height="360px" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
+            <el-table-column prop="EquipmentPropId" :label="$t('UI.属性名称')">
               <template #default="scope">
                 <el-input v-model="scope.row.EquipmentPropName" disabled></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="EquipmentPropValue" label="属性值">
+            <el-table-column prop="EquipmentPropValue" :label="$t('UI.属性值')">
               <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.EquipmentPropValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-if="scope.row.DataSourceType=='SelectItem'" style="width:100%">
+                <el-select :disabled="!canEdit" v-model="scope.row.EquipmentPropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSourceType=='SelectItem'" style="width:100%">
                   <el-option v-for="item in scope.row.EquipmentPropDict" :key="item.EquipmentPropDictValue" :value="item.EquipmentPropDictValue" :label="item.EquipmentPropDictValue"></el-option>
                 </el-select>
                 <div v-else>
@@ -418,10 +418,10 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="handleDelete(formData,'辅机')" class="dialog-footer-sure" v-if="dialogName=='编辑辅机'">删除</el-button>
-          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="handleDelete(formData,'辅机')" class="dialog-footer-sure" v-if="dialogName=='编辑辅机'">{{ $t('UI.删除') }}</el-button>
+          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -463,31 +463,31 @@ export default {
       InventoryClassList: [],
       dataList: [],
       ruleForm: {
-        EqBrand: [{ required: true, message: "请填写品牌", trigger: "change" }],
+        EqBrand: [{ required: true, message: this.$t('UI.请填写品牌'), trigger: "change" }],
         EqClassId: [
-          { required: true, message: "请选择设备分类", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }
         ],
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
-        EqName: [{ required: true, message: '请填写名称', trigger: 'change' }],
-        EqSpec: [{ required: true, message: '请填写规格', trigger: 'change' }],
+        EqName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: 'change' }],
+        EqSpec: [{ required: true, message: this.$t('UI.请填写规格'), trigger: 'change' }],
         EqCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         DigitalEntityTypeId: [
-          { required: true, message: "请选择设备类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择设备类型'), trigger: "change" }
         ],
         ProductionAttr: [
-          { required: true, message: "请选择生产属性", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产属性'), trigger: "change" }
         ],
       },
       ruleFormAndon: {
         RequestTriggerExpression: [
-          { required: true, message: "请填写触发表达式", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写触发表达式'), trigger: "change" }
         ],
         RequestTypeId: [
-          { required: true, message: "请选择呼叫类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择呼叫类型'), trigger: "change" }
         ],
       },
       DeviceList: [],
@@ -496,7 +496,7 @@ export default {
       formParam: {},
       ruleFormSet: {
         EquipmentParamTemplateType: [
-          { required: true, message: this.$t('UI.Msg_Equipment_ParamTemplate'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择参数模板'), trigger: "change" }
         ]
       },
       EqParamTemplateStructureList: [],
@@ -535,10 +535,10 @@ export default {
       EqAuxiliaryIDs: [],
       ZFList: [{
         value: 1,
-        text: '主机'
+        text: this.$t('UI.主机')
       }, {
         value: 2,
-        text: '辅机'
+        text: this.$t('UI.辅机')
       }],
       EqId: "",
       EqAuxiliaryIDArr: [],
@@ -717,7 +717,7 @@ export default {
     },
     changeAuxiliary() {
       if (this.formData.AuxiliaryEqId && this.EqAuxiliaryIDs.indexOf(this.formData.AuxiliaryEqId) > -1) {
-        this.$message.error("不可以选择重复的辅机");
+        this.$message.error(this.$t('UI.不可以选择重复的辅机'));
         this.formData.AuxiliaryEqId = ""
         return
       }
@@ -839,13 +839,13 @@ export default {
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageType"));
+        this.$message.warning(this.$t("UI.上传图片格式必须为png,jpg,icon,bmp!"));
         return false;
       }
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageSize"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
         return false;
       }
       return true;
@@ -862,7 +862,7 @@ export default {
         this.$uploadAttachment(file, "equipment").then(res => {
           resolve(res);
         }).catch(() => {
-          this.$message.error("上传图片失败");
+          this.$message.error(this.$t('UI.上传图片失败'));
           reject()
         })
       });
@@ -883,7 +883,7 @@ export default {
         }
         // for (let i = 0; i < this.formData.EquipmentPropItem.length; i++) {//////
         //   if (this.formData.EquipmentPropItem[i].IsKey && (this.formData.EquipmentPropItem[i].EquipmentPropValue == "" && this.formData.EquipmentPropItem[i].ValueType != 1220 && this.formData.EquipmentPropItem[i].ValueType != 1221 && this.formData.EquipmentPropItem[i].ValueType != 1222 && this.formData.EquipmentPropItem[i].ValueType != 1230)) {
-        //     this.$message.warning("设备属性第" + (i + 1) + "行属性值不能为空")
+        //     this.$message.warning(this.$t('UI.设备属性第') + (i + 1) + this.$t('UI.行属性值不能为空'))
         //     return
         //   }
         // }
@@ -903,9 +903,9 @@ export default {
             //     if (res.status == 200) {
             //       let result = JSON.parse(res.data);
             //       if (this.formData.DigitalEntityTypeId != "" && this.formData.DigitalEntityTypeId != result.DigitalEntityTypeId) {
-            //         this.$confirm('确定更换设备类型码?', '提示', {
-            //           confirmButtonText: '确定',
-            //           cancelButtonText: '取消',
+            //         this.$confirm('确定更换设备类型码?', this.$t('UI.提示'), {
+            //           confirmButtonText: this.$t('UI.确定'),
+            //           cancelButtonText: this.$t('UI.取消'),
             //           type: 'warning'
             //         }).then(() => {
             //           toSave()
@@ -932,9 +932,9 @@ export default {
           //     if (res.status == 200) {
           //       let result = JSON.parse(res.data);
           //       if (this.formData.DigitalEntityTypeId != "" && this.formData.DigitalEntityTypeId != result.DigitalEntityTypeId) {
-          //         this.$confirm('确定更换设备类型码?', '提示', {
-          //           confirmButtonText: '确定',
-          //           cancelButtonText: '取消',
+          //         this.$confirm('确定更换设备类型码?', this.$t('UI.提示'), {
+          //           confirmButtonText: this.$t('UI.确定'),
+          //           cancelButtonText: this.$t('UI.取消'),
           //           type: 'warning'
           //         }).then(() => {
           //           toSave()
@@ -985,7 +985,7 @@ export default {
 
           doc.$http.post(url, JSON.stringify(formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.dialogAddVisible = false;
               doc.InitData();
             } else {
@@ -1205,7 +1205,7 @@ export default {
           this.edit_loading = true
           this.$http.post(url1, JSON.stringify(arrs)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.setVisible = false;
             } else {
               doc.edit_loading = false
@@ -1238,7 +1238,7 @@ export default {
       this.$refs.ParamSet.loading = true
       this.$http.post(url, JSON.stringify(formData)).then(res => {
         if (res.status == 200) {
-          this.$message.success("保存成功 ")
+          this.$message.success(this.$t('UI.保存成功'))
           this.$refs.ParamSet.loading = false
           this.showAndonSet = false
         } else {
@@ -1369,7 +1369,7 @@ export default {
       this.ImageUrl = "";
       this.canEdit = true;
       this.dialogAddVisible = true;
-      this.dialogName = "添加设备"
+      this.dialogName = this.$t('UI.添加设备')
       this.$nextTick(function () {
         this.$refs.form.resetFields();
 
@@ -1394,7 +1394,7 @@ export default {
       this.ImageUrl = "";
       this.canEdit = true;
       this.dialogAddVisible = true;
-      this.dialogName = "添加辅机"
+      this.dialogName = this.$t('UI.添加辅机')
       this.$nextTick(function () {
         this.$refs.form.resetFields();
         this.formData = {
@@ -1411,7 +1411,7 @@ export default {
     //   // bus.$emit('refreshPath', { path: "/EquipmentSet", params: { id: row.EquipmentId } })
     // },
     handleEdit(row, type, item) {
-      this.dialogName = "编辑设备"
+      this.dialogName = this.$t('UI.编辑设备')
       this.deleteImgs = [];
       this.canEdit = true;
       this.getById(row);
@@ -1468,7 +1468,7 @@ export default {
         let url = "/api/FactoryModel/DeleteEqById?id=" + row.EqId
         doc.$http.get(url).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.InitData();
             doc.dialogAddVisible = false
           } else {
@@ -1478,14 +1478,14 @@ export default {
       });
     },
     handleEnable(index, row) {
-      this.$confirm("确定启用吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定启用吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         this.$http.get("/api/Equipment/EnableById?id=" + row.EquipmentId).then(res => {
           if (res.status == 200) {
-            this.$message.success("启用成功")
+            this.$message.success(this.$t('UI.启用成功'))
             this.InitData()
           } else {
             this.$message.error(this.resMessage(res));
@@ -1495,14 +1495,14 @@ export default {
       });
     },
     handleUnEnable(index, row) {
-      this.$confirm("确定禁用吗？", this.$t("UI.Msg_System_Notes"), {
-        confirmButtonText: this.$t("UI.Func_Continue_Title"),
-        cancelButtonText: this.$t("UI.Func_Cancel_Title"),
+      this.$confirm(this.$t('UI.确定禁用吗？'), this.$t("UI.提示"), {
+        confirmButtonText: this.$t("UI.继续"),
+        cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
         this.$http.get("/api/Equipment/disableById?id=" + row.EquipmentId).then(res => {
           if (res.status == 200) {
-            this.$message.success("禁用成功")
+            this.$message.success(this.$t('UI.禁用成功'))
             this.InitData()
           } else {
             this.$message.error(this.resMessage(res));
@@ -1516,15 +1516,15 @@ export default {
     },
     equipmentDead(index, rows) {
       var doc = this;
-      doc.$confirm('此操作将永久报废该记录，是否继续?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
+      doc.$confirm(this.$t('UI.此操作将永久报废该记录，是否继续?'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
         type: 'warning'
       }).then(() => {
         var url = '/api/Equipment/Dead';
         doc.$http.get(url, { "id": rows.EquipmentId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success("报废成功");
+            doc.$message.success(this.$t('UI.报废成功'));
             doc.InitData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -1535,15 +1535,15 @@ export default {
     },
     equipmentUnDead(index, rows) {
       var doc = this;
-      doc.$confirm('此操作将恢复报废该记录，是否继续?', '提示', {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
+      doc.$confirm(this.$t('UI.此操作将恢复报废该记录，是否继续?'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
         type: 'warning'
       }).then(() => {
         var url = '/api/Equipment/Restart';
         doc.$http.get(url, { "id": rows.EquipmentId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success("恢复报废成功");
+            doc.$message.success(this.$t('UI.恢复报废成功'));
             doc.InitData();
           } else {
             doc.$message.error(doc.resMessage(res));

@@ -1,10 +1,10 @@
 ﻿<template>
   <div>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.Nav_Save')}}</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-has="suffix+'save'">{{$t('UI.保存')}}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/AclFunctionManagement' }">功能权限</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/AclFunctionManagement' }">{{ $t('UI.功能权限') }}</el-breadcrumb-item>
           <el-breadcrumb-item>
             {{ name }}
             <span v-if="type == 'User' && user_role != ''">({{ user_role }})</span>
@@ -13,11 +13,11 @@
       </div>
       <div class="tree-container" v-loading="loading">
         <el-tabs v-model="tabtype">
-          <el-tab-pane label="管理平台" name="first" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
+          <el-tab-pane :label="$t('UI.管理平台')" name="first" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
             <el-tree ref="tree0" default-expand-all :data="dataList0" show-checkbox node-key="NavItemIdentification" :default-checked-keys="defaultCheckList" :props="defaultProps" @check="clickDeal0" check-strictly>
             </el-tree>
           </el-tab-pane>
-          <el-tab-pane label="移动端" name="second" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
+          <el-tab-pane :label="$t('UI.移动端')" name="second" :style="{height:(($store.state.maxTableHeight )+'px'),overflow:'auto'}">
             <el-tree ref="tree1" default-expand-all :data="dataList1" show-checkbox node-key="NavItemIdentification" :default-checked-keys="defaultCheckList" :props="defaultProps" @check="clickDeal1" check-strictly>
             </el-tree>
           </el-tab-pane>
@@ -52,17 +52,17 @@ export default {
       },
       allList: [
         {
-          name: '用户管理',
+          name: this.$t('UI.用户管理'),
           checkAll: false,
           checkedLists: [],
-          lists: ['删除', '编辑', '导入'],
+          lists: [this.$t('UI.删除'), this.$t('UI.编辑'), this.$t('UI.导入')],
           isIndeterminate: false,
         },
         {
-          name: '角色管理',
+          name: this.$t('UI.角色管理'),
           checkAll: false,
           checkedLists: [],
-          lists: ['添加', '编辑', '导入', '删除'],
+          lists: [this.$t('UI.添加'), this.$t('UI.编辑'), this.$t('UI.导入'), this.$t('UI.删除')],
           isIndeterminate: false,
         },
       ],
@@ -378,7 +378,7 @@ export default {
       this.$http.post('/api/SystemMgmt/SetSystemFunctionPermission', JSON.stringify(submitObj)).then(res => {
         this.edit_loading = false
         if (res.status == 200) {
-          this.$message.success('保存成功')
+          this.$message.success(this.$t('UI.保存成功'))
         } else {
           let str = this.resMessage(res)
           this.$message.error(str)

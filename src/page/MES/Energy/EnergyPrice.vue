@@ -3,25 +3,23 @@
     <div class="container">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">添加</el-button>
+          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-row class="t-search-container">
             <div class="t-search-out2">
               <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" min-width="20%">
+          <el-table-column :label="$t('UI.序号')" min-width="20%">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EnergyName" label="能源介质">
+          <el-table-column prop="EnergyName" :label="$t('UI.能源介质')">
           </el-table-column>
-          <el-table-column prop="EnergyPricePropName" label="名称">
+          <el-table-column prop="EnergyPricePropName" :label="$t('UI.名称')">
           </el-table-column>
           <!-- <el-table-column label="开始时间">
             <template #default="{row,$index}">
@@ -34,11 +32,11 @@
             </template>
           </el-table-column> -->
 
-          <el-table-column :label="$t('UI.Ctl_Operation_Title')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.Ctl_Edit_Title") }}</el-button>
-                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
+                <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -56,83 +54,82 @@
 
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item label="能源介质:" prop="EnergyId">
-              <el-select :disabled="!canEdit" v-model="formData.EnergyId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.能源介质') + ':'" prop="EnergyId">
+              <el-select :disabled="!canEdit" v-model="formData.EnergyId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in EnergyList" :key="item.EnergyId" :value="item.EnergyId" :label="item.EnergyName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="属性名称:" prop="EnergyPricePropName">
+            <el-form-item :label="$t('UI.属性名称') + ':'" prop="EnergyPricePropName">
               <el-input v-model="formData.EnergyPricePropName" clearable></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="备注">
+            <el-form-item :label="$t('UI.备注')">
               <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Description" clearable></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <el-tabs v-model="activeName" style="position:relative;margin-top:16px">
-        <el-tab-pane label="明细" name="first">
-          <el-table :data="formData.EnergyPrice" max-height="300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-            <el-table-column label="供应商">
-              <template #header>
-                供应商<i class="el-icon-plus" style="margin-left:10px;cursor:pointer" @click="showSupplier"></i>
+        <el-tab-pane :label="$t('UI.明细')" name="first">
+          <el-table :data="formData.EnergyPrice" max-height="300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+            <el-table-column :label="$t('UI.供应商')">
+              <template #header>{{ $t('UI.供应商') }}<i class="el-icon-plus" style="margin-left:10px;cursor:pointer" @click="showSupplier"></i>
               </template>
               <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.SupplierId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                <el-select :disabled="!canEdit" v-model="scope.row.SupplierId" filterable clearable :placeholder="$t('UI.请选择')">
                   <el-option v-for="item in SupplierList" :key="item.SupplierId" :value="item.SupplierId" :label="item.SupplierName"></el-option>
                 </el-select>
               </template>
             </el-table-column>
-            <el-table-column label="价格">
+            <el-table-column :label="$t('UI.价格')">
               <template #default="scope">
                 <el-input-number v-model="scope.row.Price"></el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="备注">
+            <el-table-column :label="$t('UI.备注')">
               <template #default="scope">
                 <el-input v-model="scope.row.Memo"></el-input>
               </template>
             </el-table-column>
             <el-table-column align="center" width="80" v-if="canEdit" fixed="right">
               <template #header>
-                <el-tooltip content="添加" placement="left">
+                <el-tooltip :content="$t('UI.添加')" placement="left">
                   <el-button circle icon="el-icon-plus" @click="add1"></el-button>
                 </el-tooltip>
               </template>
               <template #default="{row,$index}">
-                <el-tooltip content="删除" placement="left">
+                <el-tooltip :content="$t('UI.删除')" placement="left">
                   <el-button circle icon="el-icon-delete" @click="delete1($index,row)"></el-button>
                 </el-tooltip>
               </template>
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="计价阶段" name="second">
-          <el-table :data="formData.EnergyPricePeriod" max-height="300" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header">
-            <el-table-column label="开始时间">
+        <el-tab-pane :label="$t('UI.计价阶段')" name="second">
+          <el-table :data="formData.EnergyPricePeriod" max-height="300" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+            <el-table-column :label="$t('UI.开始时间')">
               <template #default="scope">
-                <el-time-picker :placeholder="$t('UI.Ctl_WorkShift_StartTime_Title')" v-model="scope.row.StartTime" format="HH:mm:ss" value-format="HH:mm:ss">
+                <el-time-picker :placeholder="$t('UI.起始时间')" v-model="scope.row.StartTime" format="HH:mm:ss" value-format="HH:mm:ss">
                 </el-time-picker>
               </template>
             </el-table-column>
-            <el-table-column label="结束时间">
+            <el-table-column :label="$t('UI.结束时间')">
               <template #default="scope">
-                <el-time-picker :placeholder="$t('UI.Ctl_WorkShift_EndTime_Title')" v-model="scope.row.EndTime" format="HH:mm:ss" value-format="HH:mm:ss">
+                <el-time-picker :placeholder="$t('UI.结束时间')" v-model="scope.row.EndTime" format="HH:mm:ss" value-format="HH:mm:ss">
                 </el-time-picker>
               </template>
             </el-table-column>
             <el-table-column align="center" width="80" v-if="canEdit" fixed="right">
               <template #header>
-                <el-tooltip content="添加" placement="left">
+                <el-tooltip :content="$t('UI.添加')" placement="left">
                   <el-button circle icon="el-icon-plus" @click="add2"></el-button>
                 </el-tooltip>
               </template>
               <template #default="{row,$index}">
-                <el-tooltip content="删除" placement="left">
+                <el-tooltip :content="$t('UI.删除')" placement="left">
                   <el-button circle icon="el-icon-delete" @click="delete2($index,row)"></el-button>
                 </el-tooltip>
               </template>
@@ -142,32 +139,32 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
 
     <!-- 弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" title="供应商" v-model="supplierVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.供应商')" v-model="supplierVisible" :close-on-click-modal="false">
       <el-table :data="SupplierList" border highlight-current-row class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="supplierVisible&&listVisible">
-        <el-table-column prop="SupplierCode" :label="$t('UI.Ctl_Supplier_Code_Title')">
+        <el-table-column prop="SupplierCode" :label="$t('UI.编码')">
         </el-table-column>
-        <el-table-column prop="SupplierName" :label="$t('UI.Ctl_Supplier_Name_Title')">
+        <el-table-column prop="SupplierName" :label="$t('UI.名称')">
         </el-table-column>
-        <el-table-column prop="SupplierShortName" :label="$t('UI.Ctl_Supplier_ShortName_Title')">
+        <el-table-column prop="SupplierShortName" :label="$t('UI.短称')">
         </el-table-column>
         <el-table-column align="center" width="100">
           <template #header>
-            <el-tooltip content="添加" placement="right">
+            <el-tooltip :content="$t('UI.添加')" placement="right">
               <el-button circle icon="el-icon-plus" @click="addSupplier()" :disabled="DisabledBtn(suffix+'Add')"></el-button>
             </el-tooltip>
           </template>
           <template #default="scope">
-            <el-tooltip content="编辑" placement="right">
+            <el-tooltip :content="$t('UI.编辑')" placement="right">
               <el-button circle icon="el-icon-edit-outline" class="itemBtn" @click="handleEditS(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
             </el-tooltip>
-            <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+            <el-tooltip :content="$t('UI.删除')" placement="right">
               <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDeleteS(scope.$index, scope.row)" :disabled="DisabledBtn(suffix+'Delete')"></el-button>
             </el-tooltip>
           </template>
@@ -176,23 +173,23 @@
       <el-form ref="formDataS" :model="formDataS" label-width="120px" :rules="ruleFormS" v-if="!listVisible">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Supplier_Code_Title') + ':'" prop="SupplierCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formDataS.SupplierCode">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="SupplierCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formDataS.SupplierCode">
               </el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Supplier_Name_Title') + ':'" prop="SupplierName">
-              <el-input v-model="formDataS.SupplierName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称') + ':'" prop="SupplierName">
+              <el-input v-model="formDataS.SupplierName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Supplier_ShortName_Title') + ':'" prop="SupplierShortName">
-              <el-input v-model="formDataS.SupplierShortName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.短称') + ':'" prop="SupplierShortName">
+              <el-input v-model="formDataS.SupplierShortName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formDataS.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
@@ -200,8 +197,8 @@
       </el-form>
       <template #footer v-if="!listVisible">
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading1" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading1" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -220,7 +217,7 @@ export default {
       EnergyList: [],
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "EnergyPricePropName"
         },
       ],
@@ -241,30 +238,30 @@ export default {
       tableData: [],
       ruleForm: {
         EnergyId: [
-          { required: true, message: "请选择能源介质", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择能源介质'), trigger: "change" }
         ],
         EnergyPricePropName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         StartTime: [
-          { required: true, message: "请填写开始时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写开始时间'), trigger: "change" }
         ],
         EndTime: [
-          { required: true, message: "请填写结束时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写结束时间'), trigger: "change" }
         ],
       },
       ruleFormS: {
         SupplierCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         SupplierName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         SupplierShortName: [
-          { required: true, message: "请输入简称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入简称'), trigger: "change" }
         ],
         SupplierType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
       },
       editVisible: false,
@@ -311,7 +308,7 @@ export default {
         var url = '/api/MasterData/DeleteSupplierById';
         doc.$http.get(url, { "ID": row.SupplierId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+            doc.$message.success(doc.$t("UI.删除成功"))
             doc.getSupplierList().then(() => {
               doc.formData.EnergyPrice.forEach(item => {
                 if (item.SupplierId == row.SupplierId) {
@@ -337,7 +334,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formDataS)).then(res => {
             doc.edit_loading1 = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.listVisible = true;
               doc.getSupplierList();
             } else {
@@ -490,7 +487,7 @@ export default {
         var url = "/api/EnergyMgmt/DeleteEnergyPricePropById";
         doc.$http.get(url, { id: row.EnergyPricePropId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -508,7 +505,7 @@ export default {
       var doc = this;
       this.canEdit = true;
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Update_Title');
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
@@ -530,32 +527,32 @@ export default {
         if (valid) {
           let doc = this;
           // if (this.formData.EnergyPrice.length == 0) {
-          //   this.$message.warning("明细不能为空")
+          //   this.$message.warning(this.$t('UI.明细不能为空'))
           //   return
           // }
           let arrIDs = []
           for (let i = 0; i < this.formData.EnergyPrice.length; i++) {
             if (!this.formData.EnergyPrice[i].SupplierId) {
-              this.$message.warning("明细第" + (i + 1) + "行请选择供应商")
+              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行请选择供应商'))
               return
             }
             if (!this.formData.EnergyPrice[i].Price) {
-              this.$message.warning("明细第" + (i + 1) + "行请填写价格")
+              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行请填写价格'))
               return
             }
             arrIDs.push(this.formData.EnergyPrice[i].SupplierId)
           }
           if (new Set(arrIDs).size !== arrIDs.length) {
-            this.$message.warning("不能添加重复的供应商")
+            this.$message.warning(this.$t('UI.不能添加重复的供应商'))
             return
           }
           for (let i = 0; i < this.formData.EnergyPricePeriod.length; i++) {
             if (!this.formData.EnergyPricePeriod[i].StartTime) {
-              this.$message.warning("计价阶段第" + (i + 1) + "行请选择开始时间")
+              this.$message.warning(this.$t('UI.计价阶段第') + (i + 1) + this.$t('UI.行请选择开始时间'))
               return
             }
             if (!this.formData.EnergyPricePeriod[i].EndTime) {
-              this.$message.warning("计价阶段第" + (i + 1) + "行请选择结束时间")
+              this.$message.warning(this.$t('UI.计价阶段第') + (i + 1) + this.$t('UI.行请选择结束时间'))
               return
             }
           }
@@ -568,7 +565,7 @@ export default {
           doc.edit_loading = true
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               if (!doc.formData.EnergyPricePropId) {
                 doc.searchData.PageIndex = 1;
@@ -599,7 +596,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.dialogName = this.$t('UI.Func_Add_Title');
+      this.dialogName = this.$t('UI.新增');
       this.$forceUpdate();
 
       this.$nextTick(function () {

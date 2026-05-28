@@ -3,34 +3,32 @@
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn " style="display:flex;justify-content: space-between;">
         <el-row>
-          <el-button @click="exportExcel">导出</el-button>
-          <el-button @click="changeShow">切换</el-button>
+          <el-button @click="exportExcel">{{ $t('UI.导出') }}</el-button>
+          <el-button @click="changeShow">{{ $t('UI.切换') }}</el-button>
         </el-row>
         <el-row class="t-search-container" style="flex-wrap:nowrap">
           <div style="margin-right:8px;width:400px">
-            <el-date-picker style="width" v-model="searchData.DataRange" type="datetimerange" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+            <el-date-picker style="width" v-model="searchData.DataRange" type="datetimerange" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
             </el-date-picker>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.EquipmentId" placeholder="设备" :optionData="EquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
+            <newOption v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentName"></newOption>
           </div>
 
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
     </div>
 
     <div style="overflow:auto">
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table v-if="shows&&showType==1" :data="ProcessDatas" border :empty-text="$t('UI.Nav_System_NoRecord')" :show-header="ProcessDatas.length>0?true:false" :max-height=" $store.state.maxTableHeight" :highlight-current-row="true">
+        <el-table v-if="shows&&showType==1" :data="ProcessDatas" border :empty-text="$t('UI.没有数据')" :show-header="ProcessDatas.length>0?true:false" :max-height=" $store.state.maxTableHeight" :highlight-current-row="true">
           <el-table-column label="" prop="" width="190px" align="center" class-name="class1">
             <template #default="scope">
               <div style="font-size: 14px;font-weight:normal;line-height:25px;height:25px;"> {{$moment(scope.row.CycleDateTime).format("YYYY/MM/DD HH:mm:ss")}}</div>
             </template>
           </el-table-column>
-          <el-table-column label="合模计数" prop="" align="center" min-width="112px">
+          <el-table-column :label="$t('UI.合模计数')" prop="" align="center" min-width="112px">
             <template #default="scope">
               <div> {{scope.row.CycleCount}}</div>
             </template>
@@ -43,7 +41,7 @@
           </el-table-column>
 
         </el-table>
-        <el-table v-if="shows&&showType==2" :data="tableData" border :empty-text="$t('UI.Nav_System_NoRecord')" :show-header="tableData.length>0?true:false" :max-height=" $store.state.maxTableHeight" :highlight-current-row="true">
+        <el-table v-if="shows&&showType==2" :data="tableData" border :empty-text="$t('UI.没有数据')" :show-header="tableData.length>0?true:false" :max-height=" $store.state.maxTableHeight" :highlight-current-row="true">
           <el-table-column label="" prop="EquipmentParamName" min-width="110px" align="center">
           </el-table-column>
 
@@ -77,11 +75,11 @@ export default {
       showType: 1,
       optionData0: [
         {
-          label: "设备编码",
+          label: this.$t('UI.设备编码'),
           value: "EquipmentCode"
         },
         {
-          label: "设备名称",
+          label: this.$t('UI.设备名称'),
           value: "EquipmentName"
         }
       ],
@@ -175,7 +173,7 @@ export default {
     //搜索
     refreshSearch() {
       if (!this.searchData.EquipmentId) {
-        this.$message.warning("请选择查询设备")
+        this.$message.warning(this.$t('UI.请选择查询设备'))
         return
       }
       this.searchData.PageIndex = 1;
@@ -268,15 +266,15 @@ export default {
               position: 'center'
             },
             data: [{
-              value: 30, name: "设备"
+              value: 30, name: this.$t('UI.设备')
             }, {
-              value: 20, name: "质量"
+              value: 20, name: this.$t('UI.质量')
             }, {
-              value: 10, name: "物料"
+              value: 10, name: this.$t('UI.物料')
             }, {
-              value: 2, name: "工艺"
+              value: 2, name: this.$t('UI.工艺')
             }, {
-              value: 10, name: "人员"
+              value: 10, name: this.$t('UI.人员')
             }]
           }
         ]
@@ -336,12 +334,12 @@ export default {
     toDownPdf1(result) {
       let tableData = result.ProcessParams && result.ProcessParams.length > 0 && result.ProcessDatas && result.ProcessDatas.length > 0 ? result.ProcessParams : []
       if (tableData.length == 0) {
-        this.$message.warning("没有数据可导出")
+        this.$message.warning(this.$t('UI.没有数据可导出'))
         return
       }
 
       let ProcessDatas = result.ProcessDatas
-      let header1 = ["", "合模计数"]
+      let header1 = ["", this.$t('UI.合模计数')]
       tableData.forEach(item => {
         header1.push(item.EquipmentParamName)
       })
@@ -362,14 +360,14 @@ export default {
         aoa.push(arr1)
       })
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = "成品工艺记录" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelNmae = this.$t('UI.成品工艺记录') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success("导出成功")
+      this.$message.success(this.$t('UI.导出成功'))
     },
     toDownPdf2(result) {
       let tableData = result.ProcessParams && result.ProcessParams.length > 0 && result.ProcessDatas && result.ProcessDatas.length > 0 ? result.ProcessParams : []
       if (tableData.length == 0) {
-        this.$message.warning("没有数据可导出")
+        this.$message.warning(this.$t('UI.没有数据可导出'))
         return
       }
       let ProcessDatas = result.ProcessDatas
@@ -396,9 +394,9 @@ export default {
         aoa.push(datas)
       })
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = "成品工艺记录" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelNmae = this.$t('UI.成品工艺记录') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success("导出成功")
+      this.$message.success(this.$t('UI.导出成功'))
     },
   },
 }

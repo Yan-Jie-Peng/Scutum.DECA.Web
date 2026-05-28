@@ -18,10 +18,12 @@ service.interceptors.request.use(
     let User = store.state.UserId
     let Site = store.state.defaultSiteId
     let token = store.state.token
+    let lang = localStorage.getItem("lang") == 'zh' ? "zh-CN" : localStorage.getItem("lang") == "en" ? "en" : "zh-CN"
     let obj1 = {
       User: User, // 加请求头
       Site: Site,
       Authorization: 'Bearer ' + token,
+      "Accept-Language": lang
     }
     config.headers = Object.assign({}, obj1, config.headers)
     // config.headers.Authorization = 'Bearer ' + token

@@ -1,18 +1,18 @@
 ﻿<template>
   <div>
-    <el-dialog title="安灯设置策略" v-model="innerVisible" class="dialog-mini dialog-mini-paramset" :close-on-click-modal="false" :append-to-body="false">
+    <el-dialog :title="$t('UI.安灯设置策略')" v-model="innerVisible" class="dialog-mini dialog-mini-paramset" :close-on-click-modal="false" :append-to-body="false">
       <el-form ref="formAndon" :model="formDataAndon" label-width="110px" :rules="ruleFormAndon">
         <el-row>
           <el-col :span="24">
-            <el-form-item label="呼叫类型" prop="AndonTypeId">
-              <el-select @change="changeAndonType" v-model="formDataAndon.AndonTypeId" clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.呼叫类型')" prop="AndonTypeId">
+              <el-select @change="changeAndonType" v-model="formDataAndon.AndonTypeId" clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in AndonTypeList" :key="item.AndonTypeId" :value="item.AndonTypeId" :label="item.AndonTypeName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="参数" prop="EquipmentParamName">
-              <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataAndon.EquipmentParamName" readonly>
+            <el-form-item :label="$t('UI.参数')" prop="EquipmentParamName">
+              <el-input :placeholder="$t('UI.请选择')" v-model="formDataAndon.EquipmentParamName" readonly>
                 <template #append>
                   <el-button @click="showParam" icon="el-icon-search"></el-button>
                 </template>
@@ -22,27 +22,24 @@
         </el-row>
         <el-tabs v-model="activeNameType">
           <el-tab-pane name="first">
-            <template #label>
-              处理方式 <i v-show="activeNameType=='first'" class="scutumfont scutum-zhankai1" @click.stop="addMethod" style="margin-left:10px;font-size: 20px;"></i>
+            <template #label>{{ $t('UI.处理方式') }}<i v-show="activeNameType=='first'" class="scutumfont scutum-zhankai1" @click.stop="addMethod" style="margin-left:10px;font-size: 20px;"></i>
             </template>
             <div v-for="(item0,index0) in HandlingMethodList" :key="index0" class="item-container">
               <el-form label-width="100px">
                 <el-row>
                   <el-col :span="24">
-                    <el-form-item label="触发类型" prop="AlarmHandlerType">
+                    <el-form-item :label="$t('UI.触发类型')" prop="AlarmHandlerType">
                       <template #label>
-                        <i class="scutum-jianshao1 scutumfont " style="margin-right:10px;color:#de1c31;cursor:pointer" @click="deleteMethod(index0)"></i>
-                        触发类型
-                      </template>
-                      <el-select v-model="item0.AlarmHandlerType" clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <i class="scutum-jianshao1 scutumfont " style="margin-right:10px;color:#de1c31;cursor:pointer" @click="deleteMethod(index0)"></i>{{ $t('UI.触发类型') }}</template>
+                      <el-select v-model="item0.AlarmHandlerType" clearable :placeholder="$t('UI.请选择')">
                         <el-option v-for="item in IOList" :key="item.value" :value="item.value" :label="item.text"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
                   <!-- 触发IO -->
                   <el-col :span="24" v-if="item0.AlarmHandlerType==1020">
-                    <el-form-item label="点位" prop="TagFullName">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="item0.TagFullName" readonly>
+                    <el-form-item :label="$t('UI.点位')" prop="TagFullName">
+                      <el-input :placeholder="$t('UI.请选择')" v-model="item0.TagFullName" readonly>
                         <template #append>
                           <el-button @click="showTag(item0,index0)" icon="el-icon-search"></el-button>
                         </template>
@@ -50,27 +47,27 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="24" v-if="item0.AlarmHandlerType==1020">
-                    <el-form-item label="IO值写入设定" prop="TagValue">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="item0.TagValue">
+                    <el-form-item :label="$t('UI.IO值写入设定')" prop="TagValue">
+                      <el-input :placeholder="$t('UI.请选择')" v-model="item0.TagValue">
                       </el-input>
                     </el-form-item>
                   </el-col>
                   <!-- 消息推送 -->
                   <el-col :span="24" v-if="item0.AlarmHandlerType==1010">
-                    <el-form-item label="标题" prop="MsgTitleFormat">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="item0.MsgTitleFormat">
+                    <el-form-item :label="$t('UI.标题')" prop="MsgTitleFormat">
+                      <el-input :placeholder="$t('UI.请选择')" v-model="item0.MsgTitleFormat">
                       </el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24" v-if="item0.AlarmHandlerType==1010">
-                    <el-form-item label="内容" prop="MsgContentFormat">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="item0.MsgContentFormat">
+                    <el-form-item :label="$t('UI.内容')" prop="MsgContentFormat">
+                      <el-input :placeholder="$t('UI.请选择')" v-model="item0.MsgContentFormat">
                       </el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24" v-if="item0.AlarmHandlerType==1010">
-                    <el-form-item label="推送用户" prop="TagFullName">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" :value="getUserNames(item0)" readonly>
+                    <el-form-item :label="$t('UI.推送用户')" prop="TagFullName">
+                      <el-input :placeholder="$t('UI.请选择')" :value="getUserNames(item0)" readonly>
                         <template #append>
                           <el-button @click="showUser(item0,index0)" icon="el-icon-search"></el-button>
                         </template>
@@ -84,34 +81,31 @@
               </el-form>
             </div>
           </el-tab-pane>
-          <el-tab-pane label="报警策略" name="second">
-            <template #label>
-              报警策略 <i v-show="activeNameType=='second'" class="scutumfont scutum-zhankai1" @click.stop="addPolicy" style="margin-left:10px;font-size: 20px;"></i>
+          <el-tab-pane :label="$t('UI.报警策略')" name="second">
+            <template #label>{{ $t('UI.报警策略') }}<i v-show="activeNameType=='second'" class="scutumfont scutum-zhankai1" @click.stop="addPolicy" style="margin-left:10px;font-size: 20px;"></i>
             </template>
             <div v-for="(item0,index0) in AlarmPolicyList" :key="index0" class="item-container">
               <el-form label-width="100px">
                 <el-row>
                   <el-col :span="24">
-                    <el-form-item label="限制类型" prop="TriggerType">
+                    <el-form-item :label="$t('UI.限制类型')" prop="TriggerType">
                       <template #label>
-                        <i class="scutum-jianshao1 scutumfont " style="margin-right:10px;color:#de1c31;cursor:pointer" @click="deletePolicy(index0)"></i>
-                        限制类型
-                      </template>
-                      <el-select v-model="item0.TriggerType" clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                        <i class="scutum-jianshao1 scutumfont " style="margin-right:10px;color:#de1c31;cursor:pointer" @click="deletePolicy(index0)"></i>{{ $t('UI.限制类型') }}</template>
+                      <el-select v-model="item0.TriggerType" clearable :placeholder="$t('UI.请选择')">
                         <el-option v-for="item in PolicyList" :key="item.value" :value="item.value" :label="item.text"></el-option>
                       </el-select>
                     </el-form-item>
                   </el-col>
 
                   <el-col :span="24">
-                    <el-form-item label="上限值" prop="TriggerThreshold">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="item0.TriggerThreshold">
+                    <el-form-item :label="$t('UI.上限值')" prop="TriggerThreshold">
+                      <el-input :placeholder="$t('UI.请选择')" v-model="item0.TriggerThreshold">
                       </el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="推送用户" prop="TagFullName">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" :value="getUserNames(item0)" readonly>
+                    <el-form-item :label="$t('UI.推送用户')" prop="TagFullName">
+                      <el-input :placeholder="$t('UI.请选择')" :value="getUserNames(item0)" readonly>
                         <template #append>
                           <el-button @click="showUser(item0,index0)" icon="el-icon-search"></el-button>
                         </template>
@@ -122,8 +116,8 @@
                     </el-form-item>
                   </el-col>
                   <el-col :span="24">
-                    <el-form-item label="触发IO" prop="TagFullName">
-                      <el-input :placeholder="$t('UI.Ctl_Select_Title')" readonly :value="getTagNames(item0.HaltExecPolicy)">
+                    <el-form-item :label="$t('UI.触发IO')" prop="TagFullName">
+                      <el-input :placeholder="$t('UI.请选择')" readonly :value="getTagNames(item0.HaltExecPolicy)">
                         <template #append>
                           <el-button @click="showTag(item0,index0)" icon="el-icon-search"></el-button>
                         </template>
@@ -132,7 +126,7 @@
                         <div v-for="(itemTag,indexTag) in item0.HaltExecPolicy" :key="indexTag" style="display: flex;margin-top:13px">
                           <i class="scutum-jianshao1 scutumfont " style="margin-right:6px;color:#de1c31;cursor:pointer" @click="deleteTag(index0,indexTag)"></i>
                           <el-input v-model="itemTag.TagFullName" readonly></el-input>
-                          <el-input v-model="itemTag.TagValue" placeholder="IO值写入设定" style="margin-left: 5px;"></el-input>
+                          <el-input v-model="itemTag.TagValue" :placeholder="$t('UI.IO值写入设定')" style="margin-left: 5px;"></el-input>
                         </div>
                       </div>
                     </el-form-item>
@@ -146,8 +140,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" @click="submitImport" class='dialog-footer-sure' :loading="loading">确 定</el-button>
-          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>取 消</el-button>
+          <el-button type="primary" @click="submitImport" class='dialog-footer-sure' :loading="loading">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
 
@@ -180,10 +174,10 @@ export default {
       formDataAndon: {},
       ruleFormAndon: {
         AndonTypeId: [
-          { required: true, message: "请填写呼叫类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写呼叫类型'), trigger: "change" }
         ],
         EquipmentParamName: [
-          { required: true, message: "请选择参数", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择参数'), trigger: "change" }
         ],
       },
       AndonTypeList: [],
@@ -194,20 +188,20 @@ export default {
       AndonList: [],
       IOList: [{
         value: 1020,
-        text: '触发IO'
+        text: this.$t('UI.触发IO')
       },
       {
         value: 1010,
-        text: "消息推送"
+        text: this.$t('UI.消息推送')
       }
       ],
 
       PolicyList: [{
         value: 1010,
-        text: "时间限制"
+        text: this.$t('UI.时间限制')
       }, {
         value: 1020,
-        text: "次数限制"
+        text: this.$t('UI.次数限制')
       }],
     }
   },
@@ -584,17 +578,17 @@ export default {
         let arrAlarmHandler = []
         for (let i = 0; i < this.HandlingMethodList.length; i++) {
           if (!this.HandlingMethodList[i].AlarmHandlerType) {
-            this.$message.warning("请选择触发类型")
+            this.$message.warning(this.$t('UI.请选择触发类型'))
 
             return
           }
           if (this.HandlingMethodList[i].AlarmHandlerType == 1020) { //触发IO
             if (!this.HandlingMethodList[i].TagId) {
-              this.$message.warning("请选择处理方式的触发IO点位")
+              this.$message.warning(this.$t('UI.请选择处理方式的触发IO点位'))
               return
             }
             if (!this.HandlingMethodList[i].TagValue) {
-              this.$message.warning("请填写处理方式的IO值写入设定")
+              this.$message.warning(this.$t('UI.请填写处理方式的IO值写入设定'))
               return
             }
 
@@ -612,11 +606,11 @@ export default {
 
           if (this.HandlingMethodList[i].AlarmHandlerType == 1010) { //消息推送
             if (!this.HandlingMethodList[i].MsgTitleFormat) {
-              this.$message.warning("请填写处理方式为消息推送的标题")
+              this.$message.warning(this.$t('UI.请填写处理方式为消息推送的标题'))
               return
             }
             if (!this.HandlingMethodList[i].MsgContentFormat) {
-              this.$message.warning("请填写处理方式为消息推送的内容")
+              this.$message.warning(this.$t('UI.请填写处理方式为消息推送的内容'))
               return
             }
             let obj = {
@@ -639,16 +633,16 @@ export default {
         formDataAndon.AlarmHandler = arrAlarmHandler
         for (let i = 0; i < this.AlarmPolicyList.length; i++) {
           if (!this.AlarmPolicyList[i].TriggerType) {
-            this.$message.warning("请选择报警策略限制类型")
+            this.$message.warning(this.$t('UI.请选择报警策略限制类型'))
             return
           }
           if (!this.AlarmPolicyList[i].TriggerThreshold) {
-            this.$message.warning("请填写报警策略上限值")
+            this.$message.warning(this.$t('UI.请填写报警策略上限值'))
             return
           }
           for (let j = 0; j < this.AlarmPolicyList[i].HaltExecPolicy.length; j++) {
             if (!this.AlarmPolicyList[i].HaltExecPolicy[j].TagValue) {
-              this.$message.warning("请填写报警策略IO值")
+              this.$message.warning(this.$t('UI.请填写报警策略IO值'))
               return
             }
           }

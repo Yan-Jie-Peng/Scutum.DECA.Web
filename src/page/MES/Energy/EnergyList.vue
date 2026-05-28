@@ -32,38 +32,38 @@
             </div>
             <div style="padding: 14px;float:left;width:calc(100% - 199px)">
               <el-descriptions title="" :column="5" v-if="showDescriptions">
-                <el-descriptions-item label="编码：">{{
+                <el-descriptions-item :label="$t('UI.编码') + ':'">{{
                   item.EnergyCode
                 }}</el-descriptions-item>
-                <el-descriptions-item label="名称："><span style="color:#409EFF;cursor:pointer " @click.stop="handleShow(index, item)">{{ item.EnergyName }}</span></el-descriptions-item>
-                <el-descriptions-item label="单位：">{{
+                <el-descriptions-item :label="$t('UI.名称') + ':'"><span style="color:#409EFF;cursor:pointer " @click.stop="handleShow(index, item)">{{ item.EnergyName }}</span></el-descriptions-item>
+                <el-descriptions-item :label="$t('UI.单位') + ':'">{{
                   item.EnergyUnitName
                 }}</el-descriptions-item>
-                <el-descriptions-item label="热力学单位：">{{
+                <el-descriptions-item :label="$t('UI.热力学单位') + ':'">{{
                   item.ThermalUnitName
                 }}</el-descriptions-item>
-                <el-descriptions-item label="热力学系数：">{{
+                <el-descriptions-item :label="$t('UI.热力学系数') + ':'">{{
                   item.ThermalExchangeRate
                 }}</el-descriptions-item>
-                <el-descriptions-item label="碳排放单位：">{{
+                <el-descriptions-item :label="$t('UI.碳排放单位') + ':'">{{
                   item.Co2eqUnitName
                 }}</el-descriptions-item>
-                <el-descriptions-item label="碳排放系数：">{{
+                <el-descriptions-item :label="$t('UI.碳排放系数') + ':'">{{
                  item.Co2eqExchageRate
                 }}</el-descriptions-item>
               </el-descriptions>
             </div>
             <div style="width:109px;position:relative" class="btns">
-              <el-tooltip content="查看" placement="top">
+              <el-tooltip :content="$t('UI.查看')" placement="top">
                 <el-button circle class="itemBtn" icon="el-icon-view" @click.stop="handleShow(index, item)"></el-button>
               </el-tooltip>
-              <el-tooltip :content="$t('UI.Ctl_Edit_Title')" placement="top">
+              <el-tooltip :content="$t('UI.编辑')" placement="top">
                 <el-button circle :disabled="DisabledBtn(suffix+'Edit')" class="itemBtn" icon="el-icon-edit-outline" @click.stop="handleEdit(index, item)"></el-button>
               </el-tooltip>
-              <el-tooltip content="属性" placement="bottom">
+              <el-tooltip :content="$t('UI.属性')" placement="bottom">
                 <el-button circle class="itemBtn" icon="el-icon-operation" @click.stop="handleProp(index, item)"></el-button>
               </el-tooltip>
-              <el-tooltip :content="$t('UI.Ctl_Delete_Title')" placement="bottom">
+              <el-tooltip :content="$t('UI.删除')" placement="bottom">
                 <el-button :disabled="DisabledBtn(suffix+'Delete')" circle class="itemBtn" icon="el-icon-delete" @click.prevent="handleDelete(index, item)"></el-button>
               </el-tooltip>
 
@@ -71,9 +71,7 @@
           </el-card>
         </el-col>
       </div>
-      <div v-else style="color:#909399;line-height:60px;font-size:12px;text-align:center">
-        暂无数据
-      </div>
+      <div v-else style="color:#909399;line-height:60px;font-size:12px;text-align:center">{{ $t('UI.暂无数据') }}</div>
     </div>
 
     <div class="pagination">

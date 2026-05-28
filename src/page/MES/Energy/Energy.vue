@@ -1,18 +1,18 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="能源介质" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.能源介质')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.EnergyCode" placeholder="编码" clearable />
+            <el-input v-model="searchData.EnergyCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.EnergyName" placeholder="名称" clearable />
+            <el-input v-model="searchData.EnergyName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{
-            $t("UI.Func_Create_Title")
+            $t("UI.添加")
           }}</el-button>
         </template>
       </SearchToolbar>
@@ -35,58 +35,58 @@
             <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
               <el-row>
                 <el-col :span="24" v-if="!formData.EnergyId">
-                  <el-form-item label="选择模板:" prop="EnergyTmpl">
-                    <el-select :disabled="!canEdit" v-model="formData.EnergyTmpl" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeEnergyTmpl">
+                  <el-form-item :label="$t('UI.选择模板') + ':'" prop="EnergyTmpl">
+                    <el-select :disabled="!canEdit" v-model="formData.EnergyTmpl" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEnergyTmpl">
                       <el-option v-for="item in EnergyTmplList" :key="item.EnergyCode" :value="item.EnergyCode" :label="item.EnergyName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="编码:" prop="EnergyCode">
-                    <el-input v-model="formData.EnergyCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+                  <el-form-item :label="$t('UI.编码') + ':'" prop="EnergyCode">
+                    <el-input v-model="formData.EnergyCode" :disabled="!canEdit" maxlength="25" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="名称:" prop="EnergyName">
-                    <el-input v-model="formData.EnergyName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
-                  </el-form-item>
-                </el-col>
-
-                <el-col :span="24">
-                  <el-form-item label="单位:" prop="EnergyUnitId">
-                    <el-select :disabled="!canEdit" v-model="formData.EnergyUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
-                      <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
-                    </el-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24">
-                  <el-form-item label="热力学单位:" prop="ThermalUnitId">
-                    <el-select :disabled="!canEdit" v-model="formData.ThermalUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
-                      <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
-                    </el-select>
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="EnergyName">
+                    <el-input v-model="formData.EnergyName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
 
                 <el-col :span="24">
-                  <el-form-item label="热力学系数:" prop="ThermalExchangeRate">
-                    <el-input-number v-model="formData.ThermalExchangeRate" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24">
-                  <el-form-item label="碳排放单位:" prop="Co2eqUnitId">
-                    <el-select :disabled="!canEdit" v-model="formData.Co2eqUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                  <el-form-item :label="$t('UI.单位') + ':'" prop="EnergyUnitId">
+                    <el-select :disabled="!canEdit" v-model="formData.EnergyUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="碳排放系数:" prop="Co2eqExchageRate">
-                    <el-input-number v-model="formData.Co2eqExchageRate" :disabled="!canEdit" :min="0" autocomplete="off" placeholder="输入数字"></el-input-number>
+                  <el-form-item :label="$t('UI.热力学单位') + ':'" prop="ThermalUnitId">
+                    <el-select :disabled="!canEdit" v-model="formData.ThermalUnitId" filterable clearable :placeholder="$t('UI.请选择')">
+                      <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.热力学系数') + ':'" prop="ThermalExchangeRate">
+                    <el-input-number v-model="formData.ThermalExchangeRate" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+                  <el-form-item :label="$t('UI.碳排放单位') + ':'" prop="Co2eqUnitId">
+                    <el-select :disabled="!canEdit" v-model="formData.Co2eqUnitId" filterable clearable :placeholder="$t('UI.请选择')">
+                      <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.碳排放系数') + ':'" prop="Co2eqExchageRate">
+                    <el-input-number v-model="formData.Co2eqExchageRate" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.备注')+':'">
+                    <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -96,9 +96,9 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.Func_Save_Title") }}</el-button>
+          <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddVisible = false" class="btn-close">{{
-            $t("UI.Func_Close_Title")
+            $t("UI.关闭")
           }}</el-button>
         </span>
       </template>
@@ -108,24 +108,24 @@
         <!-- <el-row>
           <el-col :span="12">
             <el-form-item label="编码:" prop="EnergyCode">
-              <el-input v-model="formData.EnergyCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+              <el-input v-model="formData.EnergyCode" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="名称:" prop="EnergyName">
-              <el-input v-model="formData.EnergyName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+              <el-input v-model="formData.EnergyName" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="单位:" prop="EnergyUnitId">
-              <el-select :disabled="!canEdit" v-model="formData.EnergyUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select :disabled="!canEdit" v-model="formData.EnergyUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="热力学单位:" prop="ThermalUnitId">
-              <el-select :disabled="!canEdit" v-model="formData.ThermalUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select :disabled="!canEdit" v-model="formData.ThermalUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
             </el-form-item>
@@ -137,7 +137,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="碳排放单位:" prop="Co2eqUnitId">
-              <el-select :disabled="!canEdit" v-model="formData.Co2eqUnitId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+              <el-select :disabled="!canEdit" v-model="formData.Co2eqUnitId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="item in UnitList" :key="item.UnitId" :value="item.UnitId" :label="item.UnitName"></el-option>
               </el-select>
             </el-form-item>
@@ -148,8 +148,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title')+':'">
-              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.Ctl_InputMemo_Title')"></el-input>
+            <el-form-item :label="$t('UI.备注')+':'">
+              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
         </el-row> -->
@@ -175,25 +175,25 @@ export default {
       file: "",
       ruleForm: {
         EnergyCode: [
-          { required: true, message: "请填写编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
         EnergyName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         EnergyUnitId: [
-          { required: true, message: "请填写单位", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写单位'), trigger: "change" }
         ],
         ThermalUnitId: [
-          { required: true, message: "请选择热力学单位", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择热力学单位'), trigger: "change" }
         ],
         ThermalExchangeRate: [
-          { required: true, message: "请填写热力学系数", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写热力学系数'), trigger: "change" }
         ],
         Co2eqUnitId: [
-          { required: true, message: "请填写碳排放单位", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写碳排放单位'), trigger: "change" }
         ],
         Co2eqExchageRate: [
-          { required: true, message: "请选择碳排放系数", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择碳排放系数'), trigger: "change" }
         ],
       },
       formData: {},
@@ -304,7 +304,7 @@ export default {
     },
     getData() { },
     handleAdd() {
-      this.dialogName = this.$t("UI.Func_Add_Title");
+      this.dialogName = this.$t("UI.新增");
       this.deleteImgs = [];
       this.file = "";
       this.ImageUrl = "";
@@ -338,13 +338,13 @@ export default {
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageType"));
+        this.$message.warning(this.$t("UI.上传图片格式必须为png,jpg,icon,bmp!"));
         return false;
       }
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.Msg_NavigationItem_ImageSize"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
         return false;
       }
       return true;
@@ -361,7 +361,7 @@ export default {
         this.$uploadAttachment(file, "energy").then(res => {
           resolve(res)
         }).catch(() => {
-          this.$message.error("上传失败，请重新上传");
+          this.$message.error(this.$t('UI.上传失败，请重新上传'));
           reject()
         })
       });
@@ -376,21 +376,21 @@ export default {
     },
 
     handleEdit(index, row) {
-      this.dialogName = this.$t("UI.Func_Update_Title");
+      this.dialogName = this.$t("UI.编辑");
       this.deleteImgs = [];
       this.canEdit = true;
       this.getById(row);
     },
     handleShow(index, row) {
       let doc = this
-      this.dialogName = "查看"
+      this.dialogName = this.$t('UI.查看')
       this.deleteImgs = [];
       this.canEdit = false;
       this.getById(row);
     },
     handleProp(index, row) {
       let doc = this
-      this.dialogName = "能源属性"
+      this.dialogName = this.$t('UI.能源属性')
       this.deleteImgs = [];
       this.canEdit = false;
       this.EnergyId = row.EnergyId
@@ -470,7 +470,7 @@ export default {
               doc.$http.post(url, JSON.stringify(formData)).then(res => {
                 if (res.status == 200) {
                   doc.$refs.EnergyList1.getData();
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                 } else {
                   doc.$message.error(doc.resMessage(res));
@@ -482,7 +482,7 @@ export default {
             let formData = JSON.parse(JSON.stringify(doc.formData))
             doc.$http.post(url, JSON.stringify(formData)).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.$refs.EnergyList1.getData();
               } else {
@@ -513,7 +513,7 @@ export default {
               doc.$http.post(url, JSON.stringify(formData)).then(res => {
                 doc.edit_loading = false
                 if (res.status == 200) {
-                  doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                  doc.$message.success(doc.$t("UI.保存成功"));
                   doc.dialogAddVisible = false;
                   doc.$refs.EnergyList1.searchData.PageIndex = 1;
                   doc.$refs.EnergyList1.getData();
@@ -537,7 +537,7 @@ export default {
             doc.$http.post(url, JSON.stringify(formData)).then(res => {
               doc.edit_loading = false;
               if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.Msg_System_Success"));
+                doc.$message.success(doc.$t("UI.保存成功"));
                 doc.dialogAddVisible = false;
                 doc.$refs.EnergyList1.getData();
               } else {

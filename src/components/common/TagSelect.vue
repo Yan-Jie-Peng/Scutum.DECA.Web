@@ -3,7 +3,7 @@
     <el-popover placement="bottom" :visible="visiblePop">
       <template #reference>
         <div style="height: 100%;" @click="showPop">
-          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName?searchName:placeholder }}</div>
+          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName ? searchName : $t(placeholder) }}</div>
           <i class="el-icon-arrow-down"></i>
         </div>
       </template>
@@ -12,19 +12,17 @@
         <el-form-item>
 
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-input v-if="filterItems.indexOf('TagName')>-1" v-model="searchData.TagName" placeholder="点位名称" style="width: 130px;margin-right: 10px;" clearable></el-input>
-            <el-input v-if="filterItems.indexOf('TagAddress')>-1" v-model="searchData.TagAddress" placeholder="点位地址" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
-            <div class="search-btn-popover" @click="refreshSearch">
-              查询
-            </div>
+            <el-input v-if="filterItems.indexOf('TagName')>-1" v-model="searchData.TagName" :placeholder="$t('UI.点位名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
+            <el-input v-if="filterItems.indexOf('TagAddress')>-1" v-model="searchData.TagAddress" :placeholder="$t('UI.点位地址')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
+            <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </div>
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
-          <el-table-column property="TagName" label="点位名称" />
-          <el-table-column property="TagAddress" label="点位编码" />
-          <el-table-column property="Memo" label="点位别名" />
+          <el-table-column property="TagName" :label="$t('UI.点位名称')" />
+          <el-table-column property="TagAddress" :label="$t('UI.点位编码')" />
+          <el-table-column property="Memo" :label="$t('UI.点位别名')" />
         </el-table>
         <div class="pagination">
           <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
@@ -64,7 +62,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: "点位名称",
+      default: 'UI.点位名称',
     },
     filters: {//可以传入额外的查询条件
       default: function () {

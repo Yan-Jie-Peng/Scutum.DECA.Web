@@ -2,7 +2,7 @@
   <div class="">
     <div class="container">
       <el-tabs v-model="message">
-        <el-tab-pane label="角色列表" name="first">
+        <el-tab-pane :label="$t('UI.角色列表')" name="first">
           <el-table :data="roleList" style="width: 100%" v-loading="loading">
             <el-table-column>
               <template v-slot="scope">
@@ -11,7 +11,7 @@
             </el-table-column>
           </el-table>
         </el-tab-pane>
-        <el-tab-pane label="用户列表" name="second">
+        <el-tab-pane :label="$t('UI.用户列表')" name="second">
           <template v-if="message === 'second'">
             <el-table :data="userList" style="width: 100%" v-loading="loading2">
               <el-table-column>

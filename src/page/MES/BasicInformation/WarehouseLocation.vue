@@ -5,39 +5,39 @@
         <el-tab-pane :label="item.WarehouseName" :name="item.WarehouseId+''" v-for="(item,index) in classItems" :key="item.WarehouseId">
           <WarehouseLocationList type="true" :WarehouseId="item.WarehouseId" v-if="tabClicks.indexOf(item.WarehouseId+'')>-1" :ref="'WarehouseLocation'+item.WarehouseId" :WarehouseList="classItems"></WarehouseLocationList>
         </el-tab-pane>
-        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">暂无数据</div>
+        <div style="font-size:14px;color:#909399;text-align:center;margin-top:50px" v-if="classItems.length==0&&!loading">{{ $t('UI.暂无数据') }}</div>
       </el-tabs>
       <!-- <el-tooltip content="仓库设置" placement="top">
         <i class="s-iconfont s-icon-shezhi setBtn" v-if="showSetting" :style="{fontSize:'16px',right:'30px'}" @click="showClass"></i>
       </el-tooltip> -->
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" title="仓库" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.仓库')" v-model="editVisible" :close-on-click-modal="false">
       <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible&&listVisible">
-        <!-- <el-table-column prop="WorkCenterName" :label="$t('UI.Ctl_WorkCenter_Title')">
+        <!-- <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
         </el-table-column> -->
-        <el-table-column prop="WarehouseCode" :label="$t('UI.Ctl_Warehouse_Code_Title')">
+        <el-table-column prop="WarehouseCode" :label="$t('UI.仓库编码')">
         </el-table-column>
-        <el-table-column prop="WarehouseName" :label="$t('UI.Ctl_Warehouse_Name_Title')">
+        <el-table-column prop="WarehouseName" :label="$t('UI.仓库名称')">
         </el-table-column>
-        <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_HasPosition_Title')">
+        <el-table-column prop="IsNoticeRole" :label="$t('UI.启用货位')">
           <template #default="{row}">
             <el-tag v-if="row.HasPosition" class="trueTag">·</el-tag>
             <el-tag v-else class="falseTag">·</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="IsNoticeRole" :label="$t('UI.Ctl_Warehouse_AllowMinusStock_Title')">
+        <el-table-column prop="IsNoticeRole" :label="$t('UI.允许负库存')">
           <template #default="{row}">
             <el-tag v-if="row.AllowMinusStock" class="trueTag">·</el-tag>
             <el-tag v-else class="falseTag">·</el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="AreaName" :label="$t('UI.Ctl_Area_Name_Title')">
+        <el-table-column prop="AreaName" :label="$t('UI.区域')">
         </el-table-column>
 
         <el-table-column align="center" width="100" fixed="right">
           <template #header>
-            <el-tooltip content="添加" placement="right">
+            <el-tooltip :content="$t('UI.添加')" placement="right">
               <el-button circle icon="el-icon-plus" @click="addDetail()" :disabled="DisabledBtn(suffix+'Add')"></el-button>
             </el-tooltip>
           </template>
@@ -45,10 +45,10 @@
             <!-- <el-tooltip content="保存" placement="right">
               <el-button circle v-show="scope.row.isEdit" class="itemBtn" icon="el-icon-document-checked" @click="handleSave(scope.$index, scope.row)"></el-button>
             </el-tooltip> -->
-            <el-tooltip content="编辑" placement="right">
+            <el-tooltip :content="$t('UI.编辑')" placement="right">
               <el-button circle v-show="!scope.row.isEdit" :disabled="DisabledBtn(suffix+'Edit')" class="itemBtn" icon="el-icon-edit-outline" @click="handleEdit(scope.$index, scope.row)"></el-button>
             </el-tooltip>
-            <el-tooltip :content="$t('UI.Func_Delete_Title')" placement="right">
+            <el-tooltip :content="$t('UI.删除')" placement="right">
               <el-button circle v-show="!scope.row.isEdit||!scope.row.WarehouseId" :disabled="DisabledBtn(suffix+'Delete')" class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)"></el-button>
             </el-tooltip>
           </template>
@@ -58,44 +58,44 @@
 
         <!-- <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_WorkCenter_Title') + ':'" prop="WorkCenterId">
-              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterId">
+              <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')">
                 <el-option v-for="(item, index) in WorkCenterList" :key="index" :value="item.WorkCenterId" :label="item.WorkCenterName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
         </el-row> -->
         <el-col :span="24">
-          <el-form-item :label="$t('UI.Ctl_Area_ID_Title') + ':'" prop="AreaId">
-            <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+          <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
+            <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')">
               <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
             </el-select>
           </el-form-item>
         </el-col>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_Code_Title') + ':'" prop="WarehouseCode">
-              <el-input :placeholder="$t('UI.Ctl_InputText_Title')" v-model="formData.WarehouseCode">
+            <el-form-item :label="$t('UI.仓库编码') + ':'" prop="WarehouseCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.WarehouseCode">
               </el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_Name_Title') + ':'" prop="WarehouseName">
-              <el-input v-model="formData.WarehouseName" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.仓库名称') + ':'" prop="WarehouseName">
+              <el-input v-model="formData.WarehouseName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_HasPosition_Title') + ':'" prop="HasPosition">
+            <el-form-item :label="$t('UI.启用货位') + ':'" prop="HasPosition">
               <el-switch v-model="formData.HasPosition">
               </el-switch>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.Ctl_Warehouse_AllowMinusStock_Title') + ':'" prop="AllowMinusStock">
+            <el-form-item :label="$t('UI.允许负库存') + ':'" prop="AllowMinusStock">
               <el-switch v-model="formData.AllowMinusStock">
               </el-switch>
             </el-form-item>
@@ -103,7 +103,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'" prop="Memo">
+            <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -111,8 +111,8 @@
       </el-form>
       <template #footer v-if="!listVisible">
         <span class="dialog-footer">
-          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="handleSave" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="listVisible = true" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -147,16 +147,16 @@ export default {
       EquipmentId: "",
       ruleForm: {
         AreaId: [
-          { required: true, message: this.$t('UI.Msg_Area_ID'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         // WorkCenterId: [
-        //   { required: true, message: "请选择生产中心", trigger: "change" }
+        //   { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         // ],
         WarehouseCode: [
-          { required: true, message: "请输入编码", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         WarehouseName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
       },
       AreaList: []
@@ -283,7 +283,7 @@ export default {
           this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.listVisible = true;
               doc.InitClass();
             } else {
@@ -301,7 +301,7 @@ export default {
           var url = '/api/Warehouse/DeleteById';
           doc.$http.get(url, { 'id': row.WarehouseId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"))
+              doc.$message.success(doc.$t("UI.删除成功"))
               doc.InitClass();
             }
             else {

@@ -36,28 +36,28 @@
       <el-button icon='el-icon-edit-outline' size="small" @click.stop="handleEdit()" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
       <el-button icon='el-icon-delete' size="small" @click.stop="deleteRow()" :disabled="DisabledBtn(suffix+'Delete')"></el-button>
     </div>
-    <el-dialog class="dialog-mini" :append-to-body="true" title="组态" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="true" :title="$t('UI.组态')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
-            <el-form-item label="上级目录" prop="ParentId">
+            <el-form-item :label="$t('UI.上级目录')" prop="ParentId">
               <el-tree-select v-model="formData.ParentId" :props="{ value: 'FrameId', label: 'FrameName',children: 'children'}" :data="FrameList" check-strictly filterable clearable node-key="FrameId" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="名称" prop="FrameName">
-              <el-input v-model="formData.FrameName" autocomplete="off" :placeholder="$t('UI.Ctl_InputText_Title')"></el-input>
+            <el-form-item :label="$t('UI.名称')" prop="FrameName">
+              <el-input v-model="formData.FrameName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item label="类型" prop="FrameType">
+            <el-form-item :label="$t('UI.类型')" prop="FrameType">
               <el-select v-model="formData.FrameType" placeholder="" clearable>
                 <el-option v-for="(item, index) in FrameTypeList" :key="index" :label="item.Description" :value="item.Key"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+            <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo"></el-input>
             </el-form-item>
           </el-col>
@@ -65,8 +65,8 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -90,7 +90,7 @@ export default {
       EnergyAreaList: [],
       optionData0: [
         {
-          label: "名称",
+          label: this.$t('UI.名称'),
           value: "EnergyScadaName"
         },
       ],
@@ -112,13 +112,13 @@ export default {
       currentIndex: 0,
       showSetting: false,
       isShow: true,
-      FrameTypeList: [{ Key: 1010, Description: "目录" }, { Key: 1020, Description: "菜单" }],
+      FrameTypeList: [{ Key: 1010, Description: this.$t('UI.目录') }, { Key: 1020, Description: this.$t('UI.菜单') }],
       ruleForm: {
         FrameName: [
-          { required: true, message: "请输入名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
         FrameType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
       },
     };
@@ -201,7 +201,7 @@ export default {
           this.$http.post(url1, JSON.stringify(formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_Success"));
+              doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.getData().then(() => {
                 if (!formData.FrameId) {
@@ -254,7 +254,7 @@ export default {
         var url = "/api/Scada/DeleteFrameById";
         doc.$http.get(url, { id: doc.FrameId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_DeleteSucess"));
+            doc.$message.success(doc.$t("UI.删除成功"));
             bus.$emit("update-nav")
             bus.$emit("close_current_tags")
           } else {

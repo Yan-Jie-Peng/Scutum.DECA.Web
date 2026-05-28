@@ -1,19 +1,19 @@
 ﻿<template>
   <div>
     <!-- 打印弹出框 -->
-    <el-dialog title="选择打印模板" v-model="innerVisible" class="dialog-mini" :close-on-click-modal="false" :append-to-body="false">
+    <el-dialog :title="$t('UI.选择打印模板')" v-model="innerVisible" class="dialog-mini" :close-on-click-modal="false" :append-to-body="false">
       <el-form>
-        <el-form-item label="打印模板">
-          <el-select v-model="formData.ReportTemplateId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeReportTemplate">
+        <el-form-item :label="$t('UI.打印模板')">
+          <el-select v-model="formData.ReportTemplateId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeReportTemplate">
             <el-option v-for="(item, index) in templateList" :key="index" :value="item.ReportTemplateId" :label="item.TemplateName"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="primary" @click="submitPrint(2)" class='dialog-footer-sure' :loading="loading_edit2">直接打印</el-button>
-          <el-button @click="submitPrint(1)" class='dialog-footer-sure1' :loading="loading_edit1">打印预览</el-button>
-          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>取 消</el-button>
+          <el-button type="primary" @click="submitPrint(2)" class='dialog-footer-sure' :loading="loading_edit2">{{ $t('UI.直接打印') }}</el-button>
+          <el-button @click="submitPrint(1)" class='dialog-footer-sure1' :loading="loading_edit1">{{ $t('UI.打印预览') }}</el-button>
+          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
 
@@ -99,7 +99,7 @@ export default {
     },
     async submitPrint(n) {
       if (!this.formData.ReportTemplateId) {
-        this.$message.warning("请选择打印模板")
+        this.$message.warning(this.$t('UI.请选择打印模板'))
         return
       }
       if (this.printUrl) {
@@ -124,7 +124,7 @@ export default {
         this.$emit("submitPrint")
         this.innerVisible = false
       } else {
-        this.$message.warning("请选择正确的打印模板")
+        this.$message.warning(this.$t('UI.请选择正确的打印模板'))
       }
 
     },

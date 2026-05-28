@@ -1,20 +1,20 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="现存量" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.现存量')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageZoneId" placeholder="存储区" clearable filterable @change="changeSStorageZone">
+            <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable @change="changeSStorageZone">
               <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageUnitId" placeholder="存储单元" clearable filterable @change="changeSStorageUnit">
+            <el-select v-model="searchData.StorageUnitId" :placeholder="$t('UI.存储单元')" clearable filterable @change="changeSStorageUnit">
               <el-option v-for="item in SStorageUnitList" :key="item.StorageUnitId" :label="item.StorageUnitName" :value="item.StorageUnitId" />
             </el-select>
           </div>
           <div class="t-search-out1">
-            <el-select v-model="searchData.StorageCellId" placeholder="存储单元格" clearable filterable>
+            <el-select v-model="searchData.StorageCellId" :placeholder="$t('UI.存储单元格')" clearable filterable>
               <el-option v-for="item in SStorageCellList" :key="item.StorageCellId" :label="item.StorageCellName" :value="item.StorageCellId" />
             </el-select>
           </div>
@@ -25,20 +25,20 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')" width="55">
+          <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="StorageZoneName" label="存储区">
+          <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')">
           </el-table-column>
-          <el-table-column prop="StorageUnitName" label="存储单元">
+          <el-table-column prop="StorageUnitName" :label="$t('UI.存储单元')">
           </el-table-column>
-          <el-table-column prop="StorageCellName" label="存储单元格">
+          <el-table-column prop="StorageCellName" :label="$t('UI.存储单元格')">
           </el-table-column>
-          <el-table-column prop="MaterialName" label="物料">
+          <el-table-column prop="MaterialName" :label="$t('UI.物料')">
           </el-table-column>
-          <el-table-column prop="BatchNo" label="批次号">
+          <el-table-column prop="BatchNo" :label="$t('UI.批次号')">
           </el-table-column>
-          <el-table-column prop="Qty" label="数量">
+          <el-table-column prop="Qty" :label="$t('UI.数量')">
           </el-table-column>
         </el-table>
       </div>
@@ -63,7 +63,7 @@ export default {
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      dialogName: "现存量",
+      dialogName: this.$t('UI.现存量'),
       importVisible: false, //数据导入
       searchData: {
         QuickKeyword: "",

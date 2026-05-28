@@ -137,21 +137,21 @@
                     <el-form ref="formChangeStaff" :model="formChangeStaff" label-width="50px" :rules="ruleFormChangeStaff" style="width:300px">
                       <el-row>
                         <el-col :span="24">
-                          <el-form-item label="人员" prop="StaffId">
-                            <el-select v-model="formChangeStaff.StaffId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                          <el-form-item :label="$t('UI.人员')" prop="StaffId">
+                            <el-select v-model="formChangeStaff.StaffId" filterable clearable :placeholder="$t('UI.请选择')">
                               <el-option v-for="(item, index) in StaffList" :key="index" :value="item.StaffId" :label="item.StaffName"></el-option>
                             </el-select>
                           </el-form-item>
                         </el-col>
                         <el-col :span="24">
-                          <el-form-item label="备注" prop="Memo">
+                          <el-form-item :label="$t('UI.备注')" prop="Memo">
                             <el-input type="textarea" v-model="formChangeStaff.Memo" :autosize="{minRows:2}"></el-input>
                           </el-form-item>
                         </el-col>
                       </el-row>
                       <div style="text-align: right; margin: 0">
-                        <el-button size="small" text @click="item_line.visible = false" class="dialog-footer-cancel">取消</el-button>
-                        <el-button size="small" type="info" @click="saveChangeStaff(item_line)" class="dialog-footer-sure" :loading="item_line.loading">保存</el-button>
+                        <el-button size="small" text @click="item_line.visible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+                        <el-button size="small" type="info" @click="saveChangeStaff(item_line)" class="dialog-footer-sure" :loading="item_line.loading">{{ $t('UI.保存') }}</el-button>
                       </div>
                     </el-form>
 
@@ -222,21 +222,21 @@
                     <el-form ref="formChangeStaff" :model="formChangeStaff" label-width="50px" :rules="ruleFormChangeStaff" style="width:300px">
                       <el-row>
                         <el-col :span="24">
-                          <el-form-item label="人员" prop="StaffId">
-                            <el-select v-model="formChangeStaff.StaffId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+                          <el-form-item :label="$t('UI.人员')" prop="StaffId">
+                            <el-select v-model="formChangeStaff.StaffId" filterable clearable :placeholder="$t('UI.请选择')">
                               <el-option v-for="(item, index) in StaffList" :key="index" :value="item.StaffId" :label="item.StaffName"></el-option>
                             </el-select>
                           </el-form-item>
                         </el-col>
                         <el-col :span="24">
-                          <el-form-item label="备注" prop="Memo">
+                          <el-form-item :label="$t('UI.备注')" prop="Memo">
                             <el-input type="textarea" v-model="formChangeStaff.Memo" :autosize="{minRows:2}"></el-input>
                           </el-form-item>
                         </el-col>
                       </el-row>
                       <div style="text-align: right; margin: 0">
-                        <el-button size="small" text @click="item_line.visible = false" class="dialog-footer-cancel">取消</el-button>
-                        <el-button size="small" type="info" @click="saveChangeStaff(item_line)" class="dialog-footer-sure" :loading="item_line.loading">保存</el-button>
+                        <el-button size="small" text @click="item_line.visible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+                        <el-button size="small" type="info" @click="saveChangeStaff(item_line)" class="dialog-footer-sure" :loading="item_line.loading">{{ $t('UI.保存') }}</el-button>
                       </div>
                     </el-form>
 
@@ -320,7 +320,7 @@
         </tr>
       </tbody>
       <tbody v-else>
-        <div :style="{textAlign:'center',fontSize:'12px',color:'#999',lineHeight:'50px',width:mainTableWidth+'px'}">暂无数据</div>
+        <div :style="{textAlign:'center',fontSize:'12px',color:'#999',lineHeight:'50px',width:mainTableWidth+'px'}">{{ $t('UI.暂无数据') }}</div>
 
       </tbody>
     </table>
@@ -418,7 +418,7 @@ export default {
       formChangeStaff: {},
       ruleFormChangeStaff: {
         StaffId: [
-          { required: false, message: "请选择人员", trigger: "change" }
+          { required: false, message: this.$t('UI.请选择人员'), trigger: "change" }
         ]
       },
     };
@@ -574,7 +574,7 @@ export default {
             item.visible = false
             item.loading = false
             if (res.status == 200) {
-              this.$message.success("保存成功")
+              this.$message.success(this.$t('UI.保存成功'))
               this.$bus.$emit("update-scheduling");
             } else {
               this.$message.error(this.resMessage(res));
@@ -1396,7 +1396,7 @@ export default {
       if (this.currentItem.newStartDate == this.currentItem.startDate && this.currentItem.newEndDate == this.currentItem.endDate) {
         return
       }
-      this.$confirm('确定修改开始时间为:' + this.currentItem.newStartDate + ',结束时间为:' + this.currentItem.newEndDate + '吗？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => {
+      this.$confirm(this.$t('UI.确定修改开始时间为') + this.currentItem.newStartDate + this.$t('UI.,结束时间为') + this.currentItem.newEndDate + this.$t('UI.吗？'), this.$t('UI.提示'), { confirmButtonText: this.$t('UI.确定'), cancelButtonText: this.$t('UI.取消'), type: 'warning' }).then(() => {
         let start = this.currentItem.startDate
         let end = this.currentItem.endDate
         this.currentItem.startDate = this.currentItem.newStartDate

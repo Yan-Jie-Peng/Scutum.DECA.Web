@@ -1,13 +1,13 @@
 ﻿<template>
   <div class="container" v-loading="loading">
-    <div v-show="downLoad">{{errorMsg?errorMsg:'正在下载..'}}</div>
+    <div v-show="downLoad">{{errorMsg?errorMsg:$t('UI.正在下载..')}}</div>
     <div :style="{visibility:!downLoad?'visible':'hidden'}">
       <div class="t-search-box">
         <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleSave" :loading="edit_loading">保存</el-button>
-          <el-button @click="handleReport">导入模板文件</el-button>
-          <el-button @click="handleDemo">导入示例模板</el-button>
-          <el-button @click="handleBack">返回</el-button>
+          <el-button @click="handleSave" :loading="edit_loading">{{ $t('UI.保存') }}</el-button>
+          <el-button @click="handleReport">{{ $t('UI.导入模板文件') }}</el-button>
+          <el-button @click="handleDemo">{{ $t('UI.导入示例模板') }}</el-button>
+          <el-button @click="handleBack">{{ $t('UI.返回') }}</el-button>
         </div>
       </div>
       <div class="print_template_container">
@@ -21,7 +21,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.text" style>
                         <span class="s-iconfont s-icon-danhangwenben" aria-hidden="true"></span>
-                        <p class="glyphicon-class">文本</p>
+                        <p class="glyphicon-class">{{ $t('UI.文本') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -29,7 +29,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.image" style>
                         <span class="s-iconfont s-icon-tupian" aria-hidden="true"></span>
-                        <p class="glyphicon-class">图片</p>
+                        <p class="glyphicon-class">{{ $t('UI.图片') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -39,7 +39,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.longText">
                         <span class="s-iconfont s-icon-duohangwenben" aria-hidden="true"></span>
-                        <p class="glyphicon-class">长文</p>
+                        <p class="glyphicon-class">{{ $t('UI.长文') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -47,7 +47,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.tableCustom" style>
                         <span class="s-iconfont s-icon-nine-squares-full" aria-hidden="true"></span>
-                        <p class="glyphicon-class">表格</p>
+                        <p class="glyphicon-class">{{ $t('UI.表格') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -57,7 +57,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.qrcode" style>
                         <span class=" s-iconfont s-icon-erweima" aria-hidden="true"></span>
-                        <p class="glyphicon-class">二维码</p>
+                        <p class="glyphicon-class">{{ $t('UI.二维码') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -65,18 +65,18 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.barcode" style>
                         <span class="s-iconfont s-icon-JC_036" aria-hidden="true"></span>
-                        <p class="glyphicon-class">条形码</p>
+                        <p class="glyphicon-class">{{ $t('UI.条形码') }}</p>
                       </a>
                     </div>
                   </el-col>
                 </el-row>
-                <el-row class="drag_item_title">辅助</el-row>
+                <el-row class="drag_item_title">{{ $t('UI.辅助') }}</el-row>
                 <el-row style="height: 100px;">
                   <el-col :span="12" class="drag_item_box" tid="defaultModule.text">
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.hline" style>
                         <span class="s-iconfont s-icon-henggang" aria-hidden="true"></span>
-                        <p class="glyphicon-class">横线</p>
+                        <p class="glyphicon-class">{{ $t('UI.横线') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -84,7 +84,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.vline" style>
                         <span class="s-iconfont s-icon-tubiaozhizuo-" aria-hidden="true"></span>
-                        <p class="glyphicon-class">竖线</p>
+                        <p class="glyphicon-class">{{ $t('UI.竖线') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -94,7 +94,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.rect">
                         <span class="s-iconfont s-icon-juxing" aria-hidden="true"></span>
-                        <p class="glyphicon-class">矩形</p>
+                        <p class="glyphicon-class">{{ $t('UI.矩形') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -102,7 +102,7 @@
                     <div>
                       <a class="ep-draggable-item" tid="defaultModule.oval">
                         <span class="s-iconfont s-icon-radio-off" aria-hidden="true"></span>
-                        <p class="glyphicon-class">椭圆</p>
+                        <p class="glyphicon-class">{{ $t('UI.椭圆') }}</p>
                       </a>
                     </div>
                   </el-col>
@@ -125,11 +125,11 @@
                         <el-button :type="currentPaperType === 'B4' ? 'primary' : 'info'" @click="setPaper('B4')">B4</el-button>
                         <el-button :type="currentPaperType === 'B5' ? 'primary' : 'info'" @click="setPaper('B5')">B5</el-button>
                       </el-button-group>
-                      <el-popover placement="bottom" title="请输入自定义纸张宽高" trigger="click" :width="250">
+                      <el-popover placement="bottom" :title="$t('UI.请输入自定义纸张宽高')" trigger="click" :width="250">
                         <el-form ref="otherPaperForm" label-position="left" :model="otherPaper" label-width="30px">
                           <el-row>
                             <el-col :span="24">
-                              <el-form-item label="宽">
+                              <el-form-item :label="$t('UI.宽')">
                                 <el-input v-model="otherPaper.width">
                                   <template #append>mm</template>
                                 </el-input>
@@ -138,7 +138,7 @@
                           </el-row>
                           <el-row>
                             <el-col :span="24">
-                              <el-form-item label="高">
+                              <el-form-item :label="$t('UI.高')">
                                 <el-input v-model="otherPaper.height">
                                   <template #append>mm</template>
                                 </el-input>
@@ -146,33 +146,33 @@
                             </el-col>
                           </el-row>
                           <el-form-item>
-                            <el-button type="primary" @click="setPaper('other', otherPaper.width, otherPaper.height)">确定</el-button>
-                            <el-button @click="setPaper('other', '', '')">清空</el-button>
+                            <el-button type="primary" @click="setPaper('other', otherPaper.width, otherPaper.height)">{{ $t('UI.确定') }}</el-button>
+                            <el-button @click="setPaper('other', '', '')">{{ $t('UI.清空') }}</el-button>
                           </el-form-item>
                         </el-form>
                         <template #reference>
                           <el-button-group>
-                            <el-button :type="currentPaperType === 'other' ? 'primary' : 'info'">自定义纸张</el-button>
+                            <el-button :type="currentPaperType === 'other' ? 'primary' : 'info'">{{ $t('UI.自定义纸张') }}</el-button>
                           </el-button-group>
                         </template>
                       </el-popover>
                       <el-button-group>
-                        <el-button type="info" icon="el-icon-refresh-right" @click="rotatePaper">旋转</el-button>
-                        <el-button type="info" icon="el-icon-delete" @click="clearTemplate">清空</el-button>
+                        <el-button type="info" icon="el-icon-refresh-right" @click="rotatePaper">{{ $t('UI.旋转') }}</el-button>
+                        <el-button type="info" icon="el-icon-delete" @click="clearTemplate">{{ $t('UI.清空') }}</el-button>
                       </el-button-group>
                       <el-button-group>
-                        <el-button type="info" icon="el-icon-view" @click="previewTemplate()">快速预览</el-button>
-                        <el-button type="info" icon="el-icon-document" @click="getJson()">预览JSON</el-button>
-                        <el-button type="info" icon="el-icon-document" @click="getJsonSave()">导出JSON</el-button>
-                        <!-- <el-button type="info" icon="el-icon-tickets" @click="getHtml(printData)">预览HTML</el-button> -->
-                        <el-button type="info" icon="el-icon-tickets" @click="getPdf(printData)">导出pdf</el-button>
+                        <el-button type="info" icon="el-icon-view" @click="previewTemplate()">{{ $t('UI.快速预览') }}</el-button>
+                        <el-button type="info" icon="el-icon-document" @click="getJson()">{{ $t('UI.预览JSON') }}</el-button>
+                        <el-button type="info" icon="el-icon-document" @click="getJsonSave()">{{ $t('UI.导出JSON') }}</el-button>
+                        <!-- <el-button type="info" icon="el-icon-tickets" @click="getHtml(printData)">{{ $t('UI.预览HTML') }}</el-button> -->
+                        <el-button type="info" icon="el-icon-tickets" @click="getPdf(printData)">{{ $t('UI.导出pdf') }}</el-button>
                       </el-button-group>
                       <!-- <el-button-group>
-                  <el-button type="info" icon="el-icon-full-screen" v-if="!fullDialogStatus" @click="fullDialogStatus = true">全屏</el-button>
-                  <el-button type="info" icon="el-icon-full-screen" v-if="fullDialogStatus" @click="fullDialogStatus = false">正常屏幕</el-button>
+                  <el-button type="info" icon="el-icon-full-screen" v-if="!fullDialogStatus" @click="fullDialogStatus = true">{{ $t('UI.全屏') }}</el-button>
+                  <el-button type="info" icon="el-icon-full-screen" v-if="fullDialogStatus" @click="fullDialogStatus = false">{{ $t('UI.正常屏幕') }}</el-button>
                 </el-button-group> -->
                       <el-button-group>
-                        <el-button type="info" icon="el-icon-printer" @click="printTemplate(printData)">打印</el-button>
+                        <el-button type="info" icon="el-icon-printer" @click="printTemplate(printData)">{{ $t('UI.打印') }}</el-button>
                       </el-button-group>
                     </div>
                   </div>
@@ -192,7 +192,7 @@
 
               <el-drawer size="100%" class="params_drawer1" modal-class="out_drawer" :title="paramsDrawerTitle" :modal="false" @opened="handleParamsOpened" v-model="paramsDrawerStatus" direction="rtl">
                 <template #title>
-                  <h4>参数设置: {{ paramsDrawerTitle }}</h4>
+                  <h4>{{ $t('UI.参数设置') }}: {{ paramsDrawerTitle }}</h4>
                 </template>
                 <div id="params_content"></div>
               </el-drawer>
@@ -201,23 +201,23 @@
         </el-container>
       </div>
 
-      <el-dialog class="preview_dialog" ref="previewDialog" title="快速预览" @opened="handlePreviewOpened(printData)" :width="currentPaper.width * 1 + 'mm'" v-model="previewDialogStatus">
+      <el-dialog class="preview_dialog" ref="previewDialog" :title="$t('UI.快速预览')" @opened="handlePreviewOpened(printData)" :width="currentPaper.width * 1 + 'mm'" v-model="previewDialogStatus">
         <div id="preview_content"></div>
         <template #footer>
           <span class="dialog-footer">
-            <el-button @click="previewDialogStatus = false">取 消</el-button>
-            <el-button type="primary" @click="previewDialogStatus = false">确 定</el-button>
+            <el-button @click="previewDialogStatus = false">{{ $t('UI.取 消') }}</el-button>
+            <el-button type="primary" @click="previewDialogStatus = false">{{ $t('UI.确 定') }}</el-button>
           </span>
         </template>
 
       </el-dialog>
 
       <el-dialog class="preview_dialog" ref="infoDialog" :title="infoDialogTitle" :lock-scroll="true" v-model="infoDialogStatus">
-        <el-input type="textarea" :readonly="true" :autosize="{ minRows: 15}" placeholder="请输入内容" v-model="infoTextarea"></el-input>
+        <el-input type="textarea" :readonly="true" :autosize="{ minRows: 15}" :placeholder="$t('UI.请输入内容')" v-model="infoTextarea"></el-input>
         <template #footer>
           <span class="dialog-footer">
-            <el-button @click="infoDialogStatus = false">取 消</el-button>
-            <!-- <el-button type="primary" @click="infoDialogStatus = false">复 制</el-button> -->
+            <el-button @click="infoDialogStatus = false">{{ $t('UI.取 消') }}</el-button>
+            <!-- <el-button type="primary" @click="infoDialogStatus = false">{{ $t('UI.复 制') }}</el-button> -->
           </span>
         </template>
       </el-dialog>
@@ -226,35 +226,35 @@
       </el-dialog>
     </div>
     <!-- 导入模板文件 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="导入模板" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.导入模板')" v-model="editVisible" :close-on-click-modal="false">
       <el-form label-width="80px">
-        <el-form-item label="上传文件">
+        <el-form-item :label="$t('UI.上传文件')">
           <el-upload ref="uploadExcel" action="" accept=".json" :auto-upload="true" :file-list="fileList" :on-change="changeFile" :limit="1" :on-remove="removeFile" :show-file-list="true" :before-upload="beforeUploadFile">
-            <el-button plain>请选择JSON文件</el-button>
-            <div class="el-upload__tip">上传.json格式的文件, 文件大小不得超过5M</div>
+            <el-button plain>{{ $t('UI.请选择JSON文件') }}</el-button>
+            <div class="el-upload__tip">{{ $t('UI.上传.json格式的文件, 文件大小不得超过5M') }}</div>
           </el-upload>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible=false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible=false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
     <!-- 导入示例文件 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" title="导入示例模板" v-model="demoVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.导入示例模板')" v-model="demoVisible" :close-on-click-modal="false">
       <el-form label-width="80px" ref="formDemo">
-        <el-form-item label="选择模板">
-          <el-select v-model="demoId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')">
+        <el-form-item :label="$t('UI.选择模板')">
+          <el-select v-model="demoId" filterable clearable :placeholder="$t('UI.请选择')">
             <el-option v-for="(item, index) in demoList" :key="index" :value="item.ReportTemplateDemoId" :label="item.TemplateName"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEditDemo" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="demoVisible=false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEditDemo" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="demoVisible=false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -619,7 +619,7 @@ export default {
     },
     saveEditDemo() {
       if (!this.demoId) {
-        this.$message.warning("请选择模板")
+        this.$message.warning(this.$t('UI.请选择模板'))
         return
       }
       this.demoVisible = false
@@ -627,7 +627,7 @@ export default {
         return a.ReportTemplateDemoId == this.demoId
       })
       if (arr.length == 0) {
-        this.$message.warning("请重新选择模板")
+        this.$message.warning(this.$t('UI.请重新选择模板'))
         return
       }
       let ReportCfgFileContent = arr[0].ReportCfgFileContent
@@ -688,7 +688,7 @@ export default {
                   resolve()
                 })
               } else {
-                this.errorMsg = "报告模板不存在!"
+                this.errorMsg = this.$t('UI.报告模板不存在!')
               }
 
             } else {
@@ -755,7 +755,7 @@ export default {
         }
       } catch (error) {
         this.$message({
-          message: '操作失败:' + error,
+          message: this.$t('UI.操作失败') + error,
           type: 'error'
         });
       }
@@ -770,7 +770,7 @@ export default {
         hiprintTemplate.rotatePaper();
       } catch (error) {
         this.$message({
-          message: '操作失败:' + error,
+          message: this.$t('UI.操作失败') + error,
           type: 'error'
         });
       }
@@ -785,7 +785,7 @@ export default {
         hiprintTemplate.clear();
       } catch (error) {
         this.$message({
-          message: '操作失败:' + error,
+          message: this.$t('UI.操作失败') + error,
           type: 'error'
         });
       }
@@ -812,12 +812,12 @@ export default {
      * @Desc: 打印
      */
     printTemplate(printData) {
-      hiprintTemplate.print(printData, { printer: "", title: '打印' });
+      hiprintTemplate.print(printData, { printer: "", title: this.$t('UI.打印') });
     },
 
     toPDF() {
       return
-      hiprintTemplate.toPdf(this.printData, "导出pdf", { scale: 3 });//cale 越大 pdf 越清晰，文件越大  默认2,
+      hiprintTemplate.toPdf(this.printData, this.$t('UI.导出pdf'), { scale: 3 });//cale 越大 pdf 越清晰，文件越大  默认2,
     },
     getPdf() {
       hiprintTemplate.toPdf(this.printData, this.formData.ReportName, { scale: 3 });//cale 越大 pdf 越清晰，文件越大  默认2,
@@ -849,18 +849,18 @@ export default {
      */
     getJson() {
       this.infoTextarea = JSON.stringify(hiprintTemplate.getJson());
-      this.infoDialogTitle = '预览JSON'
+      this.infoDialogTitle = this.$t('UI.预览JSON')
       this.infoDialogStatus = true;
     },
     getJsonSave() {
       let data = hiprintTemplate.getJson()
-      this.saveJSON(data, "模板.json")
+      this.saveJSON(data, this.$t('UI.模板.json'))
 
     },
     //导出json 
     saveJSON(data, filename) {
       if (!data) {
-        alert('保存的数据为空');
+        alert(this.$t('UI.保存的数据为空'));
         return;
       }
       if (!filename)
@@ -885,7 +885,7 @@ export default {
      */
     getHtml(printData) {
       this.infoTextarea = hiprintTemplate.getHtml(printData)[0].outerHTML;
-      this.infoDialogTitle = '预览HTML'
+      this.infoDialogTitle = this.$t('UI.预览HTML')
       this.infoDialogStatus = true;
     },
     /**
@@ -915,7 +915,7 @@ export default {
       this.edit_loading = true
       this.$http.post(url, JSON.stringify(this.formData)).then(res => {
         if (res.status == 200) {
-          this.$message.success(this.$t("UI.Msg_System_Success"));
+          this.$message.success(this.$t("UI.保存成功"));
           this.$store.commit("setEditTemplate", "");
           bus.$emit('refreshTemplateList')
           this.edit_loading = false
@@ -942,11 +942,11 @@ export default {
       var extension = file.name.substring(file.name.lastIndexOf('.') + 1);
       var size = file.size / 1024 / 1024;
       if (extension !== 'json') {
-        this.$message.warning("上传json格式的文件")
+        this.$message.warning(this.$t('UI.上传json格式的文件'))
         return false;
       }
       if (size > 5) {
-        this.$message.warning("文件大小不得超过5M")
+        this.$message.warning(this.$t('UI.文件大小不得超过5M'))
         return false;
       }
     },

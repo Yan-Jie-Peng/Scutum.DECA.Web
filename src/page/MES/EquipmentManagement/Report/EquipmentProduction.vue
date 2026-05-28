@@ -2,25 +2,23 @@
   <div class="container">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn " style="display:flex;justify-content: space-between;">
-        <el-button @click="exportExcel">导出</el-button>
+        <el-button @click="exportExcel">{{ $t('UI.导出') }}</el-button>
         <el-row class="t-search-container" style="flex-wrap:nowrap">
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.DigitalEntityTypeId" placeholder="设备类型" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false"></newOption>
+            <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.设备类型')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false"></newOption>
           </div>
           <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
+            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
           </div>
           <div style="margin-right:8px;width:342px">
-            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
+            <el-date-picker style="width" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
             </el-date-picker>
           </div>
           <div class="t-search-out2">
             <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
           </div>
 
-          <div class="t-refresh-out" @click="refreshSearch">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </el-row>
       </div>
     </div>
@@ -29,15 +27,15 @@
 
         <div>
           <div class="table-main" :style="{ height: $store.state.maxTableHeight-30 +'px' ,'margin-top':0,'border-bottom':'1px solid #e5e8ed'}">
-            <el-table :data="tableData" border :empty-text="$t('UI.Nav_System_NoRecord')" :height=" $store.state.maxTableHeight-30" :row-style="rowStyle" @row-click="ClickItem" v-loading="loading">
-              <el-table-column :label="$t('UI.Ctl_NO_Title')">
+            <el-table :data="tableData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight-30" :row-style="rowStyle" @row-click="ClickItem" v-loading="loading">
+              <el-table-column :label="$t('UI.序号')">
                 <template #default="{$index}">{{ $index + 1 }}</template>
               </el-table-column>
-              <el-table-column prop="WorkCenterName" label="生产中心">
+              <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
               </el-table-column>
-              <el-table-column prop="EqName" label="设备名称">
+              <el-table-column prop="EqName" :label="$t('UI.设备名称')">
               </el-table-column>
-              <el-table-column prop="EqCode" label="设备编码">
+              <el-table-column prop="EqCode" :label="$t('UI.设备编码')">
               </el-table-column>
               <!-- <el-table-column prop="RequestTime" label="日期" :formatter="DateTimeFormatHMS" width="180">
               </el-table-column> -->
@@ -57,13 +55,13 @@
         <div class="report-container">
           <div style="width:100%;height:100%">
             <div class="table-main" :style="{ height: $store.state.maxTableHeight/2-20 +'px' ,'margin-top':0}">
-              <el-table :data="rightData" border :empty-text="$t('UI.Nav_System_NoRecord')" :height=" $store.state.maxTableHeight/2-20" show-summary :summary-method="getSum">
-                <el-table-column :label="$t('UI.Ctl_NO_Title')">
+              <el-table :data="rightData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight/2-20" show-summary :summary-method="getSum">
+                <el-table-column :label="$t('UI.序号')">
                   <template #default="{$index}">{{ $index + 1 }}</template>
                 </el-table-column>
-                <el-table-column prop="Day" :label="$t('UI.Ctl_OrderNo_Date_Title')" :formatter="DateTimeFormat">
+                <el-table-column prop="Day" :label="$t('UI.日期')" :formatter="DateTimeFormat">
                 </el-table-column>
-                <el-table-column prop="Qty" :label="$t('UI.Ctl_WHManagement_Quantity_Title')">
+                <el-table-column prop="Qty" :label="$t('UI.数量')">
                 </el-table-column>
               </el-table>
             </div>
@@ -82,11 +80,11 @@ export default {
     return {
       optionData0: [
         {
-          label: "设备编码",
+          label: this.$t('UI.设备编码'),
           value: "EqCode"
         },
         {
-          label: "设备名称",
+          label: this.$t('UI.设备名称'),
           value: "EqName"
         }
       ],
@@ -131,7 +129,7 @@ export default {
       var data = params.data;
       var sums = [];
       var QuantitySum = 0;
-      sums[0] = '合计';
+      sums[0] = this.$t('UI.合计');
       for (var i = 0; i < data.length; i++) {
         QuantitySum += parseFloat(data[i].Qty);
       }
@@ -248,20 +246,20 @@ export default {
     //搜索
     refreshSearch() {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       this.searchData.PageIndex = 1;
       this.getData();
     },
     toSearch(v1, v2) {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       this.optionData0.forEach(item => {
         this.searchData[item.value] = "";
@@ -489,10 +487,10 @@ export default {
     },
     handleSizeChange(val) {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       this.searchData.PageSize = val;
       this.searchData.PageIndex = 1;
@@ -501,10 +499,10 @@ export default {
     // 分页导航
     handleCurrentChange(val) {
       if (!this.searchData.WorkCenterId) {
-        this.$message.warning("请选择生产中心");
+        this.$message.warning(this.$t('UI.请选择生产中心'));
       }
       if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning("请选择设备类型");
+        this.$message.warning(this.$t('UI.请选择设备类型'));
       }
       this.searchData.PageIndex = val;
       this.searchData.PageIndex = val;
@@ -522,12 +520,12 @@ export default {
         return
       }
       if (this.rightData.length == 0) {
-        this.$message.warning("暂无数据")
+        this.$message.warning(this.$t('UI.暂无数据'))
         return
       }
       let arr0 = ["WorkCenterName", "EqName", "EqCode", "Day", "Qty"]
       var aoa = [
-        ['生产中心', '设备名称', '设备编码', '日期', '数量'],
+        [this.$t('UI.生产中心'), this.$t('UI.设备名称'), this.$t('UI.设备编码'), this.$t('UI.日期'), this.$t('UI.数量')],
       ];
       for (var i = 0; i < result.length; i++) {
         let arr = []
@@ -549,9 +547,9 @@ export default {
         aoa.push(arr)
       }
       var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = "设备生产统计" + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
+      let excelNmae = this.$t('UI.设备生产统计') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
       this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success("导出成功")
+      this.$message.success(this.$t('UI.导出成功'))
     },
   },
 }

@@ -2,13 +2,13 @@
   <div v-dialogDrag>
     <div class="container">
       <div class="crumb-btn">
-        <el-button class="save-btn" @click="saveEdit(0)" :loading="edit_loading0" v-if="canEdit">暂存草稿</el-button>
-        <!-- <el-button class="save-btn" @click="clearCache()" v-if="canEdit">清除缓存</el-button> -->
-        <el-button class="save-btn" @click="saveEdit(1)" :loading="edit_loading1" v-if="canEdit">提交</el-button>
+        <el-button class="save-btn" @click="saveEdit(0)" :loading="edit_loading0" v-if="canEdit">{{ $t('UI.暂存草稿') }}</el-button>
+        <!-- <el-button class="save-btn" @click="clearCache()" v-if="canEdit">{{ $t('UI.清除缓存') }}</el-button> -->
+        <el-button class="save-btn" @click="saveEdit(1)" :loading="edit_loading1" v-if="canEdit">{{ $t('UI.提交') }}</el-button>
       </div>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
-          <el-breadcrumb-item :to="{ path: '/Routing' }">工艺路线</el-breadcrumb-item>
+          <el-breadcrumb-item :to="{ path: '/Routing' }">{{ $t('UI.工艺路线') }}</el-breadcrumb-item>
           <el-breadcrumb-item>
             {{ name }}
           </el-breadcrumb-item>
@@ -17,9 +17,7 @@
       <div :style="{'margin-top':'10px',height: $store.state.maxTableHeight+38+52-31-10+'px'}">
         <el-row class="box-out">
           <el-col :span="18" class="box-item" style="border-right:1px solid #f1f1f1">
-            <div class="card-title">
-              工艺路线
-            </div>
+            <div class="card-title">{{ $t('UI.工艺路线') }}</div>
             <div style="height: calc(100% - 40px);overflow: scroll;">
               <div style="display:flex;align-items: center;padding:12px;box-sizing:border-box;flex-direction: column;justify-content: center;" @click="clickEmpty">
                 <div class="node-box-out">
@@ -28,7 +26,7 @@
                       <el-input v-model="formDataR.RoutingName" :readonly="!canEdit"></el-input>
                     </div>
                     <div class="node-btn" v-if="canEdit">
-                      <el-tooltip content='添加工序' placement='right' :teleported="false">
+                      <el-tooltip :content="$t('UI.添加工序')" placement='right' :teleported="false">
                         <el-button icon='el-icon-plus' circle size="small" @click.stop="handleAdd(formDataR,'top-top')"></el-button>
                       </el-tooltip>
                     </div>
@@ -46,59 +44,57 @@
                 <!-- <div class="node-box-out">
                   <div class="line"></div>
                   <div class="node-box node-box1">
-                    <div class="node-box-label">结束</div>
+                    <div class="node-box-label">{{ $t('UI.结束') }}</div>
                   </div>
                 </div> -->
               </div>
             </div>
           </el-col>
           <el-col :span="6" class="box-item" style="padding-left: 16px;" v-if="configType=='Routing'">
-            <div class="card-title">
-              工艺路线
-            </div>
+            <div class="card-title">{{ $t('UI.工艺路线') }}</div>
             <el-form ref="formDataR" :model="formDataR" label-width="120px" style="height: calc(100% - 42px);overflow-y: auto;overflow-x: hidden;">
               <el-row>
                 <el-col :span="24">
-                  <el-form-item label="编码:" prop="RoutingCode" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.编码') + ':'" prop="RoutingCode" class="form-item-required">
+                    <el-input v-model="formDataR.RoutingCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="名称:" prop="RoutingName" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName" class="form-item-required">
+                    <el-input v-model="formDataR.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_ProductionPlan_ProductName')+':'" prop="ProductId" class="form-item-required">
-                    <!-- <el-input :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
+                  <el-form-item :label="$t('UI.产品')+':'" prop="ProductId" class="form-item-required">
+                    <!-- <el-input :placeholder="$t('UI.请选择')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
                       <template #append>
                         <el-button @click="showProduct(-1)" icon="el-icon-search"></el-button>
                       </template>
                     </el-input> -->
-                    <inventory-select :disabled="!canEdit" v-model="formDataR.ProductId" :filters="InventoryFilters" :name="formDataR.ProductName" :placeholder="$t('UI.Ctl_Select_Title')" @change="changeProduct"></inventory-select>
+                    <inventory-select :disabled="!canEdit" v-model="formDataR.ProductId" :filters="InventoryFilters" :name="formDataR.ProductName" :placeholder="$t('UI.请选择')" @change="changeProduct"></inventory-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="设计编号:" prop="RoutingDesignNo" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingDesignNo" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.设计编号') + ':'" prop="RoutingDesignNo" class="form-item-required">
+                    <el-input v-model="formDataR.RoutingDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="版本:" prop="RoutingVersion" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingVersion" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.版本') + ':'" prop="RoutingVersion" class="form-item-required">
+                    <el-input v-model="formDataR.RoutingVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="作用范围:" prop="RoutingScope" class="form-item-required">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.RoutingScope" :disabled="!canEdit">
+                  <el-form-item :label="$t('UI.作用范围') + ':'" prop="RoutingScope" class="form-item-required">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.RoutingScope" :disabled="!canEdit">
                       <el-option v-for="(item, index) in RoutingScopeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                       </el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="类型:" prop="RoutingType" class="form-item-required">
-                    <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="formDataR.RoutingType" disabled>
+                  <el-form-item :label="$t('UI.类型') + ':'" prop="RoutingType" class="form-item-required">
+                    <el-select :placeholder="$t('UI.请选择')" v-model="formDataR.RoutingType" disabled>
                       <el-option v-for="(item, index) in RoutingTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName">
                       </el-option>
                     </el-select>
@@ -108,56 +104,52 @@
             </el-form>
           </el-col>
           <el-col :span="6" class="box-item" style="padding-left: 16px;" v-if="configType=='Operation'">
-            <div class="card-title">
-              工序
-              <div class="card-title-btn">
-                <el-button class="del" text @click="handleDelete('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+            <div class="card-title">{{ $t('UI.工序') }}<div class="card-title-btn">
+                <el-button class="del" text @click="handleDelete('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t("UI.删除") }}</el-button>
               </div>
             </div>
             <el-form ref="formDataO" :model="formDataO" label-width="120px" :style="{height:isAsgmt? 'calc(100% - 42px - 48px)':'calc(100% - 42px)','overflow-y': 'auto','overflow-x': 'hidden'}">
               <el-col :span="24">
-                <el-form-item label="名称:" prop="OperationName" class="form-item-required">
-                  <el-input v-model="formDataO.OperationName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                <el-form-item :label="$t('UI.名称') + ':'" prop="OperationName" class="form-item-required">
+                  <el-input v-model="formDataO.OperationName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </el-form-item>
               </el-col>
               <div v-if="!isAsgmt">
-                <div class="section-title">
-                  产能配置
-                </div>
+                <div class="section-title">{{ $t('UI.产能配置') }}</div>
                 <el-col :span="24">
-                  <el-form-item label="安装时间(s):" prop="SetupTime">
-                    <el-input-number v-model="formDataO.SetupTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                  <el-form-item :label="$t('UI.安装时间(s)') + ':'" prop="SetupTime">
+                    <el-input-number v-model="formDataO.SetupTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="单件加工时间(s):" prop="StandardTime">
-                    <el-input-number v-model="formDataO.StandardTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                  <el-form-item :label="$t('UI.单件加工时间(s)') + ':'" prop="StandardTime">
+                    <el-input-number v-model="formDataO.StandardTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="单件人工工时(s):" prop="LaborTime">
-                    <el-input-number v-model="formDataO.LaborTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                  <el-form-item :label="$t('UI.单件人工工时(s)') + ':'" prop="LaborTime">
+                    <el-input-number v-model="formDataO.LaborTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item label="卸装时间(s):" prop="TeardownTime">
-                    <el-input-number v-model="formDataO.TeardownTime" :min="0" :controls="false" :placeholder="$t('UI.Ctl_InputNumber_Title')" :disabled="!canEdit"></el-input-number>
+                  <el-form-item :label="$t('UI.卸装时间(s)') + ':'" prop="TeardownTime">
+                    <el-input-number v-model="formDataO.TeardownTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.Ctl_Memo_Title') + ':'">
+                  <el-form-item :label="$t('UI.备注') + ':'">
                     <el-input type="textarea" autosize v-model="formDataO.Memo" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <div>
                   <div class="section-title">
-                    产出 ({{ formDataO.RoutingOutputAsgmt?formDataO.RoutingOutputAsgmt.length:0 }})
+                    {{ $t('UI.产出') }} ({{ formDataO.RoutingOutputAsgmt?formDataO.RoutingOutputAsgmt.length:0 }})
                     <el-popover placement="bottom-end" popper-style="padding: 0 12px !important;" v-if="canEdit">
                       <template #reference>
                         <i class="setting-icon el-icon-setting"></i>
                       </template>
-                      <div class="section-pop-item" @click="asgmt('Output', 1)">从配方中选择</div>
-                      <div class="section-pop-item" @click="asgmt('Output', 2)">从存货中选择</div>
+                      <div class="section-pop-item" @click="asgmt('Output', 1)">{{ $t('UI.从配方中选择') }}</div>
+                      <div class="section-pop-item" @click="asgmt('Output', 2)">{{ $t('UI.从存货中选择') }}</div>
                     </el-popover>
                   </div>
                   <div v-if="formDataO.RoutingOutputAsgmt&&formDataO.RoutingOutputAsgmt.length>0">
@@ -165,16 +157,16 @@
                       <i class="scutumfont scutum-shrink-s" @click="deleteAsgmt('Output', item1, index1)" v-if="canEdit"></i>
                       <el-card class="section-card">
                         <el-form :model="item1" label-width="100px">
-                          <el-form-item label="物料编码:">
+                          <el-form-item :label="$t('UI.物料编码') + ':'">
                             <el-input v-model="item1.ProductCode" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="物料名称:">
+                          <el-form-item :label="$t('UI.物料名称') + ':'">
                             <el-input v-model="item1.ProductName" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="物料规格:">
+                          <el-form-item :label="$t('UI.物料规格') + ':'">
                             <el-input v-model="item1.ProductModelNo" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="配比:">
+                          <el-form-item :label="$t('UI.配比') + ':'">
                             <div style="display: flex;flex-wrap: nowrap;">
                               <el-input-number v-model="item1.NQuantity" :min="0" :controls="false" :disabled="!canEdit"></el-input-number>
                               <div style="padding: 0 4px;">/</div>
@@ -185,11 +177,11 @@
                       </el-card>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
                 <div v-if="formDataR.RoutingType">
                   <div class="section-title">
-                    适用生产中心 ({{ formDataO.RoutingCenterAsgmt?formDataO.RoutingCenterAsgmt.length:0 }})
+                    {{ $t('UI.适用生产中心') }} ({{ formDataO.RoutingCenterAsgmt?formDataO.RoutingCenterAsgmt.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('WorkCenter')" v-if="canEdit"></i>
                   </div>
                   <div v-if="formDataO.RoutingCenterAsgmt&&formDataO.RoutingCenterAsgmt.length>0">
@@ -197,46 +189,40 @@
                       <span>{{item.WorkCenterName}}</span><i class="el-icon-close" @click="deleteAsgmt('WorkCenter', item, index)" v-if="canEdit"></i>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
               </div>
               <div v-else>
                 <div v-if="asgmtType=='WorkCenter'">
-                  <div class="section-title">
-                    适用生产中心
-                  </div>
+                  <div class="section-title">{{ $t('UI.适用生产中心') }}</div>
                   <WorkCenterMultipleSelect :selectedData0="formDataO.RoutingCenterAsgmt" @handleChange="val=>selectAsgmt('WorkCenter', val)" @cancelChange="isAsgmt=false"></WorkCenterMultipleSelect>
                 </div>
                 <div v-if="asgmtType=='Output'">
-                  <div class="section-title">
-                    产出
-                  </div>
+                  <div class="section-title">{{ $t('UI.产出') }}</div>
                   <InventoryMultipleSelect :selectedData0="formDataO.RoutingOutputAsgmt" :ProductId="formDataR.ProductId" @handleChange="val=>selectAsgmt('Output', val)" :putType="putType" type="Output" @cancelChange="isAsgmt=false"></InventoryMultipleSelect>
                 </div>
               </div>
             </el-form>
             <!-- <div style="width:100%;text-align:right;padding-top:20px" v-if="isAsgmt">
-              <el-button type="info" @click="asgmtSave" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-              <el-button @click="isAsgmt = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+              <el-button type="info" @click="asgmtSave" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+              <el-button @click="isAsgmt = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
             </div> -->
           </el-col>
           <el-col :span="6" class="box-item" style="padding-left: 16px;" v-if="configType=='Step'">
-            <div class="card-title">
-              工步
-              <div class="card-title-btn">
-                <el-button class="del" text @click="handleDelete('Step')" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t("UI.Ctl_Delete_Title") }}</el-button>
+            <div class="card-title">{{ $t('UI.工步') }}<div class="card-title-btn">
+                <el-button class="del" text @click="handleDelete('Step')" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t("UI.删除") }}</el-button>
               </div>
             </div>
             <el-form ref="formDataS" :model="formDataS" label-width="120px" :style="{height:!showWorkInstruction&&isAsgmt? 'calc(100% - 42px)':'calc(100% - 42px)','overflow-y': 'auto','overflow-x': 'hidden'}">
               <el-col :span="24">
-                <el-form-item label="名称:" prop="StepName" class="form-item-required">
-                  <el-input v-model="formDataS.StepName" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                <el-form-item :label="$t('UI.名称') + ':'" prop="StepName" class="form-item-required">
+                  <el-input v-model="formDataS.StepName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </el-form-item>
               </el-col>
               <div v-if="!isAsgmt">
                 <div>
                   <div class="section-title">
-                    工具 ({{ formDataS.RoutingToolingAsgmt?formDataS.RoutingToolingAsgmt.length:0 }})
+                    {{ $t('UI.工具') }} ({{ formDataS.RoutingToolingAsgmt?formDataS.RoutingToolingAsgmt.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('Tooling')" v-if="canEdit"></i>
                   </div>
                   <div v-if="formDataS.RoutingToolingAsgmt&&formDataS.RoutingToolingAsgmt.length>0">
@@ -244,17 +230,17 @@
                       <span>{{item.ToolingName}}</span><i class="el-icon-close" @click="deleteAsgmt('Tooling', item, index)" v-if="canEdit"></i>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
                 <div>
                   <div class="section-title">
-                    投入 ({{ formDataS.RoutingInputAsgmt?formDataS.RoutingInputAsgmt.length:0 }})
+                    {{ $t('UI.投入') }} ({{ formDataS.RoutingInputAsgmt?formDataS.RoutingInputAsgmt.length:0 }})
                     <el-popover placement="bottom-end" popper-style="padding: 0 12px !important;" v-if="canEdit">
                       <template #reference>
                         <i class="setting-icon el-icon-setting"></i>
                       </template>
-                      <div class="section-pop-item" @click="asgmt('Input', 1)">从配方中选择</div>
-                      <div class="section-pop-item" @click="asgmt('Input', 2)">从存货中选择</div>
+                      <div class="section-pop-item" @click="asgmt('Input', 1)">{{ $t('UI.从配方中选择') }}</div>
+                      <div class="section-pop-item" @click="asgmt('Input', 2)">{{ $t('UI.从存货中选择') }}</div>
                     </el-popover>
                   </div>
                   <div v-if="formDataS.RoutingInputAsgmt&&formDataS.RoutingInputAsgmt.length>0">
@@ -262,16 +248,16 @@
                       <i class="scutumfont scutum-shrink-s" @click="deleteAsgmt('Input', item1, index1)" v-if="canEdit"></i>
                       <el-card class="section-card">
                         <el-form :model="item1" label-width="100px">
-                          <el-form-item label="物料编码:">
+                          <el-form-item :label="$t('UI.物料编码') + ':'">
                             <el-input v-model="item1.MaterialCode" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="物料名称:">
+                          <el-form-item :label="$t('UI.物料名称') + ':'">
                             <el-input v-model="item1.MaterialName" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="物料规格:">
+                          <el-form-item :label="$t('UI.物料规格') + ':'">
                             <el-input v-model="item1.MaterialModelNo" disabled></el-input>
                           </el-form-item>
-                          <el-form-item label="配比:">
+                          <el-form-item :label="$t('UI.配比') + ':'">
                             <div style="display: flex;flex-wrap: nowrap;">
                               <el-input-number v-model="item1.NQuantity" :min="0" :controls="false" :disabled="!canEdit"></el-input-number>
                               <div style="padding: 0 4px;">/</div>
@@ -282,11 +268,11 @@
                       </el-card>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
                 <div>
                   <div class="section-title">
-                    质检规程 ({{ formDataS.RoutingCheckpointAsgmt?formDataS.RoutingCheckpointAsgmt.length:0 }})
+                    {{ $t('UI.质检规程') }} ({{ formDataS.RoutingCheckpointAsgmt?formDataS.RoutingCheckpointAsgmt.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('Sip')" v-if="canEdit"></i>
                   </div>
                   <div v-if="formDataS.RoutingCheckpointAsgmt&&formDataS.RoutingCheckpointAsgmt.length>0">
@@ -294,11 +280,11 @@
                       <span>{{item.SipName}}</span><i class="el-icon-close" @click="deleteAsgmt('Sip', item, index)" v-if="canEdit"></i>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
                 <div>
                   <div class="section-title">
-                    作业指导书 ({{ formDataS.WorkInstruction?formDataS.WorkInstruction.length:0 }})
+                    {{ $t('UI.作业指导书') }} ({{ formDataS.WorkInstruction?formDataS.WorkInstruction.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('WorkInstruction')" v-if="canEdit"></i>
                   </div>
                   <div v-if="formDataS.WorkInstruction&&formDataS.WorkInstruction.length>0">
@@ -306,65 +292,59 @@
                       <i class="scutumfont scutum-shrink-s" @click="deleteAsgmt('WorkInstruction', item1, index1)" v-if="canEdit"></i>
                       <el-card class="section-card">
                         <el-form :model="item1" label-width="100px">
-                          <el-form-item label="编号:" prop="WiCode">
-                            <el-input v-model="item1.WiCode" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                          <el-form-item :label="$t('UI.编号') + ':'" prop="WiCode">
+                            <el-input v-model="item1.WiCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                           </el-form-item>
-                          <el-form-item label="标题:" prop="WiTitle">
-                            <el-input v-model="item1.WiTitle" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                          <el-form-item :label="$t('UI.标题') + ':'" prop="WiTitle">
+                            <el-input v-model="item1.WiTitle" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                           </el-form-item>
-                          <el-form-item label="类型:" prop="WiType">
-                            <el-select :placeholder="$t('UI.Ctl_Select_Title')" v-model="item1.WiType" clearable :disabled="!canEdit">
+                          <el-form-item :label="$t('UI.类型') + ':'" prop="WiType">
+                            <el-select :placeholder="$t('UI.请选择')" v-model="item1.WiType" clearable :disabled="!canEdit">
                               <el-option v-for="item in WiTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                             </el-select>
                           </el-form-item>
-                          <el-form-item label="内容:" prop="WiContent" v-if="item1.WiType==1000">
-                            <el-input type="textarea" autosize v-model="item1.WiContent" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                          <el-form-item :label="$t('UI.内容') + ':'" prop="WiContent" v-if="item1.WiType==1000">
+                            <el-input type="textarea" autosize v-model="item1.WiContent" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                           </el-form-item>
-                          <el-form-item label="文件:" prop="FileName" v-if="item1.WiType==2000">
+                          <el-form-item :label="$t('UI.文件') + ':'" prop="FileName" v-if="item1.WiType==2000">
                             <div style="display:flex">
                               <el-input class="file-input" readonly v-model="item1.FileName" @click="openFileInput(item1)"></el-input>
                               <el-upload ref="upload" action="" style="margin-left:4px" accept=".pdf" :show-file-list="false" :limit="1" :on-exceed="(val)=>handleExceed(val,item1)" :http-request="imgUploadUrl" :on-change="(val)=>changeFile(val,item1)" v-if="canEdit">
-                                <el-button type="primary" :loading="loadingObj">浏览</el-button>
+                                <el-button type="primary" :loading="loadingObj">{{ $t('UI.浏览') }}</el-button>
                               </el-upload>
                             </div>
                           </el-form-item>
-                          <el-form-item label="地址:" prop="WiFileUrl" v-if="item1.WiType==3000">
-                            <el-input v-model="item1.WiFileUrl" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+                          <el-form-item :label="$t('UI.地址') + ':'" prop="WiFileUrl" v-if="item1.WiType==3000">
+                            <el-input v-model="item1.WiFileUrl" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                           </el-form-item>
-                          <el-form-item label="备注:" prop="Memo">
+                          <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
                             <el-input type="textarea" autosize v-model="item1.Memo" :disabled="!canEdit"></el-input>
                           </el-form-item>
                         </el-form>
                       </el-card>
                     </div>
                   </div>
-                  <div class="nodata" v-else>暂无数据</div>
+                  <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
               </div>
               <div v-else>
                 <div v-if="asgmtType=='Tooling'">
-                  <div class="section-title">
-                    工具
-                  </div>
+                  <div class="section-title">{{ $t('UI.工具') }}</div>
                   <ToolingMultipleSelect :selectedData0="formDataS.RoutingToolingAsgmt" @handleChange="val=>selectAsgmt('Tooling', val)" @cancelChange="isAsgmt=false"></ToolingMultipleSelect>
                 </div>
                 <div v-if="asgmtType=='Input'">
-                  <div class="section-title">
-                    投入
-                  </div>
+                  <div class="section-title">{{ $t('UI.投入') }}</div>
                   <InventoryMultipleSelect :selectedData0="formDataS.RoutingInputAsgmt" :ProductId="formDataR.ProductId" @handleChange="val=>selectAsgmt('Input', val)" :putType="putType" type="Input" @cancelChange="isAsgmt=false"></InventoryMultipleSelect>
                 </div>
                 <div v-if="asgmtType=='Sip'">
-                  <div class="section-title">
-                    质检规程
-                  </div>
+                  <div class="section-title">{{ $t('UI.质检规程') }}</div>
                   <SipMultipleSelect :selectedData0="formDataS.RoutingCheckpointAsgmt" :InventoryId="formDataR.InventoryId" @handleChange="val=>selectAsgmt('Sip', val)" @cancelChange="isAsgmt=false"></SipMultipleSelect>
                 </div>
               </div>
             </el-form>
             <!-- <div style="width:100%;text-align:right;padding-top:20px" v-if="!showWorkInstruction&&isAsgmt">
-              <el-button type="info" @click="asgmtSave" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-              <el-button @click="isAsgmt = false" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+              <el-button type="info" @click="asgmtSave" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+              <el-button @click="isAsgmt = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
             </div> -->
           </el-col>
         </el-row>
@@ -399,22 +379,22 @@ export default {
       formDataR: {},
       ruleFormR: {
         OperationName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
         SetupTime: [
-          { required: true, message: "请填写安装准备时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写安装准备时间'), trigger: "change" }
         ],
         TeardownTime: [
-          { required: true, message: "请填写卸装时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写卸装时间'), trigger: "change" }
         ],
         LaborTime: [
-          { required: true, message: "请填写单件人工工时", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写单件人工工时'), trigger: "change" }
         ],
         StandardTime: [
-          { required: true, message: "请填写单件加工时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写单件加工时间'), trigger: "change" }
         ],
         StepName: [
-          { required: true, message: "请填写名称", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
       },
       canEdit: false,
@@ -448,22 +428,22 @@ export default {
       formDataWI: {},
       ruleFormWI: {
         WiType: [
-          { required: true, message: "请选择类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择类型'), trigger: "change" }
         ],
         WiCode: [
-          { required: true, message: "请填写编号", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写编号'), trigger: "change" }
         ],
         WiTitle: [
-          { required: true, message: "请填写标题", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写标题'), trigger: "change" }
         ],
         WiContent: [
-          { required: true, message: "请填写内容", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写内容'), trigger: "change" }
         ],
         WiFilePath: [
-          { required: true, message: "请上传文件", trigger: "change" }
+          { required: true, message: this.$t('UI.请上传文件'), trigger: "change" }
         ],
         WiFileUrl: [
-          { required: true, message: "请填写地址", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写地址'), trigger: "change" }
         ],
       },
       showWorkInstruction: false,
@@ -471,13 +451,13 @@ export default {
       formDataOutPut: {},
       ruleFormOutPut: {
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         NQuantity: [
-          { required: true, message: "请填写分子", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写分子'), trigger: "change" }
         ],
         DQuantity: [
-          { required: true, message: "请填写分母", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写分母'), trigger: "change" }
         ],
       },
     }
@@ -635,7 +615,7 @@ export default {
       this.loadingObj = true
       this.$uploadAttachment(file, "dom").then(res => {
         this.loadingObj = false
-        this.$message.success("上传成功")
+        this.$message.success(this.$t('UI.上传成功'))
         item.WiFilePath = res
       }).catch(() => {
         this.loadingObj = false
@@ -644,7 +624,7 @@ export default {
         item.FileSize = ""
         item.FileHash = ""
         item.ServerFileName = ""
-        this.$message.error("上传失败，请重新上传");
+        this.$message.error(this.$t('UI.上传失败，请重新上传'));
       })
     },
     saveWorkInstruction() {
@@ -691,7 +671,7 @@ export default {
       }
       if (type == 'WorkCenter') {
         if (this.formDataR.RoutingType == 1020 && data.length > 1) {
-          this.$message.error("适用生产中心不能超过1个")
+          this.$message.error(this.$t('UI.适用生产中心不能超过1个'))
           return
         }
         this.formDataO.RoutingCenterAsgmt = data
@@ -741,7 +721,7 @@ export default {
         this.putType = val
         if (val == 1) {
           if (!this.formDataR.ProductId) {
-            this.$message.error("请先选择产品")
+            this.$message.error(this.$t('UI.请先选择产品'))
             return
           } else {
             this.isAsgmt = true
@@ -754,7 +734,7 @@ export default {
         this.putType = val
         if (val == 1) {
           if (!this.formDataR.ProductId) {
-            this.$message.error("请先选择产品")
+            this.$message.error(this.$t('UI.请先选择产品'))
             return
           } else {
             this.isAsgmt = true
@@ -783,7 +763,7 @@ export default {
         if (this.formDataR.RoutingType == 1020) {
           let arr = this.AreaWorkCenterList.filter(a => { return a.selectedWorkCenters.length > 0 })
           if (arr.length > 1 || (arr.length == 1 && arr[0].selectedWorkCenters.length > 1)) {
-            this.$message.error("适用生产中心不能超过1个")
+            this.$message.error(this.$t('UI.适用生产中心不能超过1个'))
             return
           }
           this.formDataO.RoutingCenterAsgmtTree = arr
@@ -1019,7 +999,7 @@ export default {
         this.$http.post("/api/ProcessMgmt/GetOperationStepList", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
             let result = JSON.parse(res.data).Collection
-            result = [{ "StepName": "工步1" }, { "StepName": "工步2" }, { "StepName": "工步3" }]
+            result = [{ "StepName": this.$t('UI.工步1') }, { "StepName": this.$t('UI.工步2') }, { "StepName": this.$t('UI.工步3') }]
             this.OperationStepList = result
             resolve(result)
           } else {
@@ -1034,7 +1014,7 @@ export default {
       this.isAsgmt = false
       this.currentNode = ""
       // this.editVisible = true
-      this.dialogName = "新增工步"
+      this.dialogName = this.$t('UI.新增工步')
       this.configType = "Step"
       this.activeName = "WorkCenter";
       this.$nextTick(function () {
@@ -1127,7 +1107,7 @@ export default {
       this.isAsgmt = false
       this.currentNode = ""
       // this.editVisible = true
-      this.dialogName = "新增工序"
+      this.dialogName = this.$t('UI.新增工序')
       this.configType = "Operation"
       this.$nextTick(function () {
         //开始下方的按钮top-top,右侧right,下方bottom,合并节点all
@@ -1266,16 +1246,16 @@ export default {
         if (res.status == 200) {
           let result = JSON.parse(res.data)
           this.formDataO = result
-          this.formDataO.RoutingCenterAsgmt = [{ "WorkCenterName": "生产中心1" }, { "WorkCenterName": "生产中心2" }]
-          this.formDataO.RoutingParamAsgmt = [{ "ParamName": "参数1" }, { "ParamName": "参数2" }]
+          this.formDataO.RoutingCenterAsgmt = [{ "WorkCenterName": this.$t('UI.生产中心1') }, { "WorkCenterName": this.$t('UI.生产中心2') }]
+          this.formDataO.RoutingParamAsgmt = [{ "ParamName": this.$t('UI.参数1') }, { "ParamName": this.$t('UI.参数2') }]
           this.CenterTree = [{
             id: 0,
-            label: "生产中心",
+            label: this.$t('UI.生产中心'),
             children: this.formDataO.RoutingCenterAsgmt
           }]
           this.ParamTree = [{
             id: 0,
-            label: "参数",
+            label: this.$t('UI.参数'),
             children: this.formDataO.RoutingParamAsgmt
           }]
           this.getOperationStepList()
@@ -1286,7 +1266,7 @@ export default {
     },
     clearCache() {
       localStorage.removeItem("Routing")
-      this.$message.success("清除缓存成功");
+      this.$message.success(this.$t('UI.清除缓存成功'));
     },
     saveEdit(type) {
       if (type == 0) {
@@ -1294,7 +1274,7 @@ export default {
         formData.RoutingOperation = JSON.parse(JSON.stringify(this.RoutingOperationList))
         delete formData.RoutingId
         localStorage.setItem("Routing", JSON.stringify(formData))
-        this.$message.success("暂存成功");
+        this.$message.success(this.$t('UI.暂存成功'));
         return
       }
       if (type == 1) {
@@ -1305,37 +1285,37 @@ export default {
         let json = []
         let formData = JSON.parse(JSON.stringify(this.formDataR))
         if (!formData.ProductId) {
-          this.$message.error("请选择产品");
+          this.$message.error(this.$t('UI.请选择产品'));
           return;
         }
         if (!formData.RoutingCode) {
-          this.$message.error("请填写编码");
+          this.$message.error(this.$t('UI.请填写编码'));
           return;
         }
         if (!formData.RoutingName) {
-          this.$message.error("请填写名称");
+          this.$message.error(this.$t('UI.请填写名称'));
           return;
         }
         if (!formData.RoutingDesignNo) {
-          this.$message.error("请填写设计编号");
+          this.$message.error(this.$t('UI.请填写设计编号'));
           return;
         }
         if (!formData.RoutingType) {
-          this.$message.error("请选择类型");
+          this.$message.error(this.$t('UI.请选择类型'));
           return;
         }
         if (!formData.RoutingScope) {
-          this.$message.error("请选择作用范围");
+          this.$message.error(this.$t('UI.请选择作用范围'));
           return;
         }
         if (!formData.RoutingVersion) {
-          this.$message.error("请填写版本");
+          this.$message.error(this.$t('UI.请填写版本'));
           return;
         }
         json = this.getSaveJson(this.RoutingOperationList)
         for (let i = 0; i < json.length; i++) {
           if (!json[i].OperationName) {
-            this.$message.warning("工序名称不能为空")
+            this.$message.warning(this.$t('UI.工序名称不能为空'))
             return
           }
           for (let j = 0; j < json[i].RoutingCenterAsgmt.length; j++) {
@@ -1366,7 +1346,7 @@ export default {
           }
           for (let j = 0; j < json[i].OperationStep.length; j++) {
             if (!json[i].OperationStep[j].StepName) {
-              this.$message.warning("工步名称不能为空")
+              this.$message.warning(this.$t('UI.工步名称不能为空'))
               return
             }
             for (let k = 0; k < json[i].OperationStep[j].RoutingUnitAsgmt.length; k++) {
@@ -1463,12 +1443,12 @@ export default {
         this.$http.post(url1, JSON.stringify(formData)).then(res => {
           doc.edit_loading1 = false
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.Msg_System_Success"));
+            doc.$message.success(doc.$t("UI.保存成功"));
             doc.currentNode = ""
             doc.configType = ""
             if (!formData.RoutingId) {
               doc.formDataR.RoutingId = JSON.parse(res.data)
-              doc.name = "编辑"
+              doc.name = this.$t('UI.编辑')
               localStorage.removeItem("Routing")
             }
             doc.getDetail()
@@ -1685,7 +1665,7 @@ export default {
         this.activeName = "WorkCenter";
         this.currentNode = ""
         this.editVisible = true
-        this.dialogName = "新增工序"
+        this.dialogName = this.$t('UI.新增工序')
         this.configType = "Operation"
         this.$http.get("/api/ProcessMgmt/GetRoutingOperationById?id=" + this.formDataO.OperationId).then(res => {
           if (res.status == 200) {
@@ -1701,7 +1681,7 @@ export default {
         this.activeName = "WorkUnit";
         this.currentNode = ""
         this.editVisible = true
-        this.dialogName = "新增工序"
+        this.dialogName = this.$t('UI.新增工序')
         this.configType = "Step"
         this.$http.get("/api/ProcessMgmt/GetOperationStepById?id=" + item.StepId).then(res => {
           if (res.status == 200) {

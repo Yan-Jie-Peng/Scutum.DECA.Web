@@ -1,31 +1,31 @@
 <template>
   <div>
     <!-- 打印弹出框 -->
-    <el-dialog title="查询条件" v-model="innerVisible" class="dialog-medium" :close-on-click-modal="false" :append-to-body="false">
+    <el-dialog :title="$t('UI.查询条件')" v-model="innerVisible" class="dialog-medium" :close-on-click-modal="false" :append-to-body="false">
       <div class="group-body">
         <div class="group-left">
           <el-icon :size="20">
             <RemoveFilled />
           </el-icon>
           <!-- <el-button icon="el-icon-Close" circle style="width:15px; height: 15px;margin-right:10px" /> -->
-          <div style="margin-left:4px">且</div>
+          <div style="margin-left:4px">{{ $t('UI.且') }}</div>
         </div>
         <div class="group-container">
           <div class="rule-list" v-for="(item1,index1) in ruleList" :key="index1">
             <div class="rule-container">
               <div class="rule-field">
                 <div class="rule-filter">
-                  <el-select v-model="item1.value1" class="m-2" placeholder="请选择" size="large">
+                  <el-select v-model="item1.value1" class="m-2" :placeholder="$t('UI.请选择')" size="large">
                     <el-option v-for="item in options1" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
                 </div>
                 <div class="rule-operator">
-                  <el-select v-model="item1.value2" class="m-2" placeholder="请选择" size="large">
+                  <el-select v-model="item1.value2" class="m-2" :placeholder="$t('UI.请选择')" size="large">
                     <el-option v-for="item in options2" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select>
                 </div>
                 <div class="rule-value">
-                  <el-input v-model="item1.value3" placeholder="请输入文本" />
+                  <el-input v-model="item1.value3" :placeholder="$t('UI.请输入文本')" />
                   <!-- <el-select v-model="item1.value3" multiple placeholder="请选择" class="multi-select">
                     <el-option v-for="item in options2" :key="item.value" :label="item.label" :value="item.value" />
                   </el-select> -->
@@ -34,7 +34,7 @@
                   <el-icon :size="20" @click="deleteRule(index1)">
                     <RemoveFilled />
                   </el-icon>
-                  <el-checkbox v-model="item1.checked1" label="外露" size="large" />
+                  <el-checkbox v-model="item1.checked1" :label="$t('UI.外露')" size="large" />
                 </div>
               </div>
             </div>
@@ -52,8 +52,8 @@
       </div>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="submitPrint" class='dialog-footer-sure' :loading="loading_edit">确 定</el-button>
-          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>取 消</el-button>
+          <el-button @click="submitPrint" class='dialog-footer-sure' :loading="loading_edit">{{ $t('UI.确 定') }}</el-button>
+          <el-button @click="innerVisible = false" class='dialog-footer-cancel'>{{ $t('UI.取 消') }}</el-button>
         </span>
       </template>
 

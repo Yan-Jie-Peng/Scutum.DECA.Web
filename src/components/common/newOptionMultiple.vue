@@ -11,9 +11,9 @@
         <li @click="getvalue(index,item)" v-for="(item,index) in newOptionData" :key="item.index" :class="modelValue.indexOf(item[value])>-1?'checked':''">{{ labelText(item) }}</li>
       </ul>
       <ul v-else>
-        <li>暂无数据</li>
+        <li>{{ $t('UI.暂无数据') }}</li>
       </ul>
-      <div class="sure" @click="sureClick">确定</div>
+      <div class="sure" @click="sureClick">{{ $t('UI.确定') }}</div>
 
     </div>
   </div>
@@ -118,7 +118,7 @@ export default {
     optionData: {
       type: Array,
       default: function () {
-        return [{ label: "无", value: "" }]
+        return [{ label: this.$t('UI.无'), value: "" }]
       }
     }
   },

@@ -11,32 +11,30 @@
               </el-select>
             </div> -->
             <div class="t-search-out2">
-              <el-date-picker style="width:400px !important" v-model="searchData.DataRangeList" type="datetimerange" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" range-separator="至" start-placeholder="开始时间" end-placeholder="结束时间">
+              <el-date-picker style="width:400px !important" v-model="searchData.DataRangeList" type="datetimerange" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')">
               </el-date-picker>
             </div>
-            <div class="t-refresh-out" @click="refreshSearch">
-              查询
-            </div>
+            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </el-row>
         </div>
       </div>
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+70 + 'px' }">
         <el-table stripe :height="$store.state.maxTableHeight+70" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.Ctl_NO_Title')">
+          <el-table-column :label="$t('UI.序号')">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EnergyAreaName" label="区域">
+          <el-table-column prop="EnergyAreaName" :label="$t('UI.区域')">
           </el-table-column>
-          <el-table-column prop="EnergyName" label="能源介质">
+          <el-table-column prop="EnergyName" :label="$t('UI.能源介质')">
           </el-table-column>
-          <el-table-column prop="MeterName" label="仪表">
+          <el-table-column prop="MeterName" :label="$t('UI.仪表')">
           </el-table-column>
-          <el-table-column prop="StartValue" label="起始值">
+          <el-table-column prop="StartValue" :label="$t('UI.起始值')">
           </el-table-column>
-          <el-table-column prop="EndValue" label="结束值">
+          <el-table-column prop="EndValue" :label="$t('UI.结束值')">
           </el-table-column>
-          <el-table-column prop="Difference" label="能耗值">
+          <el-table-column prop="Difference" :label="$t('UI.能耗值')">
           </el-table-column>
           <!-- <el-table-column prop="UnitName" label="单位">
           </el-table-column> -->
@@ -159,14 +157,14 @@ export default {
             let aoa = []
             aoa = [
               [
-                this.$store.state.SystemName != 'FuChanWu' ? '酒库' : '车间',
-                this.$store.state.SystemName != 'FuChanWu' ? '库区' : '区域',
-                "能源介质",
-                "仪表",
-                "起始值",
-                "结束值",
-                "能耗值",
-                "单位",
+                this.$store.state.SystemName != 'FuChanWu' ? this.$t('UI.酒库') : this.$t('UI.车间'),
+                this.$store.state.SystemName != 'FuChanWu' ? this.$t('UI.库区') : this.$t('UI.区域'),
+                this.$t('UI.能源介质'),
+                this.$t('UI.仪表'),
+                this.$t('UI.起始值'),
+                this.$t('UI.结束值'),
+                this.$t('UI.能耗值'),
+                this.$t('UI.单位'),
               ],
             ];
 
@@ -188,7 +186,7 @@ export default {
             }
             var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
             let excelNmae =
-              "仪表计量" +
+              this.$t('UI.仪表计量') +
               this.$moment(Date.now()).format("YYYYMMDDHHmmss") +
               ".xlsx";
             this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);

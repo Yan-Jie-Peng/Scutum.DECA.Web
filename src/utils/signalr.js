@@ -25,14 +25,14 @@ if (window.global_config && window.global_config.VUE_APP_Signal) {
 async function start() {
   try {
     await signal.start().then(() => {
-      console.log("已连接");
+      console.log(i18n.global.t('UI.已连接'));
 
     }).catch(e => {
-      console.log("连接失败1");
+      console.log(i18n.global.t('UI.连接失败1'));
       restart()
     })
   } catch (err) {
-    console.log("连接失败2");
+    console.log(i18n.global.t('UI.连接失败2'));
     restart()
   }
 }
@@ -47,7 +47,7 @@ async function start() {
 //   // }
 // })
 function restart() {
-  console.log('重新连接..')
+  console.log(i18n.global.t('UI.重新连接..'))
   bus.$emit('signalrBad')
   let doc = this
   if (timerS) {

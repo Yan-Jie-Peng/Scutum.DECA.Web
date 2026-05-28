@@ -2,33 +2,33 @@
   <div class="gantt-container container" @click="handleBackgroundClick">
     <!-- <div class="t-search-box" style="margin-bottom:10px;overflow: auto;">
         <div class="t-search-input-box t-search-input-box-2-btn " style="min-width:1280px;"> -->
-    <SearchToolbar title="排产排程" :show-quick="false" :show-query="false" :show-refresh="false" style="margin-bottom: 10px;">
+    <SearchToolbar :title="$t('UI.排产排程')" :show-quick="false" :show-query="false" :show-refresh="false" style="margin-bottom: 10px;">
       <template #title>
         <div class='type-container'>
           <div @click="changeType('chart')" :class="showType=='chart'? 'type-content current-type':'type-content'" style="border-top-left-radius:4px;border-bottom-left-radius: 4px;">
-            <i class="scutum-gantetu scutumfont"></i>图表视图
+            <i class="scutum-gantetu scutumfont"></i>{{ $t('UI.图表视图') }}
           </div>
           <div @click="changeType('list')" :class="showType=='list'? 'type-content current-type':'type-content'" style="border-top-right-radius:4px;border-bottom-right-radius: 4px;">
-            <i class="scutum-yewubaobiao scutumfont"></i>列表视图
+            <i class="scutum-yewubaobiao scutumfont"></i>{{ $t('UI.列表视图') }}
           </div>
         </div>
         <template v-if="showType=='chart'">
           <div class='split-line'>|</div>
-          <div @click="toggleSidebar('manual')" v-show="sidebarMode != 'auto'" :type="sidebarMode === 'manual' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'manual' ? '退出手动排产' : '手动排产' }}</div>
+          <div @click="toggleSidebar('manual')" v-show="sidebarMode != 'auto'" :type="sidebarMode === 'manual' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'manual' ?  $t('UI.退出手动排产') : $t('UI.手动排产')}}</div>
 
           <el-popover trigger="hover" :disabled="sidebarMode === 'auto'||DisabledBtn(suffix+'Add')">
             <template #reference>
-              <div v-show="sidebarMode != 'manual'" @click="toggleSidebar('auto',1)" :type="sidebarMode === 'auto' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'auto' ? '退出自动排产' : '自动排产' }}</div>
+              <div v-show="sidebarMode != 'manual'" @click="toggleSidebar('auto',1)" :type="sidebarMode === 'auto' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'auto' ? $t('UI.退出自动排产') : $t('UI.自动排产') }}</div>
             </template>
             <div style="margin-bottom:10px">
-              <el-button link @click="toggleSidebar('auto')">新增排产</el-button>
+              <el-button link @click="toggleSidebar('auto')">{{ $t('UI.新增排产') }}</el-button>
             </div>
             <div>
-              <el-button link @click="showProPlan()">排产历史</el-button>
+              <el-button link @click="showProPlan()">{{ $t('UI.排产历史') }}</el-button>
             </div>
           </el-popover>
-          <div v-if="sidebarMode === 'manual'" @click="resetWorkOrder" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> 一键重排</div>
-          <div v-if="sidebarMode === 'manual'" @click="saveChangedWorkOrder" :type="Object.keys(changedWorkOrdersMap || {}).length > 0 ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> 保存排产</div>
+          <div v-if="sidebarMode === 'manual'" @click="resetWorkOrder" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.一键重排') }}</div>
+          <div v-if="sidebarMode === 'manual'" @click="saveChangedWorkOrder" :type="Object.keys(changedWorkOrdersMap || {}).length > 0 ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.保存排产') }}</div>
         </template>
 
       </template>
@@ -36,10 +36,10 @@
         <el-row class="t-search-container" v-if="showType=='chart'">
           <div style='display: flex;    align-items: center;'>
             <el-checkbox-group class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">等待中</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">待生产</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">进行中</el-checkbox>
-              <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">已挂起</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
+              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+              <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="split-line">|</div>
@@ -63,17 +63,14 @@
           </label> -->
 
           <label class="filter-toggle">
-            <input type="checkbox" v-model="showAllLines"> 显示全部产线
+            <input type="checkbox" v-model="showAllLines"> {{ $t('UI.显示全部产线') }}
           </label>
 
           <div class="t-search-out2">
-            <el-date-picker style="width:290px" v-model="DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始开始" end-placeholder="结束日期" :clearable="false" @change="onDateChange">
+            <el-date-picker style="width:250px" v-model="DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始开始')" :end-placeholder="$t('UI.结束日期')" :clearable="false" @change="onDateChange">
             </el-date-picker>
           </div>
-
-          <div class="t-refresh-out" @click="refreshData">
-            查询
-          </div>
+          <div class="t-refresh-out" @click="refreshData">{{ $t('UI.查询') }}</div>
         </el-row>
 
       </template>
@@ -84,7 +81,7 @@
       <!-- 图表视图 -->
       <div class="gantt-area" ref="ganttArea">
         <div class="gantt-header">
-          <div class="line-header">区域 / 生产中心</div>
+          <div class="line-header">{{ $t('UI.区域 / 生产中心') }}</div>
 
           <div class="time-header-container">
             <div class="time-header-top">
@@ -154,26 +151,26 @@
             <div class="section-title">
               <div class="title-left" style="cursor:pointer" @click="showWorkOrder">
                 <span class="title-bar"></span>
-                <span>待排工单</span>
+                <span>{{ $t('UI.待排工单') }}</span>
                 <i class="scutumfont scutum-xiala2" v-if="visibleWorkOrder" style="margin-left:5px;font-size:10px;color: #999;"></i>
                 <i class="scutumfont scutum-xiala1" v-else style="margin-left:5px;font-size:10px;color: #999;"></i>
               </div>
 
             </div>
             <div class="sidebar-search" v-if="visibleWorkOrder">
-              <el-input placeholder="工单号 | 产品" v-model="searchInput0" clearable> </el-input>
-              <el-button class="btn-search" @click="GetUnscheduledWorkOrder">搜索</el-button>
+              <el-input :placeholder="$t('UI.工单号 | 产品')" v-model="searchInput0" clearable> </el-input>
+              <el-button class="btn-search" @click="GetUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
             </div>
             <div class="task-list auto-order-list" v-show="visibleWorkOrder" v-loading="loadingWorkOrder">
               <div v-for="order in allUnscheduledWorkOrders" :key="order.id">
                 <div class="auto-order-card" v-if="order.WorkOrderUnscheduledList[0]&& !isItemScheduled(order.WorkOrderUnscheduledList[0], order) ">
-                  <div class="card-header">工单号: {{ order.WorkOrderNo }}</div>
+                  <div class="card-header">{{ $t('UI.工单号') }}: {{ order.WorkOrderNo }}</div>
                   <div class="card-body">
-                    <div class="row">开始时间：{{ $moment(order.StartDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
-                    <div class="row">结束时间：{{ $moment(order.EndDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
-                    <div class="row">产品规格： {{ order.ProductModelNo }}</div>
+                    <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.StartDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                    <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.EndDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                    <div class="row">{{ $t('UI.产品规格') }}： {{ order.ProductModelNo }}</div>
                     <div class="row" style="margin-bottom: 8px;">
-                      工单状态：
+                      {{ $t('UI.工单状态') }}
                       <span class="status-badge" :style="{ background: taskStatuses[order.WorkOrderStatus]?.color || taskStatuses['100'].color }">
                         {{ taskStatuses[order.WorkOrderStatus]?.statusName || order.WorkOrderStatus }}
                       </span>
@@ -188,13 +185,13 @@
                             </div>
                           </template>
                           <div>
-                            安装时间：{{ getDHM(process.SetupTime )}}
+                            {{ $t('UI.安装时间') }}：{{ getDHM(process.SetupTime )}}
                           </div>
                           <div>
-                            生产时间：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
+                            {{ $t('UI.生产时间') }}：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
                           </div>
                           <div>
-                            卸装时间：{{ getDHM(process.TeardownTime) }}
+                            {{ $t('UI.卸装时间') }}：{{ getDHM(process.TeardownTime) }}
                           </div>
                         </el-popover>
 
@@ -204,16 +201,16 @@
                 </div>
 
               </div>
-              <div v-show="allUnscheduledWorkOrders.length==0" class="no-data">暂无数据</div>
+              <div v-show="allUnscheduledWorkOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
             </div>
           </template>
 
           <!-- 待排订单 -->
-          <template v-if="true">
+          <template v-if="false">
             <div class="section-title">
               <div class="title-left" @click="showMfgOrder" style="cursor:pointer">
                 <span class="title-bar"></span>
-                <span>待排订单</span>
+                <span>{{ $t('UI.待排订单') }}</span>
                 <i class="scutumfont scutum-xiala2" v-if="visibleMfgOrder" style="margin-left:5px;font-size:10px;color: #999;"></i>
                 <i class="scutumfont scutum-xiala1" v-else style="margin-left:5px;font-size:10px;color: #999;"></i>
               </div>
@@ -221,16 +218,16 @@
               </div>
             </div>
             <div class="sidebar-search" v-if="visibleMfgOrder">
-              <el-input placeholder="订单号 | 产品" v-model="searchInput1" clearable> </el-input>
-              <el-button class="btn-search" @click="GetUnscheduledMfgOrder">搜索</el-button>
+              <el-input :placeholder="$t('UI.订单号 | 产品')" v-model="searchInput1" clearable> </el-input>
+              <el-button class="btn-search" @click="GetUnscheduledMfgOrder">{{ $t('UI.搜索') }}</el-button>
             </div>
 
             <div class="task-list auto-order-list" v-loading="loading1" v-show="visibleMfgOrder">
               <div class="auto-order-card" v-for="order in allUnscheduledMfgOrders" :key="order.id" v-show="hasUnscheduledProcesses(order)">
-                <div class="card-header">订单号: {{ order.MfgOrderNo }}</div>
+                <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
                 <div class="card-body">
-                  <div class="row">产品名称: {{ order.ProductName }}</div>
-                  <div class="row">产品规格: {{ order.ProductModelNo }}</div>
+                  <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
+                  <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
                   <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD") }}</div>
 
                   <div class="process-grid">
@@ -244,13 +241,13 @@
                           </div>
                         </template>
                         <div>
-                          安装时间：{{ getDHM(process.SetupTime )}}
+                          {{ $t('UI.安装时间') }}：{{ getDHM(process.SetupTime )}}
                         </div>
                         <div>
-                          生产时间：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
+                          {{ $t('UI.生产时间') }}：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
                         </div>
                         <div>
-                          卸装时间：{{ getDHM(process.TeardownTime) }}
+                          {{ $t('UI.卸装时间') }}：{{ getDHM(process.TeardownTime) }}
                         </div>
                       </el-popover>
 
@@ -259,7 +256,7 @@
                 </div>
               </div>
 
-              <div v-show="allUnscheduledMfgOrders.length==0" class="no-data">暂无数据</div>
+              <div v-show="allUnscheduledMfgOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
             </div>
           </template>
 
@@ -268,23 +265,23 @@
         <div class="sidebar-inner auto-schedule-sidebar" v-if="sidebarMode === 'auto'">
 
           <div class="section-title">
-            <div class="title-left"><span class="title-bar"></span>排产订单</div>
+            <div class="title-left"><span class="title-bar"></span>{{ $t('UI.排产订单') }}</div>
             <div class="title-right">
-              <el-tooltip placement="top" effect="dark" content="选择订单">
+              <el-tooltip placement="top" effect="dark" :content="$t('UI.选择订单')">
                 <i class="scutum-tianjia scutumfont" style="cursor:pointer;font-size: 20px;font-weight: normal;" @click="showMO"></i>
               </el-tooltip>
             </div>
           </div>
           <div class="sidebar-search">
-            <el-input placeholder="排产计划号" v-model="ProdPlanNo"> </el-input>
+            <el-input :placeholder="$t('UI.排产计划号')" v-model="ProdPlanNo"> </el-input>
           </div>
 
           <div class="task-list auto-order-list">
             <div class="auto-order-card" v-for="order in unscheduledOrders" :key="'auto-'+order.id">
-              <div class="card-header">订单号: {{ order.MfgOrderNo }}</div>
+              <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
               <div class="card-body">
-                <div class="row">产品名称: {{ order.ProductName }}</div>
-                <div class="row">产品规格: {{ order.ProductModelNo }}</div>
+                <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
+                <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
                 <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD")  }}</div>
 
                 <div class="process-grid" v-if="order.processes">
@@ -295,11 +292,11 @@
                 </div>
               </div>
             </div>
-            <div v-show="unscheduledOrders.length==0" class="no-data">暂无数据</div>
+            <div v-show="unscheduledOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
           </div>
 
           <div class="section-title">
-            <div class="title-left"><span class="title-bar"></span>排产因子</div>
+            <div class="title-left"><span class="title-bar"></span>{{ $t('UI.排产因子') }}</div>
           </div>
           <div class="factor-list">
             <div v-for="factor in scheduleFactors" :key="factor.id" class="factor-item" :class="{ 'is-selected': factor.selected }" @click="toggleFactor(factor)">
@@ -310,8 +307,8 @@
           </div>
 
           <div class="bottom-actions">
-            <div @click="cancelAutoSchedule" class="t-refresh-out0" style="margin-right: 0;width:50%;">撤销</div>
-            <div class="t-refresh-out" @click="doAutoSchedule" style="width:50%">排产</div>
+            <div @click="cancelAutoSchedule" class="t-refresh-out0" style="margin-right: 0;width:50%;">{{ $t('UI.撤销') }}</div>
+            <div class="t-refresh-out" @click="doAutoSchedule" style="width:50%">{{ $t('UI.排产') }}</div>
           </div>
         </div>
 
@@ -320,39 +317,39 @@
     <!-- 列表视图 -->
     <div class="main-content" v-show="showType=='list'">
       <el-table class="el-table" :height="$store.state.maxTableHeight+50" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header">
-        <el-table-column label="区域" prop="AreaName" width="120px">
+        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px">
         </el-table-column>
-        <el-table-column label="生产中心" prop="WorkCenterName" width="120px">
+        <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="120px">
         </el-table-column>
-        <el-table-column label="订单号" prop="MfgOrderNo" width="160px">
+        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="160px">
         </el-table-column>
-        <el-table-column prop="WorkOrderNo" label="工单号" width="160px">
+        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="160px">
         </el-table-column>
-        <el-table-column prop="WorkOrderDate" width="120" label="工单日期" :formatter="DateTimeFormat">
+        <el-table-column prop="WorkOrderDate" width="120" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
         </el-table-column>
-        <el-table-column prop="WorkOrderStatus" width="80" label="状态">
+        <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')">
           <template #default="{row,$index}">
-            <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">等待中</div>
-            <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">待生产</div>
-            <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">进行中</div>
-            <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">已挂起</div>
-            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">已完成</div>
-            <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">已关闭</div>
+            <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+            <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+            <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+            <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
+            <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
-        <el-table-column label="产品名称" prop="ProductName" width="180px">
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" width="180px">
         </el-table-column>
-        <el-table-column label="产品规格" prop="ProductModelNo" width="180px">
+        <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" width="180px">
         </el-table-column>
-        <el-table-column label="工序" prop="OperationName">
+        <el-table-column :label="$t('UI.工序')" prop="OperationName">
         </el-table-column>
-        <el-table-column label="数量" prop="Qty">
+        <el-table-column :label="$t('UI.数量')" prop="Qty">
         </el-table-column>
-        <el-table-column label="计划开始时间" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
-        <el-table-column label="计划结束时间" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
-        <el-table-column label="工单类型" prop="WorkOrderTypeName" width="120px">
+        <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
           <template #default="{row}">
             {{getWorkOrderType(row)}}
           </template>
@@ -367,14 +364,14 @@
         </span>
       </div>
       <div class="tooltip-body">
-        <div class="tip-row"><span>工单号:</span> {{ hoveredTask.orderNo }}</div>
-        <div class="tip-row"><span>数量:</span> {{ hoveredTask.qty }}</div>
-        <div class="tip-row"><span>产品规格:</span> {{ hoveredTask.originalData.ProductModelNo }}</div>
-        <div class="tip-row"><span>工序:</span> {{ hoveredTask.originalData.OperationName }}</div>
+        <div class="tip-row"><span>{{ $t('UI.工单号') }}</span> {{ hoveredTask.orderNo }}</div>
+        <div class="tip-row"><span>{{ $t('UI.数量') }}</span> {{ hoveredTask.qty }}</div>
+        <div class="tip-row"><span>{{ $t('UI.产品规格') }}</span> {{ hoveredTask.originalData.ProductModelNo }}</div>
+        <div class="tip-row"><span>{{ $t('UI.工序') }}</span> {{ hoveredTask.originalData.OperationName }}</div>
         <div class="tip-row" style="border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-bottom: 10px;"></div>
 
-        <div class="tip-row"><span>开始时间:</span> {{ hoveredTask.startTime }}</div>
-        <div class="tip-row"><span>结束时间:</span> {{ hoveredTask.endTime }}</div>
+        <div class="tip-row"><span>{{ $t('UI.开始时间') }}</span> {{ hoveredTask.startTime }}</div>
+        <div class="tip-row"><span>{{ $t('UI.结束时间') }}</span> {{ hoveredTask.endTime }}</div>
         <!-- <div class="tip-row"><span>安装时间:</span> <strong style="color:#5a81e6">{{ hoveredTask.setupTime || 0 }}</strong> 分钟</div>
         <div class="tip-row"><span>生产时间:</span> <strong style="color:#38c8aa">{{ getProductTime(hoveredTask) }}</strong> 分钟</div>
         <div class="tip-row"><span>卸装时间:</span> <strong style="color:#f39c42">{{ hoveredTask.teardownTime || 0 }}</strong> 分钟</div> -->
@@ -383,26 +380,26 @@
         <!-- <button v-for="action in dropdownActions" :key="action.key" class="action-btn" @click="handleAction(action)">
           {{ action.label }}
         </button> -->
-        <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 删除 </button>
-        <button class="action-btn" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 审核 </button>
-        <button class="action-btn" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 撤审 </button>
-        <button class="action-btn" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 启动 </button>
-        <button class="action-btn" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 挂起 </button>
-        <button class="action-btn" v-show="CompleteVisiable(hoveredTask.originalData)" @click="CompleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 完成 </button>
-        <button class="action-btn" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 关闭 </button>
-        <button class="action-btn" v-show="SplitVisiable(hoveredTask.originalData)" @click="handleSplit(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')"> 拆分 </button>
+        <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.删除') }}</button>
+        <button class="action-btn" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button>
+        <button class="action-btn" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button>
+        <button class="action-btn" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button>
+        <button class="action-btn" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button>
+        <button class="action-btn" v-show="CompleteVisiable(hoveredTask.originalData)" @click="CompleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完成') }}</button>
+        <button class="action-btn" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</button>
+        <button class="action-btn" v-show="SplitVisiable(hoveredTask.originalData)" @click="handleSplit(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</button>
       </div>
       <div class="tooltip-actions" v-show="sidebarMode === 'manual' && hoveredTask.isNewInsert">
         <button class="action-btn" style="color: #f56c6c; border-color: #fbc4c4; background: #fef0f0;" @click="cancelInsertTask(hoveredTask)">
-          取消
+          {{ $t('UI.取消') }}
         </button>
       </div>
     </div>
 
     <div v-if="actionTooltip.show" class="action-tooltip-overlay">
       <div v-if="actionTooltip.isOverlap" class="action-tip" :style="{ left: actionTooltip.centerPx + 'px', top: actionTooltip.topPx + 'px', textAlign: 'left' }">
-        <div v-if="actionTooltip.leftText" style="margin-bottom: 3px; color: #38c8aa;">起: {{ actionTooltip.leftText }}</div>
-        <div v-if="actionTooltip.rightText" style="color: #f39c42;">止: {{ actionTooltip.rightText }}</div>
+        <div v-if="actionTooltip.leftText" style="margin-bottom: 3px; color: #38c8aa;">{{ $t('UI.起') }}: {{ actionTooltip.leftText }}</div>
+        <div v-if="actionTooltip.rightText" style="color: #f39c42;">{{ $t('UI.止') }}: {{ actionTooltip.rightText }}</div>
       </div>
       <template v-else>
         <div v-if="actionTooltip.leftText" class="action-tip" :style="{ left: actionTooltip.leftPx + 'px', top: actionTooltip.topPx + 'px' }">
@@ -416,134 +413,134 @@
 
     <div class="modal-overlay" v-if="showInsertDialog">
       <div class="modal-box">
-        <div class="modal-title">排产信息确认</div>
+        <div class="modal-title">{{ $t('UI.排产信息确认') }}</div>
         <div class="modal-body">
           <!-- 不是待排工单的排产 -->
           <template v-if="!isWorkOrder">
-            <div class="info-row"><span>订单号:</span> {{ pendingInsertData.order.MfgOrderNo }}</div>
-            <div class="info-row"><span>订单时间:</span> {{$moment(pendingInsertData.order.StartDateTime).format("YYYY-MM-DD HH:mm")}} ~ {{ $moment(pendingInsertData.order.EndDateTime).format("YYYY-MM-DD HH:mm") }}</div>
-            <div class="info-row"><span>工序:</span> {{ pendingInsertData.process?pendingInsertData.process.OperationName:'-' }}</div>
-            <div class="info-row"><span>产品名称:</span> {{ pendingInsertData.process?.ProductName }}</div>
-            <div class="info-row"><span>产品规格:</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
-            <div class="info-row"><span>区域/生产中心:</span> {{ pendingInsertData.areaName }}/{{ pendingInsertData.lineName }}</div>
+            <div class="info-row"><span>{{ $t('UI.订单号') }}</span> {{ pendingInsertData.order.MfgOrderNo }}</div>
+            <div class="info-row"><span>{{ $t('UI.订单时间') }}</span> {{$moment(pendingInsertData.order.StartDateTime).format("YYYY-MM-DD HH:mm")}} ~ {{ $moment(pendingInsertData.order.EndDateTime).format("YYYY-MM-DD HH:mm") }}</div>
+            <div class="info-row"><span>{{ $t('UI.工序') }}</span> {{ pendingInsertData.process?pendingInsertData.process.OperationName:'-' }}</div>
+            <div class="info-row"><span>{{ $t('UI.产品名称') }}</span> {{ pendingInsertData.process?.ProductName }}</div>
+            <div class="info-row"><span>{{ $t('UI.产品规格') }}</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
+            <div class="info-row"><span>{{ $t('UI.区域/生产中心') }}:</span> {{ pendingInsertData.areaName }}/{{ pendingInsertData.lineName }}</div>
             <div class="info-row">
-              <span>工单日期:</span>
+              <span>{{ $t('UI.工单日期') }}</span>
               {{ $moment(pendingInsertData.newStartStr).format("YYYY-MM-DD HH:mm") }} ~ {{  $moment(pendingInsertData.newEndStr).format("YYYY-MM-DD HH:mm")  }}
             </div>
             <div class="info-row">
-              <span>工单号:</span>
+              <span>{{ $t('UI.工单号') }}</span>
               <el-input v-model="pendingInsertData.WorkOrderNo" style="width:150px" :clearable="false"></el-input>
             </div>
             <div class="info-row">
-              <span>工单类型:</span>
-              <el-select style="width:150px" v-model="pendingInsertData.WorkOrderTypeId" filterable :clearable="false" :placeholder="$t('UI.Ctl_Select_Title')" @change="changeWorkOrderType">
+              <span>{{ $t('UI.工单类型') }}</span>
+              <el-select style="width:150px" v-model="pendingInsertData.WorkOrderTypeId" filterable :clearable="false" :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
                 <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
               </el-select>
             </div>
             <div class="input-row">
-              <label>排产数量:</label>
+              <label>{{ $t('UI.排产数量') }}</label>
               <el-input-number :min="0" :max="pendingInsertData.UnscheduledQty" :controls="false" class="qty-input" v-model="pendingInsertData.inputQty" @change="changeUnscheduledQty"></el-input-number>
             </div>
           </template>
           <!-- 是待排工单的排产 -->
           <template v-else>
-            <div class="info-row"><span>工单号:</span> {{ pendingInsertData.WorkOrderNo }}</div>
-            <div class="info-row"><span>工序:</span> {{ pendingInsertData.process?.OperationName }}</div>
-            <div class="info-row"><span>产品名称:</span> {{ pendingInsertData.process?.ProductName }}</div>
-            <div class="info-row"><span>产品规格:</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
-            <div class="info-row"><span>区域/生产中心:</span> {{ pendingInsertData.areaName }}/{{ pendingInsertData.lineName }}</div>
+            <div class="info-row"><span>{{ $t('UI.工单号') }}</span> {{ pendingInsertData.WorkOrderNo }}</div>
+            <div class="info-row"><span>{{ $t('UI.工序') }}</span> {{ pendingInsertData.process?.OperationName }}</div>
+            <div class="info-row"><span>{{ $t('UI.产品名称') }}</span> {{ pendingInsertData.process?.ProductName }}</div>
+            <div class="info-row"><span>{{ $t('UI.产品规格') }}</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
+            <div class="info-row"><span>{{ $t('UI.区域/生产中心') }}:</span> {{ pendingInsertData.areaName }}/{{ pendingInsertData.lineName }}</div>
             <div class="info-row">
-              <span>工单日期:</span>
+              <span>{{ $t('UI.工单日期') }}</span>
               {{ $moment(pendingInsertData.newStartStr).format("YYYY-MM-DD HH:mm") }} ~ {{  $moment(pendingInsertData.newEndStr).format("YYYY-MM-DD HH:mm")  }}
             </div>
-            <div class="info-row"><span>排产数量:</span> {{ pendingInsertData?.UnscheduledQty }}</div>
+            <div class="info-row"><span>{{ $t('UI.排产数量') }}</span> {{ pendingInsertData?.UnscheduledQty }}</div>
           </template>
         </div>
         <div class="modal-footer">
-          <el-button class="btn-cancel" @click="cancelInsert">取消</el-button>
-          <el-button class="btn-confirm" @click="confirmInsert" :loading='loadingSave'>确认</el-button>
+          <el-button class="btn-cancel" @click="cancelInsert">{{ $t('UI.取消') }}</el-button>
+          <el-button class="btn-confirm" @click="confirmInsert" :loading='loadingSave'>{{ $t('UI.确认') }}</el-button>
         </div>
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="handleType=='split'?'拆分工单':'生产工单'" v-model="editVisible" :close-on-click-modal="false" top="50px">
+    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="handleType=='split'?$t('UI.拆分工单'):$t('UI.生产工单')" v-model="editVisible" :close-on-click-modal="false" top="50px">
       <div :style="{maxHeight:$store.state.maxTableHeight+'px',overflow:'auto'}" v-loading="loadingEdit">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
             <el-col :span="12">
-              <el-form-item label="工单类型" prop="WorkOrderTypeId">
-                <el-select :disabled="!canEdit" v-model="formData.WorkOrderTypeId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" @change="changeWorkOrderType">
+              <el-form-item :label="$t('UI.工单类型')" prop="WorkOrderTypeId">
+                <el-select :disabled="!canEdit" v-model="formData.WorkOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
                   <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="工单号" prop="WorkOrderNo">
-                <el-input v-model="formData.WorkOrderNo" maxlength="50" style="height:30px;line-height:30px;" :placeholder="$t('UI.Ctl_InputText_Title')" :disabled="!canEdit"></el-input>
+              <el-form-item :label="$t('UI.工单号')" prop="WorkOrderNo">
+                <el-input v-model="formData.WorkOrderNo" maxlength="50" style="height:30px;line-height:30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="工单日期" prop="WorkOrderDate">
-                <el-date-picker v-model="formData.WorkOrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.工单日期')" prop="WorkOrderDate">
+                <el-date-picker v-model="formData.WorkOrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="数量" prop="Qty">
-                <el-input-number :min="0" :max="handleType=='split'?formData.maxQuantity:999999999" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.Ctl_InputNumber_Title')">
+              <el-form-item :label="$t('UI.数量')" prop="Qty">
+                <el-input-number :min="0" :max="handleType=='split'?formData.maxQuantity:999999999" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="生产订单" prop="MfgOrderId">
+              <el-form-item :label="$t('UI.生产订单')" prop="MfgOrderId">
                 <UnscheduledMfgOrderSelect :width="1100" @change="SelectMfgOrder" v-model="formData.MfgOrderId" :name='formData.MfgOrderNo' :disabled="!canEdit||handleType=='split'"></UnscheduledMfgOrderSelect>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="生产中心" prop="WorkCenterId">
-                <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.生产中心')" prop="WorkCenterId">
+                <el-select v-model="formData.WorkCenterId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="(item, index) in filterWorkCenter()" :key="index" :value="item.WorkCenterId" :label=" item.WorkCenterName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
 
             <el-col :span="12">
-              <el-form-item label="产品编码">
+              <el-form-item :label="$t('UI.产品编码')">
                 <el-input v-model="formData.ProductName" disabled></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="产品名称">
+              <el-form-item :label="$t('UI.产品编码')">
                 <el-input v-model="formData.ProductName" disabled></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="产品规格">
+              <el-form-item :label="$t('UI.产品规格')">
                 <el-input v-model="formData.ProductModelNo" disabled></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="工序" prop="OperationId">
-                <el-select v-model="formData.OperationId" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.工序')" prop="OperationId">
+                <el-select v-model="formData.OperationId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="(item, index) in OperationList" :key="index" :value="item.OperationId" :label=" item.OperationName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_WorkOrder_StartDate_Title')" prop="StartDateTime">
-                <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.开始日期')" prop="StartDateTime">
+                <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.Ctl_WorkOrder_EndDate_Title')" prop="EndDateTime">
-                <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.Ctl_InputDate_Title')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.结束日期')" prop="EndDateTime">
+                <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="24">
-              <el-form-item :label="$t('UI.Ctl_Memo_Title')">
-                <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.Ctl_InputMemo_Title')" :disabled="!canEdit"></el-input>
+              <el-form-item :label="$t('UI.备注')">
+                <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
 
@@ -551,16 +548,16 @@
         </el-form>
         <el-tabs v-model="activeNameDtl" v-if="formData.WorkOrderPropItem&&formData.WorkOrderPropItem.length>0">
           <!-- 工单类型下的属性 -->
-          <el-tab-pane label="属性" name="first">
-            <el-table :data="formData.WorkOrderPropItem" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.Nav_System_NoRecord')" header-cell-class-name="table-header" :loading="loadingTab1">
-              <el-table-column prop="WorkOrderPropId" label="属性名称">
+          <el-tab-pane :label="$t('UI.属性')" name="first">
+            <el-table :data="formData.WorkOrderPropItem" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
+              <el-table-column prop="WorkOrderPropId" :label="$t('UI.属性名称')">
                 <template #default="scope">
                   <el-input v-model="scope.row.WorkOrderPropName" disabled></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="WorkOrderPropValue" label="属性值">
+              <el-table-column prop="WorkOrderPropValue" :label="$t('UI.属性值')">
                 <template #default="scope">
-                  <el-select :disabled="!canEdit" v-model="scope.row.WorkOrderPropValue" filterable clearable :placeholder="$t('UI.Ctl_Select_Title')" v-if="scope.row.DataSourceType=='SelectItem'" style="width:100%">
+                  <el-select :disabled="!canEdit" v-model="scope.row.WorkOrderPropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSourceType=='SelectItem'" style="width:100%">
                     <el-option v-for="item in scope.row.WorkOrderPropDict" :key="item.WorkOrderPropDictValue" :value="item.WorkOrderPropDictValue" :label="item.WorkOrderPropDictValue"></el-option>
                   </el-select>
                   <div v-else>
@@ -583,8 +580,8 @@
 
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit&&!loadingEdit" class="dialog-footer-sure">{{ $t("UI.Func_Save_Title") }}</el-button>
-          <el-button @click="editVisible = false;" class="dialog-footer-cancel">{{ $t("UI.Func_Cancel_Title") }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit&&!loadingEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false;" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -629,8 +626,8 @@ export default {
 
       // 侧边栏模式：'' (关闭) | 'manual' (手动拖拽排产) | 'auto' (自动排产)
       sidebarMode: '',
-      scales: ['日', '时'], // 视图层级选项
-      currentScale: '日', // 当前视图层级
+      scales: [this.$t('UI.日'), this.$t('UI.时')], // 视图层级选项
+      currentScale: this.$t('UI.日'), // 当前视图层级
 
       // 甘特图整体时间范围控制，决定了画布的绝对边界
       DataRangeList: [moment().format('YYYY-MM-DD'), moment().add(10, 'days').format('YYYY-MM-DD')],
@@ -645,12 +642,12 @@ export default {
       // ===== 核心业务：状态字典 =====
       // blockOverlap：决定该状态的订单是否作为物理障碍物（阻止其他订单重叠）
       taskStatuses: {
-        '100': { status: '100', statusName: '等待中', color: 'var(--color-status-orange)', blockOverlap: true },     // 橙色
-        '200': { status: '200', statusName: '待生产', color: 'var(--color-status-purple)', blockOverlap: true },    // 紫色
-        '210': { status: '210', statusName: '进行中', color: 'var(--color-status-green)', blockOverlap: true },     // 绿色 (绝对占用机台)
-        '220': { status: '220', statusName: '暂停中', color: 'var(--color-status-yellow)', blockOverlap: true },     // 黄色 (绝对占用机台)
-        '300': { status: '300', statusName: '已完成', color: 'var(--color-status-blue)', blockOverlap: false },    // 蓝色
-        '400': { status: '400', statusName: '已关闭', color: 'var(--color-status-gray)', blockOverlap: false }     // 灰色
+        '100': { status: '100', statusName: this.$t('UI.等待中'), color: 'var(--color-status-orange)', blockOverlap: true },     // 橙色
+        '200': { status: '200', statusName: this.$t('UI.待生产'), color: 'var(--color-status-purple)', blockOverlap: true },    // 紫色
+        '210': { status: '210', statusName: this.$t('UI.进行中'), color: 'var(--color-status-green)', blockOverlap: true },     // 绿色 (绝对占用机台)
+        '220': { status: '220', statusName: this.$t('UI.暂停中'), color: 'var(--color-status-yellow)', blockOverlap: true },     // 黄色 (绝对占用机台)
+        '300': { status: '300', statusName: this.$t('UI.已完成'), color: 'var(--color-status-blue)', blockOverlap: false },    // 蓝色
+        '400': { status: '400', statusName: this.$t('UI.已关闭'), color: 'var(--color-status-gray)', blockOverlap: false }     // 灰色
       },
 
       // 产线树形结构数据源
@@ -707,12 +704,12 @@ export default {
 
       // 操作下拉菜单项
       dropdownActions: [
-        { key: '100', label: '设为创建' },
-        { key: '200', label: '设为待生产' },
-        { key: '210', label: '设为进行中' },
-        { key: '220', label: '设为暂停' },
-        { key: '300', label: '设为已完成' },
-        { key: '400', label: '设为关闭' }
+        { key: '100', label: this.$t('UI.设为创建') },
+        { key: '200', label: this.$t('UI.设为待生产') },
+        { key: '210', label: this.$t('UI.设为进行中') },
+        { key: '220', label: this.$t('UI.设为暂停') },
+        { key: '300', label: this.$t('UI.设为已完成') },
+        { key: '400', label: this.$t('UI.设为关闭') }
       ],
 
       resizeState: { isResizing: false, direction: null, task: null, startX: 0, originalStartTime: null, originalEndTime: null, startTrackLeft: 0, trackTop: 0, originalTasks: null },
@@ -732,31 +729,31 @@ export default {
       tableData: [],
       ruleForm: {
         WorkOrderTypeId: [
-          { required: true, message: "请选择工单类型", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择工单类型'), trigger: "change" }
         ],
         MfgOrderId: [
-          { required: true, message: "请选择生产订单", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产订单'), trigger: "change" }
         ],
         ProductId: [
-          { required: true, message: "请选择产品", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
         ],
         Qty: [
-          { required: true, message: "请填写数量", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
         ],
         WorkCenterId: [
-          { required: true, message: "请选择生产中心", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         AreaId: [
-          { required: true, message: "请选择区域", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
         WorkOrderDate: [
-          { required: true, message: "请填写工单日期", trigger: "change" }
+          { required: true, message: this.$t('UI.请填写工单日期'), trigger: "change" }
         ],
         StartDateTime: [
-          { required: true, message: "请选择开始时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
         EndDateTime: [
-          { required: true, message: "请选择结束时间", trigger: "change" }
+          { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ]
       },
       // 用于在本地暂存所有被拖拽/拉伸修改过的数据，键名为 WorkOrderId
@@ -799,10 +796,10 @@ export default {
   },
   beforeRouteLeave(to, from, next) {
     if (Object.keys(this.changedWorkOrdersMap || {}).length > 0) {
-      this.$confirm("您有修改的数据未保存，是否保存？", "提示", {
+      this.$confirm(this.$t('UI.您有修改的数据未保存，是否保存？'), this.$t('UI.提示'), {
         distinguishCancelAndClose: true,
-        confirmButtonText: "保存并离开",
-        cancelButtonText: "不保存并离开",
+        confirmButtonText: this.$t('UI.保存并离开'),
+        cancelButtonText: this.$t('UI.不保存并离开'),
         type: "warning"
       }).then(() => {
         // 点击“保存并离开”
@@ -1080,10 +1077,10 @@ export default {
       // ★ 核心拦截：如果当前处于手动模式，且准备退出或切换到其他模式
       if (this.sidebarMode === 'manual' && (mode !== 'manual' || this.sidebarMode === mode)) {
         if (Object.keys(this.changedWorkOrdersMap || {}).length > 0) {
-          this.$confirm("您有修改的数据未保存，是否保存？", "提示", {
+          this.$confirm(this.$t('UI.您有修改的数据未保存，是否保存？'), this.$t('UI.提示'), {
             distinguishCancelAndClose: true,
-            confirmButtonText: "保存并退出",
-            cancelButtonText: "不保存并退出",
+            confirmButtonText: this.$t('UI.保存并退出'),
+            cancelButtonText: this.$t('UI.不保存并退出'),
             type: "warning"
           }).then(() => {
             // 1. 点击“保存并退出”：先调统一保存，成功后再关闭侧边栏
@@ -1137,6 +1134,7 @@ export default {
 
     // 手动排产：获取待排产订单 API
     GetUnscheduledMfgOrder() {
+      return //蓝天去掉
       this.loading1 = true;
       var sortFilter = {
         sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }],
@@ -1148,7 +1146,6 @@ export default {
         this.loading1 = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
-          console.log(JSON.parse(res.data))
           let arr = []
           result.forEach(item => {
             item.WorkOrderUnscheduledList = item.WorkOrderUnscheduledList.filter(a => {
@@ -1293,7 +1290,7 @@ export default {
       }
       this.$http.post("/api/Aps/GenerateProdPlan", JSON.stringify(saveData)).then(res => {
         if (res.status == 200) {
-          this.$message.success("排产成功 ");
+          this.$message.success(this.$t('UI.排产成功'));
           this.getWorkOrderData()
           this.cancelAutoSchedule()
 
@@ -1332,10 +1329,10 @@ export default {
     //查询数据
     refreshData() {
       if (Object.keys(this.changedWorkOrdersMap || {}).length > 0) {
-        this.$confirm("您有修改的数据未保存，是否保存？", "提示", {
+        this.$confirm(this.$t('UI.您有修改的数据未保存，是否保存？'), this.$t('UI.提示'), {
           distinguishCancelAndClose: true,
-          confirmButtonText: "保存并刷新",
-          cancelButtonText: "不保存并刷新",
+          confirmButtonText: this.$t('UI.保存并刷新'),
+          cancelButtonText: this.$t('UI.不保存并刷新'),
           type: "warning"
         }).then(() => {
           // 点击“保存并刷新” -> 调用保存接口，接口成功后会自动执行 doRefresh
@@ -1509,13 +1506,13 @@ export default {
 
       const bottomCols = []; let current = start.clone();
       switch (this.currentScale) {
-        case '日':
+        case this.$t('UI.日'):
           while (current.isSameOrBefore(end, 'day')) {
             bottomCols.push({ label: current.format('DD'), startTs: current.valueOf(), endTs: current.clone().add(1, 'day').valueOf(), parentLabel: current.format('YYYY年 MM月') });
             current.add(1, 'day');
           }
           break;
-        case '时':
+        case this.$t('UI.时'):
           while (current.isSameOrBefore(end, 'hour')) {
             bottomCols.push({ label: current.format('HH:00'), startTs: current.valueOf(), endTs: current.clone().add(1, 'hour').valueOf(), parentLabel: current.format('YYYY-MM-DD') });
             current.add(1, 'hour');
@@ -1657,7 +1654,7 @@ export default {
         }
 
         // 3. 大颗粒度吸附（按天）
-        if (this.snapToDay && this.currentScale !== '时') {
+        if (this.snapToDay && this.currentScale !== this.$t('UI.时')) {
           let hm = this.$moment(startTs);
           if (hm.hour() >= 12) hm.add(1, 'day');
           hm.startOf('day');
@@ -1744,7 +1741,7 @@ export default {
 
       // 落地业务防呆校验 (侧边栏新排产绝对拦截，内部拖拽受 limitCurrentTime 控制)
       if ((isFromSidebar || this.limitCurrentTime) && newStartMoment.isBefore(this.$moment().format("YYYY-MM-DD"))) {
-        this.$message.warning("开始日期不得小于当前时间")
+        this.$message.warning(this.$t('UI.开始日期不得小于当前时间'))
         return
         this.onDragEnd();
       }
@@ -1803,7 +1800,7 @@ export default {
       } else {
         const task = this.scheduledTasks.find(t => t.id === this.dragState.item.id);
         if (this.checkOverlap(lineId, newStartStr, newEndStr, task.id)) {
-          this.$message.warning("当前位置的时间长度不够，无法保存")
+          this.$message.warning(this.$t('UI.当前位置的时间长度不够，无法保存'))
           this.onDragEnd(); return;
         }
 
@@ -1824,7 +1821,7 @@ export default {
         // 不再立刻调接口，而是存入本地变量
         let mapKey = saveData.WorkOrderId || task.id;
         this.changedWorkOrdersMap[mapKey] = saveData;
-        // this.$message.success("工单移动已暂存");
+        //  this.$message.success("工单移动已暂存");
 
         // ★ 注意：因为不调接口刷新页面了，必须在这里手动结束拖动并更新视图
         this.generateTimeColumns(false);
@@ -1848,15 +1845,15 @@ export default {
       // 1. 弹窗必填验证 (如果是待排订单)
       if (!this.isWorkOrder) {
         if (!this.pendingInsertData.WorkOrderNo) {
-          this.$message.warning("请输入工单号")
+          this.$message.warning(this.$t('UI.请输入工单号'))
           return
         }
         if (!this.pendingInsertData.WorkOrderTypeId) {
-          this.$message.warning("请选择工单类型")
+          this.$message.warning(this.$t('UI.请选择工单类型'))
           return
         }
         if (this.pendingInsertData.inputQty <= 0) {
-          this.$message.warning("排产数量必须大于0")
+          this.$message.warning(this.$t('UI.排产数量必须大于0'))
           return
         }
       }
@@ -1900,7 +1897,7 @@ export default {
 
       // 当算出来的需求时间大于图表上的空隙时，触发拦截
       if (requiredSeconds > availableSeconds) {
-        this.$message.warning("当前位置时间长度不够，排产重叠！")
+        this.$message.warning(this.$t('UI.当前位置时间长度不够，排产重叠！'))
         return;
       }
 
@@ -1954,7 +1951,7 @@ export default {
         orderNo: saveData.WorkOrderNo,
         startTime: start,
         endTime: EndDateTime,
-        name: (process && process.OperationName) || (process && process.ProductName) || "未知工序",
+        name: (process && process.OperationName) || (process && process.ProductName) || this.$t('UI.未知工序'),
         qty: Number(this.pendingInsertData.inputQty) || 0,
         status: saveData.WorkOrderStatus,
         draggable: true,
@@ -1967,7 +1964,7 @@ export default {
       // ★ 强制解除原数组的引用，重新生成一个新数组赋予 scheduledTasks，100% 触发 Vue 的视图更新
       this.scheduledTasks = [...this.scheduledTasks, newTask];
 
-      // this.$message.success("排产已暂存");
+      //  this.$message.success("排产已暂存");
 
       // 重绘网格以触发渲染
       this.generateTimeColumns(false);
@@ -1996,9 +1993,9 @@ export default {
     // },
     // ★ 新增：取消刚从侧边栏拖拽过来的排产数据
     cancelInsertTask(task) {
-      this.$confirm("确定要取消这条排产数据吗？", "提示", {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+      this.$confirm(this.$t('UI.确定要取消这条排产数据吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
         type: "warning"
       }).then(() => {
         // 1. 从甘特图的视图数据中彻底剔除这条记录
@@ -2014,7 +2011,7 @@ export default {
 
         // 4. 重绘网格，强制刷新
         this.generateTimeColumns(false);
-        //  this.$message.success("已取消该排产，数据已退回右侧列表");
+        // this.$message.success("已取消该排产，数据已退回右侧列表");
       }).catch(() => { });
     },
     // ==================== 拉伸尺寸系统 (Resize) ====================
@@ -2082,7 +2079,7 @@ export default {
         newStartPx = Math.max(0, Math.min(newStartPx, trackWidth));
         newStart = this.pxToTime(newStartPx);
 
-        if (this.snapToDay && this.currentScale !== '时') {
+        if (this.snapToDay && this.currentScale !== this.$t('UI.时')) {
           if (newStart.hour() >= 12) newStart.add(1, 'day');
           newStart.startOf('day');
           newStart.hour(this.resizeState.originalStartTime.hour())
@@ -2131,12 +2128,12 @@ export default {
 
         // 拉伸落地校验 (受 limitCurrentTime 控制)
         if (this.limitCurrentTime && moment(task.startTime).isBefore(moment())) {
-          this.$message.warning("开始日期不得小于当前时间")
+          this.$message.warning(this.$t('UI.开始日期不得小于当前时间'))
           task.startTime = oS;
           task.endTime = oE;
         } else if (task.startTime !== oS || task.endTime !== oE) {
           if (this.checkOverlap(task.lineId, task.startTime, task.endTime, task.id)) {
-            this.$message.warning("当前位置的时间长度不够，无法保存")
+            this.$message.warning(this.$t('UI.当前位置的时间长度不够，无法保存'))
             task.startTime = oS; task.endTime = oE;
           } else {
             let saveData = this.resizeState.task.originalData
@@ -2146,7 +2143,7 @@ export default {
             // this.saveWorkOrder(saveData)
             let mapKey = saveData.WorkOrderId || task.id;
             this.changedWorkOrdersMap[mapKey] = saveData;
-            //  this.$message.success("工单时间调整已暂存");
+            //   this.$message.success("工单时间调整已暂存");
           }
         }
 
@@ -2208,7 +2205,7 @@ export default {
     // 操作菜单选项的分发处理
     handleAction(actionObj) {
       const task = this.hoveredTask;
-      if (actionObj.key === '拆单') alert('触发了拆单弹窗逻辑...');
+      if (actionObj.key === this.$t('UI.拆单')) alert(this.$t('UI.触发了拆单弹窗逻辑...'));
       else {
         task.status = actionObj.key;
         // 如果设置为闭环状态，锁死图块禁止拖拽
@@ -2388,7 +2385,7 @@ export default {
     // ★ 1. 修改通用拦截器：传出 skipConfirm 标志位
     interceptAction(callback, actionName) {
       if (Object.keys(this.changedWorkOrdersMap || {}).length > 0) {
-        this.$confirm("您有修改的数据未保存，是否保存？", "提示", {
+        this.$confirm(this.$t('UI.您有修改的数据未保存，是否保存？'), this.$t('UI.提示'), {
           distinguishCancelAndClose: true,
           confirmButtonText: `保存并${actionName}`,
           cancelButtonText: `不保存并${actionName}`,
@@ -2437,7 +2434,7 @@ export default {
         } else {
           doc.$confirmMsg(function () { doApiCall(); });
         }
-      }, "删除");
+      }, this.$t('UI.删除'));
     },
 
     // 启动
@@ -2448,7 +2445,7 @@ export default {
           var url = '/api/OrderMgmt/StartWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_JobOrder_StartSucess"))
+              doc.$message.success(doc.$t("UI.启动成功"))
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2460,11 +2457,11 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmStart"), this.$t("UI.Msg_System_Notes"), {
-            confirmButtonText: this.$t("UI.Func_Save_Title"), cancelButtonText: this.$t("UI.Func_Cancel_Title"), type: 'warning'
+          this.$confirm(this.$t("UI.启动该单据，是否继续?"), this.$t("UI.提示"), {
+            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
           }).then(() => { doApiCall(); }).catch(() => { });
         }
-      }, "启动");
+      }, this.$t('UI.启动'));
     },
 
     // 审核
@@ -2475,7 +2472,7 @@ export default {
           var url = '/api/OrderMgmt/checkWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CheckSucess"))
+              doc.$message.success(doc.$t("UI.审核成功"))
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2487,11 +2484,11 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmCheck"), this.$t("UI.Msg_System_Notes"), {
-            confirmButtonText: this.$t("UI.Func_Save_Title"), cancelButtonText: this.$t("UI.Func_Cancel_Title"), type: 'warning'
+          this.$confirm(this.$t("UI.审核该单据，是否继续?"), this.$t("UI.提示"), {
+            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
           }).then(() => { doApiCall(); }).catch(() => { });
         }
-      }, "审核");
+      }, this.$t('UI.审核'));
     },
 
     // 撤审
@@ -2502,7 +2499,7 @@ export default {
           var url = '/api/OrderMgmt/uncheckWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_UnCheckSucess"))
+              doc.$message.success(doc.$t("UI.撤销审核成功"))
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2514,11 +2511,11 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm(this.$t("UI.Msg_JobOrder_ConfirmUnCheck"), this.$t("UI.Msg_System_Notes"), {
-            confirmButtonText: this.$t("UI.Func_Save_Title"), cancelButtonText: this.$t("UI.Func_Cancel_Title"), type: 'warning'
+          this.$confirm(this.$t("UI.撤审该单据，是否继续?"), this.$t("UI.提示"), {
+            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
           }).then(() => { doApiCall(); }).catch(() => { });
         }
-      }, "撤审");
+      }, this.$t('UI.撤审'));
     },
 
     // 关闭
@@ -2529,7 +2526,7 @@ export default {
           var url = '/api/OrderMgmt/closeWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.Msg_System_CloseSucess"));
+              doc.$message.success(doc.$t("UI.关闭成功"));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2543,7 +2540,7 @@ export default {
         } else {
           doc.$confirmCloseMsg(function () { doApiCall(); });
         }
-      }, "关闭");
+      }, this.$t('UI.关闭'));
     },
 
     // 完成
@@ -2554,7 +2551,7 @@ export default {
           var url = '/api/OrderMgmt/cpltWorkOrder';
           doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
             if (res.status == 200) {
-              doc.$message.success("完成成功");
+              doc.$message.success(this.$t('UI.完成成功'));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2566,11 +2563,11 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm("完成该工单，是否继续", this.$t("UI.Msg_System_Notes"), {
-            confirmButtonText: this.$t("UI.Func_Save_Title"), cancelButtonText: this.$t("UI.Func_Cancel_Title"), type: 'warning'
+          this.$confirm(this.$t('UI.完成该工单，是否继续'), this.$t("UI.提示"), {
+            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
           }).then(() => { doApiCall(); }).catch(() => { });
         }
-      }, "完成");
+      }, this.$t('UI.完成'));
     },
 
     // 挂起
@@ -2581,7 +2578,7 @@ export default {
           var url = '/api/OrderMgmt/suspendWorkOrder?id=' + row.WorkOrderId + "&userId=" + doc.$store.state.UserId + "&isRelease=" + isRelease;
           doc.$http.get(url).then(res => {
             if (res.status == 200) {
-              doc.$message.success("挂起工单成功!");
+              doc.$message.success(doc.$t('UI.挂起工单成功!'));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2600,25 +2597,25 @@ export default {
         } else {
           const state = reactive({ value: 'yes' });
           this.$msgbox({
-            title: '提示',
+            title: this.$t('UI.提示'),
             message: () => h('div', null, [
-              h('p', { style: 'margin-bottom: 10px;' }, '挂起工单,是否释放生产资源？'),
+              h('p', { style: 'margin-bottom: 10px;' }, this.$t('UI.挂起工单,是否释放生产资源？')),
               h(ElRadioGroup, {
                 modelValue: state.value,
                 'onUpdate:modelValue': (val) => { state.value = val; },
               },
-                { default: () => [h(ElRadio, { label: 'yes' }, { default: () => '是' }), h(ElRadio, { label: 'no' }, { default: () => '否' })] }
+                { default: () => [h(ElRadio, { label: 'yes' }, { default: () => this.$t('UI.是') }), h(ElRadio, { label: 'no' }, { default: () => this.$t('UI.否') })] }
               ),
             ]),
             showCancelButton: true,
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
+            confirmButtonText: this.$t('UI.确定'),
+            cancelButtonText: this.$t('UI.取消'),
           }).then(() => {
             let bool = state.value == 'yes' ? true : false;
             doApiCall(bool);
           }).catch(() => { });
         }
-      }, "挂起");
+      }, this.$t('UI.挂起'));
     },
     //拆分工单
     handleSplit(row) {
@@ -2655,7 +2652,7 @@ export default {
             }
           })
         })
-      }, "拆分")
+      }, this.$t('UI.拆分'))
 
 
     },
@@ -2733,7 +2730,7 @@ export default {
             ) >=
             this.$moment(doc.formData.EndDateTime).format("YYYY-MM-DD HH:mm:ss")
           ) {
-            doc.$message.warning("开始日期必须小于结束日期");
+            doc.$message.warning(this.$t('UI.开始日期必须小于结束日期'));
             return false;
           }
           donext()
@@ -2835,7 +2832,7 @@ export default {
       const state = reactive({ selectedTime: this.$moment().format('YYYY-MM-DD HH:mm:ss') });
 
       this.$msgbox({
-        title: '提示',
+        title: this.$t('UI.提示'),
         //         message: () =>
         //           h('div', null, [
         //             h('p', { style: 'margin-bottom: 10px;' }, '选择重排开始时间：'),
@@ -2859,7 +2856,7 @@ export default {
         //           ]),
 
         message: () => h('div', null, [
-          h('p', { style: 'margin-bottom: 10px;' }, '请选择重排起始时间：'),
+          h('p', { style: 'margin-bottom: 10px;' }, this.$t('UI.请选择重排起始时间')),
           h(ElDatePicker, {
             modelValue: state.selectedTime,
             'onUpdate:modelValue': (val) => { state.selectedTime = val; },
@@ -2875,8 +2872,8 @@ export default {
           })
         ]),
         showCancelButton: true,
-        confirmButtonText: '开始重排',
-        cancelButtonText: '取消',
+        confirmButtonText: this.$t('UI.开始重排'),
+        cancelButtonText: this.$t('UI.取消'),
       }).then(() => {
         this.doResetWorkOrder(state.selectedTime);
       }).catch(() => { });
@@ -2970,11 +2967,11 @@ export default {
       });
 
       if (changedCount > 0) {
-        // this.$message.success(`重排成功，已暂存`);
+        //  this.$message.success(`重排成功，已暂存`);
         this.scheduledTasks = [...this.scheduledTasks];
         this.generateTimeColumns(false);
       } else {
-        this.$message.info("当前工单无需重排");
+        this.$message.info(this.$t('UI.当前工单无需重排'));
       }
     },
     // // 一键重排
@@ -3072,7 +3069,7 @@ export default {
       return new Promise((resolve, reject) => {
         let changedList = Object.values(this.changedWorkOrdersMap);
         if (changedList.length === 0) {
-          this.$message.warning("暂无需要保存的排产修改");
+          this.$message.warning(this.$t('UI.暂无需要保存的排产修改'));
           resolve();
           return;
         }
@@ -3081,7 +3078,7 @@ export default {
         this.$http.post("/api/OrderMgmt/SaveWorkOrder", JSON.stringify(changedList)).then(res => {
           this.loadingGantt = false;
           if (res.status == 200) {
-            this.$message.success("排产修改保存成功！");
+            this.$message.success(this.$t('UI.排产修改保存成功！'));
             this.changedWorkOrdersMap = {}; // 保存成功后清空暂存区
             this.$bus.$emit("refreshWorkOrderPlanScheduling");
 
