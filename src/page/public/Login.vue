@@ -747,50 +747,50 @@ export default {
               if (res.status == 200) {
                 this.uploadLicenseFile(resfile, this.formData3.EnterpriseId).then(res1 => {
                   this.$message.success(this.$t('UI.保存成功'))
-                  this.$store.dispatch("getLicense").then(() => {
-                    this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
-                      if (res.status == 200) {
-                        let result = JSON.parse(res.data)
-                        this.EnterpriseInfo = result
-                        //EMS版本建完企业同步建工厂
-                        if (this.$store.state.currentProductEdition == 4) {
-                          let formData = {
-                            EnterpriseId: this.EnterpriseInfo.EnterpriseId,
-                            SiteCode: this.EnterpriseInfo.EnterpriseCode,
-                            SiteName: this.EnterpriseInfo.EnterpriseName,
-                            Memo: ""
-                          }
-                          this.$http.post("/api/FactoryModel/CreateSite", JSON.stringify(formData)).then(res => {
-                            if (res.status == 200) {
-                              this.getSite(this.EnterpriseInfo.EnterpriseId).then(res => {
-                                this.actionStep = 6
-                              })
-                            } else {
-                              doc.$message.error(doc.resMessage(res));
-                            }
-                          });
-                        } else {
-                          this.getSite(this.EnterpriseInfo.EnterpriseId).then(res => {
-                            this.actionStep = 4
-                            this.actionAdmin = 1
-                          })
+                  // this.$store.dispatch("getLicense").then(() => {
+                  this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
+                    if (res.status == 200) {
+                      let result = JSON.parse(res.data)
+                      this.EnterpriseInfo = result
+                      //EMS版本建完企业同步建工厂
+                      if (this.$store.state.currentProductEdition == 4) {
+                        let formData = {
+                          EnterpriseId: this.EnterpriseInfo.EnterpriseId,
+                          SiteCode: this.EnterpriseInfo.EnterpriseCode,
+                          SiteName: this.EnterpriseInfo.EnterpriseName,
+                          Memo: ""
                         }
+                        this.$http.post("/api/FactoryModel/CreateSite", JSON.stringify(formData)).then(res => {
+                          if (res.status == 200) {
+                            this.getSite(this.EnterpriseInfo.EnterpriseId).then(res => {
+                              this.actionStep = 6
+                            })
+                          } else {
+                            doc.$message.error(doc.resMessage(res));
+                          }
+                        });
+                      } else {
+                        this.getSite(this.EnterpriseInfo.EnterpriseId).then(res => {
+                          this.actionStep = 4
+                          this.actionAdmin = 1
+                        })
                       }
-                    })
-                  }).catch(res => {
-                    if (res && Array.isArray(res)) {
-                      if (res[0] && res[0] == 0) {
-                        let str = this.resMessage(res[0]);
-                        this.$message.error(str);
-                      } else if (res[0] && res[0] == 1) {
-                        this.LicenseMessage = res[1] ? res[1] : this.$t('UI.授权不存在，是否下载授权并上传')
-                        this.getEnterPrise(1)
-                      }
-                    } else if (res) {
-                      let str = this.resMessage(res);
-                      this.$message.error(str);
                     }
                   })
+                  // }).catch(res => {
+                  //   if (res && Array.isArray(res)) {
+                  //     if (res[0] && res[0] == 0) {
+                  //       let str = this.resMessage(res[0]);
+                  //       this.$message.error(str);
+                  //     } else if (res[0] && res[0] == 1) {
+                  //       this.LicenseMessage = res[1] ? res[1] : this.$t('UI.授权不存在，是否下载授权并上传')
+                  //       this.getEnterPrise(1)
+                  //     }
+                  //   } else if (res) {
+                  //     let str = this.resMessage(res);
+                  //     this.$message.error(str);
+                  //   }
+                  // })
                 })
 
               } else {

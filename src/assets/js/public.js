@@ -417,34 +417,34 @@ export function loginUser(username, password, needMd5) {//needMd5是否需要md5
           this.$store.commit("setAccountCode", info.AccountCode);
 
           let doc = this
-          doc.$store.dispatch("getLicense").then((res) => {
-            if (doc.$store.state.defaultSiteId) {
-              doc.$http.post("/api/FactoryModel/GetSiteList", "{}").then(res1 => {
-                if (res1.status == 200) {
-                  let result = JSON.parse(res1.data).Collection
-                  let obj = result.find(a => {//判断原来选的工厂是否还存在
-                    return a.SiteId == doc.$store.state.defaultSiteId
-                  })
-                  if (obj) {
-                    doc.$store.commit("setEnterpriseCode", obj.EnterpriseCode)
-                    doc.$getLoginSuccessInfo().then(() => {
-                      resolve()
-                    }).catch(e => {
-                      reject(e)
-                    })
-                  } else {
+          // doc.$store.dispatch("getLicense").then((res) => {
+          if (doc.$store.state.defaultSiteId) {
+            doc.$http.post("/api/FactoryModel/GetSiteList", "{}").then(res1 => {
+              if (res1.status == 200) {
+                let result = JSON.parse(res1.data).Collection
+                let obj = result.find(a => {//判断原来选的工厂是否还存在
+                  return a.SiteId == doc.$store.state.defaultSiteId
+                })
+                if (obj) {
+                  doc.$store.commit("setEnterpriseCode", obj.EnterpriseCode)
+                  doc.$getLoginSuccessInfo().then(() => {
                     resolve()
-                  }
+                  }).catch(e => {
+                    reject(e)
+                  })
                 } else {
-                  reject(res1)
+                  resolve()
                 }
-              })
-            } else {
-              resolve()
-            }
-          }).catch(err => {
-            reject(err)
-          })
+              } else {
+                reject(res1)
+              }
+            })
+          } else {
+            resolve()
+          }
+          // }).catch(err => {
+          //   reject(err)
+          // })
 
 
 
