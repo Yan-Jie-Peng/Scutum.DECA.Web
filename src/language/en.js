@@ -472,7 +472,7 @@ const en = {
     "模板设计": "Template Design",
     "设计": "Design",
     "导出 REPX 文件失败": "Export REPX Failed",
-    "DevExpress 服务端报错": "DevExpress server error",
+    "DevExpress 服务端报错": "DevExpress server error (deprecated)",
     "多级能耗分析": "Multi usage",
     "能源介质": "Energy Media",
     "工厂对象": "Plant obj",

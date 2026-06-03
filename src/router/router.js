@@ -698,15 +698,9 @@ const routes = [
     children: [
       {
         path: '/PrintReport',
-        component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/PrintReport.vue'),
+        component: () => import(/* webpackChunkName: "PrintReport" */ '../page/MES/DevExpressReporting/PrintReport.vue'),
         meta: { title: 'UI.标签打印' },
       },
-      {
-        path: '/ReportSet',
-        component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/ReportSet.vue'),
-        meta: { title: 'UI.标签打印配置', noRequireAuth: true },
-      },
-
     ]
   },
   //系统
