@@ -480,7 +480,7 @@ export default {
       })
     }
   }
-};
+}
 </script>
 <style scoped>
 >>> .el-upload-list {
