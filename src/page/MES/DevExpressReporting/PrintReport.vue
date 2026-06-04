@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.打印模板')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -145,7 +145,6 @@ export default {
     };
   },
   created() { },
-  components: { },
   mounted() {
     this.getSource()
     this.getData();
@@ -481,4 +480,18 @@ export default {
       })
     }
   }
+};
 </script>
+<style scoped>
+>>> .el-upload-list {
+  margin: 0;
+}
+>>> .is-fullscreen {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+}
+>>> .is-fullscreen .s-icon-quanping {
+  display: none;
+}
+</style>
