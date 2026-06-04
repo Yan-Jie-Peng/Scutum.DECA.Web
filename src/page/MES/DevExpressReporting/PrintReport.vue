@@ -145,7 +145,7 @@ export default {
     };
   },
   created() { },
-  components: { },
+  components: {},
   mounted() {
     this.getSource()
     this.getData();
@@ -481,4 +481,5 @@ export default {
       })
     }
   }
+}
 </script>
