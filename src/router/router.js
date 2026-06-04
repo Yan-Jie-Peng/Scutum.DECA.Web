@@ -123,6 +123,21 @@ const routes = [
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteCurrentStock.vue'),
         meta: { title: 'UI.现存量' },
       },
+      {
+        path: '/MaterialRecive',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialRecive.vue'),
+        meta: { title: 'UI.物料收料' },
+      },
+      {
+        path: '/MaterialConsumption',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialConsumption.vue'),
+        meta: { title: 'UI.物料耗料' },
+      },
+      {
+        path: '/MaterialReturn',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialReturn.vue'),
+        meta: { title: 'UI.物料退料' },
+      },
     ]
   },
   //工艺管理
