@@ -140,6 +140,29 @@ const routes = [
       },
     ]
   },
+  //劳务管理
+  {
+    path: '',
+    name: "MES/LaborManagement",
+    component: SystemLayout,
+    children: [
+      {
+        path: '/LineShiftSchedule',
+        component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineShiftSchedule.vue'),
+        meta: { title: 'UI.产线排班' },
+      },
+      {
+        path: '/LineStartRecord',
+        component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineStartRecord.vue'),
+        meta: { title: 'UI.产线开班' },
+      },
+      {
+        path: '/LineEndRecord',
+        component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineEndRecord.vue'),
+        meta: { title: 'UI.产线结班' },
+      },
+    ]
+  },
   //工艺管理
   {
     path: '',
