@@ -123,6 +123,21 @@ const routes = [
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteCurrentStock.vue'),
         meta: { title: 'UI.现存量' },
       },
+      {
+        path: '/MaterialRecive',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialRecive.vue'),
+        meta: { title: 'UI.物料收料' },
+      },
+      {
+        path: '/MaterialConsumption',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialConsumption.vue'),
+        meta: { title: 'UI.物料耗料' },
+      },
+      {
+        path: '/MaterialReturn',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialReturn.vue'),
+        meta: { title: 'UI.物料退料' },
+      },
     ]
   },
   //工艺管理
@@ -698,15 +713,9 @@ const routes = [
     children: [
       {
         path: '/PrintReport',
-        component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/PrintReport.vue'),
+        component: () => import(/* webpackChunkName: "PrintReport" */ '../page/MES/DevExpressReporting/PrintReport.vue'),
         meta: { title: 'UI.标签打印' },
       },
-      {
-        path: '/ReportSet',
-        component: () => import(/* webpackChunkName: "DevExpressReporting" */ '../page/MES/DevExpressReporting/ReportSet.vue'),
-        meta: { title: 'UI.标签打印配置', noRequireAuth: true },
-      },
-
     ]
   },
   //系统

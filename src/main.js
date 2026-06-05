@@ -57,13 +57,7 @@ import {
   CircleClose, Coin, Printer, VideoPlay, Unlock, Close, SuccessFilled, Tickets, DataLine, Notebook, Files, CaretRight, Sort, Operation, VideoPause, Platform, Film, ArrowUp, ArrowDown, ZoomIn, Connection, RefreshLeft, Link, FolderChecked, Check, Remove, ScaleToOriginal, RefreshRight, FullScreen, Calendar, Bell, Filter
 } from '@element-plus/icons-vue'
 // import $ from 'jquery'
-// 【关键配置】全局引入 DevExpress 21.2.15 的必备样式
-import 'devextreme/dist/css/dx.common.css';
-import 'devextreme/dist/css/dx.light.css';
-import '@devexpress/analytics-core/dist/css/dx-analytics.common.css';
-import '@devexpress/analytics-core/dist/css/dx-analytics.light.css';
-import 'devexpress-reporting/dist/css/dx-webdocumentviewer.css';
-import 'devexpress-reporting/dist/css/dx-reportdesigner.css';
+// DevExpress 样式已移除（已替换为其它方案）
 // define an app that uses this mixin
 const app = createApp(App)
 app.config.globalProperties.DisabledBtn = DisabledBtn;// 将api挂载到vue的原型上 

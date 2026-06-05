@@ -4,9 +4,6 @@ const webpack = require('webpack')
 module.exports = {
   // 增加这一项：告诉 Babel 强制编译 node_modules 里的这几个现代语法的包
   transpileDependencies: [
-    'devexpress-reporting',
-    '@devexpress/analytics-core',
-    'devextreme',
     'vue-router',
     'jspdf',       // <-- 新增 jspdf
     'fast-png',

@@ -40,7 +40,6 @@
                     {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
-                  <el-button text class="main-operation-button" @click="handleSet($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设计') }}</el-button>
                   <el-button text class="main-operation-button" @click="handleExport($index, row)">{{ $t('UI.导出') }}</el-button>
                 </template>
                 <div class="table-set-btn">
@@ -97,15 +96,10 @@
         </span>
       </template>
     </el-dialog>
-    <!-- 打印模板设计 -->
-    <el-dialog :append-to-body="false" :title="$t('UI.模板设计')" v-model="editVisibleDesign" :close-on-click-modal="false" fullscreen custom-class="dialog-full">
-      <ReportSet v-if="editVisibleDesign" :PrintTemplateId="PrintTemplateId" :actionType="actionType"></ReportSet>
-    </el-dialog>
   </div>
 </template>
 <script>
 
-import ReportSet from "./ReportSet.vue"
 import { services } from "@/utils/request";
 let instance = services();
 export default {
@@ -118,7 +112,6 @@ export default {
       fileList: [],
       uploadFile: "",
       dialogLoadingImg: false,
-      editVisibleDesign: false,
       DataSourceNameList: [],
       canEdit: false, //是否可编辑
       loading: false,
@@ -149,11 +142,9 @@ export default {
       TotalCount: 0,
       formData: {},
       currentJson: "",
-      PrintTemplateId: "",
     };
   },
   created() { },
-  components: { ReportSet },
   mounted() {
     this.getSource()
     this.getData();
@@ -295,16 +286,6 @@ export default {
       }).catch(e => {
         this.loadingEdit = false
       })
-
-    },
-    handleSet(index, row) {
-      if (row.ServerPath) {
-        this.actionType = 'edit'
-      } else {
-        this.actionType = 'add'
-      }
-      this.PrintTemplateId = row.PrintTemplateId
-      this.editVisibleDesign = true
 
     },
     handleExport(index, row) {
@@ -499,7 +480,7 @@ export default {
       })
     }
   }
-};
+}
 </script>
 <style scoped>
 >>> .el-upload-list {
