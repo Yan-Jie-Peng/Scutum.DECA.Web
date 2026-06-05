@@ -1,18 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.客户')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.CustomerCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.CustomerName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" min-width="20%">
@@ -400,16 +401,6 @@ export default {
       InventoryList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.编码'),
-          value: "CustomerCode"
-        },
-        {
-          label: this.$t('UI.名称'),
-          value: "CustomerName"
-        }
-      ],
       ProductList: [],
       MemberId: "",
       edit_loading0: false,
@@ -422,7 +413,9 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "CustomerCode",
+        QuickKeyword: "",
+        CustomerCode: "",
+        CustomerName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -624,38 +617,28 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //重置
-    resetSearch() {
-      this.searchData.optionValue = "CustomerCode";
-      this.$refs.newOptionInput1.deleteInput();
-      this.searchData.WorkGroupId = "";
-      this.searchData.CustomerName = "";
-      this.searchData.DataRange = [];
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleQuickBlurSearch() {
+      this.searchData.CustomerCode = "";
+      this.searchData.CustomerName = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.CustomerCode = "";
+      this.searchData.CustomerName = "";
+      this.refreshSearch();
     },
     getRowKey(row) {
       return row.id;
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "CustomerId", Operator: "ASC" }],
         pageCondition: {
@@ -664,24 +647,32 @@ export default {
         }
       };
       var filters = [];
-      if (this.searchData.CustomerName && this.searchData.CustomerName != "") {
-        filters.push({
-          FieldName: "CustomerName",
-          FieldValues: [this.searchData.CustomerName],
-          Operator: "Contains"
-        });
-      }
-      if (this.searchData.CustomerCode && this.searchData.CustomerCode != "") {
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
         filters.push({
           FieldName: "CustomerCode",
-          FieldValues: [this.searchData.CustomerCode],
+          FieldValues: [this.searchData.QuickKeyword],
           Operator: "Contains"
         });
+      } else {
+        if (this.searchData.CustomerName && this.searchData.CustomerName !== "") {
+          filters.push({
+            FieldName: "CustomerName",
+            FieldValues: [this.searchData.CustomerName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.CustomerCode && this.searchData.CustomerCode !== "") {
+          filters.push({
+            FieldName: "CustomerCode",
+            FieldValues: [this.searchData.CustomerCode],
+            Operator: "Contains"
+          });
+        }
       }
       sortFilter.filterConditions = filters;
       this.loading = true;
       this.$http
-        .post("/api/Customer/GetList", JSON.stringify(sortFilter))
+        .post("/api/MasterData/GetCustomerList", JSON.stringify(sortFilter))
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
@@ -700,7 +691,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/Customer/DeleteById";
+        var url = "/api/MasterData/DeleteCustomerById";
         doc.$http.get(url, { id: row.CustomerId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
@@ -710,11 +701,6 @@ export default {
           }
         });
       });
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
     //新增地址子表
     handleAddAddress(index, row) {
@@ -766,7 +752,7 @@ export default {
     },
     GetCompany(OwnerId) {
       var doc = this;
-      var url = "/api/Company/GetList";
+      var url = "/api/Company/GetCustomerList";
       var sortFilter = {};
       var filters = [];
       filters.push({
@@ -821,8 +807,8 @@ export default {
           // doc.formData.CompanyInfo = doc.Company;
           // doc.formData.CompanyAddressList = doc.CompanyAddress;
           let url1 = doc.formData.CustomerId
-            ? "/api/Customer/Update"
-            : "/api/Customer/Create";
+            ? "/api/MasterData/UpdateCustomer"
+            : "/api/MasterData/CreateCustomer";
           if (doc.edit_loading0) {
             return
           }
@@ -904,7 +890,7 @@ export default {
       for (var i = 1; i < excelData.length; i++) {
         newExcelData.push(excelData[i]);
       }
-      var url = "/api/Customer/CreateList";
+      var url = "/api/MasterData/CreateCustomerList";
       this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
         if (res.status == 200) {
           doc.$message.success(this.$t('UI.导入成功'));
@@ -923,7 +909,7 @@ export default {
     //导出
     exportExcel() {
       var doc = this;
-      var url = "/api/Customer/GetList";
+      var url = "/api/MasterData/GetCustomerList";
       var sortFilter = {};
       var filters = [];
       if (this.searchData.CustomerName && this.searchData.CustomerName != "") {

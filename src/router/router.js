@@ -126,17 +126,17 @@ const routes = [
       {
         path: '/MaterialRecive',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialRecive.vue'),
-        meta: { title: 'UI.物料收料' },
+        meta: { title: 'UI.产线收料' },
       },
       {
         path: '/MaterialConsumption',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialConsumption.vue'),
-        meta: { title: 'UI.物料耗料' },
+        meta: { title: 'UI.生产耗料' },
       },
       {
         path: '/MaterialReturn',
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialReturn.vue'),
-        meta: { title: 'UI.物料退料' },
+        meta: { title: 'UI.产线退料' },
       },
     ]
   },
@@ -149,17 +149,17 @@ const routes = [
       {
         path: '/LineShiftSchedule',
         component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineShiftSchedule.vue'),
-        meta: { title: 'UI.产线排班' },
+        meta: { title: 'UI.生产排班' },
       },
       {
         path: '/LineStartRecord',
         component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineStartRecord.vue'),
-        meta: { title: 'UI.产线开班' },
+        meta: { title: 'UI.生产开班' },
       },
       {
         path: '/LineEndRecord',
         component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineEndRecord.vue'),
-        meta: { title: 'UI.产线结班' },
+        meta: { title: 'UI.生产结班' },
       },
     ]
   },
@@ -530,6 +530,10 @@ const routes = [
         path: '/WorkGroup',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/WorkGroup.vue'),
         meta: { title: 'UI.班组' },
+      }, {
+        path: '/Employee',
+        component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Employee.vue'),
+        meta: { title: 'UI.人员' },
       }, {
         path: '/Department',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Department.vue'),

@@ -1,10 +1,10 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.排班管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.生产排班')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-date-picker v-model="searchData.DateRange" type="daterange" range-separator="至" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" range-separator="至" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
             </el-date-picker>
           </div>
           <div class="t-search-out1">
@@ -19,7 +19,7 @@
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.新增") }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
@@ -55,7 +55,7 @@
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
@@ -66,21 +66,21 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
               <el-select v-model="formData.AreaId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%">
-                <el-option v-for="(item, index) in AreaList" :key="index" :label="item.AreaName" :value="item.Id" />
+                <el-option v-for="(item, index) in AreaList" :key="index" :label="item.AreaName" :value="item.AreaId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.班次') + ':'" prop="WorkShiftId">
               <el-select v-model="formData.WorkShiftId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%">
-                <el-option v-for="(item, index) in WorkShiftList" :key="index" :label="item.WorkShiftName" :value="item.Id" />
+                <el-option v-for="(item, index) in WorkShiftList" :key="index" :label="item.WorkShiftName" :value="item.WorkShiftId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.班组') + ':'" prop="WorkGroupId">
               <el-select v-model="formData.WorkGroupId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%">
-                <el-option v-for="(item, index) in WorkGroupList" :key="index" :label="item.WorkGroupName" :value="item.Id" />
+                <el-option v-for="(item, index) in WorkGroupList" :key="index" :label="item.WorkGroupName" :value="item.WorkGroupId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -104,13 +104,13 @@ export default {
       suffix: 'LBR.LineShiftSchedule.',
       edit_loading: false,
       loading: false,
-      dialogName: this.$t('UI.排班管理'),
+      dialogName: this.$t('UI.生产排班'),
       AreaList: [],
       WorkShiftList: [],
       WorkGroupList: [],
       searchData: {
         QuickKeyword: "",
-        DateRange: [],
+        DataRangeList: [],
         AreaId: "",
         WorkShiftId: "",
         PageIndex: 1,
@@ -165,7 +165,7 @@ export default {
       });
     },
     getWorkGroupList() {
-      this.$http.post("/api/WorkGroup/GetList", JSON.stringify({})).then(res => {
+      this.$http.post("/api/MasterData/GetWorkGroupList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
           this.WorkGroupList = JSON.parse(res.data).Collection || JSON.parse(res.data);
         } else {
@@ -187,7 +187,7 @@ export default {
     resetSearch() {
       this.searchData.AreaId = "";
       this.searchData.WorkShiftId = "";
-      this.searchData.DateRange = [];
+      this.searchData.DataRangeList = [];
       this.refreshSearch();
     },
     getData() {
@@ -212,8 +212,9 @@ export default {
         if (this.searchData.WorkShiftId && this.searchData.WorkShiftId != "") {
           filters.push({ FieldName: "WorkShiftId", FieldValues: [this.searchData.WorkShiftId], Operator: "Equals" });
         }
-        if (this.searchData.DateRange && this.searchData.DateRange.length == 2) {
-          filters.push({ FieldName: "ScheduleDate", FieldValues: [this.searchData.DateRange[0], this.searchData.DateRange[1]], Operator: "Between" });
+        if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
+          filters.push({ FieldName: 'ScheduleDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+          filters.push({ FieldName: 'ScheduleDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
       }
       sortFilter.filterConditions = filters;
@@ -283,6 +284,8 @@ export default {
             return;
           }
           doc.edit_loading = true;
+          doc.formData.CreatedBy = doc.$store.state.UserId
+          doc.formData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
           let url = !doc.formData.Id ? "/api/LaborMgmt/CreateLineShiftSchedule" : "/api/LaborMgmt/UpdateLineShiftSchedule";
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false;

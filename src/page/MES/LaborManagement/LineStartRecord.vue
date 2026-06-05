@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.开班管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.生产开班')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
             <el-date-picker v-model="searchData.DateRange" type="daterange" range-separator="至" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
@@ -19,8 +19,8 @@
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.开班") }}</el-button>
-          <el-button class="add-action-btn" @click="handleQuickStart" :disabled="DisabledBtn(suffix+'QuickStart')">{{ $t("UI.一键开班") }}</el-button>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
+          <!-- <el-button class="add-action-btn" @click="handleQuickStart" :disabled="DisabledBtn(suffix+'QuickStart')">{{ $t("UI.一键开班") }}</el-button> -->
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
@@ -74,20 +74,20 @@
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
             <el-form-item :label="$t('UI.区域') + ':'" prop="AreaId">
               <el-select v-model="formData.AreaId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%" @change="onAreaChange">
-                <el-option v-for="(item, index) in AreaList" :key="index" :label="item.AreaName" :value="item.Id" />
+                <el-option v-for="(item, index) in AreaList" :key="index" :label="item.AreaName" :value="item.AreaId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.班次') + ':'" prop="WorkShiftId">
               <el-select v-model="formData.WorkShiftId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%" @change="onShiftChange">
-                <el-option v-for="(item, index) in WorkShiftList" :key="index" :label="item.WorkShiftName" :value="item.Id" />
+                <el-option v-for="(item, index) in WorkShiftList" :key="index" :label="item.WorkShiftName" :value="item.WorkShiftId" />
               </el-select>
             </el-form-item>
           </el-col>
@@ -112,17 +112,17 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.人员到岗') + ':'" prop="StaffConfirmed">
-              <el-checkbox v-model="formData.StaffConfirmed">{{ $t('UI.确认') }}</el-checkbox>
+              <el-checkbox v-model="formData.StaffConfirmed"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.设备正常') + ':'" prop="EquipmentOk">
-              <el-checkbox v-model="formData.EquipmentOk">{{ $t('UI.确认') }}</el-checkbox>
+              <el-checkbox v-model="formData.EquipmentOk"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.物料齐套') + ':'" prop="MaterialReady">
-              <el-checkbox v-model="formData.MaterialReady">{{ $t('UI.确认') }}</el-checkbox>
+              <el-checkbox v-model="formData.MaterialReady"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -297,8 +297,9 @@ export default {
         if (this.searchData.WorkShiftId && this.searchData.WorkShiftId != "") {
           filters.push({ FieldName: "WorkShiftId", FieldValues: [this.searchData.WorkShiftId], Operator: "Equals" });
         }
-        if (this.searchData.DateRange && this.searchData.DateRange.length == 2) {
-          filters.push({ FieldName: "StartAt", FieldValues: [this.searchData.DateRange[0], this.searchData.DateRange[1]], Operator: "Between" });
+        if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
+          filters.push({ FieldName: 'ScheduleDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+          filters.push({ FieldName: 'ScheduleDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
       }
       sortFilter.filterConditions = filters;
@@ -399,6 +400,7 @@ export default {
             return;
           }
           doc.edit_loading = true;
+          doc.formData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
           let url = !doc.formData.Id ? "/api/LaborMgmt/CreateLineStartRecord" : "/api/LaborMgmt/UpdateLineStartRecord";
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false;

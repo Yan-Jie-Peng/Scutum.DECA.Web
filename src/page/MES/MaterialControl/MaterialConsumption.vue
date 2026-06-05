@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.耗料记录')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.生产耗料')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
@@ -16,6 +16,8 @@
           <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')">
           </el-table-column>
           <el-table-column prop="InventoryName" :label="$t('UI.物料名称')">
+          </el-table-column>
+          <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip>
           </el-table-column>
           <el-table-column prop="ConsumedQty" :label="$t('UI.数量')">
           </el-table-column>
@@ -44,21 +46,22 @@
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.制造订单')" prop="MfgOrderNo">
-              <el-input :placeholder="$t('UI.请选择')" v-model="formData.MfgOrderNo" readonly>
-                <template #append>
-                  <el-button @click="showMfgOrder" icon="el-icon-search"></el-button>
-                </template>
-              </el-input>
+            <el-form-item :label="$t('UI.制造订单')" prop="MfgOrderId">
+              <mfg-order-select v-model="formData.MfgOrderId" :name="formData.MfgOrderNo" :width="1100" :placeholder="$t('UI.请选择')" @change="onMfgOrderChange"></mfg-order-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.物料') + ':'" prop="InventoryId">
               <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :placeholder="$t('UI.请选择')"></inventory-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.批次号') + ':'" prop="BatchNo">
+              <el-input v-model="formData.BatchNo" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -90,29 +93,6 @@
         </span>
       </template>
     </el-dialog>
-
-    <!-- 引入制造订单 -->
-    <el-dialog v-model="dialogMOVisible" :close-on-click-modal="false" class="dialog-large" draggable :append-to-body="true" :title="$t('UI.制造订单')" top="5vh">
-      <el-form :model="form" label-width="100px" v-loading="moLoading">
-        <div class="border reference">
-          <el-table :data="MfgOrderList" :height="$store.state.maxTableHeight -100" row-key="MfgOrderNo" @selection-change="MfgOrderChange" ref="refTable" :empty-text="$t('UI.没有数据')" class="moTable">
-            <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo"> </el-table-column>
-            <el-table-column :label="$t('UI.单据日期')" prop="MfgOrderDate" :formatter="DateTimeFormat"> </el-table-column>
-            <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName"> </el-table-column>
-            <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
-            <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
-            <el-table-column :label="$t('UI.数量')" prop="Qty"> </el-table-column>
-          </el-table>
-        </div>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure">{{ $t("UI.引用") }}</el-button>
-          <el-button @click="dialogMOVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
-        </span>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -135,11 +115,14 @@ export default {
       },
       tableData: [],
       ruleForm: {
-        MfgOrderNo: [
+        MfgOrderId: [
           { required: true, message: this.$t('UI.请选择制造订单'), trigger: "change" }
         ],
         InventoryId: [
           { required: true, message: this.$t('UI.请选择物料'), trigger: "change" }
+        ],
+        BatchNo: [
+          { required: true, message: this.$t('UI.请输入批次号'), trigger: "change" }
         ],
         ConsumedQty: [
           { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
@@ -151,10 +134,6 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      dialogMOVisible: false,
-      moLoading: false,
-      MfgOrderSelection: [],
-      MfgOrderList: [],
       ConsumptionModeList: [
         { value: 1, label: 'UI.手动' },
         { value: 2, label: 'UI.倒冲' },
@@ -179,62 +158,8 @@ export default {
       }
       return map[mode] || ''
     },
-    showMfgOrder: function () {
-      this.dialogMOVisible = true;
-      this.moLoading = true;
-      this.MfgOrderSelection = []
-      this.$nextTick(function () {
-        this.$refs.refTable.clearSelection()
-      })
-      this.InitMfgOrder();
-    },
-
-    InitMfgOrder: function () {
-      return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/OrderMgmt/GetMfgOrderList";
-        var sortFilter = {
-          sortConditions: [{ FieldName: "StartDateTime", Operator: "DESC" }],
-        };
-        var filters = [];
-        sortFilter.filterConditions = filters;
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          doc.moLoading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
-            doc.MfgOrderList = result;
-            resolve()
-          }
-        });
-      })
-    },
-
-    MfgOrderChange(val) {
-      if (val.length > 1) {
-        this.MfgOrderSelection = [val[val.length - 1]];
-        this.$refs.refTable.clearSelection();
-        this.$refs.refTable.toggleRowSelection(val.pop());
-      } else if (val.length == 1) {
-        this.MfgOrderSelection = [val[0]];
-      } else if (val.length == 0) {
-        this.MfgOrderSelection = [];
-      }
-    },
-    ReferenceSubmit() {
-      var doc = this;
-      if (doc.MfgOrderSelection.length > 1) {
-        this.$message.warning(this.$t("UI.只能选择一条记录"));
-        return;
-      }
-      if (doc.MfgOrderSelection.length == 0) {
-        this.$message.warning(this.$t('UI.请选择制造订单'));
-        return;
-      }
-      if (doc.MfgOrderSelection.length == 1) {
-        doc.formData.MfgOrderId = doc.MfgOrderSelection[0].MfgOrderId ? doc.MfgOrderSelection[0].MfgOrderId : null
-        doc.formData.MfgOrderNo = doc.MfgOrderSelection[0].MfgOrderNo
-        doc.dialogMOVisible = false;
-      }
+    onMfgOrderChange(row) {
+      this.formData.MfgOrderNo = row.MfgOrderNo || ''
     },
     //修改列表的查询时间
     refreshSearch() {
@@ -340,6 +265,8 @@ export default {
             return
           }
           doc.edit_loading = true
+          doc.formData.ConsumedByUserID = doc.$store.state.UserId
+          doc.formData.ConsumedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
           let url = !doc.formData.Id ? "/api/MaterialControl/CreateMaterialConsumption" : "/api/MaterialControl/UpdateMaterialConsumption"
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false

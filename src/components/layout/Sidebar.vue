@@ -124,11 +124,11 @@ export default {
       bus.$emit('collapse-content', msg)
     })
     bus.$on('update-nav', res => {
-      this.getFrame().then(() => {
-        this.getData()
-      }).catch(() => {
-        this.getData()
-      })
+      // this.getFrame().then(() => {
+      //   this.getData()
+      // }).catch(() => {
+      this.getData()
+      // })
     })
   },
   components: { SubMenu },
@@ -143,11 +143,11 @@ export default {
         this.getData()
       })
     }
-    this.getFrame().then(() => {
-      this.getData()
-    }).catch(() => {
-      this.getData()
-    })
+    // this.getFrame().then(() => {
+    //   this.getData()
+    // }).catch(() => {
+    this.getData()
+    // })
 
 
 
@@ -367,34 +367,34 @@ export default {
 
       let tree = this.getNavTree(result, 0)
       this.dataList = tree
-      this.dataList.forEach(item => {
-        if (!item.children) {
-          return
-        }
-        item.children.forEach(itemc => {
-          if (itemc.label == this.$t('UI.组态监控')) {
-            let json = []
-            itemc.children.forEach(itemcc => {
-              if (itemcc.label == this.$t('UI.监控绘制')) {
-                this.FrameList.forEach(item1 => {
-                  let obj = {
-                    label: item1.FrameName,
-                    id: "S" + item1.FrameId,
-                    path: itemcc.path + "?id=" + item1.FrameId,
-                    isScada: true,
-                    FrameId: item1.FrameId,
-                    children: this.getFrameNavPath(item1.children, itemcc.path)
-                  }
-                  json.push(obj)
-                })
-              } else {
-                json.push(itemcc)
-              }
-            })
-            itemc.children = json
-          }
-        })
-      })
+      // this.dataList.forEach(item => {
+      //   if (!item.children) {
+      //     return
+      //   }
+      //   item.children.forEach(itemc => {
+      //     if (itemc.label == this.$t('UI.组态监控')) {
+      //       let json = []
+      //       itemc.children.forEach(itemcc => {
+      //         if (itemcc.label == this.$t('UI.监控绘制')) {
+      //           this.FrameList.forEach(item1 => {
+      //             let obj = {
+      //               label: item1.FrameName,
+      //               id: "S" + item1.FrameId,
+      //               path: itemcc.path + "?id=" + item1.FrameId,
+      //               isScada: true,
+      //               FrameId: item1.FrameId,
+      //               children: this.getFrameNavPath(item1.children, itemcc.path)
+      //             }
+      //             json.push(obj)
+      //           })
+      //         } else {
+      //           json.push(itemcc)
+      //         }
+      //       })
+      //       itemc.children = json
+      //     }
+      //   })
+      // })
     },
     getFrameNavPath(list, path) {
       if (list && list.length > 0) {

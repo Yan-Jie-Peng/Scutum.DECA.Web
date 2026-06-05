@@ -1,17 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.班组')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.WorkGroupCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.WorkGroupName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -40,7 +42,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <!-- <el-col :span="12">
@@ -199,16 +201,6 @@ export default {
       InventoryList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.编码'),
-          value: "WorkGroupCode"
-        },
-        {
-          label: this.$t('UI.名称'),
-          value: "WorkGroupName"
-        }
-      ],
       ProductList: [],
       MemberId: "",
       edit_loading: false, //防止重复提交
@@ -216,7 +208,9 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "WorkGroupCode",
+        QuickKeyword: "",
+        WorkGroupCode: "",
+        WorkGroupName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -393,27 +387,25 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.WorkGroupCode = "";
+      this.searchData.WorkGroupName = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.WorkGroupCode = "";
+      this.searchData.WorkGroupName = "";
+      this.refreshSearch();
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "WorkGroupCode", Operator: "ASC" }],
         pageCondition: {
@@ -422,31 +414,33 @@ export default {
         }
       };
       var filters = [];
-      if (
-        this.searchData.WorkGroupName &&
-        this.searchData.WorkGroupName != ""
-      ) {
-        filters.push({
-          FieldName: "WorkGroupName",
-          FieldValues: [this.searchData.WorkGroupName],
-          Operator: "Contains"
-        });
-      }
-      if (
-        this.searchData.WorkGroupCode &&
-        this.searchData.WorkGroupCode != ""
-      ) {
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
         filters.push({
           FieldName: "WorkGroupCode",
-          FieldValues: [this.searchData.WorkGroupCode],
+          FieldValues: [this.searchData.QuickKeyword],
           Operator: "Contains"
         });
+      } else {
+        if (this.searchData.WorkGroupName && this.searchData.WorkGroupName !== "") {
+          filters.push({
+            FieldName: "WorkGroupName",
+            FieldValues: [this.searchData.WorkGroupName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.WorkGroupCode && this.searchData.WorkGroupCode !== "") {
+          filters.push({
+            FieldName: "WorkGroupCode",
+            FieldValues: [this.searchData.WorkGroupCode],
+            Operator: "Contains"
+          });
+        }
       }
 
       sortFilter.filterConditions = filters;
       this.loading = true;
       this.$http
-        .post("/api/WorkGroup/GetList", JSON.stringify(sortFilter))
+        .post("/api/MasterData/GetWorkGroupList", JSON.stringify(sortFilter))
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
@@ -465,7 +459,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/WorkGroup/DeleteById";
+        var url = "/api/MasterData/DeleteWorkGroupById";
         doc.$http.get(url, { id: row.WorkGroupId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
@@ -475,11 +469,6 @@ export default {
           }
         });
       });
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
     // 编辑操作
     handleEdit(index, row) {
@@ -501,7 +490,7 @@ export default {
     //获取该用户详情
     getUserUser(WorkGroupId) {
       this.$http
-        .get("/api/WorkGroup/GetById", {
+        .get("/api/MasterData/GetWorkGroupById", {
           id: WorkGroupId
         })
         .then(res => {
@@ -565,8 +554,8 @@ export default {
           // });
           // this.formData.WorkGroupUser = WorkGroupUser;
           let url1 = doc.formData.WorkGroupId
-            ? "/api/WorkGroup/Update"
-            : "/api/WorkGroup/Create";
+            ? "/api/MasterData/UpdateWorkGroup"
+            : "/api/MasterData/CreateWorkGroup";
           if (this.edit_loading) {
             return
           }

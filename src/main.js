@@ -47,6 +47,7 @@ import dialogMold from "./components/common/dialogMold"
 import dialogWorkOrder from "./components/common/dialogWorkOrder"
 import columnSet from "./components/common/columnSet"
 import InventorySelect from "./components/common/InventorySelect"
+import MfgOrderSelect from "./components/common/MfgOrderSelect"
 import UnscheduledMfgOrderSelect from "./components/common/UnscheduledMfgOrderSelect"
 import ToolingSelect from "./components/common/ToolingSelect"
 import TagSelect from "./components/common/TagSelect"
@@ -114,6 +115,7 @@ app.component('newOptionList', newOptionList)//全局组件
 app.component('vTips', vTips)//全局组件
 app.component('UploadCardList', UploadCardList)//全局组件 
 app.component('InventorySelect', InventorySelect)//全局组件
+app.component('MfgOrderSelect', MfgOrderSelect)//全局组件
 app.component('UnscheduledMfgOrderSelect', UnscheduledMfgOrderSelect)//全局组件
 app.component('ToolingSelect', ToolingSelect)//全局组件
 app.component('TagSelect', TagSelect)//全局组件
