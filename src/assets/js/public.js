@@ -345,6 +345,8 @@ export function getLoginSuccessInfo() {
           } else {
             reject1(r1)
           }
+        }).catch(e => {
+          reject1()
         })
       })
     }
@@ -383,6 +385,8 @@ export function getLoginSuccessInfo() {
           } else {
             reject1(res)
           }
+        }).catch(e => {
+          reject1()
         })
       })
 
