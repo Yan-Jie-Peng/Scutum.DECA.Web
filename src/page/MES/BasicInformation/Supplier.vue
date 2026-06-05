@@ -1,17 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.供应商')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.SupplierCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.SupplierName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" min-width="20%">
@@ -396,16 +398,6 @@ export default {
       InventoryList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.编码'),
-          value: "SupplierCode"
-        },
-        {
-          label: this.$t('UI.名称'),
-          value: "SupplierName"
-        }
-      ],
       ProductList: [],
       MemberId: "",
       edit_loading0: false,
@@ -418,7 +410,9 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "SupplierCode",
+        QuickKeyword: "",
+        SupplierCode: "",
+        SupplierName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -629,38 +623,28 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //重置
-    resetSearch() {
-      this.searchData.optionValue = "SupplierCode";
-      this.$refs.newOptionInput1.deleteInput();
-      this.searchData.WorkGroupId = "";
-      this.searchData.SupplierName = "";
-      this.searchData.DataRange = [];
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleQuickBlurSearch() {
+      this.searchData.SupplierCode = "";
+      this.searchData.SupplierName = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.SupplierCode = "";
+      this.searchData.SupplierName = "";
+      this.refreshSearch();
     },
     getRowKey(row) {
       return row.id;
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "SupplierId", Operator: "ASC" }],
         pageCondition: {
@@ -669,19 +653,27 @@ export default {
         }
       };
       var filters = [];
-      if (this.searchData.SupplierName && this.searchData.SupplierName != "") {
-        filters.push({
-          FieldName: "SupplierName",
-          FieldValues: [this.searchData.SupplierName],
-          Operator: "Contains"
-        });
-      }
-      if (this.searchData.SupplierCode && this.searchData.SupplierCode != "") {
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
         filters.push({
           FieldName: "SupplierCode",
-          FieldValues: [this.searchData.SupplierCode],
+          FieldValues: [this.searchData.QuickKeyword],
           Operator: "Contains"
         });
+      } else {
+        if (this.searchData.SupplierName && this.searchData.SupplierName !== "") {
+          filters.push({
+            FieldName: "SupplierName",
+            FieldValues: [this.searchData.SupplierName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.SupplierCode && this.searchData.SupplierCode !== "") {
+          filters.push({
+            FieldName: "SupplierCode",
+            FieldValues: [this.searchData.SupplierCode],
+            Operator: "Contains"
+          });
+        }
       }
 
       sortFilter.filterConditions = filters;
@@ -716,11 +708,6 @@ export default {
           }
         });
       });
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
     //新增地址子表
     handleAddAddress(index, row) {
@@ -932,28 +919,29 @@ export default {
     exportExcel() {
       var doc = this;
       var url = "/api/MasterData/GetSupplierList";
-      var filter = [];
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {};
       var filters = [];
-      if (this.searchData.SupplierName && this.searchData.SupplierName != "") {
-        filters.push({
-          FieldName: "SupplierName",
-          FieldValues: [this.searchData.SupplierName],
-          Operator: "Contains"
-        });
-      }
-      if (this.searchData.SupplierCode && this.searchData.SupplierCode != "") {
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
         filters.push({
           FieldName: "SupplierCode",
-          FieldValues: [this.searchData.SupplierCode],
+          FieldValues: [this.searchData.QuickKeyword],
           Operator: "Contains"
         });
+      } else {
+        if (this.searchData.SupplierName && this.searchData.SupplierName !== "") {
+          filters.push({
+            FieldName: "SupplierName",
+            FieldValues: [this.searchData.SupplierName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.SupplierCode && this.searchData.SupplierCode !== "") {
+          filters.push({
+            FieldName: "SupplierCode",
+            FieldValues: [this.searchData.SupplierCode],
+            Operator: "Contains"
+          });
+        }
       }
 
       sortFilter.filterConditions = filters;

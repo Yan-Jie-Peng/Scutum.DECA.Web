@@ -40,12 +40,8 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.制造订单')" prop="MfgOrderNo">
-              <el-input :placeholder="$t('UI.请选择')" v-model="formData.MfgOrderNo" readonly>
-                <template #append>
-                  <el-button @click="showMfgOrder" icon="el-icon-search"></el-button>
-                </template>
-              </el-input>
+            <el-form-item :label="$t('UI.制造订单')" prop="MfgOrderId">
+              <mfg-order-select v-model="formData.MfgOrderId" :name="formData.MfgOrderNo" :width="1100" :filters="MfgOrderFilters" :placeholder="$t('UI.请选择')" @change="onMfgOrderChange"></mfg-order-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -111,60 +107,6 @@
         </span>
       </template>
     </el-dialog>
-
-    <!-- 引入制造订单 -->
-    <el-dialog v-model="dialogMOVisible" :close-on-click-modal="false" class="dialog-large" draggable :append-to-body="true" :title="$t('UI.制造订单')" top="5vh">
-      <el-form :model="form" label-width="100px" v-loading="moLoading">
-        <!--@*引用内容*@-->
-        <div class="border reference">
-          <!--@*明细列表*@-->
-          <el-table :data="MfgOrderList" :height="$store.state.maxTableHeight -100" row-key="MfgOrderNo" @selection-change="MfgOrderChange" ref="refTable" :empty-text="$t('UI.没有数据')" class="moTable">
-            <el-table-column type="selection" width="55" reserve-selection> </el-table-column>
-            <el-table-column :label="$t('UI.计划单号')" prop="ProdOrderNo"> </el-table-column>
-            <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo"> </el-table-column>
-            <el-table-column prop="MfgOrderStatus" :label="$t('UI.订单状态')">
-              <template v-slot="scope">
-                <el-tag :type="
-                   scope.row.MfgOrderStatus == '100'
-                      ? 'success'
-                      : scope.row.MfgOrderStatus == '200'
-                      ? 'warning'
-                      : scope.row.MfgOrderStatus == '300'
-                      ? 'danger'
-                      : 'info'
-                  " disable-transitions>{{
-                    $t(
-                      scope.row.MfgOrderStatus == "100"
-                        ? "UI.新建"
-                        : scope.row.MfgOrderStatus == "200"
-                        ? "UI.执行"
-                        : scope.row.MfgOrderStatus == "300"
-                        ? "UI.完成"
-                        : "UI.关闭"
-                    )
-                  }}</el-tag>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.单据日期')" prop="MfgOrderDate" :formatter="DateTimeFormat"> </el-table-column>
-            <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName"> </el-table-column>
-            <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
-            <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
-            <el-table-column :label="$t('UI.工艺')" prop="ProcessName"> </el-table-column>
-            <el-table-column :label="$t('UI.配方')" prop="RecipeProcedureVersion"> </el-table-column>
-            <el-table-column :label="$t('UI.数量')" prop="Qty"> </el-table-column>
-            <el-table-column :label="$t('UI.上级订单')" prop="ParentOrderNo"> </el-table-column>
-            <el-table-column :label="$t('UI.开始时间')" prop="StartDateTime" :formatter="DateTimeFormat"> </el-table-column>
-            <el-table-column :label="$t('UI.结束时间')" prop="EndDateTime" :formatter="DateTimeFormat"> </el-table-column>
-          </el-table>
-        </div>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="info" @click="ReferenceSubmit" class="dialog-footer-sure">{{ $t("UI.引用") }}</el-button>
-          <el-button @click="dialogMOVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
-        </span>
-      </template>
-    </el-dialog>
     <!-- 选择产品 -->
     <dialogInventory v-model:visible="visibleInventory" @setInventory="
     setInventory" :filters="filters"></dialogInventory>
@@ -179,6 +121,7 @@ export default {
     return {
       loadingTab1: false,
       InventoryFilters: [],//{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }
+      MfgOrderFilters: [{ FieldName: "MfgOrderStatus", FieldValues: ["200"], Operator: "Equals" }],
       indexMaterial: "",
       visibleInventory: false,
       suffix: 'MTC.MaterialReq.',
@@ -198,7 +141,7 @@ export default {
       DetailItems: [],
       tableData: [],
       ruleForm: {
-        MfgOrderNo: [
+        MfgOrderId: [
           { required: true, message: this.$t('UI.请选择制造订单'), trigger: "change" }
         ],
         WorkCenterId: [
@@ -210,10 +153,6 @@ export default {
       formData: {},
       ProductList: [],
       WorkCenterList: [],
-      dialogMOVisible: false,
-      moLoading: false,
-      MfgOrderSelection: [],
-      MfgOrderList: [],
       InventoryList: []
     }
   },
@@ -233,84 +172,28 @@ export default {
     this.getWorkCenterList(); //生产中心
   },
   methods: {
-    showMfgOrder: function () {
-      this.dialogMOVisible = true;
-      this.moLoading = true;
-      this.MfgOrderSelection = []
-      this.$nextTick(function () {
-        this.$refs.refTable.clearSelection()
-      })
-      this.InitMfgOrder();
-    },
-
-    InitMfgOrder: function () {
-      return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/OrderMgmt/GetMfgOrderList";
-        var sortFilter = {
-          sortConditions: [{ FieldName: "StartDateTime", Operator: "DESC" }],
-        };
-        var filters = [];
-        filters.push({
-          FieldName: "MfgOrderStatus",
-          FieldValues: ["200"],
+    onMfgOrderChange(row) {
+      if (!row || !row.MfgOrderId) {
+        this.formData.MfgOrderNo = ''
+        this.formData.MaterialReqDetail = []
+        return
+      }
+      this.formData.MfgOrderNo = row.MfgOrderNo
+      this.loadingTab1 = true
+      var url = "/api/OrderMgmt/GetWorkOrderList";
+      var sortFilter = {
+        filterConditions: [{
+          FieldName: "MfgOrderId",
+          FieldValues: [row.MfgOrderId],
           Operator: "Equals"
-        });
-        sortFilter.filterConditions = filters;
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          doc.moLoading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
-            doc.MfgOrderList = result;
-            resolve()
-          }
-        });
-      })
-    },
-
-    MfgOrderChange(val) {
-      if (val.length > 1) {
-        //单选
-        this.MfgOrderSelection = [val[val.length - 1]];
-        this.$refs.refTable.clearSelection();
-        this.$refs.refTable.toggleRowSelection(val.pop());
-      } else if (val.length == 1) {
-        this.MfgOrderSelection = [val[0]];
-      } else if (val.length == 0) {
-        this.MfgOrderSelection = [];
-      }
-    },
-    ReferenceSubmit() {
-      var doc = this;
-      if (doc.MfgOrderSelection.length > 1) {
-        this.$message.warning(this.$t("UI.只能选择一条记录"));
-        return;
-      }
-      if (doc.MfgOrderSelection.length == 0) {
-        this.$message.warning(this.$t('UI.请选择制造订单'));
-        return;
-      }
-      if (doc.MfgOrderSelection.length == 1) {
-        doc.formData.MfgOrderId = doc.MfgOrderSelection[0].MfgOrderId ? doc.MfgOrderSelection[0].MfgOrderId : null
-        doc.formData.MfgOrderNo = doc.MfgOrderSelection[0].MfgOrderNo
-        var url = "/api/OrderMgmt/GetWorkOrderList";
-        var sortFilter = {};
-        var filters = [];
-        if (this.formData.MfgOrderId) {
-          filters.push({
-            FieldName: "MfgOrderId",
-            FieldValues: [this.formData.MfgOrderId],
-            Operator: "Equals"
-          });
+        }]
+      };
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        this.loadingTab1 = false
+        if (res.status == 200) {
+          this.formData.MaterialReqDetail = JSON.parse(res.data).Collection;
         }
-        sortFilter.filterConditions = filters
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            doc.formData.MaterialReqDetail = JSON.parse(res.data).Collection;
-          }
-        });
-        doc.dialogMOVisible = false;
-      }
+      });
     },
     //生产中心
     getWorkCenterList: function () {
