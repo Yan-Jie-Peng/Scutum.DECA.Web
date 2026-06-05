@@ -16,7 +16,7 @@
           <div class='split-line'>|</div>
           <div @click="toggleSidebar('manual')" v-show="sidebarMode != 'auto'" :type="sidebarMode === 'manual' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'manual' ?  $t('UI.退出手动排产') : $t('UI.手动排产')}}</div>
 
-          <el-popover trigger="hover" :disabled="sidebarMode === 'auto'||DisabledBtn(suffix+'Add')">
+          <!-- <el-popover trigger="hover" :disabled="sidebarMode === 'auto'||DisabledBtn(suffix+'Add')">
             <template #reference>
               <div v-show="sidebarMode != 'manual'" @click="toggleSidebar('auto',1)" :type="sidebarMode === 'auto' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'auto' ? $t('UI.退出自动排产') : $t('UI.自动排产') }}</div>
             </template>
@@ -26,7 +26,7 @@
             <div>
               <el-button link @click="showProPlan()">{{ $t('UI.排产历史') }}</el-button>
             </div>
-          </el-popover>
+          </el-popover> -->
           <div v-if="sidebarMode === 'manual'" @click="resetWorkOrder" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.一键重排') }}</div>
           <div v-if="sidebarMode === 'manual'" @click="saveChangedWorkOrder" :type="Object.keys(changedWorkOrdersMap || {}).length > 0 ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.保存排产') }}</div>
         </template>
@@ -180,7 +180,7 @@
                         <el-popover trigger="hover" placement="bottom-start" disabled>
                           <template #reference>
                             <div style="display:flex;width: 100%;    justify-content: space-between;">
-                              <span>{{ process.ProductName }}</span>
+                              <span style="padding-right:5px">{{ process.ProductName }}</span>
                               <span>{{ process.UnscheduledQty }}</span>
                             </div>
                           </template>
@@ -206,7 +206,7 @@
           </template>
 
           <!-- 待排订单 -->
-          <template v-if="false">
+          <template v-if='true'>
             <div class="section-title">
               <div class="title-left" @click="showMfgOrder" style="cursor:pointer">
                 <span class="title-bar"></span>
@@ -226,9 +226,11 @@
               <div class="auto-order-card" v-for="order in allUnscheduledMfgOrders" :key="order.id" v-show="hasUnscheduledProcesses(order)">
                 <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
                 <div class="card-body">
+                  <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.StartDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                  <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.EndDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
                   <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
                   <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
-                  <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD") }}</div>
+                  <!-- <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD") }}</div> -->
 
                   <div class="process-grid">
                     <div class="grid-item draggable-item" v-for="(process,index) in order.WorkOrderUnscheduledList" :key="index" v-show="!isItemScheduled(process, order)" draggable="true" @dragstart="onDragStart($event, process, 'sidebar', order)" @dragend="onDragEnd">
@@ -236,10 +238,13 @@
                       <el-popover trigger="hover" placement="bottom-start">
                         <template #reference>
                           <div style="display:flex;width: 100%;    justify-content: space-between;">
-                            <span>{{ process.OperationName }}</span>
+                            <span style="padding-right:5px">{{ process.ProductName }}</span>
                             <span>{{ process.UnscheduledQty }}</span>
                           </div>
                         </template>
+                        <div>
+                          {{ $t('UI.工序') }}：{{ (process.OperationName )}}
+                        </div>
                         <div>
                           {{ $t('UI.安装时间') }}：{{ getDHM(process.SetupTime )}}
                         </div>
@@ -1134,7 +1139,6 @@ export default {
 
     // 手动排产：获取待排产订单 API
     GetUnscheduledMfgOrder() {
-      return //蓝天去掉
       this.loading1 = true;
       var sortFilter = {
         sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }],
@@ -1551,7 +1555,6 @@ export default {
     },
 
     // ==================== 拖拽移动核心引擎 (Drag & Drop) ====================
-    // ==================== 拖拽移动核心引擎 (Drag & Drop) ====================
     onDragStart(e, item, source, parentOrder = null) {
       // 非手动排产模式下，严禁任何拖拽操作
       if (this.sidebarMode !== 'manual') {
@@ -1563,24 +1566,25 @@ export default {
       let mouseOffsetX = 0;
       if (source === 'gantt') mouseOffsetX = e.clientX - e.currentTarget.getBoundingClientRect().left;
 
-      // ★ 性能优化 1：在拖拽刚开始时，预计算所有拖拽过程中不会变的"常量"。
-      // 杜绝在高速触发的 onDragOver 循环中反复计算
+      // ★ 性能优化 1：预计算拖拽常量
       const isFromSidebar = source === 'sidebar';
       const nowMoment = this.$moment();
       const chartStartMoment = this.$moment(this.DataRangeList[0]).startOf('day');
       const chartEndMoment = this.$moment(this.DataRangeList[1]).endOf('day');
 
       let durationMs = 0;
-      let isFutureWorkOrder = false;
+      let isFutureOrder = false; // ★ 修改：改为通用的未来订单标志
 
       if (isFromSidebar) {
+        // ★ 新增：不论是工单还是订单，只要父级时间大于当前时间，就标记为未来订单
+        if (parentOrder && parentOrder.StartDateTime) {
+          isFutureOrder = this.$moment(parentOrder.StartDateTime).isAfter(nowMoment, 'minute');
+        }
+
         if (item.isWorkOrder) {
-          // 工单排产：时间跨度取结束日期减去开始日期
           let duration = this.$moment(parentOrder.EndDateTime).diff(this.$moment(parentOrder.StartDateTime), 'seconds');
           durationMs = duration * 1000;
-          isFutureWorkOrder = this.$moment(parentOrder.StartDateTime).isAfter(nowMoment, 'minute');
         } else {
-          // 订单排产：用各种时间累加
           let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
           durationMs = totalTime * 1000;
         }
@@ -1597,13 +1601,11 @@ export default {
         exactEnd: null,
         originalTasks: this.scheduledTasks.map(t => ({ ...t })),
 
-        // -- 以下为极速拖拽引擎的缓存参数 --
         isFromSidebar,
         durationMs,
-        isFutureWorkOrder,
+        isFutureOrder, // ★ 缓存这个标志供 Over 和 Drop 使用
         chartStartTs: chartStartMoment.valueOf(),
         chartEndTs: chartEndMoment.valueOf(),
-        // 缓存甘特图最外层容器的左侧基准坐标，避免在 Over 循环里查 DOM
         ganttRectLeft: this.$refs.ganttArea ? this.$refs.ganttArea.getBoundingClientRect().left : 0
       };
 
@@ -1643,7 +1645,7 @@ export default {
         let startTs = hypotheticalStart.valueOf(); // 转为时间戳（数字）进行运算极快
         const nowTs = Date.now();
 
-        const { chartStartTs, chartEndTs, isFromSidebar, durationMs, isFutureWorkOrder } = this.dragState;
+        const { chartStartTs, chartEndTs, isFromSidebar, durationMs, isFutureOrder } = this.dragState;
 
         // 1. 左边界时间限制
         if (startTs < chartStartTs) startTs = chartStartTs;
@@ -1695,7 +1697,7 @@ export default {
 
         // 构建阴影占位框
         if (isFromSidebar) {
-          if (isFutureWorkOrder) {
+          if (isFutureOrder) {
             this.dragIndicator = null;
           } else {
             this.dragIndicator = { left: `${leftPx}px`, width: `2px`, background: '#5a81e6', border: 'none' };
@@ -1717,7 +1719,7 @@ export default {
         const hideRightText = isFromSidebar || isEndOut;
 
         this.actionTooltip = {
-          show: !isFutureWorkOrder,
+          show: !isFutureOrder,
           leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
           rightText: hideRightText ? '' : hypotheticalEnd.format('YYYY-MM-DD HH:mm:ss'),
           leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
@@ -1729,8 +1731,8 @@ export default {
       });
     },
 
-    onDrop(e, areaId, lineId, areaName, lineName) {//lineId是生产中心（产线）的id
-      this.isWorkOrder = this.dragState.item.isWorkOrder
+    onDrop(e, areaId, lineId, areaName, lineName) {
+      this.isWorkOrder = this.dragState.item.isWorkOrder;
       this.stopAutoScroll();
       this.actionTooltip.show = false;
       if (!this.dragState.item || !this.dragState.exactStart) return;
@@ -1739,29 +1741,42 @@ export default {
       let newEndMoment = this.dragState.exactEnd;
       const isFromSidebar = this.dragState.source === 'sidebar';
 
-      // 落地业务防呆校验 (侧边栏新排产绝对拦截，内部拖拽受 limitCurrentTime 控制)
       if ((isFromSidebar || this.limitCurrentTime) && newStartMoment.isBefore(this.$moment().format("YYYY-MM-DD"))) {
-        this.$message.warning(this.$t('UI.开始日期不得小于当前时间'))
-        return
-        this.onDragEnd();
+        this.$message.warning(this.$t("UI.开始日期不得小于当前时间"));
+        return;
       }
 
       const chartStartMoment = moment(this.DataRangeList[0]).startOf('day');
       const chartEndMoment = moment(this.DataRangeList[1]).endOf('day');
       if (newStartMoment.isBefore(chartStartMoment) || (!isFromSidebar && newEndMoment.isAfter(chartEndMoment))) {
-        // alert('不可超出选择的日期范围');
         this.onDragEnd();
         return;
       }
+
       let newStartStr = newStartMoment.format('YYYY-MM-DD HH:mm:ss');
       let newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');
+
       if (isFromSidebar) {
-        // // 调用碰撞引擎检查占用
-        // if (this.checkOverlap(lineId, newStartStr, newEndStr)) {
-        //   this.$message.warning("当前位置的时间长度不够，无法保存")
-        //   this.onDragEnd(); return;
-        // }
-        // 新插单弹窗数据下发
+        // ★ 核心改动：统一时间接管逻辑。如果是未来时间，无视落点，强制回退为订单/工单的计划时间
+        const parentStart = this.$moment(this.dragState.parentOrder.StartDateTime);
+        if (parentStart.isAfter(this.$moment(), 'minute')) {
+          newStartMoment = parentStart.clone();
+          newStartStr = parentStart.format('YYYY-MM-DD HH:mm:ss');
+
+          if (this.isWorkOrder) {
+            newEndMoment = this.$moment(this.dragState.parentOrder.EndDateTime);
+            newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');
+          } else {
+            // 待排订单的结束时间 = 强制的开始时间 + 自身工序所需的秒数
+            let totalSeconds = (this.dragState.item.LaborTime * this.dragState.item.UnscheduledQty) +
+              (this.dragState.item.StandardTime * this.dragState.item.UnscheduledQty) +
+              this.dragState.item.SetupTime + this.dragState.item.TeardownTime;
+            newEndMoment = parentStart.clone().add(totalSeconds, 'seconds');
+            newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');
+          }
+        }
+
+        // 把计算好、受保护的时间传给弹窗
         this.pendingInsertData = {
           newStartStr: newStartStr,
           newEndStr: newEndStr,
@@ -1770,7 +1785,9 @@ export default {
           areaName: areaName,
           lineName: lineName,
           areaId: areaId,
-          lineId: lineId, newStartMoment: newStartMoment, newEndMoment: newEndMoment,
+          lineId: lineId,
+          newStartMoment: newStartMoment,
+          newEndMoment: newEndMoment,
           order: this.dragState.parentOrder,
           process: this.dragState.item,
           inputQty: this.dragState.item.UnscheduledQty,
@@ -1780,50 +1797,37 @@ export default {
           StandardTime: this.dragState.item.StandardTime,
           TeardownTime: this.dragState.item.TeardownTime,
         };
+
         if (!this.isWorkOrder) {
           this.getOrderNo().then(res => {
-            this.pendingInsertData.WorkOrderNo = res
-          })
+            this.pendingInsertData.WorkOrderNo = res;
+          });
         } else {
-          //工单排产
-          this.pendingInsertData.WorkOrderNo = this.dragState.item.WorkOrderNo
-          if (this.$moment(this.dragState.parentOrder.StartDateTime).isAfter(this.$moment())) {//工单的原来的日期大于当前日期
-            newStartStr = this.dragState.parentOrder.StartDateTime
-            newEndStr = this.dragState.parentOrder.EndDateTime
-            this.pendingInsertData.newStartStr = newStartStr
-            this.pendingInsertData.newEndStr = newEndStr
-          }
-
+          this.pendingInsertData.WorkOrderNo = this.dragState.item.WorkOrderNo;
+          // (之前在这里写的未来时间覆盖逻辑已废弃，统一提到了上面)
         }
 
         this.showInsertDialog = true;
       } else {
         const task = this.scheduledTasks.find(t => t.id === this.dragState.item.id);
         if (this.checkOverlap(lineId, newStartStr, newEndStr, task.id)) {
-          this.$message.warning(this.$t('UI.当前位置的时间长度不够，无法保存'))
+          this.$message.warning(this.$t("UI.当前位置的时间长度不够，无法保存"));
           this.onDragEnd(); return;
         }
 
         task.lineId = lineId;
         task.startTime = newStartStr;
         task.endTime = newEndStr;
-        // 打印高质量修改日志
-        // console.log('⏪ 移动前:', this.dragState.originalTasks);
-        // console.log('⏩ 移动后:', JSON.parse(JSON.stringify(this.scheduledTasks)));
-        // console.groupEnd();
-        let saveData = this.dragState.item.originalData
-        saveData.AreaId = areaId
-        saveData.WorkCenterId = lineId
-        saveData.StartDateTime = newStartStr
-        saveData.EndDateTime = newEndStr
-        // this.saveWorkOrder(saveData)
-        // false 意味着：仅仅重置轨道，不破坏用户目前的 Zoom 缩放度！
-        // 不再立刻调接口，而是存入本地变量
+
+        let saveData = this.dragState.item.originalData;
+        saveData.AreaId = areaId;
+        saveData.WorkCenterId = lineId;
+        saveData.StartDateTime = newStartStr;
+        saveData.EndDateTime = newEndStr;
+
         let mapKey = saveData.WorkOrderId || task.id;
         this.changedWorkOrdersMap[mapKey] = saveData;
-        //  this.$message.success("工单移动已暂存");
 
-        // ★ 注意：因为不调接口刷新页面了，必须在这里手动结束拖动并更新视图
         this.generateTimeColumns(false);
         this.onDragEnd();
       }
@@ -2337,7 +2341,6 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
             this.WorkCenterList = JSON.parse(res.data).Collection
-            console.log(this.WorkCenterList)
             resolve(JSON.parse(res.data).Collection);
           } else {
             this.$message.error(this.resMessage(res));
