@@ -217,15 +217,7 @@ export default {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
-              doc.getFrame().then(res => {
-                if (!formData.FrameId) {
-                  let arr = res.filter(a => { return a.FrameName == formData.FrameName })
-                  if (arr.length > 0) {
-                    this.$router.push({ path: "/EnergyScada?id=" + arr[0].FrameId, query: { id: arr[0].FrameId, type: "design" } })
-                  }
-                }
-                this.getData()
-              });
+              this.getData()
             } else {
               doc.$message.error(doc.resMessage(res));
             }

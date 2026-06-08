@@ -376,7 +376,7 @@ export default {
     },
     getAndonTypeList() {
       var doc = this;
-      var url = "/api/AndonType/GetList";
+      var url = "/api/Alarming/getAndonTypeList";
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {

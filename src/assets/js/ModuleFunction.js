@@ -283,60 +283,6 @@ let ModuleFunctionJson = {
 
   "MLD.MoldAccount.View": "MLD.MoldAccount." + View,
 
-  "ENM.Energy.Add": "ENM.Energy." + Add,
-  "ENM.Energy.Edit": "ENM.Energy." + Edit,
-  "ENM.Energy.Delete": "ENM.Energy." + Delete,
-  "ENM.Energy.View": "ENM.Energy." + View,
-
-  "ENM.EnergyPrice.Add": "ENM.EnergyPrice." + Add,
-  "ENM.EnergyPrice.Edit": "ENM.EnergyPrice." + Edit,
-  "ENM.EnergyPrice.Delete": "ENM.EnergyPrice." + Delete,
-  "ENM.EnergyPrice.View": "ENM.EnergyPrice." + View,
-
-  "ENM.Meter.Add": "ENM.Meter." + Add,
-  "ENM.Meter.Edit": "ENM.Meter." + Edit,
-  "ENM.Meter.Delete": "ENM.Meter." + Delete,
-  "ENM.Meter.View": "ENM.Meter." + View,
-
-  "ENM.MeterManualRecord.Add": "ENM.MeterManualRecord." + Add,
-  "ENM.MeterManualRecord.Edit": "ENM.MeterManualRecord." + Edit,
-  "ENM.MeterManualRecord.Delete": "ENM.MeterManualRecord." + Delete,
-  "ENM.MeterManualRecord.View": "ENM.MeterManualRecord." + View,
-
-  "ENM.EnergyScada.Add": "ENM.EnergyScada." + Add,
-  "ENM.EnergyScada.Edit": "ENM.EnergyScada." + Edit,
-  "ENM.EnergyScada.Delete": "ENM.EnergyScada." + Delete,
-  "ENM.EnergyScada.View": "ENM.EnergyScada." + View,
-
-  "ENM.EnergyPerformance.Add": "ENM.EnergyPerformance." + Add,
-  "ENM.EnergyPerformance.Edit": "ENM.EnergyPerformance." + Edit,
-  "ENM.EnergyPerformance.Delete": "ENM.EnergyPerformance." + Delete,
-  "ENM.EnergyPerformance.View": "ENM.EnergyPerformance." + View,
-
-  "ENM.ProductEnergyPerformance.Add": "ENM.ProductEnergyPerformance." + Add,
-  "ENM.ProductEnergyPerformance.Edit": "ENM.ProductEnergyPerformance." + Edit,
-  "ENM.ProductEnergyPerformance.Delete": "ENM.ProductEnergyPerformance." + Delete,
-  "ENM.ProductEnergyPerformance.View": "ENM.ProductEnergyPerformance." + View,
-
-  "ENM.IndicatorPhysical.Add": "ENM.IndicatorPhysical." + Add,
-  "ENM.IndicatorPhysical.Edit": "ENM.IndicatorPhysical." + Edit,
-  "ENM.IndicatorPhysical.Delete": "ENM.IndicatorPhysical." + Delete,
-  "ENM.IndicatorPhysical.View": "ENM.IndicatorPhysical." + View,
-
-  "ENM.IndicatorPhysicalToProduct.Add": "ENM.IndicatorPhysicalToProduct." + Add,
-  "ENM.IndicatorPhysicalToProduct.Edit": "ENM.IndicatorPhysicalToProduct." + Edit,
-  "ENM.IndicatorPhysicalToProduct.Delete": "ENM.IndicatorPhysicalToProduct." + Delete,
-  "ENM.IndicatorPhysicalToProduct.View": "ENM.IndicatorPhysicalToProduct." + View,
-
-  "ENM.EnergyConsumptionPrediction.Add": "ENM.EnergyConsumptionPrediction." + Add,
-  "ENM.EnergyConsumptionPrediction.Edit": "ENM.EnergyConsumptionPrediction." + Edit,
-  "ENM.EnergyConsumptionPrediction.Delete": "ENM.EnergyConsumptionPrediction." + Delete,
-  "ENM.EnergyConsumptionPrediction.View": "ENM.EnergyConsumptionPrediction." + View,
-
-  "ENM.EnergyConsumptionAnalysis.View": "ENM.EnergyConsumptionAnalysis." + View,
-
-  "ENM.EnergyBalance.View": "ENM.EnergyBalance." + View,
-
   "WHM.WarehousePosition.Add": "WHM.WarehousePosition." + Add,
   "WHM.WarehousePosition.Edit": "WHM.WarehousePosition." + Edit,
   "WHM.WarehousePosition.Delete": "WHM.WarehousePosition." + Delete,
