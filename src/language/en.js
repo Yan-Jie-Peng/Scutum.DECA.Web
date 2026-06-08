@@ -1978,6 +1978,8 @@ const en = {
     "员工数量": "Staff Quantity",
     "生效日期": "Valid Date",
     "工作日历": "Work cal",
+    "法定节假日": "Legal holiday",
+    "是否工作日": "Work day",
     "选择时间": "Pick time",
     "班组出勤管理": "Team attend",
     "一": "Mon",

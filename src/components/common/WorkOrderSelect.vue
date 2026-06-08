@@ -11,8 +11,8 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('WorkOrderTypeId')>-1" v-model="searchData.WorkOrderTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
-              <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
+            <el-select v-if="filterItems.indexOf('WorkOrderType')>-1" v-model="searchData.WorkOrderType" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
+              <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
             <el-input v-if="filterItems.indexOf('WorkOrderNo')>-1" v-model="searchData.WorkOrderNo" :placeholder="$t('UI.工单号')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
             <el-input v-if="filterItems.indexOf('ProductCode')>-1" v-model="searchData.ProductCode" :placeholder="$t('UI.产品编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -42,7 +42,8 @@
           </el-table-column>
           <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
           </el-table-column>
-          <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="135">
+          <el-table-column :label="$t('UI.工单类型')" width="135">
+            <template #default="{ row }">{{ getWorkOrderTypeName(row) }}</template>
           </el-table-column>
         </el-table>
         <div class="pagination">
@@ -94,7 +95,7 @@ export default {
     },
     filterItems: {//默认显示的查询内容，后面可以拓展加入更多的查询条件
       default: function () {
-        return ["WorkOrderTypeId", "WorkOrderNo", "ProductCode", 'ProductName']
+        return ["WorkOrderType", "WorkOrderNo", "ProductCode", 'ProductName']
       },
       type: Array
     }
@@ -134,12 +135,12 @@ export default {
     }
   },
   methods: {
-    getWorkOrderType(row) {
+    getWorkOrderTypeName(row) {
       let obj = this.WorkOrderTypeList.find(a => {
-        return a.WorkOrderTypeId == row.WorkOrderTypeId
+        return a.EnumValue == row.WorkOrderType
       })
       if (obj) {
-        return obj.WorkOrderTypeName
+        return obj.DisplayName
       }
     },
     showPop() {
@@ -149,15 +150,13 @@ export default {
       this.visiblePop = !this.visiblePop
       if (this.visiblePop) {
         this.getData()
-        this.getWorkOrderType()
+        this.loadWorkOrderTypeList()
       }
     },
-    //工单类型
-    getWorkOrderType() {
+    loadWorkOrderTypeList() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
-          this.WorkOrderTypeList = result;
+          this.WorkOrderTypeList = JSON.parse(res.data);
         } else {
           let str = this.resMessage(res);
           this.$message.error(str);
@@ -189,8 +188,8 @@ export default {
           Operator: "Contains"
         });
       }
-      if (this.searchData.WorkOrderTypeId) {
-        filter.push({ FieldName: "WorkOrderTypeId", FieldValues: [this.searchData.WorkOrderTypeId], Operator: "Equals" });
+      if (this.searchData.WorkOrderType) {
+        filter.push({ FieldName: "WorkOrderType", FieldValues: [this.searchData.WorkOrderType], Operator: "Equals" });
       }
       if (this.filters.length > 0) {//传入更多的查询条件
         this.filters.forEach(item => {

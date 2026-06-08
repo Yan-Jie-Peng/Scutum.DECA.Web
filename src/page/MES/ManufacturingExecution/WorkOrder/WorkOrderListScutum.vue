@@ -3,8 +3,8 @@
     <div class="table-main" :style="embedMode ? {} : { height: listTableHeight + 'px' }">
       <!-- :row-style="EquipStyle" -->
       <el-table class="el-table" :height="embedMode ? undefined : listTableHeight" :max-height="embedMode ? listTableHeight : undefined" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
-        <el-table-column type="selection" :reserve-selection="true" fixed="left">
-        </el-table-column>
+        <!-- <el-table-column type="selection" :reserve-selection="true" fixed="left">
+        </el-table-column> -->
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -77,8 +77,16 @@
         <el-table-column :label="$t('UI.数量')" prop="Qty">
         </el-table-column>
         <el-table-column :label="$t('UI.已确认完工')" prop="ReviewedCpltQty" width="100">
+          <template #default="{row}">
+            <span v-if="isCpltQtyClickable(row.ReviewedCpltQty)" class="cplt-qty-link" @click="openCpltList(row, '200')">{{ row.ReviewedCpltQty }}</span>
+            <span v-else>{{ row.ReviewedCpltQty }}</span>
+          </template>
         </el-table-column>
         <el-table-column :label="$t('UI.待确认完工')" prop="UnReviewedCpltQty" width="100">
+          <template #default="{row}">
+            <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-link" @click="openCpltList(row, '100')">{{ row.UnReviewedCpltQty }}</span>
+            <span v-else>{{ row.UnReviewedCpltQty }}</span>
+          </template>
         </el-table-column>
         <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
@@ -92,13 +100,13 @@
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
-                <span :class="searchData2.WorkOrderTypeId?'search-header search-header-1':'search-header'">
+                <span :class="searchData2.WorkOrderType?'search-header search-header-1':'search-header'">
                   {{ $t('UI.工单类型') }}
                   <span class="s-icon-shaixuan s-iconfont"></span>
                 </span>
               </template>
               <div class="t-search-out1" style="width:130px">
-                <newOption v-model="searchData2.WorkOrderTypeId" :placeholder="$t('UI.工单类型')" :optionData="WorkOrderTypeList" value="WorkOrderTypeId" label="WorkOrderTypeName" @changeSelect="changeSelectWorkOrderTypeId"></newOption>
+                <newOption v-model="searchData2.WorkOrderType" :placeholder="$t('UI.工单类型')" :optionData="WorkOrderTypeList" value="EnumValue" label="DisplayName" @changeSelect="changeSelectWorkOrderType"></newOption>
               </div>
             </el-popover>
           </template> -->
@@ -161,6 +169,115 @@
     </div>
     <dialogWorkOrder v-model:visible="visibleWorkOrder" @setWorkOrder="
     setWorkOrder" :dialogWorkOrders="dialogWorkOrders" :defaultWorkOrder="defaultWorkOrder"></dialogWorkOrder>
+
+    <el-dialog class="dialog-large" :append-to-body="true" :title="cpltListTitle" v-model="cpltListVisible" :close-on-click-modal="false">
+      <el-table :data="cpltListData" border header-cell-class-name="table-header" v-loading="cpltListLoading" max-height="400">
+        <el-table-column :label="$t('UI.序号')">
+          <template #default="{$index}">{{ $index + 1 }}</template>
+        </el-table-column>
+        <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM">
+        </el-table-column>
+        <!-- <el-table-column prop="WorkCpltOrderStatus" :label="$t('UI.状态')">
+          <template #default="{row}">
+            <div v-show="row.WorkCpltOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+            <div v-show="row.WorkCpltOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+          </template>
+        </el-table-column> -->
+        <el-table-column prop="Qty" :label="$t('UI.合格数量')">
+        </el-table-column>
+        <el-table-column prop="BadQty" :label="$t('UI.不合格数量')">
+        </el-table-column>
+        <el-table-column prop="CreatedByName" :label="$t('UI.操作人')">
+        </el-table-column>
+        <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150">
+        </el-table-column>
+        <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')">
+        </el-table-column>
+        <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150">
+        </el-table-column>
+        <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip>
+        </el-table-column>
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
+          <template #default="{row,$index}">
+            <el-tooltip placement="left" effect="light">
+              <template #content>
+                <el-button text class="main-operation-button" v-show="editCpltVisiable(row)" @click="editCpltOrder($index, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Edit')">{{ $t('UI.编辑') }}</el-button>
+                <el-button text class="main-operation-button" v-show="deleteCpltVisiable(row)" @click="deleteCpltOrder($index, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Delete')">{{ $t('UI.删除') }}</el-button>
+                <el-button text class="main-operation-button" v-show="checkCpltVisiable(row)" @click="checkCpltOrder($index, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Audit')">{{ $t('UI.审核') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(row)" @click="uncheckCpltOrder($index, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Audit')">{{ $t('UI.撤审') }}</el-button>
+              </template>
+              <div class="table-set-btn">
+                <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
+              </div>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="cpltListVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <el-dialog class="dialog-small" :append-to-body="true" :title="formDataCpltOrder.WorkCpltOrderId ? $t('UI.编辑') : $t('UI.报工')" v-model="visibleCpltOrder" :close-on-click-modal="false">
+      <el-form ref="formDataCpltOrder" :model="formDataCpltOrder" label-width="100px" :rules="ruleFormCpltOrder">
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.工单号') + ':'" prop="WorkOrderNo">
+              <el-input disabled v-model="formDataCpltOrder.WorkOrderNo"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.报工时间') + ':'" prop="WorkCpltOrderDate">
+              <el-date-picker v-model="formDataCpltOrder.WorkCpltOrderDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.生产中心') + ':'" prop="WorkCenterName">
+              <el-input v-model="formDataCpltOrder.WorkCenterName" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.产品编码') + ':'" prop="ProductCode">
+              <el-input v-model="formDataCpltOrder.ProductCode" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.产品名称') + ':'" prop="ProductName">
+              <el-input v-model="formDataCpltOrder.ProductName" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.产品规格') + ':'" prop="ProductModelNo">
+              <el-input v-model="formDataCpltOrder.ProductModelNo" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.合格数') + ':'" prop="Qty">
+              <el-input-number v-model="formDataCpltOrder.Qty" :min="0" :controls="false"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.不合格数') + ':'" prop="BadQty">
+              <el-input-number v-model="formDataCpltOrder.BadQty" :min="0" :controls="false"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注') + ':'">
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formDataCpltOrder.Memo"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveCpltOrder" :loading="cpltEditLoading" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
+          <el-button @click="visibleCpltOrder = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -223,7 +340,30 @@ export default {
         EquipmentId: [{ required: true, message: this.$t('UI.请选择变更设备'), trigger: 'change' }]
       },
       lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',
-      tableProps: []
+      tableProps: [],
+      cpltListVisible: false,
+      cpltListLoading: false,
+      cpltListTitle: '',
+      cpltListStatus: '',
+      cpltListWorkOrder: null,
+      cpltListData: [],
+      visibleCpltOrder: false,
+      cpltEditLoading: false,
+      formDataCpltOrder: {},
+      ruleFormCpltOrder: {
+        WorkOrderNo: [
+          { required: true, message: this.$t('UI.请选择工单'), trigger: 'change' }
+        ],
+        WorkCpltOrderDate: [
+          { required: true, message: this.$t('UI.请填写报工时间'), trigger: 'change' }
+        ],
+        Qty: [
+          { required: true, message: this.$t('UI.请填写合格数'), trigger: 'change' }
+        ],
+        BadQty: [
+          { required: true, message: this.$t('UI.请填写不合格数'), trigger: 'change' }
+        ],
+      },
     }
   },
   props: {
@@ -259,24 +399,178 @@ export default {
   },
   components: { ElRadioGroup, ElRadio },
   methods: {
+    isCpltQtyClickable(qty) {
+      return qty !== null && qty !== undefined && qty !== '' && Number(qty) > 0
+    },
+    openCpltList(row, status) {
+      this.cpltListWorkOrder = row
+      this.cpltListStatus = status
+      this.cpltListTitle = status == '100'
+        ? row.WorkOrderNo + ' - ' + this.$t('UI.待确认完工')
+        : row.WorkOrderNo + ' - ' + this.$t('UI.已确认完工')
+      this.cpltListVisible = true
+      this.getCpltListData()
+    },
+    getCpltListData() {
+      if (!this.cpltListWorkOrder) {
+        return
+      }
+      var sortFilter = {
+        sortConditions: [{ FieldName: 'WorkCpltOrderDate', Operator: 'DESC' }],
+        filterConditions: [
+          { FieldName: 'WorkOrderId', FieldValues: [this.cpltListWorkOrder.WorkOrderId], Operator: 'Equals' },
+          // { FieldName: 'WorkCpltOrderStatus', FieldValues: [this.cpltListStatus], Operator: 'Equals' },
+        ]
+      }
+      this.cpltListLoading = true
+      this.$http.post('/api/OrderMgmt/GetWorkCpltOrderList', JSON.stringify(sortFilter)).then(res => {
+        this.cpltListLoading = false
+        if (res.status == 200) {
+          var result = JSON.parse(res.data)
+          this.cpltListData = result.Collection || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.cpltListLoading = false
+      })
+    },
+    checkCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    uncheckCpltVisiable(row) {
+      return row.ReviewedBy
+    },
+    editCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    deleteCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    editCpltOrder(index, row) {
+      var wo = this.cpltListWorkOrder
+      if (!wo) {
+        return
+      }
+      this.visibleCpltOrder = true
+      this.cpltEditLoading = false
+      this.$nextTick(() => {
+        if (this.$refs.formDataCpltOrder) {
+          this.$refs.formDataCpltOrder.resetFields()
+        }
+        this.formDataCpltOrder = {
+          WorkCpltOrderId: row.WorkCpltOrderId,
+          WorkCpltOrderDate: row.WorkCpltOrderDate ? this.$moment(row.WorkCpltOrderDate).format('YYYY-MM-DD') : '',
+          WorkOrderNo: wo.WorkOrderNo,
+          WorkOrderId: wo.WorkOrderId,
+          ProductId: wo.ProductId,
+          ProductName: wo.ProductName,
+          ProductCode: wo.ProductCode,
+          ProductModelNo: wo.ProductModelNo,
+          WorkCenterId: wo.WorkCenterId,
+          WorkCenterName: wo.WorkCenterName,
+          Qty: row.Qty,
+          BadQty: row.BadQty,
+          Memo: row.Memo || '',
+        }
+      })
+    },
+    deleteCpltOrder(index, row) {
+      var doc = this
+      doc.$confirmMsg(function () {
+        doc.$http.get('/api/OrderMgmt/DeleteWorkCpltOrderById', { id: row.WorkCpltOrderId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.删除成功'))
+            doc.getCpltListData()
+            doc.InitData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
+    saveCpltOrder() {
+      this.$refs.formDataCpltOrder.validate(valid => {
+        if (!valid) {
+          return
+        }
+        if (this.cpltEditLoading) {
+          return
+        }
+        var doc = this
+        doc.formDataCpltOrder.OpUserId = doc.$store.state.UserId
+        doc.formDataCpltOrder.OpDateTime = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
+        doc.cpltEditLoading = true
+        var url = doc.formDataCpltOrder.WorkCpltOrderId
+          ? '/api/OrderMgmt/UpdateWorkCpltOrder'
+          : '/api/OrderMgmt/CreateWorkCpltOrder'
+        doc.$http.post(url, JSON.stringify(doc.formDataCpltOrder)).then(res => {
+          doc.cpltEditLoading = false
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.保存成功'))
+            doc.visibleCpltOrder = false
+            doc.getCpltListData()
+            doc.InitData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        }).catch(() => {
+          doc.cpltEditLoading = false
+        })
+      })
+    },
+    checkCpltOrder(index, row) {
+      var doc = this
+      doc.$confirmCheckMsg(function () {
+        doc.$http.get('/api/OrderMgmt/CheckWorkCpltOrder', {
+          id: row.WorkCpltOrderId,
+          userId: doc.$store.state.UserId
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.审核成功'))
+            doc.getCpltListData()
+            doc.InitData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
+    uncheckCpltOrder(index, row) {
+      var doc = this
+      doc.$confirmUnCheckMsg(function () {
+        doc.$http.get('/api/OrderMgmt/UnCheckWorkCpltOrder', {
+          id: row.WorkCpltOrderId,
+          userId: doc.$store.state.UserId
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.撤销审核成功'))
+            doc.getCpltListData()
+            doc.InitData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
     getWorkOrderType(row) {
       let obj = this.WorkOrderTypeList.find(a => {
-        return a.WorkOrderTypeId == row.WorkOrderTypeId
+        return a.EnumValue == row.WorkOrderType
       })
       if (obj) {
-        return obj.WorkOrderTypeName
+        return obj.DisplayName
       }
     },
-    changeSelectWorkOrderTypeId(val, label) {
-      if (!this.searchData2.WorkOrderTypeId) {
+    changeSelectWorkOrderType(val, label) {
+      if (!this.searchData2.WorkOrderType) {
         this.tableProps = []
       } else {
         var sortFilter = {
         };
         var filters = [];
         filters.push({
-          FieldName: "WorkOrderTypeId",
-          FieldValues: [this.searchData2.WorkOrderTypeId],
+          FieldName: "WorkOrderType",
+          FieldValues: [this.searchData2.WorkOrderType],
           Operator: "Equals"
         });
         sortFilter.filterConditions = filters;
@@ -890,8 +1184,8 @@ export default {
       if (this.searchData2.ManufacturingOrderNO && this.searchData2.ManufacturingOrderNO != '') {
         filters.push({ FieldName: 'ManufacturingOrderNO', FieldValues: [this.searchData2.ManufacturingOrderNO], Operator: 'Contains' })
       }
-      if (this.searchData2.WorkOrderTypeId && this.searchData2.WorkOrderTypeId != '') {
-        filters.push({ FieldName: 'WorkOrderTypeId', FieldValues: [this.searchData2.WorkOrderTypeId], Operator: 'Equals' })
+      if (this.searchData2.WorkOrderType && this.searchData2.WorkOrderType != '') {
+        filters.push({ FieldName: 'WorkOrderType', FieldValues: [this.searchData2.WorkOrderType], Operator: 'Equals' })
       }
       if (this.searchData2.WorkCenterId && this.searchData2.WorkCenterId != '') {
         filters.push({ FieldName: 'WorkCenterId', FieldValues: [this.searchData2.WorkCenterId], Operator: 'Equals' })
@@ -951,7 +1245,7 @@ export default {
                 result[i].OrderNO,
                 this.$moment(result[i].WorkOrderDate).format("YYYY-MM-DD"),
                 this.$moment(result[i].DeliveryDate).format("YYYY-MM-DD"),
-                result[i].WorkOrderTypeName,
+                this.getWorkOrderType(result[i]),
                 result[i].ProductCode,
                 result[i].ProductName,
                 result[i].ProductSpc,
@@ -1036,8 +1330,8 @@ export default {
         if (this.searchData.ProductId && this.searchData.ProductId != '') {
           filters.push({ FieldName: 'ProductId', FieldValues: [this.searchData.ProductId], Operator: 'Equals' })
         }
-        if (this.searchData2.WorkOrderTypeId && this.searchData2.WorkOrderTypeId != '') {
-          filters.push({ FieldName: 'WorkOrderTypeId', FieldValues: [this.searchData2.WorkOrderTypeId], Operator: 'Equals' })
+        if (this.searchData2.WorkOrderType && this.searchData2.WorkOrderType != '') {
+          filters.push({ FieldName: 'WorkOrderType', FieldValues: [this.searchData2.WorkOrderType], Operator: 'Equals' })
         }
 
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
@@ -1098,5 +1392,10 @@ export default {
 }
 </script>
 <style scoped>
+.cplt-qty-link {
+  color: var(--color-theme2, #445ff7);
+  cursor: pointer;
+  text-decoration: underline;
+}
 </style>
 

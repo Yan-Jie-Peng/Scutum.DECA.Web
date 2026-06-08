@@ -1,5 +1,6 @@
 <template>
   <WorkOrderScutum
+    ref="scutum"
     embed-mode
     :fixed-mfg-order-id="mfgOrderId"
     :fixed-mfg-order-no="mfgOrderNo"
@@ -25,6 +26,11 @@ export default {
     tableMaxHeight: {
       type: Number,
       default: 400,
+    },
+  },
+  methods: {
+    refresh() {
+      this.$refs.scutum?.refreshEmbedList();
     },
   },
 };

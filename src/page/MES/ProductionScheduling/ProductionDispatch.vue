@@ -438,8 +438,8 @@
             </div>
             <div class="info-row">
               <span>{{ $t('UI.工单类型') }}</span>
-              <el-select style="width:150px" v-model="pendingInsertData.WorkOrderTypeId" filterable :clearable="false" :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
-                <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
+              <el-select style="width:150px" v-model="pendingInsertData.WorkOrderType" filterable :clearable="false" :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
+                <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </div>
             <div class="input-row">
@@ -473,9 +473,9 @@
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.工单类型')" prop="WorkOrderTypeId">
-                <el-select :disabled="!canEdit" v-model="formData.WorkOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
-                  <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
+              <el-form-item :label="$t('UI.工单类型')" prop="WorkOrderType">
+                <el-select :disabled="!canEdit" v-model="formData.WorkOrderType" filterable clearable :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
+                  <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -729,11 +729,11 @@ export default {
       loadingSave: false,
       WorkCenterList: [],
       OperationList: [],
-      filterWorkOrderTypeId: "",
+      filterWorkOrderType: "",
       oldFormData: {},
       tableData: [],
       ruleForm: {
-        WorkOrderTypeId: [
+        WorkOrderType: [
           { required: true, message: this.$t('UI.请选择工单类型'), trigger: "change" }
         ],
         MfgOrderId: [
@@ -1003,18 +1003,29 @@ export default {
 
     getWorkOrderType(row) {
       let obj = this.WorkOrderTypeList.find(a => {
-        return a.WorkOrderTypeId == row.WorkOrderTypeId
+        return a.EnumValue == row.WorkOrderType
       })
       if (obj) {
-        return obj.WorkOrderTypeName
+        return obj.DisplayName
       }
+    },
+    changeWorkOrderType() {
+      if (this.filterWorkOrderType != this.formData.WorkOrderType) {
+        this.formData.WorkOrderPropItem = []
+      }
+      this.filterWorkOrderType = this.formData.WorkOrderType
+      this.getWorkOrderPropItem(this.filterWorkOrderType).then(result => {
+        result.forEach(item => {
+          item.WorkOrderPropValue = ""
+        })
+        this.formData.WorkOrderPropItem = result
+      })
     },
     //工单类型
     getWorkOrderTypes() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
-          this.WorkOrderTypeList = result;
+          this.WorkOrderTypeList = JSON.parse(res.data);
 
         } else {
           let str = this.resMessage(res);
@@ -1781,7 +1792,7 @@ export default {
           newStartStr: newStartStr,
           newEndStr: newEndStr,
           WorkOrderNo: "",
-          WorkOrderTypeId: this.WorkOrderTypeList.length > 0 ? this.WorkOrderTypeList[0].WorkOrderTypeId : "",
+          WorkOrderType: this.WorkOrderTypeList.length > 0 ? this.WorkOrderTypeList[0].EnumValue : "",
           areaName: areaName,
           lineName: lineName,
           areaId: areaId,
@@ -1852,7 +1863,7 @@ export default {
           this.$message.warning(this.$t('UI.请输入工单号'))
           return
         }
-        if (!this.pendingInsertData.WorkOrderTypeId) {
+        if (!this.pendingInsertData.WorkOrderType) {
           this.$message.warning(this.$t('UI.请选择工单类型'))
           return
         }
@@ -1912,7 +1923,7 @@ export default {
 
       // 5. ★ 核心：统一封装需要保存的数据 (加入判空保护，防止取值undefined报错)
       let saveData = {
-        WorkOrderTypeId: this.pendingInsertData.WorkOrderTypeId,
+        WorkOrderType: this.pendingInsertData.WorkOrderType,
         WorkOrderNo: this.pendingInsertData.WorkOrderNo,
         WorkOrderDate: this.$moment().format("YYYY-MM-DD"),
         Qty: this.pendingInsertData.inputQty,
@@ -2686,8 +2697,8 @@ export default {
             if (!doc.formData.WorkCenterId) {
               delete doc.formData.WorkCenterId
             }
-            this.filterWorkOrderTypeId = doc.formData.WorkOrderTypeId
-            this.getWorkOrderPropItem(this.filterWorkOrderTypeId).then(result => {
+            this.filterWorkOrderType = doc.formData.WorkOrderType
+            this.getWorkOrderPropItem(this.filterWorkOrderType).then(result => {
               if (!doc.formData.WorkOrderPropItem) {
                 return
               }
@@ -2782,11 +2793,11 @@ export default {
       });
     },
     //设备属性
-    getWorkOrderPropItem(filterWorkOrderTypeId) {
+    getWorkOrderPropItem(filterWorkOrderType) {
       return new Promise(resolve => {
         resolve([])//////
         return//////
-        if (!filterWorkOrderTypeId) {
+        if (!filterWorkOrderType) {
           resolve([])
           return
         }
@@ -2794,8 +2805,8 @@ export default {
         };
         var filters = [];
         filters.push({
-          FieldName: "WorkOrderTypeId",
-          FieldValues: [filterWorkOrderTypeId],
+          FieldName: "WorkOrderType",
+          FieldValues: [filterWorkOrderType],
           Operator: "Equals"
         });
         this.loadingTab1 = true

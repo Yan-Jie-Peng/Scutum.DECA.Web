@@ -27,70 +27,65 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ScheduleDate" :label="$t('UI.排班日期')" :formatter="DateTimeFormat" width="110" />
-          <el-table-column prop="WorkShiftName" :label="$t('UI.班次')" width="100" />
-          <el-table-column prop="WorkGroupName" :label="$t('UI.班组')" width="100" />
-          <el-table-column :label="$t('UI.状态')" width="90">
+          <el-table-column :label="$t('UI.排班日期')">
+            <template #default="{row}">{{ formatDateTime(pickRow(row, 'ScheduleDate', 'scheduleDate'), 'YYYY-MM-DD') }}</template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.班次')">
+            <template #default="{row}">{{ displayText(pickRow(row, 'WorkShiftName', 'workShiftName')) }}</template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.班组')">
+            <template #default="{row}">{{ displayText(pickRow(row, 'WorkGroupName', 'workGroupName')) }}</template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.状态')">
             <template #default="{row}">
-              <el-tag v-if="getLineStatus(row) === 'pending'" type="info">{{ $t('UI.待开班') }}</el-tag>
-              <el-tag v-else-if="getLineStatus(row) === 'started'" type="success">{{ $t('UI.已开班') }}</el-tag>
-              <el-tag v-else-if="getLineStatus(row) === 'ended'" type="warning">{{ $t('UI.已结班') }}</el-tag>
+              <div v-show="getShiftRunStatus(row) === 0" class="tag-status tag-status-orange">{{ getShiftRunStatusName(row) }}</div>
+              <div v-show="getShiftRunStatus(row) === 100" class="tag-status tag-status-green">{{ getShiftRunStatusName(row) }}</div>
+              <div v-show="getShiftRunStatus(row) === 200" class="tag-status tag-status-blue">{{ getShiftRunStatusName(row) }}</div>
             </template>
           </el-table-column>
-          <el-table-column prop="LeaderUserName" :label="$t('UI.线长')" width="100">
-            <template #default="{row}">{{ displayText(row.LeaderUserName) }}</template>
+          <el-table-column :label="$t('UI.开班') + $t('UI.线长')">
+            <template #default="{row}">{{ displayText(pickRow(row, 'StartLeaderUserName', 'startLeaderUserName')) }}</template>
           </el-table-column>
-          <el-table-column prop="StartAt" :label="$t('UI.开班时间')" width="150">
-            <template #default="{row}">{{ formatDateTime(row.StartAt) }}</template>
-          </el-table-column>
-          <el-table-column prop="StaffConfirmed" :label="$t('UI.人员到岗')" width="80">
+          <el-table-column :label="$t('UI.开班时间')" width="180">
             <template #default="{row}">
-              <template v-if="getLineStatus(row) !== 'pending'">
-                <el-tag v-if="row.StaffConfirmed" type="success">{{ $t("UI.是") }}</el-tag>
-                <el-tag v-else type="info">{{ $t("UI.否") }}</el-tag>
+              <template v-if="!isNotStarted(row)">
+                <span v-if="isStartTimeClickable(row)" class="time-link" @click="viewStartRecord(row)">{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
+                <span v-else>{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
               </template>
             </template>
           </el-table-column>
-          <el-table-column prop="EquipmentOk" :label="$t('UI.设备正常')" width="80">
+          <el-table-column :label="$t('UI.结班') + $t('UI.线长')">
+            <template #default="{row}">{{ displayText(pickRow(row, 'EndLeaderUserName', 'endLeaderUserName')) }}</template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.结班时间')" width="180">
             <template #default="{row}">
-              <template v-if="getLineStatus(row) !== 'pending'">
-                <el-tag v-if="row.EquipmentOk" type="success">{{ $t("UI.是") }}</el-tag>
-                <el-tag v-else type="info">{{ $t("UI.否") }}</el-tag>
+              <template v-if="isEnded(row)">
+                <span v-if="isEndTimeClickable(row)" class="time-link" @click="viewEndRecord(row)">{{ formatDateTime(pickRow(row, 'EndAt', 'endAt')) }}</span>
+                <span v-else>{{ formatDateTime(pickRow(row, 'EndAt', 'endAt')) }}</span>
               </template>
             </template>
           </el-table-column>
-          <el-table-column prop="MaterialReady" :label="$t('UI.物料齐套')" width="80">
-            <template #default="{row}">
-              <template v-if="getLineStatus(row) !== 'pending'">
-                <el-tag v-if="row.MaterialReady" type="success">{{ $t("UI.是") }}</el-tag>
-                <el-tag v-else type="info">{{ $t("UI.否") }}</el-tag>
-              </template>
-            </template>
+          <el-table-column :label="$t('UI.创建人')">
+            <template #default="{row}">{{ displayText(pickRow(row, 'CreatedByUserName', 'createdByUserName')) }}</template>
           </el-table-column>
-          <el-table-column prop="EndAt" :label="$t('UI.结班时间')" width="150">
-            <template #default="{row}">{{ formatDateTime(row.EndAt) }}</template>
+          <el-table-column :label="$t('UI.创建时间')" width="180">
+            <template #default="{row}">{{ formatDateTime(pickRow(row, 'CreatedAt', 'createdAt')) }}</template>
           </el-table-column>
-          <el-table-column prop="ShiftSummary" :label="$t('UI.班次总结')" min-width="120" show-overflow-tooltip>
-            <template #default="{row}">{{ displayText(row.ShiftSummary) }}</template>
-          </el-table-column>
-          <el-table-column prop="IssueNotes" :label="$t('UI.问题记录')" min-width="120" show-overflow-tooltip>
-            <template #default="{row}">{{ displayText(row.IssueNotes) }}</template>
-          </el-table-column>
-          <el-table-column prop="CreatedByUserName" :label="$t('UI.创建人')" width="100">
-            <template #default="{row}">{{ displayText(row.CreatedByUserName) }}</template>
-          </el-table-column>
-          <el-table-column prop="CreatedAt" :label="$t('UI.创建时间')" width="150">
-            <template #default="{row}">{{ formatDateTime(row.CreatedAt) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="200">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="60">
             <template #default="{row,$index}">
-              <div class="table-set-btn">
-                <el-button text v-if="getLineStatus(row) !== 'ended'" @click="handleEditRow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
-                <el-button text v-if="getLineStatus(row) === 'ended'" @click="handleViewRow(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.查看") }}</el-button>
-                <el-button text v-if="startShiftVisible(row)" @click="handleStartShift(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Start')">{{ $t("UI.开班") }}</el-button>
-                <el-button text v-if="endShiftVisible(row)" @click="handleEndShift(row)" class="table-btn" :disabled="DisabledBtn(suffix+'End')">{{ $t("UI.结班") }}</el-button>
-                <el-button text v-if="deleteVisible(row)" class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
-              </div>
+              <el-tooltip placement="left" effect="light">
+                <template #content>
+                  <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="handleEditSchedule($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="handleStartShift(row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.开班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="isInProgress(row)" @click="handleEndShift(row)" :disabled="DisabledBtn(suffix+'End')">{{ $t('UI.结班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="editStartVisible(row)" @click="handleEditStart(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.开班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="editEndVisible(row)" @click="handleEditEnd(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.结班') }}</el-button>
+                </template>
+                <div class="table-set-btn">
+                  <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
+                </div>
+              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
@@ -143,168 +138,117 @@
 
     <!-- 开班弹框 -->
     <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="startDialogName" v-model="startVisible" :close-on-click-modal="false">
-      <el-form ref="startForm" :model="startFormData" label-width="100px" :rules="startRules">
+      <el-form ref="startForm" :model="startFormData" label-width="100px" :rules="startReadonly ? {} : startRules">
         <el-row>
           <el-col :span="24">
             <el-form-item :label="$t('UI.排班日期') + ':'">
-              <el-input :model-value="formatDateTime(currentRow && currentRow.ScheduleDate, 'YYYY-MM-DD')" disabled />
+              <el-input :model-value="formatDateTime(currentRow && pickRow(currentRow, 'ScheduleDate', 'scheduleDate'), 'YYYY-MM-DD')" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.班次') + ':'">
-              <el-input :model-value="displayText(currentRow && currentRow.WorkShiftName)" disabled />
+              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'WorkShiftName', 'workShiftName'))" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.线长') + ':'" prop="LeaderUserId">
-              <el-select v-model="startFormData.LeaderUserId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%">
+            <el-form-item :label="$t('UI.开班') + $t('UI.线长') + ':'" prop="LeaderUserId">
+              <el-select v-model="startFormData.LeaderUserId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%" :disabled="startReadonly">
                 <el-option v-for="(item, index) in UserList" :key="index" :label="item.UserName" :value="item.UserId" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.开班时间') + ':'" prop="StartAt">
-              <el-date-picker v-model="startFormData.StartAt" type="datetime" :placeholder="$t('UI.请选择')" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%"></el-date-picker>
+              <el-date-picker v-model="startFormData.StartAt" type="datetime" :placeholder="$t('UI.请选择')" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" :disabled="startReadonly"></el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.人员到岗') + ':'" prop="StaffConfirmed">
-              <el-checkbox v-model="startFormData.StaffConfirmed"></el-checkbox>
+              <el-checkbox v-model="startFormData.StaffConfirmed" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.设备正常') + ':'" prop="EquipmentOk">
-              <el-checkbox v-model="startFormData.EquipmentOk"></el-checkbox>
+              <el-checkbox v-model="startFormData.EquipmentOk" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.物料齐套') + ':'" prop="MaterialReady">
-              <el-checkbox v-model="startFormData.MaterialReady"></el-checkbox>
+              <el-checkbox v-model="startFormData.MaterialReady" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
-              <el-input type="textarea" autosize v-model="startFormData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" autosize v-model="startFormData.Memo" :placeholder="$t('UI.输入备注')" :disabled="startReadonly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveStart" :loading="start_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
-          <el-button @click="startVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
+          <template v-if="startReadonly">
+            <el-button @click="startVisible = false" class="dialog-footer-cancel">{{ $t("UI.关闭") }}</el-button>
+          </template>
+          <template v-else>
+            <el-button type="info" @click="saveStart" :loading="start_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+            <el-button @click="startVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
+          </template>
         </span>
       </template>
     </el-dialog>
 
     <!-- 结班弹框 -->
-    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="$t('UI.结班')" v-model="endVisible" :close-on-click-modal="false">
-      <el-form ref="endForm" :model="endFormData" label-width="100px" :rules="endRules">
+    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="endDialogName" v-model="endVisible" :close-on-click-modal="false">
+      <el-form ref="endForm" :model="endFormData" label-width="100px" :rules="endReadonly ? {} : endRules">
         <el-row>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.线长') + ':'">
-              <el-input :model-value="displayText(currentRow && currentRow.LeaderUserName)" disabled />
+            <el-form-item :label="$t('UI.开班') + $t('UI.线长') + ':'">
+              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'StartLeaderUserName', 'startLeaderUserName'))" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.开班时间') + ':'">
-              <el-input :model-value="formatDateTime(currentRow && currentRow.StartAt)" disabled />
+              <el-input :model-value="formatDateTime(currentRow && pickRow(currentRow, 'StartAt', 'startAt'))" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.结班') + $t('UI.线长') + ':'" prop="LeaderUserId">
+              <el-select v-model="endFormData.LeaderUserId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%" :disabled="endReadonly">
+                <el-option v-for="(item, index) in UserList" :key="index" :label="item.UserName" :value="item.UserId" />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.结班时间') + ':'" prop="EndAt">
-              <el-date-picker v-model="endFormData.EndAt" type="datetime" :placeholder="$t('UI.请选择')" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%"></el-date-picker>
+              <el-date-picker v-model="endFormData.EndAt" type="datetime" :placeholder="$t('UI.请选择')" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" :disabled="endReadonly"></el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.班次总结') + ':'">
-              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="endFormData.ShiftSummary" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="endFormData.ShiftSummary" :placeholder="$t('UI.输入备注')" :disabled="endReadonly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.问题记录') + ':'">
-              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="endFormData.IssueNotes" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="endFormData.IssueNotes" :placeholder="$t('UI.输入备注')" :disabled="endReadonly"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
-              <el-input type="textarea" autosize v-model="endFormData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" autosize v-model="endFormData.Memo" :placeholder="$t('UI.输入备注')" :disabled="endReadonly"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEnd" :loading="end_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
-          <el-button @click="endVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
-        </span>
-      </template>
-    </el-dialog>
-
-    <!-- 查看弹框（已结班） -->
-    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="$t('UI.查看')" v-model="viewVisible" :close-on-click-modal="false">
-      <el-form label-width="100px">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.排班日期') + ':'">
-              <span>{{ formatDateTime(viewData.ScheduleDate, 'YYYY-MM-DD') }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.班次') + ':'">
-              <span>{{ displayText(viewData.WorkShiftName) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.班组') + ':'">
-              <span>{{ displayText(viewData.WorkGroupName) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.线长') + ':'">
-              <span>{{ displayText(viewData.LeaderUserName) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.开班时间') + ':'">
-              <span>{{ formatDateTime(viewData.StartAt) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.结班时间') + ':'">
-              <span>{{ formatDateTime(viewData.EndAt) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.人员到岗') + ':'">
-              <span>{{ viewData.StaffConfirmed ? $t('UI.是') : $t('UI.否') }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.设备正常') + ':'">
-              <span>{{ viewData.EquipmentOk ? $t('UI.是') : $t('UI.否') }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.物料齐套') + ':'">
-              <span>{{ viewData.MaterialReady ? $t('UI.是') : $t('UI.否') }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.班次总结') + ':'">
-              <span>{{ displayText(viewData.ShiftSummary) }}</span>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.问题记录') + ':'">
-              <span>{{ displayText(viewData.IssueNotes) }}</span>
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="viewVisible = false" class="dialog-footer-cancel">{{ $t("UI.关闭") }}</el-button>
+          <template v-if="endReadonly">
+            <el-button @click="endVisible = false" class="dialog-footer-cancel">{{ $t("UI.关闭") }}</el-button>
+          </template>
+          <template v-else>
+            <el-button type="info" @click="saveEnd" :loading="end_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+            <el-button @click="endVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
+          </template>
         </span>
       </template>
     </el-dialog>
@@ -324,6 +268,8 @@ export default {
       loading: false,
       scheduleDialogName: this.$t('UI.生产排班'),
       startDialogName: this.$t('UI.开班'),
+      endDialogName: this.$t('UI.结班'),
+      ShiftRunStatusList: [],
       AreaList: [],
       WorkShiftList: [],
       WorkGroupList: [],
@@ -347,12 +293,14 @@ export default {
         StartAt: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
       },
       endRules: {
+        LeaderUserId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
         EndAt: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
       },
       scheduleVisible: false,
       startVisible: false,
       endVisible: false,
-      viewVisible: false,
+      startReadonly: false,
+      endReadonly: false,
       TotalCount: 0,
       scheduleFormData: {},
       startFormData: {
@@ -361,7 +309,6 @@ export default {
         MaterialReady: false,
       },
       endFormData: {},
-      viewData: {},
       currentRow: null,
     }
   },
@@ -372,12 +319,59 @@ export default {
     },
   },
   mounted() {
+    this.getShiftRunStatusList();
     this.getAreaList();
     this.getWorkShiftList();
     this.getWorkGroupList();
     this.getUserList();
   },
   methods: {
+    pickRow(row, pascalKey, camelKey) {
+      if (!row) return undefined;
+      if (row[pascalKey] !== undefined && row[pascalKey] !== null && row[pascalKey] !== '') {
+        return row[pascalKey];
+      }
+      return row[camelKey];
+    },
+    getScheduleId(row) {
+      return this.pickRow(row, 'Id', 'id');
+    },
+    getStartRecordId(row) {
+      return this.pickRow(row, 'StartRecordId', 'startRecordId');
+    },
+    getEndRecordId(row) {
+      return this.pickRow(row, 'EndRecordId', 'endRecordId');
+    },
+    getShiftRunStatus(row) {
+      const val = this.pickRow(row, 'ShiftRunStatus', 'shiftRunStatus');
+      return val === undefined || val === null ? 0 : Number(val);
+    },
+    getShiftRunStatusName(row) {
+      const val = this.getShiftRunStatus(row);
+      const item = this.ShiftRunStatusList.find(a => a.EnumValue == val);
+      return item ? item.DisplayName : '';
+    },
+    isNotStarted(row) {
+      return this.getShiftRunStatus(row) === 0;
+    },
+    isInProgress(row) {
+      return this.getShiftRunStatus(row) === 100;
+    },
+    isEnded(row) {
+      return this.getShiftRunStatus(row) === 200;
+    },
+    isStartTimeClickable(row) {
+      return !this.isNotStarted(row) && !!this.getStartRecordId(row);
+    },
+    isEndTimeClickable(row) {
+      return this.isEnded(row) && !!this.getEndRecordId(row);
+    },
+    editStartVisible(row) {
+      return (this.isInProgress(row) || this.isEnded(row)) && !!this.getStartRecordId(row);
+    },
+    editEndVisible(row) {
+      return this.isEnded(row) && !!this.getEndRecordId(row);
+    },
     getAreaId(item) {
       return item.AreaId != null ? item.AreaId : item.Id;
     },
@@ -392,20 +386,14 @@ export default {
       if (!val) return '';
       return this.$moment(val).format(fmt || 'YYYY-MM-DD HH:mm:ss');
     },
-    getLineStatus(row) {
-      if (!row) return 'pending';
-      if (row.EndRecordId || row.EndAt) return 'ended';
-      if (row.StartRecordId || row.StartAt) return 'started';
-      return 'pending';
-    },
-    startShiftVisible(row) {
-      return this.getLineStatus(row) === 'pending';
-    },
-    endShiftVisible(row) {
-      return this.getLineStatus(row) === 'started';
-    },
-    deleteVisible(row) {
-      return this.getLineStatus(row) === 'pending';
+    getShiftRunStatusList() {
+      this.$http.get('/api/LaborMgmt/GetLineShiftRunStatusList').then(res => {
+        if (res.status == 200) {
+          this.ShiftRunStatusList = JSON.parse(res.data) || [];
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
     },
     getAreaList() {
       this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify({})).then(res => {
@@ -514,7 +502,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        doc.$http.get("/api/LaborMgmt/DeleteLineShiftScheduleById", { id: row.Id }).then(res => {
+        doc.$http.get("/api/LaborMgmt/DeleteLineShiftScheduleById", { id: doc.getScheduleId(row) }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -538,71 +526,100 @@ export default {
       const id = Number(this.activeAreaId);
       return isNaN(id) ? this.activeAreaId : id;
     },
-    handleEditRow(index, row) {
+    handleEditSchedule(index, row) {
       this.currentRow = row;
-      const status = this.getLineStatus(row);
-      if (status === 'pending') {
-        this.schedule_loading = false;
-        this.scheduleVisible = true;
-        this.scheduleDialogName = this.$t("UI.编辑");
-        this.$http.get("/api/LaborMgmt/GetLineShiftScheduleById", { id: row.Id }).then(res => {
-          if (res.status == 200) {
-            this.scheduleFormData = JSON.parse(res.data);
-          } else {
-            this.$message.error(this.resMessage(res));
-          }
-        });
-      } else if (status === 'started') {
-        this.start_loading = false;
-        this.startVisible = true;
-        this.startDialogName = this.$t("UI.编辑");
-        this.$http.get("/api/LaborMgmt/GetLineStartRecordById", { id: row.StartRecordId }).then(res => {
-          if (res.status == 200) {
-            this.startFormData = JSON.parse(res.data);
-          } else {
-            this.$message.error(this.resMessage(res));
-          }
-        });
-      }
+      this.schedule_loading = false;
+      this.scheduleVisible = true;
+      this.scheduleDialogName = this.$t("UI.编辑");
+      this.$http.get("/api/LaborMgmt/GetLineShiftScheduleById", { id: this.getScheduleId(row) }).then(res => {
+        if (res.status == 200) {
+          this.scheduleFormData = JSON.parse(res.data);
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
     },
-    handleViewRow(row) {
-      this.viewData = { ...row };
-      this.viewVisible = true;
+    loadStartRecord(row, readonly, dialogTitle) {
+      const recordId = this.getStartRecordId(row);
+      if (!recordId) return;
+      this.currentRow = row;
+      this.startReadonly = readonly;
+      this.start_loading = false;
+      this.startDialogName = dialogTitle;
+      this.startVisible = true;
+      this.$http.get("/api/LaborMgmt/GetLineStartRecordById", { id: recordId }).then(res => {
+        if (res.status == 200) {
+          this.startFormData = JSON.parse(res.data);
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    viewStartRecord(row) {
+      this.loadStartRecord(row, true, this.$t('UI.查看') + this.$t('UI.开班'));
+    },
+    handleEditStart(row) {
+      this.loadStartRecord(row, false, this.$t('UI.编辑') + this.$t('UI.开班'));
+    },
+    loadEndRecord(row, readonly, dialogTitle) {
+      const recordId = this.getEndRecordId(row);
+      if (!recordId) return;
+      this.currentRow = row;
+      this.endReadonly = readonly;
+      this.end_loading = false;
+      this.endDialogName = dialogTitle;
+      this.endVisible = true;
+      this.$http.get("/api/LaborMgmt/GetLineEndRecordById", { id: recordId }).then(res => {
+        if (res.status == 200) {
+          this.endFormData = JSON.parse(res.data);
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    viewEndRecord(row) {
+      this.loadEndRecord(row, true, this.$t('UI.查看') + this.$t('UI.结班'));
+    },
+    handleEditEnd(row) {
+      this.loadEndRecord(row, false, this.$t('UI.编辑') + this.$t('UI.结班'));
     },
     handleStartShift(row) {
       this.currentRow = row;
+      this.startReadonly = false;
       this.start_loading = false;
       this.startVisible = true;
       this.startDialogName = this.$t("UI.开班");
       this.$nextTick(() => {
         this.startFormData = {
-          ScheduleId: row.Id,
-          AreaId: row.AreaId || this.getAreaIdValue(),
-          WorkShiftId: row.WorkShiftId,
+          ScheduleId: this.getScheduleId(row),
+          AreaId: this.pickRow(row, 'AreaId', 'areaId') || this.getAreaIdValue(),
+          WorkShiftId: this.pickRow(row, 'WorkShiftId', 'workShiftId'),
           StaffConfirmed: false,
           EquipmentOk: false,
           MaterialReady: false,
           StartAt: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
         };
         this.$refs.startForm && this.$refs.startForm.resetFields();
-        this.startFormData.ScheduleId = row.Id;
+        this.startFormData.ScheduleId = this.getScheduleId(row);
         this.startFormData.StartAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
       });
     },
     handleEndShift(row) {
       this.currentRow = row;
+      this.endReadonly = false;
       this.end_loading = false;
+      this.endDialogName = this.$t("UI.结班");
       this.endVisible = true;
       this.endFormData = {
-        StartRecordId: row.StartRecordId,
-        AreaId: row.AreaId,
-        WorkShiftId: row.WorkShiftId,
-        LeaderUserId: row.LeaderUserId,
+        StartRecordId: this.getStartRecordId(row),
+        AreaId: this.pickRow(row, 'AreaId', 'areaId'),
+        WorkShiftId: this.pickRow(row, 'WorkShiftId', 'workShiftId'),
+        LeaderUserId: this.pickRow(row, 'EndLeaderUserId', 'endLeaderUserId') || '',
         EndAt: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
       };
       this.$nextTick(() => {
         this.$refs.endForm && this.$refs.endForm.resetFields();
-        this.endFormData.StartRecordId = row.StartRecordId;
+        this.endFormData.StartRecordId = this.getStartRecordId(row);
         this.endFormData.EndAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
       });
     },
@@ -626,11 +643,12 @@ export default {
       });
     },
     saveStart() {
+      if (this.startReadonly) return;
       this.$refs.startForm.validate(valid => {
         if (!valid || this.start_loading) return;
         this.start_loading = true;
         if (!this.startFormData.ScheduleId && this.currentRow) {
-          this.startFormData.ScheduleId = this.currentRow.Id;
+          this.startFormData.ScheduleId = this.getScheduleId(this.currentRow);
         }
         this.startFormData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         const url = !this.startFormData.Id ? "/api/LaborMgmt/CreateLineStartRecord" : "/api/LaborMgmt/UpdateLineStartRecord";
@@ -647,11 +665,13 @@ export default {
       });
     },
     saveEnd() {
+      if (this.endReadonly) return;
       this.$refs.endForm.validate(valid => {
         if (!valid || this.end_loading) return;
         this.end_loading = true;
         this.endFormData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-        this.$http.post("/api/LaborMgmt/CreateLineEndRecord", JSON.stringify(this.endFormData)).then(res => {
+        const url = !this.endFormData.Id ? "/api/LaborMgmt/CreateLineEndRecord" : "/api/LaborMgmt/UpdateLineEndRecord";
+        this.$http.post(url, JSON.stringify(this.endFormData)).then(res => {
           this.end_loading = false;
           if (res.status == 200) {
             this.$message.success(this.$t("UI.保存成功"));
@@ -677,4 +697,9 @@ export default {
 </script>
 
 <style scoped>
+.time-link {
+  color: var(--color-theme2, #445ff7);
+  cursor: pointer;
+  text-decoration: underline;
+}
 </style>

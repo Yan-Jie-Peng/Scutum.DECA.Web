@@ -155,7 +155,7 @@
       </template>
     </el-dialog>
 
-    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.报工')" v-model="visibleCpltOrder" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="formDataCpltOrder.WorkCpltOrderId ? $t('UI.编辑') : $t('UI.报工')" v-model="visibleCpltOrder" :close-on-click-modal="false">
       <el-form ref="formDataCpltOrder" :model="formDataCpltOrder" label-width="100px" :rules="ruleFormCpltOrder">
         <el-row :gutter="10">
           <el-col :span="12">
@@ -221,28 +221,39 @@
         </el-table-column>
         <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM">
         </el-table-column>
-        <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
-        </el-table-column>
-        <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150">
-        </el-table-column>
-        <el-table-column prop="WorkCpltOrderStatus" :label="$t('UI.状态')">
+        <!-- <el-table-column prop="WorkCpltOrderStatus" :label="$t('UI.状态')">
           <template #default="{row}">
             <div v-show="row.WorkCpltOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
             <div v-show="row.WorkCpltOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
           </template>
-        </el-table-column>
+        </el-table-column> -->
         <el-table-column prop="Qty" :label="$t('UI.合格数量')">
         </el-table-column>
         <el-table-column prop="BadQty" :label="$t('UI.不合格数量')">
         </el-table-column>
+        <el-table-column prop="CreatedByName" :label="$t('UI.操作人')">
+        </el-table-column>
+        <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150">
+        </el-table-column>
+        <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')">
+        </el-table-column>
+        <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150">
+        </el-table-column>
         <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip>
         </el-table-column>
-        <el-table-column :label="$t('UI.操作')" fixed="right" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
           <template #default="{row,$index}">
-            <div class="table-set-btn">
-              <el-button text v-show="checkCpltVisiable(row)" @click="checkCpltOrder($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-              <el-button text v-show="uncheckCpltVisiable(row)" @click="uncheckCpltOrder($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
-            </div>
+            <el-tooltip placement="left" effect="light">
+              <template #content>
+                <el-button text class="main-operation-button" v-show="editCpltVisiable(row)" @click="editCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                <el-button text class="main-operation-button" v-show="deleteCpltVisiable(row)" @click="deleteCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                <el-button text class="main-operation-button" v-show="checkCpltVisiable(row)" @click="checkCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(row)" @click="uncheckCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+              </template>
+              <div class="table-set-btn">
+                <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
+              </div>
+            </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
@@ -330,7 +341,7 @@ export default {
         sortConditions: [{ FieldName: 'WorkCpltOrderDate', Operator: 'DESC' }],
         filterConditions: [
           { FieldName: 'WorkOrderId', FieldValues: [this.cpltListWorkOrder.WorkOrderId], Operator: 'Equals' },
-          { FieldName: 'WorkCpltOrderStatus', FieldValues: [this.cpltListStatus], Operator: 'Equals' },
+          // { FieldName: 'WorkCpltOrderStatus', FieldValues: [this.cpltListStatus], Operator: 'Equals' },
         ]
       }
       this.cpltListLoading = true
@@ -347,17 +358,65 @@ export default {
       })
     },
     checkCpltVisiable(row) {
-      return row.WorkCpltOrderStatus == '100' || row.WorkCpltOrderStatus == 100
+      return !row.ReviewedBy
     },
     uncheckCpltVisiable(row) {
-      return row.WorkCpltOrderStatus == '200' || row.WorkCpltOrderStatus == 200
+      return row.ReviewedBy
+    },
+    editCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    deleteCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    editCpltOrder(index, row) {
+      var wo = this.cpltListWorkOrder
+      if (!wo) {
+        return
+      }
+      this.visibleCpltOrder = true
+      this.edit_loading = false
+      this.$nextTick(() => {
+        if (this.$refs.formDataCpltOrder) {
+          this.$refs.formDataCpltOrder.resetFields()
+        }
+        this.formDataCpltOrder = {
+          WorkCpltOrderId: row.WorkCpltOrderId,
+          WorkCpltOrderDate: row.WorkCpltOrderDate ? this.$moment(row.WorkCpltOrderDate).format('YYYY-MM-DD') : '',
+          WorkOrderNo: wo.WorkOrderNo,
+          WorkOrderId: wo.WorkOrderId,
+          ProductId: wo.ProductId,
+          ProductName: wo.ProductName,
+          ProductCode: wo.ProductCode,
+          ProductModelNo: wo.ProductModelNo,
+          WorkCenterId: wo.WorkCenterId,
+          WorkCenterName: wo.WorkCenterName,
+          Qty: row.Qty,
+          BadQty: row.BadQty,
+          Memo: row.Memo || '',
+        }
+      })
+    },
+    deleteCpltOrder(index, row) {
+      var doc = this
+      doc.$confirmMsg(function () {
+        doc.$http.get('/api/OrderMgmt/DeleteWorkCpltOrderById', { id: row.WorkCpltOrderId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.删除成功'))
+            doc.getCpltListData()
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
     },
     checkCpltOrder(index, row) {
       var doc = this
       doc.$confirmCheckMsg(function () {
         doc.$http.get('/api/OrderMgmt/CheckWorkCpltOrder', {
           id: row.WorkCpltOrderId,
-          operatorId: doc.$store.state.UserId
+          userId: doc.$store.state.UserId
         }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.审核成功'))
@@ -372,9 +431,9 @@ export default {
     uncheckCpltOrder(index, row) {
       var doc = this
       doc.$confirmUnCheckMsg(function () {
-        doc.$http.get('/api/OrderMgmt/UnCheck', {
+        doc.$http.get('/api/OrderMgmt/UnCheckWorkCpltOrder', {
           id: row.WorkCpltOrderId,
-          operatorId: doc.$store.state.UserId
+          userId: doc.$store.state.UserId
         }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.撤销审核成功'))
@@ -521,11 +580,17 @@ export default {
         doc.formDataCpltOrder.OpUserId = doc.$store.state.UserId
         doc.formDataCpltOrder.OpDateTime = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
         doc.edit_loading = true
-        doc.$http.post('/api/OrderMgmt/CreateWorkCpltOrder', JSON.stringify(doc.formDataCpltOrder)).then(res => {
+        var url = doc.formDataCpltOrder.WorkCpltOrderId
+          ? '/api/OrderMgmt/UpdateWorkCpltOrder'
+          : '/api/OrderMgmt/CreateWorkCpltOrder'
+        doc.$http.post(url, JSON.stringify(doc.formDataCpltOrder)).then(res => {
           doc.edit_loading = false
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.保存成功'))
             doc.visibleCpltOrder = false
+            if (doc.cpltListVisible) {
+              doc.getCpltListData()
+            }
             doc.getData()
           } else {
             doc.$message.error(doc.resMessage(res))

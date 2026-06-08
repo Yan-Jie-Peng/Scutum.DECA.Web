@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div :class="embedMode ? 'embed-work-order-panel' : 'container'">
+    <div v-if="!formOnly" :class="embedMode ? 'embed-work-order-panel' : 'container'">
       <SearchToolbar v-if="!embedMode" :title="$t('UI.生产工单')" v-model:quickValue="searchData.QuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
@@ -56,23 +56,23 @@
           <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
           <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
         </el-checkbox-group>
-        <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        <!-- <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-        <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+        <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
       </div>
       <div>
         <WorkOrderList :WorkOrderTypeList="WorkOrderTypeList" :WorkCenterList="WorkCenterList" :AreaList="AreaList" :type="CheckList" :embed-mode="embedMode" :fixed-mfg-order-id="embedMode ? fixedMfgOrderId : ''" :table-max-height="embedMode ? embedTableMaxHeight : 0" v-if="tabClicks.indexOf('0')>-1" @handleEdit0="handleEdit" @handleSplit0="handleSplit" @show0="handleShow" :searchData0="searchData" :inputSearch0="inputSearch" ref="list0" @updateList="toUpdateList" @BindEquip0="BindEquip" @changeMoldRow0="changeMoldRow" @BindEquipAndMold0="BindEquipAndMold" @CpltOrder0="CpltOrder"></WorkOrderList>
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="handleType=='split'?$t('UI.拆分工单'):$t('UI.生产工单')" v-model="editVisible" :close-on-click-modal="false" top="50px">
+    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="handleType=='split'?$t('UI.拆分工单'):handleType=='rework'?$t('UI.返工'):$t('UI.生产工单')" v-model="editVisible" :close-on-click-modal="false" top="50px">
       <div :style="{maxHeight:$store.state.maxTableHeight+'px',overflow:'auto'}" v-loading="loadingEdit">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.工单类型')" prop="WorkOrderTypeId">
-                <el-select :disabled="!canEdit" v-model="formData.WorkOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
-                  <el-option v-for="item in WorkOrderTypeList" :key="item.WorkOrderTypeId" :value="item.WorkOrderTypeId" :label="item.WorkOrderTypeName"></el-option>
+            <el-col :span="12" v-if="handleType!='rework'">
+              <el-form-item :label="$t('UI.工单类型')" prop="WorkOrderType">
+                <el-select :disabled="!canEdit" v-model="formData.WorkOrderType" filterable clearable :placeholder="$t('UI.请选择')" @change="changeWorkOrderType">
+                  <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -89,7 +89,7 @@
             </el-col>
             <el-col :span="12">
               <el-form-item :label="$t('UI.数量')" prop="Qty">
-                <el-input-number :min="0" :max="handleType=='split'?formData.maxQuantity:999999999" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.输入数字')">
+                <el-input-number :min="0" :max="handleType=='rework'?reworkMaxQty:handleType=='split'?formData.maxQuantity:999999999" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.输入数字')">
                 </el-input-number>
               </el-form-item>
             </el-col>
@@ -107,7 +107,7 @@
                     <el-button @click="showManufacturingOrder" icon="el-icon-search"></el-button>
                   </template>
                 </el-input> -->
-                <UnscheduledMfgOrderSelect :width="1100" @change="SelectMfgOrder" v-model="formData.MfgOrderId" :name='formData.MfgOrderNo' :disabled="!canEdit||handleType=='split'||embedMode"></UnscheduledMfgOrderSelect>
+                <UnscheduledMfgOrderSelect :width="1100" @change="SelectMfgOrder" v-model="formData.MfgOrderId" :name='formData.MfgOrderNo' :disabled="!canEdit||handleType=='split'||handleType=='rework'||embedMode"></UnscheduledMfgOrderSelect>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -194,7 +194,7 @@
 
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit('next')" :loading="edit_loading2" v-if="canEdit&&!formData.WorkOrderId&&handleType!='split'&&!loadingEdit" class="dialog-footer-sure" :disabled="edit_loading">{{ $t('UI.保存并添加下一个') }}</el-button>
+          <el-button type="info" @click="saveEdit('next')" :loading="edit_loading2" v-if="canEdit&&!formData.WorkOrderId&&handleType!='split'&&handleType!='rework'&&!loadingEdit" class="dialog-footer-sure" :disabled="edit_loading">{{ $t('UI.保存并添加下一个') }}</el-button>
           <el-button type="info" @click="saveEdit" :loading="edit_loading" :disabled="edit_loading2" v-if="canEdit&&!loadingEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
           <el-button @click="editVisible = false;" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
@@ -298,6 +298,10 @@ export default {
       type: Number,
       default: 400,
     },
+    formOnly: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
@@ -306,12 +310,13 @@ export default {
       uploadExcelLoading: false,
       loadingTab1: false,
       WorkOrderTypeList: [],
-      filterWorkOrderTypeId: "",
+      filterWorkOrderType: "",
       lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       visibleInventory: false,
       loadingERPSync: false,
       handleType: "",
+      reworkMaxQty: 0,
       allHeight: 0,
       tabClicks: ["0"],
       fullChartVisible: false,
@@ -395,7 +400,7 @@ export default {
         DataRangeList: []
       },
       ruleForm: {
-        WorkOrderTypeId: [
+        WorkOrderType: [
           { required: true, message: this.$t('UI.请选择工单类型'), trigger: "change" }
         ],
         MfgOrderId: [
@@ -507,7 +512,7 @@ export default {
     if (this.embedMode) {
       await this.$nextTick()
       this.$refs.list0 && this.$refs.list0.getData();
-    } else {
+    } else if (!this.formOnly) {
       this.$refs['list0'].getData();
     }
 
@@ -528,8 +533,7 @@ export default {
     getWorkOrderTypes() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
-          this.WorkOrderTypeList = result;
+          this.WorkOrderTypeList = JSON.parse(res.data);
 
         } else {
           let str = this.resMessage(res);
@@ -539,11 +543,11 @@ export default {
     },
 
     changeWorkOrderType() {
-      if (this.filterWorkOrderTypeId != this.formData.WorkOrderTypeId) {
+      if (this.filterWorkOrderType != this.formData.WorkOrderType) {
         this.formData.WorkOrderPropItem = []
       }
-      this.filterWorkOrderTypeId = this.formData.WorkOrderTypeId
-      this.getWorkOrderPropItem(this.filterWorkOrderTypeId).then(result => {
+      this.filterWorkOrderType = this.formData.WorkOrderType
+      this.getWorkOrderPropItem(this.filterWorkOrderType).then(result => {
         result.forEach(item => {
           item.WorkOrderPropValue = ""
         })
@@ -563,25 +567,82 @@ export default {
         this.formData.Qty = val.UnscheduledQty
       }
       this.formData.MfgOrderNo = val.MfgOrderNo
-      this.getOperationList()////////根据产品查最新的工序
+      this.formData.RoutingId = val.RoutingId
+      this.getOperationList()
+    },
+    flattenRoutingOperations(operations) {
+      const result = []
+      const seen = new Set()
+      const walk = (items) => {
+        if (!items || !items.length) {
+          return
+        }
+        items.forEach(item => {
+          if (item.OperationId && !seen.has(item.OperationId)) {
+            seen.add(item.OperationId)
+            result.push({
+              OperationId: item.OperationId,
+              OperationName: item.OperationName,
+            })
+          }
+          if (item.nodeList && item.nodeList.length) {
+            item.nodeList.forEach(batch => walk(batch))
+          }
+        })
+      }
+      walk(operations)
+      return result
     },
     getOperationList() {
-      this.$http.post("/api/ProcessMgmt/getRoutingOperationList", "{}").then(res => {
-        if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
-          this.OperationList = result
-        } else {
-          let str = this.resMessage(res);
-          this.$message.error(str);
+      const productId = this.formData.ProductId
+      const routingId = this.formData.RoutingId
+      if (!productId) {
+        this.OperationList = []
+        return Promise.resolve([])
+      }
+      if (!routingId) {
+        this.OperationList = []
+        return Promise.resolve([])
+      }
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'ProductId', FieldValues: [productId], Operator: 'Equals' },
+          { FieldName: 'RoutingStatus', FieldValues: ['200'], Operator: 'Equals' },
+        ]
+      }
+      return this.$http.post('/api/ProcessMgmt/GetRoutingList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status != 200) {
+          this.$message.error(this.resMessage(res))
+          this.OperationList = []
+          return []
         }
+        const routingList = JSON.parse(res.data).Collection || []
+        const routing = routingList.find(a => a.RoutingId == routingId)
+        if (!routing) {
+          this.OperationList = []
+          return []
+        }
+        return this.$http.get('/api/ProcessMgmt/GetRoutingById?id=' + routing.RoutingId).then(res2 => {
+          if (res2.status == 200) {
+            const data = JSON.parse(res2.data)
+            this.OperationList = this.flattenRoutingOperations(data.RoutingOperation || [])
+          } else {
+            this.$message.error(this.resMessage(res2))
+            this.OperationList = []
+          }
+          return this.OperationList
+        })
+      }).catch(() => {
+        this.OperationList = []
+        return []
       })
     },
     //设备属性
-    getWorkOrderPropItem(filterWorkOrderTypeId) {
+    getWorkOrderPropItem(filterWorkOrderType) {
       return new Promise(resolve => {
         resolve([])//////
         return//////
-        if (!filterWorkOrderTypeId) {
+        if (!filterWorkOrderType) {
           resolve([])
           return
         }
@@ -589,8 +650,8 @@ export default {
         };
         var filters = [];
         filters.push({
-          FieldName: "WorkOrderTypeId",
-          FieldValues: [filterWorkOrderTypeId],
+          FieldName: "WorkOrderType",
+          FieldValues: [filterWorkOrderType],
           Operator: "Equals"
         });
         this.loadingTab1 = true
@@ -847,6 +908,7 @@ export default {
               this.edit_loading = false
               this.$message.success(doc.$t("UI.保存成功"));
               this.visibleCpltOrder = false;
+              this.getData()
               this.$bus.$emit("refreshWorkCpltOrder")
             } else {
               this.edit_loading = false
@@ -988,9 +1050,9 @@ export default {
       if (type.length > 1) {
 
       } else {
-        let arr = this.WorkOrderTypeList.filter(a => { return a.WorkOrderTypeName == excelData[1].WorkOrderTypeName })
+        let arr = this.WorkOrderTypeList.filter(a => { return a.DisplayName == excelData[1].WorkOrderTypeName })
         if (arr.length > 0) {
-          await this.getWorkOrderPropItem(arr[0].WorkOrderTypeId).then(res => {
+          await this.getWorkOrderPropItem(arr[0].EnumValue).then(res => {
             WorkOrderProps = res
           })
         }
@@ -1073,6 +1135,48 @@ export default {
     handleUncheckList() {
       this.$refs.list0.uncheckList()
     },
+    openRework(mfgOrder, maxReviewedQty) {
+      this.handleType = 'rework'
+      this.reworkMaxQty = maxReviewedQty || 0
+      this.canEdit = true
+      this.editVisible = true
+      this.edit_loading2 = false
+      this.edit_loading = false
+      this.activeNameDtl = 'first'
+      this.$forceUpdate()
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.resetFields()
+      })
+      this.formData = {
+        WorkOrderType: 200,
+        WorkOrderDate: this.$moment().format('YYYY-MM-DD'),
+        MfgOrderId: mfgOrder.MfgOrderId,
+        MfgOrderNo: mfgOrder.MfgOrderNo,
+        ProductId: mfgOrder.ProductId,
+        ProductName: mfgOrder.ProductName,
+        ProductCode: mfgOrder.ProductCode,
+        ProductModelNo: mfgOrder.ProductModelNo,
+        AreaId: mfgOrder.AreaId,
+        RoutingId: mfgOrder.RoutingId,
+        StartDateTime: mfgOrder.StartDateTime
+          ? this.$moment(mfgOrder.StartDateTime).format('YYYY-MM-DD HH:mm:ss')
+          : '',
+        EndDateTime: mfgOrder.EndDateTime
+          ? this.$moment(mfgOrder.EndDateTime).format('YYYY-MM-DD HH:mm:ss')
+          : '',
+        Memo: '',
+      }
+      this.filterWorkOrderType = 200
+      this.changeWorkOrderType()
+      this.getOperationList()
+      this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: 1020 }).then(res => {
+        if (res.status == 200) {
+          this.formData.WorkOrderNo = JSON.parse(res.data)
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
     //添加
     handleAdd() {
       this.handleType = "add"
@@ -1093,7 +1197,7 @@ export default {
       };
       this.OperationList = []
       if (this.WorkOrderTypeList.length == 1) {
-        this.formData.WorkOrderTypeId = this.WorkOrderTypeList[0].WorkOrderTypeId
+        this.formData.WorkOrderType = this.WorkOrderTypeList[0].EnumValue
         this.changeWorkOrderType()
       }
       var url = "/api/SystemMgmt/GetOrderNo";
@@ -1213,8 +1317,8 @@ export default {
             if (!doc.formData.WorkCenterId) {
               delete doc.formData.WorkCenterId
             }
-            this.filterWorkOrderTypeId = doc.formData.WorkOrderTypeId
-            this.getWorkOrderPropItem(this.filterWorkOrderTypeId).then(result => {
+            this.filterWorkOrderType = doc.formData.WorkOrderType
+            this.getWorkOrderPropItem(this.filterWorkOrderType).then(result => {
               if (!doc.formData.WorkOrderPropItem) {
                 return
               }
@@ -1264,6 +1368,16 @@ export default {
       let doc = this;
       this.$refs["form"].validate(valid => {
         if (valid) {
+          if (doc.handleType == 'rework') {
+            if (doc.reworkMaxQty <= 0) {
+              doc.$message.warning(doc.$t('UI.该订单暂无已确认完工数量'))
+              return false
+            }
+            if (doc.formData.Qty > doc.reworkMaxQty) {
+              doc.$message.warning(doc.$t('UI.数量不能超过已确认完工数量'))
+              return false
+            }
+          }
           if (
             this.$moment(doc.formData.StartDateTime).format(
               "YYYY-MM-DD HH:mm:ss"
@@ -1329,7 +1443,14 @@ export default {
         if (res.status == 200) {
           this.$bus.$emit("refreshWorkOrder")
           doc.$message.success(doc.$t("UI.保存成功"));
-          this.$refs.list0.InitData();
+          if (doc.formOnly && doc.handleType == 'rework') {
+            doc.editVisible = false
+            doc.$emit('rework-saved', doc.formData.MfgOrderId)
+            return
+          }
+          if (doc.$refs.list0) {
+            doc.$refs.list0.InitData();
+          }
           if (type == 'next') {
             doc.handleAdd()
           } else {

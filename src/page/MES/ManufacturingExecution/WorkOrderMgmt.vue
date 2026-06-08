@@ -38,7 +38,7 @@
           <el-table-column type="expand">
             <template #default="{ row }">
               <div class="expand-panel" v-if="expandState.mfgOrderId === row.MfgOrderId">
-                <WorkOrderEmbed :mfg-order-id="row.MfgOrderId" :mfg-order-no="row.MfgOrderNo" :table-max-height="400" />
+                <WorkOrderEmbed ref="workOrderEmbed" :mfg-order-id="row.MfgOrderId" :mfg-order-no="row.MfgOrderNo" :table-max-height="400" />
               </div>
             </template>
           </el-table-column>
@@ -75,7 +75,7 @@
           <el-table-column :label="$t('UI.操作')" fixed="right" width="120" align="center">
             <template #default="{row}">
               <div class="table-set-btn">
-                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='200'" @click="openReworkDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.返工') }}</el-button>
+                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='200'" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
                 <el-button text class="table-btn" v-show="row.MfgOrderStatus=='200'" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
               </div>
             </template>
@@ -88,39 +88,8 @@
       </div>
     </div>
 
-    <!-- 返工（空壳） -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="$t('UI.返工')" v-model="reworkVisible" :close-on-click-modal="false">
-      <el-form ref="reworkForm" :model="reworkFormData" label-width="100px" :rules="reworkRules">
-        <el-row>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.订单号')">
-              <el-input :model-value="currentOrder.MfgOrderNo" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.产品名称')">
-              <el-input :model-value="currentOrder.ProductName" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.数量')" prop="Qty">
-              <el-input-number :min="0" :controls="false" v-model="reworkFormData.Qty" :placeholder="$t('UI.输入数字')" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.备注')">
-              <el-input type="textarea" autosize v-model="reworkFormData.Memo" :placeholder="$t('UI.输入备注')" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="info" @click="saveRework" :loading="rework_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
-          <el-button @click="reworkVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
-        </span>
-      </template>
-    </el-dialog>
+    <!-- 返工：复用工单编辑表单 -->
+    <WorkOrderScutum ref="reworkWorkOrder" form-only @rework-saved="onReworkSaved" />
 
     <!-- 创建完工 -->
     <el-dialog class="dialog-small" draggable :append-to-body="true" :title="$t('UI.完工')" v-model="completeVisible" :close-on-click-modal="false">
@@ -208,13 +177,14 @@
 
 <script>
 import WorkOrderEmbed from './WorkOrder/WorkOrderEmbed.vue';
+import WorkOrderScutum from './WorkOrder/WorkOrderScutum.vue';
 import moment from 'moment';
 
 const today = moment().format('YYYY-MM-DD');
 
 export default {
   name: 'WorkOrderMgmt',
-  components: { WorkOrderEmbed },
+  components: { WorkOrderEmbed, WorkOrderScutum },
   data() {
     return {
       suffix: 'APS.MfgOrder.',
@@ -242,15 +212,6 @@ export default {
       },
       currentOrder: {},
       maxReviewedQty: 0,
-      reworkVisible: false,
-      rework_loading: false,
-      reworkFormData: {
-        Qty: undefined,
-        Memo: '',
-      },
-      reworkRules: {
-        Qty: [{ required: true, message: this.$t('UI.请填写数量'), trigger: 'change' }],
-      },
       completeVisible: false,
       complete_loading: false,
       completeFormData: {
@@ -492,24 +453,20 @@ export default {
     },
     openReworkDialog(row) {
       this.currentOrder = row;
-      this.rework_loading = false;
-      this.reworkVisible = true;
-      this.reworkFormData = { Qty: undefined, Memo: '' };
-      this.$nextTick(() => {
-        this.$refs.reworkForm && this.$refs.reworkForm.resetFields();
-      });
       this.fetchReviewedCpltQty(row.MfgOrderId).then(qty => {
         this.maxReviewedQty = qty;
+        if (qty <= 0) {
+          this.$message.warning(this.$t('UI.该订单暂无已确认完工数量'));
+          return;
+        }
+        this.$refs.reworkWorkOrder.openRework(row, qty);
       });
     },
-    saveRework() {
-      this.$refs.reworkForm.validate(valid => {
-        if (!valid || this.rework_loading) return;
-        if (!this.validateQtyLimit(this.reworkFormData.Qty)) return;
-        this.rework_loading = false;
-        this.reworkVisible = false;
-        this.$message.info(this.$t('UI.返工功能开发中'));
-      });
+    onReworkSaved(mfgOrderId) {
+      this.getOrderList();
+      if (this.expandState.mfgOrderId != null && String(this.expandState.mfgOrderId) === String(mfgOrderId)) {
+        this.$refs.workOrderEmbed?.refresh();
+      }
     },
     openCompleteDialog(row) {
       this.currentOrder = row;

@@ -48,8 +48,10 @@
                       <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
                       <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
-                          <el-button text class="table-btn" @click="handleEditReceive($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                          <el-button text class="table-del table-btn" @click="deleteReceive($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          <div class="table-set-btn">
+                            <el-button text class="table-btn" @click="handleEditReceive($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                            <el-button text class="table-del table-btn" @click="deleteReceive($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          </div>
                         </template>
                       </el-table-column>
                     </el-table>
@@ -79,8 +81,10 @@
                       <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
                       <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
-                          <el-button text class="table-btn" @click="handleEditConsume($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                          <el-button text class="table-del table-btn" @click="deleteConsume($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          <div class="table-set-btn">
+                            <el-button text class="table-btn" @click="handleEditConsume($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                            <el-button text class="table-del table-btn" @click="deleteConsume($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          </div>
                         </template>
                       </el-table-column>
                     </el-table>
@@ -107,8 +111,10 @@
                       </el-table-column>
                       <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
-                          <el-button text class="table-btn" @click="handleEditReturn($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                          <el-button text class="table-del table-btn" @click="deleteReturn($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          <div class="table-set-btn">
+                            <el-button text class="table-btn" @click="handleEditReturn($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                            <el-button text class="table-del table-btn" @click="deleteReturn($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          </div>
                         </template>
                       </el-table-column>
                     </el-table>

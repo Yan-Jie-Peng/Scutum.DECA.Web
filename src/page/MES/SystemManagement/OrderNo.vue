@@ -260,7 +260,7 @@ export default {
       });
     },
     getOrderType() {
-      var url = "/api/OrderMgmt/GetOrderTypeList";
+      var url = "/api/SystemMgmt/GetOrderTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
           this.OrderTypeList = JSON.parse(res.data);
