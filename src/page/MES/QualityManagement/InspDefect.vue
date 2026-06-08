@@ -20,14 +20,11 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="InspDefectSeverity" :label="$t('UI.缺陷等级')">
-            <template #default="{row}">{{getInspDefectSeverity(row)}}</template>
+          <el-table-column prop="DefectCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="InspDefectCode" :label="$t('UI.编码')">
+          <el-table-column prop="DefectName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="InspDefectName" :label="$t('UI.名称')">
-          </el-table-column>
-          <el-table-column prop="SuggestedAction" :label="$t('UI.建议措施')">
+          <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
@@ -50,25 +47,13 @@
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.缺陷等级')" prop="InspDefectSeverity">
-              <el-select v-model="formData.InspDefectSeverity" :placeholder="$t('UI.请选择缺陷等级')">
-                <el-option v-for="item in InspDefectSeverityList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-              </el-select>
+            <el-form-item :label="$t('UI.编码')" prop="DefectCode">
+              <el-input v-model="formData.DefectCode" autocomplete="off" :placeholder="$t('UI.编码')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.编码')" prop="InspDefectCode">
-              <el-input v-model="formData.InspDefectCode" autocomplete="off" :placeholder="$t('UI.编码')"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.名称')" prop="InspDefectName">
-              <el-input v-model="formData.InspDefectName" autocomplete="off" :placeholder="$t('UI.名称')"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.建议措施')" prop="SuggestedAction">
-              <el-input type="textarea" :autosize="{ minRows: 3 }" v-model="formData.SuggestedAction" :placeholder="$t('UI.建议措施')"></el-input>
+            <el-form-item :label="$t('UI.名称')" prop="DefectName">
+              <el-input v-model="formData.DefectName" autocomplete="off" :placeholder="$t('UI.名称')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -101,54 +86,31 @@ export default {
       activeName: "first",
       searchData: {
         QuickKeyword: "",
-        InspDefectCode: "",
-        InspDefectName: "",
+        DefectCode: "",
+        DefectName: "",
         PageIndex: 1,
         PageSize: 20
       },
 
       tableData: [],
       ruleForm: {
-        InspDefectCode: [
+        DefectCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
-        InspDefectName: [
+        DefectName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
-        ],
-        InspDefectSeverity: [
-          { required: true, message: this.$t('UI.请选择缺陷等级'), trigger: "change" }
-        ],
-        SuggestedAction: [
-          { required: true, message: this.$t('UI.请输入建议措施'), trigger: "change" }
         ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      InspDefectSeverityList: [],
     };
   },
   created() { },
   mounted() {
     this.getData();
-    this.getInspDefectSeverityList();
   },
   methods: {
-    getInspDefectSeverity(row) {
-      let arr = this.InspDefectSeverityList.filter(a => { return a.EnumValue == row.InspDefectSeverity })
-      if (arr.length > 0) {
-        return arr[0].DisplayName
-      }
-    },
-    getInspDefectSeverityList() {
-      this.$http.post("/api/QualityMgmt/GetInspDefectSeverityList").then(res => {
-        if (res.status == 200) {
-          this.InspDefectSeverityList = JSON.parse(res.data);
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      });
-    },
     changeDate() {
       this.searchData.PageIndex = 1;
       this.getData();
@@ -163,13 +125,13 @@ export default {
       this.refreshSearch();
     },
     handleQuickBlurSearch() {
-      this.searchData.InspDefectCode = "";
-      this.searchData.InspDefectName = "";
+      this.searchData.DefectCode = "";
+      this.searchData.DefectName = "";
       this.refreshSearch();
     },
     resetSearch() {
-      this.searchData.InspDefectCode = "";
-      this.searchData.InspDefectName = "";
+      this.searchData.DefectCode = "";
+      this.searchData.DefectName = "";
       this.refreshSearch();
     },
     getData() {
@@ -183,24 +145,24 @@ export default {
       var filters = [];
       if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
       } else {
-        if (this.searchData.InspDefectCode && this.searchData.InspDefectCode != "") {
+        if (this.searchData.DefectCode && this.searchData.DefectCode != "") {
           filters.push({
-            FieldName: "InspDefectCode",
-            FieldValues: [this.searchData.InspDefectCode],
+            FieldName: "DefectCode",
+            FieldValues: [this.searchData.DefectCode],
             Operator: "Contains"
           });
         }
-        if (this.searchData.InspDefectName && this.searchData.InspDefectName != "") {
+        if (this.searchData.DefectName && this.searchData.DefectName != "") {
           filters.push({
-            FieldName: "InspDefectName",
-            FieldValues: [this.searchData.InspDefectName],
+            FieldName: "DefectName",
+            FieldValues: [this.searchData.DefectName],
             Operator: "Contains"
           });
         }
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
-          .post("/api/QualityMgmt/GetInspDefectList", JSON.stringify(sortFilter))
+          .post("/api/QualityMgmt/GetDefectList", JSON.stringify(sortFilter))
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
@@ -220,8 +182,8 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/QualityMgmt/DeleteInspDefectById";
-        doc.$http.get(url, { id: row.InspDefectId }).then(res => {
+        var url = "/api/QualityMgmt/DeleteDefectById";
+        doc.$http.get(url, { id: row.DefectId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -253,9 +215,9 @@ export default {
       let doc = this;
       this.$refs["form"].validate(valid => {
         if (valid) {
-          let url = doc.formData.InspDefectId
-            ? "/api/QualityMgmt/UpdateInspDefect"
-            : "/api/QualityMgmt/CreateInspDefect";
+          let url = doc.formData.DefectId
+            ? "/api/QualityMgmt/UpdateDefect"
+            : "/api/QualityMgmt/CreateDefect";
           if (this.edit_loading) {
             return
           }
@@ -264,7 +226,7 @@ export default {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
-              if (!doc.formData.InspDefectId) {
+              if (!doc.formData.DefectId) {
                 doc.searchData.PageIndex = 1;
               }
               doc.getData();

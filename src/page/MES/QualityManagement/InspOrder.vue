@@ -369,7 +369,7 @@ export default {
       });
     },
     getInspDefect() {
-      this.$http.post("/api/QualityMgmt/GetInspDefectList", JSON.stringify({})).then(res => {
+      this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
           this.InspDefect = JSON.parse(res.data).Collection;
         } else {

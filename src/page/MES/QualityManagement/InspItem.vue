@@ -108,7 +108,7 @@
           <el-row class="labelno" :gutter="10">
             <el-col :span="8">
               <el-form-item label-width="0">
-                <el-input v-model="InspDefectName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.输入缺陷名称')"></el-input>
+                <el-input v-model="DefectName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.输入缺陷名称')"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="16">
@@ -223,7 +223,7 @@ export default {
       });
     },
     getInspDefectList() {
-      this.$http.post("/api/QualityMgmt/GetInspDefectList", JSON.stringify({})).then(res => {
+      this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
           this.InspDefectList = JSON.parse(res.data).Collection;
           this.dialogInspDefectList = JSON.parse(JSON.stringify(this.InspDefectList));

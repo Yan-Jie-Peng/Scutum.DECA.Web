@@ -497,7 +497,7 @@ export default {
     },
     getInspDefect() {
       var doc = this;
-      var url = "/api/QualityMgmt/GetInspDefectList";
+      var url = "/api/QualityMgmt/GetDefectList";
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
