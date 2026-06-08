@@ -1,15 +1,15 @@
 <template>
-  <div style="height:100%">
-    <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
+  <div :style="embedMode ? {} : { height: '100%' }">
+    <div class="table-main" :style="embedMode ? {} : { height: listTableHeight + 'px' }">
       <!-- :row-style="EquipStyle" -->
-      <el-table class="el-table" :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
+      <el-table class="el-table" :height="embedMode ? undefined : listTableHeight" :max-height="embedMode ? listTableHeight : undefined" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
         <el-table-column type="selection" :reserve-selection="true" fixed="left">
         </el-table-column>
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
 
-        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="180px">
+        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="180px" v-if="!embedMode">
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
@@ -226,9 +226,35 @@ export default {
       tableProps: []
     }
   },
-  props: ["searchData0", "inputSearch0", "type", "WorkCenterList", "AreaList", "WorkOrderTypeList"],
+  props: {
+    searchData0: {},
+    inputSearch0: {},
+    type: {},
+    WorkCenterList: {},
+    AreaList: {},
+    WorkOrderTypeList: {},
+    embedMode: {
+      type: Boolean,
+      default: false,
+    },
+    fixedMfgOrderId: {
+      type: [Number, String],
+      default: '',
+    },
+    tableMaxHeight: {
+      type: Number,
+      default: 0,
+    },
+  },
   created() { },
-  computed: {},
+  computed: {
+    listTableHeight() {
+      if (this.tableMaxHeight) {
+        return this.tableMaxHeight;
+      }
+      return this.$store.state.maxTableHeight;
+    },
+  },
   mounted() {
   },
   components: { ElRadioGroup, ElRadio },
@@ -974,6 +1000,10 @@ export default {
         }
       }
       var filters = []
+
+      if (this.fixedMfgOrderId) {
+        filters.push({ FieldName: 'MfgOrderId', FieldValues: [this.fixedMfgOrderId], Operator: 'Equals' })
+      }
 
       if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
       } else {

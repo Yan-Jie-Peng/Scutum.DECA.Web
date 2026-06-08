@@ -281,6 +281,7 @@ export default {
 
     // 其他接口类方法 (根据原逻辑保留)
     getApsFactor() {
+      return
       this.selectedFactors = [];
       this.$http.post("/api/Aps/getApsFactorList").then(res => {
         if (res.status == 200) {

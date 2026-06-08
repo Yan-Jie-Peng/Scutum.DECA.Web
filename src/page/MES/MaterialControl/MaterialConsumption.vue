@@ -72,10 +72,7 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.耗料方式') + ':'" prop="ConsumptionMode">
               <el-select v-model="formData.ConsumptionMode" filterable clearable :placeholder="$t('UI.请选择')">
-                <el-option :value="1" :label="$t('UI.手动')"></el-option>
-                <el-option :value="2" :label="$t('UI.倒冲')"></el-option>
-                <el-option :value="3" :label="$t('UI.IoT定时')"></el-option>
-                <el-option :value="4" :label="$t('UI.扫码实时')"></el-option>
+                <el-option v-for="(item, index) in ConsumptionModeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -134,29 +131,35 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      ConsumptionModeList: [
-        { value: 1, label: 'UI.手动' },
-        { value: 2, label: 'UI.倒冲' },
-        { value: 3, label: 'UI.IoT定时' },
-        { value: 4, label: 'UI.扫码实时' },
-      ],
+      ConsumptionModeList: [],
     }
   },
   created() { },
   computed: {},
   watch: {},
-  async mounted() {
+  mounted() {
+    this.getConsumptionModeList()
     this.getData()
   },
   methods: {
     getConsumptionModeText(mode) {
-      var map = {
-        1: this.$t('UI.手动'),
-        2: this.$t('UI.倒冲'),
-        3: this.$t('UI.IoT定时'),
-        4: this.$t('UI.扫码实时'),
+      var arr = this.ConsumptionModeList.filter(a => a.EnumValue == mode)
+      if (arr.length > 0) {
+        return arr[0].DisplayName
       }
-      return map[mode] || ''
+      return ''
+    },
+    getConsumptionModeList() {
+      this.$http
+        .post('/api/MaterialControl/GetConsumptionModeList', JSON.stringify({}))
+        .then(res => {
+          if (res.status == 200) {
+            this.ConsumptionModeList = JSON.parse(res.data)
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {})
     },
     onMfgOrderChange(row) {
       this.formData.MfgOrderNo = row.MfgOrderNo || ''

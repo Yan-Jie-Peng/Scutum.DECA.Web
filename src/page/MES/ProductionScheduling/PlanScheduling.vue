@@ -14,7 +14,7 @@
         </div>
         <template v-if="showType=='chart'">
           <div class='split-line'>|</div>
-          <div @click="toggleSidebar('manual')" v-show="sidebarMode != 'auto'" :type="sidebarMode === 'manual' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'manual' ?  $t('UI.退出手动排产') : $t('UI.手动排产')}}</div>
+          <div @click="toggleSidebar('manual')" v-show="sidebarMode != 'auto'" :type="sidebarMode === 'manual' ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ sidebarMode === 'manual' ?  $t('UI.退出排产') : $t('UI.排产')}}</div>
 
           <!-- <el-popover trigger="hover" :disabled="sidebarMode === 'auto'||DisabledBtn(suffix+'Add')">
             <template #reference>
@@ -1781,7 +1781,7 @@ export default {
           newStartStr: newStartStr,
           newEndStr: newEndStr,
           WorkOrderNo: "",
-          WorkOrderTypeId: this.WorkOrderTypeList.length == 1 ? this.WorkOrderTypeList[0].WorkOrderTypeId : "",
+          WorkOrderTypeId: this.WorkOrderTypeList.length > 0 ? this.WorkOrderTypeList[0].WorkOrderTypeId : "",
           areaName: areaName,
           lineName: lineName,
           areaId: areaId,
@@ -2230,6 +2230,7 @@ export default {
 
     // 其他接口类方法 (根据原逻辑保留)
     getApsFactor() {
+      return
       return new Promise(resolve => {
         this.scheduleFactors = [];
         this.selectedFactorsOrder = [];

@@ -141,7 +141,7 @@
                     <el-input type="textarea" autosize v-model="formDataO.Memo" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <div>
+                <!-- <div>
                   <div class="section-title">
                     {{ $t('UI.产出') }} ({{ formDataO.RoutingOutputAsgmt?formDataO.RoutingOutputAsgmt.length:0 }})
                     <el-popover placement="bottom-end" popper-style="padding: 0 12px !important;" v-if="canEdit">
@@ -178,7 +178,7 @@
                     </div>
                   </div>
                   <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
-                </div>
+                </div> -->
                 <div v-if="formDataR.RoutingType">
                   <div class="section-title">
                     {{ $t('UI.适用生产中心') }} ({{ formDataO.RoutingCenterAsgmt?formDataO.RoutingCenterAsgmt.length:0 }})
@@ -197,10 +197,10 @@
                   <div class="section-title">{{ $t('UI.适用生产中心') }}</div>
                   <WorkCenterMultipleSelect :selectedData0="formDataO.RoutingCenterAsgmt" @handleChange="val=>selectAsgmt('WorkCenter', val)" @cancelChange="isAsgmt=false"></WorkCenterMultipleSelect>
                 </div>
-                <div v-if="asgmtType=='Output'">
+                <!-- <div v-if="asgmtType=='Output'">
                   <div class="section-title">{{ $t('UI.产出') }}</div>
                   <InventoryMultipleSelect :selectedData0="formDataO.RoutingOutputAsgmt" :ProductId="formDataR.ProductId" @handleChange="val=>selectAsgmt('Output', val)" :putType="putType" type="Output" @cancelChange="isAsgmt=false"></InventoryMultipleSelect>
-                </div>
+                </div> -->
               </div>
             </el-form>
             <!-- <div style="width:100%;text-align:right;padding-top:20px" v-if="isAsgmt">
@@ -232,7 +232,7 @@
                   </div>
                   <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
                 </div>
-                <div>
+                <!-- <div>
                   <div class="section-title">
                     {{ $t('UI.投入') }} ({{ formDataS.RoutingInputAsgmt?formDataS.RoutingInputAsgmt.length:0 }})
                     <el-popover placement="bottom-end" popper-style="padding: 0 12px !important;" v-if="canEdit">
@@ -269,8 +269,8 @@
                     </div>
                   </div>
                   <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
-                </div>
-                <div>
+                </div> -->
+                <!-- <div>
                   <div class="section-title">
                     {{ $t('UI.质检规程') }} ({{ formDataS.RoutingCheckpointAsgmt?formDataS.RoutingCheckpointAsgmt.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('Sip')" v-if="canEdit"></i>
@@ -281,8 +281,8 @@
                     </div>
                   </div>
                   <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
-                </div>
-                <div>
+                </div> -->
+                <!-- <div>
                   <div class="section-title">
                     {{ $t('UI.作业指导书') }} ({{ formDataS.WorkInstruction?formDataS.WorkInstruction.length:0 }})
                     <i class="setting-icon el-icon-setting" @click="asgmt('WorkInstruction')" v-if="canEdit"></i>
@@ -325,21 +325,21 @@
                     </div>
                   </div>
                   <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
-                </div>
+                </div> -->
               </div>
               <div v-else>
                 <div v-if="asgmtType=='Tooling'">
                   <div class="section-title">{{ $t('UI.工具') }}</div>
                   <ToolingMultipleSelect :selectedData0="formDataS.RoutingToolingAsgmt" @handleChange="val=>selectAsgmt('Tooling', val)" @cancelChange="isAsgmt=false"></ToolingMultipleSelect>
                 </div>
-                <div v-if="asgmtType=='Input'">
+                <!-- <div v-if="asgmtType=='Input'">
                   <div class="section-title">{{ $t('UI.投入') }}</div>
                   <InventoryMultipleSelect :selectedData0="formDataS.RoutingInputAsgmt" :ProductId="formDataR.ProductId" @handleChange="val=>selectAsgmt('Input', val)" :putType="putType" type="Input" @cancelChange="isAsgmt=false"></InventoryMultipleSelect>
-                </div>
-                <div v-if="asgmtType=='Sip'">
+                </div> -->
+                <!-- <div v-if="asgmtType=='Sip'">
                   <div class="section-title">{{ $t('UI.质检规程') }}</div>
                   <SipMultipleSelect :selectedData0="formDataS.RoutingCheckpointAsgmt" :InventoryId="formDataR.InventoryId" @handleChange="val=>selectAsgmt('Sip', val)" @cancelChange="isAsgmt=false"></SipMultipleSelect>
-                </div>
+                </div> -->
               </div>
             </el-form>
             <!-- <div style="width:100%;text-align:right;padding-top:20px" v-if="!showWorkInstruction&&isAsgmt">
@@ -1330,20 +1330,20 @@ export default {
               return
             }
           }
-          for (let j = 0; j < json[i].RoutingOutputAsgmt.length; j++) {
-            if (!json[i].RoutingOutputAsgmt[j].ProductId) {
-              this.$message.warning("工序【" + json[i].OperationName + "】，产品不能为空")
-              return
-            }
-            if (!json[i].RoutingOutputAsgmt[j].NQuantity) {
-              this.$message.warning("工序【" + json[i].OperationName + "】，分子不能为空")
-              return
-            }
-            if (!json[i].RoutingOutputAsgmt[j].DQuantity) {
-              this.$message.warning("工序【" + json[i].OperationName + "】，分母不能为空")
-              return
-            }
-          }
+          // for (let j = 0; j < json[i].RoutingOutputAsgmt.length; j++) {
+          //   if (!json[i].RoutingOutputAsgmt[j].ProductId) {
+          //     this.$message.warning("工序【" + json[i].OperationName + "】，产品不能为空")
+          //     return
+          //   }
+          //   if (!json[i].RoutingOutputAsgmt[j].NQuantity) {
+          //     this.$message.warning("工序【" + json[i].OperationName + "】，分子不能为空")
+          //     return
+          //   }
+          //   if (!json[i].RoutingOutputAsgmt[j].DQuantity) {
+          //     this.$message.warning("工序【" + json[i].OperationName + "】，分母不能为空")
+          //     return
+          //   }
+          // }
           for (let j = 0; j < json[i].OperationStep.length; j++) {
             if (!json[i].OperationStep[j].StepName) {
               this.$message.warning(this.$t('UI.工步名称不能为空'))
@@ -1361,64 +1361,64 @@ export default {
                 return
               }
             }
-            for (let k = 0; k < json[i].OperationStep[j].RoutingCheckpointAsgmt.length; k++) {
-              if (!json[i].OperationStep[j].RoutingCheckpointAsgmt[k].SipId) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，质检规程不能为空")
-                return
-              }
-            }
-            for (let k = 0; k < json[i].OperationStep[j].RoutingInputAsgmt.length; k++) {
-              if (!json[i].OperationStep[j].RoutingInputAsgmt[k].MaterialId) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，原料不能为空")
-                return
-              }
-              if (!json[i].OperationStep[j].RoutingInputAsgmt[k].NQuantity) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，分子不能为空")
-                return
-              }
-              if (!json[i].OperationStep[j].RoutingInputAsgmt[k].DQuantity) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，分母不能为空")
-                return
-              }
-            }
-            for (let k = 0; k < json[i].OperationStep[j].WorkInstruction.length; k++) {
-              if (!json[i].OperationStep[j].WorkInstruction[k].WiType) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书类型不能为空")
-                return
-              }
-              if (!json[i].OperationStep[j].WorkInstruction[k].WiCode) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书编号不能为空")
-                return
-              }
-              if (!json[i].OperationStep[j].WorkInstruction[k].WiTitle) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书标题不能为空")
-                return
-              }
-              if (json[i].OperationStep[j].WorkInstruction[k].WiType == 1000) {
-                if (!json[i].OperationStep[j].WorkInstruction[k].WiContent) {
-                  this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书内容不能为空")
-                  return
-                }
-                json[i].OperationStep[j].WorkInstruction[k].WiFilePath = ""
-                json[i].OperationStep[j].WorkInstruction[k].WiFileUrl = ""
-              }
-              if (json[i].OperationStep[j].WorkInstruction[k].WiType == 2000) {
-                if (!json[i].OperationStep[j].WorkInstruction[k].WiFilePath) {
-                  this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书文件不能为空")
-                  return
-                }
-                json[i].OperationStep[j].WorkInstruction[k].WiContent = ""
-                json[i].OperationStep[j].WorkInstruction[k].WiFileUrl = ""
-              }
-              if (json[i].OperationStep[j].WorkInstruction[k].WiType == 3000) {
-                if (!json[i].OperationStep[j].WorkInstruction[k].WiFileUrl) {
-                  this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书地址不能为空")
-                  return
-                }
-                json[i].OperationStep[j].WorkInstruction[k].WiFilePath = ""
-                json[i].OperationStep[j].WorkInstruction[k].WiContent = ""
-              }
-            }
+            // for (let k = 0; k < json[i].OperationStep[j].RoutingCheckpointAsgmt.length; k++) {
+            //   if (!json[i].OperationStep[j].RoutingCheckpointAsgmt[k].SipId) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，质检规程不能为空")
+            //     return
+            //   }
+            // }
+            // for (let k = 0; k < json[i].OperationStep[j].RoutingInputAsgmt.length; k++) {
+            //   if (!json[i].OperationStep[j].RoutingInputAsgmt[k].MaterialId) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，原料不能为空")
+            //     return
+            //   }
+            //   if (!json[i].OperationStep[j].RoutingInputAsgmt[k].NQuantity) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，分子不能为空")
+            //     return
+            //   }
+            //   if (!json[i].OperationStep[j].RoutingInputAsgmt[k].DQuantity) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，分母不能为空")
+            //     return
+            //   }
+            // }
+            // for (let k = 0; k < json[i].OperationStep[j].WorkInstruction.length; k++) {
+            //   if (!json[i].OperationStep[j].WorkInstruction[k].WiType) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书类型不能为空")
+            //     return
+            //   }
+            //   if (!json[i].OperationStep[j].WorkInstruction[k].WiCode) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书编号不能为空")
+            //     return
+            //   }
+            //   if (!json[i].OperationStep[j].WorkInstruction[k].WiTitle) {
+            //     this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书标题不能为空")
+            //     return
+            //   }
+            //   if (json[i].OperationStep[j].WorkInstruction[k].WiType == 1000) {
+            //     if (!json[i].OperationStep[j].WorkInstruction[k].WiContent) {
+            //       this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书内容不能为空")
+            //       return
+            //     }
+            //     json[i].OperationStep[j].WorkInstruction[k].WiFilePath = ""
+            //     json[i].OperationStep[j].WorkInstruction[k].WiFileUrl = ""
+            //   }
+            //   if (json[i].OperationStep[j].WorkInstruction[k].WiType == 2000) {
+            //     if (!json[i].OperationStep[j].WorkInstruction[k].WiFilePath) {
+            //       this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书文件不能为空")
+            //       return
+            //     }
+            //     json[i].OperationStep[j].WorkInstruction[k].WiContent = ""
+            //     json[i].OperationStep[j].WorkInstruction[k].WiFileUrl = ""
+            //   }
+            //   if (json[i].OperationStep[j].WorkInstruction[k].WiType == 3000) {
+            //     if (!json[i].OperationStep[j].WorkInstruction[k].WiFileUrl) {
+            //       this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工作指导书地址不能为空")
+            //       return
+            //     }
+            //     json[i].OperationStep[j].WorkInstruction[k].WiFilePath = ""
+            //     json[i].OperationStep[j].WorkInstruction[k].WiContent = ""
+            //   }
+            // }
           }
         }
         json.forEach((item, index) => {
@@ -1704,15 +1704,15 @@ export default {
           this.formDataR.RoutingOperation.forEach(item => {
             item.OperationStep.forEach(item1 => {
               item1.RoutingUnitAsgmt = []
-              item1.WorkInstruction.forEach(item2 => {
-                if (item2.WiFilePath) {
-                  let urlObj = new URL(this.$getPathByServerPath(item2.WiFilePath))
-                  let arr = urlObj.pathname.split('/')
-                  if (arr.length > 0) {
-                    item2.FileName = arr[arr.length - 1]
-                  }
-                }
-              })
+              // item1.WorkInstruction.forEach(item2 => {
+              //   if (item2.WiFilePath) {
+              //     let urlObj = new URL(this.$getPathByServerPath(item2.WiFilePath))
+              //     let arr = urlObj.pathname.split('/')
+              //     if (arr.length > 0) {
+              //       item2.FileName = arr[arr.length - 1]
+              //     }
+              //   }
+              // })
             })
           })
           let narr1 = []

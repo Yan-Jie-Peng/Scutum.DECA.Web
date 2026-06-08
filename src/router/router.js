@@ -59,6 +59,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/PlanScheduling.vue'),
         meta: { title: 'UI.排产排程' },
       },
+      {
+        path: '/ProductionDispatch',
+        component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/ProductionDispatch.vue'),
+        meta: { title: 'UI.生产调度' },
+      },
     ]
   },
   //制造执行
@@ -77,11 +82,16 @@ const routes = [
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkOrder/WorkOrder.vue'),
         meta: { title: 'UI.生产工单' },
       },
+      {
+        path: '/WorkOrderMgmt',
+        component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkOrderMgmt.vue'),
+        meta: { title: 'UI.工单管理' },
+      },
 
       {
         path: '/WorkCpltOrder',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkCpltOrder.vue'),
-        meta: { title: 'UI.完工报产' },
+        meta: { title: 'UI.报工' },
       },
       {
         path: '/WorkOrderScheduling',
@@ -138,6 +148,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialReturn.vue'),
         meta: { title: 'UI.产线退料' },
       },
+      {
+        path: '/MaterialMgmt',
+        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialMgmt.vue'),
+        meta: { title: 'UI.原料管理' },
+      },
     ]
   },
   //劳务管理
@@ -160,6 +175,11 @@ const routes = [
         path: '/LineEndRecord',
         component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/LineEndRecord.vue'),
         meta: { title: 'UI.生产结班' },
+      },
+      {
+        path: '/PersonnelMgmt',
+        component: () => import(/* webpackChunkName: "LaborManagement" */ '../page/MES/LaborManagement/PersonnelMgmt.vue'),
+        meta: { title: 'UI.人员管理' },
       },
     ]
   },
@@ -207,7 +227,7 @@ const routes = [
       {
         path: '/Sop',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/Sop.vue'),
-        meta: { title: 'UI.作业指导书' },
+        meta: { title: 'UI.标准作业规程' },
       },]
   },
   //模具管理

@@ -11,7 +11,7 @@
           </div>
           <div class="t-search-out1">
             <el-select v-model="searchData.EmpStatus" filterable clearable :placeholder="$t('UI.人员状态')">
-              <el-option v-for="item in EmpStatusList" :key="item.value" :value="item.value" :label="$t(item.label)"></el-option>
+              <el-option v-for="(item, index) in EmpStatusList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
           </div>
         </template>
@@ -71,14 +71,14 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.人员状态') + ':'" prop="EmpStatus">
               <el-select v-model="formData.EmpStatus" filterable :placeholder="$t('UI.请选择')" @change="changeEmpStatus">
-                <el-option v-for="item in EmpStatusList" :key="item.value" :value="item.value" :label="$t(item.label)"></el-option>
+                <el-option v-for="(item, index) in EmpStatusList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.合同类型') + ':'" prop="EmpContractType">
               <el-select v-model="formData.EmpContractType" filterable :placeholder="$t('UI.请选择')">
-                <el-option v-for="item in EmpContractTypeList" :key="item.value" :value="item.value" :label="$t(item.label)"></el-option>
+                <el-option v-for="(item, index) in EmpContractTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -132,17 +132,8 @@ export default {
       },
       tableData: [],
       UserList: [],
-      EmpStatusList: [
-        { value: 1, label: 'UI.在职' },
-        { value: 2, label: 'UI.试用' },
-        { value: 3, label: 'UI.离职' },
-      ],
-      EmpContractTypeList: [
-        { value: 1, label: 'UI.正式' },
-        { value: 2, label: 'UI.劳务派遣' },
-        { value: 3, label: 'UI.实习生' },
-        { value: 4, label: 'UI.外包' },
-      ],
+      EmpStatusList: [],
+      EmpContractTypeList: [],
       ruleForm: {
         EmplCode: [
           { required: true, message: this.$t('UI.请输入人员编码'), trigger: 'change' }
@@ -163,17 +154,49 @@ export default {
     }
   },
   mounted() {
+    this.getEmpStatusList()
+    this.getEmpContractTypeList()
     this.getUserList()
     this.getData()
   },
   methods: {
     getEmpStatusText(status) {
-      var item = this.EmpStatusList.find(a => a.value === status)
-      return item ? this.$t(item.label) : ''
+      var arr = this.EmpStatusList.filter(a => a.EnumValue == status)
+      if (arr.length > 0) {
+        return arr[0].DisplayName
+      }
+      return ''
     },
     getEmpContractTypeText(type) {
-      var item = this.EmpContractTypeList.find(a => a.value === type)
-      return item ? this.$t(item.label) : ''
+      var arr = this.EmpContractTypeList.filter(a => a.EnumValue == type)
+      if (arr.length > 0) {
+        return arr[0].DisplayName
+      }
+      return ''
+    },
+    getEmpStatusList() {
+      this.$http
+        .post('/api/MasterData/GetEmpStatusList', JSON.stringify({}))
+        .then(res => {
+          if (res.status == 200) {
+            this.EmpStatusList = JSON.parse(res.data)
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {})
+    },
+    getEmpContractTypeList() {
+      this.$http
+        .post('/api/MasterData/GetEmpContractTypeList', JSON.stringify({}))
+        .then(res => {
+          if (res.status == 200) {
+            this.EmpContractTypeList = JSON.parse(res.data)
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {})
     },
     getUserName(userId) {
       if (!userId) {

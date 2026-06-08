@@ -1,60 +1,58 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{$t('UI.添加')}}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <el-checkbox-group v-model="CheckListList" @change="refreshSearch" style="display:inline-block" class="chart-check">
-                <el-checkbox label="100" class="checkItem checkItem1" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.新建') }}</el-checkbox>
-                <el-checkbox label="200" class="checkItem checkItem2" style="line-height:28px;padding:0 5px;border-radius:1px;color:#333333;margin-right:12px">{{ $t('UI.审核') }}</el-checkbox>
-              </el-checkbox-group>
-            </div>
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.标准作业规程')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div style="margin-right:10px;display:flex;align-items:center;">
+            <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
+              <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.设计') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="t-search-out1">
+            <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.SopName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.SopVersion" :placeholder="$t('UI.版本')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="ProcessName" :label="$t('UI.工艺')">
+          <el-table-column prop="ProductName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip>
           </el-table-column>
-          <el-table-column prop="SopCode" :label="$t('UI.编码')">
+          <el-table-column prop="SopName" :label="$t('UI.名称')" min-width="120" show-overflow-tooltip>
           </el-table-column>
-          <el-table-column prop="SopName" :label="$t('UI.名称')">
-          </el-table-column>
-          <el-table-column prop="SopVersion" :label="$t('UI.版本')">
+          <el-table-column prop="SopVersion" :label="$t('UI.版本')" width="100">
           </el-table-column>
           <el-table-column prop="SopStatus" :label="$t('UI.状态')" min-width="80">
             <template #default="{row}">
-              <el-tag v-if="row.SopStatus=='100'" class="el-tag--100">{{ $t('UI.新建') }}</el-tag>
-              <el-tag v-if="row.SopStatus=='200'" class="el-tag--200">{{ $t('UI.审核') }}</el-tag>
-              <el-tag v-if="row.SopStatus=='300'" class="el-tag--300">{{ $t('UI.发布') }}</el-tag>
-              <el-tag v-if="row.SopStatus=='500'" class="el-tag--500">{{ $t('UI.失效') }}</el-tag>
+              <div :class="'tag-'+row.SopStatus" style="display:inline-block;">{{ getSopStatusText(row.SopStatus) }}</div>
             </template>
+          </el-table-column>
+          <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="120" show-overflow-tooltip>
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.审核')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.撤审')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.删除')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 </template>
                 <div class="table-set-btn">
-                  <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
+                  <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
                 </div>
               </el-tooltip>
             </template>
@@ -67,795 +65,592 @@
       </div>
     </div>
 
-    <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-large" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.编码') + ':'" prop="SopCode">
-              <el-input v-model="formData.SopCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+            <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId">
+              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :filters="InventoryFilters" :name="formData.ProductName" :placeholder="$t('UI.请选择')" @change="onProductChange"></inventory-select>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.名称') + ':'" prop="SopName">
-              <el-input v-model="formData.SopName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.工艺') + ':'" prop="ProcessId" :disabled="!canEdit">
-              <el-select :placeholder="$t('UI.请选择')" v-model="formData.ProcessId" clearable :disabled="!canEdit">
-                <el-option v-for="item in ProcessList" :key="item.ProcessId" :value="item.ProcessId" :label="item.ProcessName"></el-option>
-              </el-select>
+              <el-input v-model="formData.SopName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.版本') + ':'" prop="SopVersion">
-              <el-input v-model="formData.SopVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+              <el-input v-model="formData.SopVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="16">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
-              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit"></el-input>
+              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" maxlength="500"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs v-model="activeNameDtl">
-        <el-tab-pane :label="$t('UI.作业指导')" name="detail">
-          <el-table :data="formData.WorkInstruction" ref="demoTable" :empty-text="$t('UI.没有数据')" row-key="Id" :expand-row-keys="expandKeys" :cell-class-name="cellClassName" :max-height="$store.state.maxTableHeight-270">
-            <el-table-column type="expand">
-              <template #default="props">
-                <el-table :data="props.row.WorkInstructionAsgmt" border class="table" ref="multipleTable" header-cell-class-name="table-header">
-                  <el-table-column :label="$t('UI.工艺阶段')" prop="ProcessStageName"> </el-table-column>
-                  <el-table-column :label="$t('UI.生产单元')" prop="WorkUnitName"> </el-table-column>
-                  <el-table-column :label="$t('UI.显示顺序')" prop="InstructionSn"> </el-table-column>
-                  <el-table-column :label="$t('UI.操作')" align="center" width="120" fixed="right" v-if="canEdit||canAsgmt">
-                    <template #default="{$index,row}">
-                      <div class="table-set-btn">
-                        <el-button text @click="editAsgmt($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
-                        <el-button text @click="deleteAsgmt($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
-                      </div>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.工艺阶段')" width="180">
-              <template #header>
-                <div style="text-align:center">
-                  <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>{{ $t('UI.工艺阶段') }}</span>
-                </div>
-              </template>
-              <template #default="scope">
-                <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ProcessStageId" clearable :disabled="!canEdit">
-                  <el-option v-for="item in ProcessStageList" :key="item.ProcessStageId" :value="item.ProcessStageId" :label="item.ProcessStageName"></el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.工艺操作')" width="180">
-              <template #header>
-                <div style="text-align:center">
-                  <span style="color:#f56c6c;margin-right:4px">*</span>
-                  <span>{{ $t('UI.工艺操作') }}</span>
-                </div>
-              </template>
-              <template #default="scope">
-                <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.ProcessOperationId" clearable :disabled="!canEdit">
-                  <el-option v-for="item in ProcessOperationList" :key="item.ProcessOperationId" :value="item.ProcessOperationId" :label="item.ProcessOperationName"></el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.类型')">
-              <template #header>
-                <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>{{ $t('UI.类型') }}</span>
-              </template>
-              <template #default="scope">
-                <el-select :placeholder="$t('UI.请选择')" v-model="scope.row.InstructionType" clearable>
-                  <el-option v-for="(item) in InstructionTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
-                  </el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.显示顺序')">
-              <template #header>
-                <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>{{ $t('UI.显示顺序') }}</span>
-              </template>
-              <template #default="scope">
-                <el-input-number :min="0" :precision="0" :controls="false" v-model="scope.row.InstructionSn" :disabled="!canEdit">
-                </el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.编码')">
-              <template #header>
-                <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>{{ $t('UI.编码') }}</span>
-              </template>
-              <template #default="scope">
-                <el-input v-model="scope.row.InstructionCode" :disabled="!canEdit"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.标题')">
-              <template #header>
-                <span style="color:#f56c6c;margin-right:4px">*</span>
-                <span>{{ $t('UI.标题') }}</span>
-              </template>
-              <template #default="scope">
-                <el-input v-model="scope.row.InstructionTitle" :disabled="!canEdit"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.内容')">
-              <template #default="scope">
-                <el-input v-model="scope.row.InstructionContent" :disabled="!canEdit"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.路径')">
-              <template #default="scope">
-                <el-input v-model="scope.row.InstructionFilePath" :disabled="!canEdit"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column label="路径(访问外部)">
-              <template #default="scope">
-                <el-input v-model="scope.row.InstructionFileUrl" :disabled="!canEdit"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.备注')">
-              <template #default="scope">
-                <el-input v-model="scope.row.Memo" :disabled="!canEdit">
-                </el-input>
-              </template>
-            </el-table-column>
-            <el-table-column align="center" width="100" fixed="right" v-if="canEdit||canAsgmt">
-              <template #header>
-                <el-tooltip :content="$t('UI.添加')" placement="right">
-                  <el-button circle icon="el-icon-plus" @click="addDetail()" v-if="!canAsgmt"></el-button>
-                </el-tooltip>
-              </template>
-              <template #default="scope">
-                <el-tooltip :content="$t('UI.指定')" placement="right">
-                  <el-button circle class="itemBtn" icon="el-icon-connection" @click="handleAsgmt(scope.$index, scope.row)" v-if="canAsgmt||(formData.SopId&&scope.row.WorkInstructionId)"></el-button>
-                </el-tooltip>
-                <el-tooltip :content="$t('UI.删除')" placement="right">
-                  <el-button circle class="itemBtn" icon="el-icon-delete" @click="handleDelete(scope.$index, scope.row)" v-if="!canAsgmt"></el-button>
-                </el-tooltip>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
-          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
-        </span>
-      </template>
-    </el-dialog>
 
-    <!--指定-->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="$t('UI.指定')" v-model="dialogAsgmtVisible" :close-on-click-modal="false">
-      <div class="border" style="margin-top: 10px">
-        <el-form ref="formAsgmt" :model="formDataAsgmt" label-width="100px" :rules="ruleFormAsgmt">
-          <el-row>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.工艺阶段') + ':'" prop="ProcessStageId">
-                <el-select :placeholder="$t('UI.请选择')" v-model="formDataAsgmt.ProcessStageId" clearable>
-                  <el-option v-for="item in ProcessStageList" :key="item.ProcessStageId" :value="item.ProcessStageId" :label="item.ProcessStageName"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.生产单元') + ':'" prop="WorkUnitId">
-                <el-select :placeholder="$t('UI.请选择')" v-model="formDataAsgmt.WorkUnitId" clearable>
-                  <el-option v-for="item in WorkUnitList" :key="item.WorkUnitId" :value="item.WorkUnitId" :label="item.WorkUnitName"></el-option>
-                </el-select>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.显示顺序') + ':'" prop="InstructionSn">
-                <el-input-number :min="0" :precision="0" :controls="false" v-model="formDataAsgmt.InstructionSn" :placeholder="$t('UI.输入数字')">
-                </el-input-number>
-              </el-form-item>
-            </el-col>
-          </el-row>
-        </el-form>
+      <div class="wi-section">
+        <div class="section-title">
+          {{ $t('UI.作业指导书') }} ({{ formData.WorkInstruction ? formData.WorkInstruction.length : 0 }})
+          <el-button v-if="canEdit" type="primary" @click="addWorkInstruction">{{ $t('UI.添加') }}</el-button>
+        </div>
+        <div v-if="formData.WorkInstruction && formData.WorkInstruction.length > 0" style="max-height:450px;overflow-y:auto;">
+          <div class="asgmt-item-content-item" v-for="(item, index) in formData.WorkInstruction" :key="index">
+            <i class="scutumfont scutum-shrink-s" @click="deleteWorkInstruction(index)" v-if="canEdit"></i>
+            <el-card class="section-card">
+              <el-form :model="item" label-width="100px">
+                <el-row :gutter="10">
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.显示顺序') + ':'">
+                      <el-input-number :min="0" :precision="0" :controls="false" v-model="item.WiSn" :disabled="!canEdit" :placeholder="$t('UI.输入数字')"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.编号') + ':'">
+                      <el-input v-model="item.WiCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="25"></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.标题') + ':'">
+                      <el-input v-model="item.WiTitle" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.类型') + ':'">
+                      <el-select :placeholder="$t('UI.请选择')" v-model="item.WiType" clearable :disabled="!canEdit">
+                        <el-option v-for="wi in WiTypeList" :key="wi.EnumValue" :value="wi.EnumValue" :label="wi.DisplayName"></el-option>
+                      </el-select>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8" v-if="item.WiType == 1000">
+                    <el-form-item :label="$t('UI.内容') + ':'">
+                      <el-input type="textarea" autosize v-model="item.WiContent" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="500"></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8" v-if="item.WiType == 2000">
+                    <el-form-item :label="$t('UI.文件') + ':'">
+                      <div style="display:flex">
+                        <el-input class="file-input" readonly v-model="item.FileName" @click="openWiFile(item)"></el-input>
+                        <el-upload action="" style="margin-left:4px" accept=".pdf" :show-file-list="false" :limit="1" :http-request="() => {}" :on-change="(file) => changeWiFile(file, item)" v-if="canEdit">
+                          <el-button type="primary" :loading="loadingUpload">{{ $t('UI.浏览') }}</el-button>
+                        </el-upload>
+                      </div>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8" v-if="item.WiType == 3000">
+                    <el-form-item :label="$t('UI.地址') + ':'">
+                      <el-input v-model="item.WiFileUrl" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="250"></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.备注') + ':'">
+                      <el-input type="textarea" autosize v-model="item.Memo" :disabled="!canEdit" maxlength="500"></el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-form>
+            </el-card>
+          </div>
+        </div>
+        <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
       </div>
+
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="submitAsgmt" :loading="edit_loadingO" v-if="canEdit||canAsgmt" class="dialog-footer-sure">{{ $t('UI.确 定') }}</el-button>
-          <el-button @click="dialogAsgmtVisible = false" class="dialog-footer-cancel">{{ $t('UI.取 消') }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
     </el-dialog>
   </div>
 </template>
+
 <script>
 export default {
-  name: "Sop",
+  name: 'Sop',
   data() {
     return {
       suffix: 'PRC.Sop.',
-      CheckListList: ["100", "200"],
-      activeNameDtl: "detail",
-      canEdit: false, //是否可编辑
-      loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.编码'),
-          value: "SopCode"
-        },
-        {
-          label: this.$t('UI.名称'),
-          value: "SopName"
-        },
-        {
-          label: this.$t('UI.版本'),
-          value: "SopVersion"
-        }
+      InventoryFilters: [
+        { FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }
       ],
-      edit_loading: false, //防止重复提交
-      edit_loadingO: false,
-      dialogName: "",
-      importVisible: false, //数据导入
-      activeName: "first",
+      CheckListList: ['100', '200'],
+      canEdit: false,
+      loading: false,
+      edit_loading: false,
+      loadingUpload: false,
+      dialogName: '',
       searchData: {
-        optionValue: "SopCode",
+        QuickKeyword: '',
+        ProductId: '',
+        SopName: '',
+        SopVersion: '',
         PageIndex: 1,
-        PageSize: 20
+        PageSize: 20,
       },
       tableData: [],
       ruleForm: {
-        ProcessId: [
-          { required: true, message: this.$t('UI.请选择工艺'), trigger: "change" }
-        ],
-        SopCode: [
-          { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
+        ProductId: [
+          { required: true, message: this.$t('UI.请选择产品'), trigger: 'change' }
         ],
         SopName: [
-          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
+          { required: true, message: this.$t('UI.请填写名称'), trigger: 'change' }
         ],
         SopVersion: [
-          { required: true, message: this.$t('UI.请填写版本'), trigger: "change" }
-        ],
-      },
-      ruleFormAsgmt: {
-        WorkUnitId: [
-          { required: true, message: this.$t('UI.请选择生产单元'), trigger: "change" }
-        ],
-        ProcessStageId: [
-          { required: true, message: this.$t('UI.请选择工艺阶段'), trigger: "change" }
+          { required: true, message: this.$t('UI.请填写版本'), trigger: 'change' }
         ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      formDataAsgmt: {},
-      dialogAsgmtVisible: false,
-      WorkInstructionAsgmt: [],
-      canAsgmt: false,
-      expandKeys: [],
-      ProcessList: [],
-      InstructionTypeList: []
-    };
+      WiTypeList: [],
+      SopStatusMap: {
+        100: 'UI.设计',
+        200: 'UI.审核',
+        300: 'UI.发布',
+        400: 'UI.验证',
+        500: 'UI.废止',
+      },
+    }
   },
-  created() { },
-  components: {},
   mounted() {
-    this.getData();
-    this.getProcessList();
-    this.getInstructionTypeList()
+    this.getWiTypeList()
+    this.getData()
   },
   methods: {
-    getInstructionType(row) {
-      let arr = this.InstructionTypeList.filter(a => { return a.Key == row.InstructionType })
-      if (arr.length > 0) {
-        return arr[0].Description
-      }
+    getSopStatusText(status) {
+      var key = this.SopStatusMap[status] || this.SopStatusMap[String(status)]
+      return key ? this.$t(key) : ''
     },
-    cellClassName({ row, columnIndex }) {
-      if (columnIndex === 0 && (row.WorkInstructionAsgmt && row.WorkInstructionAsgmt.length < 1)) {
-        return 'displayCellIcon'
-      }
-      return ''
+    onProductChange(val) {
+      this.formData.ProductName = val ? val.InventoryName : ''
     },
     EditVisiable(row) {
-      if (row.SopStatus == "100") return true;
-      else return false;
-    },
-    OptVisiable(row) {
-      if (row.SopStatus == "100") return true;
-      else return false;
+      return row.SopStatus == 100 || row.SopStatus == '100'
     },
     DeleteVisiable(row) {
-      if (row.SopStatus == "100") return true;
-      else return false;
+      return row.SopStatus == 100 || row.SopStatus == '100'
     },
     CheckVisiable(row) {
-      if (row.SopStatus == "100") return true;
-      else return false;
+      return row.SopStatus == 100 || row.SopStatus == '100'
     },
     UnCheckVisiable(row) {
-      if (row.SopStatus == "200") return true;
-      else return false;
+      return row.SopStatus == 200 || row.SopStatus == '200'
     },
-    getInstructionTypeList() {
-      var doc = this;
-      var url = "/api/SystemMgmt/GetDictionaryByEnumType";
-      var filter = { type: "InstructionType" };
-      this.$http.get(url, filter).then(res => {
+    getWiTypeList() {
+      this.$http.post('/api/ProcessMgmt/GetWiTypeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
-          this.InstructionTypeList = result
-          this.InstructionTypeList.forEach(item => {
-            item.Key = parseInt(item.Key)
-          })
-        }
-      });
-    },
-    //工艺
-    getProcessList: function () {
-      var doc = this;
-      var url = "/api/Process/GetProcessList";
-      var sortFilter = {};
-      this.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
-        if (res.status == 200) {
-          doc.ProcessList = JSON.parse(res.data).Collection;
+          var list = JSON.parse(res.data)
+          this.WiTypeList = list.filter(a => [1000, 2000, 3000].includes(a.EnumValue))
         } else {
-          doc.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res))
         }
-      });
+      })
     },
-    //删除
-    handleDelete(index, r) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        doc.formData.WorkInstruction.splice(index, 1);
-      });
-    },
-    addDetail() {
-      let d = {
-        Id: this.guid(),
-        InstructionContent: "",
-        InstructionFilePath: "",
-        InstructionFileUrl: "",
-        Memo: "",
-        WorkInstructionAsgmt: []
-      }
-      this.formData.WorkInstruction.push(d)
-    },
-    guid() {
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (
-        c
-      ) {
-        var r = (Math.random() * 16) | 0,
-          v = c == "x" ? r : (r & 0x3) | 0x8;
-        return v.toString(16);
-      });
-    },
-    handleAsgmt(index, r) {
-      this.dialogAsgmtVisible = true
-      this.edit_loadingO = false
-      this.$forceUpdate();
-      this.$nextTick(function () {
-        this.formDataAsgmt = {
-          SopId: r.SopId,
-          WorkInstructionId: r.WorkInstructionId,
-          ProcessStageId: r.ProcessStageId,
-          InstructionSn: r.InstructionSn,
-        };
-        this.$refs.formAsgmt.resetFields();
-      });
-    },
-    editAsgmt(index, row) {
-      this.dialogAsgmtVisible = true
-      this.edit_loadingO = false
-      this.$forceUpdate();
-      this.$nextTick(function () {
-        this.formDataAsgmt = JSON.parse(JSON.stringify(row))
-      });
-    },
-    deleteAsgmt(index, r) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        var url = "/api/Sop/DeleteWorkInstructionAsgmtById";
-        doc.$http.get(url, { id: r.WorkInstructionAsgmtId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            doc.getByID(doc.formData.SopId);
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      });
-    },
-    submitAsgmt() {
-      this.$refs["formAsgmt"].validate(valid => {
-        if (valid) {
-          let doc = this;
-          let url1 = doc.formDataAsgmt.WorkInstructionAsgmtId
-            ? "/api/Sop/CreateWorkInstructionAsgmt"
-            : "/api/Sop/UpdateWorkInstructionAsgmt";
-          if (this.edit_loadingO) {
-            return
-          }
-          this.edit_loadingO = true
-          this.$http.post(url1, JSON.stringify(this.formDataAsgmt)).then(res => {
-            doc.edit_loadingO = false
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.dialogAsgmtVisible = false;
-              doc.getByID(doc.formData.SopId)
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        }
-      });
-    },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    //搜索
     refreshSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.searchData.PageIndex = 1
+      this.getData()
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.searchData.QuickKeyword = ''
+      this.refreshSearch()
+    },
+    resetSearch() {
+      this.CheckListList = ['100', '200']
+      this.searchData.ProductId = ''
+      this.searchData.SopName = ''
+      this.searchData.SopVersion = ''
+      this.refreshSearch()
+    },
+    handleQuickBlurSearch() {
+      this.CheckListList = []
+      this.searchData.ProductId = ''
+      this.searchData.SopName = ''
+      this.searchData.SopVersion = ''
+      this.refreshSearch()
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
-        sortConditions: [{ FieldName: "SopId", Operator: "ASC" }],
+        sortConditions: [{ FieldName: 'SopId', Operator: 'ASC' }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
-      };
-      var filters = [];
-      if (
-        this.searchData.SopCode &&
-        this.searchData.SopCode != ""
-      ) {
-        filters.push({
-          FieldName: "SopCode",
-          FieldValues: [this.searchData.SopCode],
-          Operator: "Contains"
-        });
       }
-      if (
-        this.searchData.SopName &&
-        this.searchData.SopName != ""
-      ) {
-        filters.push({
-          FieldName: "SopName",
-          FieldValues: [this.searchData.SopName],
-          Operator: "Contains"
-        });
-      }
-      if (
-        this.searchData.SopVersion &&
-        this.searchData.SopVersion != ""
-      ) {
-        filters.push({
-          FieldName: "SopVersion",
-          FieldValues: [this.searchData.SopVersion],
-          Operator: "Contains"
-        });
-      }
-      if (this.CheckListList.length > 0) {
-        filters.push({ FieldName: 'SopStatus', FieldValues: this.CheckListList, Operator: 'Or' })
-      }
-      sortFilter.filterConditions = filters;
-      this.loading = true;
-      this.$http
-        .post("/api/Sop/GetWorkInstructionAsgmtList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
+      var filters = []
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') {
+      } else {
+        if (this.searchData.SopName && this.searchData.SopName !== '') {
+          filters.push({
+            FieldName: 'SopName',
+            FieldValues: [this.searchData.SopName],
+            Operator: 'Contains'
+          })
+        }
+        if (this.searchData.SopVersion && this.searchData.SopVersion !== '') {
+          filters.push({
+            FieldName: 'SopVersion',
+            FieldValues: [this.searchData.SopVersion],
+            Operator: 'Contains'
+          })
+        }
+        if (this.searchData.ProductId && this.searchData.ProductId !== '') {
+          filters.push({
+            FieldName: 'ProductId',
+            FieldValues: [this.searchData.ProductId],
+            Operator: 'Equals'
+          })
+        }
+        if (this.CheckListList.length > 0) {
+          filters.push({ FieldName: 'SopStatus', FieldValues: this.CheckListList, Operator: 'Or' })
+        }
+        sortFilter.filterConditions = filters
+        this.loading = true
+        this.$http.post('/api/ProcessMgmt/GetSopList', JSON.stringify(sortFilter)).then(res => {
+          this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
+            var result = JSON.parse(res.data)
+            this.TotalCount = result.TotalCount
+            this.tableData = result.Collection
           } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
+            this.$message.error(this.resMessage(res))
+          }
+        }).catch(() => {
+          this.loading = false
+        })
+      }
+    },
+    check(val) {
+      var doc = this
+      doc.$confirmCheckMsg(function () {
+        doc.$http.get('/api/ProcessMgmt/CheckSop', { id: val, Operator: doc.$store.state.UserName }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.审核成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
           }
         })
-        .catch(e => {
-          this.loading = false;
-        });
+      })
     },
-
-    //审核
-    check: function (val) {
-      var doc = this;
-      doc.$confirmCheckMsg(function () {
-        var url = "/api/Sop/CheckSop";
-        doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
-          .then((res) => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-      });
-    },
-    //撤审
-    uncheck: function (val) {
-      var doc = this;
+    uncheck(val) {
+      var doc = this
       doc.$confirmUnCheckMsg(function () {
-        let url = "/api/Sop/UnCheckSop";
-        doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
-          .then((res) => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.撤销审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-      });
+        doc.$http.get('/api/ProcessMgmt/UnCheckSop', { id: val, Operator: doc.$store.state.UserName }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.撤销审核成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
     },
     deleteRow(index, row) {
-      var doc = this;
+      var doc = this
       doc.$confirmMsg(function () {
-        var url = "/api/Sop/DeleteSopById";
-        doc.$http.get(url, { id: row.SopId }).then(res => {
+        doc.$http.get('/api/ProcessMgmt/DeleteSopById', { id: row.SopId }).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            doc.getData();
+            doc.$message.success(doc.$t('UI.删除成功'))
+            doc.getData()
           } else {
-            doc.$message.error(doc.resMessage(res));
+            doc.$message.error(doc.resMessage(res))
           }
-        });
-      });
+        })
+      })
     },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-
-    // 编辑操作
-    handleShow(index, row) {
-      this.canEdit = false
-      this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.查看');
-      this.editVisible = true;
-      this.edit_loading = false
-      this.canAsgmt = false
-      this.getByID(row.SopId)
-    },
-    // 编辑操作
-    handleEdit(index, row) {
-      this.canEdit = true;
-      this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.编辑');
-      this.editVisible = true;
-      this.edit_loading = false
-      this.canAsgmt = false
-      this.getByID(row.SopId)
-    },
-    getByID(SopId) {
-      this.$http.get("/api/Sop/GetSopById?id=" + SopId).then(res => {
+    getById(sopId, callback) {
+      this.$http.get('/api/ProcessMgmt/GetSopById', { id: sopId }).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
-          this.formData = result
-          let expand = []
-          this.formData.WorkInstruction.forEach(item => {
-            item.Id = this.guid()
-            if (item.WorkInstructionAsgmt.length > 0) {
-              expand.push(item.Id)
+          var result = JSON.parse(res.data)
+          if (!result.WorkInstruction) {
+            result.WorkInstruction = []
+          }
+          result.WorkInstruction.forEach(item => {
+            if (item.WiFilePath && !item.FileName) {
+              item.FileName = item.WiFilePath.split('/').pop()
             }
           })
-          this.expandKeys = expand
+          if (result.Memo === null || result.Memo === undefined) {
+            result.Memo = ''
+          }
+          callback(result)
         } else {
-          this.$message.error(this.resMessage(res));
+          this.$message.error(this.resMessage(res))
         }
       })
     },
-    // 保存编辑
-    saveEdit() {
-      this.$refs["formData"].validate(valid => {
-        if (valid) {
-          if (this.formData.WorkInstruction.length == 0) {
-            this.$message.warning(this.$t('UI.请填写作业指导'))
-            return
-          }
-          for (let i = 0; i < this.formData.WorkInstruction.length; i++) {
-            if (!this.formData.WorkInstruction[i].ProcessStageId) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，工艺阶段不能为空'))
-              return
-            }
-            if (!this.formData.WorkInstruction[i].ProcessOperationId) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，工艺操作不能为空'))
-              return
-            }
-            if (!this.formData.WorkInstruction[i].InstructionType) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，类型不能为空'))
-              return
-            }
-            if (!this.formData.WorkInstruction[i].InstructionSn) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，显示顺序不能为空'))
-              return
-            }
-            if (!this.formData.WorkInstruction[i].InstructionCode) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，编码不能为空'))
-              return
-            }
-            if (!this.formData.WorkInstruction[i].InstructionTitle) {
-              this.$message.warning(this.$t('UI.作业指导第') + (i + 1) + this.$t('UI.行，标题不能为空'))
-              return
-            }
-          }
-          let doc = this;
-          let url1 = doc.formData.SopId
-            ? "/api/Sop/CreateSop"
-            : "/api/Sop/CreateSop";
-          if (this.edit_loading) {
-            return
-          }
-          this.edit_loading = true
-          this.$http.post(url1, JSON.stringify(this.formData)).then(res => {
-            doc.edit_loading = false
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              // doc.editVisible = false;
-              if (!doc.formData.SopId) {//新增
-                doc.searchData.PageIndex = 1;
-                doc.getData();
-                doc.getByID(JSON.parse(res.data));
-              } else {
-                doc.getData();
-                doc.getByID(this.formData.SopId);
-              }
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
+    handleShow(index, row) {
+      this.canEdit = false
+      this.dialogName = this.$t('UI.查看')
+      this.edit_loading = false
+      this.editVisible = true
+      this.getById(row.SopId, (result) => {
+        this.formData = result
+      })
+    },
+    handleEdit(index, row) {
+      this.canEdit = true
+      this.dialogName = this.$t('UI.编辑')
+      this.edit_loading = false
+      this.editVisible = true
+      this.getById(row.SopId, (result) => {
+        this.formData = result
+      })
+    },
+    handleAdd() {
+      this.canEdit = true
+      this.editVisible = true
+      this.edit_loading = false
+      this.dialogName = this.$t('UI.新增')
+      this.$nextTick(() => {
+        this.formData = {
+          Memo: '',
+          WorkInstruction: [],
         }
-      });
+        this.$refs.formData.resetFields()
+        this.formData.Memo = ''
+        this.formData.WorkInstruction = []
+      })
+    },
+    addWorkInstruction() {
+      if (!this.formData.WorkInstruction) {
+        this.formData.WorkInstruction = []
+      }
+      this.formData.WorkInstruction.push({
+        WiSn: this.formData.WorkInstruction.length + 1,
+        WiCode: '',
+        WiTitle: '',
+        WiType: '',
+        WiContent: '',
+        WiFilePath: '',
+        WiFileUrl: '',
+        Memo: '',
+        FileName: '',
+      })
+    },
+    deleteWorkInstruction(index) {
+      this.formData.WorkInstruction.splice(index, 1)
+    },
+    openWiFile(item) {
+      if (!item.WiFilePath) {
+        return
+      }
+      window.open(this.$getPathByServerPath(item.WiFilePath))
+    },
+    changeWiFile(file, item) {
+      if (!file || !file.raw) {
+        return
+      }
+      if (!/\.pdf$/i.test(file.raw.name)) {
+        this.$message.warning(this.$t('UI.请上传PDF文件'))
+        return
+      }
+      item.FileName = file.raw.name
+      this.loadingUpload = true
+      this.$uploadAttachment({ raw: file.raw, name: file.raw.name }, 'dom').then(res => {
+        this.loadingUpload = false
+        this.$message.success(this.$t('UI.上传成功'))
+        item.WiFilePath = res
+      }).catch(() => {
+        this.loadingUpload = false
+        item.FileName = ''
+        item.WiFilePath = ''
+        this.$message.error(this.$t('UI.上传失败，请重新上传'))
+      })
+    },
+    normalizeWorkInstruction(list) {
+      list.forEach(item => {
+        if (item.WiType == 1000) {
+          item.WiFilePath = ''
+          item.WiFileUrl = ''
+        }
+        if (item.WiType == 2000) {
+          item.WiContent = ''
+          item.WiFileUrl = ''
+        }
+        if (item.WiType == 3000) {
+          item.WiContent = ''
+          item.WiFilePath = ''
+        }
+      })
+    },
+    validateWorkInstruction() {
+      var list = this.formData.WorkInstruction || []
+      for (let i = 0; i < list.length; i++) {
+        var item = list[i]
+        var prefix = this.$t('UI.作业指导书') + (i + 1)
+        if (!item.WiType) {
+          this.$message.warning(prefix + '，' + this.$t('UI.请选择类型'))
+          return false
+        }
+        if (!item.WiSn && item.WiSn !== 0) {
+          this.$message.warning(prefix + '，' + this.$t('UI.显示顺序') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (!item.WiCode) {
+          this.$message.warning(prefix + '，' + this.$t('UI.编号') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (!item.WiTitle) {
+          this.$message.warning(prefix + '，' + this.$t('UI.标题') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (item.WiType == 1000 && !item.WiContent) {
+          this.$message.warning(prefix + '，' + this.$t('UI.内容') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (item.WiType == 2000 && !item.WiFilePath) {
+          this.$message.warning(prefix + '，' + this.$t('UI.文件') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (item.WiType == 3000 && !item.WiFileUrl) {
+          this.$message.warning(prefix + '，' + this.$t('UI.地址') + this.$t('UI.不能为空'))
+          return false
+        }
+      }
+      return true
+    },
+    saveEdit() {
+      this.$refs.formData.validate(valid => {
+        if (!valid) {
+          return
+        }
+        if (!this.validateWorkInstruction()) {
+          return
+        }
+        var doc = this
+        if (doc.edit_loading) {
+          return
+        }
+        if (!doc.formData.WorkInstruction) {
+          doc.formData.WorkInstruction = []
+        }
+        doc.normalizeWorkInstruction(doc.formData.WorkInstruction)
+        if (doc.formData.Memo === null || doc.formData.Memo === undefined) {
+          doc.formData.Memo = ''
+        }
+        var url = doc.formData.SopId ? '/api/ProcessMgmt/UpdateSop' : '/api/ProcessMgmt/CreateSop'
+        doc.edit_loading = true
+        doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
+          doc.edit_loading = false
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.保存成功'))
+            doc.editVisible = false
+            if (!doc.formData.SopId) {
+              doc.searchData.PageIndex = 1
+            }
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
     },
     handleSizeChange(val) {
-      this.searchData.PageSize = val;
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.searchData.PageSize = val
+      this.searchData.PageIndex = 1
+      this.getData()
     },
-    // 分页导航
     handleCurrentChange(val) {
-      this.searchData.PageIndex = val;
-      this.searchData.PageIndex = val;
-      this.getData();
+      this.searchData.PageIndex = val
+      this.getData()
     },
-    //添加
-    handleAdd() {
-      this.canEdit = true;
-      this.canAsgmt = false;
-      this.editVisible = true;
-      this.edit_loading = false
-      this.activeName = "first";
-      this.activeNameDtl = "detail"
-      this.dialogName = this.$t('UI.新增');
-      this.$forceUpdate();
-      this.$nextTick(function () {
-        this.formData = {
-          Memo: "",
-          WorkInstruction: [],
-        };
-        this.$refs.formData.resetFields();
-      });
-    }
-  }
-};
+  },
+}
 </script>
+
 <style scoped>
-.labelno >>> .el-form-item__content {
-  margin-left: 0px !important;
+.wi-section {
+  margin-top: 10px;
 }
-.demo-table-expand {
-  font-size: 0;
-}
-
-.demo-table-expand label {
-  width: 50px;
-  color: #99a9bf;
-  float: left !important;
-  height: 32px !important;
-  line-height: 32px !important;
-}
-
-.el-form-items {
-  margin-right: 0;
-  margin-bottom: 0;
-  width: calc((100% - 120px) / 4);
-  float: left;
-  display: flex;
-  padding: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.el-form-items,
-.addressSize {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 14px;
-}
-.expandItem {
-  position: relative;
-  overflow: auto;
-}
-.expandItem:after {
-  position: absolute;
-  content: "";
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background-color: #dcdcdc;
-}
-.expandItem:last-child:after {
-  display: none;
-}
-.row-tag::-webkit-scrollbar {
-  /*滚动条整体样式*/
-  width: 5px; /*高宽分别对应横竖滚动条的尺寸*/
-  height: 12px;
-}
-.row-tag >>> .el-tag__close {
+.section-title {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  line-height: 40px;
+  font-size: 14px;
+  color: #333333;
+  margin-bottom: 8px;
 }
-.row-tag >>> .el-tag--small {
-  font-size: 15px;
-  margin-bottom: 4px;
+.asgmt-item-content-item {
+  position: relative;
+  margin-bottom: 12px;
 }
-
-.checkItem:after {
+.asgmt-item-content-item .scutumfont {
   position: absolute;
-  content: "";
-  width: 12px;
-  height: 8px;
-  top: 10px;
-  border-radius: 2px;
-  right: -10px;
-  background-color: blueviolet;
+  left: 0;
+  top: 12px;
+  z-index: 1;
+  cursor: pointer;
+  margin-right: 10px;
 }
-.checkItem >>> .el-checkbox__label {
-  padding-left: 7px;
+.asgmt-item-content-item .section-card {
+  margin-left: 24px;
 }
-.checkItem1:after {
-  background-color: rgba(52, 210, 122, 1);
+.nodata {
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  text-align: center;
+  color: #909399;
 }
-.checkItem2:after {
-  background-color: rgba(54, 98, 236, 1);
+:deep(.section-card .el-card__body) {
+  padding: 12px 16px 4px;
 }
-.checkItem3:after {
-  background-color: rgba(245, 177, 145, 1);
+.section-card :deep(.el-form-item) {
+  margin-bottom: 12px;
 }
-.checkItem5:after {
-  background-color: rgba(245, 60, 77, 1);
+.file-input {
+  flex: 1;
 }
->>> .displayCellIcon .el-table__expand-icon {
-  display: none;
+.checkItem {
+  margin-right: 10px;
+}
+.checkItem :deep(.el-checkbox__label) {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #fff !important;
+  box-sizing: border-box;
+  line-height: 23px;
+  margin-left: 6px;
+}
+.checkItem100 :deep(.el-checkbox__label) {
+  background-color: #32ce7b;
+}
+.checkItem200 :deep(.el-checkbox__label) {
+  background-color: #445ff7;
+}
+.tag-100,
+.tag-200,
+.tag-300,
+.tag-400,
+.tag-500 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 24px;
+  color: rgba(255, 255, 255, 1) !important;
+}
+.tag-100 {
+  background: #32ce7b;
+}
+.tag-200 {
+  background: #445ff7;
+}
+.tag-300 {
+  background: #ef8a22;
+}
+.tag-400 {
+  background: #aa76e3;
+}
+.tag-500 {
+  background: #8c8c8c;
 }
 </style>

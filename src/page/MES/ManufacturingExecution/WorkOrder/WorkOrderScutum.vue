@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="container">
-      <SearchToolbar :title="$t('UI.生产工单')" v-model:quickValue="searchData.QuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <div :class="embedMode ? 'embed-work-order-panel' : 'container'">
+      <SearchToolbar v-if="!embedMode" :title="$t('UI.生产工单')" v-model:quickValue="searchData.QuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -47,8 +47,21 @@
           <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
         </template>
       </SearchToolbar>
+      <div v-else class="embed-toolbar">
+        <el-checkbox-group v-model="CheckList" class="chart-check" @change="refreshEmbedList">
+          <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+          <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
+          <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+          <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
+          <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
+          <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+        </el-checkbox-group>
+        <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+        <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+      </div>
       <div>
-        <WorkOrderList :WorkOrderTypeList="WorkOrderTypeList" :WorkCenterList="WorkCenterList" :AreaList="AreaList" :type="CheckList" v-if="tabClicks.indexOf('0')>-1" @handleEdit0="handleEdit" @handleSplit0="handleSplit" @show0="handleShow" :searchData0="searchData" :inputSearch0="inputSearch" ref="list0" @updateList="toUpdateList" @BindEquip0="BindEquip" @changeMoldRow0="changeMoldRow" @BindEquipAndMold0="BindEquipAndMold" @CpltOrder0="CpltOrder"></WorkOrderList>
+        <WorkOrderList :WorkOrderTypeList="WorkOrderTypeList" :WorkCenterList="WorkCenterList" :AreaList="AreaList" :type="CheckList" :embed-mode="embedMode" :fixed-mfg-order-id="embedMode ? fixedMfgOrderId : ''" :table-max-height="embedMode ? embedTableMaxHeight : 0" v-if="tabClicks.indexOf('0')>-1" @handleEdit0="handleEdit" @handleSplit0="handleSplit" @show0="handleShow" :searchData0="searchData" :inputSearch0="inputSearch" ref="list0" @updateList="toUpdateList" @BindEquip0="BindEquip" @changeMoldRow0="changeMoldRow" @BindEquipAndMold0="BindEquipAndMold" @CpltOrder0="CpltOrder"></WorkOrderList>
       </div>
     </div>
     <!-- 编辑弹出框 -->
@@ -94,7 +107,7 @@
                     <el-button @click="showManufacturingOrder" icon="el-icon-search"></el-button>
                   </template>
                 </el-input> -->
-                <UnscheduledMfgOrderSelect :width="1100" @change="SelectMfgOrder" v-model="formData.MfgOrderId" :name='formData.MfgOrderNo' :disabled="!canEdit||handleType=='split'"></UnscheduledMfgOrderSelect>
+                <UnscheduledMfgOrderSelect :width="1100" @change="SelectMfgOrder" v-model="formData.MfgOrderId" :name='formData.MfgOrderNo' :disabled="!canEdit||handleType=='split'||embedMode"></UnscheduledMfgOrderSelect>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -268,6 +281,24 @@ let dataEnd = moment().add(2, "days").format("YYYY-MM-DD");
 import { ElMessage } from 'element-plus';
 export default {
   name: 'WorkOrder',
+  props: {
+    embedMode: {
+      type: Boolean,
+      default: false,
+    },
+    fixedMfgOrderId: {
+      type: [Number, String],
+      default: '',
+    },
+    fixedMfgOrderNo: {
+      type: String,
+      default: '',
+    },
+    embedTableMaxHeight: {
+      type: Number,
+      default: 400,
+    },
+  },
   data() {
     return {
       activeNameSplit: false,
@@ -473,7 +504,12 @@ export default {
     this.InitWorkCenterList(); //生产中心
     this.getWorkOrderTypes()
     await this.InitAreaList()
-    this.$refs['list0'].getData();
+    if (this.embedMode) {
+      await this.$nextTick()
+      this.$refs.list0 && this.$refs.list0.getData();
+    } else {
+      this.$refs['list0'].getData();
+    }
 
     this.ListLoaded = true
   },
@@ -482,6 +518,11 @@ export default {
   },
 
   methods: {
+    refreshEmbedList() {
+      if (this.embedMode && this.$refs.list0) {
+        this.$refs.list0.getData();
+      }
+    },
 
     //工单类型
     getWorkOrderTypes() {
@@ -1046,7 +1087,8 @@ export default {
       });
       this.formData = {
         WorkOrderDate: this.$moment().format("YYYY-MM-DD"),
-        MfgOrderNo: "",
+        MfgOrderNo: this.embedMode ? (this.fixedMfgOrderNo || "") : "",
+        MfgOrderId: this.embedMode ? this.fixedMfgOrderId : "",
         Memo: "",
       };
       this.OperationList = []
@@ -1379,3 +1421,17 @@ export default {
 }
 </script>
 
+<style scoped>
+.embed-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.embed-work-order-panel {
+  padding: 0 8px 8px;
+  max-height: 520px;
+  overflow: hidden;
+}
+</style>
