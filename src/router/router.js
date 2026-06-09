@@ -540,11 +540,27 @@ const routes = [
       {
         path: '/Sip',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Sip.vue'),
-        meta: { title: 'UI.质检规格书' },
+        meta: { title: 'UI.标准检验规程' },
       }, {
         path: '/InspOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspOrder.vue'),
         meta: { title: 'UI.检验单' },
+      }, {
+        path: '/IQCOrder',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/IQCOrder.vue'),
+        meta: { title: 'UI.IQC来料检验' },
+      }, {
+        path: '/IPQCOrder',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/IPQCOrder.vue'),
+        meta: { title: 'UI.IPQC过程检验' },
+      }, {
+        path: '/FQCOrder',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/FQCOrder.vue'),
+        meta: { title: 'UI.FQC最终检验' },
+      }, {
+        path: '/OQCOrder',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/OQCOrder.vue'),
+        meta: { title: 'UI.OQC出货检验' },
       }, {
         path: '/SipBizType',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipBizType.vue'),
@@ -564,7 +580,15 @@ const routes = [
       }, {
         path: '/SamplingPlan',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SamplingPlan.vue'),
-        meta: { title: 'UI.抽样计划' },
+        meta: { title: 'UI.抽样方案' },
+      }, {
+        path: '/ControlPlan',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ControlPlan.vue'),
+        meta: { title: 'UI.控制计划' },
+      }, {
+        path: '/Defect',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Defect.vue'),
+        meta: { title: 'UI.缺陷档案' },
       }, {
         path: '/SipParam',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipParam.vue'),

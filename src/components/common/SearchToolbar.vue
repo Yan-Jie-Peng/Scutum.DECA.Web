@@ -51,7 +51,7 @@ export default {
     },
     showQuick: {
       type: Boolean,
-      default: true
+      default: false
     },
     showQuery: {
       type: Boolean,

@@ -53,7 +53,7 @@
           </el-table-column>
           <el-table-column prop="QualifiedQty" :label="$t('UI.质检合格数量')">
           </el-table-column>
-          <el-table-column prop="SipName" :label="$t('UI.质检规格书(Sip)')">
+          <el-table-column prop="SipName" :label="$t('UI.标准检验规程(Sip)')">
           </el-table-column>
           <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
           </el-table-column>
@@ -128,7 +128,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.质检规格书(Sip)') + ':'" prop="SipId">
+            <el-form-item :label="$t('UI.标准检验规程(Sip)') + ':'" prop="SipId">
               <el-input :class="canEdit?'input-with-select':'input-with-select input-with-select-disabled'" v-if="canEdit">
                 <template #prepend>
                   <el-select v-if="loadingSip" v-model="formData.SipId" filterable clearable :placeholder="$t('UI.请选择规格书')" v-on:change="selectSip(formData.SipId)" :disabled="!canEdit">
@@ -324,7 +324,7 @@ export default {
           { required: true, message: this.$t('UI.请选择检验类型'), trigger: "change" }
         ],
         SipId: [
-          { required: true, message: this.$t('UI.请选择质检规格书'), trigger: "change" }
+          { required: true, message: this.$t('UI.请选择标准检验规程'), trigger: "change" }
         ],
         WorkOrderId: [
           { required: true, message: this.$t('UI.请选择生产工单'), trigger: "change" }

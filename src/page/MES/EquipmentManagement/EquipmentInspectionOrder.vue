@@ -41,7 +41,7 @@
               <el-tag :type="scope.row.OrderStatus === '100' ? 'success' : scope.row.OrderStatus  ==='400'?'info':'warning' " disable-transitions>{{$t(scope.row.OrderStatus === '100'? 'UI.新建' :scope.row.OrderStatus === '400'? 'UI.关闭' : 'UI.执行')}}</el-tag>
             </template>
           </el-table-column>
-          <!-- <el-table-column prop="EquipmentInspectionSpcName" :label="$t('UI.质检规格书')">
+          <!-- <el-table-column prop="EquipmentInspectionSpcName" :label="$t('UI.标准检验规程')">
           </el-table-column> -->
 
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">

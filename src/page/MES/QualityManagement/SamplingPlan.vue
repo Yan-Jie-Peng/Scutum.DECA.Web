@@ -1,16 +1,18 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.抽样计划')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.抽样方案')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.新建') }}</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.SamplingPlanNo" :placeholder="$t('UI.抽样计划编号')" clearable />
+            <el-input v-model="searchData.SamplingPlanNo" :placeholder="$t('UI.抽样方案编号')" clearable />
           </div>
         </template>
         <template #actions>
@@ -22,29 +24,11 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="SamplingPlanNo" :label="$t('UI.抽样计划编号')"></el-table-column>
-          <el-table-column prop="SamplingPlanStatus" :label="$t('UI.状态')">
+          <el-table-column prop="SamplingPlanNo" :label="$t('UI.抽样方案编号')" min-width="140"></el-table-column>
+          <el-table-column prop="SamplingPlanStatus" :label="$t('UI.状态')" width="90">
             <template #default="{row}">
-              <div v-show="row.SamplingPlanStatus == '100'" class="tag-status tag-status-green">{{ $t('UI.新建') }}</div>
-              <div v-show="row.SamplingPlanStatus == '200'" class="tag-status tag-status-blue">{{ $t('UI.审核') }}</div>
+              <div :class="getStatusTagClass(row.SamplingPlanStatus)" class="tag-status">{{ getSamplingPlanStatusText(row.SamplingPlanStatus) }}</div>
             </template>
-          </el-table-column>
-          <el-table-column prop="IsSelfDefine" :label="$t('UI.自定义')">
-            <template #default="{row}">
-              <el-tag :type="row.IsSelfDefine ? 'success' : 'info'" disable-transitions>{{ row.IsSelfDefine ? $t('UI.是') : $t('UI.否') }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="InspLevel" :label="$t('UI.检验等级')">
-            <template #default="{row}">{{ getInspLevelText(row.InspLevel) }}</template>
-          </el-table-column>
-          <el-table-column prop="SamplingSize" :label="$t('UI.抽检数量')"></el-table-column>
-          <el-table-column prop="SamplingIntervalType" :label="$t('UI.抽检间隔类型')">
-            <template #default="{row}">{{ getSamplingIntervalTypeText(row.SamplingIntervalType) }}</template>
-          </el-table-column>
-          <el-table-column prop="SamplingInterval" :label="$t('UI.抽检间隔')"></el-table-column>
-          <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
-          </el-table-column>
-          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
@@ -54,6 +38,9 @@
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unrelease($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.撤销发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 </template>
                 <div class="table-set-btn">
@@ -71,88 +58,69 @@
     </div>
 
     <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
-      <el-form ref="form" :model="formData" label-width="130px" :rules="ruleForm">
+      <el-form ref="form" :model="formData" label-width="130px" :rules="ruleForm" v-loading="loadingEdit">
         <el-row :gutter="10">
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.抽样计划编号')" prop="SamplingPlanNo">
-              <el-input v-model="formData.SamplingPlanNo" :disabled="!canEdit" autocomplete="off" :placeholder="$t('UI.编号')"></el-input>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.抽样方案编号')" prop="SamplingPlanNo">
+              <el-input v-model="formData.SamplingPlanNo" :disabled="!canEdit" autocomplete="off" maxlength="25" :placeholder="$t('UI.编号')"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.自定义')" prop="IsSelfDefine">
-              <el-switch v-model="formData.IsSelfDefine" :disabled="!canEdit"></el-switch>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.检验等级')" prop="InspLevel">
-              <el-select v-model="formData.InspLevel" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
-                <el-option v-for="item in InspLevelList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.抽检数量')" prop="SamplingSize">
-              <el-input-number :disabled="!canEdit" v-model="formData.SamplingSize" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.抽检间隔类型')" prop="SamplingIntervalType">
-              <el-select v-model="formData.SamplingIntervalType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
-                <el-option v-for="(item, index) in SamplingIntervalTypeList" :key="index" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.抽检间隔')" prop="SamplingInterval">
-              <el-input-number :disabled="!canEdit" v-model="formData.SamplingInterval" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item :label="$t('UI.抽样方法说明')" prop="SamplingMethodDesc">
-              <el-input type="textarea" :autosize="{ minRows: 2, maxRows: 6 }" v-model="formData.SamplingMethodDesc" :disabled="!canEdit" :placeholder="$t('UI.抽样方法说明')"></el-input>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.备注')">
-              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" maxlength="500" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
 
       <el-tabs>
-        <el-tab-pane :label="$t('UI.检验缺陷')">
-          <el-table :data="formData.SamplingPlanByDefect" border class="table" header-cell-class-name="table-header" :max-height="360">
-            <el-table-column prop="InspDefectSeverity" :label="$t('UI.缺陷等级')">
+        <el-tab-pane :label="$t('UI.抽样方案') + $t('UI.明细')">
+          <el-table v-loading="loadingEdit" :data="formData.SamplingPlanDetail" border class="table" header-cell-class-name="table-header" :max-height="400">
+            <el-table-column prop="InspLevel" :label="$t('UI.检验等级')">
               <template #default="scope">
-                <el-select v-model="scope.row.InspDefectSeverity" filterable clearable :placeholder="$t('UI.请选择')">
-                  <el-option v-for="item in InspDefectSeverityList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                <el-select :disabled="!canEdit" v-model="scope.row.InspLevel" filterable clearable :placeholder="$t('UI.请选择')">
+                  <el-option v-for="item in InspLevelList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column prop="LotSizeMin" :label="$t('UI.批量下限')">
+              <template #default="scope">
+                <el-input-number :disabled="!canEdit" v-model="scope.row.LotSizeMin" :min="0" :controls="false"></el-input-number>
+              </template>
+            </el-table-column>
+            <el-table-column prop="LotSizeMax" :label="$t('UI.批量上限')">
+              <template #default="scope">
+                <el-input-number :disabled="!canEdit" v-model="scope.row.LotSizeMax" :min="0" :controls="false"></el-input-number>
+              </template>
+            </el-table-column>
+            <el-table-column prop="SampleSize" :label="$t('UI.样本数量')">
+              <template #default="scope">
+                <el-input-number :disabled="!canEdit" v-model="scope.row.SampleSize" :min="0" :controls="false"></el-input-number>
               </template>
             </el-table-column>
             <el-table-column prop="AqlValue" :label="$t('UI.AQL值')">
               <template #default="scope">
-                <el-input-number v-model="scope.row.AqlValue" :min="0" :precision="3" :controls="false"></el-input-number>
+                <el-input-number :disabled="!canEdit" v-model="scope.row.AqlValue" :min="0" :precision="3" :controls="false"></el-input-number>
               </template>
             </el-table-column>
             <el-table-column prop="AcceptPoint" :label="$t('UI.接受限(Ac)')">
               <template #default="scope">
-                <el-input-number v-model="scope.row.AcceptPoint" :min="0" :controls="false"></el-input-number>
+                <el-input-number :disabled="!canEdit" v-model="scope.row.AcceptPoint" :min="0" :controls="false"></el-input-number>
               </template>
             </el-table-column>
             <el-table-column prop="RejectPoint" :label="$t('UI.拒收限(Re)')">
               <template #default="scope">
-                <el-input-number v-model="scope.row.RejectPoint" :min="0" :controls="false"></el-input-number>
+                <el-input-number :disabled="!canEdit" v-model="scope.row.RejectPoint" :min="0" :controls="false"></el-input-number>
               </template>
             </el-table-column>
-            <el-table-column v-if="canEdit" :label="$t('UI.操作')" width="80" align="center" fixed="right">
+            <el-table-column :label="$t('UI.操作')" width="80" align="center" fixed="right">
               <template #header>
                 <el-tooltip :content="$t('UI.添加明细')" placement="top">
-                  <el-button circle icon="el-icon-plus" size="small" @click="addDefectRow"></el-button>
+                  <el-button circle icon="el-icon-plus" size="small" :disabled="!canEdit" @click="addDetailRow"></el-button>
                 </el-tooltip>
               </template>
               <template #default="scope">
-                <el-button circle icon="el-icon-delete" size="small" @click="removeDefectRow(scope.$index)"></el-button>
+                <el-button circle icon="el-icon-delete" size="small" :disabled="!canEdit" @click="removeDetailRow(scope.$index)"></el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -189,51 +157,61 @@ export default {
       TotalCount: 0,
       formData: {},
       ruleForm: {
-        SamplingPlanNo: [{ required: true, message: this.$t('UI.请输入抽样计划编号'), trigger: "change" }],
-        InspLevel: [{ required: true, message: this.$t('UI.请选择检验等级'), trigger: "change" }],
-        SamplingSize: [{ required: true, message: this.$t('UI.请填写抽检数量'), trigger: "change" }],
-        SamplingIntervalType: [{ required: true, message: this.$t('UI.请选择抽检间隔类型'), trigger: "change" }],
-        SamplingInterval: [{ required: true, message: this.$t('UI.请填写抽检间隔'), trigger: "change" }],
-        SamplingMethodDesc: [{ required: true, message: this.$t('UI.请填写抽样方法说明'), trigger: "change" }]
+        SamplingPlanNo: [{ required: true, message: this.$t('UI.请输入抽样方案编号'), trigger: "change" }]
       },
       editVisible: false,
+      loadingEdit: false,
       InspLevelList: [],
-      SamplingIntervalTypeList: [],
-      InspDefectSeverityList: [],
-      CheckListList: ["100", "200"],
+      CheckListList: ["100", "200", "300"],
+      SamplingPlanStatusMap: {
+        100: "UI.设计",
+        200: "UI.审核",
+        300: "UI.发布",
+        400: "UI.废止"
+      },
+      SamplingPlanStatusClassMap: {
+        100: "tag-status-green",
+        200: "tag-status-blue",
+        300: "tag-status-purple",
+        400: "tag-status-gray"
+      }
     };
   },
   mounted() {
     this.getData();
     this.getInspLevelList();
-    this.getSamplingIntervalTypeList();
-    this.getInspDefectSeverityList();
   },
   methods: {
-    DateTimeFormat(row, column, cellValue) {
-      const v = cellValue != null && cellValue !== "" ? cellValue : row[column.property];
-      if (!v) return "";
-      return this.$moment(v).format("YYYY-MM-DD HH:mm:ss");
+    getSamplingPlanStatusText(status) {
+      const key = this.SamplingPlanStatusMap[status] || this.SamplingPlanStatusMap[String(status)];
+      return key ? this.$t(key) : "";
     },
-    getInspLevelText(val) {
-      const o = this.InspLevelList.find((a) => a.EnumValue == val);
-      return o ? o.DisplayName : val;
+    getStatusTagClass(status) {
+      return this.SamplingPlanStatusClassMap[status] || this.SamplingPlanStatusClassMap[String(status)] || "";
     },
-    getSamplingIntervalTypeText(val) {
-      const o = this.SamplingIntervalTypeList.find((a) => a.EnumValue == val);
-      return o ? o.DisplayName : val;
+    isStatus(row, status) {
+      return row.SamplingPlanStatus == status || row.SamplingPlanStatus == String(status);
     },
     EditVisiable(row) {
-      return row.SamplingPlanStatus == "100" || row.SamplingPlanStatus == 100;
+      return this.isStatus(row, 100);
     },
     DeleteVisiable(row) {
-      return row.SamplingPlanStatus == "100" || row.SamplingPlanStatus == 100;
+      return this.isStatus(row, 100);
     },
     CheckVisiable(row) {
-      return row.SamplingPlanStatus == "100" || row.SamplingPlanStatus == 100;
+      return this.isStatus(row, 100);
     },
     UnCheckVisiable(row) {
-      return row.SamplingPlanStatus == "200" || row.SamplingPlanStatus == 200;
+      return this.isStatus(row, 200);
+    },
+    ReleaseVisiable(row) {
+      return this.isStatus(row, 200);
+    },
+    UnReleaseVisiable(row) {
+      return this.isStatus(row, 300);
+    },
+    ObsoleteVisiable(row) {
+      return this.isStatus(row, 300);
     },
     check(index, row) {
       const doc = this;
@@ -265,28 +243,72 @@ export default {
         });
       });
     },
+    release(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.确定要发布吗？"), doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
+        type: "warning"
+      }).then(() => {
+        const url = "/api/QualityMgmt/ReleaseSamplingPlan";
+        const user = doc.$store.state.UserId;
+        doc.$http.get(url, { id: row.SamplingPlanId, handlerId: user }).then((res) => {
+          if (res.status === 200) {
+            doc.$message.success(doc.$t("UI.发布成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      }).catch(() => { });
+    },
+    unrelease(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.确定要撤销发布吗？"), doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
+        type: "warning"
+      }).then(() => {
+        const url = "/api/QualityMgmt/UnReleaseSamplingPlan";
+        const user = doc.$store.state.UserId;
+        doc.$http.get(url, { id: row.SamplingPlanId, unhandlerId: user }).then((res) => {
+          if (res.status === 200) {
+            doc.$message.success(doc.$t("UI.撤销发布成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      }).catch(() => { });
+    },
+    obsolete(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.废止") + "?", doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
+        type: "warning"
+      }).then(() => {
+        const url = "/api/QualityMgmt/ObsoleteSamplingPlan";
+        const user = doc.$store.state.UserId;
+        doc.$http.get(url, { id: row.SamplingPlanId, handlerId: user }).then((res) => {
+          if (res.status === 200) {
+            doc.$message.success(doc.$t("UI.废止") + doc.$t("UI.成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      }).catch(() => { });
+    },
     getInspLevelList() {
+      this.InspLevelList = [{
+        EnumValue: 2,
+        DisplayName: 2
+      }]
+      return /////////
       this.$http.get("/api/QualityMgmt/GetInspLevelList").then((res) => {
         if (res.status === 200) {
           this.InspLevelList = JSON.parse(res.data);
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      });
-    },
-    getSamplingIntervalTypeList() {
-      this.$http.get("/api/QualityMgmt/GetSamplingIntervalTypeList").then((res) => {
-        if (res.status === 200) {
-          this.SamplingIntervalTypeList = JSON.parse(res.data);
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      });
-    },
-    getInspDefectSeverityList() {
-      this.$http.post("/api/QualityMgmt/GetInspDefectSeverityList").then((res) => {
-        if (res.status === 200) {
-          this.InspDefectSeverityList = JSON.parse(res.data);
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -355,32 +377,21 @@ export default {
     show(index, row) {
       this.canEdit = false;
       this.dialogName = this.$t("UI.查看");
+      this.editVisible = true;
+      this.loadingEdit = true
       this.getById(row);
     },
     handleAdd() {
       this.canEdit = true;
       this.editVisible = true;
+      this.loadingEdit = false
       this.dialogName = this.$t("UI.新增");
       this.formData = {
         SamplingPlanNo: "",
         SamplingPlanStatus: "100",
-        IsSelfDefine: false,
-        InspLevel: "",
-        SamplingSize: 0,
-        SamplingIntervalType: "",
-        SamplingInterval: 0,
-        SamplingMethodDesc: "",
         Memo: "",
-        SamplingPlanByDefect: [],
+        SamplingPlanDetail: []
       };
-      var url = "/api/SystemMgmt/GetOrderNo";
-      this.$http.get(url, { orderType: 1050 }).then(res => {
-        if (res.status == 200) {
-          this.formData.SamplingPlanNo = JSON.parse(res.data);
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      });
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.resetFields();
       });
@@ -388,43 +399,76 @@ export default {
     handleEdit(index, row) {
       this.canEdit = true;
       this.dialogName = this.$t("UI.编辑");
-      doc.editVisible = true;
+      this.editVisible = true;
+      this.loadingEdit = true
       this.getById(row);
     },
     getById(row) {
       const doc = this;
       this.$http.get("/api/QualityMgmt/GetSamplingPlanById", { id: row.SamplingPlanId }).then((res) => {
+        this.loadingEdit = false
         if (res.status === 200) {
           const result = JSON.parse(res.data);
+          if (!result.SamplingPlanDetail) {
+            result.SamplingPlanDetail = [];
+          }
           doc.formData = result;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
       });
     },
-    addDefectRow() {
-      this.formData.SamplingPlanByDefect.push({});
+    addDetailRow() {
+      if (!this.formData.SamplingPlanDetail) {
+        this.formData.SamplingPlanDetail = [];
+      }
+      this.formData.SamplingPlanDetail.push({});
     },
-    removeDefectRow(index) {
-      this.formData.SamplingPlanByDefect.splice(index, 1);
+    removeDetailRow(index) {
+      this.formData.SamplingPlanDetail.splice(index, 1);
+    },
+    validateDetailList() {
+      const list = this.formData.SamplingPlanDetail || [];
+      for (let i = 0; i < list.length; i++) {
+        const row = list[i];
+        if (row.InspLevel === "" || row.InspLevel == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行检验等级不能为空'));
+          return false;
+        }
+        if (row.LotSizeMin === "" || row.LotSizeMin == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行批量下限不能为空'));
+          return false;
+        }
+        if (row.LotSizeMax === "" || row.LotSizeMax == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行批量上限不能为空'));
+          return false;
+        }
+        if (row.SampleSize === "" || row.SampleSize == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行样本量不能为空'));
+          return false;
+        }
+        if (row.AqlValue === "" || row.AqlValue == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行AQL值不能为空'));
+          return false;
+        }
+        if (row.AcceptPoint === "" || row.AcceptPoint == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行接受限不能为空'));
+          return false;
+        }
+        if (row.RejectPoint === "" || row.RejectPoint == null) {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行拒收限不能为空'));
+          return false;
+        }
+      }
+      return true;
     },
     saveEdit() {
       const doc = this;
       this.$refs.form.validate((valid) => {
         if (!valid) return;
         if (this.edit_loading) return;
-        const list = doc.formData.SamplingPlanByDefect || [];
-        for (let i = 0; i < list.length; i++) {
-          if (list[i].InspDefectSeverity === "" || list[i].InspDefectSeverity == null) {
-            doc.$message.warning(this.$t('UI.按缺陷等级明细第') + (i + 1) + this.$t('UI.行请选择缺陷等级'));
-            return;
-          }
-        }
+        if (!doc.validateDetailList()) return;
 
-        doc.formData.OpUserId = this.$store.state.UserId;
-        doc.formData.OpDateTime = this.$moment().format(
-          "YYYY-MM-DD HH:mm:ss"
-        );
         this.edit_loading = true;
         const url = doc.formData.SamplingPlanId
           ? "/api/QualityMgmt/UpdateSamplingPlan"
