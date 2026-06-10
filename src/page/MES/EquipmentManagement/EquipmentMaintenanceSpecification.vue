@@ -1,17 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.维保规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqMaintSpecCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqMaintSpecName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -191,16 +193,13 @@ export default {
       EquipmentGroupList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        { label: this.$t('UI.名称'), value: "EqMaintSpecName" },
-        { label: this.$t('UI.编码'), value: "EqMaintSpecCode" }
-      ],
       edit_loading: false, //防止重复提交
       dialogName: this.$t('UI.维保规格书'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "EqMaintSpecName",
+        EqMaintSpecCode: "",
+        EqMaintSpecName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -273,32 +272,20 @@ export default {
         doc.DetailItems.splice(index, 1);
       });
     },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.EqMaintSpecCode = "";
+      this.searchData.EqMaintSpecName = "";
+      this.refreshSearch();
     },
 
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "EqMaintSpecId", Operator: "DESC" }],
         pageCondition: {
@@ -319,11 +306,6 @@ export default {
     },
     deleteRow(index, row) {
       this.specDeleteRow(row);
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
 
     saveEdit() {

@@ -1,17 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.点检规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqInspSpecCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqInspSpecName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -223,22 +225,13 @@ export default {
       EquipmentGroupList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.名称'),
-          value: "EqInspSpecName"
-        },
-        {
-          label: this.$t('UI.编码'),
-          value: "EqInspSpecCode"
-        }
-      ],
       edit_loading: false, //防止重复提交
       dialogName: this.$t('UI.点检规格书'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "EqInspSpecName",
+        EqInspSpecCode: "",
+        EqInspSpecName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -304,22 +297,17 @@ export default {
         doc.DetailItems.splice(index, 1);
       });
     },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.EqInspSpecCode = "";
+      this.searchData.EqInspSpecName = "";
+      this.refreshSearch();
     },
 
     //选择数据类型
@@ -345,13 +333,6 @@ export default {
       }
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "EqInspSpecId", Operator: "ASC" }],
         pageCondition: {
@@ -380,11 +361,6 @@ export default {
     },
     deleteRow(index, row) {
       this.specDeleteRow(row);
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
 
     saveEdit() {

@@ -1,17 +1,22 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.维修单')" :showQuick="false" :popoverWidth="560" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.RepairOrderNO" :placeholder="$t('UI.维修单据号')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <newOption :filterable="true" v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentCode"></newOption>
+          </div>
+          <div class="t-search-out1">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" style="width:100%"></el-date-picker>
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -250,12 +255,13 @@
 </template>
 
 <script>
+import { getEqList } from '@/api/equipment/eq'
 import {
   getEqRepairReqList,
   getEqRepairOrderList, getEqRepairOrderById, updateEqRepairOrder,
   startEqRepairOrder, completeEqRepairOrder, closeEqRepairOrder,
 } from '@/api/equipment/maint'
-import { fromEqRepairReqDto, fromEqRepairOrderDto, toEqRepairOrderDto } from '@/api/equipment/fieldMap'
+import { fromEqDto, fromEqRepairReqDto, fromEqRepairOrderDto, toEqRepairOrderDto } from '@/api/equipment/fieldMap'
 
 export default {
   name: 'EquipmentRepairOrder',
@@ -277,19 +283,15 @@ export default {
       EquipmentGroupList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-
-        {
-          label: this.$t('UI.单据号'),
-          value: "RepairOrderNO"
-        }
-      ],
+      EquipmentList: [],
       edit_loading: false, //防止重复提交
       dialogName: this.$t('UI.维修单'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "RepairOrderNO",
+        RepairOrderNO: "",
+        EquipmentId: "",
+        DataRangeList: [],
         PageIndex: 1,
         PageSize: 20
       },
@@ -328,6 +330,7 @@ export default {
   computed: {},
   mounted() {
     this.getData()
+    this.getEquipmentList()
     this.getBusinessTypeList()
     this.InitSparePartsListFilter()
   },
@@ -431,18 +434,27 @@ export default {
     startRow(i, row) { this.$confirmCheckMsg(() => this._repairAction(startEqRepairOrder, row)) },
     completeRow(i, row) { this.$confirmMsg(() => this._repairAction(completeEqRepairOrder, row)) },
     closeRow(i, row) { this.$confirmCloseMsg(() => this._repairAction(closeEqRepairOrder, row)) },
-    //搜索
+    getEquipmentList() {
+      getEqList({
+        filterConditions: [{ FieldName: "IsEnable", FieldValues: [true], Operator: "Equals" }],
+      }).then(res => {
+        if (res.status == 200) {
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+        }
+      });
+    },
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.RepairOrderNO = "";
+      this.searchData.EquipmentId = "";
+      this.searchData.DataRangeList = [];
+      this.refreshSearch();
     },
 
     // 分页导航
@@ -513,14 +525,6 @@ export default {
       }
     },
     getData() {
-
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
         sortConditions: [{ FieldName: "EqRepairOrderId", Operator: "DESC" }],
         pageCondition: {
@@ -529,8 +533,15 @@ export default {
         }
       };
       var filters = [];
+      if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
+        filters.push({ FieldName: 'RepairOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+        filters.push({ FieldName: 'RepairOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
+      }
       if (this.searchData.RepairOrderNO) {
         filters.push({ FieldName: "EqRepairOrderNO", FieldValues: [this.searchData.RepairOrderNO], Operator: "Contains" });
+      }
+      if (this.searchData.EquipmentId) {
+        filters.push({ FieldName: "EqId", FieldValues: [this.searchData.EquipmentId], Operator: "Equals" });
       }
       sortFilter.filterConditions = filters;
       this.loading = true;

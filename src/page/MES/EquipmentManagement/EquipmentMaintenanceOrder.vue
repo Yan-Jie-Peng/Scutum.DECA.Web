@@ -1,27 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <!-- <div class="t-search-out2">
-              <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div> -->
-            <!-- <div class="t-search-out1">
-              <newOption v-model="searchData.WorkCenterId" filterable placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" @changeSelect="toSearch"></newOption>
-            </div> -->
-            <div class="t-search-out2">
-              <newOption v-model="searchData.EquipmentId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" :labelArray="['EquipmentCode', ' ', 'EquipmentName']" @changeSelect="toSearch"></newOption>
-            </div>
-            <div class="t-search-out2">
-              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="toSearch">
-              </el-date-picker>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.维保单')" :showQuick="false" :popoverWidth="520" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <newOption v-model="searchData.EquipmentId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" :labelArray="['EquipmentCode', ' ', 'EquipmentName']"></newOption>
+          </div>
+          <div class="t-search-out1">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" style="width:100%"></el-date-picker>
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -297,10 +289,10 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
+        EquipmentId: "",
         DataRangeList: [],
         PageIndex: 1,
-        PageSize: 20,
-        optionValue: "OrderNO",
+        PageSize: 20
       },
       tableData: [],
       ruleForm: {
@@ -320,13 +312,6 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      optionData0: [
-
-        {
-          label: this.$t('UI.编码'),
-          value: "OrderNO"
-        }
-      ],
       dialogLoading: false,
     }
   },
@@ -334,18 +319,11 @@ export default {
   computed: {},
   mounted() {
     this.OBSUrl = this.$store.state.OBSUrl;
-    let data0 = this.$moment()
-      .add(-15, "days")
-      .format("YYYY-MM-DD");
-    let data1 = this.$moment()
-      .add(15, "days")
-      .format("YYYY-MM-DD");
-    this.searchData.DataRangeList = [data0, data1];
+    this.searchData.DataRangeList = this.getDefaultDateRange();
     this.getData()
     this.initEqClassList();
     this.loadSearchEqList();
     this.InitInventoryListFilter()
-    // this.InitWorkCenterList(); //生产中心
   },
   methods: {
 
@@ -582,19 +560,22 @@ export default {
         });
       }
     },
-    //搜索
+    getDefaultDateRange() {
+      const data0 = this.$moment().add(-15, "days").format("YYYY-MM-DD");
+      const data1 = this.$moment().add(15, "days").format("YYYY-MM-DD");
+      return [data0, data1];
+    },
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.EquipmentId = "";
+      this.searchData.DataRangeList = this.getDefaultDateRange();
+      this.refreshSearch();
     },
 
     addDetail: function () {
@@ -627,14 +608,6 @@ export default {
       this.getData();
     },
     getData() {
-      //查询条件
-      // let v1 = this.searchData.optionValue;
-      // let v2 = this.$refs.newOptionInput1.inputSearch;
-      // this.optionData0.forEach(item => {
-      //   this.searchData[item.value] = "";
-      // });
-      // this.searchData[v1] = v2;
-      //查询条件
       var sortFilter = {
         sortConditions: [{ FieldName: "EqMaintOrderId", Operator: "DESC" }],
         pageCondition: {
@@ -647,19 +620,9 @@ export default {
         filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
         filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
       }
-      if (this.searchData.OrderNO) {
-        filters.push({ FieldName: "OrderNO", FieldValues: [this.searchData.OrderNO], Operator: "Contains" });
-      }
       if (this.searchData.EquipmentId) {
         filters.push({ FieldName: "EqId", FieldValues: [this.searchData.EquipmentId], Operator: "Equals" });
       }
-      // if (this.searchData.WorkCenterId && this.searchData.WorkCenterId != "") {
-      //   filters.push({
-      //     FieldName: "WorkCenterId",
-      //     FieldValues: [this.searchData.WorkCenterId],
-      //     Operator: "Equals"
-      //   });
-      // }
       sortFilter.filterConditions = filters;
       this.loading = true;
       getEqMaintOrderList(sortFilter).then(res => {

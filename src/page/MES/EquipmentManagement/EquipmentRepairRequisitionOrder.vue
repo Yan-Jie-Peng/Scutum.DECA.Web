@@ -1,43 +1,22 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div :class="
-                showMoreSearch
-                  ? 't-moreSearch t-moreSearch-show'
-                  : 't-moreSearch'
-              " @click="setShowMore">
-              <div class="t-moreSearchText">{{ $t('UI.高级搜索') }}</div>
-              <i :class="
-                  showMoreSearch
-                    ? 's-icon-gengduo1-show s-icon-gengduo1 s-iconfont'
-                    : 's-icon-gengduo1 s-iconfont'
-                "></i>
-            </div>
-
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-          <el-row class="t-search-container-more" v-show="showMoreSearch">
-            <div class="t-search-out1">
-              <newOption :filterable="true" v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentCode" @changeSelect="refreshSearch"></newOption>
-            </div>
-            <div style="margin-right:8px">
-              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="refreshSearch">
-              </el-date-picker>
-            </div>
-            <div class="m-more-action-row">
-              <el-button @click="refreshSearch">{{ $t('UI.搜索') }}</el-button>
-              <el-button @click="resetSearch">{{ $t('UI.重置') }}</el-button>
-            </div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.维修申请')" :showQuick="false" :popoverWidth="560" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.RepairRequisitionOrderNO" :placeholder="$t('UI.申请单号')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <newOption :filterable="true" v-model="searchData.EquipmentId" :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" label="EquipmentCode"></newOption>
+          </div>
+          <div class="t-search-out1">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" style="width:100%"></el-date-picker>
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -339,12 +318,6 @@ export default {
       SparePartsList: [],
       canEdit: false, //是否可编辑
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.单据号'),
-          value: "RepairRequisitionOrderNO"
-        }
-      ],
       EquipmentList: [],
       WorkShiftList: [],
       ProductList: [],
@@ -354,10 +327,11 @@ export default {
       importVisible: false, //数据导入
       activeName: "image",
       searchData: {
-        optionValue: "RepairRequisitionOrderNO",
+        RepairRequisitionOrderNO: "",
+        EquipmentId: "",
+        DataRangeList: [],
         PageIndex: 1,
-        PageSize: 20,
-        DataRangeList: []
+        PageSize: 20
       },
       DetailItems: [],
       rolePageIndex: 1,
@@ -521,13 +495,14 @@ export default {
         }
       });
     },
-    //重置
     resetSearch() {
-      this.searchData.optionValue = "RepairRequisitionOrderNO";
-      this.searchData.EquipmentId = "";
       this.searchData.RepairRequisitionOrderNO = "";
+      this.searchData.EquipmentId = "";
       this.searchData.DataRangeList = [];
-      this.$refs.newOptionInput1.deleteInput();
+      this.refreshSearch();
+    },
+    handleFilterApply() {
+      this.refreshSearch();
     },
     EditVisiable(row) {
       if (row.EquipmentRequistionOrderStatus != '200') return true;
@@ -561,17 +536,7 @@ export default {
         }
       });
     },
-    //搜索
     refreshSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    toSearch(v1, v2) {
-
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       this.searchData.PageIndex = 1;
       this.getData();
     },
@@ -622,14 +587,6 @@ export default {
       }
     },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      //查询条件
       var sortFilter = {
         sortConditions: [{ FieldName: "EqRepairReqId", Operator: "DESC" }],
         pageCondition: {

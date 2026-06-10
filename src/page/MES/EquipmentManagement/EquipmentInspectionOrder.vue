@@ -1,26 +1,19 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <!-- <el-button @click="exportExcel">导出</el-button> -->
-
-          <el-row class="t-search-container">
-            <!-- <div class="t-search-out1">
-              <newOption v-model="searchData.WorkCenterId" filterable placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" @changeSelect="changeDate"></newOption>
-            </div> -->
-            <div class="t-search-out2">
-              <newOption v-model="searchData.EquipmentId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" :labelArray="['EquipmentCode', ' ', 'EquipmentName']" @changeSelect="changeDate"></newOption>
-            </div>
-            <div class="t-search-out2">
-              <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.点检开始日期')" :end-placeholder="$t('UI.点检结束日期')" @change="changeDate">
-              </el-date-picker>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.点检单')" :showQuick="false" :popoverWidth="520" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <newOption v-model="searchData.EquipmentId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" :labelArray="['EquipmentCode', ' ', 'EquipmentName']"></newOption>
+          </div>
+          <div class="t-search-out1">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.点检开始日期')" :end-placeholder="$t('UI.点检结束日期')" style="width:100%"></el-date-picker>
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -286,6 +279,7 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
+        EquipmentId: "",
         DataRangeList: [],
         PageIndex: 1,
         PageSize: 20
@@ -313,13 +307,7 @@ export default {
   created() { },
   mounted() {
     this.OBSUrl = this.$store.state.OBSUrl;
-    let data0 = this.$moment()
-      .add(-15, "days")
-      .format("YYYY-MM-DD");
-    let data1 = this.$moment()
-      .add(15, "days")
-      .format("YYYY-MM-DD");
-    this.searchData.DataRangeList = [data0, data1];
+    this.searchData.DataRangeList = this.getDefaultDateRange();
     this.getData();
     this.initEqClassList();
     this.loadSearchEqList();
@@ -492,19 +480,22 @@ export default {
         }
       })
     },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+    getDefaultDateRange() {
+      const data0 = this.$moment().add(-15, "days").format("YYYY-MM-DD");
+      const data1 = this.$moment().add(15, "days").format("YYYY-MM-DD");
+      return [data0, data1];
     },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    toSearch(v1, v2) {
-
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.EquipmentId = "";
+      this.searchData.DataRangeList = this.getDefaultDateRange();
+      this.refreshSearch();
     },
 
     //选择数据类型
@@ -551,13 +542,6 @@ export default {
           Operator: "Equals"
         });
       }
-      // if (this.searchData.WorkCenterId && this.searchData.WorkCenterId != "") {
-      //   filters.push({
-      //     FieldName: "WorkCenterId",
-      //     FieldValues: [this.searchData.WorkCenterId],
-      //     Operator: "Equals"
-      //   });
-      // }
 
       sortFilter.filterConditions = filters;
       this.loading = true;
@@ -604,11 +588,6 @@ export default {
     },
     closeRow(index, row) {
       this.$confirmCloseMsg(() => this._orderAction(closeEqInspOrder, row))
-    },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
     },
 
     saveEdit() {

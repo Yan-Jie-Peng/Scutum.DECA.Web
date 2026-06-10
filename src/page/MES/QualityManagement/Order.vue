@@ -5,10 +5,10 @@
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.创建') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
-              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
+              <!-- <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox> -->
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -52,9 +52,9 @@
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
+                  <!-- <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unrelease($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.撤销发布') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
 
                 </template>
@@ -211,7 +211,7 @@ export default {
       TotalCount: 0,
       formData: {},
       SipList: [],
-      CheckListList: ["100", "200", "300"],
+      CheckListList: ["100", "200"],
       ruleForm: {
         InspOrderNo: [{ required: true, message: this.$t("UI.请输入单据号"), trigger: "change" }],
         InspOrderDate: [{ required: true, message: this.$t("UI.请填写质检日期"), trigger: "change" }],
@@ -223,16 +223,16 @@ export default {
       },
 
       SipStatusMap: {
-        100: "UI.设计",
+        100: "UI.创建",
         200: "UI.审核",
-        300: "UI.发布",
-        500: "UI.废止"
+        // 300: "UI.发布",
+        // 500: "UI.废止"
       },
       StatusClassMap: {
         100: "tag-status-green",
         200: "tag-status-blue",
-        300: "tag-status-purple",
-        500: "tag-status-gray"
+        // 300: "tag-status-purple",
+        // 500: "tag-status-gray"
       },
     };
   },
@@ -618,8 +618,8 @@ export default {
         const payload = this.prepareFormDataForSave();
         const url = payload.InspOrderId ? "/api/QualityMgmt/UpdateInspOrder" : "/api/QualityMgmt/CreateInspOrder";
         this.edit_loading = true;
-        payload.DesignedBy = this.$store.state.UserId
-        payload.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+        payload.CreatedBy = this.$store.state.UserId
+        payload.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         this.$http.post(url, JSON.stringify(payload)).then((res) => {
           this.edit_loading = false;
           if (res.status === 200) {

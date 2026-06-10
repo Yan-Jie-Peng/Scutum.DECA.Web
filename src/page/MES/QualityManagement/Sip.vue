@@ -387,7 +387,7 @@ export default {
       return this.isStatus(row, 300);
     },
     ObsoleteVisiable(row) {
-      return this.isStatus(row, 300);
+      return this.isStatus(row, 300)
     },
     loadEnumLists() {
       const enumApis = [
