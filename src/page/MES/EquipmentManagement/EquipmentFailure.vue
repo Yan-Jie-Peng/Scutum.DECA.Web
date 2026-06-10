@@ -69,15 +69,9 @@
   </div>
 </template>
 <script>
-import {
-  getEqFailureList,
-  createEqFailure,
-  updateEqFailure,
-  deleteEqFailureById,
-  getDefectSeverityList,
-} from '@/api/equipment/maint'
 import { getEqClassList } from '@/api/equipment/eqClass'
-import { toEqFailureDto } from '@/api/equipment/fieldMap'
+
+const MM = '/api/MaintMgmt'
 
 export default {
   name: "EquipmentFailure",
@@ -124,7 +118,7 @@ export default {
       });
     },
     loadSeverityList() {
-      getDefectSeverityList().then(res => {
+      this.$http.post(`${MM}/GetDefectSeverityList`).then(res => {
         if (res.status == 200) {
           this.severityList = JSON.parse(res.data) || [];
         }
@@ -171,7 +165,7 @@ export default {
         });
       }
       this.loading = true;
-      getEqFailureList(sortFilter).then(res => {
+      this.$http.post(`${MM}/GetEqFailureList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
@@ -185,7 +179,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        deleteEqFailureById(row.EqFailureId).then(res => {
+        doc.$http.get(`${MM}/DeleteEqFailureById`, { id: row.EqFailureId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -208,8 +202,17 @@ export default {
         if (!valid) return;
         if (this.edit_loading) return;
         this.edit_loading = true;
-        const dto = toEqFailureDto(this.formData);
-        const req = dto.EqFailureId ? updateEqFailure(dto) : createEqFailure(dto);
+        const dto = {
+          EqFailureId: this.formData.EqFailureId || 0,
+          EqClassId: this.formData.EqClassId || 0,
+          EqFailureCode: this.formData.EqFailureCode || '',
+          EqFailureName: this.formData.EqFailureName || '',
+          EqFailureSeverity: this.formData.EqFailureSeverity || 0,
+          Memo: this.formData.Memo || '',
+        };
+        const req = dto.EqFailureId
+          ? this.$http.post(`${MM}/UpdateEqFailure`, JSON.stringify(dto))
+          : this.$http.post(`${MM}/CreateEqFailure`, JSON.stringify(dto));
         req.then(res => {
           this.edit_loading = false;
           if (res.status == 200) {

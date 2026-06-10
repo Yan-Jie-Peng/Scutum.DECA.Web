@@ -256,12 +256,8 @@
 
 <script>
 import { getEqList } from '@/api/equipment/eq'
-import {
-  getEqRepairReqList,
-  getEqRepairOrderList, getEqRepairOrderById, updateEqRepairOrder,
-  startEqRepairOrder, completeEqRepairOrder, closeEqRepairOrder,
-} from '@/api/equipment/maint'
-import { fromEqDto, fromEqRepairReqDto, fromEqRepairOrderDto, toEqRepairOrderDto } from '@/api/equipment/fieldMap'
+
+const MM = '/api/MaintMgmt'
 
 export default {
   name: 'EquipmentRepairOrder',
@@ -335,6 +331,57 @@ export default {
     this.InitSparePartsListFilter()
   },
   methods: {
+    postMaintAction(action, params) {
+      const qs = Object.keys(params).map(k => `${k}=${encodeURIComponent(params[k])}`).join('&')
+      return this.$http.post(`${MM}/${action}?${qs}`)
+    },
+    fromEqDto(dto) {
+      if (!dto) return {}
+      return { ...dto, EquipmentId: dto.EqId, EquipmentCode: dto.EqCode, EquipmentName: dto.EqName }
+    },
+    fromEqRepairReqDto(dto) {
+      if (!dto) return {}
+      return {
+        ...dto,
+        EquipmentRepairRequisitionOrderId: dto.EqRepairReqId,
+        EquipmentRequistionOrderNO: dto.EqRepairReqNO,
+        EquipmentRequistionOrderStatus: String(dto.EqRepairReqStatus),
+        EquipmentRequistionOrderDate: dto.CreatedAt,
+        EquipmentId: dto.EqId,
+        EquipmentCode: dto.EqCode,
+        EquipmentName: dto.EqName,
+        EquipmentFailureId: dto.EqFailureId,
+        EquipmentFailureContent: dto.EqFailureDesc,
+        EquipmentFailureName: dto.EqFailureName,
+      }
+    },
+    fromEqRepairOrderDto(dto) {
+      if (!dto) return {}
+      return {
+        ...dto,
+        EquipmentRepairOrderId: dto.EqRepairOrderId,
+        EquipmentRepairOrderNO: dto.EqRepairOrderNO,
+        OrderNO: dto.EqRepairOrderNO,
+        EquipmentRepairOrderStatus: String(dto.EqRepairOrderStatus),
+        EquipmentRepairRequisitionOrderId: dto.EqRepairReqId,
+        EquipmentId: dto.EqId,
+        EquipmentCode: dto.EqCode,
+        EquipmentName: dto.EqName,
+        OrderDate: dto.CreatedAt,
+      }
+    },
+    toEqRepairOrderDto(form, userId) {
+      return {
+        EqRepairOrderId: form.EqRepairOrderId || form.EquipmentRepairOrderId || 0,
+        EqRepairOrderNO: form.EqRepairOrderNO || form.OrderNO || form.EquipmentRepairOrderNO || '',
+        EqRepairReqId: form.EqRepairReqId || form.EquipmentRepairRequisitionOrderId || 0,
+        EqId: form.EqId || form.EquipmentId || 0,
+        EqRepairOrderStatus: form.EqRepairOrderStatus || form.EquipmentRepairOrderStatus || 100,
+        Memo: form.Memo || '',
+        OpUserId: userId || 0,
+        CreatedBy: userId || 0,
+      }
+    },
     //选择数据类型
     SelectProduct(index, row) {
       this.DetailItems[index].SparePartsName = ""
@@ -398,10 +445,10 @@ export default {
       const sortFilter = {
         filterConditions: [{ FieldName: 'EqRepairReqStatus', FieldValues: [200], Operator: 'Equals' }],
       }
-      return getEqRepairReqList(sortFilter).then(res => {
+      return this.$http.post(`${MM}/GetEqRepairReqList`, JSON.stringify(sortFilter)).then(res => {
         this.loadingR = false
         if (res.status == 200) {
-          this.EquipmentRepairRequisitionOrderList = (JSON.parse(res.data).Collection || []).map(fromEqRepairReqDto)
+          this.EquipmentRepairRequisitionOrderList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqRepairReqDto(d))
           return JSON.parse(res.data)
         }
       })
@@ -420,9 +467,9 @@ export default {
     StartVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 100 },
     CompleteVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 200 },
     CloseVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 300 },
-    _repairAction(fn, row) {
+    _repairAction(action, row) {
       const id = row.EqRepairOrderId || row.EquipmentRepairOrderId
-      fn(id, this.$store.state.UserId).then(res => {
+      this.postMaintAction(action, { id, userId: this.$store.state.UserId }).then(res => {
         if (res.status == 200) {
           this.$message.success(this.$t('UI.操作成功'))
           this.getData()
@@ -431,15 +478,15 @@ export default {
         }
       })
     },
-    startRow(i, row) { this.$confirmCheckMsg(() => this._repairAction(startEqRepairOrder, row)) },
-    completeRow(i, row) { this.$confirmMsg(() => this._repairAction(completeEqRepairOrder, row)) },
-    closeRow(i, row) { this.$confirmCloseMsg(() => this._repairAction(closeEqRepairOrder, row)) },
+    startRow(i, row) { this.$confirmCheckMsg(() => this._repairAction('StartEqRepairOrder', row)) },
+    completeRow(i, row) { this.$confirmMsg(() => this._repairAction('CompleteEqRepairOrder', row)) },
+    closeRow(i, row) { this.$confirmCloseMsg(() => this._repairAction('CloseEqRepairOrder', row)) },
     getEquipmentList() {
       getEqList({
         filterConditions: [{ FieldName: "IsEnable", FieldValues: [true], Operator: "Equals" }],
       }).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
         }
       });
     },
@@ -545,12 +592,12 @@ export default {
       }
       sortFilter.filterConditions = filters;
       this.loading = true;
-      getEqRepairOrderList(sortFilter).then(res => {
+      this.$http.post(`${MM}/GetEqRepairOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.TotalCount = result.TotalCount;
-          this.tableData = (result.Collection || []).map(fromEqRepairOrderDto);
+          this.tableData = (result.Collection || []).map(d => this.fromEqRepairOrderDto(d));
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -581,8 +628,8 @@ export default {
           }
           if (this.edit_loading) return
           this.edit_loading = true
-          const dto = toEqRepairOrderDto(doc.formData, this.$store.state.UserId)
-          updateEqRepairOrder(dto).then(res => {
+          const dto = this.toEqRepairOrderDto(doc.formData, this.$store.state.UserId)
+          this.$http.post(`${MM}/UpdateEqRepairOrder`, JSON.stringify(dto)).then(res => {
             this.edit_loading = false
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
@@ -618,10 +665,10 @@ export default {
       this.DetailItems = []
       this.MoldRepairRequisitionOrderSelection = []
       const id = row.EqRepairOrderId || row.EquipmentRepairOrderId
-      getEqRepairOrderById(id).then(res => {
+      this.$http.get(`${MM}/GetEqRepairOrderById`, { id }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          this.formData = fromEqRepairOrderDto(JSON.parse(res.data));
+          this.formData = this.fromEqRepairOrderDto(JSON.parse(res.data));
           this.formData.RepairOrderNO = this.formData.EqRepairOrderNO || this.formData.RepairOrderNO
           this.DetailItems = this.formData.EquipmentRepairOrderConsumeRecord || []
         } else {

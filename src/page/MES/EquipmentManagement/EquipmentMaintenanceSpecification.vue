@@ -29,9 +29,9 @@
           <el-table-column prop="EqMaintSpecVersion" :label="$t('UI.版本')">
           </el-table-column>
 
-          <el-table-column prop="EqMaintSpecStatus" :label="$t('UI.状态')">
-            <template #default="scope">
-              <el-tag :type="specStatusTagType(scope.row.EqMaintSpecStatus)" disable-transitions>{{ specStatusText(scope.row.EqMaintSpecStatus) }}</el-tag>
+          <el-table-column prop="EqMaintSpecStatus" :label="$t('UI.状态')" width="90">
+            <template #default="{row}">
+              <div :class="getSpecStatusTagClass(row.EqMaintSpecStatus)" class="tag-status">{{ getSpecStatusText(row.EqMaintSpecStatus) }}</div>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
@@ -47,11 +47,11 @@
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="releaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="releaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Publish')">
                     {{$t('UI.发布')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unReleaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.取消发布')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsoleteSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unReleaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Publish')">
+                    {{$t('UI.撤销发布')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsoleteSpec($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">
                     {{$t('UI.废止')}}</el-button>
 
                 </template>
@@ -177,14 +177,24 @@
   </div>
 </template>
 <script>
-import eqSpecPageMixin from '@/mixins/eqSpecPageMixin'
+import { getEqClassList } from '@/api/equipment/eqClass'
+
+const MM = '/api/MaintMgmt'
+const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
+const SPEC_STATUS_LABEL = { 100: 'UI.设计', 200: 'UI.审核', 300: 'UI.发布', 500: 'UI.废止' }
 
 export default {
   name: "EquipmentMaintenanceSpecification",
-  mixins: [eqSpecPageMixin],
   data() {
     return {
-      specType: 'maint',
+      eqClassList: [],
+      EqSpecStatusList: [],
+      SpecStatusClassMap: {
+        100: 'tag-status-green',
+        200: 'tag-status-blue',
+        300: 'tag-status-purple',
+        500: 'tag-status-gray',
+      },
       suffix: 'EQP.EquipmentMaintenanceSpecification.',
       InventoryList: [],
       dialogLoading: false,
@@ -227,19 +237,157 @@ export default {
   mounted() {
     this.getData();
     this.initEqClassList();
-    this.InitInventoryList()
+    this.loadEqSpecStatusList();
   },
   methods: {
-    EditVisiable(row) { return this.specEditVisible(row) },
-    DeleteVisiable(row) { return this.specDeleteVisible(row) },
-    CheckVisiable(row) { return this.specReviewVisible(row) },
-    UnCheckVisiable(row) { return this.specUnReviewVisible(row) },
-    ReleaseVisiable(row) { return this.specReleaseVisible(row) },
-    UnReleaseVisiable(row) { return this.specUnReleaseVisible(row) },
-    ObsoleteVisiable(row) { return this.specObsoleteVisible(row) },
-    releaseSpec(i, row) { this.specRelease(row) },
-    unReleaseSpec(i, row) { this.specUnRelease(row) },
-    obsoleteSpec(i, row) { this.specObsolete(row) },
+    postMaintAction(action, params) {
+      const qs = Object.keys(params)
+        .map(k => `${k}=${encodeURIComponent(params[k])}`)
+        .join('&')
+      return this.$http.post(`${MM}/${action}?${qs}`)
+    },
+    buildMaintSpecDto(form, items, userId) {
+      const mapItem = (item) => ({
+        EqMaintItemId: item.EqMaintItemId || item.EquipmentMaintenanceParameterId || 0,
+        EqMaintItemSn: item.EqMaintItemSn ?? item.SN ?? 0,
+        EqMaintItemName: item.EqMaintItemName || item.ParameterName || '',
+        MaintMethodDesc: item.MaintMethodDesc || item.ParameterDataSource || '',
+        IsRequired: !!item.IsRequired,
+        Memo: item.Memo || '',
+      })
+      return {
+        EqMaintSpecId: form.EqMaintSpecId || form.EquipmentMaintenanceSpecificationId || 0,
+        EqClassId: form.EqClassId || form.EquipmentGroupId || 0,
+        EqMaintSpecCode: form.EqMaintSpecCode || form.MaintenanceSpcCode || '',
+        EqMaintSpecName: form.EqMaintSpecName || form.MaintenanceSpcName || '',
+        EqMaintSpecVersion: form.EqMaintSpecVersion || form.MaintenanceSpcVersion || '',
+        EqMaintSpecStatus: form.EqMaintSpecStatus || EQ_SPEC_STATUS.DESIGN,
+        MaintCycleType: form.MaintCycleType || 0,
+        CycleValue: form.CycleValue || 0,
+        Memo: form.Memo || '',
+        DesignedBy: form.DesignedBy || userId || 0,
+        DesignedAt: form.DesignedAt || new Date().toISOString(),
+        OpUserId: userId || 0,
+        OpDateTime: new Date().toISOString(),
+        EqMaintItem: (items || []).map(mapItem),
+      }
+    },
+    parseMaintSpecDto(dto) {
+      if (!dto) return { DetailItems: [] }
+      const items = (dto.EqMaintItem || []).map(item => ({
+        ...item,
+        SN: item.EqMaintItemSn,
+        ParameterName: item.EqMaintItemName,
+        ParameterDataSource: item.MaintMethodDesc ?? '',
+        IsRequired: item.IsRequired !== false,
+        Memo: item.Memo || '',
+      }))
+      return { ...dto, DetailItems: items }
+    },
+    loadEqSpecStatusList() {
+      this.$http.post(`${MM}/GetEqSpecStatusList`).then(res => {
+        if (res.status == 200) {
+          this.EqSpecStatusList = JSON.parse(res.data) || []
+        }
+      })
+    },
+    initEqClassList() {
+      getEqClassList({}).then(res => {
+        if (res.status == 200) {
+          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.EquipmentGroupList = this.eqClassList.map(c => ({
+            EquipmentGroupId: c.EqClassId,
+            EquipmentGroupName: c.EqClassName,
+            EqClassId: c.EqClassId,
+            EqClassName: c.EqClassName,
+          }))
+        }
+      })
+    },
+    isSpecStatus(row, status) {
+      return row.EqMaintSpecStatus == status || row.EqMaintSpecStatus == String(status)
+    },
+    getSpecStatusTagClass(status) {
+      return this.SpecStatusClassMap[status] || this.SpecStatusClassMap[String(status)] || ''
+    },
+    getSpecStatusText(status) {
+      const o = (this.EqSpecStatusList || []).find(a => a.EnumValue == status)
+      if (o) return o.DisplayName
+      const key = SPEC_STATUS_LABEL[Number(status)]
+      return key ? this.$t(key) : String(status)
+    },
+    EditVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
+    DeleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
+    CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
+    UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
+    ReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
+    UnReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
+    ObsoleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
+    _actionDone(res, successMsg) {
+      if (res.status == 200) {
+        this.$message.success(successMsg)
+        this.getData()
+      } else {
+        this.$message.error(this.resMessage(res))
+      }
+    },
+    review(row) {
+      const id = row.EqMaintSpecId
+      const userId = this.$store.state.UserId
+      this.$confirmCheckMsg(() => {
+        this.postMaintAction('ReviewEqMaintSpec', { id, userId }).then(res => {
+          this._actionDone(res, this.$t('UI.审核成功'))
+        })
+      })
+    },
+    unReview(row) {
+      const id = row.EqMaintSpecId
+      const userId = this.$store.state.UserId
+      this.$confirmUnCheckMsg(() => {
+        this.postMaintAction('UnReviewEqMaintSpec', { id, userId }).then(res => {
+          this._actionDone(res, this.$t('UI.撤销审核成功'))
+        })
+      })
+    },
+    releaseSpec(i, row) {
+      const id = row.EqMaintSpecId
+      const userId = this.$store.state.UserId
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.postMaintAction('ReleaseEqMaintSpec', { id, userId }).then(res => {
+          this._actionDone(res, this.$t('UI.发布成功'))
+        })
+      }).catch(() => {})
+    },
+    unReleaseSpec(i, row) {
+      const id = row.EqMaintSpecId
+      const userId = this.$store.state.UserId
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.postMaintAction('UnReleaseEqMaintSpec', { id, userId }).then(res => {
+          this._actionDone(res, this.$t('UI.撤销发布成功'))
+        })
+      }).catch(() => {})
+    },
+    obsoleteSpec(i, row) {
+      const id = row.EqMaintSpecId
+      const userId = this.$store.state.UserId
+      this.$confirm(this.$t('UI.废止') + '?', this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.postMaintAction('ObsoleteEqMaintSpec', { id, userId }).then(res => {
+          this._actionDone(res, this.$t('UI.废止') + this.$t('UI.成功'))
+        })
+      }).catch(() => {})
+    },
     InitInventoryList: function () {
       var doc = this;
       return new Promise((resolve, reject) => {
@@ -302,15 +450,58 @@ export default {
       }
 
       sortFilter.filterConditions = filters;
-      this.specFetchList(sortFilter);
+      this.fetchList(sortFilter);
+    },
+    fetchList(sortFilter) {
+      this.loading = true
+      this.$http.post(`${MM}/GetEqMaintSpecList`, JSON.stringify(sortFilter)).then(res => {
+        this.loading = false
+        if (res.status == 200) {
+          const result = JSON.parse(res.data)
+          this.TotalCount = result.TotalCount
+          this.tableData = result.Collection || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => { this.loading = false })
     },
     deleteRow(index, row) {
-      this.specDeleteRow(row);
+      this.$confirmMsg(() => {
+        this.$http.get(`${MM}/DeleteEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.删除成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
     },
 
     saveEdit() {
-      this.formData.DetailItems = this.DetailItems;
-      this.specSaveEdit();
+      this.$refs['form'].validate(valid => {
+        if (!valid) return
+        if (this.edit_loading) return
+        this.edit_loading = true
+        const form = { ...this.formData }
+        if (!form.EqMaintSpecStatus) {
+          form.EqMaintSpecStatus = EQ_SPEC_STATUS.DESIGN
+        }
+        form.DesignedBy = this.$store.state.UserId
+        form.DesignedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
+        const dto = this.buildMaintSpecDto(form, this.DetailItems, this.$store.state.UserId)
+        const url = dto.EqMaintSpecId ? `${MM}/UpdateEqMaintSpec` : `${MM}/CreateEqMaintSpec`
+        this.$http.post(url, JSON.stringify(dto)).then(res => {
+          this.edit_loading = false
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.保存成功'))
+            this.editVisible = false
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        }).catch(() => { this.edit_loading = false })
+      })
     },
     handleSizeChange(val) {
       this.searchData.PageSize = val;
@@ -332,7 +523,7 @@ export default {
       this.$forceUpdate();
       this.DetailItems = []
       this.formData = {
-        EqMaintSpecStatus: "",
+        EqMaintSpecStatus: EQ_SPEC_STATUS.DESIGN,
         Memo: '',
       };
 
@@ -354,13 +545,26 @@ export default {
 
     },
 
-    check(index, row) { this.specReview(row) },
-    uncheck(index, row) { this.specUnReview(row) },
+    check(index, row) { this.review(row) },
+    uncheck(index, row) { this.unReview(row) },
+    loadById(row) {
+      this.dialogLoading = true
+      this.$http.get(`${MM}/GetEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
+        this.dialogLoading = false
+        if (res.status == 200) {
+          const mapped = this.parseMaintSpecDto(JSON.parse(res.data))
+          this.formData = mapped
+          this.DetailItems = mapped.DetailItems || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
     getById(row) {
       this.editVisible = true;
       this.edit_loading = false;
       this.DetailItems = [];
-      this.specLoadById(row);
+      this.loadById(row);
     },
   }
 };

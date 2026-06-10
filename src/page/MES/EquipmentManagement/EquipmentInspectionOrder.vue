@@ -4,7 +4,7 @@
       <SearchToolbar :title="$t('UI.点检单')" :showQuick="false" :popoverWidth="520" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <newOption v-model="searchData.EquipmentId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EquipmentId" :labelArray="['EquipmentCode', ' ', 'EquipmentName']"></newOption>
+            <newOption v-model="searchData.EqId" filterable :placeholder="$t('UI.设备')" :optionData="EquipmentList" value="EqId" :labelArray="['EqCode', ' ', 'EqName']"></newOption>
           </div>
           <div class="t-search-out1">
             <el-date-picker v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.点检开始日期')" :end-placeholder="$t('UI.点检结束日期')" style="width:100%"></el-date-picker>
@@ -21,13 +21,13 @@
           </el-table-column>
           <el-table-column prop="OrderNO" :label="$t('UI.单据号')">
           </el-table-column>
-          <el-table-column prop="OrderDate" :formatter="DateTimeFormat" :label="$t('UI.单据日期')">
+          <el-table-column prop="PlanDate" :formatter="DateTimeFormat" :label="$t('UI.单据日期')">
           </el-table-column>
           <!-- <el-table-column prop="WorkCenterName" label="生产中心">
           </el-table-column> -->
-          <el-table-column prop="EquipmentCode" :label="$t('UI.设备编码')">
+          <el-table-column prop="EqCode" :label="$t('UI.设备编码')">
           </el-table-column>
-          <el-table-column prop="EquipmentName" :label="$t('UI.设备名称')">
+          <el-table-column prop="EqName" :label="$t('UI.设备名称')">
           </el-table-column>
           <el-table-column prop="OrderStatus" :label="$t('UI.状态')">
             <template #default="scope">
@@ -71,11 +71,11 @@
 
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
-      <el-form ref="form" :model="formData" label-width="90px" :rules="ruleForm">
+      <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row>
           <el-col :span="8">
             <el-form-item :label="$t('UI.单据号')+':'" prop="OrderNO">
-              <el-input v-model="formData.OrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.输入文本')" disabled></el-input>
+              <el-input v-model="formData.OrderNO" style="height: 30px; line-height:30px;" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="canWatch">
@@ -87,11 +87,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.设备')+':'" prop="EquipmentId">
+            <el-form-item :label="$t('UI.设备')+':'" prop="EqId">
               <el-input class="input-with-select" v-if="canWatch">
                 <template #prepend>
-                  <el-select v-model="formData.EquipmentId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canWatch" v-if="canWatch">
-                    <el-option v-for="item in EquipmentList" :value="item.EquipmentId" :key="item.EquipmentId" :label="item.EquipmentCode">
+                  <el-select v-model="formData.EqId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canWatch" v-if="canWatch">
+                    <el-option v-for="item in EquipmentList" :value="item.EqId" :key="item.EqId" :label="item.EqCode">
                     </el-option>
                   </el-select>
                 </template>
@@ -99,7 +99,7 @@
                   <el-button icon="el-icon-refresh" @click="InitEquipmentList(formData.EquipmentGroupId)"></el-button>
                 </template>
               </el-input>
-              <el-input v-else disabled v-model="formData.EquipmentCode"></el-input>
+              <el-input v-else disabled v-model="formData.EqCode"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="canWatch">
@@ -111,9 +111,9 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.单据日期')+':'" prop="OrderDate">
+            <el-form-item :label="$t('UI.单据日期')+':'" prop="PlanDate">
               <!-- :placeholder="$t('UI.输入日期')" -->
-              <el-date-picker disabled v-model="formData.OrderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
+              <el-date-picker :disabled="!canEdit" v-model="formData.PlanDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -185,20 +185,18 @@
                 <el-input disabled v-model="scope.row.Memo" value="" :placeholder="$t('UI.输入备注')"></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="ParameterResult" :label="$t('UI.点检结果值')">
+            <el-table-column prop="EqInspValue" :label="$t('UI.点检结果值')">
               <template #default="scope">
-                <el-input :disabled="!canEdit" v-model="scope.row.ParameterResult"></el-input>
+                <el-input :disabled="!canEdit" v-model="scope.row.EqInspValue"></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="ParameterValue" :label="$t('UI.点检结果')" width="200px">
+            <el-table-column prop="EqInspResult" :label="$t('UI.点检结果')" width="200px">
               <template #default="scope">
-                <!-- <el-input :disabled="!canEdit" v-model="scope.row.ParameterValue" value=""></el-input> -->
-                <el-radio-group v-model="scope.row.ParameterValue" :disabled="!canEdit">
-                  <el-radio label="√">√</el-radio>
-                  <el-radio label="×">×</el-radio>
-                  <el-radio label="N/A" style="margin-right: 18px">N/A</el-radio>
-                  <el-radio label="0">0</el-radio>
+                <el-radio-group v-model="scope.row.EqInspResult" size="small" v-if="canEdit">
+                  <el-radio :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">{{ $t('UI.合格') }}</span></el-radio>
+                  <el-radio :label="-1" @click.stop="toggleInspResult(scope.row, -1)"><span style="color:red">{{ $t('UI.不合格') }}</span></el-radio>
                 </el-radio-group>
+                <span v-else :style="{ color: scope.row.EqInspResult == 1 ? 'green' : scope.row.EqInspResult == -1 ? 'red' : '#000' }">{{ getInspResultText(scope.row.EqInspResult) }}</span>
               </template>
             </el-table-column>
           </el-table>
@@ -243,14 +241,9 @@
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqList } from '@/api/equipment/eq'
-import {
-  getEqInspSpecList, getEqInspSpecById,
-  getEqInspOrderList, getEqInspOrderById,
-  createEqInspOrder, updateEqInspOrder, deleteEqInspOrderById,
-  startEqInspOrder, completeEqInspOrder, closeEqInspOrder,
-} from '@/api/equipment/maint'
-import { fromEqDto } from '@/api/equipment/fieldMap'
-import { fromEqInspOrderDto, toEqInspOrderDto, mapEqInspSpecItemsToOrderDetails, EQ_SPEC_STATUS } from '@/api/equipment/fieldMap'
+
+const MM = '/api/MaintMgmt'
+const EQ_SPEC_STATUS = { RELEASE: 300 }
 
 export default {
   name: "EquipmentInspectionOrder",
@@ -279,14 +272,14 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        EquipmentId: "",
+        EqId: "",
         DataRangeList: [],
         PageIndex: 1,
         PageSize: 20
       },
       tableData: [],
       ruleForm: {
-        EquipmentId: [
+        EqId: [
           { required: true, message: this.$t('UI.请选择设备'), trigger: "change" }
         ],
         OrderNO: [
@@ -295,7 +288,7 @@ export default {
         EquipmentInspectionSpecificationId: [
           { required: true, message: this.$t('UI.请选择点检规格书'), trigger: "change" }
         ],
-        OrderDate: [
+        PlanDate: [
           { required: true, message: this.$t('UI.请选择点检日期'), trigger: "change" }
         ]
       },
@@ -314,6 +307,95 @@ export default {
     // this.InitWorkCenterList(); //生产中心
   },
   methods: {
+    toggleInspResult(row, val) {
+      const cur = this.toInt(row.EqInspResult);
+      if (cur === val) {
+        setTimeout(() => {
+          row.EqInspResult = 0;
+        }, 0);
+      } else {
+        row.EqInspResult = val;
+      }
+    },
+    postMaintAction(action, params) {
+      const qs = Object.keys(params).map(k => `${k}=${encodeURIComponent(params[k])}`).join('&')
+      return this.$http.post(`${MM}/${action}?${qs}`)
+    },
+    fromEqDto(dto) {
+      if (!dto) return {}
+      return { ...dto, EqId: dto.EqId, EqCode: dto.EqCode, EqName: dto.EqName }
+    },
+    fromEqInspItemDto(item) {
+      return {
+        ...item,
+        SN: item.EqInspItemSn,
+        ParameterName: item.EqInspItemName,
+        StandardValue: item.NominalValue ?? '',
+        MinimalValue: item.LslValue ?? '',
+        MaximumValue: item.UslValue ?? '',
+        ParameterDataSource: item.InspMethodDesc ?? '',
+        EquipmentInspectionParameterId: item.EqInspItemId,
+      }
+    },
+    mapEqInspSpecItemsToOrderDetails(specItems) {
+      return (specItems || []).map(item => {
+        const row = this.fromEqInspItemDto(item)
+        return { ...row, EqInspResult: '', EqInspValue: '' }
+      })
+    },
+    fromEqInspDetailDto(item) {
+      if (!item) return {}
+      return {
+        ...item,
+        SN: item.EqInspItemSn,
+        ParameterName: item.EqInspItemName,
+        EqInspResult: item.EqInspResult,
+        EqInspValue: item.EqInspValue,
+        Memo: item.Remark || '',
+      }
+    },
+    fromEqInspOrderDto(dto) {
+      if (!dto) return {}
+      return {
+        ...dto,
+        EquipmentInspectionOrderId: dto.EqInspOrderId,
+        EquipmentInspectionOrderNO: dto.OrderNO,
+        EqId: dto.EqId,
+        EqCode: dto.EqCode,
+        EqName: dto.EqName,
+        EquipmentInspectionSpecificationId: dto.EqInspSpecId,
+        EquipmentInspectionSpcName: dto.EqInspSpecName,
+        OrderStatus: String(dto.EqInspOrderStatus),
+        DetailItems: (dto.EqInspDetail || []).map(item => this.fromEqInspDetailDto(item)),
+      }
+    },
+    toEqInspDetailDto(item) {
+      return {
+        EqInspDetailId: item.EqInspDetailId || 0,
+        EqInspOrderId: item.EqInspOrderId || 0,
+        EqInspItemId: item.EqInspItemId || 0,
+        EqInspItemSn: item.EqInspItemSn || item.SN || 0,
+        EqInspItemName: item.EqInspItemName || item.ParameterName || '',
+        EqInspValue: item.EqInspValue,
+        EqInspResult: item.EqInspResult,
+        Remark: item.Remark || item.Memo || '',
+      }
+    },
+    toEqInspOrderDto(form, userId) {
+      const details = form.DetailItems || form.EquipmentInspectionOrderDetail || []
+      return {
+        EqInspOrderId: form.EqInspOrderId || form.EquipmentInspectionOrderId || 0,
+        OrderNO: form.OrderNO || form.EquipmentInspectionOrderNO || '',
+        EqId: form.EqId || form.EqId || 0,
+        EqInspSpecId: form.EqInspSpecId || form.EquipmentInspectionSpecificationId || 0,
+        PlanDate: form.PlanDate,
+        EqInspOrderStatus: form.EqInspOrderStatus || form.OrderStatus || 100,
+        Memo: form.Memo || '',
+        CreatedBy: userId || 0,
+        CeatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
+        EqInspDetail: details.map(item => this.toEqInspDetailDto(item)),
+      }
+    },
     filterEquipment(Equipment) {
       if (Equipment) {
         let arr = []
@@ -342,25 +424,25 @@ export default {
     },
     changeWorkCenter() {
       let WorkCenterId = this.formData.WorkCenterId
-      if (WorkCenterId && this.formData.EquipmentId) {
+      if (WorkCenterId && this.formData.EqId) {
         let EquipmentWorkCenterId = this.Equipment.filter(a => {
-          return a.EquipmentId == this.formData.EquipmentId
+          return a.EqId == this.formData.EqId
         })
         if (EquipmentWorkCenterId.length > 0) {
           if (EquipmentWorkCenterId[0].WorkCenterId != WorkCenterId) {
-            this.formData.EquipmentId = ""
+            this.formData.EqId = ""
             this.DetailItems = [];
           }
         }
       } else {
-        this.formData.EquipmentId = ""
+        this.formData.EqId = ""
         this.formData.EquipmentInspectionSpcName = ""
         this.formData.EquipmentInspectionSpecificationId = ""
         this.DetailItems = [];
       }
     },
     changeEquipmentGroup(EquipmentGorupId) {
-      this.formData.EquipmentId = ""
+      this.formData.EqId = ""
       this.formData.EquipmentInspectionSpecificationId = ""
       this.EquipmentList = []
       this.InspectionSpcList = []
@@ -369,11 +451,11 @@ export default {
         this.InitInspectionSpcList(EquipmentGorupId)
       }
     },
-    changeEquipment(EquipmentId) {
+    changeEquipment(EqId) {
       // this.tableLoading = true
-      // if (EquipmentId != "") {
+      // if (EqId != "") {
       //   let arr = this.Equipment.filter(item => {
-      //     return item.EquipmentId == EquipmentId
+      //     return item.EqId == EqId
       //   })
 
       //   this.formData.EquipmentInspectionSpcName = arr[0].EquipmentInspectionSpcName
@@ -382,13 +464,13 @@ export default {
       //   this.formData.EquipmentInspectionSpecificationId = arr[0].EquipmentInspectionSpecificationId
 
       //   // 根据设备id获取对应name
-      //   this.formData.EquipmentCode = arr[0].EquipmentCode
+      //   this.formData.EqCode = arr[0].EqCode
       //   this.formData.EquipmentInspectionPlanOrderId = arr[0].EquipmentInspectionPlanOrderId
 
       //   this.SelectInspectionSpc(this.formData.EquipmentInspectionSpecificationId)
 
       //   let EquipmentWorkCenterId = this.Equipment.filter(a => {
-      //     return a.EquipmentId == this.formData.EquipmentId
+      //     return a.EqId == this.formData.EqId
       //   })
       //   if (EquipmentWorkCenterId.length > 0) {
       //     this.formData.WorkCenterId = EquipmentWorkCenterId[0].WorkCenterId
@@ -432,7 +514,7 @@ export default {
     loadSearchEqList() {
       getEqList({}).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
         }
       })
     },
@@ -443,7 +525,7 @@ export default {
           { FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' },
         ],
       }
-      getEqInspSpecList(sortFilter).then(res => {
+      this.$http.post(`${MM}/GetEqInspSpecList`, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           const list = JSON.parse(res.data).Collection || []
           this.InspectionSpcList = list.map(s => ({
@@ -461,7 +543,7 @@ export default {
         filterConditions: [{ FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' }],
       }).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -470,11 +552,11 @@ export default {
     SelectInspectionSpc(specId) {
       this.DetailItems = []
       if (!specId) return
-      getEqInspSpecById(specId).then(res => {
+      this.$http.get(`${MM}/GetEqInspSpecById`, { id: specId }).then(res => {
         if (res.status == 200) {
           this.tableLoading = false
           const data = JSON.parse(res.data)
-          this.DetailItems = mapEqInspSpecItemsToOrderDetails(data.EqInspItem)
+          this.DetailItems = this.mapEqInspSpecItemsToOrderDetails(data.EqInspItem)
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -493,7 +575,7 @@ export default {
       this.refreshSearch();
     },
     resetSearch() {
-      this.searchData.EquipmentId = "";
+      this.searchData.EqId = "";
       this.searchData.DataRangeList = this.getDefaultDateRange();
       this.refreshSearch();
     },
@@ -535,31 +617,31 @@ export default {
         filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
         filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
       }
-      if (this.searchData.EquipmentId && this.searchData.EquipmentId != "") {
+      if (this.searchData.EqId && this.searchData.EqId != "") {
         filters.push({
           FieldName: "EqId",
-          FieldValues: [this.searchData.EquipmentId],
+          FieldValues: [this.searchData.EqId],
           Operator: "Equals"
         });
       }
 
       sortFilter.filterConditions = filters;
       this.loading = true;
-      getEqInspOrderList(sortFilter).then(res => {
+      this.$http.post(`${MM}/GetEqInspOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.TotalCount = result.TotalCount;
-          this.tableData = (result.Collection || []).map(fromEqInspOrderDto);
+          this.tableData = (result.Collection || []).map(d => this.fromEqInspOrderDto(d));
         } else {
           this.$message.error(this.resMessage(res));
         }
       }).catch(() => { this.loading = false });
     },
-    _orderAction(fn, row) {
+    _orderAction(action, row) {
       const id = row.EqInspOrderId || row.EquipmentInspectionOrderId
       const userId = this.$store.state.UserId
-      fn(id, userId).then(res => {
+      this.postMaintAction(action, { id, userId }).then(res => {
         if (res.status == 200) {
           this.$message.success(this.$t('UI.操作成功'))
           this.getData()
@@ -570,7 +652,7 @@ export default {
     },
     deleteRow(index, row) {
       this.$confirmMsg(() => {
-        deleteEqInspOrderById(row.EqInspOrderId || row.EquipmentInspectionOrderId).then(res => {
+        this.$http.get(`${MM}/DeleteEqInspOrderById`, { id: row.EqInspOrderId || row.EquipmentInspectionOrderId }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t("UI.删除成功"));
             this.getData();
@@ -581,13 +663,13 @@ export default {
       });
     },
     startRow(index, row) {
-      this.$confirmCheckMsg(() => this._orderAction(startEqInspOrder, row))
+      this.$confirmCheckMsg(() => this._orderAction('StartEqInspOrder', row))
     },
     completeRow(index, row) {
-      this.$confirmMsg(() => this._orderAction(completeEqInspOrder, row))
+      this.$confirmMsg(() => this._orderAction('CompleteEqInspOrder', row))
     },
     closeRow(index, row) {
-      this.$confirmCloseMsg(() => this._orderAction(closeEqInspOrder, row))
+      this.$confirmCloseMsg(() => this._orderAction('CloseEqInspOrder', row))
     },
 
     saveEdit() {
@@ -596,15 +678,17 @@ export default {
         if (this.edit_loading) return
         if (this.DetailItems.length > 0) {
           for (const item of this.DetailItems) {
-            if (!item.ParameterValue) {
+            if (!item.EqInspValue) {
               this.$message.warning(this.$t('UI.序号为') + item.SN + this.$t('UI.的点检结果未填写'))
               return
             }
           }
         }
         this.edit_loading = true
-        const dto = toEqInspOrderDto({ ...this.formData, DetailItems: this.DetailItems }, this.$store.state.UserId)
-        const req = dto.EqInspOrderId ? updateEqInspOrder(dto) : createEqInspOrder(dto)
+        const dto = this.toEqInspOrderDto({ ...this.formData, DetailItems: this.DetailItems }, this.$store.state.UserId)
+        const req = dto.EqInspOrderId
+          ? this.$http.post(`${MM}/UpdateEqInspOrder`, JSON.stringify(dto))
+          : this.$http.post(`${MM}/CreateEqInspOrder`, JSON.stringify(dto))
         req.then(res => {
           this.edit_loading = false
           if (res.status == 200) {
@@ -647,7 +731,7 @@ export default {
       this.$nextTick(function () {
         this.formData = {
           OrderStatus: "",
-          OrderDate: this.$moment().format("YYYY-MM-DD"),
+          PlanDate: this.$moment().format("YYYY-MM-DD"),
           Memo: '',
         };
         this.$refs["form"].resetFields();
@@ -692,10 +776,10 @@ export default {
       this.activeName = "first";
       this.DetailItems = [];
       const id = row.EqInspOrderId || row.EquipmentInspectionOrderId
-      getEqInspOrderById(id).then(res => {
+      this.$http.get(`${MM}/GetEqInspOrderById`, { id }).then(res => {
         if (res.status == 200) {
           this.tableLoading = false
-          const mapped = fromEqInspOrderDto(JSON.parse(res.data))
+          const mapped = this.fromEqInspOrderDto(JSON.parse(res.data))
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
           this.srcList = []

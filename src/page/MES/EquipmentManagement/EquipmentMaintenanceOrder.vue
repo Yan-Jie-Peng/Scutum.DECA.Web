@@ -250,13 +250,9 @@
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqList } from '@/api/equipment/eq'
-import {
-  getEqMaintSpecList, getEqMaintSpecById,
-  getEqMaintOrderList, getEqMaintOrderById,
-  createEqMaintOrder, updateEqMaintOrder, deleteEqMaintOrderById,
-  startEqMaintOrder, completeEqMaintOrder, closeEqMaintOrder,
-} from '@/api/equipment/maint'
-import { fromEqDto, fromEqMaintOrderDto, toEqMaintOrderDto, mapEqMaintSpecItemsToOrderDetails, EQ_SPEC_STATUS } from '@/api/equipment/fieldMap'
+
+const MM = '/api/MaintMgmt'
+const EQ_SPEC_STATUS = { RELEASE: 300 }
 
 export default {
   name: 'EquipmentMaintenanceOrder',
@@ -326,7 +322,83 @@ export default {
     this.InitInventoryListFilter()
   },
   methods: {
-
+    postMaintAction(action, params) {
+      const qs = Object.keys(params).map(k => `${k}=${encodeURIComponent(params[k])}`).join('&')
+      return this.$http.post(`${MM}/${action}?${qs}`)
+    },
+    fromEqDto(dto) {
+      if (!dto) return {}
+      return { ...dto, EquipmentId: dto.EqId, EquipmentCode: dto.EqCode, EquipmentName: dto.EqName }
+    },
+    fromEqMaintItemDto(item) {
+      return {
+        ...item,
+        SN: item.EqMaintItemSn,
+        ParameterName: item.EqMaintItemName,
+        StandardValue: item.NominalValue,
+        MinimalValue: item.LslValue,
+        MaximumValue: item.UslValue,
+        ParameterDataSource: item.MaintMethodDesc,
+        EquipmentMaintenanceParameterId: item.EqMaintItemId,
+      }
+    },
+    mapEqMaintSpecItemsToOrderDetails(specItems) {
+      return (specItems || []).map(item => {
+        const row = this.fromEqMaintItemDto(item)
+        return { ...row, IsDone: false }
+      })
+    },
+    fromEqMaintDetailDto(item) {
+      if (!item) return {}
+      return {
+        ...item,
+        SN: item.EqMaintItemSn,
+        ParameterName: item.EqMaintItemName,
+        IsDone: !!item.IsDone,
+        Memo: item.Remark || '',
+      }
+    },
+    fromEqMaintOrderDto(dto) {
+      if (!dto) return {}
+      return {
+        ...dto,
+        EquipmentMaintenanceOrderId: dto.EqMaintOrderId,
+        EquipmentMaintenanceOrderNO: dto.OrderNO,
+        EquipmentId: dto.EqId,
+        EquipmentCode: dto.EqCode,
+        EquipmentName: dto.EqName,
+        EquipmentMaintenanceSpecificationId: dto.EqMaintSpecId,
+        EquipmentMaintenanceSpcName: dto.EqMaintSpecName,
+        OrderStatus: String(dto.EqMaintOrderStatus),
+        OrderDate: dto.PlanDate,
+        DetailItems: (dto.EqMaintOrderDetail || []).map(item => this.fromEqMaintDetailDto(item)),
+      }
+    },
+    toEqMaintDetailDto(item) {
+      return {
+        EqMaintOrderDetailId: item.EqMaintOrderDetailId || 0,
+        EqMaintOrderId: item.EqMaintOrderId || 0,
+        EqMaintItemId: item.EqMaintItemId || 0,
+        EqMaintItemSn: item.EqMaintItemSn || item.SN || 0,
+        EqMaintItemName: item.EqMaintItemName || item.ParameterName || '',
+        IsDone: !!item.IsDone,
+        Remark: item.Remark || item.Memo || '',
+      }
+    },
+    toEqMaintOrderDto(form, userId) {
+      const details = form.DetailItems || form.EquipmentMaintenanceOrderDetail || []
+      return {
+        EqMaintOrderId: form.EqMaintOrderId || form.EquipmentMaintenanceOrderId || 0,
+        OrderNO: form.OrderNO || form.EquipmentMaintenanceOrderNO || '',
+        EqId: form.EqId || form.EquipmentId || 0,
+        EqMaintSpecId: form.EqMaintSpecId || form.EquipmentMaintenanceSpecificationId || 0,
+        PlanDate: form.PlanDate || form.OrderDate,
+        EqMaintOrderStatus: form.EqMaintOrderStatus || form.OrderStatus || 100,
+        Memo: form.Memo || '',
+        OpUserId: userId || 0,
+        EqMaintOrderDetail: details.map(item => this.toEqMaintDetailDto(item)),
+      }
+    },
     filterEquipment(Equipment) {
       if (Equipment) {
         let arr = []
@@ -400,7 +472,7 @@ export default {
     loadSearchEqList() {
       getEqList({}).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
         }
       })
     },
@@ -419,7 +491,7 @@ export default {
         filterConditions: [{ FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' }],
       }).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -473,11 +545,11 @@ export default {
       this.EquipmentMaintenanceOrderDetail = []
       if (!val) return
       this.loading1 = true
-      getEqMaintSpecById(val).then(res => {
+      this.$http.get(`${MM}/GetEqMaintSpecById`, { id: val }).then(res => {
         this.loading1 = false
         if (res.status == 200) {
           const data = JSON.parse(res.data)
-          this.EquipmentMaintenanceOrderDetail = mapEqMaintSpecItemsToOrderDetails(data.EqMaintItem)
+          this.EquipmentMaintenanceOrderDetail = this.mapEqMaintSpecItemsToOrderDetails(data.EqMaintItem)
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -509,7 +581,7 @@ export default {
           { FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' },
         ],
       }
-      return getEqMaintSpecList(sortFilter).then(res => {
+      return this.$http.post(`${MM}/GetEqMaintSpecList`, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           const list = JSON.parse(res.data).Collection || []
           this.EquipmentMaintenanceSpecificationList = list.map(s => ({
@@ -625,12 +697,12 @@ export default {
       }
       sortFilter.filterConditions = filters;
       this.loading = true;
-      getEqMaintOrderList(sortFilter).then(res => {
+      this.$http.post(`${MM}/GetEqMaintOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.TotalCount = result.TotalCount;
-          this.tableData = (result.Collection || []).map(fromEqMaintOrderDto);
+          this.tableData = (result.Collection || []).map(d => this.fromEqMaintOrderDto(d));
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -652,11 +724,13 @@ export default {
           }
           if (this.edit_loading) return
           this.edit_loading = true
-          const dto = toEqMaintOrderDto({
+          const dto = this.toEqMaintOrderDto({
             ...this.formData,
             DetailItems: this.EquipmentMaintenanceOrderDetail,
           }, this.$store.state.UserId)
-          const req = dto.EqMaintOrderId ? updateEqMaintOrder(dto) : createEqMaintOrder(dto)
+          const req = dto.EqMaintOrderId
+            ? this.$http.post(`${MM}/UpdateEqMaintOrder`, JSON.stringify(dto))
+            : this.$http.post(`${MM}/CreateEqMaintOrder`, JSON.stringify(dto))
           req.then(res => {
             this.edit_loading = false
             if (res.status == 200) {
@@ -680,9 +754,9 @@ export default {
     StartVisiable(row) { return Number(row.OrderStatus) === 100 },
     CompleteVisiable(row) { return Number(row.OrderStatus) === 200 },
     CloseVisiable(row) { return Number(row.OrderStatus) === 300 },
-    _maintOrderAction(fn, row) {
+    _maintOrderAction(action, row) {
       const id = row.EqMaintOrderId || row.EquipmentMaintenanceOrderId
-      fn(id, this.$store.state.UserId).then(res => {
+      this.postMaintAction(action, { id, userId: this.$store.state.UserId }).then(res => {
         if (res.status == 200) {
           this.$message.success(this.$t('UI.操作成功'))
           this.getData()
@@ -691,9 +765,9 @@ export default {
         }
       })
     },
-    startRow(i, row) { this.$confirmCheckMsg(() => this._maintOrderAction(startEqMaintOrder, row)) },
-    completeRow(i, row) { this.$confirmMsg(() => this._maintOrderAction(completeEqMaintOrder, row)) },
-    closeMaintRow(i, row) { this.$confirmCloseMsg(() => this._maintOrderAction(closeEqMaintOrder, row)) },
+    startRow(i, row) { this.$confirmCheckMsg(() => this._maintOrderAction('StartEqMaintOrder', row)) },
+    completeRow(i, row) { this.$confirmMsg(() => this._maintOrderAction('CompleteEqMaintOrder', row)) },
+    closeMaintRow(i, row) { this.$confirmCloseMsg(() => this._maintOrderAction('CloseEqMaintOrder', row)) },
 
     //详情展示
     show(index, row) {
@@ -711,7 +785,7 @@ export default {
 
     deleteRow(index, row) {
       this.$confirmMsg(() => {
-        deleteEqMaintOrderById(row.EqMaintOrderId || row.EquipmentMaintenanceOrderId).then(res => {
+        this.$http.get(`${MM}/DeleteEqMaintOrderById`, { id: row.EqMaintOrderId || row.EquipmentMaintenanceOrderId }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t("UI.删除成功"));
             this.getData();
@@ -729,10 +803,10 @@ export default {
       this.EquipmentMaintenanceOrderConsumeRecord = []
       this.EquipmentMaintenanceOrderDetail = []
       const id = row.EqMaintOrderId || row.EquipmentMaintenanceOrderId
-      getEqMaintOrderById(id).then(res => {
+      this.$http.get(`${MM}/GetEqMaintOrderById`, { id }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          const mapped = fromEqMaintOrderDto(JSON.parse(res.data))
+          const mapped = this.fromEqMaintOrderDto(JSON.parse(res.data))
           this.formData = mapped
           this.srcList = []
           this.EquipmentMaintenanceOrderDetail = mapped.DetailItems || []
