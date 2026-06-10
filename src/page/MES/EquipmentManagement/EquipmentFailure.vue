@@ -17,12 +17,10 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentFailureCode" :label="$t('UI.故障编码')">
-          </el-table-column>
-          <el-table-column prop="EquipmentFailureName" :label="$t('UI.故障名称')">
-          </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.备注')">
-          </el-table-column>
+          <el-table-column prop="EqClassName" :label="$t('UI.设备分类')"></el-table-column>
+          <el-table-column prop="EqFailureCode" :label="$t('UI.故障编码')"></el-table-column>
+          <el-table-column prop="EqFailureName" :label="$t('UI.故障名称')"></el-table-column>
+          <el-table-column prop="Memo" :label="$t('UI.备注')"></el-table-column>
           <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
@@ -39,15 +37,23 @@
       </div>
     </div>
 
-    <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="140px" :rules="ruleForm">
-        <el-form-item :label="$t('UI.故障编码')" prop="EquipmentFailureCode">
-          <el-input v-model="formData.EquipmentFailureCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+        <el-form-item :label="$t('UI.设备分类')" prop="EqClassId">
+          <el-select v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+            <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName"></el-option>
+          </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.故障名称')" prop='EquipmentFailureName'>
-          <el-input v-model="formData.EquipmentFailureName" autocomplete="off" :placeholder="$t('UI.输入文本')">
-          </el-input>
+        <el-form-item :label="$t('UI.故障编码')" prop="EqFailureCode">
+          <el-input v-model="formData.EqFailureCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+        </el-form-item>
+        <el-form-item :label="$t('UI.故障名称')" prop="EqFailureName">
+          <el-input v-model="formData.EqFailureName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+        </el-form-item>
+        <el-form-item :label="$t('UI.严重程度')" prop="EqFailureSeverity">
+          <el-select v-model="formData.EqFailureSeverity" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+            <el-option v-for="item in severityList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+          </el-select>
         </el-form-item>
         <el-form-item :label="$t('UI.备注')">
           <el-input type="textarea" :autosize='{minRows: 3}' v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
@@ -63,58 +69,67 @@
   </div>
 </template>
 <script>
+import {
+  getEqFailureList,
+  createEqFailure,
+  updateEqFailure,
+  deleteEqFailureById,
+  getDefectSeverityList,
+} from '@/api/equipment/maint'
+import { getEqClassList } from '@/api/equipment/eqClass'
+import { toEqFailureDto } from '@/api/equipment/fieldMap'
+
 export default {
   name: "EquipmentFailure",
   data() {
     return {
       suffix: 'EQP.EquipmentFailure.',
-      SystemSettingTypeList: [],
-      canEdit: false, //是否可编辑
+      eqClassList: [],
+      severityList: [],
+      canEdit: false,
       loading: false,
       optionData0: [
-        {
-          label: this.$t('UI.故障编码'),
-          value: "EquipmentFailureCode"
-        },
-        {
-          label: this.$t('UI.故障名称'),
-          value: "EquipmentFailureName"
-        }
+        { label: this.$t('UI.故障编码'), value: "EqFailureCode" },
+        { label: this.$t('UI.故障名称'), value: "EqFailureName" }
       ],
-      edit_loading: false, //防止重复提交
+      edit_loading: false,
       dialogName: this.$t('UI.故障档案'),
-      importVisible: false, //数据导入
       searchData: {
-        optionValue: "EquipmentFailureCode",
+        optionValue: "EqFailureCode",
         PageIndex: 1,
         PageSize: 20
       },
-
       tableData: [],
       ruleForm: {
-        EquipmentFailureCode: [
-          { required: true, message: this.$t('UI.请输入故障编码'), trigger: "change" }
-        ],
-        EquipmentFailureName: [
-          { required: true, message: this.$t('UI.请输入故障名称'), trigger: "change" }
-        ],
-
+        EqClassId: [{ required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }],
+        EqFailureCode: [{ required: true, message: this.$t('UI.请输入故障编码'), trigger: "change" }],
+        EqFailureName: [{ required: true, message: this.$t('UI.请输入故障名称'), trigger: "change" }],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {}
     };
   },
-  created() { },
   mounted() {
+    this.loadEqClassList();
+    this.loadSeverityList();
     this.getData();
   },
   methods: {
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+    loadEqClassList() {
+      getEqClassList({}).then(res => {
+        if (res.status == 200) {
+          this.eqClassList = JSON.parse(res.data).Collection || [];
+        }
+      });
     },
-    //搜索
+    loadSeverityList() {
+      getDefectSeverityList().then(res => {
+        if (res.status == 200) {
+          this.severityList = JSON.parse(res.data) || [];
+        }
+      });
+    },
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
@@ -128,7 +143,6 @@ export default {
       this.getData();
     },
     getData() {
-      //查询条件
       let v1 = this.searchData.optionValue;
       let v2 = this.$refs.newOptionInput1.inputSearch;
       this.optionData0.forEach(item => {
@@ -139,51 +153,39 @@ export default {
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
-        }
+        },
+        filterConditions: []
       };
-      var filters = [];
-      if (this.searchData.EquipmentFailureCode && this.searchData.EquipmentFailureCode != "") {
-        filters.push({
-          FieldName: "EquipmentFailureCode",
-          FieldValues: [this.searchData.EquipmentFailureCode],
+      if (this.searchData.EqFailureCode) {
+        sortFilter.filterConditions.push({
+          FieldName: "EqFailureCode",
+          FieldValues: [this.searchData.EqFailureCode],
           Operator: "Contains"
         });
       }
-      if (
-        this.searchData.EquipmentFailureName &&
-        this.searchData.EquipmentFailureName != ""
-      ) {
-        filters.push({
-          FieldName: "EquipmentFailureName",
-          FieldValues: [this.searchData.EquipmentFailureName],
+      if (this.searchData.EqFailureName) {
+        sortFilter.filterConditions.push({
+          FieldName: "EqFailureName",
+          FieldValues: [this.searchData.EqFailureName],
           Operator: "Contains"
         });
       }
-
-      sortFilter.filterConditions = filters;
       this.loading = true;
-      this.$http
-        .post("/api/EquipmentFailure/GetList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-        .catch(e => {
-          this.loading = false;
-        });
+      getEqFailureList(sortFilter).then(res => {
+        this.loading = false;
+        if (res.status == 200) {
+          let result = JSON.parse(res.data);
+          this.TotalCount = result.TotalCount;
+          this.tableData = result.Collection;
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      }).catch(() => { this.loading = false; });
     },
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/EquipmentFailure/DeleteById";
-        doc.$http.get(url, { id: row.EquipmentFailureId }).then(res => {
+        deleteEqFailureById(row.EqFailureId).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -193,47 +195,32 @@ export default {
         });
       });
     },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    // 编辑操作
     handleEdit(index, row) {
-      var doc = this;
       this.canEdit = true;
       this.editVisible = true;
-      doc.edit_loading = false
-      this.$nextTick(function () {
-        doc.formData = JSON.parse(JSON.stringify(row));
+      this.edit_loading = false;
+      this.$nextTick(() => {
+        this.formData = JSON.parse(JSON.stringify(row));
       });
     },
-    // 保存编辑
     saveEdit() {
       this.$refs["form"].validate(valid => {
-        if (valid) {
-          let doc = this;
-          let url1 = doc.formData.EquipmentFailureId
-            ? "/api/EquipmentFailure/Update"
-            : "/api/EquipmentFailure/Create";
-          if (this.edit_loading) {
-            return
+        if (!valid) return;
+        if (this.edit_loading) return;
+        this.edit_loading = true;
+        const dto = toEqFailureDto(this.formData);
+        const req = dto.EqFailureId ? updateEqFailure(dto) : createEqFailure(dto);
+        req.then(res => {
+          this.edit_loading = false;
+          if (res.status == 200) {
+            this.$message.success(this.$t("UI.保存成功"));
+            this.editVisible = false;
+            if (!dto.EqFailureId) this.searchData.PageIndex = 1;
+            this.getData();
+          } else {
+            this.$message.error(this.resMessage(res));
           }
-          this.edit_loading = true
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.editVisible = false;
-              if (!doc.formData.EquipmentFailureId) {
-                doc.searchData.PageIndex = 1;
-              }
-              doc.getData();
-            } else {
-              doc.edit_loading = false
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        }
+        });
       });
     },
     handleSizeChange(val) {
@@ -241,48 +228,19 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    // 分页导航
     handleCurrentChange(val) {
-      this.searchData.PageIndex = val;
       this.searchData.PageIndex = val;
       this.getData();
     },
-    //添加
     handleAdd() {
       this.canEdit = true;
       this.editVisible = true;
-      this.edit_loading = false
-      this.$forceUpdate();
-      this.formData = {
-        Memo: ""
-      };
-
-      this.$nextTick(function () {
+      this.edit_loading = false;
+      this.formData = { Memo: "", EqFailureSeverity: 0 };
+      this.$nextTick(() => {
         this.$refs["form"].resetFields();
       });
     }
   }
 };
 </script>
-<style scoped>
-.trueTag {
-  border: 0px;
-  background-color: transparent;
-  font-size: 50px;
-  height: 10px;
-  line-height: 10px;
-  vertical-align: middle;
-}
-.falseTag {
-  border: 0px;
-  background-color: transparent;
-  color: #f7f3f3;
-  font-size: 50px;
-  height: 10px;
-  line-height: 10px;
-  vertical-align: middle;
-}
->>> .el-transfer-panel:first-child {
-  margin-left: 50px !important;
-}
-</style>

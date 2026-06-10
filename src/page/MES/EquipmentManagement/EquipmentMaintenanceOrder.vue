@@ -39,7 +39,7 @@
           </el-table-column>
           <el-table-column prop="OrderStatus" :label="$t('UI.单据状态')">
             <template #default="scope">
-              <el-tag :type="scope.row.OrderStatus === '100' ? 'success' :scope.row.OrderStatus === '200' ? 'warning' :scope.row.OrderStatus === '300' ? 'danger':'info' " disable-transitions>{{$t(scope.row.OrderStatus === '100'? 'UI.新建' : scope.row.OrderStatus === '200' ? 'UI.执行' : scope.row.OrderStatus === '300' ? 'UI.完成' : 'UI.关闭')}}</el-tag>
+              <el-tag :type="orderStatusTagType(scope.row.OrderStatus)" disable-transitions>{{ orderStatusText(scope.row.OrderStatus) }}</el-tag>
             </template>
           </el-table-column>
           <!-- <el-table-column prop="MaintenanceSpcName" :label="$t('UI.维保规格书')">
@@ -56,10 +56,12 @@
                     {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.审核')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.撤审')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="startRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.开始')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="completeRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.完成')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="closeMaintRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.关闭')}}</el-button>
 
                 </template>
                 <div class="table-set-btn">
@@ -254,6 +256,16 @@
 </template>
 
 <script>
+import { getEqClassList } from '@/api/equipment/eqClass'
+import { getEqList } from '@/api/equipment/eq'
+import {
+  getEqMaintSpecList, getEqMaintSpecById,
+  getEqMaintOrderList, getEqMaintOrderById,
+  createEqMaintOrder, updateEqMaintOrder, deleteEqMaintOrderById,
+  startEqMaintOrder, completeEqMaintOrder, closeEqMaintOrder,
+} from '@/api/equipment/maint'
+import { fromEqDto, fromEqMaintOrderDto, toEqMaintOrderDto, mapEqMaintSpecItemsToOrderDetails, EQ_SPEC_STATUS } from '@/api/equipment/fieldMap'
+
 export default {
   name: 'EquipmentMaintenanceOrder',
   data() {
@@ -271,6 +283,8 @@ export default {
       InventoryFilterList: [],
       EquipmentMaintenanceSpecificationList: [],
       EquipmentList: [],
+      eqClassList: [],
+      EquipmentGroupList: [],
       OrderProcessingRecord: [],
       EquipmentMaintenanceOrderConsumeRecord: [],
       EquipmentMaintenanceOrderDetail: [],
@@ -328,10 +342,9 @@ export default {
       .format("YYYY-MM-DD");
     this.searchData.DataRangeList = [data0, data1];
     this.getData()
-    this.InitEquipmentGroupList();
+    this.initEqClassList();
+    this.loadSearchEqList();
     this.InitInventoryListFilter()
-    // this.InitEquipment()
-    // this.InitEquipmentList()
     // this.InitWorkCenterList(); //生产中心
   },
   methods: {
@@ -383,17 +396,35 @@ export default {
       }
     },
 
-    InitEquipmentGroupList: function () {
-      var doc = this;
-      var url = '/api/EquipmentGroup/GetList';
-      var sortFilter = {};
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+    orderStatusTagType(s) {
+      const n = Number(s)
+      if (n === 100) return 'info'
+      if (n === 200) return 'warning'
+      if (n === 300) return 'success'
+      if (n === 400) return ''
+      return 'info'
+    },
+    orderStatusText(s) {
+      const map = { 100: 'UI.建立', 200: 'UI.执行中', 300: 'UI.已完成', 400: 'UI.已关闭' }
+      return this.$t(map[Number(s)] || String(s))
+    },
+    initEqClassList() {
+      getEqClassList({}).then(res => {
         if (res.status == 200) {
-          doc.EquipmentGroupList = JSON.parse(res.data).Collection;
-        } else {
-          doc.$message.error(doc.resMessage(res));
+          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.EquipmentGroupList = this.eqClassList.map(c => ({
+            EquipmentGroupId: c.EqClassId,
+            EquipmentGroupName: c.EqClassName,
+          }))
         }
-      });
+      })
+    },
+    loadSearchEqList() {
+      getEqList({}).then(res => {
+        if (res.status == 200) {
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
+        }
+      })
     },
     changeEquipmentGroup(EquipmentGorupId) {
       this.formData.EquipmentId = ""
@@ -405,25 +436,16 @@ export default {
         this.InitEquipmentMaintenanceSpecificationList(EquipmentGorupId)
       }
     },
-    InitEquipmentList(Groupid) {
-      var doc = this;
-      var url = "/api/EquipmentGroup/GetById";
-      this.$http.get(url, { 'id': Groupid }).then(res => {
+    InitEquipmentList(eqClassId) {
+      getEqList({
+        filterConditions: [{ FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' }],
+      }).then(res => {
         if (res.status == 200) {
-          doc.EquipmentList = JSON.parse(res.data).EquipmentGroupEquipment;
+          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(fromEqDto)
         } else {
-          doc.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res))
         }
-      });
-    },
-    InitEquipment() {
-      var doc = this;
-      var url = "/api/EquipmentMaintenanceOrder/GetNeedMaintenanceList?date=" + this.$moment().format("YYYY-MM-DD")
-      this.$http.get(url).then(res => {
-        if (res.status == 200) {
-          doc.Equipment = JSON.parse(res.data);
-        }
-      });
+      })
     },
     //选择数据类型
     SelectProduct(index, row) {
@@ -470,38 +492,18 @@ export default {
       // }
     },
     SelectMaintenanceSpecification(val) {
-      let doc = this
-      doc.EquipmentMaintenanceOrderDetail = [];
-      var url = '/api/EquipmentMaintenanceSpecification/GetById';
-      doc.loading1 = true
-      this.$http.get(url, { "id": val }).then(res => {
-        doc.loading1 = false
+      this.EquipmentMaintenanceOrderDetail = []
+      if (!val) return
+      this.loading1 = true
+      getEqMaintSpecById(val).then(res => {
+        this.loading1 = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
-          let arr = []
-          result.EquipmentMaintenanceComponent.forEach(item0 => {
-            item0.EquipmentMaintenanceItem.forEach(item1 => {
-              let json = {
-                SparePartsId: item0.SparePartsId,
-                SparePartsName: item0.SparePartsName,
-                SparePartsCode: item0.SparePartsCode,
-                EquipmentMaintenanceComponentId: item0.EquipmentMaintenanceComponentId,
-                EquipmentMaintenanceItemId: item1.EquipmentMaintenanceItemId,
-                IsDone: false,
-                Memo: item0.Memo,
-                MaintenanceItemContent: item1.MaintenanceItemContent,
-                MaintenanceItemMethod: item1.MaintenanceItemMethod
-              }
-              arr.push(json)
-            })
-
-          })
-          doc.EquipmentMaintenanceOrderDetail = arr
-
+          const data = JSON.parse(res.data)
+          this.EquipmentMaintenanceOrderDetail = mapEqMaintSpecItemsToOrderDetails(data.EqMaintItem)
         } else {
-          doc.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res))
         }
-      });
+      })
     },
 
     //产品
@@ -522,25 +524,25 @@ export default {
       });
     },
     //维保规格书
-    InitEquipmentMaintenanceSpecificationList(Groupid) {
-      var doc = this;
-      return new Promise((resolve, reject) => {
-        var url = "/api/EquipmentMaintenanceSpecification/GetList";
-        var sortFilter = {}
-        var filters = [];
-        filters.push({ FieldName: 'MaintenanceSpcStatus', FieldValues: ['200'], Operator: 'Equals' });
-        filters.push({ FieldName: 'EquipmentGroupId', FieldValues: [Groupid], Operator: 'Equals' });
-        sortFilter.filterConditions = filters;
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            doc.EquipmentMaintenanceSpecificationList = JSON.parse(res.data).Collection;
-            resolve();
-          } else {
-            reject();
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      });
+    InitEquipmentMaintenanceSpecificationList(eqClassId) {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'EqMaintSpecStatus', FieldValues: [EQ_SPEC_STATUS.RELEASE], Operator: 'Equals' },
+          { FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' },
+        ],
+      }
+      return getEqMaintSpecList(sortFilter).then(res => {
+        if (res.status == 200) {
+          const list = JSON.parse(res.data).Collection || []
+          this.EquipmentMaintenanceSpecificationList = list.map(s => ({
+            ...s,
+            EquipmentMaintenanceSpecificationId: s.EqMaintSpecId,
+            MaintenanceSpcName: s.EqMaintSpecName,
+          }))
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
     },
     //添加
     handleAdd() {
@@ -634,7 +636,7 @@ export default {
       // this.searchData[v1] = v2;
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "EquipmentMaintenanceOrderId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "EqMaintOrderId", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -642,23 +644,14 @@ export default {
       };
       var filters = [];
       if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
-        filters.push({ FieldName: 'OrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
-        filters.push({ FieldName: 'OrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
+        filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+        filters.push({ FieldName: 'PlanDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
       }
-      if (this.searchData.OrderNO && this.searchData.OrderNO != "") {
-        filters.push({
-          FieldName: "OrderNO",
-          FieldValues: [this.searchData.OrderNO],
-          Operator: "Contains"
-        });
+      if (this.searchData.OrderNO) {
+        filters.push({ FieldName: "OrderNO", FieldValues: [this.searchData.OrderNO], Operator: "Contains" });
       }
-
-      if (this.searchData.EquipmentId && this.searchData.EquipmentId != "") {
-        filters.push({
-          FieldName: "EquipmentId",
-          FieldValues: [this.searchData.EquipmentId],
-          Operator: "Equals"
-        });
+      if (this.searchData.EquipmentId) {
+        filters.push({ FieldName: "EqId", FieldValues: [this.searchData.EquipmentId], Operator: "Equals" });
       }
       // if (this.searchData.WorkCenterId && this.searchData.WorkCenterId != "") {
       //   filters.push({
@@ -669,22 +662,16 @@ export default {
       // }
       sortFilter.filterConditions = filters;
       this.loading = true;
-      this.$http
-        .post("/api/EquipmentMaintenanceOrder/GetList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-        .catch(e => {
-          this.loading = false;
-        });
+      getEqMaintOrderList(sortFilter).then(res => {
+        this.loading = false;
+        if (res.status == 200) {
+          let result = JSON.parse(res.data);
+          this.TotalCount = result.TotalCount;
+          this.tableData = (result.Collection || []).map(fromEqMaintOrderDto);
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      }).catch(() => { this.loading = false });
     },
 
     // 保存编辑
@@ -700,69 +687,50 @@ export default {
               }
             }
           }
-          this.formData.EquipmentMaintenanceOrderDetail = this.EquipmentMaintenanceOrderDetail
-          this.formData.EquipmentMaintenanceOrderConsumeRecord = this.EquipmentMaintenanceOrderConsumeRecord
-          let url1 = doc.formData.EquipmentMaintenanceOrderId
-            ? "/api/EquipmentMaintenanceOrder/Update"
-            : "/api/EquipmentMaintenanceOrder/Create";
-          if (this.edit_loading) {
-            return
-          }
+          if (this.edit_loading) return
           this.edit_loading = true
-          doc.formData.HandleUserId = this.$store.state.UserId;
-          doc.formData.HandleDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          // doc.formData.LastUpdateUserName = this.$store.state.UserName;
-          // doc.formData.LastUpdateDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
+          const dto = toEqMaintOrderDto({
+            ...this.formData,
+            DetailItems: this.EquipmentMaintenanceOrderDetail,
+          }, this.$store.state.UserId)
+          const req = dto.EqMaintOrderId ? updateEqMaintOrder(dto) : createEqMaintOrder(dto)
+          req.then(res => {
+            this.edit_loading = false
             if (res.status == 200) {
-              // doc.selfCheck(JSON.parse(res.data).EquipmentMaintenanceOrderId)
-              if (!doc.formData.EquipmentMaintenanceOrderId) {
-                doc.resetCode = true
-                doc.code0 = ""
+              if (!dto.EqMaintOrderId) {
+                this.resetCode = true
+                this.code0 = ""
               }
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.editVisible = false;
-              if (!doc.formData.EquipmentMaintenanceOrderId) {
-                doc.searchData.PageIndex = 1;
-              }
-              doc.getData();
+              this.$message.success(this.$t("UI.保存成功"));
+              this.editVisible = false;
+              if (!dto.EqMaintOrderId) this.searchData.PageIndex = 1;
+              this.getData();
             } else {
-              doc.edit_loading = false
-              doc.$message.error(doc.resMessage(res));
+              this.$message.error(this.resMessage(res));
             }
-          });
+          })
         }
       });
     },
-    //自动审核
-    selfCheck(EquipmentMaintenanceOrderId) {
-      let doc = this
-      var url = '/api/EquipmentMaintenanceOrder/Check';
-      doc.$http.get(url, { "id": EquipmentMaintenanceOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
+    EditVisiable(row) { return Number(row.OrderStatus) === 100 },
+    DeleteVisiable(row) { return Number(row.OrderStatus) === 100 },
+    StartVisiable(row) { return Number(row.OrderStatus) === 100 },
+    CompleteVisiable(row) { return Number(row.OrderStatus) === 200 },
+    CloseVisiable(row) { return Number(row.OrderStatus) === 300 },
+    _maintOrderAction(fn, row) {
+      const id = row.EqMaintOrderId || row.EquipmentMaintenanceOrderId
+      fn(id, this.$store.state.UserId).then(res => {
         if (res.status == 200) {
-          doc.$message.success(doc.$t('UI.保存并审核成功'));
-          doc.getData();
+          this.$message.success(this.$t('UI.操作成功'))
+          this.getData()
         } else {
-          doc.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res))
         }
-      });
+      })
     },
-    EditVisiable(row) {
-      if (row.OrderStatus != '200') return true;
-      else return false;
-    },
-    DeleteVisiable(row) {
-      if (row.OrderStatus != '200') return true;
-      else return false;
-    },
-    CheckVisiable(row) {
-      if (row.OrderStatus != '200') return true;
-      else return false;
-    },
-    UnCheckVisiable(row) {
-      if (row.OrderStatus == '200') return true;
-      else return false;
-    },
+    startRow(i, row) { this.$confirmCheckMsg(() => this._maintOrderAction(startEqMaintOrder, row)) },
+    completeRow(i, row) { this.$confirmMsg(() => this._maintOrderAction(completeEqMaintOrder, row)) },
+    closeMaintRow(i, row) { this.$confirmCloseMsg(() => this._maintOrderAction(closeEqMaintOrder, row)) },
 
     //详情展示
     show(index, row) {
@@ -778,52 +746,14 @@ export default {
 
     },
 
-    //审核
-    check: function (index, row) {
-      var doc = this;
-      if (row.HandlerId == undefined || row.HandlerId == null || row.HandlerId == '0') {
-        doc.$confirmCheckMsg(function () {
-          var url = '/api/EquipmentMaintenanceOrder/Check';
-          doc.$http.get(url, { "id": row.EquipmentMaintenanceOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-      } else {
-        doc.$message.warning(doc.$t("UI.单据已审核，不用再次审核"));
-        return;
-      }
-    },
-    //撤销审核
-    uncheck: function (index, row) {
-      var doc = this;
-
-      doc.$confirmUnCheckMsg(function () {
-        var url = '/api/EquipmentMaintenanceOrder/UnCheck';
-        doc.$http.get(url, { "id": row.EquipmentMaintenanceOrderId, "unhandlerId": doc.$store.state.UserId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.撤销审核成功"));
-            doc.getData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      })
-    },
     deleteRow(index, row) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        var url = "/api/EquipmentMaintenanceOrder/DeleteById";
-        doc.$http.get(url, { id: row.EquipmentMaintenanceOrderId }).then(res => {
+      this.$confirmMsg(() => {
+        deleteEqMaintOrderById(row.EqMaintOrderId || row.EquipmentMaintenanceOrderId).then(res => {
           if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            doc.getData();
+            this.$message.success(this.$t("UI.删除成功"));
+            this.getData();
           } else {
-            doc.$message.error(doc.resMessage(res));
+            this.$message.error(this.resMessage(res));
           }
         });
       });
@@ -832,43 +762,19 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.dialogLoading = true
-      var doc = this;
       this.activeName = "first";
       this.EquipmentMaintenanceOrderConsumeRecord = []
       this.EquipmentMaintenanceOrderDetail = []
-      var url = '/api/EquipmentMaintenanceOrder/GetById';
-      this.$http.get(url, { "id": row.EquipmentMaintenanceOrderId }).then(res => {
+      const id = row.EqMaintOrderId || row.EquipmentMaintenanceOrderId
+      getEqMaintOrderById(id).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
-          // doc.changeEquipment(doc.formData.EquipmentId, 'show')
-          // doc.remoteMethod(doc.formData.EquipmentCode);
+          const mapped = fromEqMaintOrderDto(JSON.parse(res.data))
+          this.formData = mapped
           this.srcList = []
-          // this.formData.EquipmentMaintenanceOrderImages.forEach(a => {
-          //   this.srcList.push(this.OBSUrl + a.OriginalImage)
-          // })
-          // doc.GetOrderProcessingRecord(doc.formData.EquipmentMaintenanceOrderId);
-          this.EquipmentMaintenanceOrderConsumeRecord = doc.formData.EquipmentMaintenanceOrderConsumeRecord
-          this.EquipmentMaintenanceOrderDetail = doc.formData.EquipmentMaintenanceOrderDetail
+          this.EquipmentMaintenanceOrderDetail = mapped.DetailItems || []
         } else {
-          doc.$message.error(doc.resMessage(res));
-        }
-      });
-    },
-
-    GetOrderProcessingRecord(EquipmentMaintenanceOrderId) {
-      var doc = this;
-      var url = '/api/OrderProcessingRecord/GetList';
-      var sortFilter = {
-        sortConditions: [{ FieldName: "OperationDateTime", Operator: "DESC" }],
-      };
-      var filters = [];
-      filters.push({ FieldName: 'OrderId', FieldValues: [EquipmentMaintenanceOrderId], Operator: 'Equals' });
-      filters.push({ FieldName: 'OrderType', FieldValues: ['EquipmentMaintenanceOrder'], Operator: 'Equals' })
-      sortFilter.filterConditions = filters;
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          doc.OrderProcessingRecord = JSON.parse(res.data).Collection;
+          this.$message.error(this.resMessage(res));
         }
       });
     },

@@ -43,10 +43,12 @@
                   <el-button text class="main-operation-button" @click="show($index, row)">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
-                    {{$t('UI.删除')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.审核')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="startRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.开始')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="completeRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.完成')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="closeRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.关闭')}}</el-button>
                   <!-- <el-button text  class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button> -->
 
@@ -248,6 +250,13 @@
 </template>
 
 <script>
+import {
+  getEqRepairReqList,
+  getEqRepairOrderList, getEqRepairOrderById, updateEqRepairOrder,
+  startEqRepairOrder, completeEqRepairOrder, closeEqRepairOrder,
+} from '@/api/equipment/maint'
+import { fromEqRepairReqDto, fromEqRepairOrderDto, toEqRepairOrderDto } from '@/api/equipment/fieldMap'
+
 export default {
   name: 'EquipmentRepairOrder',
   data() {
@@ -382,24 +391,17 @@ export default {
       this.dialogRequisitionVisible = true;
     },
 
-    InitEquipmentRepairRequisitionOrder: function () {
-      var doc = this;
-      var url = '/api/EquipmentRepairRequisitionOrder/GetList';
-      var sortFilter = {}
-      var filters = [];
-      filters.push({ FieldName: 'EquipmentRequistionOrderStatus', FieldValues: ['200'], Operator: 'Equals' });
-      filters.push({ FieldName: 'IsDone', FieldValues: [false], Operator: 'Equals' });
-      sortFilter.filterConditions = filters;
-      return new Promise((resolve) => {
-        doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          doc.loadingR = false
-          if (res.status == 200) {
-            doc.EquipmentRepairRequisitionOrderList = JSON.parse(res.data).Collection;
-            resolve(JSON.parse(res.data))
-          }
-        });
+    InitEquipmentRepairRequisitionOrder() {
+      const sortFilter = {
+        filterConditions: [{ FieldName: 'EqRepairReqStatus', FieldValues: [200], Operator: 'Equals' }],
+      }
+      return getEqRepairReqList(sortFilter).then(res => {
+        this.loadingR = false
+        if (res.status == 200) {
+          this.EquipmentRepairRequisitionOrderList = (JSON.parse(res.data).Collection || []).map(fromEqRepairReqDto)
+          return JSON.parse(res.data)
+        }
       })
-
     },
     getBusinessTypeList() {
 
@@ -411,22 +413,24 @@ export default {
         }
       });
     },
-    EditVisiable(row) {
-      if (row.RepairOrderStatus != '200') return true;
-      else return false;
+    EditVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 100 },
+    StartVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 100 },
+    CompleteVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 200 },
+    CloseVisiable(row) { return Number(row.EquipmentRepairOrderStatus || row.RepairOrderStatus) === 300 },
+    _repairAction(fn, row) {
+      const id = row.EqRepairOrderId || row.EquipmentRepairOrderId
+      fn(id, this.$store.state.UserId).then(res => {
+        if (res.status == 200) {
+          this.$message.success(this.$t('UI.操作成功'))
+          this.getData()
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
     },
-    DeleteVisiable(row) {
-      if (row.RepairOrderStatus != '200') return true;
-      else return false;
-    },
-    CheckVisiable(row) {
-      if (row.RepairOrderStatus != '200') return true;
-      else return false;
-    },
-    UnCheckVisiable(row) {
-      if (row.RepairOrderStatus == '200') return true;
-      else return false;
-    },
+    startRow(i, row) { this.$confirmCheckMsg(() => this._repairAction(startEqRepairOrder, row)) },
+    completeRow(i, row) { this.$confirmMsg(() => this._repairAction(completeEqRepairOrder, row)) },
+    closeRow(i, row) { this.$confirmCloseMsg(() => this._repairAction(closeEqRepairOrder, row)) },
     //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
@@ -518,38 +522,28 @@ export default {
       });
       this.searchData[v1] = v2;
       var sortFilter = {
-        sortConditions: [{ FieldName: "EquipmentRepairOrderId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "EqRepairOrderId", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
       };
       var filters = [];
-      if (this.searchData.RepairOrderNO && this.searchData.RepairOrderNO != "") {
-        filters.push({
-          FieldName: "RepairOrderNO",
-          FieldValues: [this.searchData.RepairOrderNO],
-          Operator: "Contains"
-        });
+      if (this.searchData.RepairOrderNO) {
+        filters.push({ FieldName: "EqRepairOrderNO", FieldValues: [this.searchData.RepairOrderNO], Operator: "Contains" });
       }
       sortFilter.filterConditions = filters;
       this.loading = true;
-      this.$http
-        .post("/api/EquipmentRepairOrder/GetList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-        .catch(e => {
-          this.loading = false;
-        });
+      getEqRepairOrderList(sortFilter).then(res => {
+        this.loading = false;
+        if (res.status == 200) {
+          let result = JSON.parse(res.data);
+          this.TotalCount = result.TotalCount;
+          this.tableData = (result.Collection || []).map(fromEqRepairOrderDto);
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      }).catch(() => { this.loading = false });
     },
 
     // 保存编辑
@@ -569,36 +563,21 @@ export default {
               }
             }
           }
-          this.formData.EquipmentRepairOrderConsumeRecord = this.DetailItems
-          let url1 = doc.formData.EquipmentRepairOrderId
-            ? "/api/EquipmentRepairOrder/Update"
-            : "/api/EquipmentRepairOrder/Create";
-          if (this.edit_loading) {
+          const orderId = doc.formData.EqRepairOrderId || doc.formData.EquipmentRepairOrderId
+          if (!orderId) {
+            this.$message.warning(this.$t('UI.请从维修申请单创建维修单'))
             return
           }
+          if (this.edit_loading) return
           this.edit_loading = true
-          doc.formData.HandleUserId = this.$store.state.UserId;
-          doc.formData.HandleDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          // doc.formData.LastUpdateUserName = this.$store.state.UserName;
-          // doc.formData.LastUpdateDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
+          const dto = toEqRepairOrderDto(doc.formData, this.$store.state.UserId)
+          updateEqRepairOrder(dto).then(res => {
+            this.edit_loading = false
             if (res.status == 200) {
-              if (!doc.formData.EquipmentRepairOrderId) {
-                doc.resetCode = true
-                doc.code0 = ""
-              }
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
-              if (!doc.formData.EquipmentRepairOrderId) {
-                doc.searchData.PageIndex = 1;
-              }
               doc.getData();
-
-              // 判断是否自动审核
-              // this.GetValueByName("AutoCheckERO", JSON.parse(res.data))
             } else {
-              doc.edit_loading = false
               doc.$message.error(doc.resMessage(res));
             }
           });
@@ -621,103 +600,21 @@ export default {
 
     },
 
-    //审核
-    check: function (index, row, isAutoChecked) {
-      var doc = this;
-      if (row.HandlerId == undefined || row.HandlerId == null || row.HandlerId == '0') {
-        // 判断是否自动审核
-        if (isAutoChecked) {
-          var url = '/api/EquipmentRepairOrder/Check';
-          doc.$http.get(url, { "id": row.EquipmentRepairOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.edit_loading = false
-              doc.$message.success(doc.$t("UI.审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        } else {
-          doc.$confirmCheckMsg(function () {
-            var url = '/api/EquipmentRepairOrder/Check';
-            doc.$http.get(url, { "id": row.EquipmentRepairOrderId, "handlerId": doc.$store.state.UserId }).then(res => {
-              if (res.status == 200) {
-                doc.$message.success(doc.$t("UI.审核成功"));
-                doc.getData();
-              } else {
-                doc.$message.error(doc.resMessage(res));
-              }
-            });
-          })
-        }
-      } else {
-        doc.$message.warning(doc.$t("UI.单据已审核，不用再次审核"));
-        return;
-      }
-    },
-    //撤销审核
-    uncheck: function (index, row) {
-      var doc = this;
-
-      doc.$confirmUnCheckMsg(function () {
-        var url = '/api/EquipmentRepairOrder/UnCheck';
-        doc.$http.get(url, { "id": row.EquipmentRepairOrderId, "unhandlerId": doc.$store.state.UserId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.撤销审核成功"));
-            doc.getData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      })
-    },
-    deleteRow(index, row) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        var url = "/api/EquipmentRepairOrder/DeleteById";
-        doc.$http.get(url, { id: row.EquipmentRepairOrderId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            doc.getData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      });
-    },
     getById(row) {
       this.editVisible = true;
       this.edit_loading = false
       this.dialogLoading = true
-      var doc = this;
       this.DetailItems = []
       this.MoldRepairRequisitionOrderSelection = []
-      var url = '/api/EquipmentRepairOrder/GetById';
-      this.$http.get(url, { "id": row.EquipmentRepairOrderId }).then(res => {
+      const id = row.EqRepairOrderId || row.EquipmentRepairOrderId
+      getEqRepairOrderById(id).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
-          // doc.GetOrderProcessingRecord(doc.formData.EquipmentRepairOrderId);
-          this.DetailItems = doc.formData.EquipmentRepairOrderConsumeRecord
+          this.formData = fromEqRepairOrderDto(JSON.parse(res.data));
+          this.formData.RepairOrderNO = this.formData.EqRepairOrderNO || this.formData.RepairOrderNO
+          this.DetailItems = this.formData.EquipmentRepairOrderConsumeRecord || []
         } else {
-          doc.$message.error(doc.resMessage(res));
-        }
-      });
-    },
-
-    GetOrderProcessingRecord(EquipmentRepairOrderId) {
-      var doc = this;
-      var url = '/api/OrderProcessingRecord/GetList';
-      var sortFilter = {
-        sortConditions: [{ FieldName: "OperationDateTime", Operator: "DESC" }],
-      };
-      var filters = [];
-      filters.push({ FieldName: 'OrderId', FieldValues: [EquipmentRepairOrderId], Operator: 'Equals' });
-      filters.push({ FieldName: 'OrderType', FieldValues: ['EquipmentRepairOrder'], Operator: 'Equals' })
-      sortFilter.filterConditions = filters;
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          doc.OrderProcessingRecord = JSON.parse(res.data).Collection;
+          this.$message.error(this.resMessage(res));
         }
       });
     },
