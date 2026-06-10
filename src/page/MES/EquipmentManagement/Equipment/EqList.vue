@@ -24,7 +24,7 @@
               alignItems: 'center',
               position: 'relative',
               'justify-content':'space-between'
-            }" :mid="item.EquipmentId">
+            }" :mid="item.EqId">
           <div style="width:200px">
             <div style="display:flex;flex-wrap:wrap;padding-top:0px;padding:10px;justify-content:center">
               <el-popover trigger="click" placement="right">
@@ -997,10 +997,10 @@ export default {
     },
     getEquipmentById() {
       return new Promise((resolve, reject) => {
-        if (!this.formData.EquipmentId) {
+        if (!this.formData.EqId) {
           resolve()
         } else {
-          this.$http.post("/api/Equipment/GetById?id=" + this.formData.EquipmentId).then(res => {
+          this.$http.post("/api/FactoryModel/GetEqById?id=" + this.formData.EqId).then(res => {
             resolve(res)
           })
         }
@@ -1483,7 +1483,7 @@ export default {
         cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
-        this.$http.get("/api/Equipment/EnableById?id=" + row.EquipmentId).then(res => {
+        this.$http.get("/api/FactoryModel/EnableEqById?id=" + row.EqId).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.启用成功'))
             this.InitData()
@@ -1500,7 +1500,7 @@ export default {
         cancelButtonText: this.$t("UI.取消"),
         type: 'warning'
       }).then(() => {
-        this.$http.get("/api/Equipment/disableById?id=" + row.EquipmentId).then(res => {
+        this.$http.get("/api/FactoryModel/DisableEqById?id=" + row.EqId).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.禁用成功'))
             this.InitData()
@@ -1513,44 +1513,6 @@ export default {
     },
     handleEquipmentVita(index, item) {
       this.$emit("handleEquipmentVita0", index, item)
-    },
-    equipmentDead(index, rows) {
-      var doc = this;
-      doc.$confirm(this.$t('UI.此操作将永久报废该记录，是否继续?'), this.$t('UI.提示'), {
-        confirmButtonText: this.$t('UI.确定'),
-        cancelButtonText: this.$t('UI.取消'),
-        type: 'warning'
-      }).then(() => {
-        var url = '/api/Equipment/Dead';
-        doc.$http.get(url, { "id": rows.EquipmentId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(this.$t('UI.报废成功'));
-            doc.InitData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      }).catch(() => {
-      });
-    },
-    equipmentUnDead(index, rows) {
-      var doc = this;
-      doc.$confirm(this.$t('UI.此操作将恢复报废该记录，是否继续?'), this.$t('UI.提示'), {
-        confirmButtonText: this.$t('UI.确定'),
-        cancelButtonText: this.$t('UI.取消'),
-        type: 'warning'
-      }).then(() => {
-        var url = '/api/Equipment/Restart';
-        doc.$http.get(url, { "id": rows.EquipmentId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(this.$t('UI.恢复报废成功'));
-            doc.InitData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      }).catch(() => {
-      });
     },
     //搜索
     refreshSearch() {

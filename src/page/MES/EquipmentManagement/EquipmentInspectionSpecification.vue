@@ -17,19 +17,19 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="EquipmentGroupName" :label="$t('UI.设备组')">
+          <el-table-column prop="EqClassName" :label="$t('UI.设备分类')">
           </el-table-column>
 
-          <el-table-column prop="InspectionSpcCode" :label="$t('UI.编码')">
+          <el-table-column prop="EqInspSpecCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="InspectionSpcName" :label="$t('UI.名称')">
+          <el-table-column prop="EqInspSpecName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="InspectionSpcVersion" :label="$t('UI.版本')">
+          <el-table-column prop="EqInspSpecVersion" :label="$t('UI.版本')">
           </el-table-column>
 
-          <el-table-column prop="InspectionSpcStatus" :label="$t('UI.状态')">
+          <el-table-column prop="EqInspSpecStatus" :label="$t('UI.状态')">
             <template #default="scope">
-              <el-tag :type="scope.row.InspectionSpcStatus === '100' ? 'success' : 'warning' " disable-transitions>{{$t(scope.row.InspectionSpcStatus === '100'? 'UI.新建' : 'UI.执行')}}</el-tag>
+              <el-tag :type="specStatusTagType(scope.row.EqInspSpecStatus)" disable-transitions>{{ specStatusText(scope.row.EqInspSpecStatus) }}</el-tag>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
@@ -45,6 +45,12 @@
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="releaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.发布')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unReleaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.取消发布')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsoleteSpec($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.废止')}}</el-button>
 
                 </template>
                 <div class="table-set-btn">
@@ -68,28 +74,28 @@
           <el-row>
 
             <el-col :span="8">
-              <el-form-item :label="$t('UI.设备组')" prop="EquipmentGroupId">
-                <el-select v-model="formData.EquipmentGroupId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
-                  <el-option v-for="item in EquipmentGroupList" :key="item.EquipmentGroupId" :value="item.EquipmentGroupId" :label="item.EquipmentGroupName"></el-option>
+              <el-form-item :label="$t('UI.设备分类')" prop="EqClassId">
+                <el-select v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                  <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.编码')" prop="InspectionSpcCode">
-                <el-input v-model="formData.InspectionSpcCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+              <el-form-item :label="$t('UI.编码')" prop="EqInspSpecCode">
+                <el-input v-model="formData.EqInspSpecCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.名称')" prop="InspectionSpcName">
-                <el-input v-model="formData.InspectionSpcName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.名称')" prop="EqInspSpecName">
+                <el-input v-model="formData.EqInspSpecName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
           </el-row>
           <el-row>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.版本')" prop="InspectionSpcVersion">
-                <el-input v-model="formData.InspectionSpcVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.版本')" prop="EqInspSpecVersion">
+                <el-input v-model="formData.EqInspSpecVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
@@ -200,10 +206,15 @@
   </div>
 </template>
 <script>
+import eqSpecPageMixin from '@/mixins/eqSpecPageMixin'
+import { EQ_SPEC_STATUS } from '@/api/equipment/fieldMap'
+
 export default {
   name: "EquipmentInspectionSpecification",
+  mixins: [eqSpecPageMixin],
   data() {
     return {
+      specType: 'insp',
       suffix: 'EQP.EquipmentInspectionSpecification.',
       dialogLoading: false,
       ParamDataTypeList: [this.$t('UI.布尔'), this.$t('UI.数值'), this.$t('UI.范围'), this.$t('UI.枚举'), this.$t('UI.字符串')],
@@ -215,11 +226,11 @@ export default {
       optionData0: [
         {
           label: this.$t('UI.名称'),
-          value: "InspectionSpcName"
+          value: "EqInspSpecName"
         },
         {
           label: this.$t('UI.编码'),
-          value: "InspectionSpcCode"
+          value: "EqInspSpecCode"
         }
       ],
       edit_loading: false, //防止重复提交
@@ -227,22 +238,22 @@ export default {
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        optionValue: "InspectionSpcName",
+        optionValue: "EqInspSpecName",
         PageIndex: 1,
         PageSize: 20
       },
       tableData: [],
       ruleForm: {
-        EquipmentGroupId: [
-          { required: true, message: this.$t('UI.请选择设备组'), trigger: "change" }
+        EqClassId: [
+          { required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }
         ],
-        InspectionSpcCode: [
+        EqInspSpecCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
-        InspectionSpcName: [
+        EqInspSpecName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
-        InspectionSpcVersion: [
+        EqInspSpecVersion: [
           { required: true, message: this.$t('UI.请输入版本'), trigger: "change" }
         ]
       },
@@ -254,25 +265,19 @@ export default {
   created() { },
   mounted() {
     this.getData();
-    this.InitEquipmentGroupList();
+    this.initEqClassList();
   },
   methods: {
-    EditVisiable(row) {
-      if (row.InspectionSpcStatus == '100') return true;
-      else return false;
-    },
-    DeleteVisiable(row) {
-      if (row.InspectionSpcStatus == '100') return true;
-      else return false;
-    },
-    CheckVisiable(row) {
-      if (row.InspectionSpcStatus == '100') return true;
-      else return false;
-    },
-    UnCheckVisiable(row) {
-      if (row.InspectionSpcStatus == '200') return true;
-      else return false;
-    },
+    EditVisiable(row) { return this.specEditVisible(row) },
+    DeleteVisiable(row) { return this.specDeleteVisible(row) },
+    CheckVisiable(row) { return this.specReviewVisible(row) },
+    UnCheckVisiable(row) { return this.specUnReviewVisible(row) },
+    ReleaseVisiable(row) { return this.specReleaseVisible(row) },
+    UnReleaseVisiable(row) { return this.specUnReleaseVisible(row) },
+    ObsoleteVisiable(row) { return this.specObsoleteVisible(row) },
+    releaseSpec(i, row) { this.specRelease(row) },
+    unReleaseSpec(i, row) { this.specUnRelease(row) },
+    obsoleteSpec(i, row) { this.specObsolete(row) },
     addDetail: function () {
       var d = {
         EquipmentInspectionParameterId: "0",
@@ -297,18 +302,6 @@ export default {
       var doc = this;
       doc.$confirmMsg(function () {
         doc.DetailItems.splice(index, 1);
-      });
-    },
-    InitEquipmentGroupList: function () {
-      var doc = this;
-      var url = '/api/EquipmentGroup/GetList';
-      var sortFilter = {};
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          doc.EquipmentGroupList = JSON.parse(res.data).Collection;
-        } else {
-          doc.$message.error(doc.resMessage(res));
-        }
       });
     },
     changeDate() {
@@ -360,63 +353,33 @@ export default {
       });
       this.searchData[v1] = v2;
       var sortFilter = {
-        sortConditions: [{ FieldName: "EquipmentInspectionSpecificationId", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "EqInspSpecId", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
       };
       var filters = [];
-      if (this.searchData.InspectionSpcName && this.searchData.InspectionSpcName != "") {
+      if (this.searchData.EqInspSpecName && this.searchData.EqInspSpecName != "") {
         filters.push({
-          FieldName: "InspectionSpcName",
-          FieldValues: [this.searchData.InspectionSpcName],
+          FieldName: "EqInspSpecName",
+          FieldValues: [this.searchData.EqInspSpecName],
           Operator: "Contains"
         });
       }
-      if (
-        this.searchData.InspectionSpcCode &&
-        this.searchData.InspectionSpcCode != ""
-      ) {
+      if (this.searchData.EqInspSpecCode) {
         filters.push({
-          FieldName: "InspectionSpcCode",
-          FieldValues: [this.searchData.InspectionSpcCode],
+          FieldName: "EqInspSpecCode",
+          FieldValues: [this.searchData.EqInspSpecCode],
           Operator: "Contains"
         });
       }
 
       sortFilter.filterConditions = filters;
-      this.loading = true;
-      this.$http
-        .post("/api/EquipmentInspectionSpecification/GetList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
-          if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-        .catch(e => {
-          this.loading = false;
-        });
+      this.specFetchList(sortFilter);
     },
     deleteRow(index, row) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        var url = "/api/EquipmentInspectionSpecification/DeleteById";
-        doc.$http.get(url, { id: row.EquipmentInspectionSpecificationId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            doc.getData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      });
+      this.specDeleteRow(row);
     },
     // 触发搜索按钮
     handleSearch() {
@@ -424,38 +387,9 @@ export default {
       this.getData();
     },
 
-    // 保存编辑
     saveEdit() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          let doc = this;
-          let url1 = doc.formData.EquipmentInspectionSpecificationId
-            ? "/api/EquipmentInspectionSpecification/Update"
-            : "/api/EquipmentInspectionSpecification/Create";
-          if (this.edit_loading) {
-            return
-          }
-          this.edit_loading = true
-          doc.formData.HandleUserId = this.$store.state.UserId;
-          doc.formData.HandleDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          // doc.formData.LastUpdateUserName = this.$store.state.UserName;
-          // doc.formData.LastUpdateDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          doc.formData.EquipmentInspectionParameter = doc.DetailItems;
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.editVisible = false;
-              if (!doc.formData.EquipmentInspectionSpecificationId) {
-                doc.searchData.PageIndex = 1;
-              }
-              doc.getData();
-            } else {
-              doc.edit_loading = false
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        }
-      });
+      this.formData.DetailItems = this.DetailItems;
+      this.specSaveEdit();
     },
     handleSizeChange(val) {
       this.searchData.PageSize = val;
@@ -477,7 +411,7 @@ export default {
       this.DetailItems = []
       this.$forceUpdate();
       this.formData = {
-        InspectionSpcStatus: "",
+        EqInspSpecStatus: "",
         Memo: '',
       };
 
@@ -498,79 +432,13 @@ export default {
 
     },
 
-    //审核
-    check: function (index, row) {
-      var doc = this;
-      if (row.HandlerId == undefined || row.HandlerId == null || row.HandlerId == '0') {
-        doc.$confirmCheckMsg(function () {
-          var url = '/api/EquipmentInspectionSpecification/Check';
-          doc.$http.get(url, { "id": row.EquipmentInspectionSpecificationId, "handlerId": doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-      } else {
-        doc.$message.warning(doc.$t("UI.单据已审核，不用再次审核"));
-        return;
-      }
-    },
-    //撤销审核
-    uncheck: function (index, row) {
-      var doc = this;
-      if (row.InspectionSpcStatus == undefined || row.InspectionSpcStatus == null || row.InspectionSpcStatus == '') {
-        doc.$message.warning(this.$t("UI.该单据没有审核，无需撤销审核"));
-      } else {
-        doc.$confirmUnCheckMsg(function () {
-          var url = '/api/EquipmentInspectionSpecification/UnCheck';
-          doc.$http.get(url, { "id": row.EquipmentInspectionSpecificationId, "unhandlerId": doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.撤销审核成功"));
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-      }
-    },
+    check(index, row) { this.specReview(row) },
+    uncheck(index, row) { this.specUnReview(row) },
     getById(row) {
       this.editVisible = true;
-      this.edit_loading = false
-      this.dialogLoading = true
-      var doc = this;
-      doc.DetailItems = [];
-      var url = '/api/EquipmentInspectionSpecification/GetById';
-      this.$http.get(url, { "id": row.EquipmentInspectionSpecificationId }).then(res => {
-        this.dialogLoading = false
-        if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
-          // doc.GetOrderProcessingRecord(doc.formData.EquipmentInspectionSpecificationId);
-          doc.DetailItems = JSON.parse(res.data).EquipmentInspectionParameter;
-        } else {
-          doc.$message.error(doc.resMessage(res));
-        }
-      });
-    },
-
-    GetOrderProcessingRecord(EquipmentInspectionSpecificationId) {
-      var doc = this;
-      var url = '/api/OrderProcessingRecord/GetList';
-      var sortFilter = {
-        sortConditions: [{ FieldName: "OperationDateTime", Operator: "DESC" }],
-      };
-      var filters = [];
-      filters.push({ FieldName: 'OrderId', FieldValues: [EquipmentInspectionSpecificationId], Operator: 'Equals' });
-      filters.push({ FieldName: 'OrderType', FieldValues: ['EquipmentInspectionSpecification'], Operator: 'Equals' })
-      sortFilter.filterConditions = filters;
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          doc.OrderProcessingRecord = JSON.parse(res.data).Collection;
-        }
-      });
+      this.edit_loading = false;
+      this.DetailItems = [];
+      this.specLoadById(row);
     },
   }
 };

@@ -310,7 +310,7 @@ export default {
     //获取设备
     initEquipmentListForSelect(WorkCenterId) {
       var doc = this;
-      var url = '/api/Equipment/GetList';
+      var url = '/api/FactoryModel/GetEqList';
       var sortFilter = {}
       var filters = [];
       filters.push({ FieldName: 'WorkCenterId', FieldValues: [WorkCenterId], Operator: 'Equals' });
@@ -352,7 +352,7 @@ export default {
       filters.push({ FieldName: "IsEnable", FieldValues: [true], Operator: "Equals" });
       sortFilter.filterConditions = filters;
       this.$http
-        .post("/api/Equipment/GetList", JSON.stringify(sortFilter))
+        .post("/api/FactoryModel/GetEqList", JSON.stringify(sortFilter))
         .then(res => {
           this.loadingEquipmentList = false
           if (res.status == 200) {

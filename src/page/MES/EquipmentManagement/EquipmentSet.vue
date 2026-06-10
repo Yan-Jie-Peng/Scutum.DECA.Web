@@ -25,8 +25,8 @@
             <el-col style="width:calc(100% - 210px)">
               <el-row>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.品牌')" prop="Brand">
-                    <el-input v-model="formData.Brand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                  <el-form-item :label="$t('UI.品牌')" prop="EqBrand">
+                    <el-input v-model="formData.EqBrand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
@@ -58,18 +58,18 @@
               </el-row>
               <el-row>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.编码') + ':'" prop="EquipmentCode">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  <el-form-item :label="$t('UI.编码') + ':'" prop="EqCode">
+                    <el-input :disabled="!canEdit" v-model="formData.EqCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.名称') + ':'" prop="EquipmentName">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="EqName">
+                    <el-input :disabled="!canEdit" v-model="formData.EqName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="8">
-                  <el-form-item :label="$t('UI.规格') + ':'" prop="EquipmentSpec">
-                    <el-input :disabled="!canEdit" v-model="formData.EquipmentSpec" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  <el-form-item :label="$t('UI.规格') + ':'" prop="EqSpec">
+                    <el-input :disabled="!canEdit" v-model="formData.EqSpec" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
                   </el-form-item>
                 </el-col>
               </el-row>
@@ -704,14 +704,11 @@ export default {
           { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         // EquipmentName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: 'change' }],
-        EquipmentCode: [
+        EqCode: [
           { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
-        EquipmentTypeId: [
-          { required: true, message: this.$t('UI.请选择设备类型'), trigger: "change" }
-        ],
-        ProductionAttr: [
-          { required: true, message: this.$t('UI.请选择生产属性'), trigger: "change" }
+        EqName: [
+          { required: true, message: this.$t('UI.请填写名称'), trigger: "change" }
         ],
       },
       ruleFormSpec: {
@@ -783,7 +780,7 @@ export default {
     next(vm => {
       // 通过 `vm` 访问组件实例
       if (to.query.id) {
-        vm.formData.EquipmentId = to.query.id;
+        vm.formData.EqId = to.query.id;
         vm.getDetail();
         if (to.path == "/EquipmentSetShow") {
           vm.canEdit = false
@@ -1170,7 +1167,7 @@ export default {
     //获取详情
     getDetail() {
       var doc = this;
-      var url = "/api/Equipment/GetById?id=" + this.formData.EquipmentId;
+      var url = "/api/FactoryModel/GetEqById?id=" + this.formData.EqId;
       this.loading = true;
       this.$http.post(url).then(res => {
         this.loading = false;
@@ -1193,9 +1190,10 @@ export default {
           //   doc.formData.VTiebarMin,
           //   doc.formData.VTiebarMax
           // ];
-          if (doc.formData.Attachment.length > 0) {
-            doc.submitUrl = doc.formData.Attachment[0].ServerPath;
-            doc.ImageUrl = doc.$getPathByFile(doc.formData.Attachment[0])
+          const images = doc.formData.EqImage || doc.formData.Attachment || [];
+          if (images.length > 0) {
+            doc.submitUrl = images[0].ServerPath;
+            doc.ImageUrl = doc.$getPathByFile(images[0])
           }
           // 显示注塑机参数设置
           // doc.tabList = doc.formData.EquipmentMainParameters;
@@ -1211,27 +1209,26 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           var doc = this;
-          if (doc.submitUrl != "") {
-            doc.formData.Attachment = [
-              {
-                ServerPath: doc.submitUrl
-              }
-            ];
-
-          } else {
-            doc.formData.Attachment = [];
-          }
-          var url = doc.formData.EquipmentId
-            ? "/api/Equipment/Update"
-            : "/api/Equipment/Create";
+          const payload = {
+            EqId: doc.formData.EqId || 0,
+            EqClassId: doc.formData.EqClassId || 0,
+            EqCode: doc.formData.EqCode || '',
+            EqName: doc.formData.EqName || '',
+            EqBrand: doc.formData.EqBrand || '',
+            EqSpec: doc.formData.EqSpec || '',
+            WorkCenterId: doc.formData.WorkCenterId || 0,
+            SiteId: doc.$store.state.defaultSiteId || 0,
+            IsEnable: doc.formData.IsEnable !== false,
+            Memo: doc.formData.Memo || '',
+            EqImage: doc.submitUrl ? [{ ServerPath: doc.submitUrl }] : [],
+          };
+          var url = payload.EqId
+            ? "/api/FactoryModel/UpdateEq"
+            : "/api/FactoryModel/CreateEq";
           if (doc.edit_loading) {
             return;
           }
           doc.edit_loading = true;
-          doc.formData.EquipmentName = doc.formData.EquipmentName
-            ? doc.formData.EquipmentName
-            : "";
-          this.formData.IsEnable = true
           // // 注塑机参数设置
           // if (!this.formData.IsInjectionMachine) {
           //   doc.formData.EquipmentMainParameters = []
@@ -1364,10 +1361,10 @@ export default {
           //   })
           // } else {
           //   doc.formData.EquipmentManuals = []
-          doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
+          doc.$http.post(url, JSON.stringify(payload)).then(res => {
             doc.edit_loading = false;
             if (res.status == 200) {
-              let EqClassId = doc.formData.EqClassId
+              let EqClassId = payload.EqClassId
               bus.$emit("update-equipmentNum");
               if (doc.name == this.$t('UI.新增')) {
                 doc.refreshPage();

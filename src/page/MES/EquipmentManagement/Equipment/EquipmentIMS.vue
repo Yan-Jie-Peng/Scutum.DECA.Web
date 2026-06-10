@@ -420,7 +420,7 @@ export default {
 
     exportExcel() {
       var doc = this;
-      var url = "/api/MaintMgmt/GetEqList";
+      var url = "/api/FactoryModel/GetEqList";
       var sortFilter = {}
       var filters = [];
       filters.push({
