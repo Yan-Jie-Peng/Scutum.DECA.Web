@@ -8,7 +8,7 @@
               <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
               <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -297,7 +297,7 @@ export default {
         100: "tag-status-green",
         200: "tag-status-blue",
         300: "tag-status-purple",
-        400: "tag-status-gray"
+        500: "tag-status-gray"
       }
     };
   },
@@ -694,7 +694,7 @@ export default {
     check(index, row) {
       const doc = this;
       doc.$confirmCheckMsg(function () {
-        doc.$http.get("/api/QualityMgmt/ApproveControlPlan", { id: row.ControlPlanId, handlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ReviewControlPlan", { id: row.ControlPlanId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.审核成功"));
             doc.getData();
@@ -707,7 +707,7 @@ export default {
     uncheck(index, row) {
       const doc = this;
       doc.$confirmUnCheckMsg(function () {
-        doc.$http.get("/api/QualityMgmt/UnApproveControlPlan", { id: row.ControlPlanId, unhandlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/UnReviewControlPlan", { id: row.ControlPlanId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.getData();
@@ -724,7 +724,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/ReleaseControlPlan", { id: row.ControlPlanId, handlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ReleaseControlPlan", { id: row.ControlPlanId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.发布成功"));
             doc.getData();
@@ -741,7 +741,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/UnReleaseControlPlan", { id: row.ControlPlanId, unhandlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/UnReleaseControlPlan", { id: row.ControlPlanId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销发布成功"));
             doc.getData();
@@ -758,7 +758,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/ObsoleteControlPlan", { id: row.ControlPlanId, handlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ObsoleteControlPlan", { id: row.ControlPlanId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.废止") + doc.$t("UI.成功"));
             doc.getData();
@@ -824,6 +824,7 @@ export default {
           this.loading = false;
           if (res.status === 200) {
             const result = JSON.parse(res.data);
+            console.log(result)
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection || [];
           } else {
@@ -874,6 +875,7 @@ export default {
       this.$http.get("/api/QualityMgmt/GetControlPlanById", { id: row.ControlPlanId }).then((res) => {
         if (res.status === 200) {
           doc.formData = JSON.parse(res.data);
+          console.log(JSON.parse(res.data))
           if (!doc.formData.ControlPlanItem) {
             doc.formData.ControlPlanItem = [];
           }
@@ -900,6 +902,8 @@ export default {
         const url = payload.ControlPlanId
           ? "/api/QualityMgmt/UpdateControlPlan"
           : "/api/QualityMgmt/CreateControlPlan";
+        payload.DesignedBy = this.$store.state.UserId
+        payload.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         doc.$http.post(url, JSON.stringify(payload)).then((res) => {
           doc.edit_loading = false;
           if (res.status === 200) {

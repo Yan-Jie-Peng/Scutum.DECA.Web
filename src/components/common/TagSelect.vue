@@ -19,7 +19,7 @@
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
-        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
+        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column property="TagName" :label="$t('UI.点位名称')" />
           <el-table-column property="TagAddress" :label="$t('UI.点位编码')" />
           <el-table-column property="Memo" :label="$t('UI.点位别名')" />

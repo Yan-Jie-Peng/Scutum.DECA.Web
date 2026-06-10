@@ -22,7 +22,7 @@
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
-        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
+        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
           <!-- <el-table-column label="订单状态" prop="MfgOrderStatus" width="80">
             <template #default="{row}">
@@ -36,8 +36,8 @@
           </el-table-column>
           <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
           <!-- <el-table-column label="工序" prop="OperationName"> </el-table-column> -->
-          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
-          <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="250"> </el-table-column>
+          <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="250"> </el-table-column>
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
           <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>

@@ -8,7 +8,7 @@
               <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
               <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -153,7 +153,7 @@
 
       <el-tabs>
         <el-tab-pane :label="$t('UI.检验项目')">
-          <el-table :data="formData.SipInspItem" border header-cell-class-name="table-header" :max-height="420">
+          <el-table :data="formData.SipInspItem" border header-cell-class-name="table-header" :max-height="420" v-loading="loadingEdit">
             <el-table-column prop="InspItemSn" :label="$t('UI.序号')" width="80" fixed="left">
               <template #default="scope">
                 <el-input-number :disabled="!canEdit" v-model="scope.row.InspItemSn" :min="1" :controls="false"></el-input-number>
@@ -219,13 +219,6 @@
             <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="120">
               <template #default="scope">
                 <el-input :disabled="!canEdit" v-model="scope.row.InspMethodDesc" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
-              </template>
-            </el-table-column>
-            <el-table-column prop="InspLevel" :label="$t('UI.检验等级')" min-width="110">
-              <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.InspLevel" filterable clearable :placeholder="$t('UI.请选择')">
-                  <el-option v-for="item in InspLevelList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-                </el-select>
               </template>
             </el-table-column>
             <el-table-column prop="AqlValue" :label="$t('UI.AQL值')" min-width="100">
@@ -324,13 +317,13 @@ export default {
         100: "UI.设计",
         200: "UI.审核",
         300: "UI.发布",
-        400: "UI.废止"
+        500: "UI.废止"
       },
       StatusClassMap: {
         100: "tag-status-green",
         200: "tag-status-blue",
         300: "tag-status-purple",
-        400: "tag-status-gray"
+        500: "tag-status-gray"
       },
       ruleForm: {
         InventoryId: [{ required: true, message: this.$t("UI.请选择产品"), trigger: "change" }],
@@ -424,7 +417,7 @@ export default {
     getPublishedSamplingPlanList() {
       const sortFilter = {
         filterConditions: [
-          { FieldName: "SamplingPlanStatus", FieldValues: ["300"], Operator: "Equals" }
+          { FieldName: "SamplingPlanStatus", FieldValues: ["200"], Operator: "Equals" }
         ],
         pageCondition: { PageIndex: 1, PageSize: 9999 }
       };
@@ -589,10 +582,6 @@ export default {
           this.$message.warning(this.$t("UI.第") + rowNo + this.$t("UI.行，上限USL只能填数字类型"));
           return false;
         }
-        if (row.InspLevel === "" || row.InspLevel == null) {
-          this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.行检验等级不能为空"));
-          return false;
-        }
       }
       const sorted = [...snList].sort((a, b) => a - b);
       for (let j = 0; j < sorted.length; j++) {
@@ -671,6 +660,7 @@ export default {
     },
     getById(row) {
       const doc = this;
+      doc.formData = {}
       this.$http.get("/api/QualityMgmt/GetSipById", { id: row.SipId }).then((res) => {
         if (res.status === 200) {
           doc.formData = doc.normalizeFormDataOnLoad(JSON.parse(res.data));
@@ -697,6 +687,8 @@ export default {
         doc.edit_loading = true;
         const payload = doc.prepareFormDataForSave();
         const url = payload.SipId ? "/api/QualityMgmt/UpdateSip" : "/api/QualityMgmt/CreateSip";
+        payload.DesignedBy = this.$store.state.UserId
+        payload.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         doc.$http.post(url, JSON.stringify(payload)).then((res) => {
           doc.edit_loading = false;
           if (res.status === 200) {
@@ -718,7 +710,7 @@ export default {
     check(index, row) {
       const doc = this;
       doc.$confirmCheckMsg(function () {
-        doc.$http.get("/api/QualityMgmt/ApproveSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ReviewSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.审核成功"));
             doc.getData();
@@ -731,7 +723,7 @@ export default {
     uncheck(index, row) {
       const doc = this;
       doc.$confirmUnCheckMsg(function () {
-        doc.$http.get("/api/QualityMgmt/UnApproveSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/UnReviewSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.getData();
@@ -748,7 +740,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/ReleaseSip", { id: row.SipId, handlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ReleaseSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.发布成功"));
             doc.getData();
@@ -765,7 +757,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/UnReleaseSip", { id: row.SipId, unhandlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/UnReleaseSip", { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销发布成功"));
             doc.getData();
@@ -782,7 +774,7 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        doc.$http.get("/api/QualityMgmt/ObsoleteSip", { id: row.SipId, handlerId: doc.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ObsoleteSip", { id: row.SipId, UserId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.废止") + doc.$t("UI.成功"));
             doc.getData();

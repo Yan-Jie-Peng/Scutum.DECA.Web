@@ -5,11 +5,10 @@
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.检验') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.评审') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-green">{{ $t('UI.完成') }}</el-checkbox>
-              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -34,13 +33,9 @@
           </el-table-column>
           <el-table-column prop="InspOrderNo" :label="$t('UI.单据号')" min-width="130" show-overflow-tooltip></el-table-column>
           <el-table-column prop="InspOrderDate" :label="$t('UI.质检日期')" width="110" :formatter="DateTimeFormat"></el-table-column>
-          <el-table-column prop="InspOrderStatus" :label="$t('UI.状态')" width="80">
+          <el-table-column prop="InspOrderStatus" :label="$t('UI.状态')" width="90">
             <template #default="{row}">
-              <div v-show="row.InspOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
-              <div v-show="row.InspOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.检验') }}</div>
-              <div v-show="row.InspOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.评审') }}</div>
-              <div v-show="row.InspOrderStatus=='400'" class="tag-status tag-status-green">{{ $t('UI.完成') }}</div>
-              <div v-show="row.InspOrderStatus=='500'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+              <div :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getSipStatusText(row.InspOrderStatus) }}</div>
             </template>
           </el-table-column>
           <el-table-column v-if="showSourceField" prop="SourceNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
@@ -55,12 +50,13 @@
                 <template #content>
                   <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.启动') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unrelease($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.撤销发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submit($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.提交') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnSubmitVisiable(row)" @click="unSubmit($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤销') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ReviewVisiable(row)" @click="review($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.评审') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.关闭') }}</el-button>
+
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -131,15 +127,10 @@
 
       <el-tabs>
         <el-tab-pane :label="$t('UI.检验明细')">
-          <el-table :data="formData.InspOrderDetail" border header-cell-class-name="table-header" :max-height="400">
+          <el-table :data="formData.InspOrderDetail" border header-cell-class-name="table-header" :max-height="400" v-loading="loadingEdit">
             <el-table-column prop="InspSn" :label="$t('UI.检测序号')" width="90">
               <template #default="scope">
                 <el-input-number :disabled="!canEdit" v-model="scope.row.InspSn" :min="1" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="InventorySn" :label="$t('UI.序列号')" min-width="110">
-              <template #default="scope">
-                <el-input :disabled="!canEdit" v-model="scope.row.InventorySn" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
               </template>
             </el-table-column>
             <el-table-column prop="_InspItemName" :label="$t('UI.检验项目')" min-width="120" show-overflow-tooltip></el-table-column>
@@ -154,7 +145,7 @@
                 <el-input v-else :disabled="!canEdit" v-model="scope.row.InspItemValue" :placeholder="$t('UI.输入文本')" @change="onInspItemValueChange(scope.row)"></el-input>
               </template>
             </el-table-column>
-            <el-table-column prop="InspResult" :label="$t('UI.检验结果')" min-width="150">
+            <el-table-column prop="InspResult" :label="$t('UI.检验结果')" width="150">
               <template #default="scope">
                 <el-radio-group v-model="scope.row.InspResult" size="small" v-if="canEdit">
                   <el-radio :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">{{ $t('UI.合格') }}</span></el-radio>
@@ -229,7 +220,20 @@ export default {
         SipId: [{ required: true, message: this.$t("UI.请选择标准检验规程"), trigger: "change" }],
         Qty: [{ required: true, message: this.$t("UI.请填写检测数量"), trigger: "change" }],
         QualifiedQty: [{ required: true, message: this.$t("UI.请填写合格数量"), trigger: "change" }]
-      }
+      },
+
+      SipStatusMap: {
+        100: "UI.设计",
+        200: "UI.审核",
+        300: "UI.发布",
+        500: "UI.废止"
+      },
+      StatusClassMap: {
+        100: "tag-status-green",
+        200: "tag-status-blue",
+        300: "tag-status-purple",
+        500: "tag-status-gray"
+      },
     };
   },
   computed: {
@@ -246,6 +250,13 @@ export default {
     this.getData();
   },
   methods: {
+    getSipStatusText(status) {
+      const key = this.SipStatusMap[status] || this.SipStatusMap[String(status)];
+      return key ? this.$t(key) : "";
+    },
+    getStatusTagClass(status) {
+      return this.StatusClassMap[status] || this.StatusClassMap[String(status)] || "";
+    },
     updateSourceRules() {
       if (this.showSourceField) {
         this.ruleForm.SourceId = [{ required: true, message: this.$t("UI.请选择生产订单"), trigger: "change" }];
@@ -357,7 +368,6 @@ export default {
       const items = (sip.SipInspItem || []).slice().sort((a, b) => a.InspItemSn - b.InspItemSn);
       return items.map((item) => ({
         InspSn: item.InspItemSn,
-        InventorySn: "",
         SipInspItemId: item.SipInspItemId,
         InspItemValue: item.ValueType == 1000 || item.ValueType == "1000" ? "" : (item.ValueType == 2000 || item.ValueType == "2000" ? null : ""),
         InspResult: 0,
@@ -423,17 +433,25 @@ export default {
     DeleteVisiable(row) {
       return row.InspOrderStatus == "100";
     },
-    SubmitVisiable(row) {
-      return row.InspOrderStatus == "200";
+
+    isStatus(row, status) {
+      const val = row && row.InspOrderStatus != null ? row.InspOrderStatus : row;
+      return val == status || val == String(status);
     },
-    UnSubmitVisiable(row) {
-      return row.InspOrderStatus == "300";
+    CheckVisiable(row) {
+      return this.isStatus(row, 100);
     },
-    ReviewVisiable(row) {
-      return row.InspOrderStatus == "300";
+    UnCheckVisiable(row) {
+      return this.isStatus(row, 200);
     },
-    CloseVisiable(row) {
-      return row.InspOrderStatus == "200";
+    ReleaseVisiable(row) {
+      return this.isStatus(row, 200);
+    },
+    UnReleaseVisiable(row) {
+      return this.isStatus(row, 300);
+    },
+    ObsoleteVisiable(row) {
+      return this.isStatus(row, 300);
     },
     changeDate() {
       this.searchData.PageIndex = 1;
@@ -552,9 +570,11 @@ export default {
     },
     getById(row) {
       this.loadingEdit = true;
+      this.formData = {}
       this.$http.get("/api/QualityMgmt/GetInspOrderById", { id: row.InspOrderId }).then((res) => {
         if (res.status === 200) {
           const data = JSON.parse(res.data);
+          console.log(JSON.parse(res.data))
           if (!data.InspOrderDetail) data.InspOrderDetail = [];
           this.formData = data;
           if (this.showSourceField && data.SourceId) {
@@ -598,6 +618,8 @@ export default {
         const payload = this.prepareFormDataForSave();
         const url = payload.InspOrderId ? "/api/QualityMgmt/UpdateInspOrder" : "/api/QualityMgmt/CreateInspOrder";
         this.edit_loading = true;
+        payload.DesignedBy = this.$store.state.UserId
+        payload.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         this.$http.post(url, JSON.stringify(payload)).then((res) => {
           this.edit_loading = false;
           if (res.status === 200) {
@@ -613,85 +635,82 @@ export default {
         });
       });
     },
-    start(index, row) {
-      this.$confirm(this.$t("UI.确定启动检验吗？"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: "warning"
-      }).then(() => {
-        this.$http.get("/api/QualityMgmt/StartInspOrder", { id: row.InspOrderId, userId: this.$store.state.UserId }).then((res) => {
+    check(index, row) {
+      const doc = this;
+      doc.$confirmCheckMsg(function () {
+        doc.$http.get("/api/QualityMgmt/ReviewInspOrder", { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
-            this.$message.success(this.$t("UI.启动检验成功"));
-            this.getData();
+            doc.$message.success(doc.$t("UI.审核成功"));
+            doc.getData();
           } else {
-            this.$message.error(this.resMessage(res));
+            doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      });
     },
-    submit(index, row) {
-      this.$confirm(this.$t("UI.确定提交检验吗？"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: "warning"
-      }).then(() => {
-        this.$http.get("/api/QualityMgmt/SubmitInspOrder", { id: row.InspOrderId, userId: this.$store.state.UserId }).then((res) => {
+    uncheck(index, row) {
+      const doc = this;
+      doc.$confirmUnCheckMsg(function () {
+        doc.$http.get("/api/QualityMgmt/UnReviewInspOrder", { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
-            this.$message.success(this.$t("UI.提交检验成功"));
-            this.getData();
+            doc.$message.success(doc.$t("UI.撤销审核成功"));
+            doc.getData();
           } else {
-            this.$message.error(this.resMessage(res));
+            doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      });
     },
-    unSubmit(index, row) {
-      this.$confirm(this.$t("UI.确定撤销检验吗？"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
+    release(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.确定要发布吗？"), doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        this.$http.get("/api/QualityMgmt/UnSubmitInspOrder", { id: row.InspOrderId, userId: this.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ReleaseInspOrder", { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
-            this.$message.success(this.$t("UI.撤销检验成功"));
-            this.getData();
+            doc.$message.success(doc.$t("UI.发布成功"));
+            doc.getData();
           } else {
-            this.$message.error(this.resMessage(res));
+            doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      }).catch(() => { });
     },
-    review(index, row) {
-      this.$confirm(this.$t("UI.确定评审检验吗？"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
+    unrelease(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.确定要撤销发布吗？"), doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        this.$http.get("/api/QualityMgmt/ReviewInspOrder", { id: row.InspOrderId, userId: this.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/UnReleaseInspOrder", { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
-            this.$message.success(this.$t("UI.评审检验成功"));
-            this.getData();
+            doc.$message.success(doc.$t("UI.撤销发布成功"));
+            doc.getData();
           } else {
-            this.$message.error(this.resMessage(res));
+            doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      }).catch(() => { });
     },
-    close(index, row) {
-      this.$confirm(this.$t("UI.确定关闭检验吗？"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
+    obsolete(index, row) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.废止") + "?", doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.确定"),
+        cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        this.$http.get("/api/QualityMgmt/CloseInspOrder", { id: row.InspOrderId, userId: this.$store.state.UserId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ObsoleteInspOrder", { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
-            this.$message.success(this.$t("UI.关闭检验成功"));
-            this.getData();
+            doc.$message.success(doc.$t("UI.废止") + doc.$t("UI.成功"));
+            doc.getData();
           } else {
-            this.$message.error(this.resMessage(res));
+            doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      }).catch(() => { });
     },
     deleteRow(index, row) {
       this.$confirmMsg(() => {

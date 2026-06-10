@@ -147,7 +147,7 @@ export default {
   },
   methods: {
     getInspLevelList() {
-      this.$http.get("/api/QualityMgmt/GetInspLevelList").then(res => {
+      this.$http.post("/api/QualityMgmt/GetInspLevelList").then(res => {
         if (res.status === 200) {
           this.InspLevelList = JSON.parse(res.data);
         } else {

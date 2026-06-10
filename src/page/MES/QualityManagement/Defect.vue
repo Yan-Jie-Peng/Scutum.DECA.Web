@@ -4,10 +4,10 @@
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.InspDefectCode" :placeholder="$t('UI.编码')" clearable />
+            <el-input v-model="searchData.DefectCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.InspDefectName" :placeholder="$t('UI.名称')" clearable />
+            <el-input v-model="searchData.DefectName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>

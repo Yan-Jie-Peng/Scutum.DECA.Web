@@ -22,7 +22,7 @@
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
-        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
+        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165">
           </el-table-column>
           <el-table-column :label="$t('UI.工单号')" prop="WorkOrderNo" width="165"> </el-table-column>

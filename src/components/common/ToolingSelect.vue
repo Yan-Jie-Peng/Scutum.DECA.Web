@@ -22,7 +22,7 @@
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
         <el-input v-model="searchName" style="display: none;"></el-input>
-        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" :loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
+        <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column property="ToolingTypeName" :label="$t('UI.工具类型')" />
           <el-table-column property="ToolingCode" :label="$t('UI.工具编码')" />
           <el-table-column property="ToolingName" :label="$t('UI.工具名称')" />

@@ -7,8 +7,8 @@
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
+              <!-- <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox> -->
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -38,8 +38,8 @@
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unrelease($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.撤销发布') }}</el-button>
+                  <!-- <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="release($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unrelease($index, row)" :disabled="DisabledBtn(suffix+'Publish')">{{ $t('UI.撤销发布') }}</el-button> -->
                   <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 </template>
@@ -167,13 +167,13 @@ export default {
         100: "UI.设计",
         200: "UI.审核",
         300: "UI.发布",
-        400: "UI.废止"
+        500: "UI.废止"
       },
       SamplingPlanStatusClassMap: {
         100: "tag-status-green",
         200: "tag-status-blue",
         300: "tag-status-purple",
-        400: "tag-status-gray"
+        500: "tag-status-gray"
       }
     };
   },
@@ -211,14 +211,14 @@ export default {
       return this.isStatus(row, 300);
     },
     ObsoleteVisiable(row) {
-      return this.isStatus(row, 300);
+      return this.isStatus(row, 200);
     },
     check(index, row) {
       const doc = this;
       doc.$confirmCheckMsg(function () {
-        const url = "/api/QualityMgmt/ApproveSamplingPlan";
+        const url = "/api/QualityMgmt/ReviewSamplingPlan";
         const user = doc.$store.state.UserId;
-        doc.$http.get(url, { id: row.SamplingPlanId, handlerId: user }).then((res) => {
+        doc.$http.get(url, { id: row.SamplingPlanId, userId: user }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.审核成功"));
             doc.getData();
@@ -231,9 +231,9 @@ export default {
     uncheck(index, row) {
       const doc = this;
       doc.$confirmUnCheckMsg(function () {
-        const url = "/api/QualityMgmt/UnApproveSamplingPlan";
+        const url = "/api/QualityMgmt/UnReviewSamplingPlan";
         const user = doc.$store.state.UserId;
-        doc.$http.get(url, { id: row.SamplingPlanId, unhandlerId: user }).then((res) => {
+        doc.$http.get(url, { id: row.SamplingPlanId, userId: user }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.getData();
@@ -250,9 +250,9 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        const url = "/api/QualityMgmt/ReleaseSamplingPlan";
+        const url = "/api/QualityMgmt/releaseSamplingPlan";
         const user = doc.$store.state.UserId;
-        doc.$http.get(url, { id: row.SamplingPlanId, handlerId: user }).then((res) => {
+        doc.$http.get(url, { id: row.SamplingPlanId, userId: user }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.发布成功"));
             doc.getData();
@@ -269,9 +269,9 @@ export default {
         cancelButtonText: doc.$t("UI.取消"),
         type: "warning"
       }).then(() => {
-        const url = "/api/QualityMgmt/UnReleaseSamplingPlan";
+        const url = "/api/QualityMgmt/UnreleaseSamplingPlan";
         const user = doc.$store.state.UserId;
-        doc.$http.get(url, { id: row.SamplingPlanId, unhandlerId: user }).then((res) => {
+        doc.$http.get(url, { id: row.SamplingPlanId, userId: user }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.撤销发布成功"));
             doc.getData();
@@ -290,7 +290,7 @@ export default {
       }).then(() => {
         const url = "/api/QualityMgmt/ObsoleteSamplingPlan";
         const user = doc.$store.state.UserId;
-        doc.$http.get(url, { id: row.SamplingPlanId, handlerId: user }).then((res) => {
+        doc.$http.get(url, { id: row.SamplingPlanId, userId: user }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.废止") + doc.$t("UI.成功"));
             doc.getData();
@@ -301,12 +301,7 @@ export default {
       }).catch(() => { });
     },
     getInspLevelList() {
-      this.InspLevelList = [{
-        EnumValue: 2,
-        DisplayName: 2
-      }]
-      return /////////
-      this.$http.get("/api/QualityMgmt/GetInspLevelList").then((res) => {
+      this.$http.post("/api/QualityMgmt/GetInspLevelList").then((res) => {
         if (res.status === 200) {
           this.InspLevelList = JSON.parse(res.data);
         } else {
@@ -473,6 +468,8 @@ export default {
         const url = doc.formData.SamplingPlanId
           ? "/api/QualityMgmt/UpdateSamplingPlan"
           : "/api/QualityMgmt/CreateSamplingPlan";
+        doc.formData.DesignedBy = this.$store.state.UserId
+        doc.formData.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         doc.$http
           .post(url, JSON.stringify(doc.formData))
           .then((res) => {
