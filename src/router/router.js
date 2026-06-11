@@ -199,8 +199,8 @@ const routes = [
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionSpecification.vue'),
       meta: { title: 'UI.点检规格书' },
     }, {
-      path: '/EquipmentInspectionOrder',
-      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionOrder.vue'),
+      path: '/EqInspOrder',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqInspOrder.vue'),
       meta: { title: 'UI.点检单' },
     }, {
       path: '/EquipmentInspectionOrderPlan',

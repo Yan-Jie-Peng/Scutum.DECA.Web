@@ -73,7 +73,7 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <div v-loading="dialogLoading">
-        <el-form ref="form" :model="formData" label-width="70px" :rules="ruleForm">
+        <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
 
             <el-col :span="8">
@@ -360,7 +360,7 @@ export default {
         this.postMaintAction('ReleaseEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.发布成功'))
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     unReleaseSpec(i, row) {
       const id = row.EqMaintSpecId
@@ -373,7 +373,7 @@ export default {
         this.postMaintAction('UnReleaseEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.撤销发布成功'))
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     obsoleteSpec(i, row) {
       const id = row.EqMaintSpecId
@@ -386,7 +386,7 @@ export default {
         this.postMaintAction('ObsoleteEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.废止') + this.$t('UI.成功'))
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     InitInventoryList: function () {
       var doc = this;

@@ -1551,6 +1551,7 @@ const en = {
     "锁定成功": "Locked",
     "解锁成功": "Unlocked",
     "删除成功": "Deleted",
+    "保养方法": "Maintenance methods",
     "保养单号": "Maintenance no.",
     "保养规程": "Maintenance spec",
     "保养单日期": "Maintenance date",

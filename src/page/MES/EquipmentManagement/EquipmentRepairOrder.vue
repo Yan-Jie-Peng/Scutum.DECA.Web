@@ -75,7 +75,7 @@
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <div v-loading="dialogLoading">
-        <el-form ref="form" :model="formData" label-width="90px" :rules="ruleForm">
+        <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
           <el-row>
             <el-col :span="12">
               <el-form-item :label="$t('UI.维修单据号')" prop="RepairOrderNO">
