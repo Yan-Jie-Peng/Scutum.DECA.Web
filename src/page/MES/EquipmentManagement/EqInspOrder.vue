@@ -68,7 +68,7 @@
     </div>
 
     <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
-      <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
+      <el-form v-loading="loadingEdit" ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
             <el-form-item :label="$t('UI.单据号') + ':'" prop="OrderNO">
@@ -102,7 +102,7 @@
                   <el-select v-if="loadingEqInspSpec" v-model="formData.EqInspSpecId" filterable clearable :placeholder="$t('UI.请选择规格书')" @change="selectEqInspSpec(formData.EqInspSpecId)">
                     <el-option v-for="item in eqInspSpecList" :key="item.EqInspSpecId" :value="item.EqInspSpecId" :label="item.EqInspSpecName" />
                   </el-select>
-                  <span v-else>{{ $t('UI.加载中...') }}</span>
+                  <span v-else>{{$t('UI.加载中')}}</span>
                 </template>
                 <template #append>
                   <el-button icon="el-icon-refresh" @click="getEqInspSpecList" />
@@ -120,7 +120,7 @@
       </el-form>
       <el-tabs>
         <el-tab-pane :label="$t('UI.点检项目')">
-          <el-table :data="formData.EqInspDetail" class="table" ref="eqInspDetailTable" header-cell-class-name="table-header" :max-height="350" border>
+          <el-table v-loading="loadingEdit" :data="formData.EqInspDetail" class="table" ref="eqInspDetailTable" header-cell-class-name="table-header" :max-height="350" border>
             <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="70" />
             <el-table-column prop="EqInspItemName" :label="$t('UI.检验项目')" min-width="120" />
             <el-table-column prop="NominalValue" :label="$t('UI.目标值')" min-width="90" />
@@ -134,11 +134,10 @@
             </el-table-column>
             <el-table-column prop="EqInspResult" :label="$t('UI.点检结果')" width="150">
               <template #default="scope">
-                <el-radio-group v-model="scope.row.EqInspResult" size="small" v-if="canEdit">
+                <el-radio-group v-model="scope.row.EqInspResult" size="small" :disabled="!canEdit">
                   <el-radio :label="1" @click.stop="toggleInspResultByRadio(scope.row, 1)"><span style="color:green">{{ $t('UI.合格') }}</span></el-radio>
-                  <el-radio :label="-1" @click.stop="toggleInspResultByRadio(scope.row, -1)"><span style="color:red">{{ $t('UI.不合格') }}</span></el-radio>
+                  <el-radio :label="0" @click.stop="toggleInspResultByRadio(scope.row, -1)"><span style="color:red">{{ $t('UI.不合格') }}</span></el-radio>
                 </el-radio-group>
-                <span v-else :style="{ color: scope.row.EqInspResult == 1 ? 'green' : scope.row.EqInspResult == -1 ? 'red' : '#000' }">{{ getInspResultText(scope.row.EqInspResult) }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="Remark" :label="$t('UI.备注')" min-width="120">
@@ -196,6 +195,7 @@ export default {
       TotalCount: 0,
       formData: {},
       CheckListList: ['100', '200', '300'],
+      loadingEdit: false,
     }
   },
   computed: {
@@ -500,7 +500,10 @@ export default {
       this.getById(row)
     },
     getById(row) {
+      this.editVisible = true
+      this.loadingEdit=true
       this.$http.get('/api/MaintMgmt/GetEqInspOrderById', { id: row.EqInspOrderId }).then(async res => {
+        this.loadingEdit=false
         if (res.status != 200) {
           this.$message.error(this.resMessage(res))
           return
@@ -523,7 +526,6 @@ export default {
             this.mergeSpecFieldsToDetail(JSON.parse(specRes.data).EqInspItem)
           }
         }
-        this.editVisible = true
       })
     },
     saveEdit() {
