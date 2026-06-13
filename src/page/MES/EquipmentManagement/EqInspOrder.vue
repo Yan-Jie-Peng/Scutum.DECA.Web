@@ -12,7 +12,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <newOption v-model="searchData.EqId" filterable :placeholder="$t('UI.设备')" :optionData="searchEqList" value="EqId" :labelArray="['EqCode', ' ', 'EqName']"></newOption>
+            <EqSelect v-model="searchData.EqId" />
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.OrderNO" :placeholder="$t('UI.单据号')" clearable />
@@ -89,25 +89,26 @@
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
-              <el-select v-if="canEdit" v-model="formData.EqId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
-                <el-option v-for="item in equipmentList" :key="item.EqId" :value="item.EqId" :label="item.EqCode + ' ' + item.EqName" />
-              </el-select>
+              <EqSelect
+                v-if="canEdit"
+                v-model="formData.EqId"
+                :name="eqDisplayName"
+                :filters="eqSelectFilters"
+                :disabled="!formData.EqClassId"
+                @change="onEqSelectChange"
+              />
               <el-input v-else :model-value="(formData.EqCode || '') + ' ' + (formData.EqName || '')" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.点检规格书') + ':'" prop="EqInspSpecId">
-              <el-input :class="canEdit ? 'input-with-select' : 'input-with-select input-with-select-disabled'" v-if="canEdit">
-                <template #prepend>
-                  <el-select v-if="loadingEqInspSpec" v-model="formData.EqInspSpecId" filterable clearable :placeholder="$t('UI.请选择规格书')" @change="selectEqInspSpec(formData.EqInspSpecId)">
-                    <el-option v-for="item in eqInspSpecList" :key="item.EqInspSpecId" :value="item.EqInspSpecId" :label="item.EqInspSpecName" />
-                  </el-select>
-                  <span v-else>{{$t('UI.加载中')}}</span>
-                </template>
-                <template #append>
-                  <el-button icon="el-icon-refresh" @click="getEqInspSpecList" />
-                </template>
-              </el-input>
+              <EqInspSpecSelect
+                v-if="canEdit"
+                v-model="formData.EqInspSpecId"
+                :name="formData.EqInspSpecName"
+                :eq-class-id="formData.EqClassId"
+                @change="onEqInspSpecSelectChange"
+              />
               <el-input v-else v-model="formData.EqInspSpecName" disabled />
             </el-form-item>
           </el-col>
@@ -160,7 +161,7 @@
 
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
-import { getEqList } from '@/api/equipment/eq'
+import { getEqById } from '@/api/equipment/eq'
 
 export default {
   name: 'EqInspOrder',
@@ -168,11 +169,7 @@ export default {
     return {
       suffix: 'EQP.EquipmentInspectionOrder.',
       eqClassList: [],
-      searchEqList: [],
-      equipmentList: [],
-      eqInspSpecList: [],
       ValueTypeList: [],
-      loadingEqInspSpec: true,
       canEdit: false,
       loading: false,
       edit_loading: false,
@@ -202,12 +199,18 @@ export default {
     canEditHeader() {
       return this.canEdit && String(this.formData.EqInspOrderStatus || '100') === '100'
     },
+    eqSelectFilters() {
+      if (!this.formData.EqClassId) return []
+      return [{ FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' }]
+    },
+    eqDisplayName() {
+      return (this.formData.EqCode || '') + ' ' + (this.formData.EqName || '')
+    },
   },
   mounted() {
     this.searchData.DataRange = this.getDefaultDateRange()
     this.loadValueTypeList()
     this.initEqClassList()
-    this.loadSearchEqList()
     this.getData()
   },
   methods: {
@@ -278,64 +281,29 @@ export default {
         }
       })
     },
-    loadSearchEqList() {
-      getEqList({}).then(res => {
-        if (res.status == 200) {
-          this.searchEqList = JSON.parse(res.data).Collection || []
-        }
-      })
-    },
-    loadEquipmentList(eqClassId) {
-      if (!eqClassId) {
-        this.equipmentList = []
-        return Promise.resolve()
-      }
-      return getEqList({
-        filterConditions: [{ FieldName: 'EqClassId', FieldValues: [eqClassId], Operator: 'Equals' }],
-      }).then(res => {
-        if (res.status == 200) {
-          this.equipmentList = JSON.parse(res.data).Collection || []
-        }
-      })
-    },
     changeEqClass(eqClassId) {
       this.formData.EqId = ''
+      this.formData.EqCode = ''
+      this.formData.EqName = ''
       this.formData.EqInspSpecId = ''
-      this.eqInspSpecList = []
+      this.formData.EqInspSpecName = ''
       this.formData.EqInspDetail = []
-      if (eqClassId) {
-        this.loadEquipmentList(eqClassId)
-        this.getEqInspSpecList()
-      } else {
-        this.equipmentList = []
-      }
     },
-    getEqInspSpecList() {
-      return new Promise(resolve => {
-        if (!this.formData.EqClassId) {
-          this.loadingEqInspSpec = true
-          this.eqInspSpecList = []
-          resolve()
-          return
-        }
-        this.loadingEqInspSpec = false
-        const sortFilter = {
-          filterConditions: [
-            { FieldName: 'EqInspSpecStatus', FieldValues: [300], Operator: 'Equals' },
-            { FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' },
-          ],
-        }
-        this.$http.post('/api/MaintMgmt/GetEqInspSpecList', JSON.stringify(sortFilter)).then(res => {
-          this.loadingEqInspSpec = true
-          if (res.status == 200) {
-            this.eqInspSpecList = JSON.parse(res.data).Collection || []
-          }
-          resolve()
-        }).catch(() => {
-          this.loadingEqInspSpec = true
-          resolve()
-        })
-      })
+    onEqSelectChange(row) {
+      if (!row || !row.EqId) {
+        this.formData.EqCode = ''
+        this.formData.EqName = ''
+        return
+      }
+      this.formData.EqCode = row.EqCode
+      this.formData.EqName = row.EqName
+    },
+    onEqInspSpecSelectChange(row) {
+      if (!row || !row.EqInspSpecId) {
+        this.formData.EqInspDetail = []
+        return
+      }
+      this.selectEqInspSpec(row.EqInspSpecId)
     },
     selectEqInspSpec(specId) {
       if (!specId) {
@@ -479,8 +447,6 @@ export default {
           EqInspOrderStatus: '100',
           EqClassId: '',
         }
-        this.equipmentList = []
-        this.eqInspSpecList = []
         this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentInspectionOrder' }).then(res => {
           if (res.status == 200) {
             this.formData.OrderNO = JSON.parse(res.data)
@@ -513,12 +479,13 @@ export default {
           this.formData.EqInspDetail = []
         }
         if (!this.formData.EqClassId && this.formData.EqId) {
-          const eq = this.searchEqList.find(e => e.EqId == this.formData.EqId)
-          if (eq) this.formData.EqClassId = eq.EqClassId
-        }
-        if (this.formData.EqClassId) {
-          await this.loadEquipmentList(this.formData.EqClassId)
-          await this.getEqInspSpecList()
+          const eqRes = await getEqById(this.formData.EqId)
+          if (eqRes.status == 200) {
+            const eq = JSON.parse(eqRes.data)
+            if (eq.EqClassId) this.formData.EqClassId = eq.EqClassId
+            if (!this.formData.EqCode) this.formData.EqCode = eq.EqCode
+            if (!this.formData.EqName) this.formData.EqName = eq.EqName
+          }
         }
         if (this.formData.EqInspSpecId) {
           const specRes = await this.$http.get('/api/MaintMgmt/GetEqInspSpecById', { id: this.formData.EqInspSpecId })

@@ -108,9 +108,9 @@ export default {
   computed: {},
   mounted() {
     let doc = this
-    document.body.onclick = function () {
+    document.body.addEventListener('click', function () {
       doc.visiblePop = false
-    }
+    })
     if (this.name) {
       this.searchName = this.name
     }

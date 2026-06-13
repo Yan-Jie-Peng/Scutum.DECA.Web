@@ -50,6 +50,8 @@ import InventorySelect from "./components/common/InventorySelect"
 import MfgOrderSelect from "./components/common/MfgOrderSelect"
 import UnscheduledMfgOrderSelect from "./components/common/UnscheduledMfgOrderSelect"
 import ToolingSelect from "./components/common/ToolingSelect"
+import EqSelect from "./components/common/EqSelect"
+import EqInspSpecSelect from "./components/common/EqInspSpecSelect"
 import TagSelect from "./components/common/TagSelect"
 import WorkOrderSelect from "./components/common/WorkOrderSelect"
 import SearchToolbar from "./components/common/SearchToolbar"
@@ -118,6 +120,8 @@ app.component('InventorySelect', InventorySelect)//全局组件
 app.component('MfgOrderSelect', MfgOrderSelect)//全局组件
 app.component('UnscheduledMfgOrderSelect', UnscheduledMfgOrderSelect)//全局组件
 app.component('ToolingSelect', ToolingSelect)//全局组件
+app.component('EqSelect', EqSelect)//全局组件
+app.component('EqInspSpecSelect', EqInspSpecSelect)//全局组件
 app.component('TagSelect', TagSelect)//全局组件
 app.component('WorkOrderSelect', WorkOrderSelect)//全局组件
 app.component('SearchToolbar', SearchToolbar)//全局组件

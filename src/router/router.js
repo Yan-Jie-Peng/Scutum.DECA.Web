@@ -195,8 +195,8 @@ const routes = [
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentFailure.vue'),
       meta: { title: 'UI.故障信息' },
     }, {
-      path: '/EquipmentInspectionSpecification',
-      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionSpecification.vue'),
+      path: '/EqInspSpec',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqInspSpec.vue'),
       meta: { title: 'UI.点检规格书' },
     }, {
       path: '/EqInspOrder',
@@ -207,12 +207,12 @@ const routes = [
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentInspectionOrderPlan.vue'),
       meta: { title: 'UI.点检计划' },
     }, {
-      path: '/EquipmentMaintenanceSpecification',
-      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentMaintenanceSpecification.vue'),
+      path: '/EqMaintSpec',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqMaintSpec.vue'),
       meta: { title: 'UI.维保规格书' },
     }, {
-      path: '/EquipmentMaintenanceOrder',
-      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentMaintenanceOrder.vue'),
+      path: '/EqMaintOrder',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqMaintOrder.vue'),
       meta: { title: 'UI.维保单' },
     }, {
       path: '/EquipmentMaintenanceOrderPlan',

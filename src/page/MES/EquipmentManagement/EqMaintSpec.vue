@@ -1,13 +1,13 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.点检规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.维保规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
-            <el-input v-model="searchData.EqInspSpecCode" :placeholder="$t('UI.编码')" clearable />
+            <el-input v-model="searchData.EqMaintSpecCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.EqInspSpecName" :placeholder="$t('UI.名称')" clearable />
+            <el-input v-model="searchData.EqMaintSpecName" :placeholder="$t('UI.名称')" clearable />
           </div>
         </template>
         <template #actions>
@@ -22,23 +22,23 @@
           <el-table-column prop="EqClassName" :label="$t('UI.设备分类')">
           </el-table-column>
 
-          <el-table-column prop="EqInspSpecCode" :label="$t('UI.编码')">
+          <el-table-column prop="EqMaintSpecCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="EqInspSpecName" :label="$t('UI.名称')">
+          <el-table-column prop="EqMaintSpecName" :label="$t('UI.名称')">
           </el-table-column>
-          <el-table-column prop="EqInspSpecVersion" :label="$t('UI.版本')">
+          <el-table-column prop="EqMaintSpecVersion" :label="$t('UI.版本')">
           </el-table-column>
 
-          <el-table-column prop="EqInspSpecStatus" :label="$t('UI.状态')" width="90">
+          <el-table-column prop="EqMaintSpecStatus" :label="$t('UI.状态')" width="90">
             <template #default="{row}">
-              <div :class="getSpecStatusTagClass(row.EqInspSpecStatus)" class="tag-status">{{ getSpecStatusText(row.EqInspSpecStatus) }}</div>
+              <div :class="getSpecStatusTagClass(row.EqMaintSpecStatus)" class="tag-status">{{ getSpecStatusText(row.EqMaintSpecStatus) }}</div>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)">{{$t('UI.查看')}}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
@@ -60,6 +60,7 @@
                 </div>
               </el-tooltip>
             </template>
+
           </el-table-column>
         </el-table>
       </div>
@@ -83,27 +84,26 @@
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.编码')" prop="EqInspSpecCode">
-                <el-input v-model="formData.EqInspSpecCode" maxlength="20" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+              <el-form-item :label="$t('UI.编码')" prop="EqMaintSpecCode">
+                <el-input v-model="formData.EqMaintSpecCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.名称')" prop="EqInspSpecName">
-                <el-input v-model="formData.EqInspSpecName" maxlength="50" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.名称')" prop="EqMaintSpecName">
+                <el-input v-model="formData.EqMaintSpecName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row>
+          
             <el-col :span="8">
-              <el-form-item :label="$t('UI.版本')" prop="EqInspSpecVersion">
-                <el-input v-model="formData.EqInspSpecVersion" maxlength="30" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.版本')" prop="EqMaintSpecVersion">
+                <el-input v-model="formData.EqMaintSpecVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
             <el-col :span="8">
-              <el-form-item :label="$t('UI.作业周期')" prop="InspCycleType">
-                <el-select v-model="formData.InspCycleType" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.作业周期')" prop="MaintCycleType">
+                <el-select v-model="formData.MaintCycleType" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                   <el-option v-for="item in InspCycleTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
@@ -113,11 +113,9 @@
                 <el-input-number v-model="formData.CycleValue" :min="0" :precision="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" style="width:100%"></el-input-number>
               </el-form-item>
             </el-col>
-          </el-row>
-          <el-row>
             <el-col :span="24">
               <el-form-item :label="$t('UI.备注')">
-                <el-input type="textarea" autosize v-model="formData.Memo" maxlength="500" :placeholder="$t('UI.输入备注')" :disabled="!canEdit">
+                <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit">
                 </el-input>
               </el-form-item>
             </el-col>
@@ -126,58 +124,35 @@
         <el-tabs v-model="activeName">
           <el-tab-pane :label="$t('UI.明细')" name="first">
             <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
-              <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="80">
+              <el-table-column prop="EqMaintItemSn" :label="$t('UI.序号')">
                 <template #default="scope">
-                  <el-input-number v-model="scope.row.EqInspItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
+                  <el-input-number v-model="scope.row.EqMaintItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="EqInspItemName" :label="$t('UI.参数名称')" min-width="120">
+              <el-table-column prop="EqMaintItemName" :label="$t('UI.参数名称')">
                 <template #default="scope">
-                  <el-input v-model="scope.row.EqInspItemName" maxlength="50" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                  <el-input v-model="scope.row.EqMaintItemName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="ValueType" :label="$t('UI.值类型')" min-width="110">
+              <el-table-column prop="MaintStandard" :label="$t('UI.维护标准')">
                 <template #default="scope">
-                  <el-select v-model="scope.row.ValueType" filterable clearable :placeholder="$t('UI.请选择')" @change="onValueTypeChange(scope.row)" :disabled="!canEdit">
-                    <el-option v-for="item in ValueTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-                  </el-select>
+                  <el-input :disabled="!canEdit" v-model="scope.row.MaintStandard" :placeholder="$t('UI.输入文本')"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')" width="90">
+              <el-table-column prop="EstHours" :label="$t('UI.预估时间')" width="90">
                 <template #default="scope">
-                  <el-input-number :precision="0" v-model="scope.row.ValuePrecision" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit">
+                  <el-input-number v-model="scope.row.EstHours" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit">
                   </el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="NominalValue" :label="$t('UI.目标值')" min-width="100">
+              <el-table-column prop="ToolMaterialDesc" :label="$t('UI.工具物料描述')">
                 <template #default="scope">
-                  <el-checkbox v-if="isBoolValueType(scope.row.ValueType)" true-label="1" false-label="0" v-model="scope.row.NominalValue" :disabled="!canEdit"></el-checkbox>
-                  <el-input v-else v-model="scope.row.NominalValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit || isEnumValueType(scope.row.ValueType)"></el-input>
+                  <el-input :disabled="!canEdit" v-model="scope.row.ToolMaterialDesc" :placeholder="$t('UI.输入文本')"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="LslValue" :label="$t('UI.下限LSL')" min-width="100">
+              <el-table-column prop="Memo" :label="$t('UI.备注')">
                 <template #default="scope">
-                  <el-input :disabled="!canEdit || !isRangeValueType(scope.row.ValueType)" v-model="scope.row.LslValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
-                </template>
-              </el-table-column>
-              <el-table-column prop="UslValue" :label="$t('UI.上限USL')" min-width="100">
-                <template #default="scope">
-                  <el-input :disabled="!canEdit || !isRangeValueType(scope.row.ValueType)" v-model="scope.row.UslValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
-                </template>
-              </el-table-column>
-              <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="140">
-                <template #default="scope">
-                  <el-input :disabled="!canEdit" v-model="scope.row.InspMethodDesc" maxlength="500" :placeholder="$t('UI.输入文本')"></el-input>
-                </template>
-              </el-table-column>
-              <el-table-column prop="IsRequired" :label="$t('UI.必填')" width="70" align="center">
-                <template #default="scope">
-                  <el-checkbox :disabled="!canEdit" v-model="scope.row.IsRequired"></el-checkbox>
-                </template>
-              </el-table-column>
-              <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="100">
-                <template #default="scope">
-                  <el-input :disabled="!canEdit" v-model="scope.row.Memo" maxlength="500" :placeholder="$t('UI.输入备注')"></el-input>
+                  <el-input :disabled="!canEdit" v-model="scope.row.Memo" :placeholder="$t('UI.输入备注')"></el-input>
                 </template>
               </el-table-column>
               <el-table-column align="center" width="60" v-if="canEdit">
@@ -194,19 +169,6 @@
               </el-table-column>
             </el-table>
           </el-tab-pane>
-          <!-- <el-tab-pane name="orderProcessing" label="单据日志" v-if="!canEdit">
-            <el-table :data="OrderProcessingRecord" :empty-text="$t('UI.没有数据')">
-              <el-table-column prop="OperationDateTime" label="操作时间" :formatter="DateTimeFormat">
-              </el-table-column>
-              <el-table-column prop="OrderProcess" label="单据进程">
-                <template #default="scope">
-                  <el-tag :type="ProcessType(scope.row.OrderProcess)" disable-transitions>{{ProcessLabel(scope.row.OrderProcess)}}</el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="OperatorName" label="操作人">
-              </el-table-column>
-            </el-table>
-          </el-tab-pane> -->
         </el-tabs>
       </div>
       <template #footer>
@@ -226,7 +188,7 @@ const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
 const SPEC_STATUS_LABEL = { 100: 'UI.设计', 200: 'UI.审核', 300: 'UI.发布', 500: 'UI.废止' }
 
 export default {
-  name: "EquipmentInspectionSpecification",
+  name: "EquipmentMaintenanceSpecification",
   data() {
     return {
       eqClassList: [],
@@ -237,22 +199,21 @@ export default {
         300: 'tag-status-purple',
         500: 'tag-status-gray',
       },
-      suffix: 'EQP.EquipmentInspectionSpecification.',
-      dialogLoading: false,
+      suffix: 'EQP.EquipmentMaintenanceSpecification.',
       InspCycleTypeList: [],
-      ValueTypeList: [],
+      dialogLoading: false,
       OrderProcessingRecord: [],
       DetailItems: [],
       EquipmentGroupList: [],
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      dialogName: this.$t('UI.点检规格书'),
+      dialogName: this.$t('UI.维保规格书'),
       importVisible: false, //数据导入
       activeName: "first",
       searchData: {
-        EqInspSpecCode: "",
-        EqInspSpecName: "",
+        EqMaintSpecCode: "",
+        EqMaintSpecName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -261,16 +222,16 @@ export default {
         EqClassId: [
           { required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }
         ],
-        EqInspSpecCode: [
+        EqMaintSpecCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
-        EqInspSpecName: [
+        EqMaintSpecName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
-        EqInspSpecVersion: [
+        EqMaintSpecVersion: [
           { required: true, message: this.$t('UI.请输入版本'), trigger: "change" }
         ],
-        InspCycleType: [
+        MaintCycleType: [
           { required: true, message: this.$t('UI.请选择周期'), trigger: "change" }
         ],
         CycleValue: [
@@ -286,55 +247,60 @@ export default {
   mounted() {
     this.getData();
     this.initEqClassList();
-    this.loadInspCycleTypeList();
     this.loadEqSpecStatusList();
-    this.loadValueTypeList();
+    this.loadInspCycleTypeList();
   },
   methods: {
+    loadInspCycleTypeList() {
+      this.$http.post(`${MM}/GetEqMaintCycleTypeList`, JSON.stringify({})).then(res => {
+        if (res.status == 200) {
+          this.InspCycleTypeList = JSON.parse(res.data) || []
+        }
+      })
+    },
     postMaintAction(action, params) {
       const qs = Object.keys(params)
         .map(k => `${k}=${encodeURIComponent(params[k])}`)
         .join('&')
       return this.$http.post(`${MM}/${action}?${qs}`)
     },
-    buildInspSpecDto(form, items, userId) {
+    buildMaintSpecDto(form, items, userId) {
       const mapItem = (item) => ({
-        EqInspItemId: item.EqInspItemId || 0,
-        EqInspItemSn: item.EqInspItemSn ?? 0,
-        EqInspItemName: item.EqInspItemName || '',
-        ValueType: typeof item.ValueType === 'number' ? item.ValueType : (item.ValueType ? Number(item.ValueType) : 0),
-        ValuePrecision: item.ValuePrecision || 0,
-        NominalValue: String(item.NominalValue ?? ''),
-        LslValue: String(item.LslValue ?? ''),
-        UslValue: String(item.UslValue ?? ''),
-        InspMethodDesc: item.InspMethodDesc || '',
-        IsRequired: !!item.IsRequired,
+        EqMaintItemId: item.EqMaintItemId || item.EquipmentMaintenanceParameterId || 0,
+        EqMaintItemSn: item.EqMaintItemSn ?? item.SN ?? 0,
+        EqMaintItemName: item.EqMaintItemName,
+        MaintMethod: item.MaintMethod || '',
+        MaintStandard: item.MaintStandard || '',
+        EstHours: item.EstHours || 0,
+        ToolMaterialDesc: item.ToolMaterialDesc || '',
         Memo: item.Memo || '',
       })
       return {
-        EqInspSpecId: form.EqInspSpecId || 0,
+        EqMaintSpecId: form.EqMaintSpecId || form.EquipmentMaintenanceSpecificationId || 0,
         EqClassId: form.EqClassId || 0,
-        EqInspSpecCode: form.EqInspSpecCode || '',
-        EqInspSpecName: form.EqInspSpecName || '',
-        EqInspSpecVersion: form.EqInspSpecVersion || '',
-        EqInspSpecStatus: form.EqInspSpecStatus || EQ_SPEC_STATUS.DESIGN,
-        InspCycleType: form.InspCycleType || 0,
+        EqMaintSpecCode: form.EqMaintSpecCode || form.MaintenanceSpcCode || '',
+        EqMaintSpecName: form.EqMaintSpecName || form.MaintenanceSpcName || '',
+        EqMaintSpecVersion: form.EqMaintSpecVersion || form.MaintenanceSpcVersion || '',
+        EqMaintSpecStatus: form.EqMaintSpecStatus || EQ_SPEC_STATUS.DESIGN,
+        MaintCycleType: form.MaintCycleType || 0,
         CycleValue: form.CycleValue || 0,
         Memo: form.Memo || '',
         DesignedBy: form.DesignedBy || userId || 0,
         DesignedAt: form.DesignedAt || new Date().toISOString(),
-        EqInspItem: (items || []).map(mapItem),
+        OpUserId: userId || 0,
+        OpDateTime: new Date().toISOString(),
+        EqMaintItem: (items || []).map(mapItem),
       }
     },
-    parseInspSpecDto(dto) {
+    parseMaintSpecDto(dto) {
       if (!dto) return { DetailItems: [] }
-      const items = (dto.EqInspItem || []).map(item => ({
+      const items = (dto.EqMaintItem || []).map(item => ({
         ...item,
-        NominalValue: item.NominalValue ?? '',
-        LslValue: item.LslValue ?? '',
-        UslValue: item.UslValue ?? '',
-        InspMethodDesc: item.InspMethodDesc ?? '',
-        IsRequired: item.IsRequired !== false,
+        EqMaintItemName: item.EqMaintItemName,
+        MaintStandard: item.MaintStandard || '',
+        EstHours: item.EstHours || 0,
+        ToolMaterialDesc: item.ToolMaterialDesc || '',
+        Memo: item.Memo || '',
       }))
       return { ...dto, DetailItems: items }
     },
@@ -350,8 +316,6 @@ export default {
         if (res.status == 200) {
           this.eqClassList = JSON.parse(res.data).Collection || []
           this.EquipmentGroupList = this.eqClassList.map(c => ({
-            EquipmentGroupId: c.EqClassId,
-            EquipmentGroupName: c.EqClassName,
             EqClassId: c.EqClassId,
             EqClassName: c.EqClassName,
           }))
@@ -359,7 +323,7 @@ export default {
       })
     },
     isSpecStatus(row, status) {
-      return row.EqInspSpecStatus == status || row.EqInspSpecStatus == String(status)
+      return row.EqMaintSpecStatus == status || row.EqMaintSpecStatus == String(status)
     },
     getSpecStatusTagClass(status) {
       return this.SpecStatusClassMap[status] || this.SpecStatusClassMap[String(status)] || ''
@@ -369,57 +333,6 @@ export default {
       if (o) return o.DisplayName
       const key = SPEC_STATUS_LABEL[Number(status)]
       return key ? this.$t(key) : String(status)
-    },
-    loadInspCycleTypeList() {
-      this.$http.post(`${MM}/GetEqMaintCycleTypeList`, JSON.stringify({})).then(res => {
-        if (res.status == 200) {
-          this.InspCycleTypeList = JSON.parse(res.data) || []
-        }
-      })
-    },
-    getInspCycleTypeText(val) {
-      const o = (this.InspCycleTypeList || []).find(a => a.EnumValue == val)
-      return o ? o.DisplayName : val
-    },
-    loadValueTypeList() {
-      this.$http.post('/api/SystemMgmt/GetValueTypeList', JSON.stringify({})).then(res => {
-        if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data) || []
-        } else {
-          this.$message.error(this.resMessage(res))
-        }
-      })
-    },
-    getValueTypeEnum(...labels) {
-      const names = labels.map(l => (String(l).startsWith('UI.') ? this.$t(l) : l))
-      const item = (this.ValueTypeList || []).find(a => names.includes(a.DisplayName))
-      return item ? item.EnumValue : null
-    },
-    isValueTypeOf(vt, ...labels) {
-      const ev = this.getValueTypeEnum(...labels)
-      return ev != null && (vt == ev || vt == String(ev))
-    },
-    isBoolValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.布尔', '布尔')
-    },
-    isRangeValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.范围', '范围')
-    },
-    isEnumValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.枚举', '枚举')
-    },
-    onValueTypeChange(row) {
-      if (this.isBoolValueType(row.ValueType)) {
-        row.NominalValue = '1'
-      } else if (this.isRangeValueType(row.ValueType)) {
-        row.LslValue = ''
-        row.UslValue = ''
-        row.NominalValue = ''
-      } else {
-        row.NominalValue = ''
-        row.LslValue = ''
-        row.UslValue = ''
-      }
     },
     EditVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     DeleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
@@ -437,76 +350,69 @@ export default {
       }
     },
     review(row) {
-      const id = row.EqInspSpecId
+      const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
       this.$confirmCheckMsg(() => {
-        this.postMaintAction('ReviewEqInspSpec', { id, userId }).then(res => {
+        this.postMaintAction('ReviewEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.审核成功'))
         })
       })
     },
     unReview(row) {
-      const id = row.EqInspSpecId
+      const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
       this.$confirmUnCheckMsg(() => {
-        this.postMaintAction('UnReviewEqInspSpec', { id, userId }).then(res => {
+        this.postMaintAction('UnReviewEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.撤销审核成功'))
         })
       })
     },
     releaseSpec(i, row) {
-      const id = row.EqInspSpecId
+      const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
       this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
       }).then(() => {
-        this.postMaintAction('ReleaseEqInspSpec', { id, userId }).then(res => {
+        this.postMaintAction('ReleaseEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.发布成功'))
         })
       }).catch(() => { })
     },
     unReleaseSpec(i, row) {
-      const id = row.EqInspSpecId
+      const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
       this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
       }).then(() => {
-        this.postMaintAction('UnReleaseEqInspSpec', { id, userId }).then(res => {
+        this.postMaintAction('UnReleaseEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.撤销发布成功'))
         })
       }).catch(() => { })
     },
     obsoleteSpec(i, row) {
-      const id = row.EqInspSpecId
+      const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
       this.$confirm(this.$t('UI.废止') + '?', this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
       }).then(() => {
-        this.postMaintAction('ObsoleteEqInspSpec', { id, userId }).then(res => {
+        this.postMaintAction('ObsoleteEqMaintSpec', { id, userId }).then(res => {
           this._actionDone(res, this.$t('UI.废止') + this.$t('UI.成功'))
         })
       }).catch(() => { })
     },
     addDetail() {
       this.DetailItems.push({
-        EqInspItemId: 0,
-        EqInspItemSn: 0,
-        EqInspItemName: '',
-        ValueType: '',
-        ValuePrecision: 0,
-        NominalValue: '',
-        LslValue: '',
-        UslValue: '',
-        InspMethodDesc: '',
-        IsRequired: true,
+        EqMaintItemSn: 0,
+        EqMaintItemName: '',
+        MaintStandard: '',
         Memo: '',
-      })
+      });
     },
     // 删除操作
     handleDelete(index, r) {
@@ -523,49 +429,25 @@ export default {
       this.refreshSearch();
     },
     resetSearch() {
-      this.searchData.EqInspSpecCode = "";
-      this.searchData.EqInspSpecName = "";
+      this.searchData.EqMaintSpecCode = "";
+      this.searchData.EqMaintSpecName = "";
       this.refreshSearch();
     },
 
-    validateDetailItems() {
-      if (!this.DetailItems.length) return true
-      for (let i = 0; i < this.DetailItems.length; i++) {
-        const row = this.DetailItems[i]
-        const rowNo = i + 1
-        if (!row.EqInspItemName) {
-          this.$message.warning(this.$t('UI.明细第') + rowNo + this.$t('UI.行') + this.$t('UI.请输入名称'))
-          return false
-        }
-        if (!row.ValueType && row.ValueType !== 0) {
-          this.$message.warning(this.$t('UI.明细第') + rowNo + this.$t('UI.行') + this.$t('UI.请选择') + this.$t('UI.值类型'))
-          return false
-        }
-      }
-      return true
-    },
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "EqInspSpecId", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "EqMaintSpecId", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
       };
       var filters = [];
-      if (this.searchData.EqInspSpecName && this.searchData.EqInspSpecName != "") {
-        filters.push({
-          FieldName: "EqInspSpecName",
-          FieldValues: [this.searchData.EqInspSpecName],
-          Operator: "Contains"
-        });
+      if (this.searchData.EqMaintSpecName) {
+        filters.push({ FieldName: "EqMaintSpecName", FieldValues: [this.searchData.EqMaintSpecName], Operator: "Contains" });
       }
-      if (this.searchData.EqInspSpecCode) {
-        filters.push({
-          FieldName: "EqInspSpecCode",
-          FieldValues: [this.searchData.EqInspSpecCode],
-          Operator: "Contains"
-        });
+      if (this.searchData.EqMaintSpecCode) {
+        filters.push({ FieldName: "EqMaintSpecCode", FieldValues: [this.searchData.EqMaintSpecCode], Operator: "Contains" });
       }
 
       sortFilter.filterConditions = filters;
@@ -573,7 +455,7 @@ export default {
     },
     fetchList(sortFilter) {
       this.loading = true
-      this.$http.post(`${MM}/GetEqInspSpecList`, JSON.stringify(sortFilter)).then(res => {
+      this.$http.post(`${MM}/GetEqMaintSpecList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
           const result = JSON.parse(res.data)
@@ -586,7 +468,7 @@ export default {
     },
     deleteRow(index, row) {
       this.$confirmMsg(() => {
-        this.$http.get(`${MM}/DeleteEqInspSpecById`, { id: row.EqInspSpecId }).then(res => {
+        this.$http.get(`${MM}/DeleteEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.删除成功'))
             this.getData()
@@ -598,19 +480,18 @@ export default {
     },
 
     saveEdit() {
-      if (!this.validateDetailItems()) return
       this.$refs['form'].validate(valid => {
         if (!valid) return
         if (this.edit_loading) return
         this.edit_loading = true
         const form = { ...this.formData }
-        if (!form.EqInspSpecStatus) {
-          form.EqInspSpecStatus = EQ_SPEC_STATUS.DESIGN
+        if (!form.EqMaintSpecStatus) {
+          form.EqMaintSpecStatus = EQ_SPEC_STATUS.DESIGN
         }
         form.DesignedBy = this.$store.state.UserId
         form.DesignedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
-        const dto = this.buildInspSpecDto(form, this.DetailItems, this.$store.state.UserId)
-        const url = dto.EqInspSpecId ? `${MM}/UpdateEqInspSpec` : `${MM}/CreateEqInspSpec`
+        const dto = this.buildMaintSpecDto(form, this.DetailItems, this.$store.state.UserId)
+        const url = dto.EqMaintSpecId ? `${MM}/UpdateEqMaintSpec` : `${MM}/CreateEqMaintSpec`
         this.$http.post(url, JSON.stringify(dto)).then(res => {
           this.edit_loading = false
           if (res.status == 200) {
@@ -640,12 +521,10 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.activeName = "first";
-      this.DetailItems = []
       this.$forceUpdate();
+      this.DetailItems = []
       this.formData = {
-        EqInspSpecStatus: EQ_SPEC_STATUS.DESIGN,
-        InspCycleType: '',
-        CycleValue: 0,
+        EqMaintSpecStatus: EQ_SPEC_STATUS.DESIGN,
         Memo: '',
       };
 
@@ -662,6 +541,7 @@ export default {
     },
     handleEdit(index, row) {
       this.canEdit = true;
+      this.DetailItems = []
       this.getById(row)
 
     },
@@ -670,10 +550,10 @@ export default {
     uncheck(index, row) { this.unReview(row) },
     loadById(row) {
       this.dialogLoading = true
-      this.$http.get(`${MM}/GetEqInspSpecById`, { id: row.EqInspSpecId }).then(res => {
+      this.$http.get(`${MM}/GetEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          const mapped = this.parseInspSpecDto(JSON.parse(res.data))
+          const mapped = this.parseMaintSpecDto(JSON.parse(res.data))
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
         } else {
