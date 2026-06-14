@@ -1,17 +1,30 @@
 ﻿<template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput selectWidth="140" v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar
+        :title="$t('UI.故障档案')"
+        :showQuick="false"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @refresh="refreshSearch"
+      >
+        <template #filters>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.EqClassId" filterable clearable :placeholder="$t('UI.设备分类')" style="width:100%">
+              <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqFailureCode" :placeholder="$t('UI.故障编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.EqFailureName" :placeholder="$t('UI.故障名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column :label="$t('UI.序号')" width="55">
@@ -50,7 +63,7 @@
         <el-form-item :label="$t('UI.故障名称')" prop="EqFailureName">
           <el-input v-model="formData.EqFailureName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.严重程度')" prop="EqFailureSeverity">
+        <el-form-item :label="$t('UI.故障等级')" prop="EqFailureSeverity">
           <el-select v-model="formData.EqFailureSeverity" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
             <el-option v-for="item in severityList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
           </el-select>
@@ -82,22 +95,21 @@ export default {
       severityList: [],
       canEdit: false,
       loading: false,
-      optionData0: [
-        { label: this.$t('UI.故障编码'), value: "EqFailureCode" },
-        { label: this.$t('UI.故障名称'), value: "EqFailureName" }
-      ],
       edit_loading: false,
       dialogName: this.$t('UI.故障档案'),
       searchData: {
-        optionValue: "EqFailureCode",
+        EqClassId: '',
+        EqFailureCode: '',
+        EqFailureName: '',
         PageIndex: 1,
-        PageSize: 20
+        PageSize: 20,
       },
       tableData: [],
       ruleForm: {
         EqClassId: [{ required: true, message: this.$t('UI.请选择设备分类'), trigger: "change" }],
         EqFailureCode: [{ required: true, message: this.$t('UI.请输入故障编码'), trigger: "change" }],
         EqFailureName: [{ required: true, message: this.$t('UI.请输入故障名称'), trigger: "change" }],
+        EqFailureSeverity: [{ required: true, message: this.$t('UI.请选择故障等级'), trigger: "change" }],
       },
       editVisible: false,
       TotalCount: 0,
@@ -125,44 +137,46 @@ export default {
       });
     },
     refreshSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.searchData.PageIndex = 1
+      this.getData()
     },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    handleFilterApply() {
+      this.refreshSearch()
+    },
+    resetSearch() {
+      this.searchData.EqClassId = ''
+      this.searchData.EqFailureCode = ''
+      this.searchData.EqFailureName = ''
+      this.refreshSearch()
     },
     getData() {
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      var sortFilter = {
+      const sortFilter = {
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
-          PageSize: this.searchData.PageSize
+          PageSize: this.searchData.PageSize,
         },
-        filterConditions: []
-      };
+        filterConditions: [],
+      }
+      if (this.searchData.EqClassId) {
+        sortFilter.filterConditions.push({
+          FieldName: 'EqClassId',
+          FieldValues: [this.searchData.EqClassId],
+          Operator: 'Equals',
+        })
+      }
       if (this.searchData.EqFailureCode) {
         sortFilter.filterConditions.push({
-          FieldName: "EqFailureCode",
+          FieldName: 'EqFailureCode',
           FieldValues: [this.searchData.EqFailureCode],
-          Operator: "Contains"
-        });
+          Operator: 'Contains',
+        })
       }
       if (this.searchData.EqFailureName) {
         sortFilter.filterConditions.push({
-          FieldName: "EqFailureName",
+          FieldName: 'EqFailureName',
           FieldValues: [this.searchData.EqFailureName],
-          Operator: "Contains"
-        });
+          Operator: 'Contains',
+        })
       }
       this.loading = true;
       this.$http.post(`${MM}/GetEqFailureList`, JSON.stringify(sortFilter)).then(res => {
@@ -207,7 +221,7 @@ export default {
           EqClassId: this.formData.EqClassId || 0,
           EqFailureCode: this.formData.EqFailureCode || '',
           EqFailureName: this.formData.EqFailureName || '',
-          EqFailureSeverity: this.formData.EqFailureSeverity || 0,
+          EqFailureSeverity: this.formData.EqFailureSeverity || "",
           Memo: this.formData.Memo || '',
         };
         const req = dto.EqFailureId
@@ -239,7 +253,7 @@ export default {
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false;
-      this.formData = { Memo: "", EqFailureSeverity: 0 };
+      this.formData = { Memo: "", EqFailureSeverity: "" };
       this.$nextTick(() => {
         this.$refs["form"].resetFields();
       });

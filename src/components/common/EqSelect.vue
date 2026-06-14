@@ -10,7 +10,7 @@
       <div @click.stop>
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('EqClassId')>-1" v-model="searchData.EqClassId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.设备分类')">
+            <el-select v-if="filterItems.indexOf('EqClassId')>-1" v-show="!EqClassId" v-model="searchData.EqClassId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.设备分类')">
               <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName"></el-option>
             </el-select>
             <el-input v-if="filterItems.indexOf('EqCode')>-1" v-model="searchData.EqCode" :placeholder="$t('UI.设备编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -54,6 +54,7 @@ export default {
       TotalCount: 0,
       loading: false,
       searchName: '',
+      EqClassId:""
     }
   },
   props: {
@@ -107,9 +108,9 @@ export default {
   },
   mounted() {
     const doc = this
-    document.body.onclick = function () {
+    document.body.addEventListener('click', function () {
       doc.visiblePop = false
-    }
+    })
     if (this.name) {
       this.searchName = this.name
     }
@@ -152,13 +153,17 @@ export default {
           Operator: 'Contains',
         })
       }
-      if (this.searchData.EqClassId) {
-        filter.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
-      }
       if (this.filters.length > 0) {
         this.filters.forEach(item => {
+          if(item.FieldName == 'EqClassId'){
+            this.EqClassId = item.FieldValues[0];
+            this.searchData.EqClassId = this.EqClassId;
+          }
           filter.push(item)
         })
+      }
+      if (this.searchData.EqClassId) {
+        filter.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
       }
       const sortFilter = {
         pageCondition: {

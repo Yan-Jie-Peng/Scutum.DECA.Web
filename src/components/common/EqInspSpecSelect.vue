@@ -105,11 +105,6 @@ export default {
         }
       },
     },
-    eqClassId(newVal) {
-      if (!newVal && this.modelValue) {
-        this.clear()
-      }
-    },
   },
   mounted() {
     const doc = this

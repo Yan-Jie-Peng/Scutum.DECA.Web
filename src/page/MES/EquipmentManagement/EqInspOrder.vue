@@ -80,9 +80,9 @@
               <el-date-picker v-model="formData.PlanDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" :disabled="!canEdit" style="width:100%" />
             </el-form-item>
           </el-col>
-          <el-col :span="8" v-if="canEdit">
+          <el-col :span="8" >
             <el-form-item :label="$t('UI.设备分类') + ':'" prop="EqClassId">
-              <el-select v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
+              <el-select v-model="formData.EqClassId" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
                 <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
               </el-select>
             </el-form-item>
@@ -92,12 +92,12 @@
               <EqSelect
                 v-if="canEdit"
                 v-model="formData.EqId"
-                :name="eqDisplayName"
+                :name="formData.EqName"
                 :filters="eqSelectFilters"
                 :disabled="!formData.EqClassId"
                 @change="onEqSelectChange"
               />
-              <el-input v-else :model-value="(formData.EqCode || '') + ' ' + (formData.EqName || '')" disabled />
+              <el-input v-else :model-value="formData.EqName" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -183,6 +183,7 @@ export default {
       },
       tableData: [],
       ruleForm: {
+        EqClassId: [{ required: true, message: this.$t('UI.请选择设备分类'), trigger: 'change' }],
         OrderNO: [{ required: true, message: this.$t('UI.请填写点检单号'), trigger: 'change' }],
         PlanDate: [{ required: true, message: this.$t('UI.请选择点检日期'), trigger: 'change' }],
         EqId: [{ required: true, message: this.$t('UI.请选择设备'), trigger: 'change' }],
@@ -263,16 +264,6 @@ export default {
       } else {
         row.EqInspResult = val
       }
-    },
-    changeEqInspItemValue(item) {
-      let bool = true
-      const val = parseFloat(item.EqInspValue)
-      if (item.LslValue && !Number.isNaN(val) && val < parseFloat(item.LslValue)) bool = false
-      if (item.UslValue && !Number.isNaN(val) && val > parseFloat(item.UslValue)) bool = false
-      if (!item.LslValue && !item.UslValue && item.NominalValue && !Number.isNaN(val)) {
-        if (parseFloat(item.NominalValue) != val) bool = false
-      }
-      item.EqInspResult = bool ? 1 : -1
     },
     initEqClassList() {
       getEqClassList({}).then(res => {
@@ -361,7 +352,7 @@ export default {
       })
     },
     EditVisiable(row) {
-      return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == '200' || row.EqInspOrderStatus == 100 || row.EqInspOrderStatus == 200
+      return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100 
     },
     StartVisiable(row) {
       return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100
