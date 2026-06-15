@@ -24,15 +24,15 @@
         </el-table-column>
         <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
         <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode"> </el-table-column>
-        <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
         <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
         <!-- <el-table-column label="工艺路线" prop="RoutingName"> </el-table-column> -->
 
-        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">

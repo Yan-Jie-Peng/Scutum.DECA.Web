@@ -166,8 +166,8 @@
                 <div class="auto-order-card" v-if="order.WorkOrderUnscheduledList[0]&& !isItemScheduled(order.WorkOrderUnscheduledList[0], order) ">
                   <div class="card-header">{{ $t('UI.工单号') }}: {{ order.WorkOrderNo }}</div>
                   <div class="card-body">
-                    <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.StartDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
-                    <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.EndDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                    <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.PlanStartAt).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                    <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")}}</div>
                     <div class="row">{{ $t('UI.产品规格') }}： {{ order.ProductModelNo }}</div>
                     <div class="row" style="margin-bottom: 8px;">
                       {{ $t('UI.工单状态') }}
@@ -226,11 +226,11 @@
               <div class="auto-order-card" v-for="order in allUnscheduledMfgOrders" :key="order.id" v-show="hasUnscheduledProcesses(order)">
                 <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
                 <div class="card-body">
-                  <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.StartDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
-                  <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.EndDateTime).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                  <div class="row">{{ $t('UI.开始时间') }}：{{ $moment(order.PlanStartAt).format("YYYY-MM-DD HH:mm:ss")}}</div>
+                  <div class="row">{{ $t('UI.结束时间') }}：{{ $moment(order.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")}}</div>
                   <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
                   <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
-                  <!-- <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD") }}</div> -->
+                  <!-- <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.PlanStartAt).format("YYYY-MM-DD") }} ~ {{  $moment(order.PlanEndAt).format("YYYY-MM-DD") }}</div> -->
 
                   <div class="process-grid">
                     <div class="grid-item draggable-item" v-for="(process,index) in order.WorkOrderUnscheduledList" :key="index" v-show="!isItemScheduled(process, order)" draggable="true" @dragstart="onDragStart($event, process, 'sidebar', order)" @dragend="onDragEnd">
@@ -287,7 +287,7 @@
               <div class="card-body">
                 <div class="row">{{ $t('UI.产品名称') }}: {{ order.ProductName }}</div>
                 <div class="row">{{ $t('UI.产品规格') }}: {{ order.ProductModelNo }}</div>
-                <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.StartDateTime).format("YYYY-MM-DD") }} ~ {{  $moment(order.EndDateTime).format("YYYY-MM-DD")  }}</div>
+                <div class="row" style="color:#666; margin-bottom: 5px;">{{ $moment(order.PlanStartAt).format("YYYY-MM-DD") }} ~ {{  $moment(order.PlanEndAt).format("YYYY-MM-DD")  }}</div>
 
                 <div class="process-grid" v-if="order.processes">
                   <div class="grid-item" v-for="(process,index) in order.processes" :key="index">
@@ -350,9 +350,9 @@
         </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty">
         </el-table-column>
-        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
         <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
           <template #default="{row}">
@@ -423,7 +423,7 @@
           <!-- 不是待排工单的排产 -->
           <template v-if="!isWorkOrder">
             <div class="info-row"><span>{{ $t('UI.订单号') }}</span> {{ pendingInsertData.order.MfgOrderNo }}</div>
-            <div class="info-row"><span>{{ $t('UI.订单时间') }}</span> {{$moment(pendingInsertData.order.StartDateTime).format("YYYY-MM-DD HH:mm")}} ~ {{ $moment(pendingInsertData.order.EndDateTime).format("YYYY-MM-DD HH:mm") }}</div>
+            <div class="info-row"><span>{{ $t('UI.订单时间') }}</span> {{$moment(pendingInsertData.order.PlanStartAt).format("YYYY-MM-DD HH:mm")}} ~ {{ $moment(pendingInsertData.order.PlanEndAt).format("YYYY-MM-DD HH:mm") }}</div>
             <div class="info-row"><span>{{ $t('UI.工序') }}</span> {{ pendingInsertData.process?pendingInsertData.process.OperationName:'-' }}</div>
             <div class="info-row"><span>{{ $t('UI.产品名称') }}</span> {{ pendingInsertData.process?.ProductName }}</div>
             <div class="info-row"><span>{{ $t('UI.产品规格') }}</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
@@ -532,14 +532,14 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.开始日期')" prop="StartDateTime">
-                <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.开始日期')" prop="PlanStartAt">
+                <el-date-picker v-model="formData.PlanStartAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.结束日期')" prop="EndDateTime">
-                <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.结束日期')" prop="PlanEndAt">
+                <el-date-picker v-model="formData.PlanEndAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
@@ -754,10 +754,10 @@ export default {
         WorkOrderDate: [
           { required: true, message: this.$t('UI.请填写工单日期'), trigger: "change" }
         ],
-        StartDateTime: [
+        PlanStartAt: [
           { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
-        EndDateTime: [
+        PlanEndAt: [
           { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ]
       },
@@ -853,8 +853,8 @@ export default {
         let arr = []
         this.scheduledTasks.forEach(item => {
           let obj = JSON.parse(JSON.stringify(item.originalData))
-          obj.StartDateTime = item.startTime
-          obj.EndDateTime = item.endTime
+          obj.PlanStartAt = item.startTime
+          obj.PlanEndAt = item.endTime
           obj.WorkCenterId = item.lineId
           obj.WorkCenterName = WorkCenterObj[item.lineId]
           obj.AreaName = AreaWorkCenterObj[item.lineId]
@@ -871,9 +871,9 @@ export default {
             return a.WorkCenterName.localeCompare(b.WorkCenterName);
           }
 
-          // 3. 如果前两者都相同，根据 StartDateTime 正序排
+          // 3. 如果前两者都相同，根据 PlanStartAt 正序排
           // 直接将日期字符串或对象转为时间戳进行减法运算
-          return new Date(a.StartDateTime) - new Date(b.StartDateTime);
+          return new Date(a.PlanStartAt) - new Date(b.PlanStartAt);
         });
         this.tableData = arr
       }
@@ -1588,12 +1588,12 @@ export default {
 
       if (isFromSidebar) {
         // ★ 新增：不论是工单还是订单，只要父级时间大于当前时间，就标记为未来订单
-        if (parentOrder && parentOrder.StartDateTime) {
-          isFutureOrder = this.$moment(parentOrder.StartDateTime).isAfter(nowMoment, 'minute');
+        if (parentOrder && parentOrder.PlanStartAt) {
+          isFutureOrder = this.$moment(parentOrder.PlanStartAt).isAfter(nowMoment, 'minute');
         }
 
         if (item.isWorkOrder) {
-          let duration = this.$moment(parentOrder.EndDateTime).diff(this.$moment(parentOrder.StartDateTime), 'seconds');
+          let duration = this.$moment(parentOrder.PlanEndAt).diff(this.$moment(parentOrder.PlanStartAt), 'seconds');
           durationMs = duration * 1000;
         } else {
           let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
@@ -1769,13 +1769,13 @@ export default {
 
       if (isFromSidebar) {
         // ★ 核心改动：统一时间接管逻辑。如果是未来时间，无视落点，强制回退为订单/工单的计划时间
-        const parentStart = this.$moment(this.dragState.parentOrder.StartDateTime);
+        const parentStart = this.$moment(this.dragState.parentOrder.PlanStartAt);
         if (parentStart.isAfter(this.$moment(), 'minute')) {
           newStartMoment = parentStart.clone();
           newStartStr = parentStart.format('YYYY-MM-DD HH:mm:ss');
 
           if (this.isWorkOrder) {
-            newEndMoment = this.$moment(this.dragState.parentOrder.EndDateTime);
+            newEndMoment = this.$moment(this.dragState.parentOrder.PlanEndAt);
             newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');
           } else {
             // 待排订单的结束时间 = 强制的开始时间 + 自身工序所需的秒数
@@ -1833,8 +1833,8 @@ export default {
         let saveData = this.dragState.item.originalData;
         saveData.AreaId = areaId;
         saveData.WorkCenterId = lineId;
-        saveData.StartDateTime = newStartStr;
-        saveData.EndDateTime = newEndStr;
+        saveData.PlanStartAt = newStartStr;
+        saveData.PlanEndAt = newEndStr;
 
         let mapKey = saveData.WorkOrderId || task.id;
         this.changedWorkOrdersMap[mapKey] = saveData;
@@ -1853,8 +1853,8 @@ export default {
     changeUnscheduledQty() {
       let start = this.$moment(this.pendingInsertData.newStartMoment).format("YYYY-MM-DD HH:mm:ss")
       let requiredSeconds = this.pendingInsertData.inputQty * this.pendingInsertData.LaborTime + this.pendingInsertData.inputQty * this.pendingInsertData.StandardTime + this.pendingInsertData.SetupTime + this.pendingInsertData.TeardownTime
-      let EndDateTime = this.$moment(start).add(requiredSeconds, 'seconds').format("YYYY-MM-DD HH:mm:ss")
-      this.pendingInsertData.newEndStr = EndDateTime
+      let PlanEndAt = this.$moment(start).add(requiredSeconds, 'seconds').format("YYYY-MM-DD HH:mm:ss")
+      this.pendingInsertData.newEndStr = PlanEndAt
     },
     confirmInsert() {
       // 1. 弹窗必填验证 (如果是待排订单)
@@ -1918,8 +1918,8 @@ export default {
 
       // 4. 精确计算起止时间
       let start = !this.isWorkOrder ? this.$moment(this.pendingInsertData.newStartMoment).format("YYYY-MM-DD HH:mm:ss") : this.$moment(this.pendingInsertData.newStartStr).format("YYYY-MM-DD HH:mm:ss")
-      let EndDateTime = this.$moment(start).add(requiredSeconds, 'seconds').format("YYYY-MM-DD HH:mm:ss")
-      this.pendingInsertData.newEndStr = EndDateTime
+      let PlanEndAt = this.$moment(start).add(requiredSeconds, 'seconds').format("YYYY-MM-DD HH:mm:ss")
+      this.pendingInsertData.newEndStr = PlanEndAt
 
       // 5. ★ 核心：统一封装需要保存的数据 (加入判空保护，防止取值undefined报错)
       let saveData = {
@@ -1936,8 +1936,8 @@ export default {
         WorkOrderPropItem: [],
         ProductId: process ? process.ProductId : null,
         ProductModelNo: process ? process.ProductModelNo : null,
-        StartDateTime: start,
-        EndDateTime: EndDateTime,
+        PlanStartAt: start,
+        PlanEndAt: PlanEndAt,
         OpUserId: this.$store.state.UserId,
         OpDateTime: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
         Memo: ""
@@ -1965,7 +1965,7 @@ export default {
         lineId: lineId,
         orderNo: saveData.WorkOrderNo,
         startTime: start,
-        endTime: EndDateTime,
+        endTime: PlanEndAt,
         name: (process && process.OperationName) || (process && process.ProductName) || this.$t('UI.未知工序'),
         qty: Number(this.pendingInsertData.inputQty) || 0,
         status: saveData.WorkOrderStatus,
@@ -2152,8 +2152,8 @@ export default {
             task.startTime = oS; task.endTime = oE;
           } else {
             let saveData = this.resizeState.task.originalData
-            saveData.StartDateTime = this.resizeState.task.startTime
-            saveData.EndDateTime = this.resizeState.task.endTime
+            saveData.PlanStartAt = this.resizeState.task.startTime
+            saveData.PlanEndAt = this.resizeState.task.endTime
             // 不再立刻调接口，而是存入本地变量
             // this.saveWorkOrder(saveData)
             let mapKey = saveData.WorkOrderId || task.id;
@@ -2289,8 +2289,8 @@ export default {
               lineId: item.WorkCenterId,
               orderNo: item.WorkOrderNo,
               name: item.ProductName,
-              startTime: this.$moment(item.StartDateTime).format('YYYY-MM-DD HH:mm:ss'),
-              endTime: this.$moment(item.EndDateTime).format('YYYY-MM-DD HH:mm:ss'),
+              startTime: this.$moment(item.PlanStartAt).format('YYYY-MM-DD HH:mm:ss'),
+              endTime: this.$moment(item.PlanEndAt).format('YYYY-MM-DD HH:mm:ss'),
               qty: item.Qty,
               status: item.WorkOrderStatus,
               setupTime: 0,
@@ -2650,12 +2650,12 @@ export default {
           this.formData.Qty = this.formData.Qty - this.formData.ReviewedCpltQty >= 0 ? this.formData.Qty - this.formData.ReviewedCpltQty : 0
           this.formData.maxQuantity = this.formData.Qty - 1
           this.formData.WorkOrderDate = this.$moment().format("YYYY-MM-DD")
-          if (this.$moment(this.formData.StartDateTime).isBefore(this.$moment())) {//开始日期小于当前时间
-            let duration = this.$moment(this.formData.EndDateTime).diff(this.$moment(this.formData.StartDateTime), 'seconds')
+          if (this.$moment(this.formData.PlanStartAt).isBefore(this.$moment())) {//开始日期小于当前时间
+            let duration = this.$moment(this.formData.PlanEndAt).diff(this.$moment(this.formData.PlanStartAt), 'seconds')
             let newStart = this.$moment().format("YYYY-MM-DD HH:mm:00")
             let newEnd = this.$moment(newStart).add(duration, 'seconds').format("YYYY-MM-DD HH:mm:00")
-            this.formData.StartDateTime = newStart
-            this.formData.EndDateTime = newEnd
+            this.formData.PlanStartAt = newStart
+            this.formData.PlanEndAt = newEnd
           }
           var url = "/api/SystemMgmt/GetOrderNo"
           this.$http.get(url, { orderType: 1020 }).then(res1 => {
@@ -2717,11 +2717,11 @@ export default {
 
             })
 
-            doc.formData.StartDateTime = doc
-              .$moment(doc.formData.StartDateTime)
+            doc.formData.PlanStartAt = doc
+              .$moment(doc.formData.PlanStartAt)
               .format("YYYY-MM-DD HH:mm:ss");
-            doc.formData.EndDateTime = doc
-              .$moment(doc.formData.EndDateTime)
+            doc.formData.PlanEndAt = doc
+              .$moment(doc.formData.PlanEndAt)
               .format("YYYY-MM-DD HH:mm:ss");
             resolve(JSON.parse(res.data))
           } else {
@@ -2740,10 +2740,10 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (
-            this.$moment(doc.formData.StartDateTime).format(
+            this.$moment(doc.formData.PlanStartAt).format(
               "YYYY-MM-DD HH:mm:ss"
             ) >=
-            this.$moment(doc.formData.EndDateTime).format("YYYY-MM-DD HH:mm:ss")
+            this.$moment(doc.formData.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")
           ) {
             doc.$message.warning(this.$t('UI.开始日期必须小于结束日期'));
             return false;
@@ -2971,8 +2971,8 @@ export default {
             task.endTime = finalEndStr;
 
             let saveData = task.originalData;
-            saveData.StartDateTime = finalStartStr;
-            saveData.EndDateTime = finalEndStr;
+            saveData.PlanStartAt = finalStartStr;
+            saveData.PlanEndAt = finalEndStr;
 
             let mapKey = saveData.WorkOrderId || task.id;
             this.changedWorkOrdersMap[mapKey] = saveData;
@@ -3031,7 +3031,7 @@ export default {
     //         var sortFilter = {};
     //         var filters = [];
 
-    //         filters.push({ FieldName: 'StartDateTime', FieldValues: [this.$moment().format("YYYY-MM-DD HH:mm")], Operator: 'IsLessThan' })
+    //         filters.push({ FieldName: 'PlanStartAt', FieldValues: [this.$moment().format("YYYY-MM-DD HH:mm")], Operator: 'IsLessThan' })
     //         filters.push({ FieldName: 'WorkOrderStatus', FieldValues: [100, 200], Operator: 'Or' });
     //         sortFilter.filterConditions = filters;
     //         let URL = "/api/OrderMgmt/GetWorkOrderList";
@@ -3041,12 +3041,12 @@ export default {
     //             let result = JSON.parse(res.data).Collection;
     //             let arr = []
     //             result.forEach(a => {
-    //               let duration = this.$moment(a.EndDateTime).diff(this.$moment(a.StartDateTime), 'seconds')
+    //               let duration = this.$moment(a.PlanEndAt).diff(this.$moment(a.PlanStartAt), 'seconds')
     //               let newStart = this.$moment(state.value).format("YYYY-MM-DD HH:mm:ss")
     //               let newEnd = this.$moment(newStart).add(duration, 'seconds').format("YYYY-MM-DD HH:mm:ss")
 
-    //               a.StartDateTime = newStart
-    //               a.EndDateTime = newEnd
+    //               a.PlanStartAt = newStart
+    //               a.PlanEndAt = newEnd
     //               arr.push(a)
     //             })
     //             this.$http.post("/api/OrderMgmt/SaveWorkOrder", JSON.stringify(arr)).then(res1 => {

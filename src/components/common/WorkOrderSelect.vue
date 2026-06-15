@@ -38,9 +38,9 @@
           </el-table-column>
           <el-table-column :label="$t('UI.数量')" prop="Qty">
           </el-table-column>
-          <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
+          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
           </el-table-column>
-          <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
+          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHMS" width="110px">
           </el-table-column>
           <el-table-column :label="$t('UI.工单类型')" width="135">
             <template #default="{ row }">{{ getWorkOrderTypeName(row) }}</template>

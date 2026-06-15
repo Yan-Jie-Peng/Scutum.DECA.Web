@@ -87,6 +87,16 @@ const routes = [
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkOrderMgmt.vue'),
         meta: { title: 'UI.工单管理' },
       },
+      {
+        path: '/WorkInProcessMgmt',
+        component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkInProcessMgmt.vue'),
+        meta: { title: 'UI.在制品管理' },
+      },
+      {
+        path: '/FinishedGoodsMgmt',
+        component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/FinishedGoodsMgmt.vue'),
+        meta: { title: 'UI.成品管理' },
+      },
 
       {
         path: '/WorkCpltOrder',

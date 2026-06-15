@@ -41,8 +41,8 @@
           <el-table-column :label="$t('UI.产品名称')" prop="ProductName"> </el-table-column>
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
-          <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
-          <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120"> </el-table-column>
+          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
+          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         </el-table>
       </div>
 
@@ -222,8 +222,8 @@ export default {
       //           MfgOrderNo: item1.MfgOrderNo,
       //           MfgOrderTypeName: item1.MfgOrderTypeName,
       //           RoutingId: item1.RoutingId,
-      //           StartDateTime: item1.StartDateTime,
-      //           EndDateTime: item1.EndDateTime,
+      //           PlanStartAt: item1.PlanStartAt,
+      //           PlanEndAt: item1.PlanEndAt,
       //           MfgOrderDate: item1.MfgOrderDate,
       //           MfgOrderStatus: item1.MfgOrderStatus,
       //           ProductName: item2.ProductName,
