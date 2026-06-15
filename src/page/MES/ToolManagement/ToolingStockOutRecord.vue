@@ -43,13 +43,13 @@
           </el-table-column>
           <el-table-column prop="ToolingName" :label="$t('UI.工具')">
           </el-table-column>
-          <el-table-column prop="Qty" :label="$t('UI.数量')">
-          </el-table-column>
+          <!-- <el-table-column prop="Qty" :label="$t('UI.数量')">
+          </el-table-column> -->
           <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
+          <el-table-column prop="OperatedByName" :label="$t('UI.操作人')">
           </el-table-column>
-          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
+          <el-table-column prop="OperatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
@@ -96,11 +96,11 @@
               <tooling-select v-model="formData.ToolingId" :name="formData.ToolingName" :placeholder="$t('UI.请选择')"></tooling-select>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <!-- <el-col :span="24">
             <el-form-item :label="$t('UI.数量') + ':'" prop="Qty">
               <el-input-number :min="0" :controls="false" v-model="formData.Qty" :placeholder="$t('UI.输入数字')"></el-input-number>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
@@ -212,9 +212,7 @@ export default {
       }
     },
     changeStorageUnit() {
-      this.StorageUnitList = []
       this.StorageCellList = []
-      this.formData.StorageUnitId = ""
       this.formData.StorageCellId = ""
       let arr = this.StorageUnitList.filter(a => { return a.StorageUnitId == this.formData.StorageUnitId })
       if (arr.length > 0) {
@@ -381,12 +379,12 @@ export default {
           });
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
-          filters.push({ FieldName: 'OpDateTime', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
-          filters.push({ FieldName: 'OpDateTime', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
+          filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+          filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
         filters.push({
           FieldName: "ToolingStockBizType",
-          FieldValues: [1020],
+          FieldValues: [2],
           Operator: "Equals"
         });
         sortFilter.filterConditions = filters;
@@ -436,7 +434,7 @@ export default {
       this.$forceUpdate();
       this.$nextTick(function () {
         this.formData = {
-          ToolingStockBizType: 1020,
+          ToolingStockBizType: 2,
           Memo: "",
         };
         if (this.StorageZoneList.length == 1) {
@@ -487,9 +485,9 @@ export default {
             return
           }
           doc.edit_loading = true
-          doc.formData.OpUserId = doc.$store.state.UserId
-          doc.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          let url = !doc.formData.ToolingStockRecordId ? "/api/ToolingMgmt/CreateToolingStockRecord" : "/api/ToolingMgmt/UpdateToolingStockRecord"
+          doc.formData.OperatedBy = doc.$store.state.UserId
+          doc.formData.OperatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+          let url = !doc.formData.ToolingStockRecordId ? "/api/ToolingMgmt/OutboundTooling" : "/api/ToolingMgmt/OutboundTooling"
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {

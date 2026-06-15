@@ -535,5 +535,8 @@ let ModuleFunctionJson = {
   "TLM.ToolingStockOutRecord.Edit": "TLM.ToolingStockOutRecord." + Edit,
   "TLM.ToolingStockOutRecord.Delete": "TLM.ToolingStockOutRecord." + Delete,
   "TLM.ToolingStockOutRecord.View": "TLM.ToolingStockOutRecord." + View,
+
+  "TLM.ToolingSetupRecord.Add": "TLM.ToolingSetupRecord." + Add,
+  "TLM.ToolingSetupRecord.View": "TLM.ToolingSetupRecord." + View,
 }
 export default ModuleFunctionJson

@@ -44,7 +44,7 @@
                 </el-table-column>
                 <el-table-column prop="Manufacturer" :label="$t('UI.制造商')">
                 </el-table-column>
-                <el-table-column prop="MfdDate" :label="$t('UI.生产日期')" :formatter="DateTimeFormat">
+                <el-table-column prop="MfgDate" :label="$t('UI.生产日期')" :formatter="DateTimeFormat">
                 </el-table-column>
                 <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                   <template #default="{row,$index}">
@@ -67,11 +67,11 @@
 
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
-      <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
+      <el-form ref="formData" :model="formData" label-width="100px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
-            <el-form-item :label="$t('UI.工具类型') + ':'" prop="ToolingTypeName">
-              <el-select v-model="formData.ToolingTypeId" filterable clearable :placeholder="$t('UI.请选择')">
+            <el-form-item :label="$t('UI.工具类型') + ':'" prop="ToolingTypeId">
+              <el-select v-model="formData.ToolingTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="onToolingTypeChange">
                 <el-option v-for="(item, index) in ToolingTypeList" :key="index" :value="item.ToolingTypeId" :label="item.ToolingTypeName"></el-option>
               </el-select>
             </el-form-item>
@@ -93,41 +93,43 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.生产日期')" prop="MfdDate">
-              <el-date-picker v-model="formData.MfdDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
+            <el-form-item :label="$t('UI.生产日期')" prop="MfgDate">
+              <el-date-picker v-model="formData.MfgDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
               </el-date-picker>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
-            <el-form-item :label="$t('UI.长度')">
-              <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item :label="$t('UI.宽度')">
-              <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item :label="$t('UI.高度')">
-              <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="currentToolingType.HasLifetime">
-            <el-form-item :label="$t('UI.标准工作次数')">
-              <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="currentToolingType.ToolingTypeCode=='Injection Mold'||currentToolingType.ToolingTypeCode=='InjectionMold'">
-            <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
-              <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12" v-if="currentToolingType.ToolingTypeCode=='Injection Mold'||currentToolingType.ToolingTypeCode=='InjectionMold'">
-            <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
-              <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-            </el-form-item>
-          </el-col>
+          <template v-if="isInjectionMoldType">
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.长度')">
+                <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.宽度')">
+                <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.高度')">
+                <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.标准工作次数')">
+                <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
+                <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
+                <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+          </template>
           <el-col :span="12">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
@@ -152,18 +154,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.寿命管理') + ':'" prop="HasLifetime">
-              <el-switch v-model="formDataType.HasLifetime"></el-switch>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
             <el-form-item :label="$t('UI.上下模管理') + ':'" prop="NeedSetup">
               <el-switch v-model="formDataType.NeedSetup"></el-switch>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item :label="$t('UI.维保管理') + ':'" prop="NeedMaint">
-              <el-switch v-model="formDataType.NeedMaint"></el-switch>
             </el-form-item>
           </el-col>
         </el-row>
@@ -201,14 +193,22 @@ export default {
       },
       tableData: [],
       TotalCount: 0,
-      ruleForm: {
+      editVisible: false,
+      edit_loading: false,
+      dialogName: "",
+      formData: {},
+      formDataType: {},
+      formRules: {
+        ToolingTypeId: [
+          { required: true, message: this.$t('UI.请选择工具类型'), trigger: "change" }
+        ],
         ToolingCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
         ToolingName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
-        MfdDate: [
+        MfgDate: [
           { required: true, message: this.$t('UI.请填写生产日期'), trigger: "change" }
         ],
         CavityCount: [
@@ -216,14 +216,8 @@ export default {
         ],
         UsefulCavityCount: [
           { required: true, message: this.$t('UI.请填写有用穴数'), trigger: "change" }
-        ],
+        ]
       },
-      editVisible: false,
-      edit_loading: false,
-      dialogName: "",
-      formData: {},
-      formDataType: {},
-      currentToolingType: {},
       canEdit: false,
       editVisible0: false,
       importVisible: false,
@@ -231,11 +225,99 @@ export default {
   },
   components: { dialogImport },
   created() { },
-  computed: {},
+  computed: {
+    isInjectionMoldType() {
+      const type = this.ToolingTypeList.find(t => t.ToolingTypeId === this.formData.ToolingTypeId);
+      return type && type.ToolingTypeCode === 'InjectionMold';
+    },
+  },
   mounted() {
     this.getToolingTypeList()
   },
   methods: {
+    mapDtoToForm(dto) {
+      const mold = dto.InjectionMold || {};
+      return {
+        ToolingId: dto.ToolingId,
+        ToolingTypeId: dto.ToolingTypeId,
+        ToolingTypeName: dto.ToolingTypeName,
+        ToolingCode: dto.ToolingCode,
+        ToolingName: dto.ToolingName,
+        Manufacturer: dto.Manufacturer,
+        MfgDate: dto.MfgDate,
+        Memo: dto.Memo,
+        InjectionMoldId: mold.InjectionMoldId,
+        Depth: mold.Depth,
+        Width: mold.Width,
+        Height: mold.Height,
+        CavityCount: mold.CavityQty,
+        UsefulCavityCount: mold.UsefulCavityQty,
+        StandardWorkTimes: mold.StandardWorkTimes,
+        CurrentWorkTimes: mold.CurrentWorkTimes,
+      };
+    },
+    mapFormToDto(form, toolingType) {
+      const type = toolingType || this.ToolingTypeList.find(t =>
+        t.ToolingTypeId === form.ToolingTypeId || t.ToolingTypeName === form.ToolingTypeName
+      );
+      const dto = {
+        ToolingId: form.ToolingId,
+        ToolingTypeId: type.ToolingTypeId,
+        ToolingTypeName: type.ToolingTypeName,
+        ToolingCode: form.ToolingCode,
+        ToolingName: form.ToolingName,
+        Manufacturer: form.Manufacturer,
+        MfgDate: form.MfgDate,
+        Memo: form.Memo,
+      };
+      if (type && type.ToolingTypeCode === 'InjectionMold') {
+        dto.InjectionMold = {
+          InjectionMoldId: form.InjectionMoldId,
+          ToolingId: form.ToolingId,
+          Depth: form.Depth,
+          Width: form.Width,
+          Height: form.Height,
+          CavityQty: form.CavityCount,
+          UsefulCavityQty: form.UsefulCavityCount,
+          StandardWorkTimes: form.StandardWorkTimes,
+        };
+        if (form.CurrentWorkTimes != null) {
+          dto.InjectionMold.CurrentWorkTimes = form.CurrentWorkTimes;
+        }
+      }
+      return dto;
+    },
+    mapImportRowToForm(row) {
+      return {
+        ToolingTypeName: row.ToolingTypeName,
+        ToolingCode: row.ToolingCode,
+        ToolingName: row.ToolingName,
+        Manufacturer: row.Manufacturer || '',
+        MfgDate: row.MfgDate,
+        Memo: row.Memo || '',
+        Depth: row.Depth,
+        Width: row.Width,
+        Height: row.Height,
+        CavityCount: row.CavityQty,
+        UsefulCavityCount: row.UsefulCavityQty,
+        StandardWorkTimes: row.StandardWorkTimes,
+      };
+    },
+    clearInjectionMoldFields() {
+      this.formData.InjectionMoldId = undefined;
+      this.formData.Depth = undefined;
+      this.formData.Width = undefined;
+      this.formData.Height = undefined;
+      this.formData.CavityCount = undefined;
+      this.formData.UsefulCavityCount = undefined;
+      this.formData.StandardWorkTimes = undefined;
+      this.formData.CurrentWorkTimes = undefined;
+    },
+    onToolingTypeChange() {
+      if (!this.isInjectionMoldType) {
+        this.clearInjectionMoldFields();
+      }
+    },
     getToolingTypeList: function () {
       var doc = this;
       var url = "/api/ToolingMgmt/GetToolingTypeList";
@@ -376,7 +458,7 @@ export default {
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
-        doc.formData = JSON.parse(JSON.stringify(row));
+        doc.formData = doc.mapDtoToForm(row);
       });
     },
     deleteRow(index, row) {
@@ -405,7 +487,8 @@ export default {
             return
           }
           this.edit_loading = true
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
+          const payload = doc.mapFormToDto(doc.formData);
+          this.$http.post(url1, JSON.stringify(payload)).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
@@ -431,20 +514,15 @@ export default {
     },
     //添加
     handleAdd() {
-      this.currentToolingType = this.ToolingTypeList.find(a => {
-        return a.ToolingTypeId + '' == this.activeName
-      })
-      if (!this.currentToolingType) {
-        this.currentToolingType = {}
-      }
+      const activeType = this.ToolingTypeList.find(a => a.ToolingTypeId + '' == this.activeName) || {};
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false
       this.dialogName = this.$t('UI.新增')
-      this.$forceUpdate();
       this.$nextTick(function () {
         this.formData = {
-          ToolingTypeId: this.currentToolingType.ToolingTypeId,
+          ToolingTypeId: activeType.ToolingTypeId,
+          Manufacturer: "",
           Memo: "",
         };
         this.$refs.formData.resetFields();
@@ -489,13 +567,22 @@ export default {
           let obj = this.ToolingTypeList.find(a => {
             return a.ToolingTypeId == this.activeName
           })
-          var aoa = [
-            ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfdDate', 'Depth', 'Width', 'Height', 'HasLifetime', 'Memo'],
-            [this.$t('UI.工具类型'), this.$t('UI.工具编码'), this.$t('UI.工具名称'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.长度'), this.$t('UI.宽度'), this.$t('UI.高度'), this.$t('UI.标准工作次数'), this.$t('UI.备注')]
-          ];
+          const isInjectionMold = obj && obj.ToolingTypeCode === 'InjectionMold';
+          var aoa = isInjectionMold
+            ? [
+              ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfgDate', 'Depth', 'Width', 'Height', 'StandardWorkTimes', 'CavityQty', 'UsefulCavityQty', 'Memo'],
+              [this.$t('UI.工具类型'), this.$t('UI.工具编码'), this.$t('UI.工具名称'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.长度'), this.$t('UI.宽度'), this.$t('UI.高度'), this.$t('UI.标准工作次数'), this.$t('UI.穴数'), this.$t('UI.有用穴数'), this.$t('UI.备注')]
+            ]
+            : [
+              ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfgDate', 'Memo'],
+              [this.$t('UI.工具类型'), this.$t('UI.工具编码'), this.$t('UI.工具名称'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.备注')]
+            ];
 
           for (var i = 0; i < result.length; i++) {
-            let arr = [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfdDate, result[i].Depth, result[i].Width, result[i].Height, result[i].HasLifetime, result[i].Memo]
+            const mold = result[i].InjectionMold || {};
+            let arr = isInjectionMold
+              ? [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfgDate, mold.Depth, mold.Width, mold.Height, mold.StandardWorkTimes, mold.CavityQty, mold.UsefulCavityQty, result[i].Memo]
+              : [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfgDate, result[i].Memo]
             aoa.push(arr)
           }
           var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
@@ -512,14 +599,25 @@ export default {
     //导入
     submitImport(excelData) {
       var doc = this;
-      var newExcelData = [];
+      var payload = [];
       for (var i = 1; i < excelData.length; i++) {
-        newExcelData.push(excelData[i]);
+        const row = excelData[i];
+        const toolingType = doc.ToolingTypeList.find(t => t.ToolingTypeName === row.ToolingTypeName);
+        if (!toolingType) {
+          doc.$message.error('工具类型 "' + row.ToolingTypeName + '" 不存在');
+          doc.$refs.uploadExcel.clearFiles();
+          return;
+        }
+        payload.push(doc.mapFormToDto(doc.mapImportRowToForm(row), toolingType));
+      }
+      if (payload.length === 0) {
+        this.$message.warning(this.$t('UI.暂无数据'));
+        return;
       }
       var url = "/api/ToolingMgmt/CreateToolingList";
-      this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
+      this.$http.post(url, JSON.stringify(payload)).then(res => {
         if (res.status == 200) {
-          doc.$message.success("导入成功");
+          doc.$message.success(doc.$t("UI.导入成功"));
           doc.importVisible = false;
           doc.getData();
         } else {

@@ -79,6 +79,10 @@ export default {
         return ["ToolingTypeId", "ToolingCode", 'ToolingName']
       },
       type: Array
+    },
+    needSetupOnly: {
+      type: Boolean,
+      default: false
     }
 
   },
@@ -131,7 +135,9 @@ export default {
       this.$http.post("/api/ToolingMgmt/GetToolingTypeList", "{}").then(res => {
         if (res.status == 200) {
           let result = JSON.parse(res.data).Collection;
-          this.ToolingTypeList = result;
+          this.ToolingTypeList = this.needSetupOnly
+            ? result.filter(item => item.NeedSetup)
+            : result;
 
         } else {
           let str = this.resMessage(res);
@@ -176,7 +182,12 @@ export default {
         this.loading = false
         if (res.status == 200) {
           this.TotalCount = JSON.parse(res.data).TotalCount;
-          this.tableData = JSON.parse(res.data).Collection;
+          let collection = JSON.parse(res.data).Collection;
+          if (this.needSetupOnly) {
+            const typeIds = this.ToolingTypeList.map(item => item.ToolingTypeId);
+            collection = collection.filter(row => typeIds.indexOf(row.ToolingTypeId) > -1);
+          }
+          this.tableData = collection;
         } else {
           this.$message.error(doc.resMessage(res));
         }

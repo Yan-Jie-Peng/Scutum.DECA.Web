@@ -306,6 +306,11 @@ const routes = [
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingStockRecord.vue'),
       meta: { title: 'UI.工具台账' },
     },
+    {
+      path: '/ToolingSetupRecord',
+      component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingSetupRecord.vue'),
+      meta: { title: 'UI.工具上下机' },
+    },
     ]
   },
   //基础档案

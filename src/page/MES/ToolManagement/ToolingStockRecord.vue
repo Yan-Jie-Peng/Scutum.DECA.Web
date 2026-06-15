@@ -46,13 +46,13 @@
           </el-table-column>
           <el-table-column prop="ToolingName" :label="$t('UI.工具')">
           </el-table-column>
-          <el-table-column prop="Qty" :label="$t('UI.数量')">
-          </el-table-column>
+          <!-- <el-table-column prop="Qty" :label="$t('UI.数量')">
+          </el-table-column> -->
           <el-table-column prop="Memo" :label="$t('UI.备注')">
           </el-table-column>
-          <el-table-column prop="OpUserName" :label="$t('UI.操作人')">
+          <el-table-column prop="OperatedByName" :label="$t('UI.操作人')">
           </el-table-column>
-          <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
+          <el-table-column prop="OperatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
@@ -317,10 +317,6 @@ export default {
         if (res.status == 200) {
           let result = JSON.parse(res.data);
           this.ToolingStockBizTypeList = result
-          this.ToolingStockBizTypeList.forEach(item => {
-            item.Key = parseInt(item.Key)
-          })
-          this.ToolingStockBizTypeList = [{ EnumValue: 1010, DisplayName: this.$t('UI.入库') }, { EnumValue: 1020, DisplayName: this.$t('UI.出库') }]
         }
       });
     },
@@ -411,8 +407,8 @@ export default {
           });
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
-          filters.push({ FieldName: 'OpDateTime', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
-          filters.push({ FieldName: 'OpDateTime', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
+          filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
+          filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
         sortFilter.filterConditions = filters;
         this.loading = true;
@@ -512,9 +508,9 @@ export default {
             return
           }
           doc.edit_loading = true
-          doc.formData.OpUserId = doc.$store.state.UserId
-          doc.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          let url = !doc.formData.ToolingStockRecordId ? "/api/ToolingMgmt/CreateToolingStockRecord" : "/api/ToolingMgmt/UpdateToolingStockRecord"
+          doc.formData.OperatedBy = doc.$store.state.UserId
+          doc.formData.OperatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+          let url = !doc.formData.ToolingStockRecordId ? "/api/ToolingMgmt/InboundTooling" : "/api/ToolingMgmt/InboundTooling"
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {

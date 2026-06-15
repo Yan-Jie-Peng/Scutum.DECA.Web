@@ -13,6 +13,7 @@
             format="YYYY-MM"
             @change="refreshSearch"
           />
+          <el-button class="add-action-btn" :loading="sync_loading" @click="handleSync" :disabled="DisabledBtn(suffix + 'Add')">{{ $t('UI.同步') }}</el-button>
         </template>
       </SearchToolbar>
 
@@ -85,6 +86,7 @@ export default {
       suffix: 'APS.WorkingCalendar.',
       loading: false,
       save_loading: false,
+      sync_loading: false,
       calendarSelect: '',
       calendarValue: new Date(),
       calendarDayMap: {},
@@ -153,6 +155,37 @@ export default {
     refreshSearch() {
       this.calendarValue = new Date(this.$moment(this.calendarSelect).format('YYYY-MM-DD'))
       this.getWorkingCalendar()
+    },
+    handleSync() {
+      const doc = this
+      const year = this.$moment(this.calendarSelect).year()
+      const siteId = this.$store.state.defaultSiteId
+      if (!siteId) {
+        this.$message.warning(this.$t('UI.请选择工厂'))
+        return
+      }
+      this.$confirm(
+        this.$t('UI.是否立即执行同步操作？同步过程中，不可以操作页面。'),
+        this.$t('UI.提示'),
+        {
+          confirmButtonText: this.$t('UI.继续'),
+          cancelButtonText: this.$t('UI.取消'),
+          type: 'warning',
+        }
+      ).then(() => {
+        doc.sync_loading = true
+        doc.$http.post('/api/Aps/SyncCalendar?year=' + year + '&siteId=' + siteId).then(res => {
+          doc.sync_loading = false
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.同步成功'))
+            doc.getWorkingCalendar()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        }).catch(() => {
+          doc.sync_loading = false
+        })
+      }).catch(() => {})
     },
     getWorkingCalendar() {
       const startDate = this.$moment(this.calendarSelect).startOf('month').format('YYYY-MM-DD')
