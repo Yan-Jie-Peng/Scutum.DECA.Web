@@ -145,8 +145,8 @@
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" />
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
           <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
-          <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120" />
-          <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120" />
+          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
+          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
         </el-table>
       </div>
 

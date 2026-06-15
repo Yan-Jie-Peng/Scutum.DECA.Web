@@ -53,9 +53,9 @@
               <span v-else>{{ row.UnReviewedCpltQty }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="StartDateTime" :label="$t('UI.计划开始时间')" :formatter="DateTimeFormatHMS" width="150">
+          <el-table-column prop="PlanStartAt" :label="$t('UI.计划开始时间')" :formatter="DateTimeFormatHMS" width="150">
           </el-table-column>
-          <el-table-column prop="EndDateTime" :label="$t('UI.计划结束时间')" :formatter="DateTimeFormatHMS" width="150">
+          <el-table-column prop="PlanEndAt" :label="$t('UI.计划结束时间')" :formatter="DateTimeFormatHMS" width="150">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="130" align="center">
             <template #default="{row,$index}">

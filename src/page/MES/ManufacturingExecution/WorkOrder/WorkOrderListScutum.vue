@@ -88,9 +88,9 @@
             <span v-else>{{ row.UnReviewedCpltQty }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHMS" width="110px">
         </el-table-column>
 
         <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
@@ -1208,7 +1208,7 @@ export default {
           if (res.status == 200) {
             let result = JSON.parse(res.data).Collection;
             var aoa = [
-              ['WorkCenterName', 'SalesOrderNO', 'ManufacturingOrderNO', 'OrderNO', 'WorkOrderDate', 'DeliveryDate', 'WorkOrderTypeName', 'ProductCode', 'ProductName', 'ProductSpc', 'ProcessName', 'EquipmentName', 'Quantity', 'StartDateTime', 'EndDateTime'],
+              ['WorkCenterName', 'SalesOrderNO', 'ManufacturingOrderNO', 'OrderNO', 'WorkOrderDate', 'DeliveryDate', 'WorkOrderTypeName', 'ProductCode', 'ProductName', 'ProductSpc', 'ProcessName', 'EquipmentName', 'Quantity', 'PlanStartAt', 'PlanEndAt'],
               [
                 this.$t('UI.生产中心'),
                 this.$t('UI.销售订单号'),
@@ -1252,8 +1252,8 @@ export default {
                 result[i].ProcessName,
                 result[i].EquipmentName,
                 result[i].Quantity,
-                this.$moment(result[i].StartDateTime).format("YYYY-MM-DD"),
-                this.$moment(result[i].EndDateTime).format("YYYY-MM-DD"),
+                this.$moment(result[i].PlanStartAt).format("YYYY-MM-DD"),
+                this.$moment(result[i].PlanEndAt).format("YYYY-MM-DD"),
               ];
               if (this.$store.state.SystemSettingArgs && this.$store.state.SystemSettingArgs.EnableMoldManagement == true) {
                 arr.push(result[i].MoldName)
@@ -1287,7 +1287,7 @@ export default {
     InitData: function () {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "StartDateTime", Operator: "ASC" }, { FieldName: "WorkCenterName", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" },],
+        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" }, { FieldName: "WorkCenterName", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" },],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize

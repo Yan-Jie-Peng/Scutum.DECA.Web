@@ -70,8 +70,8 @@
               <span v-else>{{ row.ProdCpltQty }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.计划开始时间')" prop="StartDateTime" :formatter="DateTimeFormat" width="120" />
-          <el-table-column :label="$t('UI.计划结束时间')" prop="EndDateTime" :formatter="DateTimeFormat" width="120" />
+          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
+          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
           <el-table-column :label="$t('UI.操作')" fixed="right" width="120" align="center">
             <template #default="{row}">
               <div class="table-set-btn">
