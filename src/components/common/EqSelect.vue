@@ -117,7 +117,7 @@ export default {
   },
   methods: {
     formatEqLabel(row) {
-      return (row.EqCode || '') + ' ' + (row.EqName || '')
+      return row.EqName 
     },
     showPop() {
       if (this.disabled) {

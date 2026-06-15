@@ -3225,6 +3225,7 @@ export default {
   flex: 1;
   overflow: hidden;
   background: #f8f9fa;
+  border-radius: var(--el-table-border-radius);
 }
 .gantt-area {
   flex: 1;
@@ -3727,7 +3728,7 @@ export default {
   border: 1px solid #dcdfe6;
   color: #606266;
   padding: 5px 0;
-  border-radius: 4px;
+  border-radius:var(--el-inputs-border-radius);
   font-size: 12px;
   cursor: pointer;
   transition: 0.2s;

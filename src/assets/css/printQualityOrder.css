@@ -18,6 +18,15 @@ border-right: 2px solid #000000;
 border-bottom:  2px solid #000000;
 border: 2px solid #000000;
 border-color: #000000;
+border-radius: 0 !important;
+  }
+  .printOut .el-table--border .el-table__inner-wrapper,
+  .printOut .el-table__body-wrapper .el-table__empty-block,
+  .printOut .el-table__header-wrapper thead tr:first-child th.el-table__cell:first-child,
+  .printOut .el-table__header-wrapper thead tr:first-child th.el-table__cell:last-child,
+  .printOut .el-table__body-wrapper tbody tr:last-child td.el-table__cell:first-child,
+  .printOut .el-table__body-wrapper tbody tr:last-child td.el-table__cell:last-child {
+    border-radius: 0 !important;
   }
   .printOut  .el-table th,.printOut  .el-table td{
     border-bottom:  0.5px solid #333333;

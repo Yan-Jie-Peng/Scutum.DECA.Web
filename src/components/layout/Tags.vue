@@ -219,7 +219,7 @@ export default {
   background: #fff;
   padding: 0 5px 0 12px;
   vertical-align: middle;
-  border-radius: 4px;
+  border-radius:var(--el-inputs-border-radius);
   color: #666;
   -webkit-transition: all 0.3s ease-in;
   -moz-transition: all 0.3s ease-in;

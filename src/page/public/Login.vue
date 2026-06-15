@@ -87,7 +87,7 @@
                   <el-checkbox v-model="autoLogin" @change="changeAutoLogin" style="margin-left:15px">{{$t("UI.自动登录")}}</el-checkbox>
                 </div>
                 <!-- 账号密码登录 -->
-                <el-button v-if="!showMobile" @click="submitForm()" :loading="loading" style=" border-radius: 4px;color:#ffffff;width:100%;height:48px;">{{$t("UI.登录")}}</el-button>
+                <el-button v-if="!showMobile" @click="submitForm()" :loading="loading" style=" border-radius: 8px;color:#ffffff;width:100%;height:48px;">{{$t("UI.登录")}}</el-button>
               </div>
               <div class="registerDiv" v-if="false">
                 <span style="float:left;cursor:pointer;color: #191919;" @click="mobileLogin()" v-if="!showMobile">{{ $t('UI.手机号码登录') }}</span>
@@ -1107,7 +1107,7 @@ export default {
   position: relative;
   width: 470px;
   /* margin: -190px 0 0 -255px; */
-  border-radius: 5px;
+  border-radius: 20px;
   background: #ffffff;
   border: 1px solid #e5e8ed;
   /* box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.1); */
@@ -1184,7 +1184,7 @@ div::-webkit-scrollbar-thumb:hover {
 >>> .el-input__wrapper {
   height: 48px !important;
   line-height: 48px !important;
-  border-radius: 4px !important;
+  border-radius: 8px !important;
   border: 1px solid #dcdfe6 !important;
   padding: 0 24px;
   box-shadow: none;
