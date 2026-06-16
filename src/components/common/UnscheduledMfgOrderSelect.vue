@@ -152,7 +152,7 @@ export default {
     getMfgOrderType() {
       this.$http.post("/api/OrderMgmt/GetMfgOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.MfgOrderTypeList = result;
         } else {
           let str = this.resMessage(res);
@@ -209,7 +209,7 @@ export default {
       // this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
       //   this.loading = false
       //   if (res.status == 200) {
-      //     let data = JSON.parse(res.data)
+      //     let data = res.data
       //     let arr = []
       //     data.forEach(item1 => {
       //       item1.WorkOrderUnscheduledList = item1.WorkOrderUnscheduledList.filter(a => {
@@ -255,7 +255,7 @@ export default {
         .then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.tableData = result
           } else {
             let str = this.resMessage(res)

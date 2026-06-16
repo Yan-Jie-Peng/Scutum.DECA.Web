@@ -382,7 +382,7 @@ export default {
       enumApis.forEach((item) => {
         this.$http.post(item.url, JSON.stringify({})).then((res) => {
           if (res.status === 200) {
-            this[item.key] = JSON.parse(res.data);
+            this[item.key] = res.data;
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -393,7 +393,7 @@ export default {
     getDefectList() {
       this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify({})).then((res) => {
         if (res.status === 200) {
-          this.DefectList = JSON.parse(res.data).Collection || [];
+          this.DefectList = res.data.Collection || [];
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -423,7 +423,7 @@ export default {
       };
       return this.$http.post("/api/ProcessMgmt/GetRoutingList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
-          this.RoutingList = JSON.parse(res.data).Collection || [];
+          this.RoutingList = res.data.Collection || [];
         } else {
           this.$message.error(this.resMessage(res));
           this.RoutingList = [];
@@ -464,7 +464,7 @@ export default {
       }
       return this.$http.get("/api/ProcessMgmt/GetRoutingById", { id: row.RoutingId }).then((res) => {
         if (res.status === 200) {
-          const data = JSON.parse(res.data);
+          const data = res.data;
           row._operationList = this.flattenRoutingOperations(data.RoutingOperation || []);
         } else {
           this.$message.error(this.resMessage(res));
@@ -823,7 +823,7 @@ export default {
         this.$http.post("/api/QualityMgmt/GetControlPlanList", JSON.stringify(sortFilter)).then((res) => {
           this.loading = false;
           if (res.status === 200) {
-            const result = JSON.parse(res.data);
+            const result = res.data;
             console.log(result)
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection || [];
@@ -874,8 +874,8 @@ export default {
       const doc = this;
       this.$http.get("/api/QualityMgmt/GetControlPlanById", { id: row.ControlPlanId }).then((res) => {
         if (res.status === 200) {
-          doc.formData = JSON.parse(res.data);
-          console.log(JSON.parse(res.data))
+          doc.formData = res.data;
+          console.log(res.data)
           if (!doc.formData.ControlPlanItem) {
             doc.formData.ControlPlanItem = [];
           }

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="sidebar">
     <el-menu @select="handleSelect" :class="collapse?'sidebar-el-menu':'sidebar-el-menu sidebar-el-menu-collapse'" :default-active="onRoutes" active-text-color="var(--color-theme1)" :collapse="collapse" background-color="#f3f4f7" text-color="#575d6c" unique-opened :collapse-transition="false">
       <template v-for="(item, index) in dataList">
@@ -174,7 +174,7 @@ export default {
         }).then(res => {
           this.loading = false
           if (res.status == 200) {
-            doc.formData = JSON.parse(res.data);
+            doc.formData = res.data;
             doc.formData.ParentId = doc.formData.ParentId ? doc.formData.ParentId : ""
           }
         })
@@ -249,7 +249,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == "200") {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.FrameList = this.GetTree(result, 0)
             resolve(result)
           } else {
@@ -311,14 +311,14 @@ export default {
       // var url = '/api/SystemSetting/GetValueByName';
       // this.$http.get(url, { 'name': 'ProductionLineClassCode' }).then(res => {
       //   if (res.status == 200) {
-      //     var result = JSON.parse(res.data);
+      //     var result = res.data;
       //     this.$store.commit("setProductionLineClass", result);
       //   }
       // })
       // var url2 = '/api/SystemSetting/GetValueByName';
       // this.$http.get(url2, { 'name': 'ProductionLineTypeName' }).then(res => {
       //   if (res.status == 200) {
-      //     var result = JSON.parse(res.data);
+      //     var result = res.data;
       //     this.$store.commit("setProductionLineTypeName", result);
       //   }
       // })

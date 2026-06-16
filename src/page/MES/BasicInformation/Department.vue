@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -199,7 +199,7 @@ export default {
           .post("/api/SystemMgmt/GetUserList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data).Collection;
+              let result = res.data.Collection;
               doc.UserTableData = result;
               resolve(res)
             } else {
@@ -225,7 +225,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.DepartmentList = JSON.parse(res.data).Collection;
+          doc.DepartmentList = res.data.Collection;
         }
       });
     },
@@ -290,7 +290,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -335,7 +335,7 @@ export default {
 
         Promise.all([this.getUserListPagination(), doc.getDepartment(row.DepartmentId)]).then(([r1, r2]) => {
           if (r1.status == 200 && r2.status == 200) {
-            let result = JSON.parse(r2.data);
+            let result = r2.data;
             doc.formData = result;
             if (doc.formData.ParentId == "0") {
               doc.formData.ParentId = "";

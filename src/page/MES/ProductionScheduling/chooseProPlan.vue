@@ -285,7 +285,7 @@ export default {
       this.selectedFactors = [];
       this.$http.post("/api/Aps/getApsFactorList").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.selectedFactors = result;
         } else {
           this.$message.error(this.resMessage(res));
@@ -388,7 +388,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         doc.innerLoading1 = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           console.log(result.Collection)
           doc.dataList1 = result.Collection;
           this.TotalCount = result.TotalCount

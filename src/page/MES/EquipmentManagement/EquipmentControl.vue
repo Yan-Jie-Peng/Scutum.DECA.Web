@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div>
     <div class="container" style="padding:0">
       <el-container style="height: 100%;">
@@ -165,7 +165,7 @@ export default {
       this.$http.get("/api/EquipmentDashboard/GetEquipmentOEEs?dateTime=" + dateTime).then(res => {
         this.loadingLeft = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           result.forEach(a => {
             a.OEE = parseFloat((a.OEE * 100).toFixed(2))
           })
@@ -200,8 +200,8 @@ export default {
         this.$http.get("/api/EquipmentDashboard/GetEquipmentResumeRecord?DateTime=" + DateTime + "&EquipmentId=" + EquipmentId).then(res => {
           this.loadingRight = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
-            // console.log(JSON.parse(res.data))
+            let result = res.data
+            // console.log(res.data)
             this.sourceList = result
             // 处理原数据
             for (let i = 0, length = this.sourceList.length; i < length; i++) {

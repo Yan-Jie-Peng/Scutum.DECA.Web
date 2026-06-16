@@ -260,7 +260,7 @@ export default {
       this.$http.post(`${MM}/GetEqRepairOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -280,7 +280,7 @@ export default {
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentRepairOrder' }).then(res => {
           if (res.status == 200) {
-            this.formData.EqRepairOrderNO = JSON.parse(res.data)
+            this.formData.EqRepairOrderNO = res.data
           }
         })
         this.$refs.formData.resetFields()
@@ -305,7 +305,7 @@ export default {
           this.$message.error(this.resMessage(res))
           return
         }
-        this.formData = JSON.parse(res.data)
+        this.formData = res.data
       
       }).catch(() => { this.loadingEdit = false })
     },

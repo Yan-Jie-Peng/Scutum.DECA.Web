@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit" type="primary">{{ $t('UI.保存') }}</el-button>
@@ -871,7 +871,7 @@ export default {
       //   var url = '/api/SystemSetting/GetValueByName';
       //   this.$http.get(url, { 'name': 'ProductionLineTypeName' }).then(res => {
       //     if (res.status == 200) {
-      //       var result = JSON.parse(res.data);
+      //       var result = res.data;
       //       resolve(result)
       //     } else {
       //       resolve("")
@@ -1066,7 +1066,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.EquipmentTypeList = JSON.parse(res.data).Collection;
+          this.EquipmentTypeList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -1081,7 +1081,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.classItems = JSON.parse(res.data).Collection;
+          doc.classItems = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -1093,7 +1093,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -1172,8 +1172,8 @@ export default {
       this.$http.post(url).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
-          this.oldClass = JSON.parse(res.data).EqClassId
+          doc.formData = res.data;
+          this.oldClass = res.data.EqClassId
           // doc.formData.ClampingForces = [
           //   doc.formData.ClampingForceMin,
           //   doc.formData.ClampingForceMax
@@ -1320,7 +1320,7 @@ export default {
           //             'Content-Type': 'multipart/form-data',
           //           },
           //         })
-          //           .then(res => { resolve(JSON.parse(res.data).replace(/^\"|\"$/g, '')) })
+          //           .then(res => { resolve(res.data.replace(/^\"|\"$/g, '')) })
           //       })
           //     )
           //   })
@@ -1348,7 +1348,7 @@ export default {
           //         }
           //         doc.$message.success(doc.$t("UI.保存成功"));
           //         bus.$emit("update-equipment", EqClassId);
-          //         let result = JSON.parse(res.data)
+          //         let result = res.data
           //         doc.fileList1 = result.EquipmentManuals
           //         doc.fileList1.forEach(item => {
           //           item.name = item.FileAddress

@@ -257,7 +257,7 @@ export default {
     getMfgOrderTypeList() {
       this.$http.post('/api/OrderMgmt/GetMfgOrderTypeList', '{}').then(res => {
         if (res.status == 200) {
-          this.MfgOrderTypeList = JSON.parse(res.data).Collection || [];
+          this.MfgOrderTypeList = res.data.Collection || [];
         }
       });
     },
@@ -269,7 +269,7 @@ export default {
       };
       this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.StorageZoneList = result.Collection || result || [];
         }
       });
@@ -284,7 +284,7 @@ export default {
       };
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.AreaList = JSON.parse(res.data).Collection || [];
+          this.AreaList = res.data.Collection || [];
           if (this.AreaList.length > 0) {
             this.activeAreaId = String(this.AreaList[0].AreaId);
             this.getOrderList();
@@ -366,7 +366,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetMfgOrderList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.TotalCount = result.TotalCount;
           this.orderList = result.Collection || [];
           this.enrichProdCpltQtyForOrders();
@@ -398,7 +398,7 @@ export default {
       };
       return this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          const list = JSON.parse(res.data).Collection || [];
+          const list = res.data.Collection || [];
           return list.reduce((sum, item) => sum + (Number(item.Qty) || 0), 0);
         }
         return 0;
@@ -432,7 +432,7 @@ export default {
       };
       return this.$http.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           const list = result.Collection || [];
           return list.reduce((sum, item) => sum + (Number(item.ReviewedCpltQty) || 0), 0);
         }
@@ -535,7 +535,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then(res => {
         this.prodCpltListLoading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.prodCpltListData = result.Collection || [];
         } else {
           this.$message.error(this.resMessage(res));

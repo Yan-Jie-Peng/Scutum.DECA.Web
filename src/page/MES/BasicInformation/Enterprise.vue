@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -314,7 +314,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             if (result) {
               doc.form = result;
               if (doc.form.EnterpriseLogo != "") {
@@ -445,7 +445,7 @@ export default {
       }
       this.$http.post("/api/FactoryModel/GetSiteList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           if (result.length > 0) {
             formSite.SiteId = result[0].SiteId
             this.$http.post("/api/FactoryModel/UpdateSite", JSON.stringify(formSite)).then(res1 => {

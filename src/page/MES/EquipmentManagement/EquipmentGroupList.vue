@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
@@ -291,7 +291,7 @@ export default {
       var filter = {};
       this.$http.post(url, JSON.stringify(filter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         }
       });
     },
@@ -319,7 +319,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.EquipmentListForSelect = JSON.parse(res.data).Collection;
+          doc.EquipmentListForSelect = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -356,7 +356,7 @@ export default {
         .then(res => {
           this.loadingEquipmentList = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.EquipmentTotalCount = result.TotalCount;
             this.EquipmentListForSelect = result.Collection;
           } else {
@@ -397,7 +397,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.showSetting = true;
         if (res.status == 200) {
-          doc.EquipmentGroupList = JSON.parse(res.data).Collection;
+          doc.EquipmentGroupList = res.data.Collection;
 
         }
       });
@@ -483,8 +483,8 @@ export default {
       this.$http.get(url, { 'id': this.EquipmentGroupId }).then(res => {
         doc.loading = false;
         if (res.status == 200) {
-          doc.dataList = JSON.parse(res.data).EquipmentGroupEquipment;
-          doc.formData = JSON.parse(res.data)
+          doc.dataList = res.data.EquipmentGroupEquipment;
+          doc.formData = res.data
           // this.initEquipmentListForSelect(doc.formData.WorkCenterId)
           this.initEquipmentListForSelectPagination(doc.formData.WorkCenterId)
         } else {

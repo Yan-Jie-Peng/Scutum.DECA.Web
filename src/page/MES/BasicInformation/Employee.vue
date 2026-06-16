@@ -179,7 +179,7 @@ export default {
         .post('/api/MasterData/GetEmpStatusList', JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
-            this.EmpStatusList = JSON.parse(res.data)
+            this.EmpStatusList = res.data
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -191,7 +191,7 @@ export default {
         .post('/api/MasterData/GetEmpContractTypeList', JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
-            this.EmpContractTypeList = JSON.parse(res.data)
+            this.EmpContractTypeList = res.data
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -223,7 +223,7 @@ export default {
       }
       this.$http.post('/api/SystemMgmt/GetUserList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.UserList = JSON.parse(res.data).Collection
+          this.UserList = res.data.Collection
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -288,7 +288,7 @@ export default {
       this.$http.post('/api/MasterData/GetEmployeeList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection
         } else {
@@ -319,7 +319,7 @@ export default {
       this.editVisible = true
       doc.$http.get('/api/MasterData/GetEmployeeById', { id: row.EmplId }).then(res => {
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data)
+          doc.formData = res.data
           if (doc.formData.Memo === null || doc.formData.Memo === undefined) {
             doc.formData.Memo = ''
           }

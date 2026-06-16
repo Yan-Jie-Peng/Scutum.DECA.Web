@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <div style="display:flex;justify-content:center">
       <div style="width:400px">
@@ -339,7 +339,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loadingTable = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.EquipmentList = result
           this.EquipmentList.forEach(item => {
             item.activeName = "IO"
@@ -470,7 +470,7 @@ export default {
         this.$http.post("/api/Iot/GetDeviceById?id=" + row.DeviceId).then(res => {
           this.loadingEditSheBei = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             let arr = this.DeviceTypeList.filter(a => { return a.DeviceTypeId == result.DeviceTypeId })
             if (arr.length > 0) {
               if (arr[0].CommPortocol == "1010") {

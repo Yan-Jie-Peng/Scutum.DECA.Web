@@ -168,7 +168,7 @@ export default {
     getToolingSetupTypeList() {
       this.$http.post("/api/ToolingMgmt/GetToolingSetupTypeList").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           if (typeof result === 'string') {
             result = JSON.parse(result);
           }
@@ -191,7 +191,7 @@ export default {
       };
       return this.$http.post("/api/ToolingMgmt/GetToolingSetupRecordList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          const collection = JSON.parse(res.data).Collection || [];
+          const collection = res.data.Collection || [];
           return collection.length > 0 ? collection[0] : null;
         }
         return null;
@@ -305,7 +305,7 @@ export default {
       this.$http.post("/api/ToolingMgmt/GetToolingSetupRecordList", JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.TotalCount = result.TotalCount;
           this.tableData = result.Collection;
           this.refreshLatestStates();
@@ -353,7 +353,7 @@ export default {
       this.dialogName = this.$t('UI.查看');
       this.$http.get("/api/ToolingMgmt/GetToolingSetupRecordById", { id: row.ToolingOpRecordId }).then(res => {
         if (res.status == 200) {
-          this.formData = JSON.parse(res.data);
+          this.formData = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }

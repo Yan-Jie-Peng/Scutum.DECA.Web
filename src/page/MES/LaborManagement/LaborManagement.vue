@@ -389,7 +389,7 @@ export default {
     getShiftRunStatusList() {
       this.$http.get('/api/LaborMgmt/GetLineShiftRunStatusList').then(res => {
         if (res.status == 200) {
-          this.ShiftRunStatusList = JSON.parse(res.data) || [];
+          this.ShiftRunStatusList = res.data || [];
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -398,7 +398,7 @@ export default {
     getAreaList() {
       this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.AreaList = JSON.parse(res.data).Collection || JSON.parse(res.data);
+          this.AreaList = res.data.Collection || res.data;
           if (this.AreaList.length > 0) {
             this.activeAreaId = String(this.getAreaId(this.AreaList[0]));
             this.getData();
@@ -411,7 +411,7 @@ export default {
     getWorkShiftList() {
       this.$http.post("/api/MasterData/GetWorkShiftList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.WorkShiftList = JSON.parse(res.data).Collection || JSON.parse(res.data);
+          this.WorkShiftList = res.data.Collection || res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -420,7 +420,7 @@ export default {
     getWorkGroupList() {
       this.$http.post("/api/MasterData/GetWorkGroupList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.WorkGroupList = JSON.parse(res.data).Collection || JSON.parse(res.data);
+          this.WorkGroupList = res.data.Collection || res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -429,7 +429,7 @@ export default {
     getUserList() {
       this.$http.post("/api/SystemMgmt/GetUserList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.UserList = JSON.parse(res.data).Collection || JSON.parse(res.data);
+          this.UserList = res.data.Collection || res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -488,7 +488,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection || [];
           } else {
@@ -533,7 +533,7 @@ export default {
       this.scheduleDialogName = this.$t("UI.编辑");
       this.$http.get("/api/LaborMgmt/GetLineShiftScheduleById", { id: this.getScheduleId(row) }).then(res => {
         if (res.status == 200) {
-          this.scheduleFormData = JSON.parse(res.data);
+          this.scheduleFormData = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -549,7 +549,7 @@ export default {
       this.startVisible = true;
       this.$http.get("/api/LaborMgmt/GetLineStartRecordById", { id: recordId }).then(res => {
         if (res.status == 200) {
-          this.startFormData = JSON.parse(res.data);
+          this.startFormData = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -571,7 +571,7 @@ export default {
       this.endVisible = true;
       this.$http.get("/api/LaborMgmt/GetLineEndRecordById", { id: recordId }).then(res => {
         if (res.status == 200) {
-          this.endFormData = JSON.parse(res.data);
+          this.endFormData = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }

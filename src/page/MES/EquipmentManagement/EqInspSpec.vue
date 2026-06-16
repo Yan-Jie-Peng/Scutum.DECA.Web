@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.点检规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
@@ -341,14 +341,14 @@ export default {
     loadEqSpecStatusList() {
       this.$http.post(`${MM}/GetEqSpecStatusList`).then(res => {
         if (res.status == 200) {
-          this.EqSpecStatusList = JSON.parse(res.data) || []
+          this.EqSpecStatusList = res.data || []
         }
       })
     },
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.eqClassList = res.data.Collection || []
           this.EquipmentGroupList = this.eqClassList.map(c => ({
             EquipmentGroupId: c.EqClassId,
             EquipmentGroupName: c.EqClassName,
@@ -373,7 +373,7 @@ export default {
     loadInspCycleTypeList() {
       this.$http.post(`${MM}/GetEqMaintCycleTypeList`, JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.InspCycleTypeList = JSON.parse(res.data) || []
+          this.InspCycleTypeList = res.data || []
         }
       })
     },
@@ -384,7 +384,7 @@ export default {
     loadValueTypeList() {
       this.$http.post('/api/SystemMgmt/GetValueTypeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data) || []
+          this.ValueTypeList = res.data || []
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -576,7 +576,7 @@ export default {
       this.$http.post(`${MM}/GetEqInspSpecList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -673,7 +673,7 @@ export default {
       this.$http.get(`${MM}/GetEqInspSpecById`, { id: row.EqInspSpecId }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          const mapped = this.parseInspSpecDto(JSON.parse(res.data))
+          const mapped = this.parseInspSpecDto(res.data)
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
         } else {

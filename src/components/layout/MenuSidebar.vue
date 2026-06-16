@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="sidebar">
     <el-menu @select="handleSelect" :class="collapse?'sidebar-el-menu':'sidebar-el-menu sidebar-el-menu-collapse'" :default-active="onRoutes" active-text-color="var(--color-theme1)" :collapse="collapse" background-color="#ffffff" text-color="#575d6c" unique-opened :collapse-transition="false">
       <template v-for="(item, index) in dataList">
@@ -116,9 +116,9 @@ export default {
       Promise.all([p0, p3])
         .then(([r1, r3]) => {
 
-          let result1 = UserCode.toUpperCase() == this.$store.state.accountCodeAdminUpper ? JSON.parse(r1.data).Collection : JSON.parse(r1.data)
+          let result1 = UserCode.toUpperCase() == this.$store.state.accountCodeAdminUpper ? r1.data.Collection : r1.data
           this.$store.commit("setNav", JSON.stringify(result1));
-          // this.$store.commit("setFun", JSON.stringify(JSON.parse(r2.data).Collection));
+          // this.$store.commit("setFun", JSON.stringify(r2.data.Collection));
           this.$store.commit("setEnum", r3.data);
           this.getData()
           if (result1.length == 0) {
@@ -138,14 +138,14 @@ export default {
       // var url = '/api/SystemSetting/GetValueByName';
       // this.$http.get(url, { 'name': 'ProductionLineClassCode' }).then(res => {
       //   if (res.status == 200) {
-      //     var result = JSON.parse(res.data);
+      //     var result = res.data;
       //     this.$store.commit("setProductionLineClass", result);
       //   }
       // })
       // var url2 = '/api/SystemSetting/GetValueByName';
       // this.$http.get(url2, { 'name': 'ProductionLineTypeName' }).then(res => {
       //   if (res.status == 200) {
-      //     var result = JSON.parse(res.data);
+      //     var result = res.data;
       //     this.$store.commit("setProductionLineTypeName", result);
       //   }
       // })

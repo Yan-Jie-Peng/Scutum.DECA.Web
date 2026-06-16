@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.标准检验规程')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -400,7 +400,7 @@ export default {
       enumApis.forEach((item) => {
         this.$http.post(item.url, JSON.stringify({})).then((res) => {
           if (res.status === 200) {
-            this[item.key] = JSON.parse(res.data);
+            this[item.key] = res.data;
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -408,7 +408,7 @@ export default {
       });
       this.$http.post("/api/SystemMgmt/GetValueTypeList", JSON.stringify({})).then((res) => {
         if (res.status === 200) {
-          this.ValueTypeList = JSON.parse(res.data);
+          this.ValueTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -423,7 +423,7 @@ export default {
       };
       this.$http.post("/api/QualityMgmt/GetSamplingPlanList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
-          this.PublishedSamplingPlanList = JSON.parse(res.data).Collection || [];
+          this.PublishedSamplingPlanList = res.data.Collection || [];
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -632,7 +632,7 @@ export default {
         doc.loadingEdit = false;
         if (res.status === 200) {
           doc.CopySipId = 0;
-          const data = doc.normalizeFormDataOnLoad(JSON.parse(res.data));
+          const data = doc.normalizeFormDataOnLoad(res.data);
           delete data.SipId;
           data.SipName = (data.SipName || "") + "-COPY";
           data.SipStatus = "100";
@@ -663,7 +663,7 @@ export default {
       doc.formData = {}
       this.$http.get("/api/QualityMgmt/GetSipById", { id: row.SipId }).then((res) => {
         if (res.status === 200) {
-          doc.formData = doc.normalizeFormDataOnLoad(JSON.parse(res.data));
+          doc.formData = doc.normalizeFormDataOnLoad(res.data);
           doc.loadingEdit = false;
           doc.$nextTick(() => {
             doc.$refs.form && doc.$refs.form.clearValidate();
@@ -857,7 +857,7 @@ export default {
       this.$http.post("/api/QualityMgmt/GetSipList", JSON.stringify(sortFilter)).then((res) => {
         this.loading = false;
         if (res.status === 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.TotalCount = result.TotalCount;
           this.tableData = result.Collection || [];
         } else {

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -129,7 +129,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.dialogList = result.Collection;
             // console.log(this.dialogList)
@@ -185,7 +185,7 @@ export default {
       let doc = this
       doc.$http.post('/Api/SystemSetting/GetList', "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           let obj = result.find(a => {
             return a.KeyName == "EnableDaqMonitor"
           })
@@ -211,7 +211,7 @@ export default {
     //   var sortFilter = {};
     //   this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
     //     if (res.status == 200) {
-    //       doc.ChannelList = JSON.parse(res.data).Collection;
+    //       doc.ChannelList = res.data.Collection;
     //     }
     //   });
     // },
@@ -232,7 +232,7 @@ export default {
         .then(res => {
           this.loading0 = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             if (this.searchHostName) {
               result = result.filter(a => {
                 return a.indexOf(this.searchHostName) > -1

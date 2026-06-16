@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container container-board">
       <div class="crumbs">
@@ -173,7 +173,7 @@ export default {
     getCurrentDashboard() {
       this.$http.get('/api/Dashboard/GetDashboardById', { id: this.DashboardId }).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.DashboardBackgroundImage = result.BackgroundImage
           if (result.DashboardName) {
             this.DashboardName = result.DashboardName
@@ -213,7 +213,7 @@ export default {
       //   .then(res => {
 
       //     if (res.status == 200) {
-      //       let result = JSON.parse(res.data).Collection
+      //       let result = res.data.Collection
       //       if (result.length > 0) {
       //         let obj = result[0]
       //         this.DashboardId = obj.DashboardId
@@ -263,7 +263,7 @@ export default {
       }
       this.$http.post("/api/Dashboard/GetDashboardCardList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.allCardList = result
         } else {
           this.type = "error";

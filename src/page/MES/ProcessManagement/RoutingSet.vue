@@ -811,7 +811,7 @@ export default {
       var url = "/api/ProcessMgmt/GetRoutingScopeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.RoutingScopeList = JSON.parse(res.data);
+          this.RoutingScopeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -821,7 +821,7 @@ export default {
       var url = "/api/ProcessMgmt/GetRoutingTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.RoutingTypeList = JSON.parse(res.data);
+          this.RoutingTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -831,7 +831,7 @@ export default {
       var url = "/api/ProcessMgmt/GetWiTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.WiTypeList = JSON.parse(res.data);
+          this.WiTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -841,7 +841,7 @@ export default {
       var url = "/api/QualityMgmt/GetSipTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.SipTypeList = JSON.parse(res.data);
+          this.SipTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -869,8 +869,8 @@ export default {
           .post("/api/ToolingMgmt/GetToolingTypeList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.ToolingTypeList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.ToolingTypeList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -888,8 +888,8 @@ export default {
           .post("/api/ToolingMgmt/GetToolingList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.ToolingList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.ToolingList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -918,8 +918,8 @@ export default {
           .post("/api/FactoryModel/GetAreaList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.AreaList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.AreaList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -937,8 +937,8 @@ export default {
           .post("/api/FactoryModel/GetWorkCenterList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.WorkCenterList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.WorkCenterList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -956,7 +956,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           this.WorkUnitList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -972,7 +972,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           this.ParamList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -998,7 +998,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/ProcessMgmt/GetOperationStepList", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             result = [{ "StepName": this.$t('UI.工步1') }, { "StepName": this.$t('UI.工步2') }, { "StepName": this.$t('UI.工步3') }]
             this.OperationStepList = result
             resolve(result)
@@ -1244,7 +1244,7 @@ export default {
     getById(item) {
       this.$http.get("/api/ProcessMgmt/GetRoutingOperationById?id=" + item.OperationId).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.formDataO = result
           this.formDataO.RoutingCenterAsgmt = [{ "WorkCenterName": this.$t('UI.生产中心1') }, { "WorkCenterName": this.$t('UI.生产中心2') }]
           this.formDataO.RoutingParamAsgmt = [{ "ParamName": this.$t('UI.参数1') }, { "ParamName": this.$t('UI.参数2') }]
@@ -1447,7 +1447,7 @@ export default {
             doc.currentNode = ""
             doc.configType = ""
             if (!formData.RoutingId) {
-              doc.formDataR.RoutingId = JSON.parse(res.data)
+              doc.formDataR.RoutingId = res.data
               doc.name = this.$t('UI.编辑')
               localStorage.removeItem("Routing")
             }
@@ -1669,7 +1669,7 @@ export default {
         this.configType = "Operation"
         this.$http.get("/api/ProcessMgmt/GetRoutingOperationById?id=" + this.formDataO.OperationId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.formData = result
           } else {
             this.$message.error(doc.resMessage(res));
@@ -1685,7 +1685,7 @@ export default {
         this.configType = "Step"
         this.$http.get("/api/ProcessMgmt/GetOperationStepById?id=" + item.StepId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.formData = result
           } else {
             this.$message.error(doc.resMessage(res));
@@ -1697,7 +1697,7 @@ export default {
       let doc = this
       this.$http.get("/api/ProcessMgmt/GetRoutingById?id=" + this.formDataR.RoutingId).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.formDataR = result
           this.currentNode = this.formDataR.RoutingId
           this.configType = "Routing"

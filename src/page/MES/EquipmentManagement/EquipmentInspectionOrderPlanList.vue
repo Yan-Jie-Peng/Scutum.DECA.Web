@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -210,7 +210,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
             resolve();
-            doc.InspectionSpcList = JSON.parse(res.data).Collection;
+            doc.InspectionSpcList = res.data.Collection;
             if (type != "show") {
               doc.InspectionSpcList.forEach(a => {
                 if (a.IsDefault) {
@@ -274,7 +274,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
             this.tableData.forEach(a => {
@@ -399,7 +399,7 @@ export default {
       var url = '/api/EquipmentInspectionPlanOrder/GetById';
       this.$http.get(url, { "id": row.EquipmentInspectionPlanOrderId }).then(res => {
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           doc.InitInspectionSpcList(doc.formData.EquipmentGroupId, 'show').then(() => {
             doc.dialogLoading = false
           })

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="container">
     <div class="t-search-box" style="padding-left:5px;padding-right:5px;">
       <div class="t-search-input-box t-search-input-box-2-btn ">
@@ -345,7 +345,7 @@ export default {
         }
         this.$http.post("/api/DigitalEntity/GetDigitalEntityTypeList", JSON.stringify(filter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.DigitalEntityTypeList = result;
             if (result.length > 0) {
               this.searchData.DigitalEntityTypeId = this.DigitalEntityTypeList[0].DigitalEntityTypeId
@@ -376,7 +376,7 @@ export default {
         var url = "/api/FactoryModel/GetAreaList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = JSON.parse(res.data).Collection;
+            doc.AreaList = res.data.Collection;
             if (doc.AreaList.length > 0) {
               this.getWorkcenter().then(res => {
                 resolve()
@@ -404,7 +404,7 @@ export default {
         }
         this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
           if (res.status == 200) {
-            doc.WorkCenterList = JSON.parse(res.data).Collection;
+            doc.WorkCenterList = res.data.Collection;
             if (doc.WorkCenterList.length > 0) {
               this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
             }
@@ -470,7 +470,7 @@ export default {
     loadData(EquipmentId) {
       this.$http.post("/api/EqReport/GetProcessData?eqId=" + EquipmentId).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.DataList2 = result ? result : []
           // this.DataList2 = [{/////
           //   EquipmentParamName: this.$t('UI.参数1'),
@@ -532,7 +532,7 @@ export default {
     loadDataAlarm() {
       this.$http.post("/api/EqReport/getEqAlarmInfo?EqId=" + this.EquipmentId + "&startDateTime=" + this.AlarmDataRangeList[0] + "&endDateTime=" + this.AlarmDataRangeList[1]).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.DataList3 = result
           // this.DataList3 = [{
           //   StartTime: "2025-10-10 10:00:00",
@@ -715,7 +715,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/digitalEntity/getDigitalEntityParamTmplStructureByType?digitalEntityTypeId=" + this.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             // 设定
             let objSD = result.find(a => {
               return a.DigitalEntityParamTypeCode == this.$store.state.SheDingParentId
@@ -776,7 +776,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/DigitalEntity/GeDigitalEntityParamTmplByType?digitalEntityTypeId=" + this.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             resolve(result)
           } else {
             reject()
@@ -801,7 +801,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/DigitalEntity/getDigitalEntityParamItemByDigitalEntity?DigitalEntityId=" + this.DigitalEntityId).then(res => {
           if (res.status == 200) {
-            let result = res.data ? JSON.parse(res.data) : []
+            let result = res.data ? res.data : []
             result.forEach(item => {
               this.allTagValueGoodObj[item.ParamId] = item.TagValue
               this.ParamItemObj[item.ParamId] = true
@@ -877,7 +877,7 @@ export default {
     getAllTag() {
       this.$http.post("/api/DeviceTag/GetNewestTags", "").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           result.forEach(item => {
             if (item.Status == "Good") {
               this.allTagValueGoodObj[item.TagFullName] = item.TagValue
@@ -943,7 +943,7 @@ export default {
         this.$http.post("Api/workUnit/GetMachineListWithMonitor", JSON.stringify(sortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.TotalCount = result.TotalCount
             let result0 = result.Collection
             result0.forEach((item, index) => {
@@ -978,7 +978,7 @@ export default {
           if (res.status == 200) {
             // let data1 = [this.$t('UI.故障1'), this.$t('UI.故障2'), this.$t('UI.故障3')]///
             // res.data = JSON.stringify(data1)///
-            let result = JSON.parse(res.data)
+            let result = res.data
             if (result.length > 0) {
               item.AlarmText = result[0]
             } else {
@@ -1032,7 +1032,7 @@ export default {
         sortFilter.filterConditions = filters
         this.$http.post("/api/Equipment/getEquipmentLatestStatusByCondition", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.statusEquipmentList = result
             let Free = result.filter(a => {
               return a.EqMachineRunningStatus == '3010'

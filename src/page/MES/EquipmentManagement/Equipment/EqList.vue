@@ -590,7 +590,7 @@ export default {
       }
       this.$http.post("/api/FactoryModel/GetEqList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           //主机列表
           let arrMachine = result.filter(a => {
             return a.EqId == this.EqId
@@ -814,7 +814,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.RequestTypeList = JSON.parse(res.data).Collection;
+          doc.RequestTypeList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -901,7 +901,7 @@ export default {
             // if (this.formData.EqId) {
             //   this.getEquipmentById().then(res => {
             //     if (res.status == 200) {
-            //       let result = JSON.parse(res.data);
+            //       let result = res.data;
             //       if (this.formData.DigitalEntityTypeId != "" && this.formData.DigitalEntityTypeId != result.DigitalEntityTypeId) {
             //         this.$confirm('确定更换设备类型码?', this.$t('UI.提示'), {
             //           confirmButtonText: this.$t('UI.确定'),
@@ -930,7 +930,7 @@ export default {
           // if (this.formData.EqId) {
           //   this.getEquipmentById().then(res => {
           //     if (res.status == 200) {
-          //       let result = JSON.parse(res.data);
+          //       let result = res.data;
           //       if (this.formData.DigitalEntityTypeId != "" && this.formData.DigitalEntityTypeId != result.DigitalEntityTypeId) {
           //         this.$confirm('确定更换设备类型码?', this.$t('UI.提示'), {
           //           confirmButtonText: this.$t('UI.确定'),
@@ -1012,7 +1012,7 @@ export default {
       }
       this.$http.post("/api/Iot/GetDeviceList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.DeviceList = result.filter(a => {
             return a.IsEnable
           })
@@ -1027,7 +1027,7 @@ export default {
     getMachineTypeList() {
       this.$http.get("/api/EquipmentParamTemplate/GetMachineTypeList?language=" + this.lang).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.MachineTypeList = result
           this.MachineTypeList.forEach(item => {
             item.value = item.MachineTypeCode
@@ -1109,7 +1109,7 @@ export default {
         this.DigitalEntityParamsByDigitalEntity = []
         this.$http.post("/api/DigitalEntity/getDigitalEntityParamItemByDigitalEntity?DigitalEntityId=" + row.DigitalEntityId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.DigitalEntityParamsByDigitalEntity = result
             resolve(result)
           } else {
@@ -1125,7 +1125,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/DigitalEntity/GeDigitalEntityParamTmplByType?digitalEntityTypeId=" + row.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             if (result) {
               this.DigitalEntityParamsByType = result
             }
@@ -1143,7 +1143,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/digitalEntity/getDigitalEntityParamTmplStructureByType?digitalEntityTypeId=" + row.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.TmplStructureList = result
             resolve(result)
           } else {
@@ -1163,7 +1163,7 @@ export default {
         }
         this.$http.post("/api/Iot/GetTagList", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.DeviceTagList = result
 
 
@@ -1432,7 +1432,7 @@ export default {
       this.$http.post(url).then(res => {
         doc.loadingAdd = false;
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           doc.formData.DigitalEntityTypeId = doc.formData.DigitalEntityTypeId ? doc.formData.DigitalEntityTypeId : ""
           if (doc.formData.EqImage.length > 0) {
             doc.ImageUrl = doc.$getPathByFile(doc.formData.EqImage[0])
@@ -1576,8 +1576,8 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         doc.loading = false;
         if (res.status == 200) {
-          doc.TotalCount = JSON.parse(res.data).TotalCount;
-          let result = JSON.parse(res.data).Collection;
+          doc.TotalCount = res.data.TotalCount;
+          let result = res.data.Collection;
           // result.forEach(a => {
           //   a.EqAuxiliary.forEach(b => {
           //     let name = b.EqName.slice(0, 1)
@@ -1621,7 +1621,7 @@ export default {
       }
       this.$http.post("/api/DigitalEntity/GetDigitalEntityTypeList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.DigitalEntityTypeList = result;
 
         } else {
@@ -1659,7 +1659,7 @@ export default {
         this.$http.post("/api/EquipmentPropTmpl/GetEquipmentProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           this.loadingTab1 = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSourceType = item.EquipmentPropTemplate ? item.EquipmentPropTemplate.DataSourceType : ""
               item.ValueType = item.EquipmentPropTemplate ? item.EquipmentPropTemplate.ValueType : ""

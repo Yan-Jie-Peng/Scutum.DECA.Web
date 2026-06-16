@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div>
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -455,7 +455,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/Alarming/GetAndonAlarmSettingList", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             resolve(result)
           } else {
             this.$message.error(this.resMessage(res))
@@ -468,7 +468,7 @@ export default {
       let url = "/api/Alarming/GetAndonTypeList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.AndonTypeList = JSON.parse(res.data).Collection
+          this.AndonTypeList = res.data.Collection
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -569,7 +569,7 @@ export default {
       }
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.ParamList = JSON.parse(res.data)
+          this.ParamList = res.data
         }
         else {
           this.$message.error(doc.resMessage(res))
@@ -601,7 +601,7 @@ export default {
       var sortFilter = {}
       doc.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.EqList = result.Collection
         } else {
           let str = this.resMessage(res);
@@ -615,7 +615,7 @@ export default {
       var sortFilter = {}
       doc.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.MeterList = result.Collection
         } else {
           let str = this.resMessage(res);
@@ -678,7 +678,7 @@ export default {
       return new Promise((resolve, reject) => {
         doc.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.dialogUserList = result.Collection
             resolve()
           } else {
@@ -743,7 +743,7 @@ export default {
       return new Promise((resolve, reject) => {
         doc.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.dialogTagList = result.Collection
             resolve()
           } else {
@@ -761,7 +761,7 @@ export default {
       return new Promise((resolve, reject) => {
         doc.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.AllTagList1 = result.Collection
             resolve()
           } else {
@@ -873,7 +873,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -918,7 +918,7 @@ export default {
         var url = "/api/Alarming/GetAlarmById";
         this.$http.get(url, { id: row.AlarmId }).then((res) => {
           if (res.status == 200) {
-            this.formData = JSON.parse(res.data);
+            this.formData = res.data;
             this.formData.ParamSource = this.formData.ParamAlarmSetting.ParamSource
             this.formData.ParamSourceId = this.formData.ParamAlarmSetting.ParamSourceId
             this.formData.CompareMethod = this.formData.ParamAlarmSetting.CompareMethod
@@ -962,7 +962,7 @@ export default {
         var url = "/api/Alarming/GetAlarmById";
         this.$http.get(url, { id: row.AlarmId }).then((res) => {
           if (res.status == 200) {
-            this.formData = JSON.parse(res.data);
+            this.formData = res.data;
             this.CompareMethodList = this.AllCompareMethodList
             if (this.formData.AlarmSourceType == 1010) {
               this.formData.ParamSource = this.formData.ParamAlarmSetting.ParamSource

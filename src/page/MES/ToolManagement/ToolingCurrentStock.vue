@@ -124,7 +124,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            var result = JSON.parse(res.data).Collection;
+            var result = res.data.Collection;
             resolve(result)
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -141,7 +141,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           doc.StorageZoneList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -156,7 +156,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           doc.ToolingList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -254,7 +254,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {

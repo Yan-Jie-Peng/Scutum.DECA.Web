@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container" v-loading="loading">
       <div class="pane-layout">
@@ -196,8 +196,8 @@ export default {
         var url = "/api/Iot/GetTagTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.TagTypeList = JSON.parse(res.data);
-            resolve(JSON.parse(res.data))
+            this.TagTypeList = res.data;
+            resolve(res.data)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -220,7 +220,7 @@ export default {
         var url = "/api/Iot/GetDeviceTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.DeviceTypeList = JSON.parse(res.data).Collection;
+            this.DeviceTypeList = res.data.Collection;
             resolve()
           } else {
             this.$message.error(this.resMessage(res))
@@ -237,8 +237,8 @@ export default {
         var url = "/api/Iot/GetDeviceList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.DeviceList = JSON.parse(res.data).Collection;
-            resolve(JSON.parse(res.data).Collection)
+            this.DeviceList = res.data.Collection;
+            resolve(res.data.Collection)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -252,8 +252,8 @@ export default {
         var url = "/api/Iot/GetChannelTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.ChannelTypeList = JSON.parse(res.data);
-            resolve(JSON.parse(res.data))
+            this.ChannelTypeList = res.data;
+            resolve(res.data)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -265,7 +265,7 @@ export default {
       var url = "/api/SystemMgmt/GetValueTypeList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data);
+          this.ValueTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -291,8 +291,8 @@ export default {
           this.loading = false
           this.showSetting = true
           if (res.status == 200) {
-            doc.ChannelList = JSON.parse(res.data).Collection;
-            resolve(JSON.parse(res.data).Collection)
+            doc.ChannelList = res.data.Collection;
+            resolve(res.data.Collection)
           }
         });
       })
@@ -308,7 +308,7 @@ export default {
       var url = "/api/Iot/GetNewestTagList?deviceId=" + deviceId;
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.$store.commit("setTagValue", result)
           // result.forEach(item => {
           //   // if (item.Status == "Good") {

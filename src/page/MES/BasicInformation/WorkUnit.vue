@@ -190,7 +190,7 @@ export default {
         var filter = { type: "WorkUnitType" };
         this.$http.get(url, filter).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.WorkUnitTypeList = result
             this.WorkUnitTypeList.forEach(item => {
               item.Key = parseInt(item.Key)
@@ -206,7 +206,7 @@ export default {
           .post("/api/FactoryModel/GetWorkCenterList", JSON.stringify({}))
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.WorkCenterList = result.Collection;
               resolve()
             } else {
@@ -289,7 +289,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {

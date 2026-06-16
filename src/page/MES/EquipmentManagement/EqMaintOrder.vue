@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.保养单')" :showQuick="false" :popoverWidth="520" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
@@ -216,7 +216,7 @@ export default {
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.eqClassList = res.data.Collection || []
         }
       })
     },
@@ -251,7 +251,7 @@ export default {
       }
       this.$http.get(`${MM}/GetEqMaintSpecById`, { id: specId }).then(res => {
         if (res.status == 200) {
-          const spec = JSON.parse(res.data)
+          const spec = res.data
           this.formData.EqMaintSpecName = spec.EqMaintSpecName
           this.formData.EqMaintOrderDetail = (spec.EqMaintItem || []).map(item => ({
             EqMaintOrderDetailId: 0,
@@ -349,7 +349,7 @@ export default {
       this.$http.post(`${MM}/GetEqMaintOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -371,7 +371,7 @@ export default {
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentMaintenanceOrder' }).then(res => {
           if (res.status == 200) {
-            this.formData.OrderNO = JSON.parse(res.data)
+            this.formData.OrderNO = res.data
           }
         })
         this.$refs.formData.resetFields()
@@ -397,7 +397,7 @@ export default {
           this.$message.error(this.resMessage(res))
           return
         }
-        this.formData = JSON.parse(res.data)
+        this.formData = res.data
         if (!Array.isArray(this.formData.EqMaintOrderDetail)) {
           this.formData.EqMaintOrderDetail = []
         }
@@ -407,7 +407,7 @@ export default {
         if (!this.formData.EqClassId && this.formData.EqId) {
           const eqRes = await getEqById(this.formData.EqId)
           if (eqRes.status == 200) {
-            const eq = JSON.parse(eqRes.data)
+            const eq = eqRes.data
             if (eq.EqClassId) this.formData.EqClassId = eq.EqClassId
             if (!this.formData.EqCode) this.formData.EqCode = eq.EqCode
             if (!this.formData.EqName) this.formData.EqName = eq.EqName
@@ -417,7 +417,7 @@ export default {
         if (this.formData.EqMaintSpecId) {
           const specRes = await this.$http.get(`${MM}/GetEqMaintSpecById`, { id: this.formData.EqMaintSpecId })
           if (specRes.status == 200) {
-            this.mergeSpecFieldsToDetail(JSON.parse(specRes.data).EqMaintItem)
+            this.mergeSpecFieldsToDetail(specRes.data.EqMaintItem)
           }
         }
       }).catch(() => { this.loadingEdit = false })

@@ -134,7 +134,7 @@ export default {
     getToolingTypes() {
       this.$http.post("/api/ToolingMgmt/GetToolingTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.ToolingTypeList = this.needSetupOnly
             ? result.filter(item => item.NeedSetup)
             : result;
@@ -181,8 +181,8 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          this.TotalCount = JSON.parse(res.data).TotalCount;
-          let collection = JSON.parse(res.data).Collection;
+          this.TotalCount = res.data.TotalCount;
+          let collection = res.data.Collection;
           if (this.needSetupOnly) {
             const typeIds = this.ToolingTypeList.map(item => item.ToolingTypeId);
             collection = collection.filter(row => typeIds.indexOf(row.ToolingTypeId) > -1);

@@ -286,7 +286,7 @@ export default {
       var url = "/api/ProcessMgmt/GetRoutingScopeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.RoutingScopeList = JSON.parse(res.data);
+          this.RoutingScopeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -296,7 +296,7 @@ export default {
       var url = "/api/ProcessMgmt/GetRoutingTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.RoutingTypeList = JSON.parse(res.data);
+          this.RoutingTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -395,7 +395,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -521,7 +521,7 @@ export default {
       // this.edit_loading = false
       // this.$http.get("/api/ProcessMgmt/GetRoutingById?id=" + row.RoutingId).then(res => {
       //   if (res.status == 200) {
-      //     let result = JSON.parse(res.data)
+      //     let result = res.data
       //     this.formData = result
       //   } else {
       //     this.$message.error(doc.resMessage(res));
@@ -537,7 +537,7 @@ export default {
       // this.edit_loading = false
       // this.$http.get("/api/ProcessMgmt/GetRoutingById?id=" + row.RoutingId).then(res => {
       //   if (res.status == 200) {
-      //     let result = JSON.parse(res.data)
+      //     let result = res.data
       //     this.formData = result
       //   } else {
       //     this.$message.error(doc.resMessage(res));

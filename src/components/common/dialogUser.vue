@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <!-- 选用户 -->
   <div>
     <el-dialog :title="$t(title)" class="dialog-medium" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
@@ -134,7 +134,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         doc.innerLoading = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.TotalCount = result.TotalCount;
           doc.DataDialogList = JSON.parse(JSON.stringify(result.Collection));
 

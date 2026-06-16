@@ -53,7 +53,7 @@ export default {
       var url = "/api/SystemMgmt/GetValueTypeList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.ValueTypeList = result
         }
       });

@@ -178,7 +178,7 @@ export default {
       this.$http.post('/api/FactoryModel/GetEqList', JSON.stringify(sortFilter)).then(res => {
         this.eqLoading = false;
         if (res.status === 200) {
-          const result = typeof res.data === 'string' ? JSON.parse(res.data) : res.data;
+          const result = typeof res.data === 'string' ? res.data : res.data;
           this.eqPageList = result.Collection || [];
           this.eqTotalCount = result.TotalCount || 0;
           this.$nextTick(() => {

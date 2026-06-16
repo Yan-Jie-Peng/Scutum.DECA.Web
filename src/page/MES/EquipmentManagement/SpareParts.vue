@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -202,7 +202,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.UnitGroupList = JSON.parse(res.data).Collection;
+          doc.UnitGroupList = res.data.Collection;
         }
       });
     },
@@ -216,7 +216,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.UnitList = JSON.parse(res.data).Collection;
+          doc.UnitList = res.data.Collection;
         }
       });
     },
@@ -290,7 +290,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -331,7 +331,7 @@ export default {
       var url = '/api/SpareParts/GetById';
       this.$http.get(url, { "id": row.SparePartsId }).then(res => {
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           doc.InitUnit()
         } else {
           doc.$message.error(doc.resMessage(res));

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container" v-loading="loading">
       <!-- <el-tabs v-model="activeName">
@@ -233,8 +233,8 @@ export default {
         this.loading = false
         this.showSetting = true
         if (res.status == 200) {
-          doc.classItems = JSON.parse(res.data).Collection;
-          doc.SubtitleTypeList = JSON.parse(res.data).Collection;
+          doc.classItems = res.data.Collection;
+          doc.SubtitleTypeList = res.data.Collection;
           doc.DetailItems = JSON.parse(JSON.stringify(this.classItems))
           if (parseInt(this.activeName) >= doc.classItems.length) {
             this.activeName = (doc.classItems.length - 1).toString()

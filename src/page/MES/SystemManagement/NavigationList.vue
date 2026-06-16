@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight + 52 - 10 +'px'}" style="margin-top:0">
       <el-table :height="$store.state.maxTableHeight + 52 - 10" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" row-key="NavItemId" lazy :load="load" :indent="29" @expand-change="defaultExpandedKeys" :tree-props="{
@@ -300,7 +300,7 @@ export default {
       })
     },
     DoneMenu: function (res) {
-      var data = JSON.parse(res.data).Collection
+      var data = res.data.Collection
       this.allMenu = data
       var first1 = data
         .filter(function (a) {
@@ -416,7 +416,7 @@ export default {
         })
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.formData = result
             this.expandedkeys = []
             this.showselectnode(this.formData.ParentId)

@@ -242,7 +242,7 @@ export default {
     getWiTypeList() {
       this.$http.post('/api/ProcessMgmt/GetWiTypeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          var list = JSON.parse(res.data)
+          var list = res.data
           this.WiTypeList = list.filter(a => [1000, 2000, 3000].includes(a.EnumValue))
         } else {
           this.$message.error(this.resMessage(res))
@@ -311,7 +311,7 @@ export default {
         this.$http.post('/api/ProcessMgmt/GetSopList', JSON.stringify(sortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
-            var result = JSON.parse(res.data)
+            var result = res.data
             this.TotalCount = result.TotalCount
             this.tableData = result.Collection
           } else {
@@ -364,7 +364,7 @@ export default {
     getById(sopId, callback) {
       this.$http.get('/api/ProcessMgmt/GetSopById', { id: sopId }).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data)
+          var result = res.data
           if (!result.WorkInstruction) {
             result.WorkInstruction = []
           }

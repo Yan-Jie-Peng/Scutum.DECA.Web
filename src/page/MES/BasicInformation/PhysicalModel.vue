@@ -559,7 +559,7 @@ export default {
           .get("/api/FactoryModel/GetEnterprise")
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data)
+              let result = res.data
               this.EnterpriseForm = result
               resolve(result)
             } else {
@@ -581,8 +581,8 @@ export default {
           .post("/api/FactoryModel/GetSiteList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.SiteList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.SiteList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -600,8 +600,8 @@ export default {
           .post("/api/FactoryModel/GetAreaList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.AreaList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.AreaList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -619,8 +619,8 @@ export default {
           .post("/api/FactoryModel/GetWorkCenterList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.WorkCenterList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.WorkCenterList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -638,8 +638,8 @@ export default {
           .post("/api/FactoryModel/GetStorageZoneList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.StorageZoneList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.StorageZoneList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -657,8 +657,8 @@ export default {
           .post("/api/FactoryModel/GetWorkUnitList", JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              this.WorkUnitList = JSON.parse(res.data).Collection
-              resolve(JSON.parse(res.data).Collection)
+              this.WorkUnitList = res.data.Collection
+              resolve(res.data.Collection)
             } else {
               doc.$message.error(doc.resMessage(res));
             }
@@ -670,7 +670,7 @@ export default {
         .post("/api/FactoryModel/GetWorkCenterTypeList", JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.WorkCenterTypeList = result;
           } else {
             let str = this.resMessage(res);
@@ -760,7 +760,7 @@ export default {
             .get("/api/FactoryModel/GetEnterprise")
             .then(res => {
               if (res.status == 200) {
-                let result = JSON.parse(res.data)
+                let result = res.data
                 if (result) {
                   doc.formData = result;
                   if (doc.formData.EnterpriseLogo != "") {
@@ -969,7 +969,7 @@ export default {
       }
       this.$http.post("/api/FactoryModel/GetSiteList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           if (result.length > 0) {
             formSite.SiteId = result[0].SiteId
             this.$http.post("/api/FactoryModel/UpdateSite", JSON.stringify(formSite)).then(res1 => {

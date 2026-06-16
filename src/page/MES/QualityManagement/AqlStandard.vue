@@ -149,7 +149,7 @@ export default {
     getInspLevelList() {
       this.$http.post("/api/QualityMgmt/GetInspLevelList").then(res => {
         if (res.status === 200) {
-          this.InspLevelList = JSON.parse(res.data);
+          this.InspLevelList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -196,7 +196,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status === 200) {
-              const result = JSON.parse(res.data);
+              const result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -234,7 +234,7 @@ export default {
       const doc = this;
       this.$http.get("/api/QualityMgmt/GetAqlStandardById", { id: row.AqlStandardId }).then(res => {
         if (res.status === 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           doc.formData = result;
           doc.editVisible = true;
         } else {

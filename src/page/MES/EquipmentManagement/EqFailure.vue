@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar
@@ -125,14 +125,14 @@ export default {
     loadEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || [];
+          this.eqClassList = res.data.Collection || [];
         }
       });
     },
     loadSeverityList() {
       this.$http.post(`${MM}/GetDefectSeverityList`).then(res => {
         if (res.status == 200) {
-          this.severityList = JSON.parse(res.data) || [];
+          this.severityList = res.data || [];
         }
       });
     },
@@ -182,7 +182,7 @@ export default {
       this.$http.post(`${MM}/GetEqFailureList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.TotalCount = result.TotalCount;
           this.tableData = result.Collection;
         } else {

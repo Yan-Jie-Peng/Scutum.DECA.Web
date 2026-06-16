@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <SearchToolbar :title="$t('UI.点位列表')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
@@ -331,7 +331,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loadingTable = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.PointList = result.sort((a, b) => a.TagName.localeCompare(b.TagName));
           this.$forceUpdate()
         } else {
@@ -483,7 +483,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           this.loadingTable = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             var aoa = [
               ['DeviceName', 'TagType', 'TagName', 'TagTopic', 'TagAddress', 'Memo', 'CalcMethod', 'CalcExpression', 'ValueType', 'RwType', 'DefaultValue', 'UploadMethod'],
               [this.$t('UI.设备'), this.$t('UI.点位类型'), this.$t('UI.点位名称'), this.$t('UI.主题'), this.$t('UI.点位地址'), this.$t('UI.点位别名'), this.$t('UI.计算方法'), this.$t('UI.计算表达式'), this.$t('UI.数据类型'), this.$t('UI.读写类型'), this.$t('UI.缺省值'), this.$t('UI.上传方法')]

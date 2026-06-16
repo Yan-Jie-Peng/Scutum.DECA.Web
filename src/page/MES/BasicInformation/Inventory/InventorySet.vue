@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
@@ -708,7 +708,7 @@ export default {
       var filter = { type: "InventoryPackLevel" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.PackLevelList = result
           this.PackLevelList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -723,7 +723,7 @@ export default {
       var filter = { type: "InventoryLotMode" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.LotModeList = result
           this.LotModeList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -737,7 +737,7 @@ export default {
       var filter = { type: "InventoryGtinType" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.GtinTypeList = result
           this.GtinTypeList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -766,7 +766,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.InventoryTypeList = result;
             resolve()
           } else {
@@ -797,7 +797,7 @@ export default {
         this.$http.post("/api/InventoryPropTmpl/GetInventoryProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           this.loadingTab1 = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSourceType = item.InventoryPropTemplate ? item.InventoryPropTemplate.DataSourceType : ""
               item.ValueType = item.InventoryPropTemplate ? item.InventoryPropTemplate.ValueType : ""
@@ -948,7 +948,7 @@ export default {
       this.$http.get(url, { 'id': this.formData.InventoryId }).then(res => {
         this.loading = false
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           // this.filterInventoryTypeId = doc.formData.InventoryTypeId
           // let arr = this.InventoryTypeList.filter(a => { return a.InventoryTypeId == this.formData.InventoryTypeId })
           // if (arr.length > 0) {
@@ -1050,7 +1050,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.InventoryClassList = JSON.parse(res.data).Collection;
+          doc.InventoryClassList = res.data.Collection;
         }
       });
     },
@@ -1062,7 +1062,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.UnitGroupList = JSON.parse(res.data).Collection;
+            doc.UnitGroupList = res.data.Collection;
             resolve()
           }
         }).catch(e => {
@@ -1081,7 +1081,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.UnitList = JSON.parse(res.data).Collection;
+            doc.UnitList = res.data.Collection;
             resolve()
           }
         }).catch(e => {
@@ -1118,7 +1118,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.ColorList = JSON.parse(res.data).Collection;
+          doc.ColorList = res.data.Collection;
         }
       });
     },
@@ -1144,7 +1144,7 @@ export default {
         doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           resolve()
           if (res.status == 200) {
-            doc.WarehouseList = JSON.parse(res.data).Collection;
+            doc.WarehouseList = res.data.Collection;
           }
         }).catch(e => {
           resolve()
@@ -1165,7 +1165,7 @@ export default {
         doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           resolve()
           if (res.status == 200) {
-            doc.PositionList = JSON.parse(res.data).Collection;
+            doc.PositionList = res.data.Collection;
           }
         }).catch(e => {
           resolve()

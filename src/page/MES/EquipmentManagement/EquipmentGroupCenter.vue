@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container" v-loading="loading">
       <el-tabs v-model="activeName" type="card" v-if="classItems.length>0">
@@ -170,7 +170,7 @@ export default {
       var filter = {};
       this.$http.post(url, JSON.stringify(filter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         }
       });
     },
@@ -264,7 +264,7 @@ export default {
         this.loading = false
         this.showSetting = true
         if (res.status == 200) {
-          doc.classItems = JSON.parse(res.data).Collection;
+          doc.classItems = res.data.Collection;
           doc.DetailItems = JSON.parse(JSON.stringify(this.classItems))
         }
       });

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div>
     <div class="container">
       <div class="t-search-box">
@@ -284,7 +284,7 @@ export default {
       var url = '/api/EquipmentInspectionPlanOrder/GetById';
       this.$http.get(url, { "id": row.EquipmentInspectionPlanOrderId }).then(res => {
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           doc.InitInspectionSpcList(doc.formData.EquipmentGroupId, 'show').then(() => {
             doc.dialogLoading = false
           })
@@ -348,7 +348,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data).Collection;
+              let result = res.data.Collection;
               this.tableData = result
 
               this.tableData.forEach(a => {
@@ -492,7 +492,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.InspectionSpcList = JSON.parse(res.data).Collection;
+            doc.InspectionSpcList = res.data.Collection;
             doc.InspectionSpcList.forEach(a => {
               if (a.IsDefault) {
                 this.formData.EquipmentInspectionSpecificationId = a.EquipmentInspectionSpecificationId
@@ -517,7 +517,7 @@ export default {
       // });
       this.$http.post(url, JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          doc.EquipmentGroupList = JSON.parse(res.data).Collection;
+          doc.EquipmentGroupList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }

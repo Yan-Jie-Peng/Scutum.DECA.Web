@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div>
     <el-dialog :title="$t('UI.安灯设置策略')" v-model="innerVisible" class="dialog-mini dialog-mini-paramset" :close-on-click-modal="false" :append-to-body="false">
       <el-form ref="formAndon" :model="formDataAndon" label-width="110px" :rules="ruleFormAndon">
@@ -310,7 +310,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/Alarming/GetAndonAlarmSettingList", JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.AndonList = result
             resolve()
           } else {
@@ -322,7 +322,7 @@ export default {
     getDetail(AlarmId) {
       this.$http.get("/api/Alarming/GetAlarmById?id=" + AlarmId).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.formDataAndon = result
           if (this.formDataAndon.AlarmSourceType == 1010) {
             this.formDataAndon.EqId = this.formDataAndon.ParamAlarmSetting.ParamSourceId
@@ -380,7 +380,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.AndonTypeList = JSON.parse(res.data).Collection;
+          doc.AndonTypeList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }

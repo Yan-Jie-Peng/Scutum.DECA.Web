@@ -37,7 +37,7 @@ export default {
       var filter = { type: "ParamBizType" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.classItems = result
         }
       });
@@ -48,7 +48,7 @@ export default {
       var filter = { type: "ValueType" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.ValueTypeList = result
         }
       });

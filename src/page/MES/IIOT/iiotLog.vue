@@ -74,7 +74,7 @@ export default {
       return new Promise(resolve => {
         this.$http.get("/api/SystemMgmt/getLogLevel").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.LevelList = result
             this.LevelList.forEach(a => {
               a.Num = 0
@@ -92,7 +92,7 @@ export default {
     getData1() {
       this.$http.get("/api/SystemMgmt/getLogCategoryTree?logType=DataAcq").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           if (result.length > 0) {
             this.LogCategoryChildren = result[0].Children
 
@@ -168,8 +168,8 @@ export default {
           this.loadingAll = false
           this.loading = false
           if (res.status == 200) {
-            this.TotalCount = JSON.parse(res.data).TotalCount
-            this.dataList = JSON.parse(res.data).Collection
+            this.TotalCount = res.data.TotalCount
+            this.dataList = res.data.Collection
 
           } else {
             let str = this.resMessage(res);
@@ -212,7 +212,7 @@ export default {
         .post('/api/SystemMgmt/GetDataAcqlogList', JSON.stringify(sortFilter))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.dataAll = result
             this.LevelList.forEach(a => {
               let arr = result.filter(b => {

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -142,7 +142,7 @@ export default {
       var filter = { type: "SipType" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.SipTypeList = result
           this.SipTypeList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -218,7 +218,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -259,7 +259,7 @@ export default {
       var url = "/api/QualityMgmt/GetSipBizTypeById";
       this.$http.get(url, { id: row.SipBizTypeId }).then(res => {
         if (res.status == 200) {
-          this.formData = JSON.parse(res.data)
+          this.formData = res.data
         }
       })
     },

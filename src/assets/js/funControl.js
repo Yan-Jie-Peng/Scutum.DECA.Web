@@ -1,4 +1,4 @@
-﻿import store from '../../store'
+import store from '../../store'
 import http from '../../api/index.js'//ims
 import router from "../../router";
 import { createApp } from 'vue'
@@ -110,7 +110,7 @@ export default Vue => {
           // http.get("/api/Acl/GetFunctionItem", {
           //   visitorId: store.state.UserId
           // }).then(res => {
-          //   store.commit("setFun", JSON.parse(res.data));
+          //   store.commit("setFun", res.data);
           //   resolve()
           // })
         }

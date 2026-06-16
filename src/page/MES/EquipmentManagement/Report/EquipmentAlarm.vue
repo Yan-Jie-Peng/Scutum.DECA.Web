@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="container" v-loading="loading">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn " style="display:flex;justify-content: space-between;">
@@ -121,7 +121,7 @@ export default {
       var filter = {};
       this.$http.post(url, JSON.stringify(filter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         }
       });
     },
@@ -131,7 +131,7 @@ export default {
       return new Promise(resolve => {
         doc.$http.post("/api/FactoryModel/GetEqList", JSON.stringify(filters)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.EquipmentList = result
             resolve(res)
           } else {
@@ -183,7 +183,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             // console.log(result)
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection

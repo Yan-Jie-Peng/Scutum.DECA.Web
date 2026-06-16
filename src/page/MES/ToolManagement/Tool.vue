@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.工具档案')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
@@ -328,7 +328,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.ToolingTypeList = JSON.parse(res.data).Collection;
+          doc.ToolingTypeList = res.data.Collection;
           if (doc.ToolingTypeList.length > 0) {
             doc.activeName = doc.ToolingTypeList[0].ToolingTypeId + ""
             this.clickTab()
@@ -433,7 +433,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -562,7 +562,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           // ToolingTypeList activeName
           let obj = this.ToolingTypeList.find(a => {
             return a.ToolingTypeId == this.activeName

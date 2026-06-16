@@ -533,7 +533,7 @@ export default {
     getWorkOrderTypes() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          this.WorkOrderTypeList = JSON.parse(res.data);
+          this.WorkOrderTypeList = res.data;
 
         } else {
           let str = this.resMessage(res);
@@ -616,7 +616,7 @@ export default {
           this.OperationList = []
           return []
         }
-        const routingList = JSON.parse(res.data).Collection || []
+        const routingList = res.data.Collection || []
         const routing = routingList.find(a => a.RoutingId == routingId)
         if (!routing) {
           this.OperationList = []
@@ -624,7 +624,7 @@ export default {
         }
         return this.$http.get('/api/ProcessMgmt/GetRoutingById?id=' + routing.RoutingId).then(res2 => {
           if (res2.status == 200) {
-            const data = JSON.parse(res2.data)
+            const data = res2.data
             this.OperationList = this.flattenRoutingOperations(data.RoutingOperation || [])
           } else {
             this.$message.error(this.resMessage(res2))
@@ -659,7 +659,7 @@ export default {
         this.$http.post("/api/WorkOrderPropTmpl/GetWorkOrderProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           this.loadingTab1 = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSourceType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.DataSourceType : ""
               item.ValueType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.ValueType : ""
@@ -792,7 +792,7 @@ export default {
       // doc.$http.get(url, { id: row.WorkOrderId }).then(res => {
       //   if (res.status == 200) {
       //     this.dialogLoading = false
-      //     let result = JSON.parse(res.data)
+      //     let result = res.data
       //     doc.formDataEquipment = result;
       //     if (doc.formDataEquipment.WorkOrderEquipment.length > 0) {
       //       doc.formDataEquipment.EquipmentId = doc.formDataEquipment.WorkOrderEquipment[0].EquipmentId
@@ -800,7 +800,7 @@ export default {
 
       //     doc.$http.get("/api/ProcessSegment/GetById", { id: this.formDataEquipment.ProcessSegmentId }).then((res) => {
       //       if (res.status == 200) {
-      //         let result = JSON.parse(res.data);
+      //         let result = res.data;
       //         if (result.ProcessSegmentProductionEquipment.length > 0) {
       //           doc.EquipmentList = result.ProcessSegmentProductionEquipment
       //         } else {
@@ -830,7 +830,7 @@ export default {
       } else {
         doc.$http.get(url, { id: row.ProcessId }).then((res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             if (result.ProcessMold.length > 0) {
               this.MoldList = result.ProcessMold
             } else {
@@ -843,14 +843,14 @@ export default {
       // doc.$http.get(url, { id: row.WorkOrderId }).then(res => {
       //   if (res.status == 200) {
       //     this.dialogLoading = false
-      //     let result = JSON.parse(res.data)
+      //     let result = res.data
       //     doc.formDataChangeMold = result;
       //     if (doc.formDataChangeMold.WorkOrderMold.length > 0) {
       //       doc.formDataChangeMold.MoldId = doc.formDataChangeMold.WorkOrderMold[0].MoldId
       //     }
       //     doc.$http.get("/api/ProcessSegment/GetById", { id: this.formDataChangeMold.ProcessSegmentId }).then((res) => {
       //       if (res.status == 200) {
-      //         let result = JSON.parse(res.data);
+      //         let result = res.data;
       //         if (result.ProcessSegmentProductionMold.length > 0) {
       //           doc.MoldList = result.ProcessSegmentProductionMold
       //         } else {
@@ -942,7 +942,7 @@ export default {
         var url = "/api/Process/GetProcessById";
         doc.$http.get(url, { id: row.ProcessId }).then((res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             if (result.ProcessEquipment.length > 0) {
               this.EquipmentList = result.ProcessEquipment
             } else {
@@ -963,7 +963,7 @@ export default {
       // doc.$http.get(url, { id: row.WorkOrderId }).then(res => {
       //   if (res.status == 200) {
       //     this.dialogLoading = false
-      //     let result = JSON.parse(res.data)
+      //     let result = res.data
       //     doc.formDataEquipAndMold = result;
       //     if (doc.formDataEquipAndMold.WorkOrderEquipment.length > 0) {
       //       doc.formDataEquipAndMold.EquipmentId = doc.formDataEquipAndMold.WorkOrderEquipment[0].EquipmentId
@@ -973,7 +973,7 @@ export default {
       //     }
       //     doc.$http.get("/api/ProcessSegment/GetById", { id: this.formDataEquipAndMold.ProcessSegmentId }).then((res) => {
       //       if (res.status == 200) {
-      //         let result = JSON.parse(res.data);
+      //         let result = res.data;
       //         if (result.ProcessSegmentProductionMold.length > 0) {
       //           doc.MoldList = result.ProcessSegmentProductionMold
       //         } else {
@@ -1171,7 +1171,7 @@ export default {
       this.getOperationList()
       this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: 1020 }).then(res => {
         if (res.status == 200) {
-          this.formData.WorkOrderNo = JSON.parse(res.data)
+          this.formData.WorkOrderNo = res.data
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -1203,7 +1203,7 @@ export default {
       var url = "/api/SystemMgmt/GetOrderNo";
       this.$http.get(url, { orderType: 1020 }).then(res => {
         if (res.status == 200) {
-          this.formData.WorkOrderNo = JSON.parse(res.data);
+          this.formData.WorkOrderNo = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -1238,7 +1238,7 @@ export default {
         var url = "/api/SystemMgmt/GetOrderNo"
         this.$http.get(url, { orderType: 1020 }).then(res1 => {
           if (res1.status == 200) {
-            let OrderNO = JSON.parse(res1.data);
+            let OrderNO = res1.data;
             this.formData.WorkOrderNo = OrderNO
           } else {
             this.$message.error(this.resMessage(res1));
@@ -1275,7 +1275,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.OrderProcessingRecord = JSON.parse(res.data).Collection;
+          doc.OrderProcessingRecord = res.data.Collection;
         }
       });
     },
@@ -1308,7 +1308,7 @@ export default {
           this.loadingEdit = false
           if (res.status == 200) {
             this.dialogLoading = false
-            let data = JSON.parse(res.data)
+            let data = res.data
             doc.formData = data;
             this.getOperationList()
             if (!doc.formData.AreaId) {
@@ -1343,7 +1343,7 @@ export default {
             doc.formData.EndDateTime = doc
               .$moment(doc.formData.EndDateTime)
               .format("YYYY-MM-DD HH:mm:ss");
-            resolve(JSON.parse(res.data))
+            resolve(res.data)
           } else {
             this.canEdit = false
             this.$refs.form.resetFields()
@@ -1497,7 +1497,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = JSON.parse(res.data).Collection;
+            doc.AreaList = res.data.Collection;
             resolve()
           }
         });
@@ -1511,7 +1511,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
 
         }
       });

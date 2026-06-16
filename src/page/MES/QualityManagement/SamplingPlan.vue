@@ -303,7 +303,7 @@ export default {
     getInspLevelList() {
       this.$http.post("/api/QualityMgmt/GetInspLevelList").then((res) => {
         if (res.status === 200) {
-          this.InspLevelList = JSON.parse(res.data);
+          this.InspLevelList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -357,7 +357,7 @@ export default {
           .then((res) => {
             this.loading = false;
             if (res.status === 200) {
-              const result = JSON.parse(res.data);
+              const result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection || [];
             } else {
@@ -403,7 +403,7 @@ export default {
       this.$http.get("/api/QualityMgmt/GetSamplingPlanById", { id: row.SamplingPlanId }).then((res) => {
         this.loadingEdit = false
         if (res.status === 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           if (!result.SamplingPlanDetail) {
             result.SamplingPlanDetail = [];
           }

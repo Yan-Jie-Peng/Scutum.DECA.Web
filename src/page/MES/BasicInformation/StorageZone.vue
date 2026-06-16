@@ -147,7 +147,7 @@ export default {
         .post("/api/FactoryModel/GetAreaList", JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.AreaList = result.Collection;
           } else {
             let str = this.resMessage(res);
@@ -225,7 +225,7 @@ export default {
         this.$http.post("/api/FactoryModel/GetStorageZoneList", JSON.stringify(sortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {

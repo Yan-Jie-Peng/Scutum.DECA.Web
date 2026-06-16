@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="container" v-dialogDrag>
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
@@ -348,7 +348,7 @@ export default {
       })
     },
     DoneMenu: function (res) {
-      var data = JSON.parse(res.data).Collection
+      var data = res.data.Collection
       this.allMenu = data
       var first = data
         .filter(function (a) {
@@ -448,7 +448,7 @@ export default {
         })
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.formData = result
             this.expandedkeys = []
             this.showselectnode(this.formData.ParentId)

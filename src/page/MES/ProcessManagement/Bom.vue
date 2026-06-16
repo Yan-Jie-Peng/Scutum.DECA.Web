@@ -831,7 +831,7 @@ export default {
       var url = "/api/ProcessMgmt/GetToleranceCtlTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.ToleranceCtlTypeList = result
         }
       });
@@ -841,7 +841,7 @@ export default {
       var url = "/api/ProcessMgmt/GetProductTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.ProductTypeList = result
         }
       });
@@ -859,7 +859,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
           this.loadingInventory = false;
           if (res.status == 200) {
-            doc.InventoryList = JSON.parse(res.data).Collection;
+            doc.InventoryList = res.data.Collection;
             resolve();
           } else {
             reject();
@@ -884,7 +884,7 @@ export default {
           doc.loadingDialogInventory = false;
           if (res.status == 200) {
             this.loadingInventory2 = false;
-            doc.InventoryList2 = JSON.parse(res.data).Collection;
+            doc.InventoryList2 = res.data.Collection;
             resolve();
           }
         });
@@ -1135,7 +1135,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -1288,7 +1288,7 @@ export default {
       });
       this.$http.get("/api/ProcessMgmt/GetBomById?id=" + BomId).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.formData = result
           let expand = []
           this.formData.BomComponent.forEach(item => {
@@ -1370,7 +1370,7 @@ export default {
               if (!doc.formData.BomId) {//新增
                 doc.searchData.PageIndex = 1;
                 doc.getData();
-                // doc.getByID(JSON.parse(res.data));
+                // doc.getByID(res.data);
               } else {
                 doc.getData();
                 // doc.getByID(this.formData.BomId);

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container" v-loading="loading">
       <div class="t-search-input-box t-search-input-box-3-btn ">
@@ -121,7 +121,7 @@ export default {
       return new Promise(resolve => {
         doc.$http.post("/api/Equipment/GetList", JSON.stringify(filters)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.EquipmentList = result
             resolve(res)
           } else {
@@ -154,7 +154,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/EquipmentType/GetList", "{}").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.EquipmentTypeList = result;
             if (result.length > 0) {
               this.searchData.EquipmentTypeId = this.EquipmentTypeList[0].EquipmentTypeId
@@ -176,7 +176,7 @@ export default {
         var filter = {};
         this.$http.post(url, JSON.stringify(filter)).then(res => {
           if (res.status == 200) {
-            doc.WorkCenterList = JSON.parse(res.data).Collection;
+            doc.WorkCenterList = res.data.Collection;
             if (doc.WorkCenterList.length > 0) {
               this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
             }
@@ -303,9 +303,9 @@ export default {
             result = []
           } else {
             if (this.searchData.EquipmentId) {
-              result = [JSON.parse(res.data)]
+              result = [res.data]
             } else {
-              result = JSON.parse(res.data)
+              result = res.data
             }
           }
 

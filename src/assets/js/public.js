@@ -1,4 +1,4 @@
-﻿
+
 import moment from 'moment'//导入文件 
 import hex_md5 from "md5";
 import store from '../../store'
@@ -54,7 +54,7 @@ export function uploadAttachment(file, source) {
     })
       .then(res => {
         if (res.status == 200) {
-          let data = JSON.parse(res.data).replace(/^\"|\"$/g, '');
+          let data = res.data.replace(/^\"|\"$/g, '');
           resolve(data)
         } else {
           reject()
@@ -297,10 +297,13 @@ export function resMessage(message) {
       return this.$t(message.msgContent)
     }
     else if (message.msgInnerContent) {
-      return this.$t(message.msgContent)
+      return this.$t(message.msgInnerContent)
     }
-    else if (message.exMsg) {
-      return this.$t(message.exMsg)
+    else if (message.exMsg || message.ExMsg) {
+      return this.$t(message.exMsg || message.ExMsg)
+    }
+    else if (message.exInnerMsg || message.ExInnerMsg) {
+      return this.$t(message.exInnerMsg || message.ExInnerMsg)
     }
     else {
       return this.$t(message)
@@ -329,7 +332,7 @@ export function getLoginSuccessInfo() {
         sortFilter2.filterConditions.push({ FieldName: 'IsVisible', FieldValues: [true], Operator: 'Equals' })
         doc.$http.post(url, JSON.stringify(sortFilter2)).then(r1 => {
           if (r1.status == 200) {
-            let result1 = doc.$store.state.UserCode.indexOf(doc.$store.state.accountCodeAdmin) > -1 ? JSON.parse(r1.data).Collection : JSON.parse(r1.data)
+            let result1 = doc.$store.state.UserCode.indexOf(doc.$store.state.accountCodeAdmin) > -1 ? r1.data.Collection : r1.data
             doc.$store.commit("setNav", JSON.stringify(result1));
             if (result1.length == 0) {
               reject1()
@@ -356,7 +359,7 @@ export function getLoginSuccessInfo() {
         resolve1()
         // doc.$http.post('/Api/SystemSetting/GetList', "{}").then(res => {
         //   if (res.status == 200) {
-        //     let result = JSON.parse(res.data).Collection
+        //     let result = res.data.Collection
         //     let obj = {}
         //     result.forEach(item => {
         //       let value = item.KeyValue.toLowerCase() == "true" ? true : item.KeyValue.toLowerCase() == "false" ? false : item.KeyValue
@@ -375,7 +378,7 @@ export function getLoginSuccessInfo() {
       return new Promise((resolve1, reject1) => {
         doc.$http.get("/api/SystemMgmt/GetSystemFunctionPermission?visitorType=User&&visitorId=" + doc.$store.state.UserId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             let obj = {}
             result.forEach(item => {
               obj[item.SystemModuleCode + "." + item.SystemFunctionCode + "." + item.SystemRightCode] = true
@@ -410,7 +413,7 @@ export function loginUser(username, password, needMd5) {//needMd5是否需要md5
       )
       .then(res => {
         if (res.status == 200) {
-          var info = JSON.parse(res.data);
+          var info = res.data;
           //缓存数据
           this.$store.commit("setUserId", info.UserId);
           this.$store.commit("setUserCode", info.UserCode);
@@ -425,7 +428,7 @@ export function loginUser(username, password, needMd5) {//needMd5是否需要md5
           if (doc.$store.state.defaultSiteId) {
             doc.$http.post("/api/FactoryModel/GetSiteList", "{}").then(res1 => {
               if (res1.status == 200) {
-                let result = JSON.parse(res1.data).Collection
+                let result = res1.data.Collection
                 let obj = result.find(a => {//判断原来选的工厂是否还存在
                   return a.SiteId == doc.$store.state.defaultSiteId
                 })
@@ -456,7 +459,7 @@ export function loginUser(username, password, needMd5) {//needMd5是否需要md5
           //   return new Promise((resolve1, reject1) => {
           //     doc.$http.post("/api/server/getLicenseInfo").then(res0 => {
           //       if (res0.status == 200) {
-          //         if (res0.data && JSON.parse(res0.data).LicenseId) {
+          //         if (res0.data && res0.data.LicenseId) {
           //           resolve1()
           //         } else {
           //           doc.$router.replace("/LicenseImport")

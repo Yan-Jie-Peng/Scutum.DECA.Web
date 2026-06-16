@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.班组')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -299,7 +299,7 @@ export default {
     getUserList() {
       this.$http.post("/api/SystemMgmt/GetUserList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.UserList = result;
           let arr = [];
           result.forEach(item => {
@@ -343,7 +343,7 @@ export default {
         .post("/api/SystemMgmt/GetUserList", JSON.stringify(sortFilter))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.UserTotalCount = result.TotalCount;
             let arr = [];
             result.Collection.forEach(item => {
@@ -379,7 +379,7 @@ export default {
       var filter = {};
       this.$http.post(url, JSON.stringify(filter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         }
       });
     },
@@ -444,7 +444,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -495,7 +495,7 @@ export default {
         })
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.WorkGroupUser = result.WorkGroupUser;
             this.checkList = result.WorkGroupUser;
             this.checkList.forEach(item => {

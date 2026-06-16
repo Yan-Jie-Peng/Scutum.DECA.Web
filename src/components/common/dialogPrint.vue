@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div>
     <!-- 打印弹出框 -->
     <el-dialog :title="$t('UI.选择打印模板')" v-model="innerVisible" class="dialog-mini" :close-on-click-modal="false" :append-to-body="false">
@@ -91,7 +91,7 @@ export default {
     getTemplate() {
       this.$http.post("/api/ReportTemplate/GetSortedList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.templateList = result
         }
       })
@@ -133,7 +133,7 @@ export default {
       return new Promise(resolve => {
         this.$http.get(url).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.printData = result
             resolve()
           }

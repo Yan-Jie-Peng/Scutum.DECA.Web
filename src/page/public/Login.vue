@@ -640,7 +640,7 @@ export default {
 
       this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           //授权下载获取EnterpriseId
           if (n == 1 && result) {
             this.EnterpriseInfo = result
@@ -721,7 +721,7 @@ export default {
           .post('/api/FactoryModel/GetSiteList', JSON.stringify(sortFilter))
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data).Collection
+              let result = res.data.Collection
               this.siteList = result
               resolve()
             } else {
@@ -750,7 +750,7 @@ export default {
                   // this.$store.dispatch("getLicense").then(() => {
                   this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
                     if (res.status == 200) {
-                      let result = JSON.parse(res.data)
+                      let result = res.data
                       this.EnterpriseInfo = result
                       //EMS版本建完企业同步建工厂
                       if (this.$store.state.currentProductEdition == 4) {
@@ -938,7 +938,7 @@ export default {
       var url = "/api/DeviceTag/GetNewestTags";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.$store.commit("setTagValue", result)
           // result.forEach(item => {
           //   // if (item.Status == "Good") {

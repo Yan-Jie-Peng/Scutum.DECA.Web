@@ -994,7 +994,7 @@ export default {
         var url = "/api/SystemMgmt/GetOrderNo";
         this.$http.get(url, { orderType: 1020 }).then(res => {
           if (res.status == 200) {
-            resolve(JSON.parse(res.data))
+            resolve(res.data)
           }
         });
       })
@@ -1025,7 +1025,7 @@ export default {
     getWorkOrderTypes() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          this.WorkOrderTypeList = JSON.parse(res.data);
+          this.WorkOrderTypeList = res.data;
 
         } else {
           let str = this.resMessage(res);
@@ -1160,7 +1160,7 @@ export default {
       this.$http.post("/api/Aps/GetUnscheduledMfgOrder", JSON.stringify(sortFilter)).then(res => {
         this.loading1 = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           let arr = []
           result.forEach(item => {
             item.WorkOrderUnscheduledList = item.WorkOrderUnscheduledList.filter(a => {
@@ -1192,7 +1192,7 @@ export default {
       this.$http.post(URL).then(res => {
         this.loadingWorkOrder = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           result.forEach(a => {
             a.LaborTotalTime = a.LaborTime * a.UnscheduledQty
             a.StandardTotalTime = a.StandardTime * a.UnscheduledQty
@@ -2247,7 +2247,7 @@ export default {
         this.selectedFactorsOrder = [];
         this.$http.post("/api/Aps/getApsFactorList").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.scheduleFactors = result.map(item => {
               return {
                 id: item.EnumValue,
@@ -2279,7 +2279,7 @@ export default {
       this.$http.post(URL, JSON.stringify(sortFilter)).then(res => {
         this.loadingGantt = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection.filter(a => {
+          let result = res.data.Collection.filter(a => {
             return a.WorkCenterId && a.Qty != 0
           })
           let arr0 = [];
@@ -2337,7 +2337,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            resolve(JSON.parse(res.data).Collection);
+            resolve(res.data.Collection);
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -2352,8 +2352,8 @@ export default {
         };
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.WorkCenterList = JSON.parse(res.data).Collection
-            resolve(JSON.parse(res.data).Collection);
+            this.WorkCenterList = res.data.Collection
+            resolve(res.data.Collection);
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -2660,7 +2660,7 @@ export default {
           var url = "/api/SystemMgmt/GetOrderNo"
           this.$http.get(url, { orderType: 1020 }).then(res1 => {
             if (res1.status == 200) {
-              let OrderNO = JSON.parse(res1.data);
+              let OrderNO = res1.data;
               this.formData.WorkOrderNo = OrderNO
             } else {
               this.$message.error(this.resMessage(res1));
@@ -2688,7 +2688,7 @@ export default {
           this.loadingEdit = false
           if (res.status == 200) {
             this.dialogLoading = false
-            let data = JSON.parse(res.data)
+            let data = res.data
             doc.formData = data;
             this.getOperationList()
             if (!doc.formData.AreaId) {
@@ -2723,7 +2723,7 @@ export default {
             doc.formData.PlanEndAt = doc
               .$moment(doc.formData.PlanEndAt)
               .format("YYYY-MM-DD HH:mm:ss");
-            resolve(JSON.parse(res.data))
+            resolve(res.data)
           } else {
             this.canEdit = false
             this.$refs.form.resetFields()
@@ -2814,7 +2814,7 @@ export default {
         this.$http.post("/api/WorkOrderPropTmpl/GetWorkOrderProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           this.loadingTab1 = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSourceType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.DataSourceType : ""
               item.ValueType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.ValueType : ""
@@ -2833,7 +2833,7 @@ export default {
     getOperationList() {
       this.$http.post("/api/ProcessMgmt/getRoutingOperationList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.OperationList = result
         } else {
           let str = this.resMessage(res);
@@ -3038,7 +3038,7 @@ export default {
     //         this.loadingGantt = true
     //         this.$http.post(URL, JSON.stringify(sortFilter)).then(res => {
     //           if (res.status == 200) {
-    //             let result = JSON.parse(res.data).Collection;
+    //             let result = res.data.Collection;
     //             let arr = []
     //             result.forEach(a => {
     //               let duration = this.$moment(a.PlanEndAt).diff(this.$moment(a.PlanStartAt), 'seconds')

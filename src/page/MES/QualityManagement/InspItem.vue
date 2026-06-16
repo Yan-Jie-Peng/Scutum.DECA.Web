@@ -225,7 +225,7 @@ export default {
     getInspDefectList() {
       this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.InspDefectList = JSON.parse(res.data).Collection;
+          this.InspDefectList = res.data.Collection;
           this.dialogInspDefectList = JSON.parse(JSON.stringify(this.InspDefectList));
         } else {
           this.$message.error(this.resMessage(res));
@@ -250,7 +250,7 @@ export default {
     getInspItemTypeList() {
       this.$http.post("/api/QualityMgmt/GetInspItemTypeList").then(res => {
         if (res.status == 200) {
-          this.InspItemTypeList = JSON.parse(res.data);
+          this.InspItemTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -259,7 +259,7 @@ export default {
     getValueTypeList() {
       this.$http.post("/api/QualityMgmt/GetInspValueTypeList").then(res => {
         if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data);
+          this.ValueTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -320,7 +320,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -361,7 +361,7 @@ export default {
       doc.edit_loading = false
       this.$http.get("/api/QualityMgmt/GetInspItemById", { id: row.InspItemId }).then(res => {
         if (res.status == 200) {
-          doc.formData = JSON.parse(res.data);
+          doc.formData = res.data;
           doc.InspDefectName = "";
           this.checkDefectList = doc.formData.InspItemDefect.map(item => item.InspDefectId);
           this.dialogInspDefectList = JSON.parse(JSON.stringify(this.InspDefectList));

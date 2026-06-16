@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.维修单')" :showQuick="false" :popoverWidth="560" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
@@ -423,7 +423,7 @@ export default {
         var sortFilter = {};
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.SparePartsFilterList = JSON.parse(res.data).Collection;
+            doc.SparePartsFilterList = res.data.Collection;
             resolve();
           } else {
             reject();
@@ -448,8 +448,8 @@ export default {
       return this.$http.post(`${MM}/GetEqRepairReqList`, JSON.stringify(sortFilter)).then(res => {
         this.loadingR = false
         if (res.status == 200) {
-          this.EquipmentRepairRequisitionOrderList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqRepairReqDto(d))
-          return JSON.parse(res.data)
+          this.EquipmentRepairRequisitionOrderList = (res.data.Collection || []).map(d => this.fromEqRepairReqDto(d))
+          return res.data
         }
       })
     },
@@ -459,7 +459,7 @@ export default {
       var url = "/api/Dictionary/GetByIndexCode";
       this.$http.get(url, { indexCode: "EquipmentRepairOrderType" }).then(res => {
         if (res.status == 200) {
-          doc.BusinessTypeList = JSON.parse(res.data);
+          doc.BusinessTypeList = res.data;
         }
       });
     },
@@ -486,7 +486,7 @@ export default {
         filterConditions: [{ FieldName: "IsEnable", FieldValues: [true], Operator: "Equals" }],
       }).then(res => {
         if (res.status == 200) {
-          this.EquipmentList = (JSON.parse(res.data).Collection || []).map(d => this.fromEqDto(d))
+          this.EquipmentList = (res.data.Collection || []).map(d => this.fromEqDto(d))
         }
       });
     },
@@ -537,8 +537,8 @@ export default {
         var url = '/api/SystemMgmt/GetOrderNo';
         this.$http.get(url, { 'businessType': 'EquipmentRepairOrder' }).then(res => {
           if (res.status == 200) {
-            this.formData.RepairOrderNO = JSON.parse(res.data);
-            this.code0 = JSON.parse(res.data)
+            this.formData.RepairOrderNO = res.data;
+            this.code0 = res.data
             this.resetCode = false
           } else {
             this.$message.error(this.resMessage(res));
@@ -595,7 +595,7 @@ export default {
       this.$http.post(`${MM}/GetEqRepairOrderList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.TotalCount = result.TotalCount;
           this.tableData = (result.Collection || []).map(d => this.fromEqRepairOrderDto(d));
         } else {
@@ -668,7 +668,7 @@ export default {
       this.$http.get(`${MM}/GetEqRepairOrderById`, { id }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          this.formData = this.fromEqRepairOrderDto(JSON.parse(res.data));
+          this.formData = this.fromEqRepairOrderDto(res.data);
           this.formData.RepairOrderNO = this.formData.EqRepairOrderNO || this.formData.RepairOrderNO
           this.DetailItems = this.formData.EquipmentRepairOrderConsumeRecord || []
         } else {

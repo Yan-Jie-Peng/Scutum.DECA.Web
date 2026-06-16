@@ -426,7 +426,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetWorkCpltOrderList', JSON.stringify(sortFilter)).then(res => {
         this.cpltListLoading = false
         if (res.status == 200) {
-          var result = JSON.parse(res.data)
+          var result = res.data
           this.cpltListData = result.Collection || []
         } else {
           this.$message.error(this.resMessage(res))
@@ -576,7 +576,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post("/api/WorkOrderPropTmpl/GetWorkOrderProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSourceType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.DataSourceType : ""
               item.ValueType = item.WorkOrderPropTemplate ? item.WorkOrderPropTemplate.ValueType : ""
@@ -1045,7 +1045,7 @@ export default {
     //       .post('/Api/OrderMgmt/GetList', JSON.stringify(sortFilter))
     //       .then(res => {
     //         if (res.status == 200) {
-    //           let result = JSON.parse(res.data).Collection
+    //           let result = res.data.Collection
     //           resolve(result)
     //         } else {
     //           resolve([])
@@ -1206,7 +1206,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post(URL, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             var aoa = [
               ['WorkCenterName', 'SalesOrderNO', 'ManufacturingOrderNO', 'OrderNO', 'WorkOrderDate', 'DeliveryDate', 'WorkOrderTypeName', 'ProductCode', 'ProductName', 'ProductSpc', 'ProcessName', 'EquipmentName', 'Quantity', 'PlanStartAt', 'PlanEndAt'],
               [
@@ -1351,7 +1351,7 @@ export default {
           .then(res => {
             this.loading = false
             if (res.status == 200) {
-              let result = JSON.parse(res.data)
+              let result = res.data
               this.TotalCount = result.TotalCount
               console.log(result.Collection)
               this.dataList = result.Collection

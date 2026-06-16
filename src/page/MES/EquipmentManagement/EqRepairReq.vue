@@ -189,7 +189,7 @@ export default {
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.eqClassList = res.data.Collection || []
         }
       })
     },
@@ -286,7 +286,7 @@ export default {
       this.$http.post(`${MM}/GetEqRepairReqList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -307,7 +307,7 @@ export default {
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentRepairRequisitionOrder' }).then(res => {
           if (res.status == 200) {
-            this.formData.EqRepairReqNO = JSON.parse(res.data)
+            this.formData.EqRepairReqNO = res.data
           }
         })
         this.$refs.formData.resetFields()
@@ -332,12 +332,12 @@ export default {
           this.$message.error(this.resMessage(res))
           return
         }
-        this.formData = JSON.parse(res.data)
+        this.formData = res.data
         if (!this.formData.EqClassId && this.formData.EqId) {
           const eqRes = await getEqById(this.formData.EqId)
           this.loadingEdit = false
           if (eqRes.status == 200) {
-            const eq = JSON.parse(eqRes.data)
+            const eq = eqRes.data
             if (eq.EqClassId) this.formData.EqClassId = eq.EqClassId
             if (!this.formData.EqCode) this.formData.EqCode = eq.EqCode
             if (!this.formData.EqName) this.formData.EqName = eq.EqName
@@ -351,7 +351,7 @@ export default {
             pageCondition: { PageIndex: 1, PageSize: 1 },
           })).catch(() => null)
           if (failRes && failRes.status == 200) {
-            const coll = JSON.parse(failRes.data).Collection || []
+            const coll = failRes.data.Collection || []
             if (coll[0]) {
               this.formData.EqFailureCode = coll[0].EqFailureCode
               this.formData.EqFailureName = coll[0].EqFailureName

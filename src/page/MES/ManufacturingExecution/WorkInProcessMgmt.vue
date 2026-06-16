@@ -150,7 +150,7 @@ export default {
       };
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.AreaList = JSON.parse(res.data).Collection || [];
+          this.AreaList = res.data.Collection || [];
           if (this.AreaList.length > 0) {
             this.activeAreaId = String(this.AreaList[0].AreaId);
             this.getWipList();
@@ -194,7 +194,7 @@ export default {
       }).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.sourceList = Array.isArray(result) ? result : (result.Collection || []);
         } else {
           this.$message.error(this.resMessage(res));

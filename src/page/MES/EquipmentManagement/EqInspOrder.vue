@@ -224,7 +224,7 @@ export default {
     loadValueTypeList() {
       this.$http.post('/api/SystemMgmt/GetValueTypeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data) || []
+          this.ValueTypeList = res.data || []
         }
       })
     },
@@ -268,7 +268,7 @@ export default {
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.eqClassList = res.data.Collection || []
         }
       })
     },
@@ -303,7 +303,7 @@ export default {
       }
       this.$http.get('/api/MaintMgmt/GetEqInspSpecById', { id: specId }).then(res => {
         if (res.status == 200) {
-          const spec = JSON.parse(res.data)
+          const spec = res.data
           this.formData.EqInspSpecName = spec.EqInspSpecName
           this.formData.EqInspDetail = (spec.EqInspItem || []).map(item => {
             const row = {
@@ -418,7 +418,7 @@ export default {
       this.$http.post('/api/MaintMgmt/GetEqInspOrderList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -440,7 +440,7 @@ export default {
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentInspectionOrder' }).then(res => {
           if (res.status == 200) {
-            this.formData.OrderNO = JSON.parse(res.data)
+            this.formData.OrderNO = res.data
           }
         })
         this.$refs.formData.resetFields()
@@ -465,14 +465,14 @@ export default {
           this.$message.error(this.resMessage(res))
           return
         }
-        this.formData = JSON.parse(res.data)
+        this.formData = res.data
         if (!Array.isArray(this.formData.EqInspDetail)) {
           this.formData.EqInspDetail = []
         }
         if (!this.formData.EqClassId && this.formData.EqId) {
           const eqRes = await getEqById(this.formData.EqId)
           if (eqRes.status == 200) {
-            const eq = JSON.parse(eqRes.data)
+            const eq = eqRes.data
             if (eq.EqClassId) this.formData.EqClassId = eq.EqClassId
             if (!this.formData.EqCode) this.formData.EqCode = eq.EqCode
             if (!this.formData.EqName) this.formData.EqName = eq.EqName
@@ -481,7 +481,7 @@ export default {
         if (this.formData.EqInspSpecId) {
           const specRes = await this.$http.get('/api/MaintMgmt/GetEqInspSpecById', { id: this.formData.EqInspSpecId })
           if (specRes.status == 200) {
-            this.mergeSpecFieldsToDetail(JSON.parse(specRes.data).EqInspItem)
+            this.mergeSpecFieldsToDetail(specRes.data.EqInspItem)
           }
         }
       })

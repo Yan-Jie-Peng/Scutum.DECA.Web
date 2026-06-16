@@ -271,7 +271,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           doc.moLoading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.MaterialReqList = result;
             resolve()
           }
@@ -360,7 +360,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            var result = JSON.parse(res.data).Collection;
+            var result = res.data.Collection;
             resolve(result)
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -377,7 +377,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           doc.StorageZoneList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -392,7 +392,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           doc.MaterialList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -405,7 +405,7 @@ export default {
       var filter = { type: "OnsiteStockBizType" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.OnsiteStockBizTypeList = result
           this.OnsiteStockBizTypeList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -511,7 +511,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -562,7 +562,7 @@ export default {
       var url = "/api/MaterialControl/GetOnsiteStockRecordById";
       doc.$http.get(url, { id: row.OnsiteStockRecordId }).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           doc.formData = result;
         } else {
           this.$message.error(this.resMessage(res))

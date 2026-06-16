@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <!-- 单选产品 -->
   <div>
     <el-dialog :title="$t(title)" v-model="innerVisible" width="1000px" v-dialogDrag top="2vh" :append-to-body="true">
@@ -115,7 +115,7 @@ export default {
     getInventoryTypes() {
       this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.InventoryTypeList = result;
 
         } else {
@@ -160,7 +160,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         doc.innerLoading = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.TotalCount = result.TotalCount;
           doc.InventoryDialogList = result.Collection;
         }

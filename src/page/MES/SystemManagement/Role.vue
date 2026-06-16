@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <div class="">
       <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -198,7 +198,7 @@ export default {
         doc.$http.get("/api/K3ERPSync/RoleSync").then(res => {
           doc.loadingERPSync = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             if (result.length == 0) {
               doc.$message.success(this.$t('UI.已全部同步完成'))
             } else {
@@ -239,7 +239,7 @@ export default {
         .post("/api/Department/GetList", JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.DepartmentList = result
             let obj = {
               DepartmentId: 0,
@@ -298,7 +298,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -401,7 +401,7 @@ export default {
           })
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data)
+              let result = res.data
               doc.checkList = result.UserRole;
               resolve(res)
             } else {
@@ -457,7 +457,7 @@ export default {
         url1.then(res => {
           doc.loadingUser = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             doc.DepartmentUsersList = id ? result.DepartmentUsers : result.Collection
             resolve(res)
           } else {

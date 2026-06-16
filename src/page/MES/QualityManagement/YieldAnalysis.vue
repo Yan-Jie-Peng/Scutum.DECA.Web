@@ -184,7 +184,7 @@ export default {
         .then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             if (result) {
               this.setEcharts1(result)
             } else {

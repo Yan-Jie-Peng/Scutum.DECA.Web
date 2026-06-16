@@ -198,7 +198,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           this.PropList = result
         } else {
           doc.$message.error(doc.resMessage(res));
@@ -210,7 +210,7 @@ export default {
       var url = "/api/SystemMgmt/GetValueTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.ValueTypeList = result
         }
       });
@@ -269,7 +269,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
             this.clickItem = this.tableData.length > 0 ? this.tableData[0] : {}

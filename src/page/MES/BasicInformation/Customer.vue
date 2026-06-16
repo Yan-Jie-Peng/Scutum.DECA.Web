@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.客户')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -676,7 +676,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -764,7 +764,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           if (result.length == 1) {
             doc.Company = result[0];
           }
@@ -788,7 +788,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           let arr = [];
-          doc.CompanyAddress = JSON.parse(res.data).Collection;
+          doc.CompanyAddress = res.data.Collection;
           doc.CompanyAddress.forEach(item => {
             item.id = item.CompanyAddressId;
             arr.push(item.CompanyAddressId);
@@ -929,7 +929,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           var aoa = [
             ['CustomerCode', 'CustomerName', 'CustomerShortName', 'Memo'],
             [this.$t('UI.客户编码'), this.$t('UI.客户名称'), this.$t('UI.客户简称'), this.$t('UI.备注')],

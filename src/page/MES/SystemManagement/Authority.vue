@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="">
     <el-container class="container" v-loading="loading">
       <el-aside width="400px">
@@ -247,7 +247,7 @@ export default {
         this.$http.post("/api/SystemMgmt/GetSystemModules", "{}").then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             resolve(result)
             return
 
@@ -264,7 +264,7 @@ export default {
         return
         this.$http.post("/api/SystemMgmt/GetSystemFunctions", "{}").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             resolve(result)
           } else {
             let str = this.resMessage(res)
@@ -289,7 +289,7 @@ export default {
         this.$http.post('/api/SystemMgmt/GetNavItemList', JSON.stringify(sortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             resolve(result)
           } else {
             let str = this.resMessage(res)
@@ -358,7 +358,7 @@ export default {
       this.$http.post('/api/SystemMgmt/GetRoleList', sortFilter).then(res => {
         this.loading1 = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.roleList = result
         } else {
           let str = this.resMessage(res)
@@ -385,7 +385,7 @@ export default {
       this.$http.post('/api/SystemMgmt/GetUserList', JSON.stringify(sortFilter)).then(res => {
         this.loading2 = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.TotalCount = result.TotalCount
           this.userList = result.Collection
         } else {
@@ -419,7 +419,7 @@ export default {
       this.$http.get("/api/SystemMgmt/GetSystemFunctionPermission?visitorType=" + this.VisitorType + "&visitorId=" + VisitorId).then(res => {
         this.loading3 = false
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           if (type == 'Role') {
             this.VisitorTypeName = this.$t('UI.角色')
             this.VisitorName = this.clickItem.RoleName

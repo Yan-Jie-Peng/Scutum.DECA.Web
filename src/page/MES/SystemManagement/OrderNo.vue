@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.编码规则')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
@@ -253,7 +253,7 @@ export default {
       var url = "/api/SystemMgmt/GetOrderNoPeriodList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.OrderNoPeriodList = JSON.parse(res.data);
+          this.OrderNoPeriodList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -263,7 +263,7 @@ export default {
       var url = "/api/SystemMgmt/GetOrderTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.OrderTypeList = JSON.parse(res.data);
+          this.OrderTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -306,7 +306,7 @@ export default {
           .then(res => {
             this.loading = false
             if (res.status == 200) {
-              let result = JSON.parse(res.data)
+              let result = res.data
               this.TotalCount = result.TotalCount
               this.tableData = result.Collection
             } else {

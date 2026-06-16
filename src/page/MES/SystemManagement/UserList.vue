@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
@@ -285,7 +285,7 @@ export default {
         doc.$http.get("/api/K3ERPSync/UserSync").then(res => {
           doc.loadingERPSync = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             if (result.length == 0) {
               doc.$message.success(this.$t('UI.已全部同步完成'))
             } else {
@@ -334,7 +334,7 @@ export default {
           .then(res => {
             doc.hasSearch = true;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               doc.memberInfo = result;
               doc.formData.UserName = result.UserName ? result.UserName : "";
               doc.formData.EMail = result.EMail ? result.EMail : "";
@@ -374,7 +374,7 @@ export default {
     getRoleList() {
       this.$http.post("/api/SystemMgmt/GetRoleList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.roleList = result;
           let arr = [];
           result.forEach(item => {
@@ -403,7 +403,7 @@ export default {
         .post("/api/SystemMgmt/GetRoleList", JSON.stringify(sortFilter))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.roleTotalCount = result.TotalCount;
             let arr = [];
             result.Collection.forEach(item => {
@@ -468,7 +468,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -649,7 +649,7 @@ export default {
         })
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.UserRoles = result.UserRoles;
             this.toggleSelection(result.UserRoles);
           } else {
@@ -787,7 +787,7 @@ export default {
             //   this.searchByMobileSubmit().then(res => {
             //     if (res.status == 200) {
             //       //member里面已存在该账号
-            //       let result = JSON.parse(res.data);
+            //       let result = res.data;
             //       doc.memberInfo = result;
             //       doc.TenantMember();
             //       formObj.UserName = result.UserName ? result.UserName : "";

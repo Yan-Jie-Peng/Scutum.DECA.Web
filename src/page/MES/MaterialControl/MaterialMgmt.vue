@@ -367,14 +367,14 @@ export default {
     getConsumptionModeList() {
       this.$http.post('/api/MaterialControl/GetConsumptionModeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.ConsumptionModeList = JSON.parse(res.data);
+          this.ConsumptionModeList = res.data;
         }
       });
     },
     getAreaList() {
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.AreaList = JSON.parse(res.data).Collection || JSON.parse(res.data);
+          this.AreaList = res.data.Collection || res.data;
           if (this.AreaList.length > 0) {
             this.activeAreaId = String(this.getAreaId(this.AreaList[0]));
             this.getOrderList();
@@ -443,7 +443,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetMfgOrderList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.TotalCount = result.TotalCount;
           this.orderList = result.Collection || [];
         } else {
@@ -496,7 +496,7 @@ export default {
       this.$http.post(apiMap[tabName], JSON.stringify(sortFilter)).then(res => {
         cfg.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           cfg.total = result.TotalCount;
           cfg.list = result.Collection || [];
         } else {
@@ -548,7 +548,7 @@ export default {
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
       this.$http.get('/api/MaterialControl/GetMaterialReciveById', { id: row.Id }).then(res => {
         if (res.status == 200) {
-          this.receiveFormData = JSON.parse(res.data);
+          this.receiveFormData = res.data;
           this.receiveVisible = true;
         } else {
           this.$message.error(this.resMessage(res));
@@ -607,7 +607,7 @@ export default {
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
       this.$http.get('/api/MaterialControl/GetMaterialConsumptionById', { id: row.Id }).then(res => {
         if (res.status == 200) {
-          this.consumeFormData = JSON.parse(res.data);
+          this.consumeFormData = res.data;
           this.consumeVisible = true;
         } else {
           this.$message.error(this.resMessage(res));
@@ -666,7 +666,7 @@ export default {
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
       this.$http.get('/api/MaterialControl/GetMaterialReturnById', { id: row.Id }).then(res => {
         if (res.status == 200) {
-          this.returnFormData = JSON.parse(res.data);
+          this.returnFormData = res.data;
           this.returnVisible = true;
         } else {
           this.$message.error(this.resMessage(res));

@@ -364,7 +364,7 @@ export default {
       // sortFilter.filterConditions = filter;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.EqRunningStatus = res.data != 'null' ? JSON.parse(res.data).EqRunningStatus.slice(0, 10) : []; //取前十条记录
+          doc.EqRunningStatus = res.data != 'null' ? res.data.EqRunningStatus.slice(0, 10) : []; //取前十条记录
         }
       });
     },
@@ -382,7 +382,7 @@ export default {
     //   sortFilter.filterConditions = filter;
     //   this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
     //     if (res.status == 200) {
-    //       doc.EqRunningHistory = JSON.parse(res.data).slice(0, 10); //取前十条记录
+    //       doc.EqRunningHistory = res.data.slice(0, 10); //取前十条记录
     //     }
     //   });
     // },
@@ -400,7 +400,7 @@ export default {
         doc.loading = false;
         doc.showSetting = true;
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection || [];
+          let result = res.data.Collection || [];
           doc.DetailItems = result;
           doc.classItems = doc.GetTree(result, 0);
           if (doc.classItems.length > 0 && !doc.currentNodeKey) {
@@ -431,7 +431,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           var aoa = [
             // [
             //   "EqName",

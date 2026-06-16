@@ -146,7 +146,7 @@ export default {
         this.loading = false
         this.showSetting = true
         if (res.status == 200) {
-          doc.classItems = JSON.parse(res.data).Collection;
+          doc.classItems = res.data.Collection;
           this.activeName = doc.classItems.length > 0 ? doc.classItems[0].UnitGroupId + "" : ""
           this.DetailItems = JSON.parse(JSON.stringify(this.classItems))
           if (doc.classItems.length > 0) {

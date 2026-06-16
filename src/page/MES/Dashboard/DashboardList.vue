@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.看板管理')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
@@ -78,7 +78,7 @@ export default {
         .then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.tableData = result
             this.tableData.forEach(item => {
               let obj = dashboardType.find(a => { return a.type == item.DashboardType })

@@ -178,7 +178,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.UnitGroupList = JSON.parse(res.data).Collection;
+            doc.UnitGroupList = res.data.Collection;
             resolve()
           }
         }).catch(e => {
@@ -191,7 +191,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.InventoryTypeList = result;
             resolve()
           } else {
@@ -216,7 +216,7 @@ export default {
       var filter = { type: "InventoryBatchMode" };
       this.$http.get(url, filter).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.BatchModeList = result
           this.BatchModeList.forEach(item => {
             item.Key = parseInt(item.Key)
@@ -266,8 +266,8 @@ export default {
           .then(([r1, r2]) => {
             doc.loadingERPSync = false
             if (r1.status == 200 && r2.status == 200) {
-              let result1 = JSON.parse(r1.data);
-              let result2 = JSON.parse(r2.data);
+              let result1 = r1.data;
+              let result2 = r2.data;
               if (result1.length == 0 && result2.length == 0) {
                 doc.$message.success(this.$t('UI.原材料已全部同步完成'))
               } else {
@@ -306,8 +306,8 @@ export default {
           .then(([r1, r2]) => {
             doc.loadingERPSync = false
             if (r1.status == 200 && r2.status == 200) {
-              let result1 = JSON.parse(r1.data);
-              let result2 = JSON.parse(r2.data);
+              let result1 = r1.data;
+              let result2 = r2.data;
               if (result1.length == 0 && result2.length == 0) {
                 doc.$message.success(this.$t('UI.产成品已全部同步完成'))
               } else {
@@ -425,7 +425,7 @@ export default {
       }
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.InventoryTypePropList = JSON.parse(res.data).Collection;
+          this.InventoryTypePropList = res.data.Collection;
         }
       })
     },
@@ -439,8 +439,8 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          // doc.classItems = JSON.parse(res.data);
-          doc.InventoryClassList = JSON.parse(res.data).Collection;
+          // doc.classItems = res.data;
+          doc.InventoryClassList = res.data.Collection;
           // doc.classItems = doc.GetTree(doc.classItems, 0);
           var a = doc.InventoryClassList.filter(function (a) {
             return a.IsEndpoint == true;
@@ -507,8 +507,8 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           doc.loading = false;
           if (res.status == 200) {
-            doc.TotalCount = JSON.parse(res.data).TotalCount;
-            doc.dataList = JSON.parse(res.data).Collection;
+            doc.TotalCount = res.data.TotalCount;
+            doc.dataList = res.data.Collection;
             doc.dataList.forEach(item => {
               let obj = this.InventoryTypeList.find(a => {
                 return item.InventoryTypeId == a.InventoryTypeId
@@ -582,7 +582,7 @@ export default {
       this.$message.success(doc.$t("UI.导出成功"))
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           var aoa = [
             ['InventoryClassCode', 'InventoryClassName', 'InventoryTypeName', 'InventoryCode', 'InventoryName', 'InventoryModelNo', 'InventoryExtCode', 'InventoryBrand', 'InventoryOrigin', 'UnitGroupCode', 'UnitGroupName', 'MainUnitCode', 'MainUnitName', 'StockUnitCode', 'StockUnitName', 'StartDate', 'EndDate', 'HasBatch', 'BatchMode', 'HasSN', 'HasShelfLife', 'ShelfLifeDays', 'IsSelf', 'IsPurchase', 'IsOutsourcing', 'IsSale', 'Memo',],
             [this.$t('UI.存货分类编码'), this.$t('UI.存货分类名称'), this.$t('UI.存货类型'), this.$t('UI.存货编码'), this.$t('UI.存货名称'), this.$t('UI.规格'), this.$t('UI.外编码'), this.$t('UI.品牌'), this.$t('UI.产地'), this.$t('UI.单位组编码'), this.$t('UI.单位组名称'), this.$t('UI.单位编码'), this.$t('UI.单位名称'), this.$t('UI.库存单位编码'), this.$t('UI.库存单位名称'), this.$t('UI.启用日期'), this.$t('UI.停用日期'), this.$t('UI.批次管理'), this.$t('UI.批次模式'), this.$t('UI.序列号管理'), this.$t('UI.保质期管理'), this.$t('UI.保质期'), this.$t('UI.自制件'), this.$t('UI.采购件'), this.$t('UI.委外加工'), this.$t('UI.销售件'), this.$t('UI.备注')]

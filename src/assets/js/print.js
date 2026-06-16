@@ -7,7 +7,7 @@ export function print(templateId, printData) {
     id: templateId
   }).then(res => {
     if (res.status == 200) {
-      let result = JSON.parse(res.data);
+      let result = res.data;
       vue.formData = result
       let currentJson = (result.TemplateFile)
       let hiprintTemplate
@@ -31,7 +31,7 @@ export function print1(templateId, printData) {
     id: templateId
   }).then(res => {
     if (res.status == 200) {
-      let result = JSON.parse(res.data);
+      let result = res.data;
       vue.formData = result
       let currentJson = (result.TemplateFile)
       let hiprintTemplate

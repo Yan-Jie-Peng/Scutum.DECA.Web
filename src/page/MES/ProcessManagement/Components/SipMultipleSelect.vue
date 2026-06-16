@@ -160,7 +160,7 @@ export default {
       var url = "/api/QualityMgmt/GetSipTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.SipTypeList = JSON.parse(res.data);
+          this.SipTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -203,8 +203,8 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
-            this.TotalCount = JSON.parse(res.data).TotalCount;
-            this.tableData = JSON.parse(res.data).Collection;
+            this.TotalCount = res.data.TotalCount;
+            this.tableData = res.data.Collection;
             resolve()
           } else {
             this.$message.error(this.resMessage(res));

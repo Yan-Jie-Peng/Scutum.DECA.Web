@@ -371,7 +371,7 @@ export default {
     getInspDefect() {
       this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.InspDefect = JSON.parse(res.data).Collection;
+          this.InspDefect = res.data.Collection;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -380,7 +380,7 @@ export default {
     getInspTypeList() {
       this.$http.post("/api/QualityMgmt/GetInspTypeList").then(res => {
         if (res.status == 200) {
-          this.InspTypeList = JSON.parse(res.data);
+          this.InspTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -555,7 +555,7 @@ export default {
         doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
             doc.loadingSip = true;
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             doc.SipList = result
             resolve();
           } else {
@@ -572,7 +572,7 @@ export default {
       } else {
         this.getSipById(SipId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.formData.Qty = result.SamplingSize;
             this.formData.InspOrderPropItem = result.SipProp;
             this.formData.InspOrderItem = result.SipInspItem;
@@ -713,7 +713,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -746,7 +746,7 @@ export default {
         var url = "/api/SystemMgmt/GetOrderNo";
         this.$http.get(url, { orderType: 1040 }).then(res => {
           if (res.status == 200) {
-            this.formData.InspOrderNo = JSON.parse(res.data);
+            this.formData.InspOrderNo = res.data;
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -883,8 +883,8 @@ export default {
         var doc = this;
         this.$http.get(url, { id: row.InspOrderId }).then(async (res) => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
-            console.log(JSON.parse(res.data))
+            let result = res.data;
+            console.log(res.data)
             doc.formData = result;
             // forEach + async 不会等待；用 Promise.all 保证每条 InspOrderItem 的 getInspItem 完成后再走 getSipList / getSipById
             try {
@@ -906,7 +906,7 @@ export default {
             doc.getSipList();
             doc.getSipById(doc.formData.SipId).then((sipRes) => {
               if (sipRes.status == 200) {
-                let sipResult = JSON.parse(sipRes.data);
+                let sipResult = sipRes.data;
 
                 doc.formData.InspOrderItem.forEach((item) => {
                   sipResult.SipInspItem.forEach((item1) => {
@@ -953,7 +953,7 @@ export default {
       return new Promise(function (resolve, reject) {
         doc.$http.get(url, { id: InspItemId }).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             resolve(result);
           } else {
             let str = doc.resMessage(res);
@@ -1013,7 +1013,7 @@ export default {
               if (!doc.formData.InspOrderId) {
                 doc.searchData.PageIndex = 1;
                 var url = "/api/QualityMgmt/StartInspOrder";
-                doc.$http.get(url, { id: JSON.parse(res.data), userId: this.$store.state.UserId }).then(res => {
+                doc.$http.get(url, { id: res.data, userId: this.$store.state.UserId }).then(res => {
                   if (res.status == 200) {
                     doc.getData();
                   } else {

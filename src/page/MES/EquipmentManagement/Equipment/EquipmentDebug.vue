@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="overflow:auto">
     <div class="container">
       <div class="t-search-box">
@@ -339,7 +339,7 @@ export default {
       }
       this.$http.post("/api/FactoryModel/GetEqList", JSON.stringify(sorted)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.EquipmentList = result
 
         }
@@ -352,7 +352,7 @@ export default {
       }
       this.$http.post("/api/Mold/getList", JSON.stringify(sorted)).then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection
+          let result = res.data.Collection
           this.MoldList = result
 
         }
@@ -460,7 +460,7 @@ export default {
       var url = '/api/SystemMgmt/GetOrderNo';
       this.$http.get(url, { 'businessType': 'EquipmentInEqTuningOrderspectionOrder' }).then(res => {
         if (res.status == 200) {
-          this.formData.OrderNO = JSON.parse(res.data);
+          this.formData.OrderNO = res.data;
         } else {
           // this.$message.error(this.resMessage(res));
         }
@@ -587,7 +587,7 @@ export default {
         this.$http.get(url).then(res => {
           this.loadingDialog = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             this.EquipmentDebugParam = result.EqTuningParamItem
             if (result.EqTuningOrderInventory && result.EqTuningOrderInventory.length > 0) {
               result.ProductId = result.EqTuningOrderInventory[0].InventoryId
@@ -689,7 +689,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/digitalEntity/getDigitalEntityParamTmplStructureByType?digitalEntityTypeId=" + this.formData.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             resolve(result)
           } else {
             reject()
@@ -704,7 +704,7 @@ export default {
       return new Promise((resolve, reject) => {
         this.$http.post("/api/DigitalEntity/GeDigitalEntityParamTmplByType?digitalEntityTypeId=" + this.formData.DigitalEntityTypeId).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             resolve(result)
           } else {
             reject()
@@ -729,7 +729,7 @@ export default {
           if (res.status == 200) {
             this.ParamItemObj = {}
             this.allTagValueGoodObj = {}
-            let result = res.data ? JSON.parse(res.data) : []
+            let result = res.data ? res.data : []
             // result[0].TagValue = 11 ////
             // result[2].TagValue = 22 ////
             result.forEach(item => {
@@ -821,7 +821,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
             this.tableData.forEach(item => {
@@ -999,7 +999,7 @@ export default {
           if (Attachments.length > 0) {
             this.$http.post("/api/Attachment/GetImage", JSON.stringify(Attachments)).then(res => {
               if (res.status == 200) {
-                this.base64ImageList = JSON.parse(res.data)
+                this.base64ImageList = res.data
                 this.$nextTick(function () {
                   this.exportPdf()
                 })

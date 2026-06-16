@@ -309,7 +309,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = JSON.parse(res.data).Collection;
+            doc.AreaList = res.data.Collection;
             resolve()
           }
         });
@@ -341,7 +341,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.RoutingList = JSON.parse(res.data).Collection;
+          doc.RoutingList = res.data.Collection;
         }
       });
     },
@@ -363,7 +363,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.BomList = JSON.parse(res.data).Collection;
+          doc.BomList = res.data.Collection;
         }
       });
 
@@ -386,7 +386,7 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.RecipeProcedureList = JSON.parse(res.data).Collection;
+          doc.RecipeProcedureList = res.data.Collection;
         }
       });
     },
@@ -394,7 +394,7 @@ export default {
     getMfgOrderType() {
       this.$http.post("/api/OrderMgmt/GetMfgOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.MfgOrderTypeList = result;
         } else {
           let str = this.resMessage(res);
@@ -436,7 +436,7 @@ export default {
         this.$http.post("/api/MfgOrderPropTmpl/GetMfgOrderProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
           this.loadingTab1 = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             result.forEach(item => {
               item.DataSrcType = item.MfgOrderPropTemplate ? item.MfgOrderPropTemplate.DataSrcType : ""
               item.ValueType = item.MfgOrderPropTemplate ? item.MfgOrderPropTemplate.ValueType : ""
@@ -477,7 +477,7 @@ export default {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           this.loadingInventory = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             doc.InventoryList = result
             resolve();
           } else {
@@ -563,7 +563,7 @@ export default {
       var url = "/api/SystemMgmt/GetOrderNo";
       this.$http.get(url, { orderType: 1010 }).then(res => {
         if (res.status == 200) {
-          this.formData.MfgOrderNo = JSON.parse(res.data);
+          this.formData.MfgOrderNo = res.data;
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -590,7 +590,7 @@ export default {
         .post("/api/MfgCpltOrder/GetList", JSON.stringify(sortFilter))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.formData.MfgCpltOrder = result.Collection;
           } else {
             let str = this.resMessage(res);
@@ -619,7 +619,7 @@ export default {
         doc.$http.get(url, { id: row.MfgOrderId }).then(res => {
           this.dialogLoading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data)
+            let result = res.data
             doc.formData = result;
             // this.getRoutingList()
             this.getBomList()

@@ -565,7 +565,7 @@ export default {
       return new Promise((resolve, reject) => {
         doc.$http.post(url).then(res => {
           if (res.status == 200) {
-            this.formData = JSON.parse(res.data);
+            this.formData = res.data;
             resolve()
           } else {
             this.$message.error(this.resMessage(res))
@@ -632,7 +632,7 @@ export default {
       var url = "/api/Iot/GetCalcMethodList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.CalcMethodList = JSON.parse(res.data);
+          this.CalcMethodList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -644,7 +644,7 @@ export default {
       var url = "/api/Iot/GetUploadMethodList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.UploadMethodList = JSON.parse(res.data);
+          this.UploadMethodList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -656,7 +656,7 @@ export default {
       var url = "/api/SystemMgmt/GetValueTypeList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.ValueTypeList = JSON.parse(res.data);
+          this.ValueTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -668,7 +668,7 @@ export default {
       var url = "/api/SystemMgmt/GetRwTypeList";
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.RwTypeList = JSON.parse(res.data);
+          this.RwTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -681,8 +681,8 @@ export default {
         var url = "/api/Iot/GetTagTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.TagTypeList = JSON.parse(res.data);
-            resolve(JSON.parse(res.data))
+            this.TagTypeList = res.data;
+            resolve(res.data)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -705,7 +705,7 @@ export default {
         var url = "/api/Iot/GetDeviceTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.DeviceTypeList = JSON.parse(res.data).Collection;
+            this.DeviceTypeList = res.data.Collection;
             resolve()
           } else {
             this.$message.error(this.resMessage(res))
@@ -722,8 +722,8 @@ export default {
         var url = "/api/Iot/GetDeviceList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.DeviceList = JSON.parse(res.data).Collection;
-            resolve(JSON.parse(res.data).Collection)
+            this.DeviceList = res.data.Collection;
+            resolve(res.data.Collection)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -737,8 +737,8 @@ export default {
         var url = "/api/Iot/GetChannelTypeList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            this.ChannelTypeList = JSON.parse(res.data);
-            resolve(JSON.parse(res.data))
+            this.ChannelTypeList = res.data;
+            resolve(res.data)
           } else {
             this.$message.error(this.resMessage(res))
           }
@@ -750,7 +750,7 @@ export default {
       var url = "/api/Iot/GetScanTypeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.ScanTypeList = JSON.parse(res.data);
+          this.ScanTypeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -760,7 +760,7 @@ export default {
       var url = "/api/Iot/GetCommPortocolList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.CommPortocolList = JSON.parse(res.data);
+          this.CommPortocolList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -770,7 +770,7 @@ export default {
       var url = "/api/Iot/GetParityList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.ParityList = JSON.parse(res.data);
+          this.ParityList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -781,7 +781,7 @@ export default {
       var url = "/api/Iot/GetSecurityModeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.SecurityModeList = JSON.parse(res.data);
+          this.SecurityModeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -792,7 +792,7 @@ export default {
       var url = "/api/Iot/GetAuthModeList";
       this.$http.post(url).then(res => {
         if (res.status == 200) {
-          this.AuthModeList = JSON.parse(res.data);
+          this.AuthModeList = res.data;
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -919,8 +919,8 @@ export default {
           this.loading = false
           this.showSetting = true
           if (res.status == 200) {
-            doc.ChannelList = JSON.parse(res.data).Collection;
-            resolve(JSON.parse(res.data).Collection)
+            doc.ChannelList = res.data.Collection;
+            resolve(res.data.Collection)
           }
         });
       })

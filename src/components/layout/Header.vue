@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="header">
 
     <span style="cursor:pointer">
@@ -493,7 +493,7 @@ export default {
       var url = "/api/SystemMgmt/GetUserById";
       this.$http.get(url, { id: this.$store.state.UserId }).then((res) => {
         if (res.status == 200) {
-          doc.UserForm = JSON.parse(res.data);
+          doc.UserForm = res.data;
           doc.dialogShowInfo = true;
         } else {
           doc.$message.error(this.resMessage(res));
@@ -594,7 +594,7 @@ export default {
         .then((res) => {
           this.loading = false;
           if (res.status == 200) {
-            var result = JSON.parse(res.data);
+            var result = res.data;
             this.message = result;
           } else {
             let str = this.resMessage(res);
@@ -618,7 +618,7 @@ export default {
           .then((res) => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               if (result) {
                 this.EnterpriseInfo = result
                 this.EnterpriseSlogan = result.EnterpriseSlogan
@@ -641,7 +641,7 @@ export default {
         .post('/api/FactoryModel/GetSiteList', JSON.stringify(sortFilter))
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             this.siteList = result
           } else {
             let str = this.resMessage(res);
@@ -656,7 +656,7 @@ export default {
       }
       this.$http.get("/api/FactoryModel/getSiteById?id=" + this.$store.state.defaultSiteId).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data);
+          var result = res.data;
           this.SiteName = result.SiteName
         } else {
           let str = this.resMessage(res);
@@ -862,7 +862,7 @@ export default {
         })
         .then((res) => {
           if (res.status == 200) {
-            var result = JSON.parse(res.data);
+            var result = res.data;
             this.ProductMode = result;
             this.$store.commit("setProductMode", this.ProductMode);
           }

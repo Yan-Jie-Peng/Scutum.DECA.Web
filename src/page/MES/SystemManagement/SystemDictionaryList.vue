@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn ">
@@ -141,7 +141,7 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         doc.loading = false;
         if (res.status == 200) {
-          doc.dataList = JSON.parse(res.data).Collection;
+          doc.dataList = res.data.Collection;
         } else {
           doc.$message.error(doc.resMessage(res));
         }

@@ -264,9 +264,9 @@ export default {
         this.loading = false
         this.showSetting = true
         if (res.status == 200) {
-          doc.TotalCount = JSON.parse(res.data).TotalCount;
-          doc.classItems = JSON.parse(res.data).Collection;
-          doc.InventoryClassList = JSON.parse(res.data).Collection;
+          doc.TotalCount = res.data.TotalCount;
+          doc.classItems = res.data.Collection;
+          doc.InventoryClassList = res.data.Collection;
           doc.classItems = doc.GetTree(doc.classItems, 0);
           console.log(doc.classItems)
           if (doc.classItems.length > 0) {
@@ -335,7 +335,7 @@ export default {
       return new Promise((resolve, reject) => {
         doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            resolve(JSON.parse(res.data).Collection);
+            resolve(res.data.Collection);
           } else {
             doc.$message.error(doc.resMessage(res));
             reject();

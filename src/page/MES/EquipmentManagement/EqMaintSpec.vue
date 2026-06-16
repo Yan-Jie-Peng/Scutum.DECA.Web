@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.维保规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
@@ -254,7 +254,7 @@ export default {
     loadInspCycleTypeList() {
       this.$http.post(`${MM}/GetEqMaintCycleTypeList`, JSON.stringify({})).then(res => {
         if (res.status == 200) {
-          this.InspCycleTypeList = JSON.parse(res.data) || []
+          this.InspCycleTypeList = res.data || []
         }
       })
     },
@@ -307,14 +307,14 @@ export default {
     loadEqSpecStatusList() {
       this.$http.post(`${MM}/GetEqSpecStatusList`).then(res => {
         if (res.status == 200) {
-          this.EqSpecStatusList = JSON.parse(res.data) || []
+          this.EqSpecStatusList = res.data || []
         }
       })
     },
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = JSON.parse(res.data).Collection || []
+          this.eqClassList = res.data.Collection || []
           this.EquipmentGroupList = this.eqClassList.map(c => ({
             EqClassId: c.EqClassId,
             EqClassName: c.EqClassName,
@@ -458,7 +458,7 @@ export default {
       this.$http.post(`${MM}/GetEqMaintSpecList`, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -553,7 +553,7 @@ export default {
       this.$http.get(`${MM}/GetEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
         this.dialogLoading = false
         if (res.status == 200) {
-          const mapped = this.parseMaintSpecDto(JSON.parse(res.data))
+          const mapped = this.parseMaintSpecDto(res.data)
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
         } else {

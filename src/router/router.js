@@ -658,14 +658,6 @@ const routes = [
   //   },
   // },
   {
-    path: '/yellowPage',
-    component: () => import(/* webpackChunkName: "together" */ '../page/public/yellowPage.vue'),
-    meta: {
-      noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
-      showTitle: true, // 添加该字段，使用meta里面的title作为网站当前页面标题
-    },
-  },
-  {
     path: '/login',
     component: () => import(/* webpackChunkName: "login" */ '../page/public/Login.vue'),
     meta: {

@@ -131,7 +131,7 @@ export default {
     getInventoryTypes() {
       this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.InventoryTypeList = result;
 
         } else {
@@ -176,8 +176,8 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          this.TotalCount = JSON.parse(res.data).TotalCount;
-          this.tableData = JSON.parse(res.data).Collection;
+          this.TotalCount = res.data.TotalCount;
+          this.tableData = res.data.Collection;
         } else {
           this.$message.error(doc.resMessage(res));
         }

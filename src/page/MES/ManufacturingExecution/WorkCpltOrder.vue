@@ -348,7 +348,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetWorkCpltOrderList', JSON.stringify(sortFilter)).then(res => {
         this.cpltListLoading = false
         if (res.status == 200) {
-          var result = JSON.parse(res.data)
+          var result = res.data
           this.cpltListData = result.Collection || []
         } else {
           this.$message.error(this.resMessage(res))
@@ -509,7 +509,7 @@ export default {
       this.$http.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          var result = JSON.parse(res.data)
+          var result = res.data
           this.TotalCount = result.TotalCount
           this.tableData = result.Collection || []
         } else {
@@ -522,7 +522,7 @@ export default {
     handleShow(index, row) {
       this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: row.WorkOrderId }).then(res => {
         if (res.status == 200) {
-          var data = JSON.parse(res.data)
+          var data = res.data
           this.viewData = {
             WorkOrderNo: data.WorkOrderNo || '',
             MfgOrderNo: data.MfgOrderNo || '',

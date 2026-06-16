@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -156,7 +156,7 @@ export default {
       return new Promise(resolve => {
         this.$http.post("/api/EquipmentType/GetList", "{}").then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.EquipmentTypeList = result;
             if (result.length > 0) {
               this.searchData.EquipmentTypeId = this.EquipmentTypeList[0].EquipmentTypeId
@@ -178,7 +178,7 @@ export default {
         var filter = {};
         this.$http.post(url, JSON.stringify(filter)).then(res => {
           if (res.status == 200) {
-            doc.WorkCenterList = JSON.parse(res.data).Collection;
+            doc.WorkCenterList = res.data.Collection;
             if (doc.WorkCenterList.length > 0) {
               this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
             }
@@ -193,7 +193,7 @@ export default {
       return new Promise(resolve => {
         doc.$http.post("/api/Equipment/GetList", JSON.stringify(filters)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.EquipmentList = result
             resolve(res)
           } else {
@@ -265,7 +265,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -320,7 +320,7 @@ export default {
         .then(res => {
           this.loadingExcel = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             var aoa = [
               [this.$t('UI.设备名称'), this.$t('UI.日期'), this.$t('UI.待机（min）'), this.$t('UI.生产（min）'), this.$t('UI.故障（min）'), this.$t('UI.离线（min）'), this.$t('UI.开动率'), this.$t('UI.故障率')],
             ];

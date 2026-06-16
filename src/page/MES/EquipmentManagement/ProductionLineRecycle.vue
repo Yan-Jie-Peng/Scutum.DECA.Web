@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -211,7 +211,7 @@ export default {
       var sortFilter = {};
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.WorkCenterList = JSON.parse(res.data).Collection;
+          doc.WorkCenterList = res.data.Collection;
         }
       });
     },
@@ -229,7 +229,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.EquipmentList = JSON.parse(res.data).Collection;
+          doc.EquipmentList = res.data.Collection;
         }
       });
     },
@@ -238,7 +238,7 @@ export default {
       var url = "/api/Dictionary/GetByIndexCode";
       this.$http.get(url, { indexCode: "ProductionLineType" }).then(res => {
         if (res.status == 200) {
-          doc.ProductionLineTypeList = JSON.parse(res.data);
+          doc.ProductionLineTypeList = res.data;
         }
       });
     },
@@ -305,7 +305,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
           } else {
@@ -367,7 +367,7 @@ export default {
           })
           .then(res => {
             if (res.status == 200) {
-              this.formData = JSON.parse(res.data);
+              this.formData = res.data;
               this.formData.ProductionLineEquipment.forEach(item => {
                 var equipment = this.EquipmentList.filter(function (a) {
                   return item.EquipmentId == a.EquipmentId;

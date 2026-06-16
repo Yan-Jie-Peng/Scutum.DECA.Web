@@ -389,7 +389,7 @@ export default {
       this.$http.get("/api/FactoryModel/GetStorageUnitById?id=" + id).then(res => {
         this.loadingCenter = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data);
+          let result = res.data;
           this.formData = result;
           this.formData.StorageZoneName = this.StorageZoneName;
           this.StorageRowCount = result.StorageRowCount;
@@ -421,8 +421,8 @@ export default {
       this.$http.post("/api/FactoryModel/GetStorageUnitList", JSON.stringify(sortFilter)).then(res => {
         doc.loading = false;
         if (res.status == 200) {
-          doc.TotalCount = JSON.parse(res.data).TotalCount;
-          doc.tableData = JSON.parse(res.data).Collection;
+          doc.TotalCount = res.data.TotalCount;
+          doc.tableData = res.data.Collection;
           if (doc.tableData.length > 0 && !this.clickRowId) {
             this.rowClick(doc.tableData[0]);
           }
@@ -483,7 +483,7 @@ export default {
               };
               this.$http.post("/api/FactoryModel/GetStorageUnitList", JSON.stringify(sortFilter)).then(listRes => {
                 if (listRes.status == 200) {
-                  const result = JSON.parse(listRes.data).Collection;
+                  const result = listRes.data.Collection;
                   if (result.length > 0) {
                     this.clickRowId = result[0].StorageUnitId;
                   }

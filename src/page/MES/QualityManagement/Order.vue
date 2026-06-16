@@ -332,7 +332,7 @@ export default {
       };
       return this.$http.post("/api/QualityMgmt/GetSipList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
-          this.SipList = JSON.parse(res.data).Collection || [];
+          this.SipList = res.data.Collection || [];
           if (this.SipList.length === 1 && this.canEdit && !this.formData.SipId) {
             this.formData.SipId = this.SipList[0].SipId;
             this.onSipChange(this.formData.SipId);
@@ -353,7 +353,7 @@ export default {
       }
       this.$http.get("/api/QualityMgmt/GetSipById", { id: sipId }).then((res) => {
         if (res.status === 200) {
-          const sip = JSON.parse(res.data);
+          const sip = res.data;
           this.formData.SipName = sip.SipName;
           if (sip.SampleSize != null || sip.SamplingSize != null) {
             this.formData.Qty = sip.SampleSize != null ? sip.SampleSize : sip.SamplingSize;
@@ -515,7 +515,7 @@ export default {
       this.$http.post("/api/QualityMgmt/GetInspOrderList", JSON.stringify(sortFilter)).then((res) => {
         this.loading = false;
         if (res.status === 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.TotalCount = result.TotalCount;
           this.tableData = result.Collection || [];
         } else {
@@ -549,7 +549,7 @@ export default {
       };
       this.$http.get("/api/SystemMgmt/GetOrderNo", { orderType: 1040 }).then((res) => {
         if (res.status === 200) {
-          this.formData.InspOrderNo = JSON.parse(res.data);
+          this.formData.InspOrderNo = res.data;
         }
       });
       this.$nextTick(() => {
@@ -573,8 +573,8 @@ export default {
       this.formData = {}
       this.$http.get("/api/QualityMgmt/GetInspOrderById", { id: row.InspOrderId }).then((res) => {
         if (res.status === 200) {
-          const data = JSON.parse(res.data);
-          console.log(JSON.parse(res.data))
+          const data = res.data;
+          console.log(res.data)
           if (!data.InspOrderDetail) data.InspOrderDetail = [];
           this.formData = data;
           if (this.showSourceField && data.SourceId) {
@@ -584,7 +584,7 @@ export default {
             if (data.SipId) {
               this.$http.get("/api/QualityMgmt/GetSipById", { id: data.SipId }).then((sipRes) => {
                 if (sipRes.status === 200) {
-                  const sip = JSON.parse(sipRes.data);
+                  const sip = sipRes.data;
                   this.formData.InspOrderDetail = this.enrichDetailFromSip(sip, data.InspOrderDetail);
                 }
                 this.loadingEdit = false;

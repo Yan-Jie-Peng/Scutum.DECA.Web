@@ -156,7 +156,7 @@ export default {
     loadWorkOrderTypeList() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          this.WorkOrderTypeList = JSON.parse(res.data);
+          this.WorkOrderTypeList = res.data;
         } else {
           let str = this.resMessage(res);
           this.$message.error(str);
@@ -207,8 +207,8 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          this.TotalCount = JSON.parse(res.data).TotalCount;
-          let data = JSON.parse(res.data).Collection
+          this.TotalCount = res.data.TotalCount;
+          let data = res.data.Collection
           this.tableData = data
         } else {
           this.$message.error(doc.resMessage(res));

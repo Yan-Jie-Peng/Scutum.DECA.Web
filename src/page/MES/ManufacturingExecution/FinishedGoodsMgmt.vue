@@ -221,7 +221,7 @@ export default {
       };
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.AreaList = JSON.parse(res.data).Collection || [];
+          this.AreaList = res.data.Collection || [];
           if (this.AreaList.length > 0) {
             this.activeAreaId = String(this.AreaList[0].AreaId);
             this.getFinishedGoodsList();
@@ -252,7 +252,7 @@ export default {
       }).then(res => {
         this.loading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.tableData = Array.isArray(result) ? result : (result.Collection || []);
         } else {
           this.$message.error(this.resMessage(res));
@@ -279,7 +279,7 @@ export default {
       }).then(res => {
         this.materialLoading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.materialList = result.FlowItems || [];
         } else {
           this.$message.error(this.resMessage(res));
@@ -296,7 +296,7 @@ export default {
       }).then(res => {
         this.workOrderLoading = false;
         if (res.status == 200) {
-          const result = JSON.parse(res.data);
+          const result = res.data;
           this.workOrderList = Array.isArray(result) ? result : (result.Collection || []);
         } else {
           this.$message.error(this.resMessage(res));

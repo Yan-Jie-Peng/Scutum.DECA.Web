@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="container" v-loading="loading">
     <div class="t-search-box">
       <div class="t-search-input-box t-search-input-box-2-btn " style="display:flex;justify-content: space-between;">
@@ -148,7 +148,7 @@ export default {
       return new Promise(resolve => {
         doc.$http.post("/api/Equipment/GetList", JSON.stringify(filters)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.EquipmentList = result
             if (result.length > 0) {
               this.searchData.EquipmentId = result[0].EquipmentId
@@ -214,7 +214,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             // if (this.searchData.EquipmentId == 28) {
             // result = testData/////
             // }
@@ -315,7 +315,7 @@ export default {
         .post(url)
         .then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data);
+            let result = res.data;
             // result = testData/////
             if (this.showType == 1) {
               this.toDownPdf1(result)

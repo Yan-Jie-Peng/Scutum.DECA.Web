@@ -154,7 +154,7 @@ export default {
     getMfgOrderType() {
       this.$http.post("/api/OrderMgmt/GetMfgOrderTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = JSON.parse(res.data).Collection;
+          let result = res.data.Collection;
           this.MfgOrderTypeList = result;
         } else {
           let str = this.resMessage(res);
@@ -206,8 +206,8 @@ export default {
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          this.TotalCount = JSON.parse(res.data).TotalCount;
-          let data = JSON.parse(res.data).Collection
+          this.TotalCount = res.data.TotalCount;
+          let data = res.data.Collection
           this.tableData = data
         } else {
           this.$message.error(doc.resMessage(res));

@@ -170,8 +170,8 @@ export default {
           .then(([r1, r2]) => {
             doc.loadingERPSync = false
             if (r1.status == 200 && r2.status == 200) {
-              let result1 = JSON.parse(r1.data);
-              let result2 = JSON.parse(r2.data);
+              let result1 = r1.data;
+              let result2 = r2.data;
               if (result1.length == 0 && result2.length == 0) {
                 doc.$message.success(this.$t('UI.已全部同步完成'))
               } else {
@@ -259,7 +259,7 @@ export default {
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
-              let result = JSON.parse(res.data);
+              let result = res.data;
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
@@ -311,7 +311,7 @@ export default {
       // doc.DetailItems = []
       // this.$http.get(url, { 'id': row.UnitId }).then(res => {
       //   if (res.status == 200) {
-      //     doc.DetailItems = JSON.parse(res.data).Unit
+      //     doc.DetailItems = res.data.Unit
       //   }
       // })
     },
@@ -416,7 +416,7 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = JSON.parse(res.data).Collection;
+          var result = res.data.Collection;
           var aoa = [
             ['UnitGroupCode', 'UnitGroupName', 'UnitCode', 'UnitName', 'IsBasicUnit', 'ExchangeRate', 'Memo'],
             [this.$t('UI.单位组编码'), this.$t('UI.单位组名称'), this.$t('UI.单位编码'), this.$t('UI.单位名称'), this.$t('UI.基础单位'), this.$t('UI.转换率'), this.$t('UI.单位备注')]

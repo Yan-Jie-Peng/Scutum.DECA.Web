@@ -200,7 +200,7 @@ export default {
       this.$http.post('/api/Aps/GetWorkingCalendar', JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
-          const result = JSON.parse(res.data)
+          const result = res.data
           const list = result.Collection || result || []
           const map = {}
           list.forEach(item => {

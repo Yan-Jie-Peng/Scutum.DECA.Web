@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag style="height:100%">
     <SearchToolbar :title="$t('UI.点位列表')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
       <template #filters>
@@ -209,7 +209,7 @@ export default {
         doc.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           doc.loadingTable = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.PointList2 = result
             resolve()
           } else {
@@ -232,7 +232,7 @@ export default {
         this.loadingChart = false
         // this.$emit('startS')
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           this.chartData = result
           if (result.length == 0) {
             return

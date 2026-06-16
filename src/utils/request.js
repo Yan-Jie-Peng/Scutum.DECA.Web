@@ -3,6 +3,31 @@ import store from '../store'
 import router from '../router'
 import { ElMessage } from 'element-plus';
 let message_401 = 0
+const CLOUD_API_HOST = 'api.scutum.cloud'
+
+function isCloudApi(config) {
+  const url = config.url || ''
+  return url.includes(CLOUD_API_HOST)
+}
+
+// 本地 MES 接口：后端信封字段改为 PascalCase，统一转回页面沿用的 camelCase
+function normalizeApiBody(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return body
+  }
+  if ('Status' in body || 'Data' in body || 'Code' in body) {
+    return {
+      status: body.Status,
+      data: body.Data,
+      code: body.Code,
+      exCode: body.ExCode,
+      exMsg: body.ExMsg,
+      exInnerMsg: body.ExInnerMsg,
+    }
+  }
+  return body
+}
+
 // 优先使用用户登录时保存的地址，无则读取config.js默认配置
 const defaultBaseURL = (window.global_config && window.global_config.API_DOMAIN_URL) || ''
 const service = axios.create({
@@ -51,7 +76,11 @@ service.interceptors.response.use(
         store.commit("setToken", token);
     }
     if (response.status === 200) {
-      return response.data
+      const body = response.data
+      if (isCloudApi(response.config)) {
+        return body
+      }
+      return normalizeApiBody(body)
     } else if (response.status === 403) {
       router.replace({
         path: '/403',

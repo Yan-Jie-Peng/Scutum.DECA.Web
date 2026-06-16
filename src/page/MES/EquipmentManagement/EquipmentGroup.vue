@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div>
     <div class="container" v-loading="loading">
       <!-- <el-tabs v-model="activeName">
@@ -35,7 +35,7 @@ export default {
         .then(res => {
           this.loading = false
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.Items = result
           } else {
             let str = this.resMessage(res);

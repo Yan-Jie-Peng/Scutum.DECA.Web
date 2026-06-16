@@ -300,7 +300,7 @@ export default {
       this.$http.post("/api/Aps/GetUnscheduledMfgOrder", JSON.stringify(sortFilter)).then(res => {
         doc.innerLoading1 = false;
         if (res.status == 200) {
-          let result = JSON.parse(res.data)
+          let result = res.data
           let arr = []
           result.forEach(item => {
             item.WorkOrderUnscheduledList = item.WorkOrderUnscheduledList.filter(a => {

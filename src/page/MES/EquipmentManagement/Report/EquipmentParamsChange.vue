@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div v-dialogDrag>
     <div class="container">
       <div class="t-search-box">
@@ -160,7 +160,7 @@ export default {
         }
         this.$http.post("/api/DigitalEntity/GetDigitalEntityTypeList", JSON.stringify(filter)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection;
+            let result = res.data.Collection;
             this.DigitalEntityTypeList = result;
             if (result.length > 0) {
               this.searchData.DigitalEntityTypeId = this.DigitalEntityTypeList[0].DigitalEntityTypeId
@@ -192,7 +192,7 @@ export default {
         var url = "/api/FactoryModel/GetAreaList";
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = JSON.parse(res.data).Collection;
+            doc.AreaList = res.data.Collection;
             if (doc.AreaList.length > 0) {
               this.getWorkcenter().then(res => {
                 resolve()
@@ -220,7 +220,7 @@ export default {
         }
         this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
           if (res.status == 200) {
-            doc.WorkCenterList = JSON.parse(res.data).Collection;
+            doc.WorkCenterList = res.data.Collection;
             // if (doc.WorkCenterList.length > 0) {
             //   this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
             // }
@@ -251,7 +251,7 @@ export default {
       }
       this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
         if (res.status == 200) {
-          this.ParamList = JSON.parse(res.data)
+          this.ParamList = res.data
         }
       });
     },
@@ -271,7 +271,7 @@ export default {
       return new Promise(resolve => {
         doc.$http.post("/api/FactoryModel/GetEqList", JSON.stringify(sortFilter1)).then(res => {
           if (res.status == 200) {
-            let result = JSON.parse(res.data).Collection
+            let result = res.data.Collection
             doc.EquipmentList = result
             resolve(res)
           } else {
@@ -319,7 +319,7 @@ export default {
         .then(res => {
           this.loading = false;
           if (res.status == 200) {
-            let result0 = JSON.parse(res.data);
+            let result0 = res.data;
             if (this.searchData.EqId) {
               result0 = result0.filter(a => {
                 return a.EqId == this.searchData.EqId

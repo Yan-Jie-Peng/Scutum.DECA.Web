@@ -1,4 +1,4 @@
-﻿
+
 import bus from '../assets/js/bus'
 import SM4 from "../assets/js/sm4.js"
 import { createStore } from 'vuex'
@@ -399,7 +399,7 @@ export default createStore({
         http.post(url)
           .then(res => {
             if (res.status == 200) {
-              let result = JSON.parse(res.data)
+              let result = res.data
               if (result) {
                 localStorage.setItem('currentProductEdition', result.ProductEditionId)
                 context.state.currentProductEdition = result.ProductEditionId
