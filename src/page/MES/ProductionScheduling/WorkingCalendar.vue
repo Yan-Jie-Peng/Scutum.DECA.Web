@@ -35,6 +35,7 @@
             <template #date-cell="{ data }">
               <div v-if="isCurrentMonth(data.day)" class="calendar-day-cell">
                 <el-popover
+                  v-if="getDayInfo(data.day).hasRecord"
                   placement="bottom"
                   trigger="click"
                   :width="300"

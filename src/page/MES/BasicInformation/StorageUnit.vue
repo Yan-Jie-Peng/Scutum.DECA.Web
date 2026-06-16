@@ -1,111 +1,158 @@
 <template>
   <div v-dialogDrag>
     <div :class="FilterId?'':'container'">
-      <div class="row-container">
-        <div class="col-left">
-          <SearchToolbar :title="$t('UI.存储单元')" :show-quick="false" :show-query="false" @refresh="refreshSearch">
-            <template #actions>
-              <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">{{ $t('UI.添加') }}</el-button>
-            </template>
-          </SearchToolbar>
-          <div class="table-main" :style="{ height: (FilterId?MaxHeight:$store.state.maxTableHeight) + 'px' }">
-            <el-table :height="FilterId?MaxHeight:$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading" @row-click="rowClick" :row-class-name="rowClass">
-              <el-table-column prop="StorageUnitName" :label="$t('UI.名称')">
-              </el-table-column>
-              <el-table-column :label="$t('UI.操作')" width="60" align="center">
-                <template #default="scope">
-                  <el-tooltip :content="$t('UI.删除')" placement="top">
-                    <el-button circle class="itemBtn" icon="el-icon-delete" @click.stop="handleDelete(scope.$index, scope.row)"></el-button>
-                  </el-tooltip>
-                </template>
-              </el-table-column>
-            </el-table>
-          </div>
-          <div class="pagination">
-            <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total, prev, pager, next" :total="TotalCount"></el-pagination>
-          </div>
+      <div class="storage-unit-panel" :style="panelStyle" v-loading="loading">
+        <SearchToolbar :title="$t('UI.存储单元')" :show-quick="false" :show-query="false" @refresh="refreshSearch">
+          <template #actions>
+            <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">{{ $t('UI.添加') }}</el-button>
+          </template>
+        </SearchToolbar>
+        <div class="tab-toolbar">
+          <el-tabs
+            v-model="activeTabId"
+            class="storage-unit-tabs"
+            closable
+            @tab-change="handleTabChange"
+            @tab-remove="handleTabRemove"
+          >
+            <el-tab-pane
+              v-for="item in tableData"
+              :key="String(item.StorageUnitId)"
+              :label="item.StorageUnitName"
+              :name="String(item.StorageUnitId)"
+            />
+            <el-tab-pane
+              v-if="isNewTab"
+              :key="NEW_TAB_NAME"
+              :label="$t('UI.新建')"
+              :name="NEW_TAB_NAME"
+            />
+          </el-tabs>
         </div>
-        <div class="col-center" :style="{ height: (FilterId?MaxHeight:$store.state.maxTableHeight) + 38 + 48 + 'px' }" v-loading="loadingCenter">
-          <el-button class="" @click="heBing" v-if="!isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.合并单元格') }}</el-button>
-          <el-button class="" @click="quXiao" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.退出合并') }}</el-button>
-          <span style="padding:0 10px" v-if="isHeBing">|</span>
-          <el-button class="primary" @click="saveHeBing" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存合并项') }}</el-button>
-          <el-button class="" @click="doReset" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.重置') }}</el-button>
-          <div class="row-col-out" v-show="StorageRowCount&&StorageColCount">
-            <div class="row-col-container" :style="{width:104*(StorageColCount+1)+'px'}">
-              <div class="row-item">
-                <div class="col-item" style="border: none;"></div>
-                <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="'col-'+indexCol">
-                  <div class="cell-item header-label header0">{{ getColLabel(indexCol) }}</div>
-                </div>
+
+        <div v-if="activeTabId" class="detail-panel" v-loading="loadingCenter">
+          <div class="detail-body">
+            <div class="form-section">
+              <el-form ref="form" :model="formData" label-width="72px" :rules="ruleForm">
+                <el-row :gutter="16">
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.名称')" prop="StorageUnitName">
+                      <el-input v-model="formData.StorageUnitName" autocomplete="off" clearable :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.宽度')" prop="Width">
+                      <el-input-number v-model="formData.Width" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.高度')" prop="Height">
+                      <el-input-number v-model="formData.Height" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="16">
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.长度')" prop="Depth">
+                      <el-input-number v-model="formData.Depth" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.行数')" prop="StorageRowCount">
+                      <el-input-number :min="1" :max="1000" v-model="formData.StorageRowCount" @change="changeRowCount" :precision="0" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                  <el-col :span="8">
+                    <el-form-item :label="$t('UI.列数')" prop="StorageColCount">
+                      <el-input-number :min="1" :max="1000" v-model="formData.StorageColCount" @change="changeColCount" :precision="0" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+                <el-row :gutter="16">
+                  <el-col :span="24">
+                    <el-form-item :label="$t('UI.备注')">
+                      <el-input type="textarea" autosize v-model="formData.Memo" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                    </el-form-item>
+                  </el-col>
+                </el-row>
+              </el-form>
+            </div>
+
+            <div class="grid-section">
+              <div class="grid-toolbar">
+                <el-button class="" @click="heBing" v-if="!isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.合并单元格') }}</el-button>
+                <el-button class="" @click="quXiao" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.退出合并') }}</el-button>
+                <span style="padding:0 10px" v-if="isHeBing">|</span>
+                <el-button class="primary" @click="saveHeBing" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存合并项') }}</el-button>
+                <el-button class="" @click="doReset" v-if="isHeBing" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.重置') }}</el-button>
               </div>
-              <div class="row-item" v-for="(itemRow,indexRow) in StorageRowCount" :key="indexRow">
-                <div class="col-item">
-                  <div class="cell-item header-label header1">{{ indexRow + 1 }}</div>
-                </div>
-                <template v-if="!isHeBing">
-                  <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol">
-                    <div class="cell-item">
-                      <el-input class="cell0" v-model="StorageCellNames[indexRow+'-'+indexCol]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+              <div class="row-col-out">
+                <div v-if="StorageRowCount && StorageColCount" class="row-col-container" :style="{width:104*(StorageColCount+1)+'px'}">
+                  <div class="row-item">
+                    <div class="col-item" style="border: none;"></div>
+                    <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="'col-'+indexCol">
+                      <div class="cell-item header-label header0">{{ getColLabel(indexCol) }}</div>
                     </div>
                   </div>
-                </template>
-                <template v-else>
-                  <div class="col-item col-item1" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol" :checked="getIsChecked(indexCol,indexRow)" @click="clickBlock(indexCol,indexRow)">
+                  <div class="row-item" v-for="(itemRow,indexRow) in StorageRowCount" :key="indexRow">
+                    <div class="col-item">
+                      <div class="cell-item header-label header1">{{ indexRow + 1 }}</div>
+                    </div>
+                    <template v-if="!isHeBing">
+                      <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol">
+                        <div class="cell-item">
+                          <el-input class="cell0" v-model="StorageCellNames[indexRow+'-'+indexCol]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                        </div>
+                      </div>
+                    </template>
+                    <template v-else>
+                      <div class="col-item col-item1" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol" :checked="getIsChecked(indexCol,indexRow)" @click="clickBlock(indexCol,indexRow)">
+                      </div>
+                    </template>
                   </div>
-                </template>
+                  <template v-if="!isHeBing">
+                    <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)">
+                      <el-input class="cell0" v-model="MergeCellNames[item.minY+'-'+item.minX+'-'+item.maxY+'-'+item.maxX]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)" @click="actionCard(item,index)">
+                    </div>
+                  </template>
+                </div>
               </div>
-              <template v-if="!isHeBing">
-                <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)">
-                  <el-input class="cell0" v-model="MergeCellNames[item.minY+'-'+item.minX+'-'+item.maxY+'-'+item.maxX]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
-                </div>
-              </template>
-              <template v-else>
-                <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)" @click="actionCard(item,index)">
-                </div>
-              </template>
             </div>
           </div>
+
+          <div class="detail-footer" v-if="!DisabledBtn(suffix+'Edit')">
+            <el-button class="saveBtn" @click="saveEdit" :loading="edit_loading">{{ $t('UI.保存') }}</el-button>
+          </div>
         </div>
-        <div class="col-right">
-          <SearchToolbar :title="formData.StorageUnitId ? $t('UI.编辑') : $t('UI.添加')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
-          <el-form ref="form" :model="formData" label-width="72px" :rules="ruleForm" style="margin-top:10px">
-            <el-form-item :label="$t('UI.名称')" prop="StorageUnitName">
-              <el-input v-model="formData.StorageUnitName" autocomplete="off" clearable :disabled="DisabledBtn(suffix+'Edit')"></el-input>
-            </el-form-item>
-            <el-form-item :label="$t('UI.宽度')" prop="Width">
-              <el-input-number v-model="formData.Width" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
-            </el-form-item>
-            <el-form-item :label="$t('UI.高度')" prop="Height">
-              <el-input-number v-model="formData.Height" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
-            </el-form-item>
-            <el-form-item :label="$t('UI.长度')" prop="Depth">
-              <el-input-number v-model="formData.Depth" :min="0" :precision="6" :disabled="DisabledBtn(suffix+'Edit')" style="width:100%"></el-input-number>
-            </el-form-item>
-            <el-form-item :label="$t('UI.行数')" prop="StorageRowCount">
-              <el-input-number :min="1" :max="1000" v-model="formData.StorageRowCount" @change="changeRowCount" :precision="0" :disabled="DisabledBtn(suffix+'Edit')"></el-input-number>
-            </el-form-item>
-            <el-form-item :label="$t('UI.列数')" prop="StorageColCount">
-              <el-input-number :min="1" :max="1000" v-model="formData.StorageColCount" @change="changeColCount" :precision="0" :disabled="DisabledBtn(suffix+'Edit')"></el-input-number>
-            </el-form-item>
-            <el-form-item :label="$t('UI.备注')">
-              <el-input type="textarea" autosize v-model="formData.Memo" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
-            </el-form-item>
-            <el-button class="saveBtn" @click="saveEdit" :loading="edit_loading" v-if="!DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
-          </el-form>
+
+        <div v-else class="empty-panel">
+          <span>{{ $t('UI.暂无数据') }}</span>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">{{ $t('UI.添加') }}</el-button>
+        </div>
+
+        <div class="pagination" v-if="TotalCount > searchData.PageSize">
+          <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total, prev, pager, next" :total="TotalCount"></el-pagination>
         </div>
       </div>
     </div>
   </div>
 </template>
 <script>
+const NEW_TAB_NAME = '__new__';
+
 export default {
   name: 'StorageUnit',
   data() {
     return {
+      NEW_TAB_NAME,
       suffix: 'BAS.PhysicalModel.',
       loadingCenter: false,
-      clickRowId: "",
+      activeTabId: '',
+      isNewTab: false,
       edit_loading: false,
       ruleForm: {
         StorageUnitName: [
@@ -127,7 +174,6 @@ export default {
           { required: true, message: this.$t('UI.请填写列数'), trigger: "change" }
         ],
       },
-      editVisible: false,
       formData: {},
       TotalCount: 0,
       tableData: [],
@@ -148,6 +194,13 @@ export default {
     }
   },
   props: ["FilterId", "MaxHeight"],
+  computed: {
+    panelStyle() {
+      const base = this.FilterId ? this.MaxHeight : this.$store.state.maxTableHeight;
+      const height = this.FilterId ? base + 48 : base;
+      return { height: height + 'px' };
+    },
+  },
   mounted() {
     this.getData();
   },
@@ -255,6 +308,13 @@ export default {
       this.currentClickBlock = [];
       this.currentClickBlockObj = {};
     },
+    clearDetail() {
+      this.formData = {};
+      this.resetGridState();
+      this.StorageRowCount = 0;
+      this.StorageColCount = 0;
+      this.isHeBing = false;
+    },
     trimGridToSize() {
       this.MergeCell = this.MergeCell.filter(m =>
         m.maxY < this.StorageRowCount && m.maxX < this.StorageColCount
@@ -277,6 +337,39 @@ export default {
         }
       });
       this.StorageCellNames = cellNames;
+    },
+    getDefaultCellName(row, col) {
+      return this.convertToExcelColumn(col + 1) + (row + 1);
+    },
+    fillDefaultCellNames() {
+      if (!this.StorageRowCount || !this.StorageColCount) {
+        return;
+      }
+      const cellNames = { ...this.StorageCellNames };
+      for (let i = 0; i < this.StorageRowCount; i++) {
+        for (let j = 0; j < this.StorageColCount; j++) {
+          const covered = this.MergeCell.some(a => a.minX <= j && a.minY <= i && a.maxX >= j && a.maxY >= i);
+          if (!covered) {
+            const key = i + '-' + j;
+            if (!cellNames[key]) {
+              cellNames[key] = this.getDefaultCellName(i, j);
+            }
+          }
+        }
+      }
+      this.StorageCellNames = cellNames;
+      const mergeNames = { ...this.MergeCellNames };
+      this.MergeCell.forEach(item => {
+        const key = item.minY + '-' + item.minX + '-' + item.maxY + '-' + item.maxX;
+        if (!mergeNames[key]) {
+          mergeNames[key] = this.getDefaultCellName(item.minY, item.minX);
+        }
+      });
+      this.MergeCellNames = mergeNames;
+    },
+    syncGridSize() {
+      this.trimGridToSize();
+      this.fillDefaultCellNames();
     },
     getIsChecked(indexCol, indexRow) {
       if (this.currentClickBlockObj.minX == undefined) {
@@ -345,6 +438,7 @@ export default {
       }
       this.currentClickBlock = [];
       this.currentClickBlockObj = {};
+      this.fillDefaultCellNames();
     },
     doReset() {
       this.currentClickBlock = [];
@@ -358,21 +452,81 @@ export default {
     quXiao() {
       this.isHeBing = false;
     },
-    rowClass({ row }) {
-      return this.clickRowId == row.StorageUnitId ? 'currentRow' : "";
-    },
-    rowClick(row) {
-      this.clickRowId = row.StorageUnitId;
+    handleTabChange(name) {
+      if (name === NEW_TAB_NAME) {
+        this.loadNewTab();
+        return;
+      }
+      this.isNewTab = false;
       this.isHeBing = false;
-      this.getById(row.StorageUnitId);
+      this.getById(name);
+    },
+    handleTabRemove(tabName) {
+      if (tabName === NEW_TAB_NAME) {
+        this.isNewTab = false;
+        if (this.tableData.length > 0) {
+          this.activeTabId = String(this.tableData[0].StorageUnitId);
+          this.handleTabChange(this.activeTabId);
+        } else {
+          this.activeTabId = '';
+          this.clearDetail();
+        }
+        return;
+      }
+      const row = this.tableData.find(a => String(a.StorageUnitId) === tabName);
+      if (!row) {
+        return;
+      }
+      this.confirmDelete(row, tabName);
+    },
+    confirmDelete(row, tabName) {
+      const doc = this;
+      doc.$confirm(doc.$t("UI.此操作将永久删除该记录，是否继续?"), doc.$t("UI.提示"), {
+        confirmButtonText: doc.$t("UI.继续"),
+        cancelButtonText: doc.$t("UI.取消"),
+        type: 'warning'
+      }).then(() => {
+        doc.$http.get("/api/FactoryModel/DeleteStorageUnitById", { id: row.StorageUnitId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.删除成功"));
+            if (String(row.StorageUnitId) === doc.activeTabId) {
+              doc.activeTabId = '';
+            }
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+            doc.activeTabId = tabName;
+            doc.handleTabChange(tabName);
+          }
+        });
+      }).catch(() => {
+        doc.activeTabId = tabName;
+        doc.handleTabChange(tabName);
+      });
+    },
+    loadNewTab() {
+      this.isNewTab = true;
+      this.isHeBing = false;
+      this.formData = {
+        StorageZoneId: this.FilterId,
+        Memo: ""
+      };
+      this.resetGridState();
+      this.StorageRowCount = 0;
+      this.StorageColCount = 0;
+      this.$nextTick(() => {
+        if (this.$refs.form) {
+          this.$refs.form.resetFields();
+        }
+      });
     },
     changeRowCount() {
       this.StorageRowCount = this.formData.StorageRowCount || 0;
-      this.trimGridToSize();
+      this.syncGridSize();
     },
     changeColCount() {
       this.StorageColCount = this.formData.StorageColCount || 0;
-      this.trimGridToSize();
+      this.syncGridSize();
     },
     convertToExcelColumn(num) {
       let result = '';
@@ -404,6 +558,24 @@ export default {
         }
       });
     },
+    resolveActiveTabAfterLoad() {
+      if (this.isNewTab) {
+        this.activeTabId = NEW_TAB_NAME;
+        this.loadNewTab();
+        return;
+      }
+      if (this.tableData.length === 0) {
+        this.activeTabId = '';
+        this.isNewTab = false;
+        this.clearDetail();
+        return;
+      }
+      const currentExists = this.tableData.some(a => String(a.StorageUnitId) === this.activeTabId);
+      if (!this.activeTabId || !currentExists) {
+        this.activeTabId = String(this.tableData[0].StorageUnitId);
+      }
+      this.handleTabChange(this.activeTabId);
+    },
     getData() {
       var doc = this;
       doc.loading = true;
@@ -423,32 +595,10 @@ export default {
         if (res.status == 200) {
           doc.TotalCount = res.data.TotalCount;
           doc.tableData = res.data.Collection;
-          if (doc.tableData.length > 0 && !this.clickRowId) {
-            this.rowClick(doc.tableData[0]);
-          }
+          doc.resolveActiveTabAfterLoad();
         } else {
           doc.$message.error(doc.resMessage(res));
         }
-      });
-    },
-    handleDelete(index, row) {
-      var doc = this;
-      doc.$confirmMsg(function () {
-        doc.$http.get("/api/FactoryModel/DeleteStorageUnitById", { id: row.StorageUnitId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(doc.$t("UI.删除成功"));
-            if (row.StorageUnitId == doc.clickRowId) {
-              doc.clickRowId = "";
-              doc.formData = {};
-              doc.resetGridState();
-              doc.StorageRowCount = 0;
-              doc.StorageColCount = 0;
-            }
-            doc.getData();
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
       });
     },
     saveEdit() {
@@ -485,7 +635,8 @@ export default {
                 if (listRes.status == 200) {
                   const result = listRes.data.Collection;
                   if (result.length > 0) {
-                    this.clickRowId = result[0].StorageUnitId;
+                    this.isNewTab = false;
+                    this.activeTabId = String(result[0].StorageUnitId);
                   }
                   doc.$message.success(doc.$t("UI.保存成功"));
                   doc.getData();
@@ -504,18 +655,9 @@ export default {
       });
     },
     handleAdd() {
-      this.$nextTick(function () {
-        this.formData = {
-          StorageZoneId: this.FilterId,
-          Memo: ""
-        };
-        this.resetGridState();
-        this.StorageRowCount = 0;
-        this.StorageColCount = 0;
-        this.clickRowId = "";
-        this.isHeBing = false;
-        this.$refs.form.resetFields();
-      });
+      this.isNewTab = true;
+      this.activeTabId = NEW_TAB_NAME;
+      this.loadNewTab();
     },
     handleSizeChange(val) {
       this.searchData.PageSize = val;
@@ -534,11 +676,97 @@ export default {
 }
 </script>
 <style scoped>
-:deep(.el-tabs__header) {
+.storage-unit-panel {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.storage-unit-panel > :deep(.search-toolbar) {
+  flex-shrink: 0;
+}
+.tab-toolbar {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+.storage-unit-tabs {
+  width: 100%;
+}
+:deep(.storage-unit-tabs .el-tabs__header) {
+  margin-bottom: 0;
   padding-right: 0 !important;
 }
+:deep(.storage-unit-tabs .el-tabs__content) {
+  display: none;
+}
+.detail-panel,
+.empty-panel {
+  flex: 1;
+  min-height: 0;
+}
+.detail-panel {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* border: 1px solid #eaeaea; */
+  border-radius: 4px;
+  padding: 12px 12px 0;
+}
+.detail-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.form-section {
+  flex-shrink: 0;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eaeaea;
+}
+.grid-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.grid-toolbar {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+.detail-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  margin-top: auto;
+  padding: 10px 0 12px;
+  border-top: 1px solid #eaeaea;
+  background: #fff;
+}
+.empty-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #999;
+  border: 1px dashed #dcdfe6;
+  border-radius: 4px;
+}
+.pagination {
+  flex-shrink: 0;
+}
 .saveBtn {
-  width: calc(100% - 72px);
+  min-width: 120px;
+  width: auto;
+  padding: 0 32px;
   height: 30px;
   text-align: center;
   line-height: 30px;
@@ -547,42 +775,16 @@ export default {
   color: #fff;
   font-size: 15px;
   cursor: pointer;
-  margin-top: 10px;
-  float: left;
-  margin-left: 72px;
   border: none;
 }
-.row-container {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: space-between;
-}
-.col-left {
-  position: relative;
-  height: 100%;
-  width: 200px;
-}
-.col-center {
-  position: relative;
-  height: 100%;
-  width: calc((100% - 40px - 200px - 200px));
-  box-sizing: border-box;
-  overflow: auto;
-}
-.col-right {
-  position: relative;
-  height: 100%;
-  width: 200px;
-}
-:deep(.currentRow) {
-  position: relative;
-  background-color: var(--el-table-current-row-bg-color);
-}
 .row-col-out {
+  flex: 1;
+  min-height: 0;
   position: relative;
   overflow: auto;
+  border: 1px dashed #e4e7ed;
+  border-radius: 4px;
+  background: #fafafa;
 }
 .row-col-container {
   position: relative;

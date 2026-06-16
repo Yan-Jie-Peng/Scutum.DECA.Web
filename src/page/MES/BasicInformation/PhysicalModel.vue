@@ -98,7 +98,7 @@
               <Site ref="site" :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight" v-if="clickType=='Enterprise'" @updateList="updateList"></Site>
               <Area :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight" v-if="clickType=='Site'" @updateList="updateList"></Area>
               <WorkUnit :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight" v-if="clickType=='WorkCenter'" @updateList="updateList"></WorkUnit>
-              <StorageUnit :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight" v-if="clickType=='StorageZone'&&StorageZoneList.filter(a=>{return a.StorageZoneId==FilterId&&a.HasStorageUnit}).length>0" @updateList="updateList"></StorageUnit>
+              <StorageUnit :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight + 48" v-if="clickType=='StorageZone'&&StorageZoneList.filter(a=>{return a.StorageZoneId==FilterId&&a.HasStorageUnit}).length>0" @updateList="updateList"></StorageUnit>
               <EqUnit :FilterId="FilterId" :MaxHeight="$store.state.maxTableHeight + 48" v-if="clickType=='WorkUnit'" @updateList="updateList"></EqUnit>
               <el-tabs v-model="activeName" v-if="clickType=='Area'">
                 <!-- <el-tab-pane label="企业" name="Enterprise" v-if="clickType=='Enterprise'||treeData.length==0">
