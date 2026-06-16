@@ -1,4 +1,4 @@
-
+import i18n from '../../language/i18n.js'
 import moment from 'moment'//导入文件 
 import hex_md5 from "md5";
 import store from '../../store'
