@@ -1,5 +1,5 @@
 ﻿<template>
-  <div class="login-wrap" v-loading="loadingPage" v-show="showPage">
+  <div class="login-wrap"  >
     <div class="ms-head">
       <div class="ms-title">
         {{EnterpriseName?EnterpriseName:$t('UI.数腾管理平台软件')}}
@@ -87,7 +87,7 @@
                   <el-checkbox v-model="autoLogin" @change="changeAutoLogin" style="margin-left:15px">{{$t("UI.自动登录")}}</el-checkbox>
                 </div>
                 <!-- 账号密码登录 -->
-                <el-button v-if="!showMobile" @click="submitForm()" :loading="loading" style=" border-radius: 8px;color:#ffffff;width:100%;height:48px;">{{$t("UI.登录")}}</el-button>
+                <el-button v-if="!showMobile" @click="submitForm()" :loading="loading||loadingPage" style=" border-radius: 8px;color:#ffffff;width:100%;height:48px;">{{$t("UI.登录")}}</el-button>
               </div>
               <div class="registerDiv" v-if="false">
                 <span style="float:left;cursor:pointer;color: #191919;" @click="mobileLogin()" v-if="!showMobile">{{ $t('UI.手机号码登录') }}</span>
