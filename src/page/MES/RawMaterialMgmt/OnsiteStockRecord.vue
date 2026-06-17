@@ -262,7 +262,7 @@ export default {
     InitMaterialReq: function () {
       return new Promise(resolve => {
         var doc = this;
-        var url = "/api/MaterialControl/GetMaterialReqDetailList";
+        var url = "/api/RawMaterialMgmt/GetMaterialReqDetailList";
         var sortFilter = {
           // sortConditions: [{ FieldName: "StartDateTime", Operator: "DESC" }],
         };
@@ -507,7 +507,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
-          .post("/api/MaterialControl/GetOnsiteStockRecordList", JSON.stringify(sortFilter))
+          .post("/api/RawMaterialMgmt/GetOnsiteStockRecordList", JSON.stringify(sortFilter))
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
@@ -528,7 +528,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/MaterialControl/DeleteOnsiteStockRecordById";
+        var url = "/api/RawMaterialMgmt/DeleteOnsiteStockRecordById";
         doc.$http.get(url, { id: row.OnsiteStockRecordId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
@@ -559,7 +559,7 @@ export default {
       this.edit_loading = false
       this.editVisible = true;
       var doc = this;
-      var url = "/api/MaterialControl/GetOnsiteStockRecordById";
+      var url = "/api/RawMaterialMgmt/GetOnsiteStockRecordById";
       doc.$http.get(url, { id: row.OnsiteStockRecordId }).then(res => {
         if (res.status == 200) {
           let result = res.data
@@ -580,7 +580,7 @@ export default {
           doc.edit_loading = true
           doc.formData.OpUserId = doc.$store.state.UserId
           doc.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
-          let url = !doc.formData.OnsiteStockRecordId ? "/api/MaterialControl/CreateOnsiteStockRecord" : "/api/MaterialControl/UpdateOnsiteStockRecord"
+          let url = !doc.formData.OnsiteStockRecordId ? "/api/RawMaterialMgmt/CreateOnsiteStockRecord" : "/api/RawMaterialMgmt/UpdateOnsiteStockRecord"
           doc.$http.post(url, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {

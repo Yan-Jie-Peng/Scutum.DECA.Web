@@ -220,12 +220,20 @@ export default {
       if (this.save_loading || this.DisabledBtn(this.suffix + 'Edit')) {
         return
       }
+      const siteId = this.$store.state.defaultSiteId
+      if (!siteId) {
+        this.$message.warning(this.$t('UI.请选择工厂'))
+        return
+      }
       const info = this.getDayInfo(day)
       const payload = {
-        workingCalendarId: this.workDayForm.workingCalendarId || info.workingCalendarId || 0,
-        targetDate: day,
-        isLegalHoliday: !!this.workDayForm.isLegalHoliday,
-        isWorkDay: !!this.workDayForm.isWorkDay,
+        WorkingCalendarId: this.workDayForm.workingCalendarId || info.workingCalendarId || 0,
+        SiteId: parseInt(siteId, 10),
+        SiteCode: this.$store.state.defaultSiteCode || '',
+        SiteName: this.$store.state.defaultSiteName || '',
+        TargetDate: day,
+        IsLegalHoliday: !!this.workDayForm.isLegalHoliday,
+        IsWorkDay: !!this.workDayForm.isWorkDay,
       }
       this.save_loading = true
       this.$http.post('/api/Aps/SetWorkingCalendar', JSON.stringify(payload)).then(res => {

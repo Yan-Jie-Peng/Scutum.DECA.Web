@@ -365,7 +365,7 @@ export default {
       return item ? item.DisplayName : '';
     },
     getConsumptionModeList() {
-      this.$http.post('/api/MaterialControl/GetConsumptionModeList', JSON.stringify({})).then(res => {
+      this.$http.post('/api/RawMaterialMgmt/GetConsumptionModeList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
           this.ConsumptionModeList = res.data;
         }
@@ -482,9 +482,9 @@ export default {
       if (!cfg) return;
       cfg.loading = true;
       const apiMap = {
-        receive: '/api/MaterialControl/GetMaterialReciveList',
-        consume: '/api/MaterialControl/GetMaterialConsumptionList',
-        return: '/api/MaterialControl/GetMaterialReturnList',
+        receive: '/api/RawMaterialMgmt/GetMaterialReciveList',
+        consume: '/api/RawMaterialMgmt/GetMaterialConsumptionList',
+        return: '/api/RawMaterialMgmt/GetMaterialReturnList',
       };
       const sortFilter = {
         sortConditions: [{ FieldName: 'Id', Operator: 'ASC' }],
@@ -546,7 +546,7 @@ export default {
       this.receive_loading = false;
       this.receiveDialogName = this.$t('UI.编辑');
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
-      this.$http.get('/api/MaterialControl/GetMaterialReciveById', { id: row.Id }).then(res => {
+      this.$http.get('/api/RawMaterialMgmt/GetMaterialReciveById', { id: row.Id }).then(res => {
         if (res.status == 200) {
           this.receiveFormData = res.data;
           this.receiveVisible = true;
@@ -561,7 +561,7 @@ export default {
         this.receive_loading = true;
         this.receiveFormData.ReceivedByUserID = this.$store.state.UserId;
         this.receiveFormData.ReceivedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
-        const url = !this.receiveFormData.Id ? '/api/MaterialControl/CreateMaterialRecive' : '/api/MaterialControl/UpdateMaterialRecive';
+        const url = !this.receiveFormData.Id ? '/api/RawMaterialMgmt/CreateMaterialRecive' : '/api/RawMaterialMgmt/UpdateMaterialRecive';
         this.$http.post(url, JSON.stringify(this.receiveFormData)).then(res => {
           this.receive_loading = false;
           if (res.status == 200) {
@@ -576,7 +576,7 @@ export default {
     },
     deleteReceive(index, row) {
       this.$confirmMsg(() => {
-        this.$http.get('/api/MaterialControl/DeleteMaterialReciveById', { id: row.Id }).then(res => {
+        this.$http.get('/api/RawMaterialMgmt/DeleteMaterialReciveById', { id: row.Id }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.删除成功'));
             this.reloadCurrentDetailTab();
@@ -605,7 +605,7 @@ export default {
       this.consume_loading = false;
       this.consumeDialogName = this.$t('UI.编辑');
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
-      this.$http.get('/api/MaterialControl/GetMaterialConsumptionById', { id: row.Id }).then(res => {
+      this.$http.get('/api/RawMaterialMgmt/GetMaterialConsumptionById', { id: row.Id }).then(res => {
         if (res.status == 200) {
           this.consumeFormData = res.data;
           this.consumeVisible = true;
@@ -620,7 +620,7 @@ export default {
         this.consume_loading = true;
         this.consumeFormData.ConsumedByUserID = this.$store.state.UserId;
         this.consumeFormData.ConsumedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
-        const url = !this.consumeFormData.Id ? '/api/MaterialControl/CreateMaterialConsumption' : '/api/MaterialControl/UpdateMaterialConsumption';
+        const url = !this.consumeFormData.Id ? '/api/RawMaterialMgmt/CreateMaterialConsumption' : '/api/RawMaterialMgmt/UpdateMaterialConsumption';
         this.$http.post(url, JSON.stringify(this.consumeFormData)).then(res => {
           this.consume_loading = false;
           if (res.status == 200) {
@@ -635,7 +635,7 @@ export default {
     },
     deleteConsume(index, row) {
       this.$confirmMsg(() => {
-        this.$http.get('/api/MaterialControl/DeleteMaterialConsumptionById', { id: row.Id }).then(res => {
+        this.$http.get('/api/RawMaterialMgmt/DeleteMaterialConsumptionById', { id: row.Id }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.删除成功'));
             this.reloadCurrentDetailTab();
@@ -664,7 +664,7 @@ export default {
       this.return_loading = false;
       this.returnDialogName = this.$t('UI.编辑');
       this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
-      this.$http.get('/api/MaterialControl/GetMaterialReturnById', { id: row.Id }).then(res => {
+      this.$http.get('/api/RawMaterialMgmt/GetMaterialReturnById', { id: row.Id }).then(res => {
         if (res.status == 200) {
           this.returnFormData = res.data;
           this.returnVisible = true;
@@ -679,7 +679,7 @@ export default {
         this.return_loading = true;
         this.returnFormData.ReturnByUserID = this.$store.state.UserId;
         this.returnFormData.ReturnAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
-        const url = !this.returnFormData.Id ? '/api/MaterialControl/CreateMaterialReturn' : '/api/MaterialControl/UpdateMaterialReturn';
+        const url = !this.returnFormData.Id ? '/api/RawMaterialMgmt/CreateMaterialReturn' : '/api/RawMaterialMgmt/UpdateMaterialReturn';
         this.$http.post(url, JSON.stringify(this.returnFormData)).then(res => {
           this.return_loading = false;
           if (res.status == 200) {
@@ -694,7 +694,7 @@ export default {
     },
     deleteReturn(index, row) {
       this.$confirmMsg(() => {
-        this.$http.get('/api/MaterialControl/DeleteMaterialReturnById', { id: row.Id }).then(res => {
+        this.$http.get('/api/RawMaterialMgmt/DeleteMaterialReturnById', { id: row.Id }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.删除成功'));
             this.reloadCurrentDetailTab();

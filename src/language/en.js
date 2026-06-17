@@ -2407,6 +2407,7 @@ const en = {
     "维保管理": "Maintenance Management",
     "工具档案": "Tool archive",
     "工具区位": "Tool storage zone",
+    "工具去向": "Tool whereabouts",
     "工具入库": "Tool Stock In",
     "请选择工具": "Select Tool",
     "工具出库": "Tool stock out",

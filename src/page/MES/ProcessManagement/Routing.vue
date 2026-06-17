@@ -12,9 +12,9 @@
           <div class="t-search-out1">
             <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
           </div>
-          <div class="t-search-out1">
+          <!-- <div class="t-search-out1">
             <el-input v-model="searchData.RoutingCode" :placeholder="$t('UI.编码')" clearable />
-          </div>
+          </div> -->
           <div class="t-search-out1">
             <el-input v-model="searchData.RoutingName" :placeholder="$t('UI.名称')" clearable />
           </div>
@@ -35,8 +35,8 @@
           </el-table-column>
           <el-table-column prop="ProductName" :label="$t('UI.产品')">
           </el-table-column>
-          <el-table-column prop="RoutingCode" :label="$t('UI.编码')">
-          </el-table-column>
+          <!-- <el-table-column prop="RoutingCode" :label="$t('UI.编码')">
+          </el-table-column> -->
           <el-table-column prop="RoutingName" :label="$t('UI.名称')">
           </el-table-column>
           <el-table-column prop="RoutingDesignNo" :label="$t('UI.设计编号')">
@@ -103,11 +103,11 @@
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <!-- <el-col :span="12">
             <el-form-item :label="$t('UI.编码') + ':'" prop="RoutingCode">
               <el-input v-model="formData.RoutingCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="12">
             <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName">
               <el-input v-model="formData.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
@@ -345,16 +345,16 @@ export default {
         this.searchData.QuickKeyword !== ""
       ) {
       } else {
-        if (
-          this.searchData.RoutingCode &&
-          this.searchData.RoutingCode != ""
-        ) {
-          filters.push({
-            FieldName: "RoutingCode",
-            FieldValues: [this.searchData.RoutingCode],
-            Operator: "Contains"
-          });
-        }
+        // if (
+        //   this.searchData.RoutingCode &&
+        //   this.searchData.RoutingCode != ""
+        // ) {
+        //   filters.push({
+        //     FieldName: "RoutingCode",
+        //     FieldValues: [this.searchData.RoutingCode],
+        //     Operator: "Contains"
+        //   });
+        // }
         if (
           this.searchData.RoutingName &&
           this.searchData.RoutingName != ""
@@ -415,7 +415,7 @@ export default {
       doc.$confirmCheckMsg(function () {
         var url = "/api/ProcessMgmt/CheckRouting";
         doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
+          .get(url, { id: val, userId: doc.$store.state.UserId })
           .then((res) => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.审核成功"));
@@ -432,7 +432,7 @@ export default {
       doc.$confirmUnCheckMsg(function () {
         let url = "/api/ProcessMgmt/UnCheckRouting";
         doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
+          .get(url, { id: val, userId: doc.$store.state.UserId })
           .then((res) => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.撤销审核成功"));
@@ -454,7 +454,7 @@ export default {
         .then(() => {
           var url = "/api/ProcessMgmt/PublishRouting";
           doc.$http
-            .get(url, { id: val, Operator: doc.$store.state.UserName })
+            .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.发布成功'));
@@ -477,7 +477,7 @@ export default {
         .then(() => {
           let url = "/api/ProcessMgmt/UnPublishRouting";
           doc.$http
-            .get(url, { id: val, Operator: doc.$store.state.UserName })
+            .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.撤销发布成功'));

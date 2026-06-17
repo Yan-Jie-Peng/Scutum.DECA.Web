@@ -54,11 +54,11 @@
             <div class="card-title">{{ $t('UI.工艺路线') }}</div>
             <el-form ref="formDataR" :model="formDataR" label-width="120px" style="height: calc(100% - 42px);overflow-y: auto;overflow-x: hidden;">
               <el-row>
-                <el-col :span="24">
+                <!-- <el-col :span="24">
                   <el-form-item :label="$t('UI.编码') + ':'" prop="RoutingCode" class="form-item-required">
                     <el-input v-model="formDataR.RoutingCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
-                </el-col>
+                </el-col> -->
                 <el-col :span="24">
                   <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName" class="form-item-required">
                     <el-input v-model="formDataR.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
@@ -1288,10 +1288,10 @@ export default {
           this.$message.error(this.$t('UI.请选择产品'));
           return;
         }
-        if (!formData.RoutingCode) {
-          this.$message.error(this.$t('UI.请填写编码'));
-          return;
-        }
+        // if (!formData.RoutingCode) {
+        //   this.$message.error(this.$t('UI.请填写编码'));
+        //   return;
+        // }
         if (!formData.RoutingName) {
           this.$message.error(this.$t('UI.请填写名称'));
           return;
@@ -1435,6 +1435,8 @@ export default {
         if (formData.RoutingId.length > 20) {
           delete formData.RoutingId
         }
+        formData.DesignedBy = this.$store.state.UserId
+        formData.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
         url1 = formData.RoutingId ? "/api/ProcessMgmt/UpdateRouting" : "/api/ProcessMgmt/CreateRouting";
         if (this.edit_loading1) {
           return

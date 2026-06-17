@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.现存量')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.工具去向')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div class="t-search-out1">
             <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable @change="changeSStorageZone">
@@ -250,7 +250,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
-          .post("/api/ToolingMgmt/GetToolingCurrentStockList", JSON.stringify(sortFilter))
+          .post("/api/ToolingMgmt/GetToolingCurrentStock", JSON.stringify(sortFilter))
           .then(res => {
             this.loading = false;
             if (res.status == 200) {

@@ -216,7 +216,7 @@ export default {
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
-          .post("/api/MaterialControl/GetOnsiteStorageZoneList", JSON.stringify(sortFilter))
+          .post("/api/RawMaterialMgmt/GetOnsiteStorageZoneList", JSON.stringify(sortFilter))
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
@@ -236,7 +236,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/MaterialControl/DeleteOnsiteStorageZoneById";
+        var url = "/api/RawMaterialMgmt/DeleteOnsiteStorageZoneById";
         doc.$http.get(url, { id: row.OnsiteStorageZoneId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
@@ -270,8 +270,8 @@ export default {
         if (valid) {
           let doc = this;
           let url1 = doc.formData.OnsiteStorageZoneId
-            ? "/api/MaterialControl/UpdateOnsiteStorageZone"
-            : "/api/MaterialControl/CreateOnsiteStorageZone";
+            ? "/api/RawMaterialMgmt/UpdateOnsiteStorageZone"
+            : "/api/RawMaterialMgmt/CreateOnsiteStorageZone";
           if (doc.edit_loading) {
             return
           }

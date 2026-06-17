@@ -891,7 +891,10 @@ export default {
         if (inGantt) return true;
 
         // 检查暂存池
-        const inMap = Object.values(this.changedWorkOrdersMap).some(item => String(item.WorkOrderId) === String(workOrderId));
+        const inMap = Object.values(this.changedWorkOrdersMap).some(item => {
+          const info = item.scheduleInfo || item;
+          return String(info.WorkOrderId) === String(workOrderId);
+        });
         return inMap;
       }
 
@@ -913,9 +916,10 @@ export default {
         if (inGantt) return true;
 
         const inMap = Object.values(this.changedWorkOrdersMap).some(item => {
-          return String(item.MfgOrderId) === String(mfgId) &&
-            String(item.OperationId) === String(opId) &&
-            String(item.OperationSn) === String(opSn);
+          const info = item.scheduleInfo || item;
+          return String(info.MfgOrderId) === String(mfgId) &&
+            String(info.OperationId) === String(opId) &&
+            String(info.OperationSn) === String(opSn);
         });
         return inMap;
       }
@@ -1830,14 +1834,24 @@ export default {
         task.startTime = newStartStr;
         task.endTime = newEndStr;
 
-        let saveData = this.dragState.item.originalData;
-        saveData.AreaId = areaId;
-        saveData.WorkCenterId = lineId;
-        saveData.PlanStartAt = newStartStr;
-        saveData.PlanEndAt = newEndStr;
+        const originalData = this.dragState.item.originalData;
+        const saveData = {
+          ...originalData,
+          AreaId: areaId,
+          WorkCenterId: lineId,
+          PlanStartAt: newStartStr,
+          PlanEndAt: newEndStr,
+        };
+        task.originalData = saveData;
 
         let mapKey = saveData.WorkOrderId || task.id;
-        this.changedWorkOrdersMap[mapKey] = saveData;
+        this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+          AreaId: areaId,
+          WorkCenterId: lineId,
+          PlanStartAt: newStartStr,
+          PlanEndAt: newEndStr,
+          Qty: saveData.Qty,
+        });
 
         this.generateTimeColumns(false);
         this.onDragEnd();
@@ -1956,8 +1970,14 @@ export default {
       // 提取主键：如果没有 WorkOrderId（待排订单），则生成一个前端临时唯一ID
       let mapKey = saveData.WorkOrderId || `temp_${Date.now()}`;
 
-      // 存入待保存区字典
-      this.changedWorkOrdersMap[mapKey] = saveData;
+      if (this.isWorkOrder) {
+        this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(
+          { ...(order || {}), ...(process || {}) },
+          saveData
+        );
+      } else {
+        this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(order, process, saveData);
+      }
 
       // 6. 构建甘特图需要渲染的图块数据
       const newTask = {
@@ -2151,13 +2171,21 @@ export default {
             this.$message.warning(this.$t('UI.当前位置的时间长度不够，无法保存'))
             task.startTime = oS; task.endTime = oE;
           } else {
-            let saveData = this.resizeState.task.originalData
-            saveData.PlanStartAt = this.resizeState.task.startTime
-            saveData.PlanEndAt = this.resizeState.task.endTime
-            // 不再立刻调接口，而是存入本地变量
-            // this.saveWorkOrder(saveData)
+            const originalData = this.resizeState.task.originalData;
+            let saveData = {
+              ...originalData,
+              PlanStartAt: this.resizeState.task.startTime,
+              PlanEndAt: this.resizeState.task.endTime,
+            };
+            this.resizeState.task.originalData = saveData;
             let mapKey = saveData.WorkOrderId || task.id;
-            this.changedWorkOrdersMap[mapKey] = saveData;
+            this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+              PlanStartAt: saveData.PlanStartAt,
+              PlanEndAt: saveData.PlanEndAt,
+              WorkCenterId: saveData.WorkCenterId,
+              AreaId: saveData.AreaId,
+              Qty: saveData.Qty,
+            });
             //   this.$message.success("工单时间调整已暂存");
           }
         }
@@ -2970,12 +2998,22 @@ export default {
             task.startTime = finalStartStr;
             task.endTime = finalEndStr;
 
-            let saveData = task.originalData;
-            saveData.PlanStartAt = finalStartStr;
-            saveData.PlanEndAt = finalEndStr;
+            const originalData = task.originalData;
+            let saveData = {
+              ...originalData,
+              PlanStartAt: finalStartStr,
+              PlanEndAt: finalEndStr,
+            };
+            task.originalData = saveData;
 
             let mapKey = saveData.WorkOrderId || task.id;
-            this.changedWorkOrdersMap[mapKey] = saveData;
+            this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+              PlanStartAt: finalStartStr,
+              PlanEndAt: finalEndStr,
+              WorkCenterId: saveData.WorkCenterId,
+              AreaId: saveData.AreaId,
+              Qty: saveData.Qty,
+            });
             changedCount++;
           }
         }
@@ -3080,30 +3118,146 @@ export default {
     //保存拖拽的数据
     // ★ 4. 完善：保存所有拖拽修改过的数据
     // ★ 3. 完善：将所有被修改/暂存的数据一把提交到后端
+    createWorkOrderChangeEntry(workOrder, scheduleInfo) {
+      return {
+        scheduleSource: 'workOrder',
+        workOrder: workOrder ? JSON.parse(JSON.stringify(workOrder)) : {},
+        scheduleInfo: scheduleInfo ? JSON.parse(JSON.stringify(scheduleInfo)) : {},
+      };
+    },
+    createMfgOrderChangeEntry(mfgOrder, process, scheduleInfo) {
+      return {
+        scheduleSource: 'mfgOrder',
+        mfgOrder: mfgOrder ? JSON.parse(JSON.stringify(mfgOrder)) : {},
+        process: process ? JSON.parse(JSON.stringify(process)) : {},
+        scheduleInfo: scheduleInfo ? JSON.parse(JSON.stringify(scheduleInfo)) : {},
+      };
+    },
+    normalizeScheduleChangeEntry(item, mapKey) {
+      if (item && item.scheduleSource) {
+        return item;
+      }
+      const info = item || {};
+      if (!info.WorkOrderId || String(mapKey).startsWith('temp_')) {
+        return this.createMfgOrderChangeEntry(
+          {
+            MfgOrderId: info.MfgOrderId,
+            MfgOrderNo: info.MfgOrderNo,
+            ProductId: info.ProductId,
+            ProductCode: info.ProductCode,
+            ProductName: info.ProductName,
+            ProductModelNo: info.ProductModelNo,
+          },
+          {
+            OperationId: info.OperationId,
+            OperationSn: info.OperationSn,
+            OperationName: info.OperationName,
+            ProductId: info.ProductId,
+            ProductCode: info.ProductCode,
+            ProductName: info.ProductName,
+            ProductModelNo: info.ProductModelNo,
+            UnscheduledQty: info.Qty,
+          },
+          info
+        );
+      }
+      return this.createWorkOrderChangeEntry(info, info);
+    },
+    buildMfgOrderSchedulePayload(entries) {
+      const grouped = {};
+      entries.forEach(entry => {
+        const mfgOrder = entry.mfgOrder || {};
+        const mfgOrderId = mfgOrder.MfgOrderId;
+        if (!mfgOrderId) {
+          return;
+        }
+        if (!grouped[mfgOrderId]) {
+          grouped[mfgOrderId] = {
+            ...mfgOrder,
+            WorkOrderUnscheduledList: [],
+          };
+        }
+        const info = entry.scheduleInfo || {};
+        const process = entry.process || {};
+        const qty = info.Qty != null ? info.Qty : (process.UnscheduledQty != null ? process.UnscheduledQty : 0);
+        grouped[mfgOrderId].WorkOrderUnscheduledList.push({
+          ...process,
+          WorkOrderNo: info.WorkOrderNo,
+          WorkOrderType: info.WorkOrderType,
+          WorkOrderStatus: info.WorkOrderStatus,
+          WorkOrderDate: info.WorkOrderDate,
+          WorkCenterId: info.WorkCenterId,
+          AreaId: info.AreaId,
+          PlanStartAt: info.PlanStartAt,
+          PlanEndAt: info.PlanEndAt,
+          Qty: qty,
+          ScheduleQty: qty,
+        });
+      });
+      return Object.values(grouped);
+    },
+    buildWorkOrderSchedulePayload(entries) {
+      return entries.map(entry => {
+        const info = entry.scheduleInfo || {};
+        const base = entry.workOrder || {};
+        const qty = info.Qty != null ? info.Qty : (base.Qty != null ? base.Qty : (base.UnscheduledQty != null ? base.UnscheduledQty : 0));
+        return {
+          ...base,
+          ...info,
+          Qty: qty,
+          ScheduleQty: qty,
+        };
+      });
+    },
     saveChangedWorkOrder() {
       return new Promise((resolve, reject) => {
-        let changedList = Object.values(this.changedWorkOrdersMap);
-        if (changedList.length === 0) {
+        const entries = Object.entries(this.changedWorkOrdersMap).map(([key, item]) =>
+          this.normalizeScheduleChangeEntry(item, key)
+        );
+        if (entries.length === 0) {
+          this.$message.warning(this.$t('UI.暂无需要保存的排产修改'));
+          resolve();
+          return;
+        }
+
+        const mfgEntries = entries.filter(item => item.scheduleSource === 'mfgOrder');
+        const workEntries = entries.filter(item => item.scheduleSource === 'workOrder');
+        const requests = [];
+
+        const mfgPayload = this.buildMfgOrderSchedulePayload(mfgEntries);
+        if (mfgPayload.length > 0) {
+          requests.push(this.$http.post('/api/Aps/ScheduleMfgOrderList', JSON.stringify(mfgPayload)));
+        }
+
+        const workPayload = this.buildWorkOrderSchedulePayload(workEntries);
+        if (workPayload.length > 0) {
+          requests.push(this.$http.post('/api/Aps/ScheduleWorkOrderList', JSON.stringify(workPayload)));
+        }
+
+        if (requests.length === 0) {
           this.$message.warning(this.$t('UI.暂无需要保存的排产修改'));
           resolve();
           return;
         }
 
         this.loadingGantt = true;
-        this.$http.post("/api/OrderMgmt/SaveWorkOrder", JSON.stringify(changedList)).then(res => {
+        Promise.all(requests).then(results => {
           this.loadingGantt = false;
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.排产修改保存成功！'));
-            this.changedWorkOrdersMap = {}; // 保存成功后清空暂存区
-            this.$bus.$emit("refreshWorkOrderPlanScheduling");
-
-            // 保存完毕后，拉取一次最新数据来重绘正确的布局
-            this.doRefresh();
-            resolve();
-          } else {
-            this.$message.error(this.resMessage(res));
+          const failed = results.find(res => res.status != 200);
+          if (failed) {
+            this.$message.error(this.resMessage(failed));
             reject();
+            return;
           }
+          this.$message.success(this.$t('UI.排产修改保存成功！'));
+          this.changedWorkOrdersMap = {};
+          this.$bus.$emit('refreshWorkOrderPlanScheduling');
+          if (this.sidebarMode === 'manual') {
+            this.GetUnscheduledMfgOrder();
+            this.GetUnscheduledWorkOrder();
+          }
+          this.doRefresh();
+          resolve();
         }).catch(err => {
           this.loadingGantt = false;
           reject(err);

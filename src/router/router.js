@@ -109,32 +109,32 @@ const routes = [
   //物料控制
   {
     path: '',
-    name: "MES/MaterialControl",
+    name: "MES/RawMaterialMgmt",
     component: SystemLayout,
     children: [
       {
         path: '/OnsiteStorageZone',
-        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStorageZone.vue'),
+        component: () => import(/* webpackChunkName: "RawMaterialMgmt" */ '../page/MES/RawMaterialMgmt/OnsiteStorageZone.vue'),
         meta: { title: 'UI.线边库' },
       },
       {
         path: '/OnsiteStorageMateriaDef',
-        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStorageMateriaDef.vue'),
+        component: () => import(/* webpackChunkName: "RawMaterialMgmt" */ '../page/MES/RawMaterialMgmt/OnsiteStorageMateriaDef.vue'),
         meta: { title: 'UI.物料存储区' },
       },
       {
         path: '/OnsiteStockRecord',
-        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteStockRecord.vue'),
+        component: () => import(/* webpackChunkName: "RawMaterialMgmt" */ '../page/MES/RawMaterialMgmt/OnsiteStockRecord.vue'),
         meta: { title: 'UI.领料' },
       },
       {
         path: '/OnsiteCurrentStock',
-        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/OnsiteCurrentStock.vue'),
+        component: () => import(/* webpackChunkName: "RawMaterialMgmt" */ '../page/MES/RawMaterialMgmt/OnsiteCurrentStock.vue'),
         meta: { title: 'UI.现存量' },
       },
       {
         path: '/MaterialMgmt',
-        component: () => import(/* webpackChunkName: "MaterialControl" */ '../page/MES/MaterialControl/MaterialMgmt.vue'),
+        component: () => import(/* webpackChunkName: "RawMaterialMgmt" */ '../page/MES/RawMaterialMgmt/MaterialMgmt.vue'),
         meta: { title: 'UI.原料管理' },
       },
     ]

@@ -26,9 +26,9 @@
             </el-date-picker>
           </div>
         </template>
-        <template #actions>
+        <!-- <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-        </template>
+        </template> -->
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
@@ -54,14 +54,14 @@
           </el-table-column>
           <el-table-column prop="OperatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormat">
           </el-table-column>
-          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
+          <!-- <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
                 <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
                 <el-button text class="table-del table-btn" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
-          </el-table-column>
+          </el-table-column> -->
         </el-table>
       </div>
 

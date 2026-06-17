@@ -145,8 +145,8 @@
       </template>
     </el-dialog>
     <!-- 工具类型编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName0" v-model="editVisible0" :close-on-click-modal="false">
-      <el-form ref="formDataType" :model="formDataType" label-width="100px">
+    <el-dialog class="diglog-medium" :append-to-body="false" :title="dialogName0" v-model="editVisible0" :close-on-click-modal="false">
+      <el-form ref="formDataType" :model="formDataType" label-width="100px" v-loading="loadingStorageZone">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item :label="$t('UI.存储区管理') + ':'" prop="HasStorage">
@@ -157,6 +157,31 @@
             <el-form-item :label="$t('UI.上下模管理') + ':'" prop="NeedSetup">
               <el-switch v-model="formDataType.NeedSetup"></el-switch>
             </el-form-item>
+          </el-col>
+          <el-col :span="24" v-if="formDataType.HasStorage">
+            <el-row class="labelno" :gutter="10">
+              <el-col :span="8">
+                <el-form-item label-width="0">
+                  <el-input v-model="storageZoneSearchName" clearable prefix-icon="el-icon-search" :placeholder="$t('UI.名称')"></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="16">
+                <el-form-item label-width="0">
+                  <el-button icon="el-icon-search" @click="filterStorageZoneList">{{ $t('UI.查询') }}</el-button>
+                  <span class="storage-zone-selected-count">
+                    {{ $t('UI.已选') }} {{ selectedStorageZoneIds.length }} {{ $t('UI.条') }}
+                  </span>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <el-checkbox-group v-model="selectedStorageZoneIds" size="default" class="storage-zone-checkbox-group">
+              <el-checkbox
+                v-for="item in filteredStorageZoneList"
+                :label="item.StorageZoneId"
+                :key="item.StorageZoneId"
+                border
+              >{{ item.StorageZoneName }}</el-checkbox>
+            </el-checkbox-group>
           </el-col>
         </el-row>
       </el-form>
@@ -221,6 +246,12 @@ export default {
       canEdit: false,
       editVisible0: false,
       importVisible: false,
+      StorageZoneList: [],
+      loadingStorageZone: false,
+      selectedStorageZoneIds: [],
+      storageZoneBindingMap: {},
+      storageZoneSearchName: '',
+      filteredStorageZoneList: [],
     }
   },
   components: { dialogImport },
@@ -232,7 +263,8 @@ export default {
     },
   },
   mounted() {
-    this.getToolingTypeList()
+    this.getToolingTypeList();
+    this.getStorageZoneList();
   },
   methods: {
     mapDtoToForm(dto) {
@@ -346,30 +378,132 @@ export default {
         })
       })
     },
+    getToolingTypeById(id) {
+      if (!id) {
+        return Promise.resolve(null);
+      }
+      return this.$http.get('/api/ToolingMgmt/GetToolingTypeById', { id }).then(res => {
+        if (res.status == 200) {
+          return res.data;
+        }
+        this.$message.error(this.resMessage(res));
+        return null;
+      });
+    },
+    getStorageZoneList() {
+      this.loadingStorageZone = true;
+      return this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then(res => {
+        this.loadingStorageZone = false;
+        if (res.status == 200) {
+          this.StorageZoneList = res.data.Collection || [];
+          this.filterStorageZoneList();
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      }).catch(() => {
+        this.loadingStorageZone = false;
+      });
+    },
+    filterStorageZoneList() {
+      const keyword = (this.storageZoneSearchName || '').trim().toLowerCase();
+      if (!keyword) {
+        this.filteredStorageZoneList = this.StorageZoneList.slice();
+        return;
+      }
+      this.filteredStorageZoneList = this.StorageZoneList.filter(item => {
+        const name = (item.StorageZoneName || '').toLowerCase();
+        const code = (item.StorageZoneCode || '').toLowerCase();
+        return name.indexOf(keyword) > -1 || code.indexOf(keyword) > -1;
+      });
+    },
+    initStorageZoneSelection(item) {
+      this.storageZoneBindingMap = {};
+      const zones = item && Array.isArray(item.StorageZones) ? item.StorageZones : [];
+      this.selectedStorageZoneIds = zones
+        .map(z => z.StorageZoneId)
+        .filter(id => id != null && id !== '');
+      zones.forEach(z => {
+        if (z.StorageZoneId != null && z.StorageZoneId !== '') {
+          this.storageZoneBindingMap[z.StorageZoneId] = z.ToolingStorageZoneId || 0;
+        }
+      });
+    },
+    buildToolingTypePayload() {
+      const payload = {
+        ToolingTypeId: this.formDataType.ToolingTypeId,
+        ToolingTypeCode: this.formDataType.ToolingTypeCode,
+        ToolingTypeName: this.formDataType.ToolingTypeName,
+        HasStorage: this.formDataType.HasStorage,
+        NeedSetup: this.formDataType.NeedSetup,
+        Memo: this.formDataType.Memo,
+      };
+      if (!payload.HasStorage) {
+        payload.StorageZones = [];
+        return payload;
+      }
+      const existingZones = Array.isArray(this.formDataType.StorageZones) ? this.formDataType.StorageZones : [];
+      payload.StorageZones = this.selectedStorageZoneIds.map(id => {
+        const zone = this.StorageZoneList.find(z => z.StorageZoneId === id) || {};
+        const existing = existingZones.find(z => z.StorageZoneId === id) || {};
+        return {
+          ToolingStorageZoneId: this.storageZoneBindingMap[id] || existing.ToolingStorageZoneId || 0,
+          ToolingTypeId: this.formDataType.ToolingTypeId,
+          StorageZoneId: id,
+          StorageZoneCode: zone.StorageZoneCode || existing.StorageZoneCode || '',
+          StorageZoneName: zone.StorageZoneName || existing.StorageZoneName || '',
+        };
+      });
+      return payload;
+    },
     showDialogType(item) {
-      this.formDataType = JSON.parse(JSON.stringify(item))
-      this.editVisible0 = true
-      this.edit_loading = false
-      this.dialogName0 = this.formDataType.ToolingTypeName
+      this.editVisible0 = true;
+      this.edit_loading = false;
+      this.dialogName0 = item.ToolingTypeName;
+      this.storageZoneSearchName = '';
+      this.loadingStorageZone = true;
+
+      const loadStorageZoneOptions = () => {
+        if (this.StorageZoneList.length === 0) {
+          return this.getStorageZoneList();
+        }
+        this.filterStorageZoneList();
+        return Promise.resolve();
+      };
+
+      Promise.all([
+        this.getToolingTypeById(item.ToolingTypeId),
+        loadStorageZoneOptions(),
+      ]).then(([typeDetail]) => {
+        const detail = typeDetail || item;
+        this.formDataType = JSON.parse(JSON.stringify(detail));
+        this.initStorageZoneSelection(this.formDataType);
+        this.dialogName0 = this.formDataType.ToolingTypeName;
+      }).finally(() => {
+        this.loadingStorageZone = false;
+      });
     },
     saveEditType() {
       this.$refs["formDataType"].validate(valid => {
         if (valid) {
+          if (this.formDataType.HasStorage && this.selectedStorageZoneIds.length === 0) {
+            this.$message.warning(this.$t('UI.请选择存储区'));
+            return;
+          }
           let doc = this;
           let url1 = doc.formDataType.ToolingTypeId
             ? "/api/ToolingMgmt/UpdateToolingType"
             : "/api/ToolingMgmt/CreateToolingType";
           if (this.edit_loading) {
-            return
+            return;
           }
-          this.edit_loading = true
-          this.$http.post(url1, JSON.stringify(doc.formDataType)).then(res => {
+          this.edit_loading = true;
+          this.$http.post(url1, JSON.stringify(doc.buildToolingTypePayload())).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible0 = false;
               doc.getToolingTypeList();
             } else {
-              doc.edit_loading = false
+              doc.edit_loading = false;
               doc.$message.error(doc.resMessage(res));
             }
           });
@@ -637,5 +771,29 @@ export default {
   transform: translate(20px, -10px);
   background: #e2e2e2;
   padding: 5px;
+}
+.storage-zone-selected-count {
+  float: right;
+  line-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #606266;
+}
+.storage-zone-checkbox-group {
+  height: 280px;
+  overflow: auto;
+}
+:deep(.storage-zone-checkbox-group .el-checkbox.is-bordered) {
+  margin-top: 8px;
+}
+:deep(.storage-zone-checkbox-group .el-checkbox__label) {
+  width: 100px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  padding-left: 2px;
 }
 </style>
