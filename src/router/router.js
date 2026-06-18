@@ -64,6 +64,16 @@ const routes = [
         component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/ProductionDispatch.vue'),
         meta: { title: 'UI.生产调度' },
       },
+      {
+        path: '/MfgAttainmentRateReport',
+        component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/MfgAttainmentRateReport.vue'),
+        meta: { title: 'UI.生产达成率' },
+      },
+      {
+        path: '/MfgOnTimeRateReport',
+        component: () => import(/* webpackChunkName: "ProductionScheduling" */ '../page/MES/ProductionScheduling/MfgOnTimeRateReport.vue'),
+        meta: { title: 'UI.生产准时率' },
+      },
     ]
   },
   //制造执行

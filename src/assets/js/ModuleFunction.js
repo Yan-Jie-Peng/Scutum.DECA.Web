@@ -104,6 +104,16 @@ let ModuleFunctionJson = {
   "APS.PlanScheduling.Delete": "APS.PlanScheduling." + Delete,
   "APS.PlanScheduling.View": "APS.PlanScheduling." + View,
 
+  "APS.MfgAttainmentRate.Add": "APS.MfgAttainmentRate." + Add,
+  "APS.MfgAttainmentRate.Edit": "APS.MfgAttainmentRate." + Edit,
+  "APS.MfgAttainmentRate.Delete": "APS.MfgAttainmentRate." + Delete,
+  "APS.MfgAttainmentRate.View": "APS.MfgAttainmentRate." + View,
+
+  "APS.MfgOnTimeRate.Add": "APS.MfgOnTimeRate." + Add,
+  "APS.MfgOnTimeRate.Edit": "APS.MfgOnTimeRate." + Edit,
+  "APS.MfgOnTimeRate.Delete": "APS.MfgOnTimeRate." + Delete,
+  "APS.MfgOnTimeRate.View": "APS.MfgOnTimeRate." + View,
+
   "WOM.WorkOrder.Add": "WOM.WorkOrder." + Add,
   "WOM.WorkOrder.Edit": "WOM.WorkOrder." + Edit,
   "WOM.WorkOrder.Audit": "WOM.WorkOrder." + Audit,
