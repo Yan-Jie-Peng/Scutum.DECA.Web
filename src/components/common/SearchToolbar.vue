@@ -10,7 +10,7 @@
           </div>
           <el-popover v-if="showQuery" :visible="popoverVisible" :placement="placement" :width="popoverWidth" trigger="click" :popper-class="popperClass" @update:visible="onPopoverVisibleUpdate">
             <template #reference>
-              <el-button class="search-toolbar-query-btn" type="danger" plain>{{ $t(queryLabel) }}</el-button>
+              <el-button class="search-toolbar-query-btn" type="primary" plain>{{ $t(queryLabel) }}</el-button>
             </template>
             <div class="search-toolbar-popover">
               <div class="search-toolbar-popover-filters">

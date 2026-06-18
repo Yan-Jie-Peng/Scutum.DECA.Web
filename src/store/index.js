@@ -24,7 +24,7 @@ export default createStore({
     allTagTimeGoodObj: {},
     rememberPassword: localStorage.getItem('rememberPassword'),//记住密码
     autoLogin: localStorage.getItem('autoLogin'),//自动登录
-    maxTableHeight: window.innerHeight - 240,
+    maxTableHeight: window.innerHeight - 176,
     OBSUrl: "https://ims-factory.obs.cn-east-3.myhuaweicloud.com/",
     OBSUrlCloud: "https://fd-cloud.obs.cn-east-3.myhuaweicloud.com/",
     keepAlive: [],

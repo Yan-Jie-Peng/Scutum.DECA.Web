@@ -209,9 +209,6 @@ export default {
       SopStatusMap: {
         100: 'UI.设计',
         200: 'UI.审核',
-        300: 'UI.发布',
-        400: 'UI.验证',
-        500: 'UI.废止',
       },
     }
   },
@@ -325,7 +322,7 @@ export default {
     check(val) {
       var doc = this
       doc.$confirmCheckMsg(function () {
-        doc.$http.get('/api/ProcessMgmt/CheckSop', { id: val, Operator: doc.$store.state.UserName }).then(res => {
+        doc.$http.get('/api/ProcessMgmt/CheckSop', { id: val, userId: doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.审核成功'))
             doc.getData()
@@ -338,7 +335,7 @@ export default {
     uncheck(val) {
       var doc = this
       doc.$confirmUnCheckMsg(function () {
-        doc.$http.get('/api/ProcessMgmt/UnCheckSop', { id: val, Operator: doc.$store.state.UserName }).then(res => {
+        doc.$http.get('/api/ProcessMgmt/UnCheckSop', { id: val, userId: doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.撤销审核成功'))
             doc.getData()
@@ -534,6 +531,8 @@ export default {
         }
         var url = doc.formData.SopId ? '/api/ProcessMgmt/UpdateSop' : '/api/ProcessMgmt/CreateSop'
         doc.edit_loading = true
+        doc.formData.DesignedBy = doc.$store.state.UserId
+        doc.formData.DesignedAt = doc.$moment().format("YYYY-MM-DD HH:mm:ss")
         doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
           doc.edit_loading = false
           if (res.status == 200) {
@@ -627,10 +626,7 @@ export default {
   background-color: #445ff7;
 }
 .tag-100,
-.tag-200,
-.tag-300,
-.tag-400,
-.tag-500 {
+.tag-200 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
@@ -643,14 +639,5 @@ export default {
 }
 .tag-200 {
   background: #445ff7;
-}
-.tag-300 {
-  background: #ef8a22;
-}
-.tag-400 {
-  background: #aa76e3;
-}
-.tag-500 {
-  background: #8c8c8c;
 }
 </style>

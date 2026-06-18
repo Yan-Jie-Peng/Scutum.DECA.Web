@@ -1,59 +1,53 @@
 <template>
   <div class="header">
-
-    <span style="cursor:pointer">
-      <el-image class="logo" fit="contain" :src="$getPathByServerPath(EnterpriseLogo)">
-        <template #error>
-          <div class="image-slot">
-            <el-image fit="contain" :src="require('../../assets/img/logo3.png')"></el-image>
-          </div>
-        </template>
-      </el-image>
-      <el-popover title="" content="" placement="bottom" trigger="click" :disabled="!showPop">
-        <template #reference>
-          <div class='logo-text'>{{SiteName?SiteName:logoText}}</div>
-        </template>
-        <div>
-          <div class="enterpris-container">
-            <div class="title">{{ $t('UI.企业信息') }}<el-button icon="el-icon-setting" type="text" @click="showEnterprise" style="fontSize:16px;position: absolute;right: 0;" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')"></el-button></div>
-            <el-image fit="contain" class="logo-img" :src="$getPathByServerPath(EnterpriseLogo)" v-if="EnterpriseLogo"></el-image>
-            <div class="enterpris-text" style="margin-top: 10px;">{{ $t('UI.全称') }}：{{EnterpriseInfo.EnterpriseName}}</div>
-            <div class="enterpris-text">{{ $t('UI.简称') }}：{{EnterpriseInfo.EnterpriseShortName}}</div>
-            <div class="enterpris-text">{{ $t('UI.标语') }}：{{EnterpriseInfo.EnterpriseSlogan}}</div>
-          </div>
-          <div class="enterpris-container">
-            <div class="title">{{ $t('UI.工厂信息') }}</div>
-            <view class="enterpris-items" v-for="(item,index) in siteList" :key="item.SiteId" style="height: 58px;padding-right: 0;" @click="toHome(item)">
-              <view class="enterpris-items-text" style="text-align: center;">{{item.SiteName}}</view>
-              <view v-if="$store.state.defaultSiteId==item.SiteId" class="scutum-dangqian scutumfont" style="position: absolute;left:0;top:0;font-size: 35px;color:var(--color-theme1)"></view>
-              <view v-else class="scutum-qiehuan scutumfont" style="position: absolute;left:10px;top:0;font-size: 25px;color:var(--color-theme1);height: 100%;line-height: 58px;"></view>
-              <el-tooltip placement="bottom" effect="light">
-                <template #content>
-                  <el-button text class="main-operation-button" @click.stop="handleEditSite( item)" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')">
-                    {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-if="$store.state.defaultSiteId!=item.SiteId" @click.stop="deleteRowSite(item)" :disabled="DisabledBtn('BAS.PhysicalModel.Delete')">
-                    {{$t('UI.删除')}}</el-button>
+    <div class="header-inner">
+      <div :class="collapse ? 'header-left header-left-collapse' : 'header-left'">
+        <el-popover title="" content="" placement="bottom" trigger="click" :disabled="!showPop">
+          <template #reference>
+            <span class="logo-wrap">
+              <el-image class="logo" fit="contain" :src="$getPathByServerPath(EnterpriseLogo)">
+                <template #error>
+                  <div class="image-slot">
+                    <el-image fit="contain" :src="require('../../assets/img/logo3.png')"></el-image>
+                  </div>
                 </template>
-                <div class="table-set-btn">
-                  <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
-                </div>
-              </el-tooltip>
-            </view>
-            <button class="mybutton2" @click="addSite" :disabled="DisabledBtn('BAS.PhysicalModel.Add')">+</button>
+              </el-image>
+            </span>
+          </template>
+          <div>
+            <div class="enterpris-container">
+              <div class="title">{{ $t('UI.企业信息') }}<el-button icon="el-icon-setting" type="text" @click="showEnterprise" style="fontSize:16px;position: absolute;right: 0;" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')"></el-button></div>
+              <el-image fit="contain" class="logo-img" :src="$getPathByServerPath(EnterpriseLogo)" v-if="EnterpriseLogo"></el-image>
+              <div class="enterpris-text" style="margin-top: 10px;">{{ $t('UI.全称') }}：{{EnterpriseInfo.EnterpriseName}}</div>
+              <div class="enterpris-text">{{ $t('UI.简称') }}：{{EnterpriseInfo.EnterpriseShortName}}</div>
+              <div class="enterpris-text">{{ $t('UI.标语') }}：{{EnterpriseInfo.EnterpriseSlogan}}</div>
+            </div>
+            <div class="enterpris-container">
+              <div class="title">{{ $t('UI.工厂信息') }}</div>
+              <view class="enterpris-items" v-for="(item,index) in siteList" :key="item.SiteId" style="height: 58px;padding-right: 0;" @click="toHome(item)">
+                <view class="enterpris-items-text" style="text-align: center;">{{item.SiteName}}</view>
+                <view v-if="$store.state.defaultSiteId==item.SiteId" class="scutum-dangqian scutumfont" style="position: absolute;left:0;top:0;font-size: 35px;color:var(--color-theme1)"></view>
+                <view v-else class="scutum-qiehuan scutumfont" style="position: absolute;left:10px;top:0;font-size: 25px;color:var(--color-theme1);height: 100%;line-height: 58px;"></view>
+                <el-tooltip placement="bottom" effect="light">
+                  <template #content>
+                    <el-button text class="main-operation-button" @click.stop="handleEditSite( item)" :disabled="DisabledBtn('BAS.PhysicalModel.Edit')">
+                      {{$t('UI.编辑')}}</el-button>
+                    <el-button text class="main-operation-button" v-if="$store.state.defaultSiteId!=item.SiteId" @click.stop="deleteRowSite(item)" :disabled="DisabledBtn('BAS.PhysicalModel.Delete')">
+                      {{$t('UI.删除')}}</el-button>
+                  </template>
+                  <div class="table-set-btn">
+                    <el-button icon="el-icon-setting" type="text" style="fontSize:16px;"></el-button>
+                  </div>
+                </el-tooltip>
+              </view>
+              <button class="mybutton2" @click="addSite" :disabled="DisabledBtn('BAS.PhysicalModel.Add')">+</button>
+            </div>
           </div>
-        </div>
-      </el-popover>
-    </span>
-    <div style="float:left;display:inline-block;margin:0 14px 0 24px;line-height:50px;font-size:14px">|</div>
-    <div class="text0">{{EnterpriseSlogan?EnterpriseSlogan:$t('UI.为客户创造价值')}}</div>
-    <!-- <div style="float:left;display:inline-block;margin:0 14px 0 24px;line-height:50px;font-size:14px">|</div>
-    <div class="text0">{{EnterpriseName}}</div> -->
-    <div class="text0" v-if="VersionName">v {{VersionName}}</div>
-    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==1">{{ $t('UI.标准版') }}</div>
-    <div style="float:left;width:52px;height:20px;font-size:12px;text-align:center;line-height:20px;color:#fff;background:#de1c31;border-radius:4px;margin-top:15px;margin-left:6px" v-show="ProductMode==2">{{ $t('UI.专业版') }}</div>
-    <!-- 折叠按钮 -->
-    <div class="header-right">
-      <div class="header-user-con">
+        </el-popover>
+      </div>
+      <page-tags ref="pageTags" class="header-tabs" />
+      <div class="header-right">
+        <div class="header-user-con">
         <div style="margin-right:26px" class=" btn-item" v-show="YellowPage!=null&&YellowPage!='0'">
           <el-tooltip effect="dark" :content="$t('UI.超级黄页')" placement="bottom">
             <i class="s-icon-huaban14 s-iconfont" style="font-size:22px;cursor:pointer" @click="toDefault"></i>
@@ -138,7 +132,7 @@
         </div>
         <!-- 用户名下拉菜单 -->
         <el-dropdown @command="handleCommand" style="min-width:85px">
-          <span class="el-dropdown-link user-name" style="color:#ffffff">
+          <span class="el-dropdown-link user-name">
             {{ username }}
             <i class="el-icon-caret-bottom"></i>
           </span>
@@ -151,6 +145,7 @@
           </template>
         </el-dropdown>
       </div>
+    </div>
     </div>
     <!--个人信息 弹出框 -->
     <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.个人信息')" v-model="dialogShowInfo" :close-on-click-modal="false">
@@ -301,9 +296,11 @@
 import bus from "../../assets/js/bus";
 import hex_md5 from "md5";
 import QRCode from 'qrcodejs2'
+import PageTags from './Tags.vue'
 // let win64 = require("../../../public/static/print_win_64.exe")
 let defaultHeadPortrait = require("../../assets/img/logo3.png");
 export default {
+  components: { PageTags },
   data() {
     return {
       file: "",
@@ -535,15 +532,21 @@ export default {
 
     // 关闭全部标签
     closeAll() {
-      this.$emit("closeAll0");
+      this.$refs.pageTags && this.$refs.pageTags.closeAll()
     },
     // 关闭其他标签
     closeOther() {
-      this.$emit("closeOther0");
+      this.$refs.pageTags && this.$refs.pageTags.closeOther()
     },
     //重载页面
     reloadPage() {
-      this.$emit("reloadPage0");
+      this.$refs.pageTags && this.$refs.pageTags.reloadPage()
+    },
+    reloadPageTag(clearPath, params) {
+      return this.$refs.pageTags ? this.$refs.pageTags.reloadPage(clearPath, params) : Promise.resolve()
+    },
+    setRouteTags(route) {
+      this.$refs.pageTags && this.$refs.pageTags.setTags(route)
     },
     // 侧边栏折叠
     collapseChage() {
@@ -871,6 +874,9 @@ export default {
     },
   },
   mounted() {
+    bus.$on('collapse', (msg) => {
+      this.collapse = msg
+    })
     bus.$on("update-message", (msg) => {
       this.getMessage();
     });
@@ -912,13 +918,43 @@ export default {
 .header {
   position: absolute;
   right: 0;
-  left: 0px;
+  left: 0;
   box-sizing: border-box;
-  height: 50px;
-  line-height: 50px;
+  height: var(--header-height);
   font-size: 22px;
-  background-color: #1d2025;
-  color: #606266;
+  background-color: #ffffff;
+  color: #303133;
+  border-bottom: 1px solid #ebeef5;
+  z-index: 2;
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-right: 16px;
+  box-sizing: border-box;
+}
+.header-left {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  width: var(--sidebar-width);
+  box-sizing: border-box;
+}
+.header-left-collapse {
+  width: var(--sidebar-width-collapsed);
+}
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0 36px 0 36px;
+  height: var(--header-height);
+}
+.header-tabs {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
 }
 .collapse-btn {
   float: left;
@@ -927,13 +963,10 @@ export default {
   line-height: 70px;
 }
 .header .logo {
-  float: left;
-  /* width: 35px; */
-  margin-left: 20px;
-  margin-top: 10px;
-  height: 30px;
-  margin-right: 10px;
-  /* background: #ffffff; */
+  height: 32px;
+  width: auto;
+  max-width: 120px;
+  margin: 0;
   border-radius: 4px;
 }
 .image-slot {
@@ -943,17 +976,10 @@ export default {
 .image-slot .el-image {
   height: 100%;
 }
-.logo-text {
-  font-size: 14px;
-  color: #ffffff;
-  line-height: 50px;
-  margin-left: 4px;
-  float: left;
-}
 .header-right {
-  height: 50px;
-  float: right;
-  padding-right: 24px;
+  flex-shrink: 0;
+  height: var(--header-height);
+  padding-right: 8px;
 }
 .header-user-con {
   display: flex;
@@ -983,16 +1009,17 @@ export default {
 }
 .user-name {
   margin-left: 8px;
+  color: #303133;
 }
 .user-avator {
-  margin-left: 40px;
+  margin-left: 20px;
 }
 .user-avator .el-avatar {
   display: block;
-  width: 20px;
-  height: 20px;
-  border-radius: 20px;
-  background-color: #ffffff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ecf5ff;
 }
 >>> .el-avatar > img {
   object-fit: contain !important;
@@ -1001,23 +1028,26 @@ export default {
 .el-dropdown-link {
   color: #606266;
   cursor: pointer;
+  font-size: 14px;
 }
 .el-dropdown-menu__item {
   text-align: center;
 }
-.text0 {
-  float: left;
-  font-size: 14px;
-  color: #adb0b8;
-  line-height: 50px;
-  margin: 0 10px;
+.btn-item {
+  color: #606266;
+}
+.btn-item i {
+  color: #606266;
 }
 .el-dropdown-link {
-  line-height: 50px;
+  line-height: var(--header-height);
 }
 .btn-item:hover i,
 .el-dropdown-link:hover {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--color-theme1);
+}
+.more-action {
+  margin-right: 8px;
 }
 
 .code-out0 {

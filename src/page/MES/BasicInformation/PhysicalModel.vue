@@ -47,7 +47,7 @@
                 <el-button class="add-action-btn tree-con-btn" @click="handleAdd('Enterprise')" :disabled="DisabledBtn(suffix+'Add')" v-if="treeData.length==0&&!loading">{{ $t('UI.添加企业') }}</el-button>
               </template>
             </SearchToolbar>
-            <el-tree class="custom-tree" ref="tree" :indent="0" :data="treeData" default-expand-all :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'400px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
+            <el-tree class="custom-tree" ref="tree" :key="'physical-model-tree-' + treeRenderKey" :indent="0" :data="treeData" :default-expanded-keys="treeDefaultExpandedKeys" :expand-on-click-node="false" :highlight-current="true" v-loading="loading" :style="{width:'400px',height:$store.state.maxTableHeight + 48 + 'px','box-sizing':'border-box',overflow:'auto','margin-top':'10px'}" node-key="id" :current-node-key="currentNodeKey" @node-click="clickNode">
               <!--background:#f3f3f3 :props="defaultProps" -->
               <template #default="{ node, data }">
                 <span class="custom-tree-node">
@@ -327,6 +327,8 @@ export default {
       },
       tableData: [],
       treeData: [],
+      treeDefaultExpandedKeys: [],
+      treeRenderKey: 0,
       // defaultProps: {
       //   children: 'children',
       //   label: 'label',
@@ -497,6 +499,10 @@ export default {
       }
       this.getData()
     },
+    syncTreeDefaultExpandedKeys(sites) {
+      this.treeDefaultExpandedKeys = (sites || []).map(item => item.id)
+      this.treeRenderKey += 1
+    },
     getData() {
       // this.treeData = []
       // return
@@ -534,6 +540,7 @@ export default {
             item2.children = arr3
           })
           this.treeData = arr2
+          this.syncTreeDefaultExpandedKeys(arr2)
           console.log(this.treeData)
           if (arr2.length > 0) {
             if (!this.currentNodeKey) {

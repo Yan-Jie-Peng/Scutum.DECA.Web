@@ -1158,11 +1158,11 @@ export default {
         ProductModelNo: mfgOrder.ProductModelNo,
         AreaId: mfgOrder.AreaId,
         RoutingId: mfgOrder.RoutingId,
-        StartDateTime: mfgOrder.StartDateTime
-          ? this.$moment(mfgOrder.StartDateTime).format('YYYY-MM-DD HH:mm:ss')
+        StartDateTime: mfgOrder.PlanStartAt
+          ? this.$moment(mfgOrder.PlanStartAt).format('YYYY-MM-DD HH:mm:ss')
           : '',
-        EndDateTime: mfgOrder.EndDateTime
-          ? this.$moment(mfgOrder.EndDateTime).format('YYYY-MM-DD HH:mm:ss')
+        EndDateTime: mfgOrder.PlanEndAt
+          ? this.$moment(mfgOrder.PlanEndAt).format('YYYY-MM-DD HH:mm:ss')
           : '',
         Memo: '',
       }

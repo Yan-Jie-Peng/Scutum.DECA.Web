@@ -14,7 +14,7 @@ const moreSearchMixin = {
     hiddenTips() {
       let container = document.querySelector('.container')
       let tableMain = document.querySelector('.table-main')
-      this.$store.commit("setMaxTableHeight", window.innerHeight - 240 + 60);
+      this.$store.commit("setMaxTableHeight", window.innerHeight - 176 + 60);
       tableMain.style.height = this.$store.state.maxTableHeight + 'px'
       container.style.height = container.offsetHeight + 60 + 'px'
     },
@@ -26,11 +26,11 @@ const moreSearchMixin = {
         this.showMoreSearch = !this.showMoreSearch
 
       }
-      let maxTableHeight0 = window.innerHeight - 240
+      let maxTableHeight0 = window.innerHeight - 176
 
       let tipsContainer = document.querySelector(".tips-container")
       if (tipsContainer) {
-        maxTableHeight0 = window.innerHeight - 240 - tipsContainer.offsetHeight
+        maxTableHeight0 = window.innerHeight - 176 - tipsContainer.offsetHeight
 
       }
       this.$nextTick(function () {
@@ -75,13 +75,13 @@ const moreSearchMixin = {
     let tipsContainer = document.querySelector(".tips-container")
     let container = document.querySelector(".container")
     if (tipsContainer) {
-      this.$store.commit("setMaxTableHeight", window.innerHeight - 240 - tipsContainer.offsetHeight);
+      this.$store.commit("setMaxTableHeight", window.innerHeight - 176 - tipsContainer.offsetHeight);
       //   if (container) {
       // container.style.height="calc(100% - 70px)"
       //   }
     } else {
       if (container) {
-        container.style.height = "calc(100% - 10px)"
+        container.style.height = "100%"
       }
     }
   }

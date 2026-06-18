@@ -3,10 +3,9 @@
     <div class="wrapper">
       <v-sidebar></v-sidebar>
       <div :class="collapse ? 'main-out-collapse main-out' : 'main-out'">
-        <v-head @closeAll0="closeAllTag" @closeOther0="closeOtherTag" @reloadPage0="reloadPageTag"></v-head>
+        <v-head ref="head"></v-head>
 
         <div :class="collapse? 'content-box-collapse content-box':'content-box'">
-          <v-tags ref='reftags'></v-tags>
           <!-- <vTips content="这是说明内容"></vTips> -->
           <div :class="showTips?'content-home':'content-home content-noTip'">
             <router-view v-slot="{ Component }">
@@ -25,7 +24,6 @@
 <script>
 import vHead from './Header.vue'
 import vSidebar from './Sidebar.vue'
-import vTags from './Tags.vue'
 import vTips from './tips.vue'
 import bus from '../../assets/js/bus'
 import cn from 'element-plus/dist/locale/zh-cn.mjs'
@@ -35,25 +33,22 @@ export default {
     return {
       tagsList: [],
       collapse: false,
-      VReftags: "",
       locale: localStorage.lang == 'en' ? en : cn
     }
   },
   components: {
     vHead,
     vSidebar,
-    vTags,
     vTips
   },
   mounted() {
     let doc = this
-    this.VReftags = this.$refs.reftags
     bus.$on('refreshPath', (params) => {
       let path = params.path
       let param = params.params
-      if (this.$refs.reftags && this.$refs.reftags.reloadPage) {
-        this.$refs.reftags.reloadPage(path, param).then(() => {//需要重载某个页面，传入该页面路由.重载进入某个页面
-          doc.$refs.reftags.setTags(doc.$route)
+      if (this.$refs.head && this.$refs.head.reloadPageTag) {
+        this.$refs.head.reloadPageTag(path, param).then(() => {
+          doc.$refs.head.setRouteTags(doc.$route)
         })
 
       }
@@ -93,22 +88,15 @@ export default {
     }
 
   },
-  methods: {
-    closeAllTag() {
-      this.$refs.reftags.closeAll()
-    },
-    closeOtherTag() {
-      this.$refs.reftags.closeOther()
-    },
-    reloadPageTag() {
-      this.$refs.reftags.reloadPage()
-    }
-  }
+  methods: {}
 }
 </script>
 <style scoped>
 .content-home > .view {
   position: relative;
+  height: 100%;
+}
+.content-home > .view > div {
   height: 100%;
 }
 .main-out {
@@ -135,23 +123,23 @@ export default {
   position: absolute;
   /* min-width: 1300px; */
   /* left: 0; */
-  left: 200px;
+  left: var(--sidebar-width);
   z-index: 1;
   right: 0;
-  top: 50px;
+  top: var(--header-height);
   bottom: 0;
-  height: calc(100% - 50px);
-  background: #f3f4f7;
+  height: calc(100% - var(--header-height));
+  background: #f5f7fa;
+  border-left: 1px solid var(--layout-divider-color);
   overflow-y: auto;
 }
 .content-box-collapse {
-  left: 63px;
+  left: var(--sidebar-width-collapsed);
 }
 .content-home {
   /* min-width: 1434px; */
   width: 100%;
-  height: calc(100% - 50px);
-  padding-right: 10px;
+  height: 100%;
   padding-bottom: 0;
   overflow-y: scroll;
   box-sizing: border-box;
@@ -159,6 +147,6 @@ export default {
   position: relative;
 }
 .content-noTip {
-  height: calc(100% - 60px);
+  height: 100%;
 }
 </style>

@@ -1,9 +1,9 @@
 <template>
   <div class="sidebar">
-    <el-menu @select="handleSelect" :class="collapse?'sidebar-el-menu':'sidebar-el-menu sidebar-el-menu-collapse'" :default-active="onRoutes" active-text-color="var(--color-theme1)" :collapse="collapse" background-color="#f3f4f7" text-color="#575d6c" unique-opened :collapse-transition="false">
+    <el-menu @select="handleSelect" :class="collapse?'sidebar-el-menu':'sidebar-el-menu sidebar-el-menu-collapse'" :default-active="onRoutes" active-text-color="var(--color-theme1)" :collapse="collapse" background-color="#ffffff" text-color="#303133" unique-opened :collapse-transition="false">
       <template v-for="(item, index) in dataList">
         <template v-if="item.children">
-          <el-sub-menu :key="index" :index="item.id+''">
+          <el-sub-menu :key="index" :index="item.id+''" class="menu-sub menu-depth-0">
             <SubMenu :list="item.children" :showSettingId="showSettingId" :collapse="collapse" :level="0" @setShow="setShow" @handleAdd="handleAdd" @handleEdit="handleEdit" @deleteRow="deleteRow"></SubMenu>
             <!-- <template v-for="(subItem, subIndex) in item.children" :key="subIndex">
               <template v-if="subItem.children"> -->
@@ -28,10 +28,11 @@
               </el-menu-item>
             </template> -->
             <template #title>
-              <i class="s-iconfont s-icon-xiala parent-down"></i>
-              <i :class="'moduleicon scutumfont' +' '+item.icon" style="color:#4f5660;font-size:18px"></i>
-              <!-- v-if="collapse" -->
-              <span>{{ item.label }}</span>
+              <div class="menu-title-inner">
+                <i :class="'moduleicon scutumfont' +' '+item.icon" style="font-size:18px"></i>
+                <span class="menu-node-title">{{ item.label }}</span>
+                <i class="s-iconfont s-icon-xiala parent-down"></i>
+              </div>
             </template>
           </el-sub-menu>
         </template>
@@ -331,7 +332,16 @@ export default {
     toHome() {
       this.$router.push({ path: '/dashboard' })
     },
+    getMenuItemIndex(path, id) {
+      if (path && String(path).trim()) {
+        return path
+      }
+      return 'nav-' + id
+    },
     handleSelect(key, keyPath) {
+      if (!key || String(key).startsWith('nav-')) {
+        return
+      }
       if (this.$route.path.split('/')[1] != key) {
         if (key.split('=')[1]) {
           this.$router.push({ path: key, query: { id: key.split('=')[1] } })
@@ -466,6 +476,7 @@ export default {
         json.id = children[i].nid
         json.icon = children[i].icon
         json.path = children[i].path
+        json.menuIndex = this.getMenuItemIndex(children[i].path, children[i].nid)
         tree.push(json)
       }
       return tree
@@ -484,19 +495,11 @@ export default {
   display: block;
   position: absolute;
   left: 0;
-  top: 50px;
+  top: var(--header-height);
   bottom: 0;
   overflow: hidden;
   z-index: 1;
-}
-.sidebar:after {
-  position: absolute;
-  content: "";
-  left: 199px;
-  width: 1px;
-  top: 0;
-  bottom: 0;
-  /* background-color: #e5e8ed; */
+  border-right: 1px solid var(--layout-divider-color);
 }
 .logo-container {
   position: absolute;
@@ -505,17 +508,17 @@ export default {
   right: 0;
   height: 50px;
   line-height: 50px;
-  /* background-color: #ffffff; */
   transition: all 0.3s ease-in-out;
+  z-index: 2;
 }
 .logo-container:after {
   position: absolute;
-  left: 24px;
-  right: 24px;
+  left: var(--menu-inset);
+  right: var(--menu-inset);
   content: "";
   height: 1px;
   bottom: 0;
-  background-color: #dfe1e6;
+  background-color: #ebeef5;
 }
 .logo-container-collapse {
   width: 64px;
@@ -524,228 +527,264 @@ export default {
 .logo-text {
   position: relative;
   float: left;
-  margin-left: 30px;
+  margin-left: 24px;
   box-sizing: border-box;
-  text-align: center;
-  color: #333333;
+  color: #303133;
   height: 100%;
   font-size: 14px;
+  font-weight: 600;
   transition: all 0.3s 0.1s ease-in-out;
   opacity: 1;
 }
-.logo-text-collapse {
-  transition: all 0s 0s ease-in-out;
-  -ms-transition: all 0.3s ease-in-out;
-  opacity: 0;
-}
 .shousuo {
   font-size: 19px;
-  color: #575d6c;
+  color: #909399;
   cursor: pointer;
   position: absolute;
-  left: 162px;
+  right: 16px;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
 }
 .shousuo-collapse {
   left: 0;
   right: 0;
   margin: auto;
   text-align: center;
+  transform: none;
+  top: auto;
 }
 .sidebar::-webkit-scrollbar {
   width: 0;
 }
 .sidebar-el-menu {
   padding-top: 50px;
-  /* background-color: #303841; */
+  --el-menu-item-height: 40px;
+  --el-menu-sub-item-height: 40px;
+  --el-menu-border-color: transparent;
+  --el-menu-bg-color: #ffffff;
 }
 .sidebar-el-menu:not(.el-menu--collapse) {
   padding-top: 50px;
-  width: 215px;
+  width: var(--sidebar-width);
   box-sizing: border-box;
-  /* padding-right: 15px; */
 }
 .el-menu--collapse {
   width: 63px !important;
-}
->>> .el-menu--collapse .el-sub-menu__title {
-  text-align: center;
-  padding-left: 22px !important;
-  padding-right: 0;
-}
->>> .el-menu--collapse .el-sub-menu__title i {
-  margin-right: 0;
-}
->>> .el-menu--collapse .el-sub-menu__title:hover i {
-  color: var(--color-theme1) !important;
-}
->>> .el-menu-item {
-  font-size: 14px;
-}
-.el-popper .el-menu-item {
-  font-size: 14px !important;
-  padding-left: 30px !important;
-}
-.el-popper .el-menu-item:hover {
-  background-color: #ebebeb !important;
-  color: var(--color-theme1) !important;
 }
 .sidebar > ul {
   height: 100%;
   overflow: auto;
   overflow-x: hidden;
 }
+.el-menu {
+  border-right: none !important;
+}
 >>> .el-sub-menu {
   position: relative;
+  border-bottom: none !important;
 }
 >>> .el-sub-menu__title {
+  position: relative;
+  display: block !important;
   font-size: 14px;
-  height: 40px;
-  line-height: 40px;
-  padding-left: 30px !important;
+  height: var(--menu-item-height);
+  line-height: var(--menu-item-height);
+  margin: 2px var(--menu-inset);
+  padding-right: 12px !important;
+  border-radius: var(--menu-radius);
+  border: 1px solid transparent;
+  border-bottom: none !important;
+  box-sizing: border-box;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
->>> .el-sub-menu .el-sub-menu .el-sub-menu__title {
-  padding-left: 58px !important;
+>>> .menu-title-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding-right: 18px;
+  box-sizing: border-box;
+}
+>>> .menu-depth-0 > .el-sub-menu__title {
+  padding-left: var(--menu-indent-base) !important;
+}
+>>> .menu-depth-1 > .el-sub-menu__title {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step)) !important;
+}
+>>> .menu-depth-2 > .el-sub-menu__title {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 2) !important;
+}
+>>> .menu-depth-3 > .el-sub-menu__title {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 3) !important;
+}
+>>> .sidebar-el-menu .el-menu-item {
+  border-bottom: none !important;
 }
 >>> .el-sub-menu__title:hover {
-  background-color: #ebebeb !important;
+  background-color: var(--color-nav-active-bg) !important;
   color: var(--color-theme1) !important;
 }
->>> .el-sub-menu__title:hover .parent-down {
-  color: var(--color-theme1) !important;
-}
+>>> .el-sub-menu__title:hover .parent-down,
 >>> .el-sub-menu__title:hover .moduleicon {
   color: var(--color-theme1) !important;
 }
-.el-menu-item i,
-.el-sub-menu__title i {
-  color: #bfcbd9;
+>>> .el-sub-menu.is-active > .el-sub-menu__title {
+  background-color: var(--color-nav-active-bg) !important;
+  border: 1px solid transparent !important;
+  color: var(--color-theme1) !important;
+}
+>>> .el-sub-menu.is-active:not(:has(.el-sub-menu.is-active)) > .el-sub-menu__title {
+  border: 2px solid var(--color-theme1) !important;
+}
+>>> .el-sub-menu.is-active > .el-sub-menu__title .moduleicon,
+>>> .el-sub-menu.is-active > .el-sub-menu__title .parent-down {
+  color: var(--color-theme1) !important;
+}
+.moduleicon {
+  flex-shrink: 0;
+  margin-right: 10px !important;
+  color: #909399;
   font-size: 18px;
-  margin-right: 5px;
 }
 >>> .el-sub-menu__icon-arrow {
   display: none;
 }
-.el-menu-item.is-active .iconfont {
-  color: #ffffff;
-}
->>> .el-menu .is-active ul:before {
-  position: absolute;
-  display: block;
-  z-index: 1;
-  content: "";
-  width: 2px;
-  left: 40px;
-  top: 12px;
-  bottom: 12px;
-  background-color: #edeef1;
-}
->>> .sidebar-el-menu-collapse .el-menu-item.is-active:before {
-  position: absolute;
-  display: block;
-  z-index: 1;
-  content: "";
-  width: 2px;
-  left: 40px;
-  top: 16px;
-  bottom: 16px;
-  background-color: var(--color-theme1);
-}
->>> .el-menu--inline:before {
-  position: absolute;
-  display: block;
-  z-index: 1;
-  content: "";
-  width: 2px;
-  left: 40px;
-  top: 10px;
-  bottom: 10px;
-  background-color: #edeef1;
-}
->>> .el-menu .is-active ul .is-opened:before {
-  background-color: #edeef1;
-}
-
->>> .el-menu-item {
-  padding-left: 58px !important;
-}
-.parent-down {
-  position: absolute;
-  left: 176px;
-  font-size: 10px !important;
-  color: #575d6c !important;
-}
 .parent-down1 {
-  width: 20px;
-  left: 171px;
+  width: 16px;
   text-align: center;
 }
->>> .is-opened > .el-sub-menu__title > .parent-down {
-  color: var(--color-theme1) !important;
-  transform: rotateZ(180deg);
-}
->>> .is-opened > .el-sub-menu__title {
-  color: var(--color-theme1) !important;
-}
->>> .is-opened > .el-sub-menu__title .moduleicon {
-  color: var(--color-theme1) !important;
-}
-.el-menu--collapse .el-sub-menu.is-active .moduleicon {
-  color: var(--color-theme1) !important;
-}
-.moduleicon {
-  margin-right: 10px !important;
-}
->>> .el-sub-menu__title {
-  position: relative;
-}
->>> .sidebar-el-menu-collapse .is-opened > .el-sub-menu__title:before {
+>>> .parent-down {
   position: absolute;
-  display: block;
-  z-index: 1;
+  right: 0;
+  top: 50%;
+  width: 16px;
+  text-align: center;
+  font-size: 12px !important;
+  color: #909399 !important;
+  transform: translateY(-50%);
+  transition: transform 0.2s;
+}
+>>> .is-opened > .el-sub-menu__title .parent-down {
+  transform: translateY(-50%) rotateZ(180deg);
+}
+>>> .el-menu-item {
+  position: relative;
+  font-size: 14px;
+  height: var(--menu-item-height);
+  line-height: var(--menu-item-height);
+  margin: 0 var(--menu-inset);
+  padding-right: 12px !important;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+>>> .el-menu-item.menu-leaf:not(.is-active) {
+  background-color: transparent !important;
+}
+>>> .el-menu-item.menu-leaf:not(.is-active):hover {
+  background-color: var(--color-nav-active-bg) !important;
+}
+>>> .menu-depth-1.el-menu-item {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) + var(--menu-dot-size) + var(--menu-dot-text-gap)) !important;
+}
+>>> .menu-depth-2.el-menu-item {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 2 + var(--menu-dot-size) + var(--menu-dot-text-gap)) !important;
+}
+>>> .menu-depth-3.el-menu-item {
+  padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 3 + var(--menu-dot-size) + var(--menu-dot-text-gap)) !important;
+}
+>>> .el-menu-item::before {
   content: "";
-  width: 2px;
-  left: 20px;
-  top: 12px;
-  bottom: 12px;
-  background-color: var(--color-theme1);
+  position: absolute;
+  top: 50%;
+  width: var(--menu-dot-size);
+  height: var(--menu-dot-size);
+  border-radius: 50%;
+  background-color: var(--menu-dot-color);
+  transform: translateY(-50%);
 }
->>> .is-opened .is-opened > .el-sub-menu__title:before {
-  display: none;
+>>> .menu-depth-1.el-menu-item::before {
+  left: calc(var(--menu-indent-base) + var(--menu-indent-step));
 }
-.logo {
-  float: left;
-  width: 50px;
-  height: 50px;
-  margin-left: 20px;
-  margin-top: 10px;
+>>> .menu-depth-2.el-menu-item::before {
+  left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 2);
 }
-.logo-collapse {
-  margin-left: 5px;
+>>> .menu-depth-3.el-menu-item::before {
+  left: calc(var(--menu-indent-base) + var(--menu-indent-step) * 3);
 }
-.el-menu {
-  border-right: none !important;
+>>> .el-menu-item.is-active::before {
+  background-color: var(--menu-dot-active);
 }
 >>> .el-menu-item:hover {
   color: var(--color-theme1) !important;
-
-  background-color: #ebebeb !important;
+  background-color: var(--color-nav-active-bg) !important;
 }
->>> .el-menu-item {
-  font-size: 14px;
+>>> .el-menu-item.is-active {
+  color: var(--color-theme1) !important;
+  background-color: var(--color-nav-active-bg) !important;
+  font-weight: 500;
 }
-.threeItem {
-  padding-left: 1em;
+>>> .menu-leaf-label,
+>>> .menu-node-title {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.threeItem-collapse {
-  padding-left: 0;
+>>> .el-sub-menu.is-opened > .el-menu--inline {
+  margin-bottom: 6px;
+  padding-bottom: 0;
 }
-.menu-out {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 70px;
-  bottom: 0;
-  overflow: auto;
+>>> .menu-depth-0.el-sub-menu.is-opened {
+  margin-bottom: 4px;
+}
+>>> .el-menu--inline {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+  padding-left: 0 !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+>>> .el-menu--inline::before,
+>>> .el-menu--inline::after {
+  display: none !important;
+}
+>>> .el-sub-menu::after {
+  display: none !important;
+}
+>>> .el-sub-menu.is-opened > .el-sub-menu__title {
+  border-bottom: none !important;
+}
+>>> .el-menu--collapse .el-sub-menu__title {
+  text-align: center;
+  padding-left: 22px !important;
+  padding-right: 0 !important;
+  margin: 2px 4px;
+}
+>>> .el-menu--collapse .el-sub-menu__title i {
+  margin-right: 0;
+}
+>>> .el-menu--collapse .el-sub-menu__title:hover i,
+>>> .el-menu--collapse .el-sub-menu.is-active .moduleicon {
+  color: var(--color-theme1) !important;
+}
+>>> .el-menu--collapse .el-menu-item::before {
+  display: none;
+}
+.el-popper .el-menu-item {
+  font-size: 14px !important;
+  padding-left: 30px !important;
+}
+.el-popper .el-menu-item:hover {
+  background-color: var(--color-nav-active-bg) !important;
+  color: var(--color-theme1) !important;
 }
 .btn-con {
   position: absolute;
@@ -759,6 +798,7 @@ export default {
   border: 1px solid #e4e7ed;
   box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
   box-sizing: border-box;
+  z-index: 2;
 }
 .btn-con .el-button--small {
   padding: 2px;

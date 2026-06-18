@@ -12,9 +12,9 @@
           <div class="t-search-out1">
             <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
           </div>
-          <div class="t-search-out1">
+          <!-- <div class="t-search-out1">
             <el-input v-model="searchData.BomCode" :placeholder="$t('UI.配方编码')" clearable />
-          </div>
+          </div> -->
           <div class="t-search-out1">
             <el-input v-model="searchData.BomName" :placeholder="$t('UI.配方名称')" clearable />
           </div>
@@ -41,8 +41,8 @@
           </el-table-column>
           <el-table-column prop="UnitName" :label="$t('UI.单位')">
           </el-table-column> -->
-          <el-table-column prop="BomCode" :label="$t('UI.配方编码')">
-          </el-table-column>
+          <!-- <el-table-column prop="BomCode" :label="$t('UI.配方编码')">
+          </el-table-column> -->
           <el-table-column prop="BomName" :label="$t('UI.配方名称')">
           </el-table-column>
           <el-table-column prop="BomDesignNo" :label="$t('UI.设计编号')">
@@ -131,11 +131,11 @@
               <el-input v-model="formData.UnitName" disabled></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <!-- <el-col :span="8">
             <el-form-item :label="$t('UI.配方编码') + ':'" prop="BomCode">
               <el-input v-model="formData.BomCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
             </el-form-item>
-          </el-col>
+          </el-col> -->
           <el-col :span="8">
             <el-form-item :label="$t('UI.配方名称') + ':'" prop="BomName">
               <el-input v-model="formData.BomName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
@@ -1097,13 +1097,13 @@ export default {
         this.searchData.QuickKeyword !== ""
       ) {
       } else {
-        if (this.searchData.BomCode && this.searchData.BomCode != "") {
-          filters.push({
-            FieldName: "BomCode",
-            FieldValues: [this.searchData.BomCode],
-            Operator: "Contains"
-          });
-        }
+        // if (this.searchData.BomCode && this.searchData.BomCode != "") {
+        //   filters.push({
+        //     FieldName: "BomCode",
+        //     FieldValues: [this.searchData.BomCode],
+        //     Operator: "Contains"
+        //   });
+        // }
         if (this.searchData.BomName && this.searchData.BomName != "") {
           filters.push({
             FieldName: "BomName",
@@ -1155,7 +1155,7 @@ export default {
       doc.$confirmCheckMsg(function () {
         var url = "/api/ProcessMgmt/CheckBom";
         doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
+          .get(url, { id: val, userId: doc.$store.state.UserId })
           .then((res) => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.审核成功"));
@@ -1172,7 +1172,7 @@ export default {
       doc.$confirmUnCheckMsg(function () {
         let url = "/api/ProcessMgmt/UnCheckBom";
         doc.$http
-          .get(url, { id: val, Operator: doc.$store.state.UserName })
+          .get(url, { id: val, userId: doc.$store.state.UserId })
           .then((res) => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.撤销审核成功"));
@@ -1194,7 +1194,7 @@ export default {
         .then(() => {
           var url = "/api/ProcessMgmt/Publish";
           doc.$http
-            .get(url, { id: val, Operator: doc.$store.state.UserName })
+            .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.发布成功'));
@@ -1217,7 +1217,7 @@ export default {
         .then(() => {
           let url = "/api/ProcessMgmt/UnPublish";
           doc.$http
-            .get(url, { id: val, Operator: doc.$store.state.UserName })
+            .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.撤销发布成功'));
@@ -1360,8 +1360,8 @@ export default {
             return
           }
           this.edit_loading = true
-          this.formData.OpUserId = this.$store.state.UserId
-          this.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+          this.formData.DesignedBy = this.$store.state.UserId
+          this.formData.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
           this.$http.post(url1, JSON.stringify(this.formData)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {

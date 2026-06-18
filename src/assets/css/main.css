@@ -12,7 +12,22 @@ body,
     /* overflow: hidden; */
 }
 :root {
-  --color-theme1: #de1c31;
+  --color-theme1: #409eff;
+  --color-nav-active-bg: #ecf5ff;
+  --header-height: 56px;
+  --sidebar-width: 215px;
+  --sidebar-width-collapsed: 63px;
+  --layout-divider-color: #dcdfe6;
+  --menu-item-height: 40px;
+  --menu-radius: 8px;
+  --menu-inset: 12px;
+  --menu-indent-base: 16px;
+  --menu-indent-step: 16px;
+  --menu-dot-color: #c0c4cc;
+  --menu-dot-size: 6px;
+  --menu-dot-text-gap: 8px;
+  --menu-dot-active: var(--color-theme1);
+  --menu-border-active: #b3d8ff;
   --color-theme2: #8076a3;
   --color-status-orange: #ef8a22;
   --color-status-purple: #aa76e3;
@@ -105,12 +120,12 @@ a {
 }
 .container {
   position: relative;
-  height: calc(100% - 70px);;
-    padding:20px 30px;
-    background: #fff;
-    /* border: 1px solid #e6e8ed; */
-    border-radius: 10px;
-    box-sizing: border-box;
+  height: 100%;
+  padding: 12px 16px;
+  background: #fff;
+  /* border: 1px solid #e6e8ed; */
+  border-radius: 0;
+  box-sizing: border-box;
 }
 .pagination{
   margin:20px 0  0px 0;
@@ -288,6 +303,26 @@ justify-content: flex-end;
 }
 .search-toolbar-query-btn{
   margin-left: 10px;
+}
+.search-toolbar-query-btn.el-button--primary,
+.search-toolbar-query-btn.el-button--primary.is-plain {
+  color: var(--color-theme1) !important;
+  border-color: #b3d8ff !important;
+  background-color: var(--color-nav-active-bg) !important;
+}
+.search-toolbar-query-btn.el-button--primary:hover,
+.search-toolbar-query-btn.el-button--primary.is-plain:hover,
+.search-toolbar-query-btn.el-button--primary:focus,
+.search-toolbar-query-btn.el-button--primary.is-plain:focus {
+  color: var(--color-theme1) !important;
+  border-color: var(--color-theme1) !important;
+  background-color: #d9ecff !important;
+}
+.search-toolbar-query-btn.el-button--primary:active,
+.search-toolbar-query-btn.el-button--primary.is-plain:active {
+  color: var(--color-theme1) !important;
+  border-color: var(--color-theme1) !important;
+  background-color: #d9ecff !important;
 }
 .search-toolbar-quick {
   flex: 1;

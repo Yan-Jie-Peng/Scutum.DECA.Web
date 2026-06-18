@@ -18,7 +18,7 @@ export default {
   mounted() {
     let doc = this
     window.addEventListener('resize', function () {
-      doc.$store.commit("setMaxTableHeight", window.innerHeight - 240);
+      doc.$store.commit("setMaxTableHeight", window.innerHeight - 176);
     })
 
   },

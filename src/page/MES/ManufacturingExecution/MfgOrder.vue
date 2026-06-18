@@ -107,14 +107,14 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.开始日期')" prop="StartDateTime">
-              <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.开始日期')" prop="PlanStartAt">
+              <el-date-picker v-model="formData.PlanStartAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.结束日期')" prop="EndDateTime">
-              <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+            <el-form-item :label="$t('UI.结束日期')" prop="PlanEndAt">
+              <el-date-picker v-model="formData.PlanEndAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
               </el-date-picker>
             </el-form-item>
           </el-col>
@@ -247,10 +247,10 @@ export default {
         Qty: [
           { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
         ],
-        StartDateTime: [
+        PlanStartAt: [
           { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
-        EndDateTime: [
+        PlanEndAt: [
           { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ]
       },
@@ -667,8 +667,8 @@ export default {
       this.$refs["form"].validate(valid => {
         if (valid) {
           if (
-            this.$moment(doc.formData.StartDateTime).format("YYYY-MM-DD HH:mm:ss") >=
-            this.$moment(doc.formData.EndDateTime).format("YYYY-MM-DD HH:mm:ss")
+            this.$moment(doc.formData.PlanStartAt).format("YYYY-MM-DD HH:mm:ss") >=
+            this.$moment(doc.formData.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")
           ) {
             doc.$message.warning(this.$t('UI.开始时间必须小于结束时间'));
             return false;
@@ -698,8 +698,8 @@ export default {
         doc.edit_loading = true
       }
       if (!doc.formData.MfgOrderId) {
-        doc.formData.CreatedBy = doc.$store.state.UserId
-        doc.formData.CreatedDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+        doc.formData.OpUserId = doc.$store.state.UserId
+        doc.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         doc.formData.RcdTimeStamp = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         doc.formData.RcdStatus = 100;
       }
