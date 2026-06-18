@@ -369,7 +369,7 @@ export default {
           EqMaintOrderStatus: '100',
           EqClassId: '',
         }
-        this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentMaintenanceOrder' }).then(res => {
+        this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: '1052' }).then(res => {
           if (res.status == 200) {
             this.formData.OrderNO = res.data
           }

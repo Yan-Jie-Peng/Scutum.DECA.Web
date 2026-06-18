@@ -278,7 +278,7 @@ export default {
           EqRepairOrderContent: '',
           EqRepairOrderStatus: '100',
         }
-        this.$http.get('/api/SystemMgmt/GetOrderNo', { businessType: 'EquipmentRepairOrder' }).then(res => {
+        this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: '1054' }).then(res => {
           if (res.status == 200) {
             this.formData.EqRepairOrderNO = res.data
           }
