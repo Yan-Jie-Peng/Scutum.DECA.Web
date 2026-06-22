@@ -577,8 +577,8 @@ export default {
           return
         }
         var doc = this
-        doc.formDataCpltOrder.OpUserId = doc.$store.state.UserId
-        doc.formDataCpltOrder.OpDateTime = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
+        doc.formDataCpltOrder.CreatedBy = doc.$store.state.UserId
+        doc.formDataCpltOrder.CreatedAt = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
         doc.edit_loading = true
         var url = doc.formDataCpltOrder.WorkCpltOrderId
           ? '/api/OrderMgmt/UpdateWorkCpltOrder'

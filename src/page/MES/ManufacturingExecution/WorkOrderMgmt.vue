@@ -5,11 +5,13 @@
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+              <el-checkbox label="1" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+              <el-checkbox label="2" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
+              <el-checkbox label="3" class="checkItem-status checkItem-status-cyan">{{ $t('UI.备料') }}</el-checkbox>
+              <el-checkbox label="5" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+              <el-checkbox label="6" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
+              <el-checkbox label="7" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+              <el-checkbox label="8" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -48,11 +50,13 @@
           <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165" />
           <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
             <template #default="{row}">
-              <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-              <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
-              <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-              <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
-              <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+              <div v-show="row.MfgOrderStatus=='1'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+              <div v-show="row.MfgOrderStatus=='2'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
+              <div v-show="row.MfgOrderStatus=='3'" class="tag-status tag-status-cyan">{{ $t('UI.备料') }}</div>
+              <div v-show="row.MfgOrderStatus=='5'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+              <div v-show="row.MfgOrderStatus=='6'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
+              <div v-show="row.MfgOrderStatus=='7'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+              <div v-show="row.MfgOrderStatus=='8'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">
@@ -75,8 +79,8 @@
           <el-table-column :label="$t('UI.操作')" fixed="right" width="120" align="center">
             <template #default="{row}">
               <div class="table-set-btn">
-                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='200'" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
-                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='200'" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
+                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='2'" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
+                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='2'" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
               </div>
             </template>
           </el-table-column>
@@ -193,7 +197,7 @@ export default {
       AreaList: [],
       MfgOrderTypeList: [],
       StorageZoneList: [],
-      CheckList: ['200'],
+      CheckList: ['1','2','5'],
       loading: false,
       orderList: [],
       TotalCount: 0,
@@ -325,7 +329,7 @@ export default {
         MfgOrderNo: '',
         DataRangeList: [today, today],
       };
-      this.CheckList = ['200'];
+      this.CheckList = ['2'];
       this.refreshSearch();
     },
     getOrderList() {
@@ -554,7 +558,7 @@ export default {
       this.$confirmCheckMsg(() => {
         this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
           id: row.ProdCpltOrderId,
-          operatorId: this.$store.state.UserId,
+          userId: this.$store.state.UserId,
         }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.审核成功'));
@@ -570,7 +574,7 @@ export default {
       this.$confirmUnCheckMsg(() => {
         this.$http.get('/api/OrderMgmt/UnCheckProdCpltOrder', {
           id: row.ProdCpltOrderId,
-          operatorId: this.$store.state.UserId,
+          userId: this.$store.state.UserId,
         }).then(res => {
           if (res.status == 200) {
             this.$message.success(this.$t('UI.撤销审核成功'));

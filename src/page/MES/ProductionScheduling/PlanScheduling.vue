@@ -338,7 +338,6 @@
             <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
             <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
             <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
             <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
@@ -388,9 +387,10 @@
         <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.删除') }}</button>
         <button class="action-btn" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button>
         <button class="action-btn" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button>
+        <button class="action-btn" v-show="setUnscheduledVisiable(hoveredTask.originalData)" @click="setUnscheduledRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设置未排产') }}</button>
         <button class="action-btn" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button>
         <button class="action-btn" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button>
-        <button class="action-btn" v-show="CompleteVisiable(hoveredTask.originalData)" @click="CompleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完成') }}</button>
+        <button class="action-btn" v-show="continueVisiable(hoveredTask.originalData)" @click="resumeRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.恢复') }}</button>
         <button class="action-btn" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</button>
         <button class="action-btn" v-show="SplitVisiable(hoveredTask.originalData)" @click="handleSplit(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</button>
       </div>
@@ -650,8 +650,7 @@ export default {
         '100': { status: '100', statusName: this.$t('UI.等待中'), color: 'var(--color-status-orange)', blockOverlap: true },     // 橙色
         '200': { status: '200', statusName: this.$t('UI.待生产'), color: 'var(--color-status-purple)', blockOverlap: true },    // 紫色
         '210': { status: '210', statusName: this.$t('UI.进行中'), color: 'var(--color-status-green)', blockOverlap: true },     // 绿色 (绝对占用机台)
-        '220': { status: '220', statusName: this.$t('UI.暂停中'), color: 'var(--color-status-yellow)', blockOverlap: true },     // 黄色 (绝对占用机台)
-        '300': { status: '300', statusName: this.$t('UI.已完成'), color: 'var(--color-status-blue)', blockOverlap: false },    // 蓝色
+        '220': { status: '220', statusName: this.$t('UI.已挂起'), color: 'var(--color-status-yellow)', blockOverlap: true },     // 黄色 (绝对占用机台)
         '400': { status: '400', statusName: this.$t('UI.已关闭'), color: 'var(--color-status-gray)', blockOverlap: false }     // 灰色
       },
 
@@ -712,7 +711,7 @@ export default {
         { key: '100', label: this.$t('UI.设为创建') },
         { key: '200', label: this.$t('UI.设为待生产') },
         { key: '210', label: this.$t('UI.设为进行中') },
-        { key: '220', label: this.$t('UI.设为暂停') },
+        { key: '220', label: this.$t('UI.设为已挂起') },
         { key: '300', label: this.$t('UI.设为已完成') },
         { key: '400', label: this.$t('UI.设为关闭') }
       ],
@@ -1952,8 +1951,8 @@ export default {
         ProductModelNo: process ? process.ProductModelNo : null,
         PlanStartAt: start,
         PlanEndAt: PlanEndAt,
-        OpUserId: this.$store.state.UserId,
-        OpDateTime: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
+        CreatedBy: this.$store.state.UserId,
+        CreatedAt: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
         Memo: ""
       }
 
@@ -2395,7 +2394,7 @@ export default {
     },
 
     StartupVisiable(row) {
-      if (row.WorkOrderStatus == '200' || row.WorkOrderStatus == '220') return true;
+      if (row.WorkOrderStatus == '200') return true;
       else return false;
     },
     checkVisiable(row) {
@@ -2414,12 +2413,16 @@ export default {
       if (row.WorkOrderStatus == '100') return true;
       else return false;
     },
-    CompleteVisiable(row) {
-      if (row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220') return true;
-      else return false;
-    },
     stopVisiable(row) {
       if (row.WorkOrderStatus == '210') return true;
+      else return false;
+    },
+    continueVisiable(row) {
+      if (row.WorkOrderStatus == '220') return true;
+      else return false;
+    },
+    setUnscheduledVisiable(row) {
+      if (row.WorkOrderStatus == '200' || row.WorkOrderStatus == '220') return true;
       else return false;
     },
     // ★ 新增：通用操作拦截器
@@ -2484,9 +2487,9 @@ export default {
     startupRow(row) {
       this.interceptAction((skipConfirm) => {
         var doc = this;
-        const doApiCall = () => {
+        const doApiCall = (memo = '') => {
           var url = '/api/OrderMgmt/StartWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
+          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.启动成功"))
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
@@ -2500,9 +2503,7 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm(this.$t("UI.启动该单据，是否继续?"), this.$t("UI.提示"), {
-            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
-          }).then(() => { doApiCall(); }).catch(() => { });
+          doc.$confirmWithMemoMsg(this.$t("UI.启动该单据，是否继续?"), (memo) => { doApiCall(memo); });
         }
       }, this.$t('UI.启动'));
     },
@@ -2561,13 +2562,43 @@ export default {
       }, this.$t('UI.撤审'));
     },
 
+    // 设置未排产
+    setUnscheduledRow(row) {
+      this.interceptAction((skipConfirm) => {
+        var doc = this;
+        const doApiCall = () => {
+          doc.$http.post('/api/Aps/SetUnscheduledWorkOrder', JSON.stringify([row.WorkOrderId])).then(res => {
+            if (res.status == 200) {
+              doc.$message.success(doc.$t('UI.设置未排产成功'));
+              doc.$bus.$emit("refreshWorkOrderPlanScheduling")
+              doc.getWorkOrderData()
+              doc.hideTooltip();
+              doc.GetUnscheduledWorkOrder()
+              doc.GetUnscheduledMfgOrder()
+            } else {
+              doc.$message.error(doc.resMessage(res));
+            }
+          });
+        };
+        if (skipConfirm) {
+          doApiCall();
+        } else {
+          this.$confirm(this.$t('UI.设置未排产该工单，是否继续?'), this.$t('UI.提示'), {
+            confirmButtonText: this.$t('UI.确定'),
+            cancelButtonText: this.$t('UI.取消'),
+            type: 'warning'
+          }).then(() => { doApiCall(); }).catch(() => { });
+        }
+      }, this.$t('UI.设置未排产'));
+    },
+
     // 关闭
     CancelRow(row) {
       this.interceptAction((skipConfirm) => {
         var doc = this;
-        const doApiCall = () => {
+        const doApiCall = (memo = '') => {
           var url = '/api/OrderMgmt/closeWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
+          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.关闭成功"));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
@@ -2581,20 +2612,20 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          doc.$confirmCloseMsg(function () { doApiCall(); });
+          doc.$confirmCloseWithMemoMsg(function (memo) { doApiCall(memo); });
         }
       }, this.$t('UI.关闭'));
     },
 
-    // 完成
-    CompleteRow(row) {
+    // 恢复
+    resumeRow(row) {
       this.interceptAction((skipConfirm) => {
-        let doc = this;
-        const doApiCall = () => {
-          var url = '/api/OrderMgmt/cpltWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
+        var doc = this;
+        const doApiCall = (memo = '') => {
+          var url = '/api/OrderMgmt/ResumeWorkOrder';
+          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
             if (res.status == 200) {
-              doc.$message.success(this.$t('UI.完成成功'));
+              doc.$message.success(doc.$t('UI.恢复工单成功!'));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
               doc.getWorkOrderData()
               doc.hideTooltip();
@@ -2606,20 +2637,18 @@ export default {
         if (skipConfirm) {
           doApiCall();
         } else {
-          this.$confirm(this.$t('UI.完成该工单，是否继续'), this.$t("UI.提示"), {
-            confirmButtonText: this.$t("UI.确定"), cancelButtonText: this.$t("UI.取消"), type: 'warning'
-          }).then(() => { doApiCall(); }).catch(() => { });
+          doc.$confirmWithMemoMsg(this.$t("UI.恢复该工单，是否继续?"), (memo) => { doApiCall(memo); });
         }
-      }, this.$t('UI.完成'));
+      }, this.$t('UI.恢复'));
     },
 
     // 挂起
     toStopRow(row) {
       this.interceptAction((skipConfirm) => {
         let doc = this;
-        const doApiCall = (isRelease) => {
-          var url = '/api/OrderMgmt/suspendWorkOrder?id=' + row.WorkOrderId + "&userId=" + doc.$store.state.UserId + "&isRelease=" + isRelease;
-          doc.$http.get(url).then(res => {
+        const doApiCall = (memo = '') => {
+          var url = '/api/OrderMgmt/SuspendWorkOrder';
+          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t('UI.挂起工单成功!'));
               doc.$bus.$emit("refreshWorkOrderPlanScheduling")
@@ -2635,28 +2664,9 @@ export default {
         };
 
         if (skipConfirm) {
-          // 如果跳过二次确认，默认释放状态为 true (是)
-          doApiCall(true);
+          doApiCall();
         } else {
-          const state = reactive({ value: 'yes' });
-          this.$msgbox({
-            title: this.$t('UI.提示'),
-            message: () => h('div', null, [
-              h('p', { style: 'margin-bottom: 10px;' }, this.$t('UI.挂起工单,是否释放生产资源？')),
-              h(ElRadioGroup, {
-                modelValue: state.value,
-                'onUpdate:modelValue': (val) => { state.value = val; },
-              },
-                { default: () => [h(ElRadio, { label: 'yes' }, { default: () => this.$t('UI.是') }), h(ElRadio, { label: 'no' }, { default: () => this.$t('UI.否') })] }
-              ),
-            ]),
-            showCancelButton: true,
-            confirmButtonText: this.$t('UI.确定'),
-            cancelButtonText: this.$t('UI.取消'),
-          }).then(() => {
-            let bool = state.value == 'yes' ? true : false;
-            doApiCall(bool);
-          }).catch(() => { });
+          doc.$confirmWithMemoMsg(this.$t("UI.挂起该工单，是否继续?"), (memo) => { doApiCall(memo); });
         }
       }, this.$t('UI.挂起'));
     },
@@ -2786,8 +2796,8 @@ export default {
     },
     async saveSure() {
       let doc = this
-      doc.formData.OpUserId = doc.$store.state.UserId;
-      doc.formData.OpDateTime = this.$moment().format(
+      doc.formData.CreatedBy = doc.$store.state.UserId;
+      doc.formData.CreatedAt = this.$moment().format(
         "YYYY-MM-DD HH:mm:ss"
       );
 

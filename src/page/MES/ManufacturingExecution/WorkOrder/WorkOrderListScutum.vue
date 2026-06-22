@@ -45,7 +45,6 @@
             <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
             <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
             <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
             <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
@@ -142,9 +141,8 @@
                 <!-- <el-button text class="main-operation-button" v-show="ResumeVisiable(row)" @click="resume($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
                   {{ $t('UI.启动') }}</el-button> -->
                 <el-button text class="main-operation-button" v-show="stopVisiable(row)" @click="toStop($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.挂起') }}</el-button>
-                <!-- <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
-                  {{ $t('UI.恢复') }}</el-button> -->
-                <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="Complete($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.完成') }}</el-button>
+                <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
+                  {{ $t('UI.恢复') }}</el-button>
                 <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
                 <el-button text class="main-operation-button" v-show="row.WorkOrderStatus == '210'" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="BindEquipVisiable(row)" @click="BindEquip($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
@@ -282,8 +280,6 @@
 </template>
 
 <script>
-import { h, reactive } from 'vue'
-import { ElMessageBox, ElMessage, ElRadio, ElRadioGroup } from 'element-plus';
 export default {
   name: '',
   data() {
@@ -397,7 +393,6 @@ export default {
   },
   mounted() {
   },
-  components: { ElRadioGroup, ElRadio },
   methods: {
     isCpltQtyClickable(qty) {
       return qty !== null && qty !== undefined && qty !== '' && Number(qty) > 0
@@ -498,8 +493,8 @@ export default {
           return
         }
         var doc = this
-        doc.formDataCpltOrder.OpUserId = doc.$store.state.UserId
-        doc.formDataCpltOrder.OpDateTime = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
+        doc.formDataCpltOrder.CreatedBy = doc.$store.state.UserId
+        doc.formDataCpltOrder.CreatedAt = doc.$moment().format('YYYY-MM-DD HH:mm:ss')
         doc.cpltEditLoading = true
         var url = doc.formDataCpltOrder.WorkCpltOrderId
           ? '/api/OrderMgmt/UpdateWorkCpltOrder'
@@ -755,26 +750,19 @@ export default {
     //启动
     startup(index, row) {
       var doc = this;
-      this.$confirm(this.$t("UI.启动该单据，是否继续?"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: 'warning'
-      })
-        .then(_ => {
-          var url = '/api/OrderMgmt/StartWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.启动成功"))
-              doc.$emit("updateList", ["list0", "list1"])
-              doc.$bus.$emit("refreshWorkOrder")
-            }
-            else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        }).catch(() => {
+      doc.$confirmWithMemoMsg(this.$t("UI.启动该单据，是否继续?"), (memo) => {
+        var url = '/api/OrderMgmt/StartWorkOrder';
+        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.启动成功"))
+            doc.$emit("updateList", ["list0", "list1"])
+            doc.$bus.$emit("refreshWorkOrder")
+          }
+          else {
+            doc.$message.error(doc.resMessage(res));
+          }
         });
-
+      });
     },
     // 审核
     check(index, row) {
@@ -843,9 +831,9 @@ export default {
     //关闭
     Cancel(index, row) {
       var doc = this;
-      doc.$confirmCloseMsg(function () {
+      doc.$confirmCloseWithMemoMsg(function (memo) {
         var url = '/api/OrderMgmt/closeWorkOrder';
-        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
+        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.关闭成功"));
             doc.$emit("updateList", ["list0", "list1", "list2", "list4"])
@@ -855,28 +843,6 @@ export default {
           }
         });
       })
-    },
-    //完成
-    Complete(index, row) {
-      let doc = this
-      this.$confirm(this.$t('UI.完成该工单，是否继续'), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: 'warning'
-      }).then(() => {
-        var url = '/api/OrderMgmt/cpltWorkOrder';
-        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
-          if (res.status == 200) {
-            doc.$message.success(this.$t('UI.完成成功'));
-            doc.$emit("updateList", ["list1", "list3"])
-            doc.$bus.$emit("refreshWorkOrder")
-          } else {
-            doc.$message.error(doc.resMessage(res));
-          }
-        });
-      }).catch(() => {
-      });
-
     },
     //删除
     deleteRow(index, row) {
@@ -895,87 +861,12 @@ export default {
         });
       })
     },
-    //暂停工单
-    suspend(index, row) {
-      var doc = this;
-      this.$confirm(this.$t("UI.暂停该工单，是否继续?"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: 'warning'
-      })
-        .then(_ => {
-          var url = '/api/OrderMgmt/SuspendWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(this.$t('UI.暂停成功'))
-              doc.$emit("updateList", ["list1", "list2"])
-              doc.$bus.$emit("refreshWorkOrder")
-            }
-            else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-        .catch(_ => { });
-    },
-    //恢复工单
-    resume(index, row) {
-      var doc = this;
-      this.$confirm(this.$t("UI.继续该工单，是否继续?"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: 'warning'
-      })
-        .then(_ => {
-          var url = '/api/OrderMgmt/startWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'WorkOrder': doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(this.$t('UI.恢复工单成功!'));
-              doc.$emit("updateList", ["list2", "list1"])
-              doc.$bus.$emit("refreshWorkOrder")
-            }
-            else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-        .catch(() => { });
-    },
-    // 挂起 是否释放生产资源？
+    // 挂起
     toStop(index, row) {
       let doc = this
-      const state = reactive({
-        value: 'yes'
-      });
-      this.$msgbox({
-        title: this.$t('UI.提示'),
-        message: () =>
-          h('div', null, [
-            h('p', { style: 'margin-bottom: 10px;' }, this.$t('UI.挂起工单,是否释放生产资源？')),
-            h(
-              // 渲染 el-radio-group
-              ElRadioGroup,
-              {
-                modelValue: state.value,
-                'onUpdate:modelValue': (val) => {
-                  state.value = val;
-                },
-              },
-              {
-                default: () => [
-                  h(ElRadio, { label: 'yes' }, { default: () => this.$t('UI.是') }),
-                  h(ElRadio, { label: 'no' }, { default: () => this.$t('UI.否') }),
-                ],
-              }
-            ),
-          ]),
-        showCancelButton: true,
-        confirmButtonText: this.$t('UI.确定'),
-        cancelButtonText: this.$t('UI.取消'),
-      }).then(() => {
-        let bool = state.value == 'yes' ? true : false
-        var url = '/api/OrderMgmt/suspendWorkOrder?id=' + row.WorkOrderId + "&userId=" + doc.$store.state.UserId + "&isRelease=" + bool
-        doc.$http.get(url).then(res => {
+      doc.$confirmWithMemoMsg(this.$t("UI.暂停该工单，是否继续?"), (memo) => {
+        var url = '/api/OrderMgmt/SuspendWorkOrder';
+        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
           if (res.status == 200) {
             doc.$message.success(this.$t('UI.挂起工单成功!'));
             doc.$emit("updateList", ["list2", "list1"])
@@ -985,31 +876,24 @@ export default {
             doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {
       })
     },
     // 恢复
     toContinue(index, row) {
       var doc = this;
-      this.$confirm(this.$t("UI.恢复该工单，是否继续?"), this.$t("UI.提示"), {
-        confirmButtonText: this.$t("UI.确定"),
-        cancelButtonText: this.$t("UI.取消"),
-        type: 'warning'
-      })
-        .then(_ => {
-          var url = '/api/OrderMgmt/startWorkOrder';
-          doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId }).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(this.$t('UI.恢复工单成功!'));
-              doc.$bus.$emit("refreshWorkOrder")
-              doc.$emit("updateList", [])
-            }
-            else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
-        })
-        .catch(() => { });
+      doc.$confirmWithMemoMsg(this.$t("UI.恢复该工单，是否继续?"), (memo) => {
+        var url = '/api/OrderMgmt/ResumeWorkOrder';
+        doc.$http.get(url, { 'id': row.WorkOrderId, 'userId': doc.$store.state.UserId, 'memo': memo }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(this.$t('UI.恢复工单成功!'));
+            doc.$bus.$emit("refreshWorkOrder")
+            doc.$emit("updateList", [])
+          }
+          else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
     },
     // 获取相同设备、模具和状态的工单
     // getSameWork(item) {
@@ -1087,7 +971,7 @@ export default {
       else return false;
     },
     StartupVisiable(row) {
-      if ((row.WorkOrderStatus == '200' || row.WorkOrderStatus == '220') && (row.WorkCenterId)) return true;
+      if (row.WorkOrderStatus == '200' && row.WorkCenterId) return true;
       else return false;
     },
     checkVisiable(row) {
@@ -1099,7 +983,7 @@ export default {
       else return false;
     },
     CancelVisiable(row) {
-      if (row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220') return true;
+      if (row.WorkOrderStatus == '100' || row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220') return true;
       else return false;
     },
     // SuspendVisiable(row) {
@@ -1110,18 +994,14 @@ export default {
     //   if (row.WorkOrderStatus == '220') return true;
     //   else return false;
     // },
-    CompleteVisiable(row) {
-      if (row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220') return true;
-      else return false;
-    },
     stopVisiable(row) {
       if (row.WorkOrderStatus == '210') return true;
       else return false;
     },
-    // continueVisiable(row) {
-    //   if (row.WorkOrderStatus == '230') return true;
-    //   else return false;
-    // },
+    continueVisiable(row) {
+      if (row.WorkOrderStatus == '220') return true;
+      else return false;
+    },
     BindEquipVisiable(row) {
       if (row.WorkOrderStatus == '100') return true;
       else return false;

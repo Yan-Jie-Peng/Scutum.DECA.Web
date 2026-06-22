@@ -23,7 +23,7 @@ import funControl from './assets/js/funControl'
 import bus from './assets/js/bus'
 import XLSX from "xlsx-js-style"
 import moment from 'moment'//导入文件 
-import { confirmMsg, confirmERPSync, confirmCheckMsg, confirmUnCheckMsg, confirmCompleteMsg, DateTimeFormat, DateTimeFormatHMS, DateTimeFormatHM, DateFormat, DateAndTimeFormat, utf16toEntities, confirmCloseMsg, ProcessType, ProcessLabel, resMessage, loginUser, getLoginSuccessInfo, getPathByFile, getPathByServerPath, uploadAttachment, guid, To10, To2, ToString4, DisabledBtn, headerDragendUser, getDaysBetween, isStrictNumber } from "./assets/js/public"
+import { confirmMsg, confirmERPSync, confirmCheckMsg, confirmUnCheckMsg, confirmCompleteMsg, DateTimeFormat, DateTimeFormatHMS, DateTimeFormatHM, DateFormat, DateAndTimeFormat, utf16toEntities, confirmCloseMsg, confirmWithMemoMsg, confirmCloseWithMemoMsg, ProcessType, ProcessLabel, resMessage, loginUser, getLoginSuccessInfo, getPathByFile, getPathByServerPath, uploadAttachment, guid, To10, To2, ToString4, DisabledBtn, headerDragendUser, getDaysBetween, isStrictNumber } from "./assets/js/public"
 import { jsonToString } from './assets/js/JsonToString'
 import { sheet2blob, sheet2blobMulti, exportToExcel, openDownloadDialog } from "./assets/js/exportExcel"
 import mixinAll from "./assets/js/mixinAll"
@@ -96,6 +96,8 @@ app.config.globalProperties.$confirmCheckMsg = confirmCheckMsg;// 将api挂载�
 app.config.globalProperties.$confirmUnCheckMsg = confirmUnCheckMsg;// 将api挂载到vue的原型上
 app.config.globalProperties.$confirmCompleteMsg = confirmCompleteMsg;// 将api挂载到vue的原型上
 app.config.globalProperties.$confirmCloseMsg = confirmCloseMsg;// 将api挂载到vue的原型上
+app.config.globalProperties.$confirmWithMemoMsg = confirmWithMemoMsg;// 将api挂载到vue的原型上
+app.config.globalProperties.$confirmCloseWithMemoMsg = confirmCloseWithMemoMsg;// 将api挂载到vue的原型上
 app.config.globalProperties.$utf16toEntities = utf16toEntities;// 将api挂载到vue的原型上
 app.config.globalProperties.DateTimeFormat = DateTimeFormat;// 将api挂载到vue的原型上
 app.config.globalProperties.DateTimeFormatHMS = DateTimeFormatHMS;// 将api挂载到vue的原型上

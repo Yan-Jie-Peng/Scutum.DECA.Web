@@ -27,7 +27,7 @@
           <!-- <el-table-column label="订单状态" prop="MfgOrderStatus" width="80">
             <template #default="{row}">
               <div>
-                <div :class="'tag-'+row.MfgOrderStatus" style="display: inline-block;">{{row.MfgOrderStatus=='100'?'等待中':row.MfgOrderStatus=='200'?'已下达':row.MfgOrderStatus=='210'?'进行中':row.MfgOrderStatus=='300'?'已完工':row.MfgOrderStatus=='400'?'已关闭':''}}</div>
+                <div :class="'tag-'+row.MfgOrderStatus" style="display: inline-block;">{{row.MfgOrderStatus=='1'?'等待中':row.MfgOrderStatus=='2'?'已下达':row.MfgOrderStatus=='3'?'备料':row.MfgOrderStatus=='5'?'进行中':row.MfgOrderStatus=='6'?'已完工':row.MfgOrderStatus=='7'?'入库':row.MfgOrderStatus=='8'?'已关闭':''}}</div>
               </div>
 
             </template>
@@ -195,7 +195,7 @@ export default {
       }
       filter.push({
         FieldName: "MfgOrderStatus",
-        FieldValues: [200],
+        FieldValues: [2],
         Operator: "Or"
       });
       var sortFilter = {
@@ -290,55 +290,60 @@ export default {
 <style scoped>
 @import "./search.less";
 
-.tag-100 {
+.tag-1 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #ef8a22;
+  background: var(--color-status-orange);
 }
-.tag-200 {
+.tag-2 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #aa76e3;
+  background: var(--color-status-purple);
 }
-
-.tag-210 {
+.tag-3 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #32ce7b;
+  background: var(--color-status-cyan);
 }
-
-.tag-220 {
+.tag-5 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #fadb14;
+  background: var(--color-status-green);
 }
-
-.tag-300 {
+.tag-6 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #445ff7;
+  background: var(--color-status-blue);
 }
-.tag-400 {
+.tag-7 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
-  background: #8c8c8c;
+  background: var(--color-status-teal);
+}
+.tag-8 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 1) !important;
+  background: var(--color-status-gray);
 }
 </style>

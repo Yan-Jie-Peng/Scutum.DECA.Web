@@ -9,7 +9,6 @@
               <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
               <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
               <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
               <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
@@ -53,7 +52,6 @@
           <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
           <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
           <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
-          <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
           <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
         </el-checkbox-group>
         <!-- <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
@@ -885,8 +883,8 @@ export default {
       this.$refs["formDataCpltOrder"].validate(valid => {
         if (valid) {
           let doc = this;
-          this.formDataCpltOrder.OpUserId = this.$store.state.UserId
-          this.formDataCpltOrder.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+          this.formDataCpltOrder.CreatedBy = this.$store.state.UserId
+          this.formDataCpltOrder.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
 
           let url1 = "/api/OrderMgmt/CreateWorkCpltOrder"
           this.edit_loading = true
@@ -1119,13 +1117,16 @@ export default {
     },
     //查询所有状态下的列表数据
     getData() {
-
+      if (this.formOnly) return;
+      const listRef = this.$refs["list" + this.activeNameList];
+      if (!listRef) return;
       if (this.activeNameList == "0")
-        this.$refs["list" + this.activeNameList].searchData = JSON.parse(JSON.stringify(this.searchData));
-      this.$refs["list" + this.activeNameList].getData();
+        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
+      listRef.getData();
     },
     toUpdateList(arr) {
-      this.$refs['list0'].getData();
+      if (this.formOnly || !this.$refs.list0) return;
+      this.$refs.list0.getData();
     },
 
     handleCheckList() {
@@ -1398,8 +1399,8 @@ export default {
     async saveSure(type) {
       let doc = this
 
-      doc.formData.OpUserId = doc.$store.state.UserId;
-      doc.formData.OpDateTime = this.$moment().format(
+      doc.formData.CreatedBy = doc.$store.state.UserId;
+      doc.formData.CreatedAt = this.$moment().format(
         "YYYY-MM-DD HH:mm:ss"
       );
       // doc.formData.WorkOrderStatus = 100

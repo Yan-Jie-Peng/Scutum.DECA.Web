@@ -996,8 +996,8 @@ export default {
           //   }
           // }
 
-          doc.formData.OpUserId = this.$store.state.UserId;
-          doc.formData.OpDateTime = this.$moment().format(
+          doc.formData.CreatedBy = this.$store.state.UserId;
+          doc.formData.CreatedAt = this.$moment().format(
             "YYYY-MM-DD HH:mm:ss"
           );
           let url1 = this.formData.InspOrderId ? "/api/QualityMgmt/UpdateInspOrder" : "/api/QualityMgmt/CreateInspOrder";

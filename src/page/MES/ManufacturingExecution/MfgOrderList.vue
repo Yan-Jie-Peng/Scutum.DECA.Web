@@ -10,11 +10,13 @@
         <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
         <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
           <template #default="{row}">
-            <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-            <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
-            <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-            <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
-            <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+            <div v-show="row.MfgOrderStatus=='1'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+            <div v-show="row.MfgOrderStatus=='2'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
+            <div v-show="row.MfgOrderStatus=='3'" class="tag-status tag-status-cyan">{{ $t('UI.备料') }}</div>
+            <div v-show="row.MfgOrderStatus=='5'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+            <div v-show="row.MfgOrderStatus=='6'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
+            <div v-show="row.MfgOrderStatus=='7'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+            <div v-show="row.MfgOrderStatus=='8'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">
@@ -109,7 +111,7 @@ export default {
       var doc = this;
       doc.$confirmCheckMsg(function () {
         var url = '/api/OrderMgmt/CheckMfgOrder';
-        doc.$http.get(url, { 'id': row.MfgOrderId, 'operatorId': doc.$store.state.UserId }).then(res => {
+        doc.$http.get(url, { 'id': row.MfgOrderId, 'userId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.审核成功"));
             doc.$bus.$emit("refreshMfgOrder")
@@ -125,7 +127,7 @@ export default {
       var doc = this;
       doc.$confirmUnCheckMsg(function () {
         var url = '/api/OrderMgmt/UnCheckMfgOrder';
-        doc.$http.get(url, { 'id': row.MfgOrderId, 'operatorId': doc.$store.state.UserId }).then(res => {
+        doc.$http.get(url, { 'id': row.MfgOrderId, 'userId': doc.$store.state.UserId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.撤销审核成功"));
             doc.$bus.$emit("refreshMfgOrder")
@@ -155,19 +157,19 @@ export default {
       })
     },
     EditVisiable(row) {
-      if (row.MfgOrderStatus == '100') return true;
+      if (row.MfgOrderStatus == '1') return true;
       else return false;
     },
     CheckVisiable(row) {
-      if (row.MfgOrderStatus == '100') return true;
+      if (row.MfgOrderStatus == '1') return true;
       else return false;
     },
     UnCheckVisiable(row) {
-      if (row.MfgOrderStatus == '200') return true;
+      if (row.MfgOrderStatus == '2') return true;
       else return false;
     },
     DeleteVisiable(row) {
-      if (row.MfgOrderStatus == '100') return true;
+      if (row.MfgOrderStatus == '1') return true;
       else return false;
     },
     handleSizeChange(val) {

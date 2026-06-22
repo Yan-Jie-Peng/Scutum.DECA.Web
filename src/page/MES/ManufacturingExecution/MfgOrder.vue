@@ -5,11 +5,13 @@
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+              <el-checkbox label="1" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+              <el-checkbox label="2" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
+              <el-checkbox label="3" class="checkItem-status checkItem-status-cyan">{{ $t('UI.备料') }}</el-checkbox>
+              <el-checkbox label="5" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+              <el-checkbox label="6" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
+              <el-checkbox label="7" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+              <el-checkbox label="8" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -30,7 +32,7 @@
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <!-- 蓝天用 -->
-          <el-button class="add-action-btn" @click="handleSync" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.同步订单') }}</el-button>
+          <!-- <el-button class="add-action-btn" @click="handleSync" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.同步订单') }}</el-button> -->
         </template>
       </SearchToolbar>
       <div>
@@ -267,7 +269,7 @@ export default {
       RoutingList: [],
       BomList: [],
       MfgOrderTypeList: [],
-      CheckList: ["100", "200", "210"],
+      CheckList: ["1", "2", "5"],
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
@@ -520,7 +522,7 @@ export default {
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
       };
-      this.CheckList = ["100", "200", "210"];
+      this.CheckList = ["1", "2", "5"];
       this.refreshSearch();
     },
     //查询所有状态下的列表数据
@@ -698,8 +700,8 @@ export default {
         doc.edit_loading = true
       }
       if (!doc.formData.MfgOrderId) {
-        doc.formData.OpUserId = doc.$store.state.UserId
-        doc.formData.OpDateTime = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+        doc.formData.CreatedBy = doc.$store.state.UserId
+        doc.formData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         doc.formData.RcdTimeStamp = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         doc.formData.RcdStatus = 100;
       }

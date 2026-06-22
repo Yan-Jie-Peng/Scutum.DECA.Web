@@ -184,6 +184,22 @@ export function confirmCloseMsg(callback) {
   }).catch(() => {
   });
 }
+// 带备注输入的确认（memo 可选）
+export function confirmWithMemoMsg(message, callback) {
+  this.$prompt(message, this.$t("UI.提示"), {
+    confirmButtonText: this.$t("UI.确定"),
+    cancelButtonText: this.$t("UI.取消"),
+    inputPlaceholder: this.$t("UI.输入备注"),
+    inputType: 'textarea',
+  }).then(({ value }) => {
+    callback(value || '');
+  }).catch(() => {
+  });
+}
+// 关闭单据（带备注）
+export function confirmCloseWithMemoMsg(callback) {
+  confirmWithMemoMsg.call(this, this.$t("UI.关闭该单据，是否继续?"), callback);
+}
 /**
  * 用于把用utf16编码的字符转换成实体字符，以供后台存储
  * @param  {string} str 将要转换的字符串，其中含有utf16字符将被自动检出

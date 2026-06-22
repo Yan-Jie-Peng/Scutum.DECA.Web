@@ -144,7 +144,6 @@
             <div v-show="row.WorkOrderStatus == '200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
             <div v-show="row.WorkOrderStatus == '210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
             <div v-show="row.WorkOrderStatus == '220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-            <div v-show="row.WorkOrderStatus == '300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
             <div v-show="row.WorkOrderStatus == '400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>

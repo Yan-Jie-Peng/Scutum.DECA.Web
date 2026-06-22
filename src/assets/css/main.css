@@ -36,6 +36,8 @@ body,
   --color-status-blue: #445ff7;
   --color-status-gray: #8c8c8c;
   --color-status-red: #f0001a;
+  --color-status-cyan: #18b8b8;
+  --color-status-teal: #2db7a8;
 }
 /* 列表里面的状态块 */
 .tag-status{
@@ -67,6 +69,12 @@ body,
 }
 .tag-status-gray,.checkItem-status-gray  .el-checkbox__label {
   background:  var(--color-status-gray);
+}
+.tag-status-cyan,.checkItem-status-cyan .el-checkbox__label {
+  background: var(--color-status-cyan);
+}
+.tag-status-teal,.checkItem-status-teal .el-checkbox__label {
+  background: var(--color-status-teal);
 }
 /* 查询条件里面的checkbox */
 .checkItem-status {
