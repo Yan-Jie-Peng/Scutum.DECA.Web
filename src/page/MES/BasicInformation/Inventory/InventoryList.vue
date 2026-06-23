@@ -78,8 +78,8 @@
             </span>
           </template>
         </el-table-column> -->
-        <el-table-column prop="InventoryTypeName" :label="$t('UI.存货类型')">
-        </el-table-column>
+        <!-- <el-table-column prop="InventoryTypeName" :label="$t('UI.存货类型')">
+        </el-table-column> -->
         <!-- <el-table-column label="属性">
           <template #default="scope">
             {{ scope.row.InventoryPropItems }}
