@@ -76,12 +76,19 @@
           </el-table-column>
           <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
           <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
-          <el-table-column :label="$t('UI.操作')" fixed="right" width="120" align="center">
-            <template #default="{row}">
-              <div class="table-set-btn">
-                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='2'" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
-                <el-button text class="table-btn" v-show="row.MfgOrderStatus=='2'" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
-              </div>
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+            <template #default="{row, $index}">
+              <el-tooltip placement="left" effect="light">
+                <template #content>
+                  <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="cpltMfgOrderVisiable(row)" @click="cpltMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="closeMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
+                </template>
+                <div class="table-set-btn">
+                  <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
+                </div>
+              </el-tooltip>
             </template>
           </el-table-column>
         </el-table>
@@ -95,9 +102,9 @@
     <!-- 返工：复用工单编辑表单 -->
     <WorkOrderScutum ref="reworkWorkOrder" form-only @rework-saved="onReworkSaved" />
 
-    <!-- 创建完工 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="$t('UI.完工')" v-model="completeVisible" :close-on-click-modal="false">
-      <el-form ref="completeForm" :model="completeFormData" label-width="100px" :rules="completeRules">
+    <!-- 创建/查看报工 -->
+    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="completeReadonly ? $t('UI.查看') : $t('UI.报工')" v-model="completeVisible" :close-on-click-modal="false">
+      <el-form ref="completeForm" :model="completeFormData" label-width="100px" :rules="completeReadonly ? {} : completeRules">
         <el-row>
           <el-col :span="24">
             <el-form-item :label="$t('UI.订单号')">
@@ -111,31 +118,32 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.完工日期')" prop="ProdCpltOrderDate">
-              <el-date-picker v-model="completeFormData.ProdCpltOrderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" style="width:100%" />
+              <el-date-picker v-model="completeFormData.ProdCpltOrderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" style="width:100%" :disabled="completeReadonly" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.存储区')" prop="StorageZoneId">
-              <el-select v-model="completeFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+              <el-select v-if="!completeReadonly" v-model="completeFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
                 <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName" />
               </el-select>
+              <el-input v-else :model-value="completeFormData.StorageZoneName" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.数量')" prop="Qty">
-              <el-input-number :min="0" :controls="false" v-model="completeFormData.Qty" :placeholder="$t('UI.输入数字')" />
+              <el-input-number :min="0" :controls="false" v-model="completeFormData.Qty" :placeholder="$t('UI.输入数字')" :disabled="completeReadonly" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注')">
-              <el-input type="textarea" autosize v-model="completeFormData.Memo" :placeholder="$t('UI.输入备注')" />
+              <el-input type="textarea" autosize v-model="completeFormData.Memo" :placeholder="$t('UI.输入备注')" :disabled="completeReadonly" />
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveComplete" :loading="complete_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button v-if="!completeReadonly" type="info" @click="saveComplete" :loading="complete_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
           <el-button @click="completeVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
@@ -150,23 +158,34 @@
         <el-table-column prop="ProdCpltOrderDate" :label="$t('UI.完工日期')" :formatter="DateTimeFormat" width="110" />
         <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
         <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="ProdCpltOrderStatus" :label="$t('UI.状态')" width="80">
+        <!-- <el-table-column prop="ProdCpltOrderStatus" :label="$t('UI.状态')" width="80">
           <template #default="{row}">
             <div v-show="row.ProdCpltOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
             <div v-show="row.ProdCpltOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
           </template>
-        </el-table-column>
-        <el-table-column prop="CreatedByUserName" :label="$t('UI.创建人')" width="100" show-overflow-tooltip />
+        </el-table-column> -->
+        <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" show-overflow-tooltip />
         <el-table-column prop="CreatedAt" :label="$t('UI.创建时间')" width="160">
           <template #default="{row}">{{ formatDateTime(row.CreatedAt) }}</template>
         </el-table-column>
+        <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
+        <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" width="160">
+          <template #default="{row}">{{ formatDateTime(row.ReviewedAt) }}</template>
+        </el-table-column>
         <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
-        <el-table-column :label="$t('UI.操作')" fixed="right" width="120" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
           <template #default="{row, $index}">
-            <div class="table-set-btn">
-              <el-button text class="table-btn" v-show="checkProdCpltVisiable(row)" @click="checkProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-              <el-button text class="table-btn" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
-            </div>
+            <el-tooltip placement="left" effect="light">
+              <template #content>
+                <el-button text class="main-operation-button" @click="showProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
+                <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(row)" @click="checkProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+              </template>
+              <div class="table-set-btn">
+                <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
+              </div>
+            </el-tooltip>
           </template>
         </el-table-column>
       </el-table>
@@ -217,10 +236,12 @@ export default {
       currentOrder: {},
       maxReviewedQty: 0,
       completeVisible: false,
+      completeReadonly: false,
       complete_loading: false,
       completeFormData: {
         ProdCpltOrderDate: today,
         StorageZoneId: '',
+        StorageZoneName: '',
         Qty: undefined,
         Memo: '',
       },
@@ -472,7 +493,50 @@ export default {
         this.$refs.workOrderEmbed?.refresh();
       }
     },
+    reworkVisiable(row) {
+      return row.MfgOrderStatus == '5';
+    },
+    reportVisiable(row) {
+      return row.MfgOrderStatus == '5';
+    },
+    cpltMfgOrderVisiable(row) {
+      return row.MfgOrderStatus == '5';
+    },
+    closeMfgOrderVisiable(row) {
+      return ['2', '3', '5', '6', '7'].includes(String(row.MfgOrderStatus));
+    },
+    cpltMfgOrder(index, row) {
+      this.$confirmCompleteMsg(() => {
+        this.$http.get('/api/OrderMgmt/CpltMfgOrder', {
+          id: row.MfgOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.完成成功'));
+            this.getOrderList();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
+      });
+    },
+    closeMfgOrder(index, row) {
+      this.$confirmCloseMsg(() => {
+        this.$http.get('/api/OrderMgmt/CloseMfgOrder', {
+          id: row.MfgOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.关闭成功'));
+            this.getOrderList();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
+      });
+    },
     openCompleteDialog(row) {
+      this.completeReadonly = false;
       this.currentOrder = row;
       this.complete_loading = false;
       this.completeVisible = true;
@@ -480,6 +544,7 @@ export default {
       this.completeFormData = {
         ProdCpltOrderDate: today,
         StorageZoneId: '',
+        StorageZoneName: '',
         Qty: undefined,
         Memo: '',
       };
@@ -549,10 +614,52 @@ export default {
       });
     },
     checkProdCpltVisiable(row) {
-      return row.ProdCpltOrderStatus == '100' || row.ProdCpltOrderStatus == 100;
+      return !row.ReviewedBy;
     },
     uncheckProdCpltVisiable(row) {
-      return row.ProdCpltOrderStatus == '200' || row.ProdCpltOrderStatus == 200;
+      return row.ReviewedBy;
+    },
+    deleteProdCpltVisiable(row) {
+      return !row.ReviewedBy;
+    },
+    showProdCpltOrder(index, row) {
+      this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId }).then(res => {
+        if (res.status == 200) {
+          const data = res.data;
+          this.completeReadonly = true;
+          this.complete_loading = false;
+          this.currentOrder = {
+            MfgOrderNo: data.MfgOrderNo || '',
+            ProductName: data.ProductName || '',
+          };
+          this.completeFormData = {
+            ProdCpltOrderDate: data.ProdCpltOrderDate ? this.$moment(data.ProdCpltOrderDate).format('YYYY-MM-DD') : '',
+            StorageZoneId: data.StorageZoneId,
+            StorageZoneName: data.StorageZoneName || '',
+            Qty: data.Qty,
+            Memo: data.Memo || '',
+          };
+          this.completeVisible = true;
+          this.$nextTick(() => {
+            this.$refs.completeForm && this.$refs.completeForm.clearValidate();
+          });
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    deleteProdCpltOrder(index, row) {
+      this.$confirmMsg(() => {
+        this.$http.get('/api/OrderMgmt/DeleteProdCpltOrderById', { id: row.ProdCpltOrderId }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.删除成功'));
+            this.getProdCpltListData();
+            this.getOrderList();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
+      });
     },
     checkProdCpltOrder(index, row) {
       this.$confirmCheckMsg(() => {
