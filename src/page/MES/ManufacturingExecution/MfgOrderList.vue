@@ -26,6 +26,7 @@
         </el-table-column>
         <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
         <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
+        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
         <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
@@ -89,7 +90,7 @@ export default {
       classItems: [],
     }
   },
-  props: ["searchData0", "MfgOrderTypeList", "type", "AreaList"],
+  props: ["searchData0", "MfgOrderTypeList", "type", "AreaList", "DepartmentList"],
   created() { },
   computed: {},
   mounted() {

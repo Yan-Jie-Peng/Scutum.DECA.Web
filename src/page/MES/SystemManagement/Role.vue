@@ -59,11 +59,11 @@
                 <el-divider content-position="center">{{$t('UI.部门')}}</el-divider>
                 <ul class="aside-ul" style="height:290px;margin-top:10px">
                   <li :class="
-                    ChoosedDepartmentId==item.DepartmentId
+                    ChoosedDepartmentId==item.DeptId
                       ? 'aside-li aside-li-checked'
                       : 'aside-li '
                   " v-for="(item, index) in DepartmentList" :key="index" @click="selectDepartment(item)">
-                    {{ item.DepartmentName }}
+                    {{ item.DeptName }}
                   </li>
                 </ul>
               </div>
@@ -236,14 +236,14 @@ export default {
     },
     getDepartment() {
       this.$http
-        .post("/api/Department/GetList", JSON.stringify({}))
+        .post("/api/MasterData/GetDepartmentList", JSON.stringify({}))
         .then(res => {
           if (res.status == 200) {
             let result = res.data.Collection;
             this.DepartmentList = result
             let obj = {
-              DepartmentId: 0,
-              DepartmentName: this.$t('UI.全部')
+              DeptId: 0,
+              DeptName: this.$t('UI.全部')
             }
             this.DepartmentList.unshift(obj)
           } else {
@@ -314,8 +314,8 @@ export default {
     //添加角色
     handleAdd() {
       // if (this.DepartmentList.length > 0) {
-      //   this.ChoosedDepartmentId = this.DepartmentList[0].DepartmentId
-      //   this.getDepartmentUsers(this.DepartmentList[0].DepartmentId)
+      //   this.ChoosedDepartmentId = this.DepartmentList[0].DeptId
+      //   this.getDepartmentUsers(this.DepartmentList[0].DeptId)
       // } else {
       //   this.ChoosedDepartmentId = ""
       // }
@@ -374,7 +374,7 @@ export default {
       this.checkList = [];
       this.DepartmentUsersList = []
       // if (this.DepartmentList.length > 0) {
-      //   this.ChoosedDepartmentId = this.DepartmentList[0].DepartmentId
+      //   this.ChoosedDepartmentId = this.DepartmentList[0].DeptId
       if (row.RoleId) {
         Promise.all([this.getRoleUsers(row.RoleId), this.getDepartmentUsers()]).then(([r1, r2]) => {
           if (r1.status == 200 && r2.status == 200) {
@@ -421,7 +421,7 @@ export default {
     //左侧选中
     hasCheckList(item) {
       let arr = this.DepartmentList.filter(item0 => {
-        return item0.DepartmentId == item.DepartmentId;
+        return item0.DeptId == item.DeptId;
       });
       if (arr.length == 0) {
         return false;
@@ -432,7 +432,7 @@ export default {
     //选择部门  
     selectDepartment(item) {
       let doc = this
-      this.ChoosedDepartmentId = item ? item.DepartmentId : ""
+      this.ChoosedDepartmentId = item ? item.DeptId : ""
       this.getDepartmentUsers(this.ChoosedDepartmentId).then(res => {
         if (res.status == 200) {
           doc.DepartmentUsersList.forEach(item1 => {
@@ -453,12 +453,12 @@ export default {
         filterConditions: [{ FieldName: "IsEnable", FieldValues: [1], Operator: "Equals" }, { FieldName: "IsDelete", FieldValues: [0], Operator: "Equals" }]
       }
       return new Promise(resolve => {
-        let url1 = id ? doc.$http.get("/api/Department/GetById", { id: id }) : doc.$http.post("/api/SystemMgmt/GetUserList", JSON.stringify(sortFilter))
+        let url1 = id ? doc.$http.get("/api/MasterData/GetDepartmentById", { id: id }) : doc.$http.post("/api/SystemMgmt/GetUserList", JSON.stringify(sortFilter))
         url1.then(res => {
           doc.loadingUser = false
           if (res.status == 200) {
             let result = res.data
-            doc.DepartmentUsersList = id ? result.DepartmentUsers : result.Collection
+            doc.DepartmentUsersList = id ? [] : result.Collection
             resolve(res)
           } else {
             let str = doc.resMessage(res);

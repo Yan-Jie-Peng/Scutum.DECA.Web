@@ -7,7 +7,7 @@
         </div>
       </div>
       <div class="table-main" :style="{ height: 400 + 'px',display:'flex' }">
-        <div style="width:250px">
+        <div style="width:100%">
           <el-table height="400" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @row-click="rowClick" :row-style="rowStyle">
             <el-table-column prop="MfgOrderTypeName" :label="$t('UI.类型名称')">
             </el-table-column>
@@ -21,7 +21,7 @@
             </el-table-column>
           </el-table>
         </div>
-        <div style="width:calc(100% - 215px);padding-left:15px">
+        <div style="width:calc(100% - 215px);padding-left:15px" v-if="false">
           <el-table height="400" :data="MfgOrderPropTmpl" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
             <el-table-column :label="$t('UI.序号')" width="80">
               <template #default="{$index}">{{ $index + 1 }}</template>
@@ -46,16 +46,16 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.编码') + ':'" prop="MfgOrderTypeCode">
               <el-input v-model="formData.MfgOrderTypeCode" :placeholder="$t('UI.输入文本')">
               </el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.名称') + ':'" prop="MfgOrderTypeName">
               <el-input v-model="formData.MfgOrderTypeName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
@@ -68,7 +68,7 @@
             </el-form-item>
           </el-col>
         </el-row>
-        <el-tabs>
+        <el-tabs v-if="false">
           <el-tab-pane :label="$t('UI.属性模板')">
             <el-table :data="formData.MfgOrderPropTmpl" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
               <el-table-column prop="PropId" :label="$t('UI.属性')">
@@ -273,7 +273,7 @@ export default {
             this.TotalCount = result.TotalCount;
             this.tableData = result.Collection;
             this.clickItem = this.tableData.length > 0 ? this.tableData[0] : {}
-            this.MfgOrderPropTmpl = this.tableData.length ? this.tableData[0].MfgOrderPropTmpl : []
+            // this.MfgOrderPropTmpl = this.tableData.length ? this.tableData[0].MfgOrderPropTmpl : []
           } else {
             let str = this.resMessage(res);
             this.$message.error(str);

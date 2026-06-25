@@ -1,31 +1,32 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-2-btn ">
-          <el-button @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <!-- <el-button type="primary" @click="ERPSync" v-loading.fullscreen="loadingERPSync" element-loading-custom-class="darkLoading" element-loading-background="rgba(0,0,0,0.7)" :element-loading-text="$store.state.ERPSyncLoading" v-has="suffix+'sync'"> {{$t("UI.同步")}} </el-button> -->
-          <el-row class="t-search-container">
-            <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div>
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <SearchToolbar :title="$t('UI.部门')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.DeptCode" :placeholder="$t('UI.编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.DeptName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.添加") }}</el-button>
+        </template>
+      </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" min-width="20%">
+        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+          <el-table-column :label="$t('UI.序号')" width="80">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="DepartmentCode" :label="$t('UI.编码')">
+          <el-table-column prop="DeptCode" :label="$t('UI.编码')">
           </el-table-column>
-          <el-table-column prop="DepartmentName" :label="$t('UI.名称')">
+          <el-table-column prop="DeptName" :label="$t('UI.名称')">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.用户配置') }}</el-button>
+                <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                 <el-button text @click="deleteRow($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
             </template>
@@ -39,55 +40,35 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
-          <el-col :span="8">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.上级部门') + ':'" prop="ParentId">
               <el-select v-model="formData.ParentId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
-                <el-option v-for="(item, index) in DepartmentList" :key="index" :value="item.DepartmentId" :label="item.DepartmentName"></el-option>
+                <el-option v-for="(item, index) in DepartmentList" :key="index" :value="item.DeptId" :label="item.DeptName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.编码') + ':'" prop="DepartmentCode">
-              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DepartmentCode">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.编码') + ':'" prop="DeptCode">
+              <el-input :placeholder="$t('UI.输入文本')" v-model="formData.DeptCode">
               </el-input>
             </el-form-item>
           </el-col>
 
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.名称') + ':'" prop="DepartmentName">
-              <el-input v-model="formData.DepartmentName" :placeholder="$t('UI.输入文本')"></el-input>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.名称') + ':'" prop="DeptName">
+              <el-input v-model="formData.DeptName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
-            <el-form-item :label="$t('UI.底级') + ':'" prop="IsEndpoint">
-              <el-switch v-model="formData.IsEndpoint"> </el-switch>
-            </el-form-item>
-          </el-col>
-
-          <el-col :span="16">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs v-model="activeName" v-show="formData.IsEndpoint">
-        <el-tab-pane :label="$t('UI.用户列表')" name="first">
-          <div class="item-out">
-            <div class="item-container" v-for="(item,index) in UserTableData" :key="index">
-              <el-checkbox v-model="item.checked" @change="changeChecked(item)" :disabled="item.IsBindDepartment&&!item.checked&&item.DepartmentId!=formData.DepartmentId">
-                {{item.UserName}}
-              </el-checkbox>
-              <el-tooltip effect="dark" :content="$t('UI.设为Leader')" placement="top-start">
-                <el-radio v-show="item.checked" v-model="leaderValue" @change="changeRadio(item)" :label="item.UserId"> </el-radio>
-              </el-tooltip>
-            </div>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
@@ -102,56 +83,32 @@ export default {
   name: "Department",
   data() {
     return {
-      suffix: 'Factory:Department:',
+      suffix: 'BAS.Department.',
       loadingERPSync: false,
-      leaderValue: "",
-      InventoryList: [],
-      canEdit: false, //是否可编辑
+      canEdit: false,
       loading: false,
-      optionData0: [
-        {
-          label: this.$t('UI.编码'),
-          value: "DepartmentCode"
-        },
-        {
-          label: this.$t('UI.名称'),
-          value: "DepartmentName"
-        }
-      ],
-      ProductList: [],
-      MemberId: "",
-      UserName: "",
-      edit_loading: false, //防止重复提交
+      edit_loading: false,
       dialogName: this.$t('UI.部门'),
-      importVisible: false, //数据导入
-      activeName: "first",
       searchData: {
-        optionValue: "DepartmentCode",
+        QuickKeyword: "",
+        DeptCode: "",
+        DeptName: "",
         PageIndex: 1,
         PageSize: 20
       },
-      UserPageIndex: 1,
-      UserPageSize: 5,
-      UserTableData: [],
-      UserTotalCount: 0,
-      multipleSelectionUser: [],
       tableData: [],
       ruleForm: {
-        DepartmentCode: [
+        DeptCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
         ],
-        DepartmentName: [
+        DeptName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ]
       },
       editVisible: false,
       DepartmentList: [],
       TotalCount: 0,
-      radio: "",
-      selected: {},
-      formData: {},
-      dialogUserVisible: false,
-      ReferenceSelection: []
+      formData: {}
     };
   },
   created() { },
@@ -161,67 +118,29 @@ export default {
     this.getData();
   },
   methods: {
-    ERPSync() {
-      let doc = this
-      this.$confirmERPSync(function () {
-        doc.loadingERPSync = true
-        doc.$http.get("/api/ERPSync/DepartmentSync").then(res => {
-          doc.loadingERPSync = false
-          if (res.status == 200) {
-            doc.$message.success(doc.$t('UI.同步成功'))
-            doc.getData()
-          } else {
-            doc.getData()
-            doc.$message.error(doc.resMessage(res))
-          }
-        }).catch(err => {
-          doc.loadingERPSync = false
-          doc.getData()
-        })
-      })
+    refreshSearch() {
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
-    changeRadio(item) {
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
     },
-    getRowKey(row) {
-      return row.UserId;
+    handleQuickBlurSearch() {
+      this.searchData.DeptCode = "";
+      this.searchData.DeptName = "";
+      this.refreshSearch();
     },
-    //获取用户列表-翻頁
-    getUserListPagination() {
-      let doc = this
-      this.UserTableData = []
-      var sortFilter = {}
-      var filters = [];
-      filters.push({ FieldName: "IsEnable", FieldValues: [1], Operator: "Equals" });
-      filters.push({ FieldName: "IsDelete", FieldValues: [0], Operator: "Equals" });
-      sortFilter.filterConditions = filters
-      return new Promise(function (resolve, reject) {
-        doc.$http
-          .post("/api/SystemMgmt/GetUserList", JSON.stringify(sortFilter))
-          .then(res => {
-            if (res.status == 200) {
-              let result = res.data.Collection;
-              doc.UserTableData = result;
-              resolve(res)
-            } else {
-              let str = doc.resMessage(res);
-              doc.$message.error(str);
-            }
-          });
-      })
-
+    resetSearch() {
+      this.searchData.DeptCode = "";
+      this.searchData.DeptName = "";
+      this.refreshSearch();
     },
-    //弹出框角色列表分页导航
-    handleCurrentChangeUser(val) {
-      this.UserPageIndex = val;
-      this.getUserListPagination();
-    },
-
     InitDepartmentList: function () {
       var doc = this;
-      var url = "/api/Department/GetList";
+      var url = "/api/MasterData/GetDepartmentList";
       var sortFilter = {}
       var filters = [];
-      filters.push({ FieldName: "IsEndpoint", FieldValues: [0], Operator: "Equals" });
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
@@ -229,84 +148,64 @@ export default {
         }
       });
     },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    //搜索
-    refreshSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
     getData() {
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
       var sortFilter = {
-        sortConditions: [{ FieldName: "DepartmentCode", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "DeptCode", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
       };
       var filters = [];
-      if (
-        this.searchData.DepartmentName &&
-        this.searchData.DepartmentName != ""
-      ) {
-        filters.push({
-          FieldName: "DepartmentName",
-          FieldValues: [this.searchData.DepartmentName],
-          Operator: "Contains"
-        });
-      }
-      if (
-        this.searchData.DepartmentCode &&
-        this.searchData.DepartmentCode != ""
-      ) {
-        filters.push({
-          FieldName: "DepartmentCode",
-          FieldValues: [this.searchData.DepartmentCode],
-          Operator: "Contains"
-        });
-      }
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+        // QuickKeyword 由 SearchToolbar 组件处理，此处不做额外查询
+      } else {
+        if (
+          this.searchData.DeptName &&
+          this.searchData.DeptName != ""
+        ) {
+          filters.push({
+            FieldName: "DeptName",
+            FieldValues: [this.searchData.DeptName],
+            Operator: "Contains"
+          });
+        }
+        if (
+          this.searchData.DeptCode &&
+          this.searchData.DeptCode != ""
+        ) {
+          filters.push({
+            FieldName: "DeptCode",
+            FieldValues: [this.searchData.DeptCode],
+            Operator: "Contains"
+          });
+        }
 
-      sortFilter.filterConditions = filters;
-      this.loading = true;
-      this.$http
-        .post("/api/Department/GetList", JSON.stringify(sortFilter))
-        .then(res => {
-          this.loading = false;
-          if (res.status == 200) {
-            let result = res.data;
-            this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-        .catch(e => {
-          this.loading = false;
-        });
+        sortFilter.filterConditions = filters;
+        this.loading = true;
+        this.$http
+          .post("/api/MasterData/GetDepartmentList", JSON.stringify(sortFilter))
+          .then(res => {
+            this.loading = false;
+            if (res.status == 200) {
+              let result = res.data;
+              this.TotalCount = result.TotalCount;
+              this.tableData = result.Collection;
+            } else {
+              let str = this.resMessage(res);
+              this.$message.error(str);
+            }
+          })
+          .catch(() => {
+            this.loading = false;
+          });
+      }
     },
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/Department/DeleteById";
-        doc.$http.get(url, { id: row.DepartmentId }).then(res => {
+        var url = "/api/MasterData/DeleteDepartmentById";
+        doc.$http.get(url, { id: row.DeptId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -316,55 +215,35 @@ export default {
         });
       });
     },
-    // 触发搜索按钮
     handleSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    // 编辑操作
     handleEdit(index, row) {
       var doc = this;
       this.canEdit = true;
-      this.leaderValue = ""
-      this.activeName = "first";
       this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
       this.edit_loading = false
       this.$nextTick(function () {
-        doc.formData = JSON.parse(JSON.stringify(row));
-
-        Promise.all([this.getUserListPagination(), doc.getDepartment(row.DepartmentId)]).then(([r1, r2]) => {
-          if (r1.status == 200 && r2.status == 200) {
-            let result = r2.data;
+        doc.getDepartment(row.DeptId).then(res => {
+          if (res.status == 200) {
+            let result = res.data;
             doc.formData = result;
-            if (doc.formData.ParentId == "0") {
+            if (doc.formData.ParentId === 0 || doc.formData.ParentId === "0") {
               doc.formData.ParentId = "";
             }
-            doc.UserTableData.forEach(item1 => {
-              result.DepartmentUser.forEach(item2 => {
-                if (item1.UserId == item2.UserId) {
-                  item1.checked = true
-                  item1.DepartmentId = row.DepartmentId
-                }
-              })
-            })
-            //切换勾选项
-            result.DepartmentUser.forEach(row => {
-              if (row.IsLeader == true) {
-                doc.leaderValue = row.UserId
-              }
-            });
           }
         })
       });
     },
     //获取该部门详情
-    getDepartment(DepartmentId) {
+    getDepartment(deptId) {
       let doc = this
-      return new Promise(function (resolve, reject) {
+      return new Promise(function (resolve) {
         doc.$http
-          .get("/api/Department/GetById", {
-            id: DepartmentId
+          .get("/api/MasterData/GetDepartmentById", {
+            id: deptId
           })
           .then(res => {
             if (res.status == 200) {
@@ -374,43 +253,26 @@ export default {
               doc.$message.error(str);
             }
           })
-          .catch(err => { });
+          .catch(() => { /* ignore */ });
       })
 
     },
-
-    // 保存编辑
     saveEdit() {
       this.$refs["formData"].validate(valid => {
         if (valid) {
           let doc = this;
           if (
-            doc.formData.DepartmentId &&
-            doc.formData.ParentId == doc.formData.DepartmentId
+            doc.formData.DeptId &&
+            doc.formData.ParentId == doc.formData.DeptId
           ) {
             return doc.$message.error(this.$t('UI.上级部门不能选择本部门'));
           }
           if (doc.formData.ParentId == "") {
             doc.formData.ParentId = 0;
           }
-          var DetailList = [];
-          if (doc.formData.IsEndpoint) {
-            doc.UserTableData.forEach(item1 => {
-              if (item1.checked) {
-                var detail = {
-                  UserId: item1.UserId,
-                  UserCode: item1.UserCode,
-                  UserName: item1.UserName,
-                  isLeader: doc.leaderValue == item1.UserId ? true : false
-                };
-                DetailList.push(detail)
-              }
-            });
-          }
-          this.formData.DepartmentUser = DetailList;
-          let url1 = doc.formData.DepartmentId
-            ? "/api/Department/Update"
-            : "/api/Department/Create";
+          let url1 = doc.formData.DeptId
+            ? "/api/MasterData/UpdateDepartment"
+            : "/api/MasterData/CreateDepartment";
           if (this.edit_loading) {
             return
           }
@@ -420,7 +282,7 @@ export default {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
               doc.InitDepartmentList();
-              if (!doc.formData.DepartmentId) {
+              if (!doc.formData.DeptId) {
                 doc.searchData.PageIndex = 1;
               }
               doc.getData();
@@ -437,96 +299,25 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    // 分页导航
     handleCurrentChange(val) {
-      this.searchData.PageIndex = val;
       this.searchData.PageIndex = val;
       this.getData();
     },
-    //添加
     handleAdd() {
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false
-      this.activeName = "first";
       this.dialogName = this.$t('UI.新增');
-      this.leaderValue = ""
-      this.$forceUpdate();
 
       this.$nextTick(function () {
         this.formData = {
-          IsEndpoint: false,
           Memo: ""
         };
         this.$refs.formData.resetFields();
       });
-      this.getUserListPagination();
-
-      // this.UserTableData.forEach(item => {
-      //   item.checked = false
-      //   item.DepartmentId = ""
-      // })
-    },
-    changeChecked(item) {
-      if (!item.checked) {
-        this.leaderValue = ""
-      }
     }
   }
 };
 </script>
 <style scoped>
-.labelno >>> .el-form-item__content {
-  margin-left: 0px !important;
-}
-.trueTag {
-  border: 0px;
-  background-color: transparent;
-  font-size: 50px;
-  height: 10px;
-  line-height: 10px;
-  vertical-align: middle;
-}
-.falseTag {
-  border: 0px;
-  background-color: transparent;
-  color: #f7f3f3;
-  font-size: 50px;
-  height: 10px;
-  line-height: 10px;
-  vertical-align: middle;
-}
->>> .el-transfer-panel:first-child {
-  margin-left: 50px !important;
-}
-
-.item-container {
-  position: relative;
-  float: left;
-  width: 132px;
-  overflow: hidden;
-  height: 40px;
-  box-sizing: border-box;
-  float: left;
-  line-height: 40px;
-  padding-right: 20px;
-  display: flex;
-  align-items: center;
-}
-.item-container >>> .el-checkbox {
-  /* width: 100%; */
-  overflow: hidden;
-  margin-right: 4px;
-}
-.item-container >>> .el-checkbox__label {
-  width: calc(100% - 24px);
-  /* overflow: hidden; */
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: inline-block;
-  line-height: 12px;
-}
-.item-container >>> .el-radio__label {
-  display: none;
-}
 </style>

@@ -65,6 +65,11 @@ let ModuleFunctionJson = {
   "BAS.WorkShift.Delete": "BAS.WorkShift." + Delete,
   "BAS.WorkShift.View": "BAS.WorkShift." + View,
 
+  "BAS.Department.Add": "BAS.Department." + Add,
+  "BAS.Department.Edit": "BAS.Department." + Edit,
+  "BAS.Department.Delete": "BAS.Department." + Delete,
+  "BAS.Department.View": "BAS.Department." + View,
+
   "PRC.Bom.Add": "PRC.Bom." + Add,
   "PRC.Bom.Edit": "PRC.Bom." + Edit,
   "PRC.Bom.Audit": "PRC.Bom." + Audit,

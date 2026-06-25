@@ -516,8 +516,8 @@ export default {
     //添加角色
     handleAddR() {
       // if (this.DepartmentList.length > 0) {
-      //   this.ChoosedDepartmentId = this.DepartmentList[0].DepartmentId
-      //   this.getDepartmentUsers(this.DepartmentList[0].DepartmentId)
+      //   this.ChoosedDepartmentId = this.DepartmentList[0].DeptId
+      //   this.getDepartmentUsers(this.DepartmentList[0].DeptId)
       // } else {
       //   this.ChoosedDepartmentId = ""
       // }

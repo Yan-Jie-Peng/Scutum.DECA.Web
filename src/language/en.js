@@ -393,6 +393,7 @@ const en = {
     "添加工厂": "Add Plant",
     "添加企业": "Add Corporation",
     "请选择区域": "Select Area",
+    "请选择部门": "Select Department",
     "企业": "Corporation",
     "工厂": "Plant",
     "仓库": "Warehouse",

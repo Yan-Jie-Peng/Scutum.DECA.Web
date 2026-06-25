@@ -36,7 +36,7 @@
         </template>
       </SearchToolbar>
       <div>
-        <MfgOrderList :type="CheckList" :AreaList="AreaList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
+        <MfgOrderList :type="CheckList" :AreaList="AreaList" :DepartmentList="DepartmentList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
       </div>
     </div>
     <!-- 编辑弹出框 -->
@@ -52,7 +52,7 @@
             <el-form-item :label="$t('UI.订单类型')" prop="MfgOrderTypeId">
               <el-input class="input-with-select" v-if="canEdit">
                 <template #prepend>
-                  <el-select v-model="formData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit" @change="changeMfgOrderType()">
+                  <el-select v-model="formData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                     <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
                   </el-select>
                 </template>
@@ -73,8 +73,16 @@
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.区域')" prop="AreaId">
-              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit" @change="changeArea">
+               <!-- @change="changeArea" -->
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                 <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.部门')" prop="DeptId">
+              <el-select v-model="formData.DeptId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-option v-for="(item, index) in DepartmentList" :key="index" :value="item.DeptId" :label="item.DeptName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -231,6 +239,9 @@ export default {
         AreaId: [
           { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
         ],
+        DeptId: [
+          { required: true, message: this.$t('UI.请选择部门'), trigger: "change" }
+        ],
         MfgOrderTypeId: [
           { required: true, message: this.$t('UI.请选择订单类型'), trigger: "change" }
         ],
@@ -273,6 +284,7 @@ export default {
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
+      DepartmentList: [],
     }
   },
   components: { MfgOrderList, MfgOrderType, syncMO },
@@ -292,6 +304,7 @@ export default {
         this.loadingInventory = false;
       }); //产品
     this.getMfgOrderType()
+    this.InitDepartmentList()
   },
   methods: {
 
@@ -317,6 +330,18 @@ export default {
         });
       })
 
+    },
+    InitDepartmentList() {
+      var doc = this;
+      var url = "/api/MasterData/GetDepartmentList";
+      var sortFilter = {};
+      var filters = [];
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.DepartmentList = res.data.Collection;
+        }
+      });
     },
     addMfgOrderType() {
       this.editVisible1 = true
@@ -560,7 +585,7 @@ export default {
       };
       if (this.MfgOrderTypeList.length == 1) {
         this.formData.MfgOrderTypeId = this.MfgOrderTypeList[0].MfgOrderTypeId
-        this.changeMfgOrderType()
+        // this.changeMfgOrderType()
       }
       var url = "/api/SystemMgmt/GetOrderNo";
       this.$http.get(url, { orderType: 1010 }).then(res => {
@@ -626,34 +651,34 @@ export default {
             // this.getRoutingList()
             this.getBomList()
             // this.getRecipeProcedureList()
-            let arr = this.MfgOrderTypeList.filter(a => { return a.MfgOrderTypeId == this.formData.MfgOrderTypeId })
-            if (arr.length > 0) {
-              let tmpl = arr[0].MfgOrderPropTmpl
-              tmpl.forEach(a => {
-                a.PropId = parseInt(a.PropId)
-                let obj = tmpl.find(b => {
-                  return a.PropId == b.PropId
-                })
-                if (obj) {
-                  a.IsKey = obj.IsKey
-                  a.DataSrcType = obj.DataSrcType
-                  a.ValueType = obj.ValueType
-                  a.PropDict = obj.PropDict
-                }
-              })
-              doc.formData.MfgOrderPropItem.forEach(a => {
-                a.PropId = parseInt(a.PropId)
-                let obj = tmpl.find(b => {
-                  return a.PropId == b.PropId
-                })
-                if (obj) {
-                  a.IsKey = obj.IsKey
-                  a.DataSrcType = obj.DataSrcType
-                  a.ValueType = obj.ValueType
-                  a.PropDict = obj.PropDict
-                }
-              })
-            }
+            // let arr = this.MfgOrderTypeList.filter(a => { return a.MfgOrderTypeId == this.formData.MfgOrderTypeId })
+            // if (arr.length > 0) {
+            //   let tmpl = arr[0].MfgOrderPropTmpl
+            //   tmpl.forEach(a => {
+            //     a.PropId = parseInt(a.PropId)
+            //     let obj = tmpl.find(b => {
+            //       return a.PropId == b.PropId
+            //     })
+            //     if (obj) {
+            //       a.IsKey = obj.IsKey
+            //       a.DataSrcType = obj.DataSrcType
+            //       a.ValueType = obj.ValueType
+            //       a.PropDict = obj.PropDict
+            //     }
+            //   })
+            //   doc.formData.MfgOrderPropItem.forEach(a => {
+            //     a.PropId = parseInt(a.PropId)
+            //     let obj = tmpl.find(b => {
+            //       return a.PropId == b.PropId
+            //     })
+            //     if (obj) {
+            //       a.IsKey = obj.IsKey
+            //       a.DataSrcType = obj.DataSrcType
+            //       a.ValueType = obj.ValueType
+            //       a.PropDict = obj.PropDict
+            //     }
+            //   })
+            // }
             resolve()
           } else {
             this.canEdit = false
