@@ -36,6 +36,7 @@
 
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.备注')" prop="Memo" > </el-table-column>
         <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">

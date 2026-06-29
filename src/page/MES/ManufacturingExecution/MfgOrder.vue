@@ -31,8 +31,7 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <!-- 蓝天用 -->
-          <!-- <el-button class="add-action-btn" @click="handleSync" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.同步订单') }}</el-button> -->
+          <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
         </template>
       </SearchToolbar>
       <div>
@@ -223,7 +222,7 @@ export default {
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      edit_loading1: false,
+      edit_loading2:false,
       dialogName: this.$t('UI.制造订单'),
       importVisible: false, //数据导入
       searchData: {
@@ -593,6 +592,117 @@ export default {
           this.formData.MfgOrderNo = res.data;
         } else {
           this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    exportExcel() {
+      var doc = this;
+      var url = "/api/OrderMgmt/GetMfgOrderList";
+      var sortFilter = {
+        sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }]
+      };
+      var filters = [];
+      filters.push({
+        FieldName: "SiteId",
+        FieldValues: [this.$store.state.defaultSiteId],
+        Operator: "Equals"
+      });
+      if (this.searchData.ProductId && this.searchData.ProductId != "") {
+        filters.push({
+          FieldName: "ProductId",
+          FieldValues: [this.searchData.ProductId],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.MfgOrderTypeId && this.searchData.MfgOrderTypeId != "") {
+        filters.push({
+          FieldName: "MfgOrderTypeId",
+          FieldValues: [this.searchData.MfgOrderTypeId],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.MfgOrderNo && this.searchData.MfgOrderNo != "") {
+        filters.push({
+          FieldName: "MfgOrderNo",
+          FieldValues: [this.searchData.MfgOrderNo],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
+        filters.push({
+          FieldName: "MfgOrderDate",
+          FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")],
+          Operator: "IsGreaterThanOrEqaulTo"
+        });
+        filters.push({
+          FieldName: "MfgOrderDate",
+          FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, "day").format("YYYY-MM-DD")],
+          Operator: "IsLessThan"
+        });
+      }
+      if (this.CheckList && this.CheckList.length > 0) {
+        filters.push({
+          FieldName: "MfgOrderStatus",
+          FieldValues: this.CheckList,
+          Operator: "Or"
+        });
+      }
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = res.data.Collection;
+          var statusMap = {
+            "1": this.$t("UI.等待中"),
+            "2": this.$t("UI.已下达"),
+            "3": this.$t("UI.备料"),
+            "5": this.$t("UI.进行中"),
+            "6": this.$t("UI.已完工"),
+            "7": this.$t("UI.入库"),
+            "8": this.$t("UI.已关闭")
+          };
+          var aoa = [
+            [
+              "ProdOrderNo", "MfgOrderNo", "MfgOrderStatus", "MfgOrderTypeName",
+              "MfgOrderDate", "AreaName", "DeptName", "ProductCode", "ProductName",
+              "ProductModelNo", "Qty", "ProductUnitName", "PlanStartAt", "PlanEndAt", "Memo"
+            ],
+            [
+              this.$t("UI.销售订单号"), this.$t("UI.订单号"), this.$t("UI.订单状态"), this.$t("UI.订单类型"),
+              this.$t("UI.订单日期"), this.$t("UI.区域"), this.$t("UI.部门"), this.$t("UI.产品编码"), this.$t("UI.产品名称"),
+              this.$t("UI.规格型号"), this.$t("UI.数量"), this.$t("UI.单位"), this.$t("UI.计划开始时间"), this.$t("UI.计划结束时间"), this.$t("UI.备注")
+            ]
+          ];
+          for (var i = 0; i < result.length; i++) {
+            var row = result[i];
+            var typeObj = doc.MfgOrderTypeList.find(function(a) {
+              return a.MfgOrderTypeId == row.MfgOrderTypeId;
+            });
+            var MfgOrderTypeName = typeObj ? typeObj.MfgOrderTypeName : "";
+            var statusText = statusMap[row.MfgOrderStatus] || row.MfgOrderStatus;
+            var arr = [
+              row.ProdOrderNo,
+              row.MfgOrderNo,
+              statusText,
+              MfgOrderTypeName,
+              row.MfgOrderDate,
+              row.AreaName,
+              row.DeptName,
+              row.ProductCode,
+              row.ProductName,
+              row.ProductModelNo,
+              row.Qty,
+              row.ProductUnitName,
+              row.PlanStartAt,
+              row.PlanEndAt,
+              row.Memo
+            ];
+            aoa.push(arr);
+          }
+          var sheet = doc.XLSX.utils.aoa_to_sheet(aoa);
+          var excelName = doc.$t("UI.制造订单") + doc.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xlsx";
+          doc.openDownloadDialog(doc.sheet2blob(sheet), excelName);
+        } else {
+          doc.$message.error(doc.resMessage(res));
         }
       });
     },

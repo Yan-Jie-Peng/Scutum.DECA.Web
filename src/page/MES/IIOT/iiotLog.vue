@@ -72,7 +72,7 @@ export default {
     //级别
     getLevel() {
       return new Promise(resolve => {
-        this.$http.get("/api/SystemMgmt/getLogLevel").then(res => {
+        this.$http.post("/api/SystemMgmt/getLogLevel","{}").then(res => {
           if (res.status == 200) {
             let result = res.data
             this.LevelList = result

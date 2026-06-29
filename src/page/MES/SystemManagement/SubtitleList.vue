@@ -22,8 +22,8 @@
           <el-table-column prop="SubtitleTypeId" :label="$t('UI.类型')" :formatter="formatName">
           </el-table-column>
           <el-table-column prop="SubtitleContext" :label="$t('UI.内容')" min-width="350px" show-overflow-tooltip>
-            <template #default="{scope}">
-              <div v-html="scope.row.SubtitleContext"></div>
+            <template #default="{row}">
+              <div v-html="row.SubtitleContext"></div>
             </template>
           </el-table-column>
           <el-table-column prop="IsEnable" :label="$t('UI.是否启用')">
@@ -183,6 +183,7 @@ export default {
             this.loading = false;
             if (res.status == 200) {
               let result = res.data;
+              console.log(result);
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
