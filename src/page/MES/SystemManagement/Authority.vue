@@ -194,22 +194,20 @@ export default {
       Promise.all([this.getSystemModule(), this.getSystemFunction()])
         .then(([re1, re2]) => {
           let arrFunctions = []
-          console.log(re1)
-          console.log(re2)
           re1.forEach(item1 => {
             arrFunctions = arrFunctions.concat(item1.SystemFunction)
             item1.SystemFunction.forEach(item2 => {
               item2.SystemRight = item2.SystemRight.sort((a, b) => {
                 return a.SystemRightId - b.SystemRightId
               })
-              // let obj = re2.find(a => {
-              //   return a.SystemFunctionId == item2.SystemFunctionId
-              // })
-              // if (obj) {
-              //   item2.SystemRight = obj.SystemRight.sort((a, b) => {
-              //     return a.SystemRightId - b.SystemRightId
-              //   })
-              // }
+              let obj = re2.find(a => {
+                return a.SystemFunctionId == item2.SystemFunctionId
+              })
+              if (obj) {
+                item2.SystemRight = obj.SystemRight.sort((a, b) => {
+                  return a.SystemRightId - b.SystemRightId
+                })
+              }
             })
           })
           let arr = []
@@ -260,8 +258,6 @@ export default {
     },
     getSystemFunction() {
       return new Promise(resolve => {
-        resolve()
-        return
         this.$http.post("/api/SystemMgmt/GetSystemFunctions", "{}").then(res => {
           if (res.status == 200) {
             let result = res.data.Collection
