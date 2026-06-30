@@ -1844,13 +1844,54 @@ export default {
         task.originalData = saveData;
 
         let mapKey = saveData.WorkOrderId || task.id;
-        this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
-          AreaId: areaId,
-          WorkCenterId: lineId,
-          PlanStartAt: newStartStr,
-          PlanEndAt: newEndStr,
-          Qty: saveData.Qty,
-        });
+        const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
+        if (hasWorkOrderId) {
+          this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+            AreaId: areaId,
+            WorkCenterId: lineId,
+            PlanStartAt: newStartStr,
+            PlanEndAt: newEndStr,
+            Qty: saveData.Qty,
+          });
+        } else {
+          this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(
+            {
+              MfgOrderId: originalData.MfgOrderId,
+              MfgOrderNo: originalData.MfgOrderNo,
+              ProductId: originalData.ProductId,
+              ProductName: originalData.ProductName,
+              ProductCode: originalData.ProductCode,
+              ProductModelNo: originalData.ProductModelNo,
+            },
+            {
+              OperationId: originalData.OperationId,
+              OperationSn: originalData.OperationSn,
+              OperationName: originalData.OperationName,
+              ProductId: originalData.ProductId,
+              ProductName: originalData.ProductName,
+              ProductCode: originalData.ProductCode,
+              ProductModelNo: originalData.ProductModelNo,
+              UnscheduledQty: originalData.Qty,
+            },
+            {
+              AreaId: areaId,
+              WorkCenterId: lineId,
+              PlanStartAt: newStartStr,
+              PlanEndAt: newEndStr,
+              Qty: saveData.Qty,
+              WorkOrderNo: saveData.WorkOrderNo,
+              WorkOrderType: saveData.WorkOrderType,
+              WorkOrderStatus: saveData.WorkOrderStatus,
+              WorkOrderDate: saveData.WorkOrderDate,
+              MfgOrderId: saveData.MfgOrderId,
+              MfgOrderNo: saveData.MfgOrderNo,
+              OperationId: saveData.OperationId,
+              OperationSn: saveData.OperationSn,
+              ProductId: saveData.ProductId,
+              ProductModelNo: saveData.ProductModelNo,
+            }
+          );
+        }
 
         this.generateTimeColumns(false);
         this.onDragEnd();
@@ -2178,13 +2219,54 @@ export default {
             };
             this.resizeState.task.originalData = saveData;
             let mapKey = saveData.WorkOrderId || task.id;
-            this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
-              PlanStartAt: saveData.PlanStartAt,
-              PlanEndAt: saveData.PlanEndAt,
-              WorkCenterId: saveData.WorkCenterId,
-              AreaId: saveData.AreaId,
-              Qty: saveData.Qty,
-            });
+            const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
+            if (hasWorkOrderId) {
+              this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+                PlanStartAt: saveData.PlanStartAt,
+                PlanEndAt: saveData.PlanEndAt,
+                WorkCenterId: saveData.WorkCenterId,
+                AreaId: saveData.AreaId,
+                Qty: saveData.Qty,
+              });
+            } else {
+              this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(
+                {
+                  MfgOrderId: originalData.MfgOrderId,
+                  MfgOrderNo: originalData.MfgOrderNo,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                },
+                {
+                  OperationId: originalData.OperationId,
+                  OperationSn: originalData.OperationSn,
+                  OperationName: originalData.OperationName,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                  UnscheduledQty: originalData.Qty,
+                },
+                {
+                  AreaId: saveData.AreaId,
+                  WorkCenterId: saveData.WorkCenterId,
+                  PlanStartAt: saveData.PlanStartAt,
+                  PlanEndAt: saveData.PlanEndAt,
+                  Qty: saveData.Qty,
+                  WorkOrderNo: saveData.WorkOrderNo,
+                  WorkOrderType: saveData.WorkOrderType,
+                  WorkOrderStatus: saveData.WorkOrderStatus,
+                  WorkOrderDate: saveData.WorkOrderDate,
+                  MfgOrderId: saveData.MfgOrderId,
+                  MfgOrderNo: saveData.MfgOrderNo,
+                  OperationId: saveData.OperationId,
+                  OperationSn: saveData.OperationSn,
+                  ProductId: saveData.ProductId,
+                  ProductModelNo: saveData.ProductModelNo,
+                }
+              );
+            }
             //   this.$message.success("工单时间调整已暂存");
           }
         }
@@ -2945,11 +3027,11 @@ export default {
         // 1. 获取该产线所有工单，并分为“可移动”和“固定”两组
         const allTasksOnLine = this.scheduledTasks.filter(t => t.lineId === lineId);
 
-        // 固定组：进行中(210) 或 已挂起(220)
-        const fixedTasks = allTasksOnLine.filter(t => t.status === 210 || t.status === 220);
+        // 固定组：进行中(210) 或 待生产(200)
+        const fixedTasks = allTasksOnLine.filter(t => t.status === 210 || t.status === 200);
 
-        // 可移动组：等待中(100) 或 待生产(200)，按原始开始时间排序
-        let movableTasks = allTasksOnLine.filter(t => t.status === 100 || t.status === 200);
+        // 可移动组：等待中(100) 或 已挂起(220)，按原始开始时间排序
+        let movableTasks = allTasksOnLine.filter(t => t.status === 100 || t.status === 220);
         movableTasks.sort((a, b) => this.$moment(a.startTime).valueOf() - this.$moment(b.startTime).valueOf());
 
         // 2. 找到第一个需要被触发重排的“逾期工单”
@@ -3017,13 +3099,54 @@ export default {
             task.originalData = saveData;
 
             let mapKey = saveData.WorkOrderId || task.id;
-            this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
-              PlanStartAt: finalStartStr,
-              PlanEndAt: finalEndStr,
-              WorkCenterId: saveData.WorkCenterId,
-              AreaId: saveData.AreaId,
-              Qty: saveData.Qty,
-            });
+            const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
+            if (hasWorkOrderId) {
+              this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+                PlanStartAt: finalStartStr,
+                PlanEndAt: finalEndStr,
+                WorkCenterId: saveData.WorkCenterId,
+                AreaId: saveData.AreaId,
+                Qty: saveData.Qty,
+              });
+            } else {
+              this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(
+                {
+                  MfgOrderId: originalData.MfgOrderId,
+                  MfgOrderNo: originalData.MfgOrderNo,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                },
+                {
+                  OperationId: originalData.OperationId,
+                  OperationSn: originalData.OperationSn,
+                  OperationName: originalData.OperationName,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                  UnscheduledQty: originalData.Qty,
+                },
+                {
+                  AreaId: saveData.AreaId,
+                  WorkCenterId: saveData.WorkCenterId,
+                  PlanStartAt: finalStartStr,
+                  PlanEndAt: finalEndStr,
+                  Qty: saveData.Qty,
+                  WorkOrderNo: saveData.WorkOrderNo,
+                  WorkOrderType: saveData.WorkOrderType,
+                  WorkOrderStatus: saveData.WorkOrderStatus,
+                  WorkOrderDate: saveData.WorkOrderDate,
+                  MfgOrderId: saveData.MfgOrderId,
+                  MfgOrderNo: saveData.MfgOrderNo,
+                  OperationId: saveData.OperationId,
+                  OperationSn: saveData.OperationSn,
+                  ProductId: saveData.ProductId,
+                  ProductModelNo: saveData.ProductModelNo,
+                }
+              );
+            }
             changedCount++;
           }
         }
