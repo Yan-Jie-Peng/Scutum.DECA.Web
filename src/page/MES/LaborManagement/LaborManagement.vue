@@ -260,7 +260,7 @@ export default {
   name: 'PersonnelMgmt',
   data() {
     return {
-      suffix: 'LBR.PersonnelMgmt.',
+      suffix: 'WOM.LaborManagement.',
       activeAreaId: '',
       schedule_loading: false,
       start_loading: false,

@@ -74,7 +74,7 @@ export default {
   name: "systemSetting",
   data() {
     return {
-      suffix: 'SYS.SystemSetting.',
+      suffix: 'SYS.SystemSettings.',
       KeyTypeList: [],
       canEdit: false, //是否可编辑
       loading: false,

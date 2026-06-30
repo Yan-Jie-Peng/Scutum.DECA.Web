@@ -60,7 +60,7 @@
                 <template #content>
                   <!-- <el-button text class="main-operation-button" @click="design(row)" :disabled="DisabledBtn(suffix+'Edit')">
                     流程设计</el-button> -->
-                  <el-button text class="main-operation-button" @click="handleShow(row)" :disabled="DisabledBtn(suffix+'View')">{{$t('UI.查看')}}</el-button>
+                  <el-button text class="main-operation-button" @click="handleShow(row)" >{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit(row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
@@ -168,7 +168,7 @@ export default {
       loadingInventory: false,
       loadingInventory2: false,
       InventoryLabelList: ["InventoryCode", " [ ", "InventoryName", " ] "],
-      suffix: 'PRC.Routing.',
+      suffix: 'BAS.Routing.',
       InventoryFilters: [
         { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
       ],

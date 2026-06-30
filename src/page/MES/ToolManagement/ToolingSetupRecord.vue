@@ -48,7 +48,7 @@
           <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleView($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{ $t("UI.查看") }}</el-button>
+                <el-button text @click="handleView($index, row)" class="table-btn"  >{{ $t("UI.查看") }}</el-button>
                 <el-button text @click="handleTeardown(row)" class="table-btn" v-if="canTeardown(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t("UI.下模") }}</el-button>
               </div>
             </template>

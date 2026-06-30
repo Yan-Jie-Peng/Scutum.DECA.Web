@@ -104,7 +104,7 @@ export default {
   name: 'StorageZone',
   data() {
     return {
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       loading: true,
       editVisible: false,
       DetailItems: [],

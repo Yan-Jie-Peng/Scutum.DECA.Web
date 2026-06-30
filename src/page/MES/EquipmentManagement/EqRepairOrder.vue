@@ -50,7 +50,7 @@
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)"  >{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.启动') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="complete($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.完成') }}</el-button>
@@ -136,7 +136,7 @@ export default {
   name: 'EqRepairOrder',
   data() {
     return {
-      suffix: 'Equipment.EquipmentRepairOrder.',
+      suffix: 'EQP.EqRepairOrder.',
       canEdit: false,
       loading: false,
       edit_loading: false,

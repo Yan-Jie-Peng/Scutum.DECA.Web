@@ -275,7 +275,7 @@ export default {
   data() {
     return {
       suffixOrder: 'Equipment.EquipmentRepairOrder.',
-      suffix: 'Equipment.EquipmentRepairRequisitionOrder.',
+      suffix: 'EQP.EqRepairReq.',
       SparePartsFilterList: [],
       BusinessTypeList: [],
       activeNameRepair: "first",

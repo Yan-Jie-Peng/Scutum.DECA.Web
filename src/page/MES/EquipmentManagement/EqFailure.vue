@@ -90,7 +90,7 @@ export default {
   name: "EquipmentFailure",
   data() {
     return {
-      suffix: 'EQP.EquipmentFailure.',
+      suffix: 'EQP.EqFailure.',
       eqClassList: [],
       severityList: [],
       canEdit: false,

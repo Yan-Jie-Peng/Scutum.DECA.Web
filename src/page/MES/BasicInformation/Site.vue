@@ -78,7 +78,7 @@ export default {
   name: "Site",
   data() {
     return {
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       InventoryList: [],
       canEdit: false, //是否可编辑
       loading: false,

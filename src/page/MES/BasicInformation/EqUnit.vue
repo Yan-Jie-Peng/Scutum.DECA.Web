@@ -74,7 +74,7 @@ export default {
   },
   data() {
     return {
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       loading: false,
       tableData: [],
       selectEqVisible: false,

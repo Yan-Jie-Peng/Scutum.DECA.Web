@@ -60,7 +60,7 @@
           <el-table-column :label="$t('UI.操作')" fixed="right" width="130" align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <el-button text @click="handleShow($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
+                <el-button text @click="handleShow($index, row)" class="table-btn"  >{{ $t('UI.查看') }}</el-button>
                 <el-button text @click="openCpltOrder(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.报工') }}</el-button>
               </div>
             </template>

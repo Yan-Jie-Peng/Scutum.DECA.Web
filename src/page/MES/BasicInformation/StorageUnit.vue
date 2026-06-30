@@ -149,7 +149,7 @@ export default {
   data() {
     return {
       NEW_TAB_NAME,
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       loadingCenter: false,
       activeTabId: '',
       isNewTab: false,

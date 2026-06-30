@@ -605,7 +605,7 @@ export default {
   name: "PlanScheduling",
   data() {
     return {
-      suffix: 'APS.PlanScheduling.',
+      suffix: 'APS.ProductionDispatch.',
       loadingWorkOrder: false,
       showType: 'chart',
       activeNameDtl: "first",

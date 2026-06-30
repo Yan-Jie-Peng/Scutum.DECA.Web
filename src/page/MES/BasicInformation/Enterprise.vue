@@ -89,7 +89,7 @@ export default {
   name: "Owner",
   data() {
     return {
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       showEdit: false,
       expends: [],
       addressParentIndex: 0,

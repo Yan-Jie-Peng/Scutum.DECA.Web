@@ -76,7 +76,7 @@ export default {
   name: "InspDefect",
   data() {
     return {
-      suffix: 'QCM.InspItem.',
+      suffix: 'QCM.Defect.',
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交

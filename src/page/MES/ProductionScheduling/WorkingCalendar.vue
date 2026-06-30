@@ -84,7 +84,7 @@ export default {
   name: 'WorkingCalendar',
   data() {
     return {
-      suffix: 'APS.WorkingCalendar.',
+      suffix: 'BAS.WorkCalendar.',
       loading: false,
       save_loading: false,
       sync_loading: false,

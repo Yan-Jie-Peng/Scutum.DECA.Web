@@ -123,7 +123,7 @@ export default {
   name: 'ToolingStockRecord',
   data() {
     return {
-      suffix: 'TLM.ToolingStockRecord.',
+      suffix: 'TLM.ToolingStockInRecord.',
       activeName: "first",
       canEdit: false, //是否可编辑
       loading: false,

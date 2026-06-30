@@ -230,7 +230,7 @@ export default {
   data() {
     return {
 
-      suffix: 'EQP.Debug.',
+      suffix: 'EQP.Equipment.',
       EquipmentList: [],
       MoldList: [],
       lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',

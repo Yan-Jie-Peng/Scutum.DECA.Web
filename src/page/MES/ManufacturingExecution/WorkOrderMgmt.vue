@@ -80,7 +80,7 @@
             <template #default="{row, $index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="openReworkDialog(row)" :disabled="DisabledBtn('WOM.WorkOrder.Add')">{{ $t('UI.返工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="openReworkDialog(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.返工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="cpltMfgOrderVisiable(row)" @click="cpltMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="closeMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
@@ -177,7 +177,7 @@
           <template #default="{row, $index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" @click="showProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.查看') }}</el-button>
+                <el-button text class="main-operation-button" @click="showProdCpltOrder($index, row)"  >{{ $t('UI.查看') }}</el-button>
                 <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(row)" @click="checkProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                 <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
@@ -210,7 +210,7 @@ export default {
   components: { WorkOrderEmbed, WorkOrderScutum },
   data() {
     return {
-      suffix: 'APS.MfgOrder.',
+      suffix: 'WOM.WorkOrderMgmt.',
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       activeAreaId: '',
       AreaList: [],

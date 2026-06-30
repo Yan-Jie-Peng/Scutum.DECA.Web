@@ -117,7 +117,7 @@ export default {
   name: 'Employee',
   data() {
     return {
-      suffix: 'BAS.Employee.',
+      suffix: 'BAS.Labor.',
       canEdit: false,
       loading: false,
       edit_loading: false,

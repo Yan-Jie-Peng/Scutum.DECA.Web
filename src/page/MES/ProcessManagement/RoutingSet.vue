@@ -369,7 +369,7 @@ export default {
       ],
       filters: [],
       visibleInventory: false,
-      suffix: 'PRC.Routing.',
+      suffix: 'BAS.Routing.',
       loading: false,
       edit_loading: false,
       edit_loading0: false,

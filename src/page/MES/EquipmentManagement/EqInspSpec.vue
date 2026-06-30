@@ -237,7 +237,7 @@ export default {
         300: 'tag-status-purple',
         500: 'tag-status-gray',
       },
-      suffix: 'EQP.EquipmentInspectionSpecification.',
+      suffix: 'EQP.EqInspSpec.',
       dialogLoading: false,
       InspCycleTypeList: [],
       ValueTypeList: [],

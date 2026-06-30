@@ -101,7 +101,7 @@ export default {
   name: "WorkCenter",
   data() {
     return {
-      suffix: 'BAS.PhysicalModel.',
+      suffix: 'BAS.LogicalResource.',
       loadingERPSync: false,
       InventoryList: [],
       canEdit: false, //是否可编辑

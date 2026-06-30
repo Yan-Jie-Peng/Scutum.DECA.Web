@@ -288,7 +288,7 @@ export default {
   name: 'MaterialMgmt',
   data() {
     return {
-      suffix: 'MTC.MaterialMgmt.',
+      suffix: 'WOM.MaterialMgmt.',
       activeAreaId: '',
       statusList: ['2', '5'],
       loading: false,

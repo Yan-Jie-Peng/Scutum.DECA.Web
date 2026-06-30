@@ -263,7 +263,7 @@ export default {
   name: 'EquipmentRepairOrder',
   data() {
     return {
-      suffix: 'Equipment.EquipmentRepairOrder.',
+      suffix: 'EQP.EqRepairOrder.',
       dialogLoadingImg: false,
       dialogVisible: false,
       dialogImageUrl: "",
