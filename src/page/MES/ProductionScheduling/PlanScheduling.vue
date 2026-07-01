@@ -239,7 +239,7 @@
                         <template #reference>
                           <div style="display:flex;width: 100%;    justify-content: space-between;">
                             <span style="padding-right:5px">{{ process.ProductName }}</span>
-                            <span>{{ process.UnscheduledQty }}</span>
+                            <span>{{ getRemainingQty(process, order)}}</span>
                           </div>
                         </template>
                         <div>
@@ -877,50 +877,54 @@ export default {
         this.tableData = arr
       }
     },
+    getRemainingQty(process, order) {
+      if (!process || !order) return 0;
+      
+      // 如果是待排工单，数量不拆分，直接返回原数量
+      if (process.isWorkOrder || order.WorkOrderId) {
+        return process.UnscheduledQty; 
+      }
+
+      const mfgId = order.MfgOrderId;
+      const opId = process.OperationId;
+      const opSn = process.OperationSn;
+
+      if (!mfgId || !opId) return process.UnscheduledQty;
+
+      // 统计在当前甘特图中，属于这个工序的【新插入】的排产数量总和
+      let tempScheduledQty = 0;
+      this.scheduledTasks.forEach(t => {
+         // 只统计刚才拖拽生成的（带有 isNewInsert 标记）图块
+         if (t.isNewInsert &&
+             t.originalData &&
+             String(t.originalData.MfgOrderId) === String(mfgId) &&
+             String(t.originalData.OperationId) === String(opId) &&
+             String(t.originalData.OperationSn) === String(opSn)) {
+             tempScheduledQty += Number(t.qty) || 0;
+         }
+      });
+
+      // 返回剩余数量，最小为0
+      return Math.max(0, process.UnscheduledQty - tempScheduledQty);
+    },
     isItemScheduled(process, order) {
       if (!process || !order) return false;
 
-      // 情况 A: 待排工单 (依靠 WorkOrderId 判断)
+      // 情况 A: 待排工单 (依靠 WorkOrderId 判断，它们不拆分，一次性排完)
       if (process.isWorkOrder || order.WorkOrderId) {
         const workOrderId = process.WorkOrderId || order.WorkOrderId;
         if (!workOrderId) return false;
 
-        // 检查甘特图视图
         const inGantt = this.scheduledTasks.some(t => String(t.id) === String(workOrderId) || (t.originalData && String(t.originalData.WorkOrderId) === String(workOrderId)));
         if (inGantt) return true;
 
-        // 检查暂存池
-        const inMap = Object.values(this.changedWorkOrdersMap).some(item => {
-          const info = item.scheduleInfo || item;
-          return String(info.WorkOrderId) === String(workOrderId);
-        });
+        const inMap = Object.values(this.changedWorkOrdersMap).some(item => String(item.WorkOrderId) === String(workOrderId));
         return inMap;
-      }
-
-      // 情况 B: 待排订单 (依靠 MfgOrderId + OperationId + OperationSn 组合判断)
+      } 
+      
+      // 情况 B: 待排订单 (依靠剩余数量判断，只要剩余数量 <= 0 才隐藏)
       else {
-        const mfgId = order.MfgOrderId;
-        const opId = process.OperationId;
-        const opSn = process.OperationSn;
-
-        // 防御性拦截：如果主键缺失，直接放行，避免 undefined 匹配漏洞
-        if (!mfgId || !opId) return false;
-
-        const inGantt = this.scheduledTasks.some(t => {
-          return t.originalData &&
-            String(t.originalData.MfgOrderId) === String(mfgId) &&
-            String(t.originalData.OperationId) === String(opId) &&
-            String(t.originalData.OperationSn) === String(opSn);
-        });
-        if (inGantt) return true;
-
-        const inMap = Object.values(this.changedWorkOrdersMap).some(item => {
-          const info = item.scheduleInfo || item;
-          return String(info.MfgOrderId) === String(mfgId) &&
-            String(info.OperationId) === String(opId) &&
-            String(info.OperationSn) === String(opSn);
-        });
-        return inMap;
+        return this.getRemainingQty(process, order) <= 0;
       }
     },
     // ★ 新增：判断订单下是否还有未排产的工序
@@ -1789,7 +1793,7 @@ export default {
             newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');
           }
         }
-
+        let remainQty = this.getRemainingQty(this.dragState.item, this.dragState.parentOrder);
         // 把计算好、受保护的时间传给弹窗
         this.pendingInsertData = {
           newStartStr: newStartStr,
@@ -1804,8 +1808,8 @@ export default {
           newEndMoment: newEndMoment,
           order: this.dragState.parentOrder,
           process: this.dragState.item,
-          inputQty: this.dragState.item.UnscheduledQty,
-          UnscheduledQty: this.dragState.item.UnscheduledQty,
+          inputQty: remainQty,
+          UnscheduledQty: remainQty,
           LaborTime: this.dragState.item.LaborTime,
           SetupTime: this.dragState.item.SetupTime,
           StandardTime: this.dragState.item.StandardTime,
