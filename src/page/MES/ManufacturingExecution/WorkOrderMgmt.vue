@@ -77,6 +77,14 @@
           </el-table-column>
           <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
           <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
+          <el-table-column prop="CreatedByName" :label="$t('UI.制单人')" width="100" show-overflow-tooltip />
+          <el-table-column prop="CreatedAt" :label="$t('UI.制单时间')" width="160">
+            <template #default="{row}">{{ formatDateTime(row.CreatedAt) }}</template>
+          </el-table-column>
+          <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
+          <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" width="160">
+            <template #default="{row}">{{ formatDateTime(row.ReviewedAt) }}</template>
+          </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
             <template #default="{row, $index}">
               <el-tooltip placement="left" effect="light">

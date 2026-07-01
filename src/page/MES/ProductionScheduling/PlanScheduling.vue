@@ -234,7 +234,7 @@
               </div>
             </div>
             <div class="sidebar-search" v-if="visibleMfgOrder">
-              <el-input :placeholder="$t('UI.订单号 | 产品')" v-model="searchInput1" clearable> </el-input>
+              <el-input placeholder="ERP工单号 | 产品" v-model="searchInput1" clearable> </el-input>
               <el-button class="btn-search" @click="GetUnscheduledMfgOrder">{{ $t('UI.搜索') }}</el-button>
             </div>
 
