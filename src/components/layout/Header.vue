@@ -75,7 +75,7 @@
           </el-dropdown>
         </div> -->
         <!-- 切换语言 -->
-        <div class="btn-fullscreen btn-item" style="margin-right:26px" @click="changeLang">
+        <!-- <div class="btn-fullscreen btn-item" style="margin-right:26px" @click="changeLang">
           <i :class="lang=='en'?'s-icon-fuhao-zhongwen s-iconfont':'s-icon-fuhao-yingwen s-iconfont'" style="font-size:22px;cursor:pointer"></i>
         </div>
         <div style="margin-right:26px" class=" btn-item">
@@ -94,7 +94,7 @@
               <div style="font-size: 15px;color: #333;width: 100%;text-align: center;">{{$t('UI.扫描二维码，下载体验数腾APP')}}</div>
             </div>
           </el-popover>
-        </div>
+        </div> -->
         <!-- 全屏显示 -->
         <div class="btn-fullscreen btn-item" style="margin-right:26px" @click="handleFullScreen">
           <el-tooltip effect="light" :content="fullscreen ? $t('UI.取消全屏') : $t('UI.全屏')" placement="bottom">
@@ -898,14 +898,14 @@ export default {
         doc.fullscreen = true;
       }
     };
-    this.qrcode = new QRCode(document.getElementById("qrcode"), {
-      text: "http://119.3.155.50:10099/H5/#/pages/downLoadApp",
-      width: 150,
-      height: 150,
-      colorDark: "#000000",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.H,
-    })
+    // this.qrcode = new QRCode(document.getElementById("qrcode"), {
+    //   text: "http://119.3.155.50:10099/H5/#/pages/downLoadApp",
+    //   width: 150,
+    //   height: 150,
+    //   colorDark: "#000000",
+    //   colorLight: "#ffffff",
+    //   correctLevel: QRCode.CorrectLevel.H,
+    // })
     this.logoText = this.$t('UI.Scutum 数腾')
 
     // this.getEnterprise()

@@ -47,13 +47,13 @@
         </template>
       </SearchToolbar>
       <div v-else class="embed-toolbar">
-        <el-checkbox-group v-model="CheckList" class="chart-check" @change="refreshEmbedList">
+        <!-- <el-checkbox-group v-model="CheckList" class="chart-check" @change="refreshEmbedList">
           <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
           <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
           <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
           <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
           <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
-        </el-checkbox-group>
+        </el-checkbox-group> -->
         <!-- <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
         <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
@@ -443,7 +443,7 @@ export default {
       chartData: [],
       InitChartData: null,//用来保存初始的甘特图数据
       resultChartData: [],
-      CheckList: ["210", "100", "200", "220"],
+      CheckList: ["210", "100", "200", "220","400"],
       activeNameWorkCenter: "0",
       loadingChart: true,
       newData: [],

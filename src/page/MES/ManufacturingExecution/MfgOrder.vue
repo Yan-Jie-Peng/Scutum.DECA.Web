@@ -26,6 +26,9 @@
             <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
           </div>
           <div class="t-search-out1">
+            <el-input :placeholder="$t('UI.部门')" v-model="searchData.DeptName" clearable />
+          </div>
+          <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
           </div>
         </template>
@@ -230,6 +233,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
+        DeptName: "",
         DataRangeList: [],
       },
       DetailItems: [],
@@ -531,6 +535,7 @@ export default {
       this.searchData.ProductId = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
+      this.searchData.DeptName = "";
       this.searchData.DataRangeList = [];
       this.CheckList = [];
       this.refreshSearch();
@@ -544,6 +549,7 @@ export default {
         ProductId: "",
         MfgOrderTypeId: "",
         MfgOrderNo: "",
+        DeptName: "",
         DataRangeList: [dataStart, dataEnd],
       };
       this.CheckList = ["1", "2", "5"];
@@ -625,6 +631,13 @@ export default {
         filters.push({
           FieldName: "MfgOrderNo",
           FieldValues: [this.searchData.MfgOrderNo],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.DeptName && this.searchData.DeptName != "") {
+        filters.push({
+          FieldName: "DeptName",
+          FieldValues: [this.searchData.DeptName],
           Operator: "Contains"
         });
       }

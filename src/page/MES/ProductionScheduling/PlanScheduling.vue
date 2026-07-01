@@ -81,7 +81,23 @@
       <!-- 图表视图 -->
       <div class="gantt-area" ref="ganttArea">
         <div class="gantt-header">
-          <div class="line-header">{{ $t('UI.区域 / 生产中心') }}</div>
+          <div class="line-header">
+            <el-select
+              v-model="selectedAreaId"
+              :placeholder="$t('UI.区域 / 生产中心')"
+              clearable
+              size="small"
+              class="area-select"
+              @change="onAreaChange"
+            >
+              <el-option
+                v-for="region in productionRegions"
+                :key="region.id"
+                :label="region.name"
+                :value="region.id"
+              />
+            </el-select>
+          </div>
 
           <div class="time-header-container">
             <div class="time-header-top">
@@ -385,13 +401,13 @@
           {{ action.label }}
         </button> -->
         <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.删除') }}</button>
-        <button class="action-btn" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button>
-        <button class="action-btn" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button>
+        <!-- <button class="action-btn" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button> -->
+        <!-- <button class="action-btn" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button> -->
         <button class="action-btn" v-show="setUnscheduledVisiable(hoveredTask.originalData)" @click="setUnscheduledRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设置未排产') }}</button>
-        <button class="action-btn" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button>
-        <button class="action-btn" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button>
-        <button class="action-btn" v-show="continueVisiable(hoveredTask.originalData)" @click="resumeRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.恢复') }}</button>
-        <button class="action-btn" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</button>
+        <!-- <button class="action-btn" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button> -->
+        <!-- <button class="action-btn" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button> -->
+        <!-- <button class="action-btn" v-show="continueVisiable(hoveredTask.originalData)" @click="resumeRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.恢复') }}</button> -->
+        <!-- <button class="action-btn" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</button> -->
         <button class="action-btn" v-show="SplitVisiable(hoveredTask.originalData)" @click="handleSplit(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</button>
       </div>
       <div class="tooltip-actions" v-show="sidebarMode === 'manual' && hoveredTask.isNewInsert">
@@ -659,6 +675,7 @@ export default {
         // { id: 'region-1', name: '总装车间A区', expanded: true, children: Array.from({ length: 15 }, (_, i) => ({ id: `line-A${i + 1}`, name: `产线-A${(i + 1).toString().padStart(2, '0')}` })) },
         // { id: 'region-2', name: '总装车间B区', expanded: true, children: Array.from({ length: 15 }, (_, i) => ({ id: `line-B${i + 1}`, name: `产线-B${(i + 1).toString().padStart(2, '0')}` })) }
       ],
+      selectedAreaId: null, // 当前筛选的区域ID，null 表示显示全部
       timeColumns: [], // 用于渲染底层列网格的数据
       topTimeColumns: [], // 用于渲染顶层合并表头的数据
 
@@ -769,8 +786,13 @@ export default {
   computed: {
     // 根据 showAllLines 过滤产线
     filteredRegions() {
-      if (this.showAllLines) return this.productionRegions;
-      return this.productionRegions.map(region => {
+      let regions = this.productionRegions;
+      // 按区域下拉筛选项过滤
+      if (this.selectedAreaId) {
+        regions = regions.filter(region => region.id === this.selectedAreaId);
+      }
+      if (this.showAllLines) return regions;
+      return regions.map(region => {
         const activeLines = region.children.filter(line => this.scheduledTasks.some(task => task.lineId === line.id));
         return { ...region, children: activeLines };
       }).filter(region => region.children.length > 0);
@@ -1488,6 +1510,15 @@ export default {
     toggleRegion(regionData) {
       const originalRegion = this.productionRegions.find(r => r.id === regionData.id);
       if (originalRegion) originalRegion.expanded = !originalRegion.expanded;
+    },
+
+    onAreaChange(val) {
+      if (val) {
+        const region = this.productionRegions.find(r => r.id === val);
+        if (region && !region.expanded) {
+          region.expanded = true;
+        }
+      }
     },
 
     changeScale(scale) {
@@ -3573,6 +3604,9 @@ export default {
   box-sizing: border-box;
   font-size: 15px;
   color: #000;
+}
+.line-header .area-select {
+  width: 90%;
 }
 .time-header-container {
   flex: 1;

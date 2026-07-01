@@ -1,6 +1,6 @@
 <template>
   <div v-dialogDrag>
-    <div class="container">
+    <div class="container" v-loading="loading0">
       <SearchToolbar :title="$t('UI.工单管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
@@ -63,11 +63,12 @@
             <template #default="{row}">{{ getMfgOrderTypeName(row) }}</template>
           </el-table-column>
           <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100" />
-          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" />
-          <el-table-column :label="$t('UI.产品名称')" prop="ProductName" />
+          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="150px" />
+          <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px" />
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" />
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
           <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
+          <el-table-column :label="$t('UI.工艺路线')" prop="RoutingName"  />
           <el-table-column :label="$t('UI.完工数量')" prop="ProdCpltQty" width="90">
             <template #default="{row}">
               <span v-if="isProdCpltQtyClickable(row.ProdCpltQty)" class="prod-cplt-qty-link" @click="openProdCpltList(row)">{{ row.ProdCpltQty }}</span>
@@ -81,7 +82,7 @@
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="openReworkDialog(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.返工') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="openCompleteDialog(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工报产') }}</el-button>
                   <el-button text class="main-operation-button" v-show="cpltMfgOrderVisiable(row)" @click="cpltMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.完工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="closeMfgOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
                 </template>
@@ -103,7 +104,7 @@
     <WorkOrderScutum ref="reworkWorkOrder" form-only @rework-saved="onReworkSaved" />
 
     <!-- 创建/查看报工 -->
-    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="completeReadonly ? $t('UI.查看') : $t('UI.报工')" v-model="completeVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="completeReadonly ? $t('UI.查看') : $t('UI.完工报产')" v-model="completeVisible" :close-on-click-modal="false">
       <el-form ref="completeForm" :model="completeFormData" label-width="100px" :rules="completeReadonly ? {} : completeRules">
         <el-row>
           <el-col :span="24">
@@ -214,6 +215,7 @@ export default {
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       activeAreaId: '',
       AreaList: [],
+      loading0:true,
       MfgOrderTypeList: [],
       StorageZoneList: [],
       CheckList: ['1','2','5'],
@@ -308,6 +310,7 @@ export default {
         }],
       };
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
+        this.loading0 = false;
         if (res.status == 200) {
           this.AreaList = res.data.Collection || [];
           if (this.AreaList.length > 0) {

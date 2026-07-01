@@ -25,14 +25,14 @@
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column>
+        <!-- <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column> -->
         <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
         <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
         <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
-        <!-- <el-table-column label="工艺路线" prop="RoutingName"> </el-table-column> -->
+        <el-table-column :label="$t('UI.工艺路线')" prop="RoutingName" > </el-table-column>
 
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
@@ -50,6 +50,8 @@
                   {{$t('UI.撤审')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
+                <el-button text class="main-operation-button" v-show="routingIdIsNull(row)" @click="autoCloneRouting(row)">
+                  {{ $t('UI.智能拷贝') }}</el-button>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -158,6 +160,23 @@ export default {
         });
       })
     },
+    autoCloneRouting(row) {
+      var doc = this;
+      doc.$confirm(doc.$t('UI.确认拷贝工艺路线吗？'), doc.$t('UI.提示'), {
+        confirmButtonText: doc.$t('UI.确定'),
+        cancelButtonText: doc.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        doc.$http.post('/api/OrderMgmt/AutoCloneRoutingForMfgOrder?id=' + row.MfgOrderId + '&userId=' + doc.$store.state.UserId).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.拷贝成功'));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      }).catch(() => {});
+    },
     EditVisiable(row) {
       if (row.MfgOrderStatus == '1') return true;
       else return false;
@@ -173,6 +192,9 @@ export default {
     DeleteVisiable(row) {
       if (row.MfgOrderStatus == '1') return true;
       else return false;
+    },
+    routingIdIsNull(row) {
+      return row.RoutingId === null;
     },
     handleSizeChange(val) {
       this.searchData.PageSize = val
@@ -219,6 +241,9 @@ export default {
         }
         if (this.searchData.MfgOrderNo && this.searchData.MfgOrderNo != '') {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [this.searchData.MfgOrderNo], Operator: 'Contains' })
+        }
+        if (this.searchData.DeptName && this.searchData.DeptName != '') {
+          filters.push({ FieldName: 'DeptName', FieldValues: [this.searchData.DeptName], Operator: 'Contains' })
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })

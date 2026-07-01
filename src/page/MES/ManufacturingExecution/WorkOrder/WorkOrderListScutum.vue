@@ -65,9 +65,9 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" width="180px">
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="100px">
         </el-table-column>
-        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="180px">
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px">
         </el-table-column>
         <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="180px">
         </el-table-column>
