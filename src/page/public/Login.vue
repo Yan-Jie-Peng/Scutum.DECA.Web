@@ -193,14 +193,7 @@
             <i class="scutum-xiangyou scutumfont"></i>
           </div>
         </div>
-        <!--授权过期，下载授权 -->
-        <div class="ms-login ms-login2" v-if="actionStep==7">
-          <div class="back-text" @click="backLogin"><i class="scutum-fanhui1 scutumfont"></i>{{ $t('UI.返回') }}</div>
-          <div class="ms-login-title" style="padding-bottom:30px">{{LicenseMessage}}</div>
-          <div class="login-btn" style="padding:0 45px">
-            <el-button @click="downloadAndUpload()" :loading="loading" style=" border-radius: 4px;color:#ffffff;width:100%;height:48px;">{{ $t('UI.下载并上传') }}</el-button>
-          </div>
-        </div>
+      
       </div>
     </div>
 
@@ -314,7 +307,6 @@ export default {
       fileList: [],
       EnterpriseLogo: "",
       EnterpriseName: "",
-      LicenseMessage: ""
     };
   },
   mounted() {
@@ -558,31 +550,11 @@ export default {
           if (res[0] && res[0] == 0) {
             let str = this.resMessage(res[0]);
             this.$message.error(str);
-          } else if (res[0] && res[0] == 1) {
-            this.LicenseMessage = res[1] ? res[1] : this.$t('UI.授权不存在，是否下载授权并上传')
-            this.getEnterPrise(1)
-          }
+          } 
         } else if (res) {
           let str = this.resMessage(res);
           this.$message.error(str);
         }
-      })
-    },
-    getDownloadFile(EnterpriseId) {
-      return new Promise((resolve, reject) => {
-        let url = this.$store.state.baseCloudURL + "/api/License/Download?fileName=" + EnterpriseId + ".lic"
-        this.$http.get(url).then(res => {
-          if (res.status == 200) {
-            let result = JSON.parse(res.data)
-            if (result) {
-              resolve(result)
-            } else {
-              reject(this.$t('UI.暂无授权文件，请生成'))
-            }
-          } else {
-            reject(this.resMessage(res))
-          }
-        })
       })
     },
     uploadLicenseFile(result, EnterpriseId) {
@@ -610,17 +582,6 @@ export default {
           .catch(e => {
             this.$message.error(this.$t('UI.上传失败，请重新上传'));
           });
-      })
-    },
-    //下载并上传文件
-    downloadAndUpload() {
-      this.getDownloadFile(this.EnterpriseInfo.EnterpriseId).then(res => {
-        this.uploadLicenseFile(res, this.EnterpriseInfo.EnterpriseId).then(() => {
-          this.$message.success(this.$t('UI.上传授权文件成功'))
-          this.getEnterPrise()
-        })
-      }).catch(err => {
-        this.$message.error(err);
       })
     },
     base64ToBlob(base64Data, contentType) {
@@ -736,19 +697,16 @@ export default {
     submitEnterprise() {
       this.$refs.login3.validate(valid => {
         if (valid) {
+          let doc=this
           // if (this.submitUrl != "") {
           this.formData3.EnterpriseLogo = this.submitUrl
           // }
           this.formData3.EnterpriseCode = this.formData3.EnterpriseName
           this.formData3.EnterpriseSlogan = this.formData3.EnterpriseSlogan ? this.formData3.EnterpriseSlogan : ""
-          this.getDownloadFile(this.formData3.EnterpriseId).then(resfile => {
 
             this.$http.post("/api/FactoryModel/SetEnterprise", JSON.stringify(this.formData3)).then(res => {
               if (res.status == 200) {
-                this.uploadLicenseFile(resfile, this.formData3.EnterpriseId).then(res1 => {
-                  this.$message.success(this.$t('UI.保存成功'))
-                  // this.$store.dispatch("getLicense").then(() => {
-                  this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
+                this.$http.get("/api/FactoryModel/GetEnterprise").then(res => {
                     if (res.status == 200) {
                       let result = res.data
                       this.EnterpriseInfo = result
@@ -777,30 +735,13 @@ export default {
                       }
                     }
                   })
-                  // }).catch(res => {
-                  //   if (res && Array.isArray(res)) {
-                  //     if (res[0] && res[0] == 0) {
-                  //       let str = this.resMessage(res[0]);
-                  //       this.$message.error(str);
-                  //     } else if (res[0] && res[0] == 1) {
-                  //       this.LicenseMessage = res[1] ? res[1] : this.$t('UI.授权不存在，是否下载授权并上传')
-                  //       this.getEnterPrise(1)
-                  //     }
-                  //   } else if (res) {
-                  //     let str = this.resMessage(res);
-                  //     this.$message.error(str);
-                  //   }
-                  // })
-                })
 
               } else {
                 let str = this.resMessage(res);
                 this.$message.error(str);
               }
             })
-          }).catch(err => {
-            this.$message.error(err);
-          })
+       
 
         }
       });

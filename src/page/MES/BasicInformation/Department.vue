@@ -40,7 +40,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="10vh">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
@@ -69,6 +69,44 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs v-model="activeName">
+        <el-tab-pane :label="$t('UI.选择人员')" name="emp">
+          <el-container style="min-height: 120px; max-height: 400px; overflow: auto; border: 1px solid #eee;">
+            <el-aside style="width: 100%">
+              <el-divider content-position="center">{{$t('UI.人员')}}</el-divider>
+              <div class="item-out" v-loading="loadingEmp">
+                <template v-if="employeeList.length > 0">
+                  <div class="item-container selectable-item" style="width: 135px;" v-for="item in employeeList" :key="item.EmplId">
+                    <el-button v-if="item.checked" class="hover-action-btn" size="small" text @click.stop="setSupervisor(item)">{{ $t('UI.设置为主管') }}</el-button>
+                    <el-checkbox v-model="item.checked" @change="changeEmpChecked(item)">
+                      <span v-if="item.isSupervisor" class="item-tag">（{{ $t('UI.主管') }}）</span>{{ item.EmplName }}
+                    </el-checkbox>
+                  </div>
+                </template>
+                <span v-else-if="!loadingEmp" class="empty-tip">{{ $t('UI.暂无数据') }}</span>
+              </div>
+            </el-aside>
+          </el-container>
+        </el-tab-pane>
+        <el-tab-pane :label="$t('UI.选择区域')" name="area">
+          <el-container style="min-height: 120px; max-height: 400px; overflow: auto; border: 1px solid #eee;">
+            <el-aside style="width: 100%">
+              <el-divider content-position="center">{{$t('UI.区域')}}</el-divider>
+              <div class="item-out" v-loading="loadingArea">
+                <template v-if="areaList.length > 0">
+                  <div class="item-container selectable-item" style="width: 144px;" v-for="item in areaList" :key="item.AreaId">
+                    <el-button v-if="item.checked" class="hover-action-btn" size="small" text @click.stop="setDefaultArea(item)">{{ $t('UI.设置为默认区域') }}</el-button>
+                    <el-checkbox v-model="item.checked" @change="changeAreaChecked(item)">
+                      <span v-if="item.isDefault" class="item-tag">（{{ $t('UI.默认') }}）</span>{{ item.AreaName }}
+                    </el-checkbox>
+                  </div>
+                </template>
+                <span v-else-if="!loadingArea" class="empty-tip">{{ $t('UI.暂无数据') }}</span>
+              </div>
+            </el-aside>
+          </el-container>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
@@ -108,7 +146,14 @@ export default {
       editVisible: false,
       DepartmentList: [],
       TotalCount: 0,
-      formData: {}
+      formData: {},
+      activeName: "emp",
+      loadingEmp: false,
+      loadingArea: false,
+      employeeList: [],
+      areaList: [],
+      selectedEmpList: [],
+      selectedAreaList: []
     };
   },
   created() { },
@@ -224,18 +269,166 @@ export default {
       this.canEdit = true;
       this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
-      this.edit_loading = false
+      this.edit_loading = false;
+      this.activeName = "emp";
+      this.selectedEmpList = [];
+      this.selectedAreaList = [];
+      this.employeeList = [];
+      this.areaList = [];
+      this.formData = {
+        ParentId: "",
+        DeptCode: "",
+        DeptName: "",
+        Memo: ""
+      };
       this.$nextTick(function () {
-        doc.getDepartment(row.DeptId).then(res => {
-          if (res.status == 200) {
-            let result = res.data;
+        if (doc.$refs.formData) {
+          doc.$refs.formData.resetFields();
+        }
+        Promise.all([doc.getDepartment(row.DeptId), doc.getEmployeeList(), doc.getAreaList()]).then(([deptRes]) => {
+          if (deptRes && deptRes.status == 200) {
+            let result = deptRes.data;
             doc.formData = result;
             if (doc.formData.ParentId === 0 || doc.formData.ParentId === "0") {
               doc.formData.ParentId = "";
             }
+            doc.initSelectedFromForm(result);
           }
-        })
+        });
       });
+    },
+    initSelectedFromForm(result) {
+      const deptEmp = result.DeptEmp || [];
+      const deptArea = result.DeptArea || [];
+      this.selectedEmpList = deptEmp.map(item => ({
+        EmplId: item.EmplId,
+        EmplName: item.EmplName,
+        isSupervisor: !!item.IsSupervisor
+      }));
+      this.selectedAreaList = deptArea.map(item => ({
+        AreaId: item.AreaId,
+        AreaName: item.AreaName,
+        isDefault: !!item.IsDefault
+      }));
+      this.syncEmpCheckedState();
+      this.syncAreaCheckedState();
+    },
+    getEmployeeList() {
+      this.loadingEmp = true;
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: "EmpStatus", FieldValues: [1, 2], Operator: "Equals" }
+        ]
+      };
+      return this.$http.post("/api/MasterData/GetEmployeeList", JSON.stringify(sortFilter)).then(res => {
+        this.loadingEmp = false;
+        if (res.status == 200) {
+          this.employeeList = res.data.Collection.map(emp => ({
+            ...emp,
+            checked: false,
+            isSupervisor: false
+          }));
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+        return res;
+      }).catch(() => {
+        this.loadingEmp = false;
+      });
+    },
+    getAreaList() {
+      this.loadingArea = true;
+      const sortFilter = { filterConditions: [] };
+      if (this.$store.state.defaultSiteId) {
+        sortFilter.filterConditions.push({
+          FieldName: "SiteId",
+          FieldValues: [this.$store.state.defaultSiteId],
+          Operator: "Equals"
+        });
+      }
+      return this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify(sortFilter)).then(res => {
+        this.loadingArea = false;
+        if (res.status == 200) {
+          this.areaList = res.data.Collection.map(area => ({
+            ...area,
+            checked: false,
+            isDefault: false
+          }));
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+        return res;
+      }).catch(() => {
+        this.loadingArea = false;
+      });
+    },
+    syncEmpCheckedState() {
+      this.employeeList.forEach(item => {
+        const found = this.selectedEmpList.find(s => s.EmplId === item.EmplId);
+        item.checked = !!found;
+        item.isSupervisor = found ? found.isSupervisor : false;
+      });
+    },
+    syncAreaCheckedState() {
+      this.areaList.forEach(item => {
+        const found = this.selectedAreaList.find(s => s.AreaId === item.AreaId);
+        item.checked = !!found;
+        item.isDefault = found ? found.isDefault : false;
+      });
+    },
+    changeEmpChecked(item) {
+      if (item.checked) {
+        if (!this.selectedEmpList.some(a => a.EmplId === item.EmplId)) {
+          this.selectedEmpList.push({
+            EmplId: item.EmplId,
+            EmplName: item.EmplName,
+            isSupervisor: false
+          });
+        }
+        item.isSupervisor = false;
+      } else {
+        item.isSupervisor = false;
+        const idx = this.selectedEmpList.findIndex(a => a.EmplId === item.EmplId);
+        if (idx > -1) {
+          this.selectedEmpList.splice(idx, 1);
+        }
+      }
+    },
+    changeAreaChecked(item) {
+      if (item.checked) {
+        if (!this.selectedAreaList.some(a => a.AreaId === item.AreaId)) {
+          this.selectedAreaList.push({
+            AreaId: item.AreaId,
+            AreaName: item.AreaName,
+            isDefault: false
+          });
+        }
+        item.isDefault = false;
+      } else {
+        item.isDefault = false;
+        const idx = this.selectedAreaList.findIndex(a => a.AreaId === item.AreaId);
+        if (idx > -1) {
+          this.selectedAreaList.splice(idx, 1);
+        }
+      }
+    },
+    setSupervisor(item) {
+      this.employeeList.forEach(e => { e.isSupervisor = false; });
+      this.selectedEmpList.forEach(e => { e.isSupervisor = false; });
+      item.isSupervisor = true;
+      const selected = this.selectedEmpList.find(a => a.EmplId === item.EmplId);
+      if (selected) {
+        selected.isSupervisor = true;
+      }
+    },
+    setDefaultArea(item) {
+      this.areaList.forEach(a => { a.isDefault = false; });
+      this.selectedAreaList.forEach(a => { a.isDefault = false; });
+      item.isDefault = true;
+      const selected = this.selectedAreaList.find(a => a.AreaId === item.AreaId);
+      if (selected) {
+        selected.isDefault = true;
+      }
     },
     //获取该部门详情
     getDepartment(deptId) {
@@ -261,23 +454,32 @@ export default {
       this.$refs["formData"].validate(valid => {
         if (valid) {
           let doc = this;
+          let formData=JSON.parse(JSON.stringify(doc.formData));
           if (
-            doc.formData.DeptId &&
-            doc.formData.ParentId == doc.formData.DeptId
+            formData.DeptId &&
+            formData.ParentId == formData.DeptId
           ) {
             return doc.$message.error(this.$t('UI.上级部门不能选择本部门'));
           }
-          if (doc.formData.ParentId == "") {
-            doc.formData.ParentId = 0;
+          if (formData.ParentId == "") {
+            formData.ParentId = 0;
           }
-          let url1 = doc.formData.DeptId
+          formData.DeptEmp = doc.selectedEmpList.map(item => ({
+            EmplId: item.EmplId,
+            IsSupervisor: !!item.isSupervisor
+          }));
+          formData.DeptArea = doc.selectedAreaList.map(item => ({
+            AreaId: item.AreaId,
+            IsDefault: !!item.isDefault
+          }));
+          let url1 = formData.DeptId
             ? "/api/MasterData/UpdateDepartment"
             : "/api/MasterData/CreateDepartment";
           if (this.edit_loading) {
             return
           }
           this.edit_loading = true
-          this.$http.post(url1, JSON.stringify(doc.formData)).then(res => {
+          this.$http.post(url1, JSON.stringify(formData)).then(res => {
             if (res.status == 200) {
               doc.$message.success(doc.$t("UI.保存成功"));
               doc.editVisible = false;
@@ -306,18 +508,80 @@ export default {
     handleAdd() {
       this.canEdit = true;
       this.editVisible = true;
-      this.edit_loading = false
+      this.edit_loading = false;
       this.dialogName = this.$t('UI.新增');
+      this.activeName = "emp";
+      this.selectedEmpList = [];
+      this.selectedAreaList = [];
+      this.employeeList = [];
+      this.areaList = [];
 
       this.$nextTick(function () {
         this.formData = {
           Memo: ""
         };
         this.$refs.formData.resetFields();
+        Promise.all([this.getEmployeeList(), this.getAreaList()]).then(() => {
+          this.syncEmpCheckedState();
+          this.syncAreaCheckedState();
+        });
       });
     }
   }
 };
 </script>
 <style scoped>
+.item-out {
+  padding: 0 10px;
+}
+.item-container {
+  position: relative;
+  float: left;
+  width: 90px;
+  overflow: visible;
+  height: 40px;
+  box-sizing: border-box;
+  line-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.item-container :deep(.el-checkbox) {
+  width: 100%;
+  overflow: hidden;
+  margin-right: 4px;
+}
+.item-container :deep(.el-checkbox__label) {
+  width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  line-height: 20px;
+}
+.selectable-item .hover-action-btn {
+  display: none;
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 0 4px;
+}
+.selectable-item:hover .hover-action-btn {
+  display: inline-flex;
+}
+.item-tag {
+  color: var(--el-color-primary);
+}
+.empty-tip {
+  display: block;
+  text-align: center;
+  width: 100%;
+  line-height: 40px;
+}
+:deep(.el-divider__text) {
+  font-size: 16px;
+}
 </style>
