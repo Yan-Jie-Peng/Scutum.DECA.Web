@@ -79,7 +79,7 @@
         </div> -->
       <div class="main-content" v-show="showType=='chart'">
         <!-- 图表视图 -->
-        <div class="gantt-area" ref="ganttArea">
+        <div class="gantt-area" ref="ganttArea" :style="{ '--line-name-width': lineNameWidth + 'px' }">
           <div class="gantt-header">
             <div class="line-header">
               <el-select
@@ -693,6 +693,7 @@
         DataRangeList: [moment().format('YYYY-MM-DD'), moment().add(10, 'days').format('YYYY-MM-DD')],
   
         // ===== 缩放引擎变量 =====
+        lineNameWidth: 300, // 左侧区域/生产中心固定列宽
         colWidth: 40,      // 单个时间列的当前宽度
         minColWidth: 40,   // 计算出的防白边（撑满屏幕）的安全最小宽度
         enableTaskResize: true, // 全局控制是否允许任务条拉伸
@@ -1516,9 +1517,9 @@
         }
         let availableWidth = 0;
         if (this.$refs.ganttArea) {
-          availableWidth = this.GantAreaWidth - 200; // 减去左侧固定列宽
+          availableWidth = this.GantAreaWidth - this.lineNameWidth; // 减去左侧固定列宽
         } else {
-          availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 280 : 0) - 200;
+          availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 280 : 0) - this.lineNameWidth;
         }
         if (availableWidth > 0) {
           // 如果均分后小于 40px，强行锁定在 40px（此时允许出现系统滚动条）
@@ -1783,7 +1784,7 @@
           // ★ 性能优化 3：杜绝使用 querySelector 查内部轨道的 DOM。
           // 通过外层容器缓存基准点 + scrollLeft，以纯数学方式光速算出 offsetX！
           const ganttArea = this.$refs.ganttArea;
-          const trackLeft = this.dragState.ganttRectLeft + 200 - (ganttArea ? ganttArea.scrollLeft : 0);
+          const trackLeft = this.dragState.ganttRectLeft + this.lineNameWidth - (ganttArea ? ganttArea.scrollLeft : 0);
           let offsetX = Math.max(0, clientX - trackLeft - this.dragState.mouseOffsetX);
   
           // 获取基础信息
@@ -2441,7 +2442,7 @@
         const rect = container.getBoundingClientRect();
   
         // 如果鼠标落入两端的 30px 内，触发自动滚屏
-        if (clientX < rect.left + 200 + this.scrollEdgeZone) this.scrollDirection = -1;
+        if (clientX < rect.left + this.lineNameWidth + this.scrollEdgeZone) this.scrollDirection = -1;
         else if (clientX > rect.right - this.scrollEdgeZone) this.scrollDirection = 1;
         else return this.stopAutoScroll();
   
@@ -3712,8 +3713,8 @@
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
   .line-header {
-    width: 200px;
-    min-width: 200px;
+    width: var(--line-name-width);
+    min-width: var(--line-name-width);
     position: sticky;
     left: 0; /* 左侧表头固定吸附 */
     top: 0;
@@ -3755,7 +3756,7 @@
   }
   .sticky-text {
     position: sticky;
-    left: 160px;
+    left: calc(var(--line-name-width) - 40px);
     padding: 0 10px;
     font-size: 15px;
     white-space: nowrap;
@@ -3815,6 +3816,7 @@
     padding-left: 10px;
     font-size: 13px;
     border-right: none !important;
+    white-space: nowrap;
   }
   .folder-icon {
     display: inline-block;
@@ -3824,8 +3826,8 @@
   }
   
   .line-name {
-    width: 200px;
-    min-width: 200px;
+    width: var(--line-name-width);
+    min-width: var(--line-name-width);
     position: sticky;
     left: 0; /* 左侧产线固定列 */
     z-index: 20;
