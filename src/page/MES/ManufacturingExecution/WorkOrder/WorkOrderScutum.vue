@@ -605,7 +605,7 @@ export default {
       const sortFilter = {
         filterConditions: [
           { FieldName: 'ProductId', FieldValues: [productId], Operator: 'Equals' },
-          { FieldName: 'RoutingStatus', FieldValues: ['200'], Operator: 'Equals' },
+          { FieldName: 'RoutingStatus', FieldValues: ['300'], Operator: 'Equals' },
         ]
       }
       return this.$http.post('/api/ProcessMgmt/GetRoutingList', JSON.stringify(sortFilter)).then(res => {

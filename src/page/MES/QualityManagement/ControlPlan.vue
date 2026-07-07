@@ -409,7 +409,7 @@ export default {
       });
       this.loadRoutingList(this.formData.ProductId);
     },
-    // 根据产品加载已审核工艺路线列表
+    // 根据产品加载已发布工艺路线列表
     loadRoutingList(productId) {
       if (!productId) {
         this.RoutingList = [];
@@ -418,7 +418,7 @@ export default {
       const sortFilter = {
         filterConditions: [
           { FieldName: "ProductId", FieldValues: [productId], Operator: "Equals" },
-          { FieldName: "RoutingStatus", FieldValues: ["200"], Operator: "Equals" }
+          { FieldName: "RoutingStatus", FieldValues: ["300"], Operator: "Equals" }
         ]
       };
       return this.$http.post("/api/ProcessMgmt/GetRoutingList", JSON.stringify(sortFilter)).then((res) => {

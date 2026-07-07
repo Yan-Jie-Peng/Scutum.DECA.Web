@@ -367,7 +367,7 @@ export default {
       });
       filters.push({
         FieldName: "RoutingStatus",
-        FieldValues: ["200", "300"],
+        FieldValues: [ "300"],
         Operator: "Equals"
       });
       sortFilter.filterConditions = filters
