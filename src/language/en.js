@@ -2502,6 +2502,7 @@ const en = {
     "标准作业规程": "Standard Operating Procedure",
     "验证": "Validation",
     "废止": "Obsolete",
+    "确定要废止吗？": "Are you sure you want to obsolete?",
     "请上传PDF文件": "Please upload a PDF file",
     "模具信息": "Mold Information",
     "模具监控": "Mold Monitor",

@@ -7,6 +7,8 @@
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem checkItem300">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem checkItem500">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -53,7 +55,7 @@
           </el-table-column>
           <el-table-column prop="RoutingStatus" :label="$t('UI.状态')" width="80">
             <template #default="{row}">
-              <div :class="'tag-'+row.RoutingStatus" style="display: inline-block;">{{row.RoutingStatus=='100'?'新建':row.RoutingStatus=='200'?'审核':''}}</div>
+              <div :class="'tag-'+row.RoutingStatus" style="display: inline-block;">{{ row.RoutingStatus=='100' ? $t('UI.新建') : row.RoutingStatus=='200' ? $t('UI.审核') : row.RoutingStatus=='300' ? $t('UI.发布') : row.RoutingStatus=='500' ? $t('UI.废止') : '' }}</div>
             </template>
           </el-table-column>
           <el-table-column prop="DesignedByName" :label="$t('UI.制单人')" width="90">
@@ -70,13 +72,13 @@
               <span>{{ row.ReviewedAt ? $moment(row.ReviewedAt).format('YYYY-MM-DD HH:mm') : '' }}</span>
             </template>
           </el-table-column>
-          <!-- <el-table-column prop="ReleasedByName" :label="$t('UI.发布人')" width="90">
+          <el-table-column prop="ReleasedByName" :label="$t('UI.发布人')" width="90">
           </el-table-column>
           <el-table-column prop="ReleasedAt" :label="$t('UI.发布时间')" width="150">
             <template #default="{row}">
               <span>{{ row.ReleasedAt ? $moment(row.ReleasedAt).format('YYYY-MM-DD HH:mm') : '' }}</span>
             </template>
-          </el-table-column> -->
+          </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row}">
               <el-tooltip placement="left" effect="light">
@@ -90,10 +92,12 @@
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button>
-                  <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Publish')">
+                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Publish')">
                     发布</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Publish')">
-                    撤销发布</el-button> -->
+                    撤销发布</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.RoutingId)" :disabled="DisabledBtn(suffix+'Obsolete')">
+                    {{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow('Routing', row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
                   <!-- <el-button text  class="main-operation-button"  v-show="DefaultVisiable(row)" @click="DefaultRow($index, row)" v-has="suffix+'default'">
@@ -195,7 +199,7 @@ export default {
       InventoryFilters: [
         { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
       ],
-      CheckListList: ["100", "200"],
+      CheckListList: ["100", "200", "300"],
       canEdit: false, //是否可编辑
       loading: false,
       loading0: false,
@@ -298,6 +302,10 @@ export default {
       else return false;
     },
     UnPublishVisiable(row) {
+      if (row.RoutingStatus == "300") return true;
+      else return false;
+    },
+    ObsoleteVisiable(row) {
       if (row.RoutingStatus == "300") return true;
       else return false;
     },
@@ -475,7 +483,7 @@ export default {
         type: "warning",
       })
         .then(() => {
-          var url = "/api/ProcessMgmt/PublishRouting";
+          var url = "/api/ProcessMgmt/ReleaseRouting";
           doc.$http
             .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
@@ -498,12 +506,35 @@ export default {
         type: "warning",
       })
         .then(() => {
-          let url = "/api/ProcessMgmt/UnPublishRouting";
+          let url = "/api/ProcessMgmt/unReleaseRouting";
           doc.$http
             .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.撤销发布成功'));
+                doc.getData();
+              } else {
+                doc.$message.error(doc.resMessage(res));
+              }
+            });
+        })
+        .catch(() => { });
+    },
+    //废止
+    obsolete: function (val) {
+      var doc = this;
+      this.$confirm( this.$t('UI.确定要废止吗？') , this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
+        type: "warning",
+      })
+        .then(() => {
+          var url = "/api/ProcessMgmt/ObsoleteRouting";
+          doc.$http
+            .get(url, { id: val, userId: doc.$store.state.UserId })
+            .then((res) => {
+              if (res.status == 200) {
+                doc.$message.success(doc.$t('UI.废止') + doc.$t('UI.成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -722,6 +753,15 @@ export default {
 .checkItem200 :deep(.el-checkbox__label) {
   background-color: #445ff7;
 }
+.checkItem300 :deep(.el-checkbox__label) {
+  background-color: var(--color-status-purple);
+}
+.checkItem400 :deep(.el-checkbox__label) {
+  background-color: var(--color-status-gray);
+}
+.checkItem500 :deep(.el-checkbox__label) {
+  background-color: var(--color-status-gray);
+}
 .tag-100 {
   height: 24px;
   padding: 0 7px;
@@ -737,6 +777,22 @@ export default {
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
   background: #445ff7;
+}
+.tag-300 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 1) !important;
+  background: var(--color-status-purple);
+}
+.tag-500 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 1) !important;
+  background: var(--color-status-gray);
 }
 .content {
   position: relative;

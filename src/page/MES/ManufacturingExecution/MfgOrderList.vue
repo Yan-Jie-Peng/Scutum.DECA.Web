@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
-      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :cell-class-name="routingNameCellClass" v-loading="loading">
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -200,6 +200,15 @@ export default {
     routingIdIsNull(row) {
       return row.RoutingId === null;
     },
+    hasRoutingName(row) {
+      return row.RoutingName != null && String(row.RoutingName).trim() !== '';
+    },
+    routingNameCellClass({ row, column }) {
+      if (column.property === 'RoutingName' && !this.hasRoutingName(row)) {
+        return 'routing-name-empty-cell';
+      }
+      return '';
+    },
     handleSizeChange(val) {
       this.searchData.PageSize = val
       this.searchData.PageIndex = 1
@@ -246,8 +255,8 @@ export default {
         if (this.searchData.MfgOrderNo && this.searchData.MfgOrderNo != '') {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [this.searchData.MfgOrderNo], Operator: 'Contains' })
         }
-        if (this.searchData.DeptName && this.searchData.DeptName != '') {
-          filters.push({ FieldName: 'DeptName', FieldValues: [this.searchData.DeptName], Operator: 'Contains' })
+        if (this.searchData.DeptId && this.searchData.DeptId != '') {
+          filters.push({ FieldName: 'DeptId', FieldValues: [this.searchData.DeptId], Operator: 'Equals' })
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
@@ -283,5 +292,9 @@ export default {
 }
 </script>
 <style scoped>
+:deep(.routing-name-empty-cell) {
+  background-color: #fef0f0 !important;
+  color: #f56c6c;
+}
 </style>
 
