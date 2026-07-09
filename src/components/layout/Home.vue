@@ -124,7 +124,6 @@ export default {
   /* min-width: 1300px; */
   /* left: 0; */
   left: var(--sidebar-width);
-  z-index: 1;
   right: 0;
   top: var(--header-height);
   bottom: 0;

@@ -101,12 +101,12 @@
   
             <div class="time-header-container">
               <div class="time-header-top">
-                <div class="top-time-col" :class="{ 'is-today': tCol.isToday }" v-for="(tCol, index) in topTimeColumns" :key="'top-'+index" :style="{ width: (tCol.colSpan * colWidth) + 'px', minWidth: (tCol.colSpan * colWidth) + 'px' }">
+                <div class="top-time-col" :class="{ 'is-today': tCol.isToday, 'is-rest-day': tCol.isWorkDay === false }" v-for="(tCol, index) in topTimeColumns" :key="'top-'+index" :style="{ width: (tCol.colSpan * colWidth) + 'px', minWidth: (tCol.colSpan * colWidth) + 'px' }">
                   <span class="sticky-text">{{ tCol.label }}</span>
                 </div>
               </div>
               <div class="time-header-bottom">
-                <div class="time-col" :class="{ 'is-today': col.isToday }" v-for="(col, index) in timeColumns" :key="index" :style="{ width: colWidth + 'px', minWidth: colWidth + 'px' }">
+                <div class="time-col" :class="{ 'is-today': col.isToday, 'is-rest-day': col.isWorkDay === false }" v-for="(col, index) in timeColumns" :key="index" :style="{ width: colWidth + 'px', minWidth: colWidth + 'px' }">
                   {{ col.label }}
                 </div>
               </div>
@@ -718,6 +718,7 @@
         selectedAreaId: null, // 当前筛选的区域ID，null 表示显示全部
         timeColumns: [], // 用于渲染底层列网格的数据
         topTimeColumns: [], // 用于渲染顶层合并表头的数据
+        calendarDayMap: {}, // 工作日历数据，key 为 YYYY-MM-DD
   
         // ==================== 测试数据源 ====================
         scheduledTasks: [
@@ -1629,6 +1630,69 @@
         this.currentScale = scale;
         this.generateTimeColumns(true);
       },
+
+      pickRow(row, pascalKey, camelKey) {
+        if (!row) return undefined
+        if (row[pascalKey] !== undefined && row[pascalKey] !== null) {
+          return row[pascalKey]
+        }
+        return row[camelKey]
+      },
+      formatDay(dateVal) {
+        return this.$moment(dateVal).format('YYYY-MM-DD')
+      },
+      getDayInfo(day) {
+        const record = this.calendarDayMap[day] || null
+        if (record) {
+          const isLegalHoliday = !!this.pickRow(record, 'IsLegalHoliday', 'isLegalHoliday')
+          const rawWorkDay = this.pickRow(record, 'IsWorkDay', 'isWorkDay')
+          const isWorkDay = rawWorkDay !== undefined && rawWorkDay !== null ? !!rawWorkDay : !isLegalHoliday
+          return { isWorkDay, hasRecord: true }
+        }
+        return { isWorkDay: true, hasRecord: false }
+      },
+      getIsWorkDay(day) {
+        return this.getDayInfo(day).isWorkDay
+      },
+      getWorkingCalendar() {
+        if (!this.DataRangeList || this.DataRangeList.length < 2) return
+
+        const startDate = this.$moment(this.DataRangeList[0]).format('YYYY-MM-DD')
+        const endDate = this.$moment(this.DataRangeList[1]).add(1, 'day').format('YYYY-MM-DD')
+        const sortFilter = {
+          filterConditions: [
+            { FieldName: 'TargetDate', FieldValues: [startDate], Operator: 'IsGreaterThanOrEqaulTo' },
+            { FieldName: 'TargetDate', FieldValues: [endDate], Operator: 'IsLessThan' },
+          ],
+        }
+
+        this.$http.post('/api/Aps/GetWorkingCalendar', JSON.stringify(sortFilter)).then(res => {
+          if (res.status == 200) {
+            const result = res.data
+            const list = result.Collection || result || []
+            const map = {}
+            list.forEach(item => {
+              const day = this.formatDay(this.pickRow(item, 'TargetDate', 'targetDate'))
+              map[day] = item
+            })
+            this.calendarDayMap = map
+            this.applyWorkDayFlags()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      },
+      applyWorkDayFlags() {
+        this.timeColumns = this.timeColumns.map(col => ({
+          ...col,
+          isWorkDay: col.dateKey ? this.getIsWorkDay(col.dateKey) : true,
+        }))
+        const isHourScale = this.currentScale === this.$t('UI.时')
+        this.topTimeColumns = this.topTimeColumns.map(col => ({
+          ...col,
+          isWorkDay: isHourScale ? this.getIsWorkDay(col.label) : true,
+        }))
+      },
   
       // 生成底层的渲染网格基准数据，并带有自动包络算法    
       generateTimeColumns(forceFit = false) {
@@ -1666,13 +1730,15 @@
         switch (this.currentScale) {
           case this.$t('UI.日'):
             while (current.isSameOrBefore(end, 'day')) {
-              bottomCols.push({ label: current.format('DD'), startTs: current.valueOf(), endTs: current.clone().add(1, 'day').valueOf(), parentLabel: current.format('YYYY年 MM月'), isToday: current.isSame(moment(), 'day') });
+              const dateKey = current.format('YYYY-MM-DD')
+              bottomCols.push({ label: current.format('DD'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'day').valueOf(), parentLabel: current.format('YYYY年 MM月'), isToday: current.isSame(moment(), 'day'), isWorkDay: this.getIsWorkDay(dateKey) });
               current.add(1, 'day');
             }
             break;
           case this.$t('UI.时'):
             while (current.isSameOrBefore(end, 'hour')) {
-              bottomCols.push({ label: current.format('HH:00'), startTs: current.valueOf(), endTs: current.clone().add(1, 'hour').valueOf(), parentLabel: current.format('YYYY-MM-DD'), isToday: current.format('YYYY-MM-DD') === todayStr });
+              const dateKey = current.format('YYYY-MM-DD')
+              bottomCols.push({ label: current.format('HH:00'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'hour').valueOf(), parentLabel: dateKey, isToday: dateKey === todayStr, isWorkDay: this.getIsWorkDay(dateKey) });
               current.add(1, 'hour');
             }
             break;
@@ -1683,13 +1749,15 @@
         const isHourScale = this.currentScale === this.$t('UI.时');
         bottomCols.forEach((col, index) => {
           if (currentParent !== col.parentLabel) {
-            if (currentParent !== null) topCols.push({ label: currentParent, colSpan: span, isToday: isHourScale && currentParent === todayStr });
+            if (currentParent !== null) topCols.push({ label: currentParent, colSpan: span, isToday: isHourScale && currentParent === todayStr, isWorkDay: isHourScale ? this.getIsWorkDay(currentParent) : true });
             currentParent = col.parentLabel;
             span = 1;
           } else span++;
-          if (index === bottomCols.length - 1) topCols.push({ label: currentParent, colSpan: span, isToday: isHourScale && currentParent === todayStr });
+          if (index === bottomCols.length - 1) topCols.push({ label: currentParent, colSpan: span, isToday: isHourScale && currentParent === todayStr, isWorkDay: isHourScale ? this.getIsWorkDay(currentParent) : true });
         });
         this.topTimeColumns = topCols;
+
+        this.getWorkingCalendar();
   
         // 重新生成格子后，通知防白边系统自适应计算
         this.$nextTick(() => {
@@ -1857,18 +1925,27 @@
           this.dragState.exactStart = hypotheticalStart;
           this.dragState.exactEnd = hypotheticalEnd;
   
-          // 侧边栏拖入：拖拽过程中不显示时间浮层
+          const rawLeftTip = trackLeft + leftPx;
+          const maxW = document.documentElement.clientWidth;
+          const margin = 85;
+
           if (isFromSidebar) {
-            this.actionTooltip.show = false;
+            // 侧边栏拖入：在蓝色竖线上方显示当前落点时间
+            this.actionTooltip = {
+              show: true,
+              leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
+              rightText: '',
+              leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
+              rightPx: 0,
+              topPx: targetTop - 5,
+              isOverlap: false,
+              centerPx: 0
+            };
           } else {
-            const rawLeftTip = trackLeft + leftPx;
             const rawRightTip = trackLeft + leftPx + widthPx;
-            const maxW = document.documentElement.clientWidth;
-            const margin = 85;
-  
             const isEndOut = endTs > chartEndTs;
             const hideRightText = isEndOut;
-  
+
             this.actionTooltip = {
               show: true,
               leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
@@ -3779,7 +3856,19 @@
   .time-col.is-today,
   .top-time-col.is-today {
     background: #409eff !important;
+    color: #fff !important;
     font-weight: 600;
+  }
+  .time-col.is-rest-day,
+  .top-time-col.is-rest-day {
+    background: #f56c6c !important;
+    color: #fff !important;
+    font-weight: 600;
+  }
+  .time-col.is-rest-day.is-today,
+  .top-time-col.is-rest-day.is-today {
+    background: #f56c6c !important;
+    color: #fff !important;
   }
   .today-column-mark {
     position: absolute;
@@ -3843,7 +3932,10 @@
     font-size: 15px;
     overflow: hidden;
   }
-  
+  .line-child-name{
+    justify-content: left;
+    padding-left: 30px;
+  }
   /* 巧妙的网格系统绘制机制 */
   .line-track {
     flex: 1;
@@ -4246,7 +4338,7 @@
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 9999;
+    z-index: 999;
     display: flex;
     align-items: center;
     justify-content: center;

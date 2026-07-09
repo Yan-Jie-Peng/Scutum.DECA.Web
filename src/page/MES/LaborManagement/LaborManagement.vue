@@ -36,6 +36,9 @@
           <el-table-column :label="$t('UI.班组')">
             <template #default="{row}">{{ displayText(pickRow(row, 'WorkGroupName', 'workGroupName')) }}</template>
           </el-table-column>
+          <el-table-column :label="$t('UI.人员数量')" width="90" align="right">
+            <template #default="{row}">{{ displayText(pickRow(row, 'LaborCount', 'laborCount')) }}</template>
+          </el-table-column>
           <el-table-column :label="$t('UI.状态')">
             <template #default="{row}">
               <div v-show="getShiftRunStatus(row) === 0" class="tag-status tag-status-orange">{{ getShiftRunStatusName(row) }}</div>
@@ -126,6 +129,11 @@
               </el-select>
             </el-form-item>
           </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.人员数量') + ':'" prop="LaborCount">
+              <el-input-number v-model="scheduleFormData.LaborCount" :min="1" :precision="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width: 100%"></el-input-number>
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
       <template #footer>
@@ -151,6 +159,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-form-item :label="$t('UI.人员数量') + ':'">
+              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'LaborCount', 'laborCount'))" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item :label="$t('UI.开班') + $t('UI.线长') + ':'" prop="LeaderUserId">
               <el-select v-model="startFormData.LeaderUserId" :placeholder="$t('UI.请选择')" filterable clearable style="width: 100%" :disabled="startReadonly">
                 <el-option v-for="(item, index) in UserList" :key="index" :label="item.UserName" :value="item.UserId" />
@@ -163,18 +176,18 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.人员到岗') + ':'" prop="StaffConfirmed">
-              <el-checkbox v-model="startFormData.StaffConfirmed" :disabled="startReadonly"></el-checkbox>
+            <el-form-item :label="$t('UI.人员到岗') + ':'" prop="IsStaffConfirmed">
+              <el-checkbox v-model="startFormData.IsStaffConfirmed" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.设备正常') + ':'" prop="EquipmentOk">
-              <el-checkbox v-model="startFormData.EquipmentOk" :disabled="startReadonly"></el-checkbox>
+            <el-form-item :label="$t('UI.设备正常') + ':'" prop="IsEquipmentOk">
+              <el-checkbox v-model="startFormData.IsEquipmentOk" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.物料齐套') + ':'" prop="MaterialReady">
-              <el-checkbox v-model="startFormData.MaterialReady" :disabled="startReadonly"></el-checkbox>
+            <el-form-item :label="$t('UI.物料齐套') + ':'" prop="IsMaterialReady">
+              <el-checkbox v-model="startFormData.IsMaterialReady" :disabled="startReadonly"></el-checkbox>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -287,6 +300,19 @@ export default {
         AreaId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
         WorkShiftId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
         WorkGroupId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
+        LaborCount: [
+          { required: true, message: this.$t('UI.输入数字'), trigger: "blur" },
+          {
+            validator: (rule, value, callback) => {
+              if (value === null || value === undefined || value === '' || Number(value) <= 0) {
+                callback(new Error(this.$t('UI.输入数字')));
+              } else {
+                callback();
+              }
+            },
+            trigger: "blur",
+          },
+        ],
       },
       startRules: {
         LeaderUserId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
@@ -304,9 +330,9 @@ export default {
       TotalCount: 0,
       scheduleFormData: {},
       startFormData: {
-        StaffConfirmed: false,
-        EquipmentOk: false,
-        MaterialReady: false,
+        IsStaffConfirmed: false,
+        IsEquipmentOk: false,
+        IsMaterialReady: false,
       },
       endFormData: {},
       currentRow: null,
@@ -517,9 +543,10 @@ export default {
       this.schedule_loading = false;
       this.scheduleDialogName = this.$t("UI.新增");
       this.$nextTick(() => {
-        this.scheduleFormData = { AreaId: this.getAreaIdValue() };
+        this.scheduleFormData = { AreaId: this.getAreaIdValue(), LaborCount: undefined };
         this.$refs.scheduleForm && this.$refs.scheduleForm.resetFields();
         this.scheduleFormData.AreaId = this.getAreaIdValue();
+        this.scheduleFormData.LaborCount = undefined;
       });
     },
     getAreaIdValue() {
@@ -594,9 +621,9 @@ export default {
           ScheduleId: this.getScheduleId(row),
           AreaId: this.pickRow(row, 'AreaId', 'areaId') || this.getAreaIdValue(),
           WorkShiftId: this.pickRow(row, 'WorkShiftId', 'workShiftId'),
-          StaffConfirmed: false,
-          EquipmentOk: false,
-          MaterialReady: false,
+          IsStaffConfirmed: false,
+          IsEquipmentOk: false,
+          IsMaterialReady: false,
           StartAt: this.$moment().format("YYYY-MM-DD HH:mm:ss"),
         };
         this.$refs.startForm && this.$refs.startForm.resetFields();

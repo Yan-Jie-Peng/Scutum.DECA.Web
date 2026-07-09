@@ -148,7 +148,7 @@
     </div>
     </div>
     <!--个人信息 弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.个人信息')" v-model="dialogShowInfo" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :append-to-body="true" :title="$t('UI.个人信息')" v-model="dialogShowInfo" :close-on-click-modal="false">
       <el-form ref="form" :model="UserForm" label-width="100px">
         <el-row>
           <el-col :span="12">
@@ -194,7 +194,7 @@
       </template>
     </el-dialog>
     <!--修改密码 弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.修改密码')" v-model="dialogChangePsw" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="true" :title="$t('UI.修改密码')" v-model="dialogChangePsw" :close-on-click-modal="false">
       <el-form :model="PwdForm" label-width="100px" :rules="ruleFormReset" ref="formPassword">
         <el-form-item :label="$t('UI.旧密码') + ':'" prop="oldPwd">
           <el-input v-model="PwdForm.oldPwd" type="password" show-password placeholder=""></el-input>
@@ -214,7 +214,7 @@
       </template>
     </el-dialog>
     <!-- 修改和新增工厂信息 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogTitleSite" v-model="dialogSite" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="true" :title="dialogTitleSite" v-model="dialogSite" :close-on-click-modal="false">
       <el-form ref="formSite" :model="siteForm" label-width="100px" :rules="ruleFormSite">
         <el-form-item prop="SiteCode" :label="$t('UI.工厂编码')">
           <div style="display: flex;">
@@ -256,7 +256,7 @@
       </template>
     </el-dialog>
     <!-- 修改企业信息 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogTitleEnterprise" v-model="dialogEnterprise" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="true" :title="dialogTitleEnterprise" v-model="dialogEnterprise" :close-on-click-modal="false">
       <el-form ref="formEnterprise" :model="enterpriseForm" label-width="100px" :rules="ruleFormEnterprise">
 
         <el-form-item prop="EnterpriseName" :label="$t('UI.企业名称')">
@@ -925,7 +925,7 @@ export default {
   background-color: #ffffff;
   color: #303133;
   border-bottom: 1px solid #ebeef5;
-  z-index: 2;
+  z-index: 1;
 }
 .header-inner {
   display: flex;

@@ -76,7 +76,7 @@
               <el-divider content-position="center">{{$t('UI.人员')}}</el-divider>
               <div class="item-out" v-loading="loadingEmp">
                 <template v-if="employeeList.length > 0">
-                  <div class="item-container selectable-item" style="width: 135px;" v-for="item in employeeList" :key="item.EmplId">
+                  <div class="item-container selectable-item" style="width: 155px;" v-for="item in employeeList" :key="item.EmplId">
                     <el-button v-if="item.checked" class="hover-action-btn" size="small" text @click.stop="setSupervisor(item)">{{ $t('UI.设置为主管') }}</el-button>
                     <el-checkbox v-model="item.checked" @change="changeEmpChecked(item)">
                       <span v-if="item.isSupervisor" class="item-tag">（{{ $t('UI.主管') }}）</span>{{ item.EmplName }}
@@ -94,7 +94,7 @@
               <el-divider content-position="center">{{$t('UI.区域')}}</el-divider>
               <div class="item-out" v-loading="loadingArea">
                 <template v-if="areaList.length > 0">
-                  <div class="item-container selectable-item" style="width: 144px;" v-for="item in areaList" :key="item.AreaId">
+                  <div class="item-container selectable-item" style="width:340px;" v-for="item in areaList" :key="item.AreaId">
                     <el-button v-if="item.checked" class="hover-action-btn" size="small" text @click.stop="setDefaultArea(item)">{{ $t('UI.设置为默认区域') }}</el-button>
                     <el-checkbox v-model="item.checked" @change="changeAreaChecked(item)">
                       <span v-if="item.isDefault" class="item-tag">（{{ $t('UI.默认') }}）</span>{{ item.AreaName }}

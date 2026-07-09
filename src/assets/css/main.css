@@ -144,7 +144,6 @@ a {
 }
 .t-search-box{
   position: relative;
-  z-index: 4;
   /* overflow-x: auto; */
 }
 

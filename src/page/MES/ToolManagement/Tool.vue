@@ -66,8 +66,8 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
-      <el-form ref="formData" :model="formData" label-width="100px" :rules="formRules">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
+      <el-form ref="formData" :model="formData" label-width="130px" :rules="formRules">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item :label="$t('UI.工具类型') + ':'" prop="ToolingTypeId">
@@ -94,39 +94,93 @@
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.生产日期')" prop="MfgDate">
-              <el-date-picker v-model="formData.MfgDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off">
+              <el-date-picker v-model="formData.MfgDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" autocomplete="off" style="width: 100%">
               </el-date-picker>
             </el-form-item>
           </el-col>
           <template v-if="isInjectionMoldType">
             <el-col :span="12">
-              <el-form-item :label="$t('UI.长度')">
-                <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              <el-form-item :label="$t('UI.长') + '(mm)'">
+                <el-input-number v-model="formData.Depth" :disabled="!canEdit" :min="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.宽度')">
-                <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              <el-form-item :label="$t('UI.宽') + '(mm)'">
+                <el-input-number v-model="formData.Width" :disabled="!canEdit" :min="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.高度')">
-                <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              <el-form-item :label="$t('UI.高') + '(mm)'">
+                <el-input-number v-model="formData.Height" :disabled="!canEdit" :min="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.重量') + '(Kg)'">
+                <el-input-number v-model="formData.Weight" :disabled="!canEdit" :min="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.模具类型') + ':'" prop="InjectionMoldType">
+                <el-select v-model="formData.InjectionMoldType" :disabled="!canEdit" filterable clearable style="width: 100%" :placeholder="$t('UI.请选择')">
+                  <el-option v-for="item in InjectionMoldTypeList" :key="item.EnumValue" :label="item.DisplayName" :value="item.EnumValue"></el-option>
+                </el-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item :label="$t('UI.按产品管理穴数') + ':'">
+                <el-switch v-model="formData.IsCavityMgtByProduct" :disabled="!canEdit" @change="onCavityMgtModeChange"></el-switch>
               </el-form-item>
             </el-col>
             <el-col :span="12">
               <el-form-item :label="$t('UI.标准工作次数')">
-                <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                <el-input-number v-model="formData.StandardWorkTimes" :disabled="!canEdit" :min="0" :precision="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
-                <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
-              </el-form-item>
-            </el-col>
-            <el-col :span="12">
-              <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
-                <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+            <template v-if="!formData.IsCavityMgtByProduct">
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
+                  <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
+                  <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                </el-form-item>
+              </el-col>
+            </template>
+            <el-col :span="24" v-else>
+              <el-form-item :label="$t('UI.产品列表') + ':'">
+                <el-button v-if="canEdit" class="add-action-btn" @click="addCavityDetail">{{ $t('UI.添加') }}</el-button>
+                <el-table :data="formData.CavityDetails" border style="margin-top: 8px" :max-height="$store.state.maxTableHeight - 390">
+                  <el-table-column :label="$t('UI.产品')" min-width="180">
+                    <template #default="scope">
+                      <inventory-select
+                        v-model="scope.row.InventoryId"
+                        :name="scope.row.InventoryCode"
+                        :filters="InventoryFilters"
+                        :disabled="!canEdit"
+                        :placeholder="$t('UI.请选择')"
+                        @change="val => onCavityProductChange(scope.row, val)"
+                      ></inventory-select>
+                    </template>
+                  </el-table-column>
+                  <el-table-column :label="$t('UI.产品名称')" prop="InventoryName" min-width="140"></el-table-column>
+                  <el-table-column :label="$t('UI.穴数')" width="120">
+                    <template #default="scope">
+                      <el-input-number v-model="scope.row.CavityQty" :disabled="!canEdit" :min="1" :precision="0" :controls="false"></el-input-number>
+                    </template>
+                  </el-table-column>
+                  <el-table-column :label="$t('UI.有用穴数')" width="120">
+                    <template #default="scope">
+                      <el-input-number v-model="scope.row.UsefulCavityQty" :disabled="!canEdit" :min="1" :precision="0" :controls="false"></el-input-number>
+                    </template>
+                  </el-table-column>
+                  <el-table-column :label="$t('UI.操作')" width="80" align="center" v-if="canEdit">
+                    <template #default="{$index}">
+                      <el-button text class="table-del" @click="removeCavityDetail($index)">{{ $t('UI.删除') }}</el-button>
+                    </template>
+                  </el-table-column>
+                </el-table>
               </el-form-item>
             </el-col>
           </template>
@@ -209,6 +263,10 @@ export default {
       loadingType: false,
       loading: false,
       ToolingTypeList: [],
+      InjectionMoldTypeList: [],
+      InventoryFilters: [
+        { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
+      ],
       searchData: {
         ToolingCode: "",
         ToolingName: "",
@@ -236,11 +294,53 @@ export default {
         MfgDate: [
           { required: true, message: this.$t('UI.请填写生产日期'), trigger: "change" }
         ],
+        InjectionMoldType: [
+          {
+            validator: (rule, value, callback) => {
+              if (!this.isInjectionMoldType) {
+                callback();
+                return;
+              }
+              if (!value) {
+                callback(new Error(this.$t('UI.请选择模具类型')));
+                return;
+              }
+              callback();
+            },
+            trigger: "change"
+          }
+        ],
         CavityCount: [
-          { required: true, message: this.$t('UI.请填写穴数'), trigger: "change" }
+          {
+            validator: (rule, value, callback) => {
+              if (!this.isInjectionMoldType || this.formData.IsCavityMgtByProduct) {
+                callback();
+                return;
+              }
+              if (value === null || value === undefined || value === '') {
+                callback(new Error(this.$t('UI.请填写穴数')));
+                return;
+              }
+              callback();
+            },
+            trigger: "change"
+          }
         ],
         UsefulCavityCount: [
-          { required: true, message: this.$t('UI.请填写有用穴数'), trigger: "change" }
+          {
+            validator: (rule, value, callback) => {
+              if (!this.isInjectionMoldType || this.formData.IsCavityMgtByProduct) {
+                callback();
+                return;
+              }
+              if (value === null || value === undefined || value === '') {
+                callback(new Error(this.$t('UI.请填写有用穴数')));
+                return;
+              }
+              callback();
+            },
+            trigger: "change"
+          }
         ]
       },
       canEdit: false,
@@ -265,8 +365,35 @@ export default {
   mounted() {
     this.getToolingTypeList();
     this.getStorageZoneList();
+    this.getInjectionMoldTypeList();
   },
   methods: {
+    getInjectionMoldTypeList() {
+      this.$http.post("/api/ToolingMgmt/GetInjectionMoldTypeList").then(res => {
+        if (res.status == 200) {
+          let result = res.data;
+          if (typeof result === 'string') {
+            result = JSON.parse(result);
+          }
+          this.InjectionMoldTypeList = Array.isArray(result) ? result : [];
+        }
+      });
+    },
+    getInjectionMoldTypeName(value) {
+      const item = this.InjectionMoldTypeList.find(a => a.EnumValue == value);
+      return item ? item.DisplayName : value;
+    },
+    resolveInjectionMoldType(value) {
+      if (value === null || value === undefined || value === '') {
+        return undefined;
+      }
+      const num = Number(value);
+      if (!isNaN(num) && num > 0) {
+        return num;
+      }
+      const item = this.InjectionMoldTypeList.find(a => a.DisplayName === value);
+      return item ? item.EnumValue : undefined;
+    },
     mapDtoToForm(dto) {
       const mold = dto.InjectionMold || {};
       return {
@@ -276,16 +403,27 @@ export default {
         ToolingCode: dto.ToolingCode,
         ToolingName: dto.ToolingName,
         Manufacturer: dto.Manufacturer,
-        MfgDate: dto.MfgDate,
+        MfgDate: dto.MfgDate ? this.$moment(dto.MfgDate).format('YYYY-MM-DD') : '',
         Memo: dto.Memo,
         InjectionMoldId: mold.InjectionMoldId,
         Depth: mold.Depth,
         Width: mold.Width,
         Height: mold.Height,
+        Weight: mold.Weight,
+        InjectionMoldType: mold.InjectionMoldType || undefined,
+        IsCavityMgtByProduct: !!mold.IsCavityMgtByProduct,
         CavityCount: mold.CavityQty,
         UsefulCavityCount: mold.UsefulCavityQty,
         StandardWorkTimes: mold.StandardWorkTimes,
         CurrentWorkTimes: mold.CurrentWorkTimes,
+        CavityDetails: (mold.CavityDetails || []).map(item => ({
+          Id: item.Id || 0,
+          InventoryId: item.InventoryId,
+          InventoryCode: item.InventoryCode,
+          InventoryName: item.InventoryName,
+          CavityQty: item.CavityQty,
+          UsefulCavityQty: item.UsefulCavityQty,
+        })),
       };
     },
     mapFormToDto(form, toolingType) {
@@ -306,12 +444,23 @@ export default {
         dto.InjectionMold = {
           InjectionMoldId: form.InjectionMoldId,
           ToolingId: form.ToolingId,
-          Depth: form.Depth,
-          Width: form.Width,
-          Height: form.Height,
-          CavityQty: form.CavityCount,
-          UsefulCavityQty: form.UsefulCavityCount,
-          StandardWorkTimes: form.StandardWorkTimes,
+          Depth: form.Depth || 0,
+          Width: form.Width || 0,
+          Height: form.Height || 0,
+          Weight: form.Weight || 0,
+          InjectionMoldType: form.InjectionMoldType || 0,
+          IsCavityMgtByProduct: !!form.IsCavityMgtByProduct,
+          StandardWorkTimes: form.StandardWorkTimes || 0,
+          CavityQty: form.IsCavityMgtByProduct ? 0 : (form.CavityCount || 0),
+          UsefulCavityQty: form.IsCavityMgtByProduct ? 0 : (form.UsefulCavityCount || 0),
+          CavityDetails: form.IsCavityMgtByProduct
+            ? (form.CavityDetails || []).map(item => ({
+              Id: item.Id || 0,
+              InventoryId: item.InventoryId,
+              CavityQty: item.CavityQty,
+              UsefulCavityQty: item.UsefulCavityQty,
+            }))
+            : [],
         };
         if (form.CurrentWorkTimes != null) {
           dto.InjectionMold.CurrentWorkTimes = form.CurrentWorkTimes;
@@ -330,6 +479,9 @@ export default {
         Depth: row.Depth,
         Width: row.Width,
         Height: row.Height,
+        Weight: row.Weight,
+        InjectionMoldType: this.resolveInjectionMoldType(row.InjectionMoldType),
+        IsCavityMgtByProduct: row.IsCavityMgtByProduct === true || row.IsCavityMgtByProduct === 'true' || row.IsCavityMgtByProduct === '是',
         CavityCount: row.CavityQty,
         UsefulCavityCount: row.UsefulCavityQty,
         StandardWorkTimes: row.StandardWorkTimes,
@@ -340,14 +492,89 @@ export default {
       this.formData.Depth = undefined;
       this.formData.Width = undefined;
       this.formData.Height = undefined;
+      this.formData.Weight = undefined;
+      this.formData.InjectionMoldType = undefined;
+      this.formData.IsCavityMgtByProduct = false;
       this.formData.CavityCount = undefined;
       this.formData.UsefulCavityCount = undefined;
       this.formData.StandardWorkTimes = undefined;
       this.formData.CurrentWorkTimes = undefined;
+      this.formData.CavityDetails = [];
+    },
+    onCavityMgtModeChange(val) {
+      if (val) {
+        this.formData.CavityCount = undefined;
+        this.formData.UsefulCavityCount = undefined;
+        if (!Array.isArray(this.formData.CavityDetails)) {
+          this.formData.CavityDetails = [];
+        }
+      } else {
+        this.formData.CavityDetails = [];
+      }
+    },
+    addCavityDetail() {
+      if (!Array.isArray(this.formData.CavityDetails)) {
+        this.formData.CavityDetails = [];
+      }
+      this.formData.CavityDetails.push({
+        Id: 0,
+        InventoryId: '',
+        InventoryCode: '',
+        InventoryName: '',
+        CavityQty: 1,
+        UsefulCavityQty: 1,
+      });
+    },
+    removeCavityDetail(index) {
+      this.formData.CavityDetails.splice(index, 1);
+    },
+    onCavityProductChange(row, val) {
+      row.InventoryCode = val?.InventoryCode || '';
+      row.InventoryName = val?.InventoryName || '';
+    },
+    validateCavityDetails() {
+      if (!this.isInjectionMoldType || !this.formData.IsCavityMgtByProduct) {
+        return true;
+      }
+      const details = this.formData.CavityDetails || [];
+      if (details.length === 0) {
+        this.$message.warning(this.$t('UI.请添加产品列表'));
+        return false;
+      }
+      const ids = details.map(d => d.InventoryId).filter(Boolean);
+      if (new Set(ids).size !== ids.length) {
+        this.$message.warning(this.$t('UI.产品列表不能添加重复产品，请重新选择'));
+        return false;
+      }
+      for (const item of details) {
+        if (!item.InventoryId) {
+          this.$message.warning(this.$t('UI.请选择产品'));
+          return false;
+        }
+        if (!item.CavityQty || item.CavityQty <= 0) {
+          this.$message.warning(this.$t('UI.穴数必须大于0'));
+          return false;
+        }
+        if (!item.UsefulCavityQty || item.UsefulCavityQty <= 0) {
+          this.$message.warning(this.$t('UI.有用穴数必须大于0'));
+          return false;
+        }
+        if (item.UsefulCavityQty > item.CavityQty) {
+          this.$message.warning(this.$t('UI.有用穴数不能大于穴数'));
+          return false;
+        }
+      }
+      return true;
+    },
+    initInjectionMoldDefaults() {
+      this.formData.IsCavityMgtByProduct = false;
+      this.formData.CavityDetails = [];
     },
     onToolingTypeChange() {
       if (!this.isInjectionMoldType) {
         this.clearInjectionMoldFields();
+      } else {
+        this.initInjectionMoldDefaults();
       }
     },
     getToolingTypeList: function () {
@@ -586,13 +813,19 @@ export default {
     },
     // 编辑操作
     handleEdit(index, row) {
-      var doc = this;
       this.canEdit = true;
-      this.dialogName = this.$t('UI.编辑')
+      this.dialogName = this.$t('UI.编辑');
       this.editVisible = true;
-      this.edit_loading = false
-      this.$nextTick(function () {
-        doc.formData = doc.mapDtoToForm(row);
+      this.edit_loading = false;
+      this.$http.get('/api/ToolingMgmt/GetToolingById', { id: row.ToolingId }).then(res => {
+        if (res.status == 200) {
+          this.formData = this.mapDtoToForm(res.data);
+          this.$nextTick(() => {
+            this.$refs.formData && this.$refs.formData.clearValidate();
+          });
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
       });
     },
     deleteRow(index, row) {
@@ -612,28 +845,29 @@ export default {
     // 保存编辑
     saveEdit() {
       this.$refs["formData"].validate(valid => {
-        if (valid) {
-          let doc = this;
-          let url1 = doc.formData.ToolingId
-            ? "/api/ToolingMgmt/UpdateTooling"
-            : "/api/ToolingMgmt/CreateTooling";
-          if (this.edit_loading) {
-            return
-          }
-          this.edit_loading = true
-          const payload = doc.mapFormToDto(doc.formData);
-          this.$http.post(url1, JSON.stringify(payload)).then(res => {
-            if (res.status == 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.editVisible = false;
-              doc.getData();
-              doc.$emit("updateList")
-            } else {
-              doc.edit_loading = false
-              doc.$message.error(doc.resMessage(res));
-            }
-          });
+        if (!valid || !this.validateCavityDetails()) {
+          return;
         }
+        let doc = this;
+        let url1 = doc.formData.ToolingId
+          ? "/api/ToolingMgmt/UpdateTooling"
+          : "/api/ToolingMgmt/CreateTooling";
+        if (this.edit_loading) {
+          return;
+        }
+        this.edit_loading = true;
+        const payload = doc.mapFormToDto(doc.formData);
+        this.$http.post(url1, JSON.stringify(payload)).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.保存成功"));
+            doc.editVisible = false;
+            doc.getData();
+            doc.$emit("updateList");
+          } else {
+            doc.edit_loading = false;
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
       });
     },
     handleSizeChange(val) {
@@ -660,6 +894,9 @@ export default {
           Memo: "",
         };
         this.$refs.formData.resetFields();
+        if (activeType.ToolingTypeCode === 'InjectionMold') {
+          this.initInjectionMoldDefaults();
+        }
       });
     },
 
@@ -704,8 +941,8 @@ export default {
           const isInjectionMold = obj && obj.ToolingTypeCode === 'InjectionMold';
           var aoa = isInjectionMold
             ? [
-              ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfgDate', 'Depth', 'Width', 'Height', 'StandardWorkTimes', 'CavityQty', 'UsefulCavityQty', 'Memo'],
-              [this.$t('UI.工具类型'), this.$t('UI.工具编码'), this.$t('UI.工具名称'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.长度'), this.$t('UI.宽度'), this.$t('UI.高度'), this.$t('UI.标准工作次数'), this.$t('UI.穴数'), this.$t('UI.有用穴数'), this.$t('UI.备注')]
+              ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfgDate', 'Depth', 'Width', 'Height', 'Weight', 'InjectionMoldType', 'IsCavityMgtByProduct', 'StandardWorkTimes', 'CavityQty', 'UsefulCavityQty', 'Memo'],
+              [this.$t('UI.工具类型'), this.$t('UI.工具编码'), this.$t('UI.工具名称'), this.$t('UI.制造商'), this.$t('UI.生产日期'), this.$t('UI.长') + '(mm)', this.$t('UI.宽') + '(mm)', this.$t('UI.高') + '(mm)', this.$t('UI.重量') + '(Kg)', this.$t('UI.模具类型'), this.$t('UI.按产品管理穴数'), this.$t('UI.标准工作次数'), this.$t('UI.穴数'), this.$t('UI.有用穴数'), this.$t('UI.备注')]
             ]
             : [
               ['ToolingTypeName', 'ToolingCode', 'ToolingName', 'Manufacturer', 'MfgDate', 'Memo'],
@@ -715,7 +952,7 @@ export default {
           for (var i = 0; i < result.length; i++) {
             const mold = result[i].InjectionMold || {};
             let arr = isInjectionMold
-              ? [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfgDate, mold.Depth, mold.Width, mold.Height, mold.StandardWorkTimes, mold.CavityQty, mold.UsefulCavityQty, result[i].Memo]
+              ? [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfgDate, mold.Depth, mold.Width, mold.Height, mold.Weight, this.getInjectionMoldTypeName(mold.InjectionMoldType), mold.IsCavityMgtByProduct ? this.$t('UI.是') : this.$t('UI.否'), mold.StandardWorkTimes, mold.CavityQty, mold.UsefulCavityQty, result[i].Memo]
               : [obj.ToolingTypeName, result[i].ToolingCode, result[i].ToolingName, result[i].Manufacturer, result[i].MfgDate, result[i].Memo]
             aoa.push(arr)
           }
