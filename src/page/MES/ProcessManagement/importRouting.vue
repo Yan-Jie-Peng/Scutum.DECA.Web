@@ -214,7 +214,6 @@ export default {
           this.$refs.uploadExcel.clearFiles()
         }
       }).catch(() => {
-        this.$message.error(this.$t('UI.失败'))
         this.$refs.uploadExcel.clearFiles()
       }).finally(() => {
         this.importing = false
