@@ -117,7 +117,7 @@
               <div v-if="!isAsgmt">
                 <div class="section-title">{{ $t('UI.产能配置') }}</div>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.安装时间(s)') + ':'" prop="SetupTime">
+                  <el-form-item :label="$t('UI. 生产前准备时间(s)') + ':'" prop="SetupTime">
                     <el-input-number v-model="formDataO.SetupTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
@@ -132,7 +132,7 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.卸装时间(s)') + ':'" prop="TeardownTime">
+                  <el-form-item :label="$t('UI. 生产后处理时间(s)') + ':'" prop="TeardownTime">
                     <el-input-number v-model="formDataO.TeardownTime" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
                   </el-form-item>
                 </el-col>
@@ -385,7 +385,7 @@ export default {
           { required: true, message: this.$t('UI.请填写安装准备时间'), trigger: "change" }
         ],
         TeardownTime: [
-          { required: true, message: this.$t('UI.请填写卸装时间'), trigger: "change" }
+          { required: true, message: this.$t('UI.请填写 生产后处理时间'), trigger: "change" }
         ],
         LaborTime: [
           { required: true, message: this.$t('UI.请填写单件人工工时'), trigger: "change" }

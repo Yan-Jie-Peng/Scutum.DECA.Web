@@ -214,13 +214,13 @@
                               </div>
                             </template>
                             <div>
-                              {{ $t('UI.安装时间') }}：{{ getDHM(process.SetupTime )}}
+                              {{ $t('UI. 生产前准备时间') }}：{{ getDHM(process.SetupTime )}}
                             </div>
                             <div>
                               {{ $t('UI.生产时间') }}：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
                             </div>
                             <div>
-                              {{ $t('UI.卸装时间') }}：{{ getDHM(process.TeardownTime) }}
+                              {{ $t('UI. 生产后处理时间') }}：{{ getDHM(process.TeardownTime) }}
                             </div>
                           </el-popover>
   
@@ -275,13 +275,13 @@
                             {{ $t('UI.工序') }}：{{ (process.OperationName )}}
                           </div>
                           <div>
-                            {{ $t('UI.安装时间') }}：{{ getDHM(process.SetupTime )}}
+                            {{ $t('UI. 生产前准备时间') }}：{{ getDHM(process.SetupTime )}}
                           </div>
                           <div>
                             {{ $t('UI.生产时间') }}：{{ getDHM(process.LaborTotalTime+process.StandardTotalTime) }}
                           </div>
                           <div>
-                            {{ $t('UI.卸装时间') }}：{{ getDHM(process.TeardownTime) }}
+                            {{ $t('UI. 生产后处理时间') }}：{{ getDHM(process.TeardownTime) }}
                           </div>
                         </el-popover>
   
@@ -405,9 +405,9 @@
   
           <div class="tip-row"><span>{{ $t('UI.开始时间') }}</span> {{ hoveredTask.startTime }}</div>
           <div class="tip-row"><span>{{ $t('UI.结束时间') }}</span> {{ hoveredTask.endTime }}</div>
-          <!-- <div class="tip-row"><span>安装时间:</span> <strong style="color:#5a81e6">{{ hoveredTask.setupTime || 0 }}</strong> 分钟</div>
+          <!-- <div class="tip-row"><span> 生产前准备时间:</span> <strong style="color:#5a81e6">{{ hoveredTask.setupTime || 0 }}</strong> 分钟</div>
           <div class="tip-row"><span>生产时间:</span> <strong style="color:#38c8aa">{{ getProductTime(hoveredTask) }}</strong> 分钟</div>
-          <div class="tip-row"><span>卸装时间:</span> <strong style="color:#f39c42">{{ hoveredTask.teardownTime || 0 }}</strong> 分钟</div> -->
+          <div class="tip-row"><span> 生产后处理时间:</span> <strong style="color:#f39c42">{{ hoveredTask.teardownTime || 0 }}</strong> 分钟</div> -->
         </div>
         <div class="tooltip-actions" v-show="sidebarMode != 'manual'">
           <!-- <button v-for="action in dropdownActions" :key="action.key" class="action-btn" @click="handleAction(action)">

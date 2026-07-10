@@ -43,6 +43,15 @@ const routes = [
     component: () => import(/* webpackChunkName: "Board" */ '../page/MES/Board/Board2.vue'),
     meta: {},
   },
+  {
+    path: '/importRouting',
+    name: 'importRouting',
+    component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/importRouting.vue'),
+    meta: {
+      title: 'UI.工艺路线导入',
+      notShow: true,
+    },
+  },
   //生产排产 
   {
     path: '',
