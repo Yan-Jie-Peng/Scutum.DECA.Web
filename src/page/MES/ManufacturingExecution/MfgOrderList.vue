@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
-      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :cell-class-name="routingNameCellClass" v-loading="loading">
+      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :cell-class-name="routingVersionCellClass" v-loading="loading">
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -31,8 +31,9 @@
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
+        <el-table-column :label="$t('UI.报工数量')" prop="CpltQty" width="90"> </el-table-column>
         <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
-        <el-table-column :label="$t('UI.工艺路线')" prop="RoutingName" > </el-table-column>
+        <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion" > </el-table-column>
 
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
@@ -200,12 +201,12 @@ export default {
     routingIdIsNull(row) {
       return row.RoutingId === null;
     },
-    hasRoutingName(row) {
-      return row.RoutingName != null && String(row.RoutingName).trim() !== '';
+    hasRoutingVersion(row) {
+      return row.RoutingVersion != null && String(row.RoutingVersion).trim() !== '';
     },
-    routingNameCellClass({ row, column }) {
-      if (column.property === 'RoutingName' && !this.hasRoutingName(row)) {
-        return 'routing-name-empty-cell';
+    routingVersionCellClass({ row, column }) {
+      if (column.property === 'RoutingVersion' && !this.hasRoutingVersion(row)) {
+        return 'routing-version-empty-cell';
       }
       return '';
     },
@@ -292,7 +293,7 @@ export default {
 }
 </script>
 <style scoped>
-:deep(.routing-name-empty-cell) {
+:deep(.routing-version-empty-cell) {
   background-color: #fef0f0 !important;
   color: #f56c6c;
 }

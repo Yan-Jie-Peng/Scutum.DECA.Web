@@ -416,7 +416,7 @@
           <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.删除') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button>
-          <button class="action-btn" v-if="page=='PlanScheduling'" v-show="setUnscheduledVisiable(hoveredTask.originalData)" @click="setUnscheduledRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设置未排产') }}</button>
+          <button class="action-btn" v-if="page=='PlanScheduling'" v-show="setUnscheduledVisiable(hoveredTask.originalData)" @click="setUnscheduledRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.取消排程') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="continueVisiable(hoveredTask.originalData)" @click="resumeRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.恢复') }}</button>
@@ -2879,14 +2879,14 @@
         }, this.$t('UI.撤审'));
       },
   
-      // 设置未排产
+      // 取消排程
       setUnscheduledRow(row) {
         this.interceptAction((skipConfirm) => {
           var doc = this;
           const doApiCall = () => {
             doc.$http.post('/api/Aps/SetUnscheduledWorkOrder', JSON.stringify([row.WorkOrderId])).then(res => {
               if (res.status == 200) {
-                doc.$message.success(doc.$t('UI.设置未排产成功'));
+                doc.$message.success(doc.$t('UI.取消排程成功'));
                 doc.$bus.$emit("refreshWorkOrderPlanScheduling",this.page)
                 doc.getWorkOrderData()
                 doc.hideTooltip();
@@ -2900,13 +2900,13 @@
           if (skipConfirm) {
             doApiCall();
           } else {
-            this.$confirm(this.$t('UI.设置未排产该工单，是否继续?'), this.$t('UI.提示'), {
+            this.$confirm(this.$t('UI.取消排程，是否继续?'), this.$t('UI.提示'), {
               confirmButtonText: this.$t('UI.确定'),
               cancelButtonText: this.$t('UI.取消'),
               type: 'warning'
             }).then(() => { doApiCall(); }).catch(() => { });
           }
-        }, this.$t('UI.设置未排产'));
+        }, this.$t('UI.取消排程'));
       },
   
       // 关闭
@@ -3861,14 +3861,13 @@
   }
   .time-col.is-rest-day,
   .top-time-col.is-rest-day {
-    background: #f56c6c !important;
-    color: #fff !important;
+    color: #f56c6c !important;
     font-weight: 600;
   }
   .time-col.is-rest-day.is-today,
   .top-time-col.is-rest-day.is-today {
-    background: #f56c6c !important;
-    color: #fff !important;
+    background: #409eff !important;
+    color: #f56c6c !important;
   }
   .today-column-mark {
     position: absolute;

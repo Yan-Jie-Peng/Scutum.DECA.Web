@@ -68,7 +68,7 @@
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" />
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
           <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
-          <el-table-column :label="$t('UI.工艺路线')" prop="RoutingName"  />
+          <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion"  />
           <el-table-column :label="$t('UI.完工数量')" prop="ProdCpltQty" width="90">
             <template #default="{row}">
               <span v-if="isProdCpltQtyClickable(row.ProdCpltQty)" class="prod-cplt-qty-link" @click="openProdCpltList(row)">{{ row.ProdCpltQty }}</span>
