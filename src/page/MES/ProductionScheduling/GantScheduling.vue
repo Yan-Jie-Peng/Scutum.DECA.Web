@@ -391,23 +391,49 @@
       </div>
       <div v-if="hoveredTask" class="gantt-tooltip" :style="{ left: tooltipPos.x + 'px', top: tooltipPos.y + 'px' }" @click.stop>
         <div class="tooltip-header">
-          {{ hoveredTask.name }}
+          <span class="tooltip-order-no">{{ hoveredTask.orderNo }}</span>
           <span class="status-badge" :style="{ background: taskStatuses[hoveredTask.status]?.color || taskStatuses['100'].color }">
             {{ taskStatuses[hoveredTask.status]?.statusName || hoveredTask.status }}
           </span>
         </div>
         <div class="tooltip-body">
-          <div class="tip-row"><span>{{ $t('UI.工单号') }}</span> {{ hoveredTask.orderNo }}</div>
-          <div class="tip-row"><span>{{ $t('UI.数量') }}</span> {{ hoveredTask.qty }}</div>
-          <div class="tip-row"><span>{{ $t('UI.产品规格') }}</span> {{ hoveredTask.originalData.ProductModelNo }}</div>
-          <div class="tip-row"><span>{{ $t('UI.工序') }}</span> {{ hoveredTask.originalData.OperationName }}</div>
-          <div class="tip-row" style="border-bottom: 1px dashed #eee; padding-bottom: 5px; margin-bottom: 10px;"></div>
-  
-          <div class="tip-row"><span>{{ $t('UI.开始时间') }}</span> {{ hoveredTask.startTime }}</div>
-          <div class="tip-row"><span>{{ $t('UI.结束时间') }}</span> {{ hoveredTask.endTime }}</div>
-          <!-- <div class="tip-row"><span> 生产前准备时间:</span> <strong style="color:#5a81e6">{{ hoveredTask.setupTime || 0 }}</strong> 分钟</div>
-          <div class="tip-row"><span>生产时间:</span> <strong style="color:#38c8aa">{{ getProductTime(hoveredTask) }}</strong> 分钟</div>
-          <div class="tip-row"><span> 生产后处理时间:</span> <strong style="color:#f39c42">{{ hoveredTask.teardownTime || 0 }}</strong> 分钟</div> -->
+          <div class="tip-row">
+            <span>{{ $t('UI.产品编码') }}</span>
+            <span class="tip-value">{{ hoveredTask.originalData?.ProductCode || '-' }}</span>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.产品名称') }}</span>
+            <span class="tip-value">{{ hoveredTask.originalData?.ProductName || '-' }}</span>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.产品规格') }}</span>
+            <span class="tip-value">{{ hoveredTask.originalData?.ProductModelNo || '-' }}</span>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.工序') }}</span>
+            <span class="tip-value">{{ hoveredTask.originalData?.OperationName || '-' }}</span>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.数量') }}</span>
+            <span class="tip-value">{{ hoveredTask.qty }}</span>
+          </div>
+          <div class="tip-row" v-if="showTooltipProgress(hoveredTask.status)">
+            <span>{{ $t('UI.生产进度') }}</span>
+            <div class="tip-progress">
+              <div class="tip-progress-bar">
+                <div class="tip-progress-fill" :style="{ width: getTooltipProgressPercent(hoveredTask) + '%' }"></div>
+              </div>
+              <span class="tip-progress-qty">{{ getTooltipProgressQty(hoveredTask) }}</span>
+            </div>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.开始时间') }}</span>
+            <span class="tip-value">{{ formatTooltipDateTime(hoveredTask.startTime) }}</span>
+          </div>
+          <div class="tip-row">
+            <span>{{ $t('UI.结束时间') }}</span>
+            <span class="tip-value">{{ formatTooltipDateTime(hoveredTask.endTime) }}</span>
+          </div>
         </div>
         <div class="tooltip-actions" v-show="sidebarMode != 'manual'">
           <!-- <button v-for="action in dropdownActions" :key="action.key" class="action-btn" @click="handleAction(action)">
@@ -2554,12 +2580,34 @@
         if (this.hoveredTask && this.hoveredTask.id === task.id) { this.hideTooltip(); return; }
         this.hoveredTask = task;
         let x = e.clientX + 10, y = e.clientY + 10;
-        if (window.innerWidth - x < 300) x = e.clientX - 300; // 防右溢出
-        if (window.innerHeight - y < 300) y = e.clientY - 300; // 防下溢出
+        if (window.innerWidth - x < 320) x = e.clientX - 320; // 防右溢出
+        if (window.innerHeight - y < 320) y = e.clientY - 320; // 防下溢出
         this.tooltipPos = { x, y };
       },
   
       hideTooltip() { this.hoveredTask = null; },
+
+      showTooltipProgress(status) {
+        return ['210', '220'].includes(String(status));
+      },
+
+      getTooltipProgressQty(task) {
+        const data = task?.originalData || {};
+        const reviewed = Number(data.ReviewedCpltQty) || 0;
+        const unReviewed = Number(data.UnReviewedCpltQty) || 0;
+        return reviewed + unReviewed;
+      },
+
+      getTooltipProgressPercent(task) {
+        const total = Number(task?.qty) || 0;
+        if (!total) return 0;
+        return Math.min(100, Math.round((this.getTooltipProgressQty(task) / total) * 100));
+      },
+
+      formatTooltipDateTime(time) {
+        if (!time) return '-';
+        return this.$moment(time).format('YYYY-MM-DD HH:mm');
+      },
   
       // 操作菜单选项的分发处理
       handleAction(actionObj) {
@@ -4227,19 +4275,21 @@
     border: 1px solid #ebeef5;
     border-radius: 6px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-    width: 300px;
+    width: 320px;
     overflow: hidden;
   }
   .tooltip-header {
     background: #f5f7fa;
     padding: 10px 15px;
-    font-weight: bold;
-    color: #333;
     border-bottom: 1px solid #ebeef5;
-    font-size: 15px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+  .tooltip-order-no {
+    font-weight: bold;
+    color: #333;
+    font-size: 15px;
   }
   .status-badge {
     padding: 2px 10px;
@@ -4251,21 +4301,57 @@
   }
   .tooltip-body {
     padding: 12px 15px;
-    font-size: 15px;
+    font-size: 14px;
     color: #606266;
   }
   .tip-row {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 5px;
+    align-items: center;
+    margin-bottom: 8px;
+    line-height: 1.4;
   }
   .tip-row:last-child {
     margin-bottom: 0;
   }
-  .tip-row span {
+  .tip-row > span:first-child {
     color: #909399;
     white-space: nowrap;
-    padding-right: 5px;
+    flex-shrink: 0;
+    padding-right: 12px;
+  }
+  .tip-value {
+    color: #303133;
+    text-align: right;
+    word-break: break-all;
+  }
+  .tip-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  .tip-progress-bar {
+    flex: 1;
+    max-width: 120px;
+    height: 14px;
+    border: 1px solid #dcdfe6;
+    border-radius: 2px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .tip-progress-fill {
+    height: 100%;
+    background: var(--color-status-green, #67c23a);
+    transition: width 0.3s;
+  }
+  .tip-progress-qty {
+    min-width: 48px;
+    text-align: right;
+    font-size: 14px;
+    color: #303133;
   }
   .tooltip-actions {
     display: flex;
