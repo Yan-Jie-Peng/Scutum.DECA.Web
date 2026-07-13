@@ -139,12 +139,12 @@
             <template v-if="!formData.IsCavityMgtByProduct">
               <el-col :span="12">
                 <el-form-item :label="$t('UI.穴数')" prop="CavityCount">
-                  <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0" :precision="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                  <el-input-number v-model="formData.CavityCount" :disabled="!canEdit" :min="0"  :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                 </el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item :label="$t('UI.有用穴数')" prop="UsefulCavityCount">
-                  <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0" :precision="0" :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
+                  <el-input-number v-model="formData.UsefulCavityCount" :disabled="!canEdit" :min="0"  :controls="false" autocomplete="off" :placeholder="$t('UI.输入数字')"></el-input-number>
                 </el-form-item>
               </el-col>
             </template>
