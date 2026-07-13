@@ -245,12 +245,17 @@ export default {
       if (!this.failedRows.length) {
         return
       }
+      const resultProp = 'UploadResult'
+      const resultLabel = this.$t('UI.上传结果')
       const aoa = [
-        COLUMNS.map(col => col.prop),
-        COLUMNS.map(col => col.label),
+        [...COLUMNS.map(col => col.prop), resultProp],
+        [...COLUMNS.map(col => col.label), resultLabel],
       ]
       this.failedRows.forEach(row => {
-        aoa.push(COLUMNS.map(col => row[col.prop] ?? ''))
+        aoa.push([
+          ...COLUMNS.map(col => row[col.prop] ?? ''),
+          this.formatResult(row),
+        ])
       })
       const sheet = this.XLSX.utils.aoa_to_sheet(aoa)
       const name = '工艺路线导入失败记录_' + this.$moment().format('YYYYMMDDHHmmss') + '.xlsx'
