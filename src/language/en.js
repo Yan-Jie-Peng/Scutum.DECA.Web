@@ -2298,6 +2298,7 @@ const en = {
     "管理平台": "Admin",
     "移动端": "Mobile",
     "功能权限": "Function perm",
+    "区域权限": "Area perm",
     "用户管理": "User Management",
     "角色管理": "Role mgmt",
     "菜单权限": "Menu Perm",

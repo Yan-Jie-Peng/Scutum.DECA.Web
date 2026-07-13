@@ -10,6 +10,27 @@ function isCloudApi(config) {
   return url.includes(CLOUD_API_HOST)
 }
 
+const PRODUCTION_AREA_API_PREFIXES = [
+  '/api/OrderMgmt/',
+  '/api/Aps/',
+  '/api/FactoryModel/',
+]
+
+function isAdminUser() {
+  const userCode = store.state.UserCode || ''
+  return userCode === store.state.accountCodeAdmin
+    || userCode.toUpperCase() === store.state.accountCodeAdminUpper
+}
+
+function shouldAttachProductionAreaHeader(url = '') {
+  return PRODUCTION_AREA_API_PREFIXES.some(prefix => url.includes(prefix))
+}
+
+function buildAreaHeader(areaIds = []) {
+  const ids = areaIds.filter(id => id > 0)
+  return ids.length > 0 ? ids.join(',') : '0'
+}
+
 // 本地 MES 接口：后端信封字段改为 PascalCase，统一转回页面沿用的 camelCase
 function normalizeApiBody(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -49,6 +70,10 @@ service.interceptors.request.use(
       Site: Site,
       Authorization: 'Bearer ' + token,
       "Accept-Language": lang
+    }
+    const requestUrl = config.url || ''
+    if (!isCloudApi(config) && !isAdminUser() && shouldAttachProductionAreaHeader(requestUrl)) {
+      obj1.Area = buildAreaHeader(store.state.orderMgmtAreaIds)
     }
     config.headers = Object.assign({}, obj1, config.headers)
     // config.headers.Authorization = 'Bearer ' + token

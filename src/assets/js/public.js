@@ -328,10 +328,20 @@ export function resMessage(message) {
     return ''
   }
 }
+const DATA_SCOPE_TYPE_AREA = 1
+const DATA_ENTITY_ORDER = 0
+const DATA_ENTITY_QUALITY = 1
+
+function isAdminUser(store) {
+  const userCode = store.state.UserCode || ''
+  return userCode === store.state.accountCodeAdmin
+    || userCode.toUpperCase() === store.state.accountCodeAdminUpper
+}
+
 export function getLoginSuccessInfo() {
   let doc = this
   return new Promise((resolve, reject) => {
-    Promise.all([getPermission(), getSystemSetting(), getAcl()])
+    Promise.all([getPermission(), getSystemSetting(), getAcl(), getDataPermission()])
       .then(([]) => {
         resolve()
       }
@@ -409,6 +419,43 @@ export function getLoginSuccessInfo() {
         })
       })
 
+    }
+    function getDataPermission() {
+      return new Promise((resolve1, reject1) => {
+        if (isAdminUser(doc.$store)) {
+          doc.$store.commit('setDataAreaPermission', {
+            orderMgmtAreaIds: [],
+            qualityMgmtAreaIds: [],
+          })
+          resolve1()
+          return
+        }
+        doc.$http.post('/api/SystemMgmt/GetDataPermissionByUserId?userId=' + doc.$store.state.UserId, '{}').then(res => {
+          if (res.status == 200) {
+            const rights = Array.isArray(res.data) ? res.data : []
+            const areaRights = rights.filter(r => r.DataScopeType === DATA_SCOPE_TYPE_AREA)
+            const orderMgmtAreaIds = [...new Set(
+              areaRights
+                .filter(r => r.DataEntityType === DATA_ENTITY_ORDER)
+                .map(r => r.DataScopeId)
+            )]
+            const qualityMgmtAreaIds = [...new Set(
+              areaRights
+                .filter(r => r.DataEntityType === DATA_ENTITY_QUALITY)
+                .map(r => r.DataScopeId)
+            )]
+            doc.$store.commit('setDataAreaPermission', {
+              orderMgmtAreaIds,
+              qualityMgmtAreaIds,
+            })
+            resolve1()
+          } else {
+            reject1(res)
+          }
+        }).catch(() => {
+          reject1()
+        })
+      })
     }
   })
 }

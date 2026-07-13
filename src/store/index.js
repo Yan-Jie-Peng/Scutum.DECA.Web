@@ -65,6 +65,8 @@ export default createStore({
     navType: localStorage.getItem('navType'),//菜单路由所属的大类
     SystemSettingArgs: localStorage.getItem('SystemSettingArgs') ? JSON.parse(localStorage.getItem('SystemSettingArgs')) : {},//系统设置项
     AclPermission: localStorage.getItem('AclPermission') ? JSON.parse(localStorage.getItem('AclPermission')) : "",//功能权限
+    orderMgmtAreaIds: localStorage.getItem('OrderMgmtAreaIds') ? JSON.parse(localStorage.getItem('OrderMgmtAreaIds')) : [],//生产数据域区域权限
+    qualityMgmtAreaIds: localStorage.getItem('QualityMgmtAreaIds') ? JSON.parse(localStorage.getItem('QualityMgmtAreaIds')) : [],//质量数据域区域权限
     EnterpriseCode: localStorage.getItem('EnterpriseCode') ? localStorage.getItem('EnterpriseCode') : "",
     statusFamenList: dictionary.statusFamenList,//组态-阀门状态的下拉
     statusList: dictionary.statusList,//组态-状态的下拉
@@ -289,6 +291,15 @@ export default createStore({
       localStorage.setItem('AclPermission', JSON.stringify(data))
       state.AclPermission = data
     },
+    //数据域区域权限
+    setDataAreaPermission(state, data) {
+      const orderMgmtAreaIds = data?.orderMgmtAreaIds || []
+      const qualityMgmtAreaIds = data?.qualityMgmtAreaIds || []
+      localStorage.setItem('OrderMgmtAreaIds', JSON.stringify(orderMgmtAreaIds))
+      localStorage.setItem('QualityMgmtAreaIds', JSON.stringify(qualityMgmtAreaIds))
+      state.orderMgmtAreaIds = orderMgmtAreaIds
+      state.qualityMgmtAreaIds = qualityMgmtAreaIds
+    },
     setEnterpriseCode(state, data) {
       localStorage.setItem('EnterpriseCode', data)
       state.EnterpriseCode = data
@@ -323,6 +334,10 @@ export default createStore({
       // state.defaultSiteCode = ""
       localStorage.setItem('AclPermission', "")
       state.AclPermission = ""
+      localStorage.setItem('OrderMgmtAreaIds', '[]')
+      localStorage.setItem('QualityMgmtAreaIds', '[]')
+      state.orderMgmtAreaIds = []
+      state.qualityMgmtAreaIds = []
       localStorage.setItem('UserId', "")
       state.UserId = ""
       localStorage.setItem('RoleName', "")

@@ -68,41 +68,49 @@
               <el-breadcrumb-item v-if="VisitorType">{{VisitorName }}</el-breadcrumb-item>
             </el-breadcrumb>
           </template>
-          <template #actions>
-            <el-button v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
-            <!-- <el-button type="primary" @click="toInitialize" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.初始化') }}</el-button> -->
-          </template>
         </SearchToolbar>
-        <!-- <div style="height:40px;line-height:40px;position: relative">
-          <el-breadcrumb :separator-icon="ArrowRight" style="line-height:40px">
-            <el-breadcrumb-item>{{ $t('UI.权限配置') }}</el-breadcrumb-item>
-            <el-breadcrumb-item v-if="VisitorType">{{ VisitorTypeName }}</el-breadcrumb-item>
-            <el-breadcrumb-item v-if="VisitorType">{{VisitorName }}</el-breadcrumb-item>
-          </el-breadcrumb>
-          <el-button style="position:absolute;right:90px;top:6px" v-if="clickItem.RoleName||clickItem.UserName" @click="saveEdit" :loading="loadingEdit" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
-          <el-button type="primary" @click="toInitialize" style="position:absolute;right:0;top:6px" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.初始化') }}</el-button>
-        </div> -->
-        <div style="margin-top: 10px;">
-          <!-- highlight-current-row  -->
-          <el-checkbox-group v-model="checkList">
-            <el-table :height="$store.state.maxTableHeight + 48" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading3" :span-method="objectSpanMethod">
-              <el-table-column :label="$t('UI.系统模块')" min-width="25%">
-                <template #default="{row,$index}">{{ row.SystemModuleName }}</template>
-              </el-table-column>
-              <el-table-column :label="$t('UI.系统功能')" min-width="25%">
-                <template #default="{row,$index}">{{ row.SystemFunctionName }}</template>
-              </el-table-column>
-              <el-table-column :label="$t('UI.权限配置')">
+        <el-tabs v-model="permissionTab" class="permission-tabs">
+          <el-tab-pane :label="$t('UI.功能权限')" name="function">
+            <div class="permission-tab-toolbar" v-if="hasVisitorSelected">
+              <el-button @click="saveFunctionPermission" :loading="loadingFunctionSave" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
+            </div>
+            <el-checkbox-group v-model="checkList">
+              <el-table :height="$store.state.maxTableHeight + 8" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading3" :span-method="objectSpanMethod">
+                <el-table-column :label="$t('UI.系统模块')" min-width="25%">
+                  <template #default="{row}">{{ row.SystemModuleName }}</template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.系统功能')" min-width="25%">
+                  <template #default="{row}">{{ row.SystemFunctionName }}</template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.权限配置')">
+                  <template #header>
+                    {{ $t('UI.全选/全不选') }} <el-tooltip :content="!switchBool?$t('UI.全选'):$t('UI.取消全选')" placement="top"><el-switch v-model="switchBool" @change="changeSwitch" v-if="hasVisitorSelected"></el-switch></el-tooltip>
+                  </template>
+                  <template #default="{row}">
+                    <el-checkbox :label="item.SystemRightId" v-for="item in row.SystemRight" :key="item.SystemRightId" :disabled="!hasVisitorSelected">{{item.SystemRightName}}</el-checkbox>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-checkbox-group>
+          </el-tab-pane>
+          <el-tab-pane v-if="VisitorType !== 'User'" :label="$t('UI.区域权限')" name="area">
+            <div class="permission-tab-toolbar" v-if="hasVisitorSelected && VisitorType === 'Role'">
+              <el-button @click="saveAreaPermission" :loading="loadingAreaSave" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
+            </div>
+            <el-table :height="$store.state.maxTableHeight + 8" :data="areaPermissionList" border header-cell-class-name="table-header" v-loading="loadingArea">
+              <el-table-column prop="AreaName" :label="$t('UI.区域')" min-width="40%"></el-table-column>
+              <el-table-column :label="$t('UI.权限配置')" min-width="60%">
                 <template #header>
-                  {{ $t('UI.全选/全不选') }} <el-tooltip :content="!switchBool?$t('UI.全选'):$t('UI.取消全选')" placement="top"><el-switch v-model="switchBool" @change="changeSwitch" v-if="clickItem.RoleName||clickItem.UserName"></el-switch></el-tooltip>
+                  {{ $t('UI.全选/全不选') }} <el-tooltip :content="!areaSwitchBool?$t('UI.全选'):$t('UI.取消全选')" placement="top"><el-switch v-model="areaSwitchBool" @change="changeAreaSwitch" v-if="hasVisitorSelected && VisitorType === 'Role'"></el-switch></el-tooltip>
                 </template>
-                <template #default="{row,$index}">
-                  <el-checkbox :label="item.SystemRightId" v-for="(item,index) in row.SystemRight" :key="item.SystemRightId">{{item.SystemRightName}}</el-checkbox>
+                <template #default="{ row }">
+                  <el-checkbox v-model="row.OrderMgmt" :disabled="!hasVisitorSelected || VisitorType !== 'Role'">{{ $t('UI.生产') }}</el-checkbox>
+                  <el-checkbox v-model="row.QualityMgmt" :disabled="!hasVisitorSelected || VisitorType !== 'Role'">{{ $t('UI.质量') }}</el-checkbox>
                 </template>
               </el-table-column>
             </el-table>
-          </el-checkbox-group>
-        </div>
+          </el-tab-pane>
+        </el-tabs>
       </el-main>
 
     </el-container>
@@ -161,17 +169,31 @@ export default {
       ],
       rowSpanArr: [],
       VisitorId: "",
-      loadingEdit: false,
+      loadingFunctionSave: false,
+      loadingArea: false,
+      loadingAreaSave: false,
+      permissionTab: 'function',
+      areaSwitchBool: false,
+      AreaList: [],
+      areaPermissionList: [],
+      rawDataRights: [],
+      DATA_SCOPE_TYPE_AREA: 1,
+      DATA_ENTITY_ORDER: 0,
+      DATA_ENTITY_QUALITY: 1,
       checkList: [],
       allRightList: []
     }
   },
   components: { UserList, RoleList },
+  computed: {
+    hasVisitorSelected() {
+      return !!(this.clickItem.RoleName || this.clickItem.UserName)
+    },
+  },
   mounted() {
     this.getRole()
     this.getUser()
-    // this.getSystemModule()
-    // this.getSystemFunction()
+    this.getAreaList()
     this.InitData()
   },
   methods: {
@@ -189,6 +211,43 @@ export default {
           this.checkList = []
         }
       })
+    },
+    changeAreaSwitch() {
+      this.$nextTick(function () {
+        this.areaPermissionList.forEach(row => {
+          row.OrderMgmt = this.areaSwitchBool
+          row.QualityMgmt = this.areaSwitchBool
+        })
+      })
+    },
+    getAreaList() {
+      const sortFilter = {
+        filterConditions: [{
+          FieldName: 'SiteId',
+          FieldValues: [this.$store.state.defaultSiteId],
+          Operator: 'Equals',
+        }],
+      }
+      return this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          this.AreaList = res.data.Collection || []
+          if (this.VisitorType === 'Role' && this.VisitorId) {
+            this.loadAreaPermission(this.VisitorId)
+          } else {
+            this.resetAreaPermissionList()
+          }
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
+    resetAreaPermissionList() {
+      this.areaPermissionList = this.AreaList.map(area => ({
+        AreaId: area.AreaId,
+        AreaName: area.AreaName,
+        OrderMgmt: false,
+        QualityMgmt: false,
+      }))
     },
     InitData() {
       Promise.all([this.getSystemModule(), this.getSystemFunction()])
@@ -311,6 +370,10 @@ export default {
             this.clickItem = {}
             this.checkList = []
             this.switchBool = false
+            this.areaSwitchBool = false
+            this.permissionTab = 'function'
+            this.rawDataRights = []
+            this.resetAreaPermissionList()
           } else {
             let str = this.resMessage(res)
             this.$message.error(str)
@@ -404,55 +467,121 @@ export default {
     toSet0(row, type, isClick) {
       this.VisitorType = type
       this.clickItem = row
-      let VisitorId;
+      const visitorId = type == 'Role' ? row.RoleId : row.UserId
+      this.VisitorId = visitorId
       if (type == 'Role') {
-        VisitorId = row.RoleId
+        this.VisitorTypeName = this.$t('UI.角色')
+        this.VisitorName = row.RoleName
       } else {
-        VisitorId = row.UserId
+        this.VisitorTypeName = this.$t('UI.用户')
+        this.VisitorName = row.UserName
+        this.permissionTab = 'function'
+        this.rawDataRights = []
+        this.resetAreaPermissionList()
       }
-      this.VisitorId = VisitorId
+      if (isClick == 'click') {
+        this.switchBool = false
+        this.areaSwitchBool = false
+      }
+      this.loadFunctionPermission(visitorId)
+      if (type == 'Role') {
+        this.loadAreaPermission(visitorId)
+      }
+    },
+    loadFunctionPermission(visitorId) {
       this.loading3 = true
-      this.$http.get("/api/SystemMgmt/GetSystemFunctionPermission?visitorType=" + this.VisitorType + "&visitorId=" + VisitorId).then(res => {
+      this.$http.get("/api/SystemMgmt/GetSystemFunctionPermission?visitorType=" + this.VisitorType + "&visitorId=" + visitorId).then(res => {
         this.loading3 = false
         if (res.status == 200) {
-          let result = res.data
-          if (type == 'Role') {
-            this.VisitorTypeName = this.$t('UI.角色')
-            this.VisitorName = this.clickItem.RoleName
-          } else {
-            this.VisitorTypeName = this.$t('UI.用户')
-            this.VisitorName = this.clickItem.UserName
-          }
-          if (isClick == 'click') {
-            this.switchBool = false
-          }
-          let arr = []
-          result.forEach(a => {
-            arr.push(a.AccessRightId)
-          })
-          this.checkList = arr
+          const result = res.data || []
+          this.checkList = result.map(a => a.AccessRightId)
+        } else {
+          this.$message.error(this.resMessage(res))
         }
       })
     },
-    saveEdit() {
-      this.loadingEdit = true
-      let arr = []
-      this.checkList.forEach(a => {
-        let obj = {
-          VisitorType: this.VisitorType,
-          VisitorId: this.VisitorId,
-          AccessRightId: a
+    loadAreaPermission(roleId) {
+      this.loadingArea = true
+      this.$http.post('/api/SystemMgmt/GetDataPermissionByRoleId?roleId=' + roleId, '{}').then(res => {
+        this.loadingArea = false
+        if (res.status != 200) {
+          this.$message.error(this.resMessage(res))
+          return
         }
-        arr.push(obj)
+        const rights = Array.isArray(res.data) ? res.data : []
+        this.rawDataRights = rights
+        const areaRights = rights.filter(r => r.DataScopeType === this.DATA_SCOPE_TYPE_AREA)
+        this.areaPermissionList = this.AreaList.map(area => {
+          const scopeId = area.AreaId
+          return {
+            AreaId: scopeId,
+            AreaName: area.AreaName,
+            OrderMgmt: areaRights.some(r => r.DataScopeId === scopeId && r.DataEntityType === this.DATA_ENTITY_ORDER),
+            QualityMgmt: areaRights.some(r => r.DataScopeId === scopeId && r.DataEntityType === this.DATA_ENTITY_QUALITY),
+          }
+        })
       })
+    },
+    saveFunctionPermission() {
+      this.loadingFunctionSave = true
+      const arr = this.checkList.map(a => ({
+        VisitorType: this.VisitorType,
+        VisitorId: this.VisitorId,
+        AccessRightId: a
+      }))
       this.$http.post("/api/SystemMgmt/SetSystemFunctionPermission?visitorType=" + this.VisitorType + "&visitorId=" + this.VisitorId, JSON.stringify(arr)).then(res => {
-        this.loadingEdit = false
+        this.loadingFunctionSave = false
         if (res.status == 200) {
           this.$message.success(this.$t('UI.保存成功'))
-          this.toSet0(this.clickItem, this.VisitorType)
+          this.loadFunctionPermission(this.VisitorId)
         } else {
-          let str = this.resMessage(res)
-          this.$message.error(str)
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
+    saveAreaPermission() {
+      if (this.VisitorType !== 'Role') {
+        return
+      }
+      const areaRights = []
+      this.areaPermissionList.forEach(row => {
+        if (row.OrderMgmt) {
+          areaRights.push({
+            Id: 0,
+            RoleId: this.VisitorId,
+            DataScopeType: this.DATA_SCOPE_TYPE_AREA,
+            DataScopeId: row.AreaId,
+            DataEntityType: this.DATA_ENTITY_ORDER,
+          })
+        }
+        if (row.QualityMgmt) {
+          areaRights.push({
+            Id: 0,
+            RoleId: this.VisitorId,
+            DataScopeType: this.DATA_SCOPE_TYPE_AREA,
+            DataScopeId: row.AreaId,
+            DataEntityType: this.DATA_ENTITY_QUALITY,
+          })
+        }
+      })
+      const otherRights = (this.rawDataRights || [])
+        .filter(r => r.DataScopeType !== this.DATA_SCOPE_TYPE_AREA)
+        .map(r => ({
+          Id: 0,
+          RoleId: this.VisitorId,
+          DataScopeType: r.DataScopeType,
+          DataScopeId: r.DataScopeId,
+          DataEntityType: r.DataEntityType,
+        }))
+      const payload = [...otherRights, ...areaRights]
+      this.loadingAreaSave = true
+      this.$http.post('/api/SystemMgmt/SetDataPermission?RoleId='+ this.VisitorId, JSON.stringify(payload)).then(res => {
+        this.loadingAreaSave = false
+        if (res.status == 200) {
+          this.$message.success(this.$t('UI.保存成功'))
+          this.loadAreaPermission(this.VisitorId)
+        } else {
+          this.$message.error(this.resMessage(res))
         }
       })
     },
@@ -564,5 +693,15 @@ export default {
   font-weight: bold;
   color: #000000;
   padding-left: 15px;
+}
+.permission-tabs {
+  margin-top: 10px;
+}
+.permission-tab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 10px;
 }
 </style>
