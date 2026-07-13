@@ -108,7 +108,7 @@
                 <el-button class="del" text @click="handleDelete('Operation')" :disabled="DisabledBtn(suffix+'Delete')" v-if="canEdit">{{ $t("UI.删除") }}</el-button>
               </div>
             </div>
-            <el-form ref="formDataO" :model="formDataO" label-width="120px" :style="{height:isAsgmt? 'calc(100% - 42px - 48px)':'calc(100% - 42px)','overflow-y': 'auto','overflow-x': 'hidden'}">
+            <el-form ref="formDataO" :model="formDataO" label-width="140px" :style="{height:isAsgmt? 'calc(100% - 42px - 48px)':'calc(100% - 42px)','overflow-y': 'auto','overflow-x': 'hidden'}">
               <el-col :span="24">
                 <el-form-item :label="$t('UI.名称') + ':'" prop="OperationName" class="form-item-required">
                   <el-input v-model="formDataO.OperationName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>

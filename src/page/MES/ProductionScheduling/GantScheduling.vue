@@ -187,7 +187,7 @@
   
               </div>
               <div class="sidebar-search" v-if="visibleWorkOrder">
-                <el-input :placeholder="$t('UI.工单号 | 产品')" v-model="searchInput0" clearable> </el-input>
+                <el-input placeholder="工单号 | 产品" v-model="searchInput0" clearable> </el-input>
                 <el-button class="btn-search" @click="GetUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
               </div>
               <div class="task-list auto-order-list" v-show="visibleWorkOrder" v-loading="loadingWorkOrder">
@@ -198,7 +198,7 @@
                       <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
                       <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
                       <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
-                      <div class="row plan-date-row">{{ $t('UI.计划日期') }}：{{ formatPlanDateRange(order) }}</div>
+                      <div class="row plan-date-row">{{ $t('UI.订单日期') }}：{{ formatPlanDateRange(order) }}</div>
                       <div class="process-grid">
                         <el-popover
                           v-for="(process,index) in order.WorkOrderUnscheduledList"
@@ -240,11 +240,11 @@
                               <span class="value">{{ getDHM(process.TeardownTime) }}</span>
                             </div>
                             <div class="process-popover-item process-popover-machines">
-                              <span class="label">{{ $t('UI.适用机台') }}</span>
+                              <span class="label">{{ $t('UI.适用生产中心') }}</span>
                               <div class="machine-list" v-if="getApplicableWorkCenterNames(process).length">
                                 <div class="machine-item" v-for="(name, machineIndex) in getApplicableWorkCenterNames(process)" :key="machineIndex">{{ name }}</div>
                               </div>
-                              <span class="value" v-else>{{ $t('UI.未指定工作中心') }}</span>
+                              <span class="value" v-else>{{ $t('UI.未设置') }}</span>
                             </div>
                           </div>
                         </el-popover>
@@ -281,7 +281,7 @@
                     <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
                     <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
                     <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
-                    <div class="row plan-date-row">{{ $t('UI.计划日期') }}：{{ formatPlanDateRange(order) }}</div>
+                    <div class="row plan-date-row">{{ $t('UI.订单日期') }}：{{ formatPlanDateRange(order) }}</div>
 
                     <div class="process-grid">
                       <el-popover
@@ -324,11 +324,11 @@
                             <span class="value">{{ getDHM(process.TeardownTime) }}</span>
                           </div>
                           <div class="process-popover-item process-popover-machines">
-                            <span class="label">{{ $t('UI.适用机台') }}</span>
+                            <span class="label">{{ $t('UI.适用生产中心') }}</span>
                             <div class="machine-list" v-if="getApplicableWorkCenterNames(process).length">
                               <div class="machine-item" v-for="(name, machineIndex) in getApplicableWorkCenterNames(process)" :key="machineIndex">{{ name }}</div>
                             </div>
-                            <span class="value" v-else>{{ $t('UI.未指定工作中心') }}</span>
+                            <span class="value" v-else>{{ $t('UI.未设置') }}</span>
                           </div>
                         </div>
                       </el-popover>
@@ -1677,7 +1677,7 @@
         if (this.$refs.ganttArea) {
           availableWidth = this.GantAreaWidth - this.lineNameWidth; // 减去左侧固定列宽
         } else {
-          availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 280 : 0) - this.lineNameWidth;
+          availableWidth = window.innerWidth - (this.sidebarMode !== '' ? 296 : 0) - this.lineNameWidth;
         }
         if (availableWidth > 0) {
           // 如果均分后小于 40px，强行锁定在 40px（此时允许出现系统滚动条）
@@ -2134,7 +2134,7 @@
         const isFromSidebar = this.dragState.source === 'sidebar';
 
         if (isFromSidebar && !this.isWorkCenterAllowed(this.dragState.item, lineId)) {
-          this.$message.warning('当前生产中心不匹配，无法排产');
+          this.$message.error('与工艺要求的不符，请重新指定');
           this.onDragEnd();
           return;
         }
@@ -4248,7 +4248,7 @@
   
   /* ================== 侧边栏及内部样式 ================== */
   .sidebar {
-    width: 280px;
+    width: 296px;
     background: #fff;
     border-left: 1px solid #e0e0e0;
     display: flex;
@@ -4304,16 +4304,20 @@
     line-height: 1.8;
   }
   .auto-order-card .process-grid {
-    border-top: 1px solid #d4d4d4;
-    border-bottom: 1px solid #d4d4d4;
+   
     margin-top: 8px;
   }
   .auto-order-card .grid-item {
     display: block;
     padding: 0;
-    border-bottom: 1px solid #d4d4d4;
     border-left: 1px solid #d4d4d4;
     border-right: 1px solid #d4d4d4;
+     border-top: 1px solid #d4d4d4;
+    box-sizing: border-box;
+  }
+  .auto-order-card .grid-item:last-child {
+    border-bottom: 1px solid #d4d4d4;
+
   }
   .auto-order-card .process-popover-wrap {
     display: block;
@@ -4343,9 +4347,6 @@
     font-weight: bold;
     color: #333;
   }
-  .process-qty {
-    color: #409eff;
-  }
   .draggable-item:hover .process-name,
   .draggable-item:hover .process-qty {
     color: #fff;
@@ -4369,8 +4370,9 @@
     transition: background 0.2s;
   }
   .draggable-item:hover {
-    background: var(--color-theme1, #445ff7);
+    background:var(--color-status-orange);
     color: #fff;
+    border-color: var(--color-status-orange);
   }
   .draggable-item:active {
     cursor: grabbing;
@@ -4386,7 +4388,7 @@
     align-items: center;
     border-top: 1px solid #eee;
     border-bottom: 1px solid #eee;
-    background: #fafafa;
+    background: #f1f1f1;
   }
   .section-title .title-left {
     display: flex;
@@ -4806,6 +4808,7 @@
   .process-detail-popover .process-popover-item .label {
     display: block;
     color: #606266;
+    font-weight: bold;
     margin-bottom: 2px;
   }
   .process-detail-popover .process-popover-item .value {

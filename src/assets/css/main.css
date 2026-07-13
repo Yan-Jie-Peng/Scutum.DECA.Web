@@ -9,7 +9,9 @@ body,
 .wrapper {
     width: 100%;
     height: 100%;
-    /* overflow: hidden; */
+}
+body{
+  overflow-y: hidden;
 }
 :root {
   --color-theme1: #409eff;
