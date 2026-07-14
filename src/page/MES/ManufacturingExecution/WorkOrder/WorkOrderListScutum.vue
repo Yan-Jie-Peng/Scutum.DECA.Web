@@ -173,7 +173,7 @@
       </el-table>
 
     </div>
-    <div class="pagination">
+    <div class="pagination" v-if="!embedMode">
       <el-pagination @size-change=" handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount">
       </el-pagination>
     </div>
@@ -1189,7 +1189,10 @@ export default {
       //查询条件
       var sortFilter = {
         sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" }, { FieldName: "WorkCenterName", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" },],
-        pageCondition: {
+      }
+      // 独立工单页保留分页；展开嵌入查该订单全部工单
+      if (!this.embedMode) {
+        sortFilter.pageCondition = {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }

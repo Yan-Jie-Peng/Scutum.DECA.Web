@@ -1899,7 +1899,7 @@
           case this.$t('UI.时'):
             while (current.isSameOrBefore(end, 'hour')) {
               const dateKey = current.format('YYYY-MM-DD')
-              bottomCols.push({ label: current.format('HH:00'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'hour').valueOf(), parentLabel: dateKey, isToday: dateKey === todayStr, isWorkDay: this.getIsWorkDay(dateKey) });
+              bottomCols.push({ label: current.format('HH'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'hour').valueOf(), parentLabel: dateKey, isToday: dateKey === todayStr, isWorkDay: this.getIsWorkDay(dateKey) });
               current.add(1, 'hour');
             }
             break;

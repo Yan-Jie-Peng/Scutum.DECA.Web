@@ -67,14 +67,13 @@
           <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px" />
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" />
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
-          <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
-          <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion"  />
           <el-table-column :label="$t('UI.完工数量')" prop="CpltQty" width="90">
             <template #default="{row}">
               <span v-if="isProdCpltQtyClickable(row.CpltQty)" class="prod-cplt-qty-link" @click="openProdCpltList(row)">{{ row.CpltQty }}</span>
               <span v-else>{{ row.CpltQty }}</span>
             </template>
           </el-table-column>
+          <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
           <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
           <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
           <el-table-column prop="CreatedByName" :label="$t('UI.制单人')" width="100" show-overflow-tooltip />
