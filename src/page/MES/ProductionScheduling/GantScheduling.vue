@@ -195,6 +195,7 @@
                   <div class="auto-order-card" v-if="order.WorkOrderUnscheduledList[0]&& !isItemScheduled(order.WorkOrderUnscheduledList[0], order) ">
                     <div class="card-header">{{ $t('UI.工单号') }}: {{ order.WorkOrderNo }}</div>
                     <div class="card-body">
+                      <div class="row">{{ $t('UI.订单号') }}：{{ order.MfgOrderNo || '-' }}</div>
                       <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
                       <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
                       <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
@@ -563,13 +564,15 @@
                 </el-select>
               </div>
               <div class="input-row">
-                <label>{{ $t('UI.排产数量') }}</label>
+                <span>{{ $t('UI.排产数量') }}</span>
                 <el-input-number :min="0" :max="pendingInsertData.UnscheduledQty" :controls="false" class="qty-input" v-model="pendingInsertData.inputQty" @change="changeUnscheduledQty"></el-input-number>
               </div>
             </template>
             <!-- 是待排工单的排产 -->
             <template v-else>
+              <div class="info-row"><span>{{ $t('UI.订单号') }}</span> {{ pendingInsertData.order?.MfgOrderNo || pendingInsertData.process?.MfgOrderNo || '-' }}</div>
               <div class="info-row"><span>{{ $t('UI.工单号') }}</span> {{ pendingInsertData.WorkOrderNo }}</div>
+              <div class="info-row"><span>{{ $t('UI.计划时间') }}</span> {{ formatInsertPlanTime(pendingInsertData) }}</div>
               <div class="info-row"><span>{{ $t('UI.工序') }}</span> {{ pendingInsertData.process?.OperationName }}</div>
               <div class="info-row"><span>{{ $t('UI.产品名称') }}</span> {{ pendingInsertData.process?.ProductName }}</div>
               <div class="info-row"><span>{{ $t('UI.产品规格') }}</span> {{ pendingInsertData.process?.ProductModelNo }}</div>
@@ -1188,6 +1191,15 @@
         }
         if (order.WorkOrderDate) {
           return this.$moment(order.WorkOrderDate).format('YYYY-MM-DD');
+        }
+        return '-';
+      },
+      formatInsertPlanTime(data) {
+        if (!data) return '-';
+        const start = data.order?.PlanStartAt || data.process?.PlanStartAt;
+        const end = data.order?.PlanEndAt || data.process?.PlanEndAt;
+        if (start && end) {
+          return this.$moment(start).format('YYYY-MM-DD HH:mm') + ' ~ ' + this.$moment(end).format('YYYY-MM-DD HH:mm');
         }
         return '-';
       },
@@ -4648,7 +4660,6 @@
     align-items: center;
     justify-content: space-between;
     margin-top: 15px;
-    font-weight: bold;
   }
   .qty-input {
     width: 150px;
