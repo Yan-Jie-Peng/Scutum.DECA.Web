@@ -69,10 +69,10 @@
           <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
           <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
           <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion"  />
-          <el-table-column :label="$t('UI.完工数量')" prop="ProdCpltQty" width="90">
+          <el-table-column :label="$t('UI.完工数量')" prop="CpltQty" width="90">
             <template #default="{row}">
-              <span v-if="isProdCpltQtyClickable(row.ProdCpltQty)" class="prod-cplt-qty-link" @click="openProdCpltList(row)">{{ row.ProdCpltQty }}</span>
-              <span v-else>{{ row.ProdCpltQty }}</span>
+              <span v-if="isProdCpltQtyClickable(row.CpltQty)" class="prod-cplt-qty-link" @click="openProdCpltList(row)">{{ row.CpltQty }}</span>
+              <span v-else>{{ row.CpltQty }}</span>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
@@ -237,7 +237,7 @@ export default {
         ProductId: '',
         MfgOrderTypeId: '',
         MfgOrderNo: '',
-        DataRangeList: [today, today],
+        DataRangeList: null,
       },
       expandRowKeys: [],
       expandState: {
@@ -359,7 +359,7 @@ export default {
         ProductId: '',
         MfgOrderTypeId: '',
         MfgOrderNo: '',
-        DataRangeList: [today, today],
+        DataRangeList: null,
       };
       this.CheckList = ['2'];
       this.refreshSearch();
@@ -417,29 +417,29 @@ export default {
       this.orderList.forEach(order => {
         order.ProdCpltQty = order.ProdCpltQty ?? '';
       });
-      const tasks = this.orderList.map(order => {
-        return this.fetchProdCpltQtySum(order.MfgOrderId).then(sum => {
-          order.ProdCpltQty = sum;
-        });
-      });
-      Promise.all(tasks);
+      // const tasks = this.orderList.map(order => {
+      //   return this.fetchProdCpltQtySum(order.MfgOrderId).then(sum => {
+      //     order.ProdCpltQty = sum;
+      //   });
+      // });
+      // Promise.all(tasks);
     },
-    fetchProdCpltQtySum(mfgOrderId) {
-      const sortFilter = {
-        sortConditions: [{ FieldName: 'ProdCpltOrderDate', Operator: 'DESC' }],
-        pageCondition: { PageIndex: 1, PageSize: 500 },
-        filterConditions: [
-          { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
-        ],
-      };
-      return this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          const list = res.data.Collection || [];
-          return list.reduce((sum, item) => sum + (Number(item.Qty) || 0), 0);
-        }
-        return 0;
-      }).catch(() => 0);
-    },
+    // fetchProdCpltQtySum(mfgOrderId) {
+    //   const sortFilter = {
+    //     sortConditions: [{ FieldName: 'ProdCpltOrderDate', Operator: 'DESC' }],
+    //     pageCondition: { PageIndex: 1, PageSize: 500 },
+    //     filterConditions: [
+    //       { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
+    //     ],
+    //   };
+    //   return this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then(res => {
+    //     if (res.status == 200) {
+    //       const list = res.data.Collection || [];
+    //       return list.reduce((sum, item) => sum + (Number(item.Qty) || 0), 0);
+    //     }
+    //     return 0;
+    //   }).catch(() => 0);
+    // },
     handleSizeChange(val) {
       this.searchData.PageSize = val;
       this.searchData.PageIndex = 1;

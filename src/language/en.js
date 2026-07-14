@@ -1378,6 +1378,8 @@ const en = {
     "报产数量已超过工单数量，是否仍继续提交？": "Reported quantity exceeds the work order quantity. Continue submitting?",
     "已确认完工": "Finish confirmed",
     "待确认完工": "Pending finish",
+    "报工合格数量": "Reported good qty",
+    "报工不合格数量": "Reported scrap qty",
     "待生产": "Pending",
     "已挂起": "Paused",
     "已完成": "Done",

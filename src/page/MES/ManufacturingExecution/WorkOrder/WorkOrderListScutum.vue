@@ -75,16 +75,28 @@
         </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty">
         </el-table-column>
-        <el-table-column :label="$t('UI.已确认完工')" prop="ReviewedCpltQty" width="100">
+        <el-table-column :label="$t('UI.报工合格数量')" prop="CpltQty" width="130">
           <template #default="{row}">
-            <span v-if="isCpltQtyClickable(row.ReviewedCpltQty)" class="cplt-qty-link" @click="openCpltList(row, '200')">{{ row.ReviewedCpltQty }}</span>
-            <span v-else>{{ row.ReviewedCpltQty }}</span>
+            <span
+              v-if="isCpltQtyClickable(row.CpltQty) || isCpltQtyClickable(row.UnReviewedCpltQty)"
+              class="cplt-qty-link"
+              @click="openCpltList(row, 'good')">
+              {{ displayQty(row.CpltQty) }}
+              <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltQty }})</span>
+            </span>
+            <span v-else>{{ displayQty(row.CpltQty) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.待确认完工')" prop="UnReviewedCpltQty" width="100">
+        <el-table-column :label="$t('UI.报工不合格数量')" prop="CpltBadQty" width="140">
           <template #default="{row}">
-            <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-link" @click="openCpltList(row, '100')">{{ row.UnReviewedCpltQty }}</span>
-            <span v-else>{{ row.UnReviewedCpltQty }}</span>
+            <span
+              v-if="isCpltQtyClickable(row.CpltBadQty) || isCpltQtyClickable(row.UnReviewedCpltBadQty)"
+              class="cplt-qty-link"
+              @click="openCpltList(row, 'bad')">
+              {{ displayQty(row.CpltBadQty) }}
+              <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltBadQty }})</span>
+            </span>
+            <span v-else>{{ displayQty(row.CpltBadQty) }}</span>
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
@@ -175,12 +187,12 @@
         </el-table-column>
         <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM">
         </el-table-column>
-        <!-- <el-table-column prop="WorkCpltOrderStatus" :label="$t('UI.状态')">
+        <el-table-column :label="$t('UI.状态')" width="90">
           <template #default="{row}">
-            <div v-show="row.WorkCpltOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
-            <div v-show="row.WorkCpltOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+            <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+            <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
           </template>
-        </el-table-column> -->
+        </el-table-column>
         <el-table-column prop="Qty" :label="$t('UI.合格数量')">
         </el-table-column>
         <el-table-column prop="BadQty" :label="$t('UI.不合格数量')">
@@ -397,12 +409,16 @@ export default {
     isCpltQtyClickable(qty) {
       return qty !== null && qty !== undefined && qty !== '' && Number(qty) > 0
     },
-    openCpltList(row, status) {
+    displayQty(qty) {
+      if (qty === null || qty === undefined || qty === '') return 0
+      return qty
+    },
+    openCpltList(row, type) {
       this.cpltListWorkOrder = row
-      this.cpltListStatus = status
-      this.cpltListTitle = status == '100'
-        ? row.WorkOrderNo + ' - ' + this.$t('UI.待确认完工')
-        : row.WorkOrderNo + ' - ' + this.$t('UI.已确认完工')
+      this.cpltListStatus = type
+      this.cpltListTitle = type === 'bad'
+        ? row.WorkOrderNo + ' - ' + this.$t('UI.报工不合格数量')
+        : row.WorkOrderNo + ' - ' + this.$t('UI.报工合格数量')
       this.cpltListVisible = true
       this.getCpltListData()
     },
@@ -410,12 +426,17 @@ export default {
       if (!this.cpltListWorkOrder) {
         return
       }
+      var filters = [
+        { FieldName: 'WorkOrderId', FieldValues: [this.cpltListWorkOrder.WorkOrderId], Operator: 'Equals' },
+      ]
+      if (this.cpltListStatus === 'bad') {
+        filters.push({ FieldName: 'BadQty', FieldValues: [0], Operator: 'IsGreaterThan' })
+      } else {
+        filters.push({ FieldName: 'Qty', FieldValues: [0], Operator: 'IsGreaterThan' })
+      }
       var sortFilter = {
         sortConditions: [{ FieldName: 'WorkCpltOrderDate', Operator: 'DESC' }],
-        filterConditions: [
-          { FieldName: 'WorkOrderId', FieldValues: [this.cpltListWorkOrder.WorkOrderId], Operator: 'Equals' },
-          // { FieldName: 'WorkCpltOrderStatus', FieldValues: [this.cpltListStatus], Operator: 'Equals' },
-        ]
+        filterConditions: filters
       }
       this.cpltListLoading = true
       this.$http.post('/api/OrderMgmt/GetWorkCpltOrderList', JSON.stringify(sortFilter)).then(res => {
@@ -1276,6 +1297,10 @@ export default {
   color: var(--color-theme2, #445ff7);
   cursor: pointer;
   text-decoration: underline;
+}
+.cplt-qty-pending {
+  color: #e6a23c;
+  margin-left: 2px;
 }
 </style>
 

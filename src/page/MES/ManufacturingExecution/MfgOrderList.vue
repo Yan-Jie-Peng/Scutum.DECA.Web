@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
-      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :cell-class-name="routingVersionCellClass" v-loading="loading">
+      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading">
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -31,7 +31,7 @@
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
-        <el-table-column :label="$t('UI.报工数量')" prop="CpltQty" width="90"> </el-table-column>
+        <el-table-column :label="$t('UI.完工数量')" prop="CpltQty" width="90"> </el-table-column>
         <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
         <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion" > </el-table-column>
 
@@ -204,9 +204,9 @@ export default {
     hasRoutingVersion(row) {
       return row.RoutingVersion != null && String(row.RoutingVersion).trim() !== '';
     },
-    routingVersionCellClass({ row, column }) {
-      if (column.property === 'RoutingVersion' && !this.hasRoutingVersion(row)) {
-        return 'routing-version-empty-cell';
+    routingEmptyRowClass({ row }) {
+      if (!this.hasRoutingVersion(row)) {
+        return 'routing-version-empty-row';
       }
       return '';
     },
@@ -293,9 +293,14 @@ export default {
 }
 </script>
 <style scoped>
-:deep(.routing-version-empty-cell) {
-  background-color: #fef0f0 !important;
-  color: #f56c6c;
+:deep(.routing-version-empty-row) {
+  --el-table-tr-bg-color: #fd9b9b;
+}
+:deep(.routing-version-empty-row td.el-table__cell) {
+  background-color: #fd9b9b !important;
+}
+:deep(.el-table__body tr.routing-version-empty-row.current-row > td.el-table__cell) {
+  background-color: #fd9b9b !important;
 }
 </style>
 

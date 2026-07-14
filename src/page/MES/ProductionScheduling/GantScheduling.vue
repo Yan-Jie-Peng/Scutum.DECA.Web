@@ -444,6 +444,10 @@
         </div>
         <div class="tooltip-body">
           <div class="tip-row">
+            <span>{{ $t('UI.订单号') }}</span>
+            <span class="tip-value">{{ hoveredTask.originalData?.MfgOrderNo || '-' }}</span>
+          </div>
+          <div class="tip-row">
             <span>{{ $t('UI.产品编码') }}</span>
             <span class="tip-value">{{ hoveredTask.originalData?.ProductCode || '-' }}</span>
           </div>
