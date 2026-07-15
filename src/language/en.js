@@ -1342,6 +1342,7 @@ const en = {
     "确定清空吗？": "Clear all data?",
     "清空成功": "Cleared",
     "制造订单": "Manufacturing order",
+    "生产计划": "Production plan",
     "等待中": "Waiting",
     "已下达": "Ready",
     "备料": "Prepared",
