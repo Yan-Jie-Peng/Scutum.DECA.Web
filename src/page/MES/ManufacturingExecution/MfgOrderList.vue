@@ -1,7 +1,7 @@
 <template>
   <div style="height:100%">
     <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
-      <el-table :height="$store.state.maxTableHeight" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading">
+      <el-table :height="$store.state.maxTableHeight" row-key="MfgOrderId" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading">
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
