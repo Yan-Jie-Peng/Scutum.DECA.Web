@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="!formOnly" :class="embedMode ? 'embed-work-order-panel' : 'container'">
-      <SearchToolbar v-if="!embedMode" :title="$t('UI.生产工单')" v-model:quickValue="searchData.QuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar v-if="!embedMode" :title="mgmtMode ? $t('UI.工单管理') : $t('UI.生产工单')" v-model:quickValue="searchData.QuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -12,35 +12,26 @@
               <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
-          <!-- <div class="t-search-out1">
-            <el-input v-model="searchData.WorkOrderNo" :placeholder="$t('UI.工单号')" clearable />
-          </div>
-          <div class="t-search-out1">
-            <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
-          </div> -->
-          <!-- <div class="t-search-out1" style="min-width:110px">
-            <el-select style="width:110px" v-model="searchData.AreaId" filterable clearable :placeholder="$t('UI.区域')" @change="searchData.WorkCenterId=''">
-              <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"> </el-option>
-            </el-select>
-          </div> -->
-          <div class="t-search-out1" style="min-width:110px">
-            <!-- <el-select v-model="searchData.WorkCenterId" filterable clearable :placeholder="$t('UI.生产中心')" style="width:110px">
-              <el-option v-for="item in filterWorkCenterSearch()" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName"> </el-option>
-            </el-select> -->
-            <el-input v-model="searchData.WorkCenterName" :placeholder="$t('UI.生产中心')" clearable />
-          </div>
           <div class="t-search-out1" style="width:120px">
             <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
           </div>
-          <div class="t-search-out1" style="min-width:110px">
-            <el-input v-model="searchData.OperationName" :placeholder="$t('UI.工序')" clearable />
+          <div class="t-search-out1" v-if="mgmtMode">
+            <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
           </div>
+          <template v-if="!mgmtMode">
+            <div class="t-search-out1" style="min-width:110px">
+              <el-input v-model="searchData.WorkCenterName" :placeholder="$t('UI.生产中心')" clearable />
+            </div>
+            <div class="t-search-out1" style="min-width:110px">
+              <el-input v-model="searchData.OperationName" :placeholder="$t('UI.工序')" clearable />
+            </div>
+          </template>
           <div class="t-search-out1">
             <el-date-picker style="width:230px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')">
             </el-date-picker>
           </div>
         </template>
-        <template #actions>
+        <template #actions v-if="!mgmtMode">
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
           <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
@@ -58,8 +49,32 @@
         <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
         <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
       </div>
+      <el-tabs v-if="mgmtMode && AreaList.length > 0" v-model="mgmtActiveAreaId" @tab-change="onMgmtAreaTabChange">
+        <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
+      </el-tabs>
       <div>
-        <WorkOrderList :WorkOrderTypeList="WorkOrderTypeList" :WorkCenterList="WorkCenterList" :AreaList="AreaList" :type="CheckList" :embed-mode="embedMode" :fixed-mfg-order-id="embedMode ? fixedMfgOrderId : ''" :table-max-height="embedMode ? embedTableMaxHeight : 0" v-if="tabClicks.indexOf('0')>-1" @handleEdit0="handleEdit" @handleSplit0="handleSplit" @show0="handleShow" :searchData0="searchData" :inputSearch0="inputSearch" ref="list0" @updateList="toUpdateList" @BindEquip0="BindEquip" @changeMoldRow0="changeMoldRow" @BindEquipAndMold0="BindEquipAndMold" @CpltOrder0="CpltOrder"></WorkOrderList>
+        <WorkOrderList
+          :WorkOrderTypeList="WorkOrderTypeList"
+          :WorkCenterList="WorkCenterList"
+          :AreaList="AreaList"
+          :type="CheckList"
+          :embed-mode="embedMode"
+          :fixed-mfg-order-id="embedMode ? fixedMfgOrderId : ''"
+          :table-max-height="listTableMaxHeight"
+          :show-cplt-expand="mgmtMode"
+          v-if="tabClicks.indexOf('0')>-1 && (!mgmtMode || mgmtActiveAreaId)"
+          @handleEdit0="handleEdit"
+          @handleSplit0="handleSplit"
+          @show0="handleShow"
+          :searchData0="searchData"
+          :inputSearch0="inputSearch"
+          ref="list0"
+          @updateList="toUpdateList"
+          @BindEquip0="BindEquip"
+          @changeMoldRow0="changeMoldRow"
+          @BindEquipAndMold0="BindEquipAndMold"
+          @CpltOrder0="CpltOrder"
+        />
       </div>
     </div>
     <!-- 编辑弹出框 -->
@@ -300,9 +315,14 @@ export default {
       type: Boolean,
       default: false,
     },
+    mgmtMode: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
+      mgmtActiveAreaId: '',
       activeNameSplit: false,
       exportExcelLoading: false,
       uploadExcelLoading: false,
@@ -499,7 +519,17 @@ export default {
   created() {
     this.$bus.$on("refreshWorkOrderPlanScheduling", this.updateMOList)
   },
-  computed: {},
+  computed: {
+    listTableMaxHeight() {
+      if (this.embedMode) {
+        return this.embedTableMaxHeight
+      }
+      if (this.mgmtMode && this.AreaList.length > 0) {
+        return this.$store.state.maxTableHeight - 54
+      }
+      return 0
+    },
+  },
   watch: {
   },
   async mounted() {
@@ -507,7 +537,16 @@ export default {
     this.InitWorkCenterList(); //生产中心
     this.getWorkOrderTypes()
     await this.InitAreaList()
-    if (this.embedMode) {
+    if (this.mgmtMode) {
+      if (this.AreaList.length > 0) {
+        this.mgmtActiveAreaId = String(this.AreaList[0].AreaId)
+        this.searchData.AreaId = this.mgmtActiveAreaId
+      }
+      await this.$nextTick()
+      if (this.mgmtActiveAreaId && this.$refs.list0) {
+        this.$refs.list0.getData()
+      }
+    } else if (this.embedMode) {
       await this.$nextTick()
       this.$refs.list0 && this.$refs.list0.getData();
     } else if (!this.formOnly) {
@@ -1006,15 +1045,25 @@ export default {
       this.searchData.QuickKeyword = "";
       this.refreshSearch();
     },
+    onMgmtAreaTabChange() {
+      this.searchData.AreaId = this.mgmtActiveAreaId
+      this.searchData.PageIndex = 1
+      this.refreshSearch()
+    },
     handleQuickBlurSearch() {
       this.searchData.ProductId = "";
-      this.searchData.AreaId = "";
       this.searchData.WorkCenterId = "";
+      this.searchData.WorkCenterName = "";
       this.searchData.OperationName = "";
       this.searchData.WorkOrderNo = "";
       this.searchData.MfgOrderNo = "";
       this.searchData.DataRangeList = [];
-      this.checkList = [];
+      if (this.mgmtMode) {
+        this.searchData.AreaId = this.mgmtActiveAreaId || "";
+      } else {
+        this.searchData.AreaId = "";
+      }
+      this.CheckList = [];
       this.refreshSearch();
     },
     //重置
@@ -1024,15 +1073,16 @@ export default {
         PageIndex: 1,
         PageSize: 50,
         ProductId: "",
-        AreaId: "",
+        AreaId: this.mgmtMode ? (this.mgmtActiveAreaId || "") : "",
         WorkCenterId: "",
+        WorkCenterName: "",
         OperationName: "",
         WorkOrderNo: "",
         MfgOrderNo: "",
         // DataRangeList: [dataStart, dataEnd],
         DataRangeList: [],
       };
-      this.checkList = ["210", "100", "200", "220"];
+      this.CheckList = ["210", "100", "200", "220", "400"];
       this.refreshSearch();
     },
     async submitImport(excelData) {
@@ -1498,10 +1548,12 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = res.data.Collection;
+            doc.AreaList = res.data.Collection || [];
+            resolve()
+          } else {
             resolve()
           }
-        });
+        }).catch(() => resolve());
       })
 
     },

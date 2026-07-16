@@ -2,9 +2,57 @@
   <div :style="embedMode ? {} : { height: '100%' }">
     <div class="table-main" :style="embedMode ? {} : { height: listTableHeight + 'px' }">
       <!-- :row-style="EquipStyle" -->
-      <el-table class="el-table" :height="embedMode ? undefined : listTableHeight" :max-height="embedMode ? listTableHeight : undefined" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey">
+      <el-table class="el-table" :height="embedMode ? undefined : listTableHeight" :max-height="embedMode ? listTableHeight : undefined" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey" :expand-row-keys="expandRowKeys" @expand-change="onExpandChange">
         <!-- <el-table-column type="selection" :reserve-selection="true" fixed="left">
         </el-table-column> -->
+        <el-table-column v-if="showCpltExpand" type="expand" width="40">
+          <template #default="{ row }">
+            <div class="expand-cplt-panel" v-loading="getExpandLoading(row.WorkOrderId)">
+              <el-table
+                :data="getExpandList(row.WorkOrderId)"
+                border
+                size="small"
+                max-height="280"
+                style="width: 1300px"
+                header-cell-class-name="table-header"
+                row-key="WorkCpltOrderId"
+              >
+                <el-table-column :label="$t('UI.序号')" width="55">
+                  <template #default="{ $index }">{{ $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" />
+                <el-table-column :label="$t('UI.状态')" width="90">
+                  <template #default="{ row: item }">
+                    <div v-if="item.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+                    <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="Qty" :label="$t('UI.合格数量')" width="90" />
+                <el-table-column prop="BadQty" :label="$t('UI.不合格数量')" width="100" />
+                <el-table-column prop="CreatedByName" :label="$t('UI.操作人')" width="100" />
+                <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150" />
+                <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" />
+                <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
+                <el-table-column prop="Memo" :label="$t('UI.备注')" />
+                <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
+                  <template #default="{ row: item, $index }">
+                    <el-tooltip placement="left" effect="light">
+                      <template #content>
+                        <el-button text class="main-operation-button" v-show="editCpltVisiable(item)" @click="editCpltOrder($index, item, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Edit')">{{ $t('UI.编辑') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="deleteCpltVisiable(item)" @click="deleteCpltOrder($index, item, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Delete')">{{ $t('UI.删除') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="checkCpltVisiable(item)" @click="checkCpltOrder($index, item, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Audit')">{{ $t('UI.审核') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(item)" @click="uncheckCpltOrder($index, item, row)" :disabled="DisabledBtn('WOM.WorkCpltOrder.Audit')">{{ $t('UI.撤审') }}</el-button>
+                      </template>
+                      <div class="table-set-btn">
+                        <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
+                      </div>
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -79,8 +127,7 @@
           <template #default="{row}">
             <span
               v-if="isCpltQtyClickable(row.CpltQty) || isCpltQtyClickable(row.UnReviewedCpltQty)"
-              class="cplt-qty-link"
-              @click="openCpltList(row, 'good')">
+             >
               {{ displayQty(row.CpltQty) }}
               <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltQty }})</span>
             </span>
@@ -91,8 +138,8 @@
           <template #default="{row}">
             <span
               v-if="isCpltQtyClickable(row.CpltBadQty) || isCpltQtyClickable(row.UnReviewedCpltBadQty)"
-              class="cplt-qty-link"
-              @click="openCpltList(row, 'bad')">
+           
+             >
               {{ displayQty(row.CpltBadQty) }}
               <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltBadQty }})</span>
             </span>
@@ -358,6 +405,8 @@ export default {
       visibleCpltOrder: false,
       cpltEditLoading: false,
       formDataCpltOrder: {},
+      expandRowKeys: [],
+      expandCache: {},
       ruleFormCpltOrder: {
         WorkOrderNo: [
           { required: true, message: this.$t('UI.请选择工单'), trigger: 'change' }
@@ -393,6 +442,10 @@ export default {
       type: Number,
       default: 0,
     },
+    showCpltExpand: {
+      type: Boolean,
+      default: false,
+    },
   },
   created() { },
   computed: {
@@ -406,6 +459,70 @@ export default {
   mounted() {
   },
   methods: {
+    onExpandChange(row, expandedRows) {
+      if (!this.showCpltExpand) return
+      this.expandRowKeys = expandedRows.map(r => r.WorkOrderId)
+      const opened = expandedRows.some(r => r.WorkOrderId === row.WorkOrderId)
+      if (opened) {
+        this.loadExpandCpltList(row.WorkOrderId)
+      }
+    },
+    ensureExpandCache(workOrderId) {
+      if (!this.expandCache[workOrderId]) {
+        this.expandCache = {
+          ...this.expandCache,
+          [workOrderId]: { list: [], loading: false },
+        }
+      }
+      return this.expandCache[workOrderId]
+    },
+    setExpandCache(workOrderId, patch) {
+      const prev = this.ensureExpandCache(workOrderId)
+      this.expandCache = {
+        ...this.expandCache,
+        [workOrderId]: { ...prev, ...patch },
+      }
+    },
+    getExpandList(workOrderId) {
+      return (this.expandCache[workOrderId] && this.expandCache[workOrderId].list) || []
+    },
+    getExpandLoading(workOrderId) {
+      return !!(this.expandCache[workOrderId] && this.expandCache[workOrderId].loading)
+    },
+    loadExpandCpltList(workOrderId) {
+      if (!workOrderId) return
+      this.setExpandCache(workOrderId, { loading: true })
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'WorkCpltOrderDate', Operator: 'DESC' }],
+        filterConditions: [
+          { FieldName: 'WorkOrderId', FieldValues: [workOrderId], Operator: 'Equals' },
+        ],
+      }
+      this.$http.post('/api/OrderMgmt/GetWorkCpltOrderList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          this.setExpandCache(workOrderId, {
+            loading: false,
+            list: (res.data && res.data.Collection) || [],
+          })
+        } else {
+          this.setExpandCache(workOrderId, { loading: false })
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.setExpandCache(workOrderId, { loading: false })
+      })
+    },
+    refreshCpltViews(parentRow) {
+      if (this.cpltListVisible) {
+        this.getCpltListData()
+      }
+      const workOrderId = (parentRow && parentRow.WorkOrderId)
+        || (this.cpltListWorkOrder && this.cpltListWorkOrder.WorkOrderId)
+      if (workOrderId && this.showCpltExpand) {
+        this.loadExpandCpltList(workOrderId)
+      }
+      this.InitData()
+    },
     isCpltQtyClickable(qty) {
       return qty !== null && qty !== undefined && qty !== '' && Number(qty) > 0
     },
@@ -463,11 +580,12 @@ export default {
     deleteCpltVisiable(row) {
       return !row.ReviewedBy
     },
-    editCpltOrder(index, row) {
-      var wo = this.cpltListWorkOrder
+    editCpltOrder(index, row, parentRow) {
+      var wo = parentRow || this.cpltListWorkOrder
       if (!wo) {
         return
       }
+      this.cpltListWorkOrder = wo
       this.visibleCpltOrder = true
       this.cpltEditLoading = false
       this.$nextTick(() => {
@@ -491,14 +609,16 @@ export default {
         }
       })
     },
-    deleteCpltOrder(index, row) {
+    deleteCpltOrder(index, row, parentRow) {
       var doc = this
+      if (parentRow) {
+        doc.cpltListWorkOrder = parentRow
+      }
       doc.$confirmMsg(function () {
         doc.$http.get('/api/OrderMgmt/DeleteWorkCpltOrderById', { id: row.WorkCpltOrderId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.删除成功'))
-            doc.getCpltListData()
-            doc.InitData()
+            doc.refreshCpltViews(parentRow)
           } else {
             doc.$message.error(doc.resMessage(res))
           }
@@ -525,8 +645,7 @@ export default {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.保存成功'))
             doc.visibleCpltOrder = false
-            doc.getCpltListData()
-            doc.InitData()
+            doc.refreshCpltViews(doc.cpltListWorkOrder)
           } else {
             doc.$message.error(doc.resMessage(res))
           }
@@ -535,8 +654,11 @@ export default {
         })
       })
     },
-    checkCpltOrder(index, row) {
+    checkCpltOrder(index, row, parentRow) {
       var doc = this
+      if (parentRow) {
+        doc.cpltListWorkOrder = parentRow
+      }
       doc.$confirmCheckMsg(function () {
         doc.$http.get('/api/OrderMgmt/CheckWorkCpltOrder', {
           id: row.WorkCpltOrderId,
@@ -544,16 +666,18 @@ export default {
         }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.审核成功'))
-            doc.getCpltListData()
-            doc.InitData()
+            doc.refreshCpltViews(parentRow)
           } else {
             doc.$message.error(doc.resMessage(res))
           }
         })
       })
     },
-    uncheckCpltOrder(index, row) {
+    uncheckCpltOrder(index, row, parentRow) {
       var doc = this
+      if (parentRow) {
+        doc.cpltListWorkOrder = parentRow
+      }
       doc.$confirmUnCheckMsg(function () {
         doc.$http.get('/api/OrderMgmt/UnCheckWorkCpltOrder', {
           id: row.WorkCpltOrderId,
@@ -561,8 +685,7 @@ export default {
         }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.撤销审核成功'))
-            doc.getCpltListData()
-            doc.InitData()
+            doc.refreshCpltViews(parentRow)
           } else {
             doc.$message.error(doc.resMessage(res))
           }
@@ -1304,6 +1427,9 @@ export default {
 .cplt-qty-pending {
   color: #e6a23c;
   margin-left: 2px;
+}
+.expand-cplt-panel {
+  padding: 8px 12px 12px;
 }
 </style>
 
