@@ -41,9 +41,6 @@
           <el-table-column :label="$t('UI.制造订单')">
             <template #default="{ row }">{{ pickRow(row, 'MfgOrderNo', 'mfgOrderNo') }}</template>
           </el-table-column>
-          <el-table-column :label="$t('UI.区域')">
-            <template #default="{ row }">{{ pickRow(row, 'AreaName', 'areaName') }}</template>
-          </el-table-column>
           <el-table-column :label="$t('UI.产品编码')">
             <template #default="{ row }">{{ pickRow(row, 'ProductCode', 'productCode') }}</template>
           </el-table-column>
