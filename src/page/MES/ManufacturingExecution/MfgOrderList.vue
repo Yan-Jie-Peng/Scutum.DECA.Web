@@ -1,7 +1,60 @@
 <template>
   <div style="height:100%">
-    <div class="table-main" :style="{height:$store.state.maxTableHeight +'px'}">
-      <el-table :height="$store.state.maxTableHeight" row-key="MfgOrderId" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading">
+    <div class="table-main" :style="{height: tableHeight +'px'}">
+      <el-table :height="tableHeight" row-key="MfgOrderId" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading" :expand-row-keys="expandRowKeys" @expand-change="onExpandChange">
+        <el-table-column v-if="showProdCpltExpand" type="expand" width="40">
+          <template #default="{ row }">
+            <div class="expand-panel" v-loading="getExpandLoading(row.MfgOrderId)">
+              <el-table
+                :data="getExpandList(row.MfgOrderId)"
+                border
+                size="small"
+                max-height="280"
+                style="width: 1300px"
+                header-cell-class-name="table-header"
+                row-key="ProdCpltOrderId"
+              >
+                <el-table-column :label="$t('UI.序号')" width="55">
+                  <template #default="{ $index }">{{ $index + 1 }}</template>
+                </el-table-column>
+                <el-table-column prop="ProdCpltOrderDate" :label="$t('UI.完工日期')" :formatter="DateTimeFormat" width="110" />
+                <el-table-column :label="$t('UI.状态')" width="80">
+                  <template #default="{ row: item }">
+                    <div v-if="item.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+                    <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+                  </template>
+                </el-table-column>
+                <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
+                <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')"  />
+                <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" show-overflow-tooltip />
+                <el-table-column prop="CreatedAt" :label="$t('UI.创建时间')" :formatter="DateTimeFormatHM" width="150" />
+                <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
+                <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
+                <el-table-column prop="Memo" :label="$t('UI.备注')"  />
+                <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+                  <template #default="{ row: item, $index }">
+                    <el-tooltip placement="left" effect="light">
+                      <template #content>
+                        <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(item)" @click="checkProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Audit')">
+                          {{ $t('UI.审核') }}
+                        </el-button>
+                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Audit')">
+                          {{ $t('UI.撤审') }}
+                        </el-button>
+                        <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(item)" @click="deleteProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Delete')">
+                          {{ $t('UI.删除') }}
+                        </el-button>
+                      </template>
+                      <div class="table-set-btn">
+                        <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
+                      </div>
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -30,18 +83,37 @@
         <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
-        <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
-        <el-table-column :label="$t('UI.完工数量')" prop="CpltQty" width="90"> </el-table-column>
-        <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
         <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion" > </el-table-column>
-
+        <el-table-column v-if="showUnscheduledTasks" :label="$t('UI.未排任务')" min-width="140">
+          <template #default="{ row }">
+            <div class="unscheduled-tasks">
+              <div
+                v-for="(item, index) in getUnscheduledList(row)"
+                :key="index"
+                class="unscheduled-task-line"
+              >
+                {{ item.OperationName || '-' }}：{{ item.UnscheduledQty ?? 0 }}
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
+        <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
+        <el-table-column :label="$t('UI.完工进度')" width="160">
+          <template #default="{ row }">
+            <div class="cplt-progress">
+              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
+              <span class="cplt-progress-text">{{ displayCpltQty(row) }}</span>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
         <el-table-column prop="CreatedByName" :label="$t('UI.制单人')" width="100" show-overflow-tooltip />
         <el-table-column prop="CreatedAt" :label="$t('UI.制单时间')" :formatter="DateTimeFormatHM" width="150" />
         <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
         <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
-        <el-table-column :label="$t('UI.备注')" prop="Memo" > </el-table-column>
+        <el-table-column :label="$t('UI.备注')" prop="Memo" width="220" show-overflow-tooltip />
         <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
@@ -56,7 +128,17 @@
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
                 <el-button text class="main-operation-button" v-show="routingIdIsNull(row)" @click="autoCloneRouting(row)">
-                  {{ $t('UI.智能拷贝') }}</el-button>
+                  {{ $t('UI.工艺拷贝') }}</el-button>
+                <template v-if="showWomActions">
+                  <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="$emit('rework', row)" :disabled="DisabledBtn(suffix+'Add')">
+                    {{ $t('UI.返工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="$emit('report', row)" :disabled="DisabledBtn(suffix+'Edit')">
+                    {{ $t('UI.完工报产') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
+                    {{ $t('UI.完工') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="$emit('close', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
+                    {{ $t('UI.关闭') }}</el-button>
+                </template>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -96,11 +178,29 @@ export default {
       formData: {},
       dataList: [],
       classItems: [],
+      expandRowKeys: [],
+      expandCache: {},
     }
   },
-  props: ["searchData0", "MfgOrderTypeList", "type", "AreaList", "DepartmentList"],
+  props: {
+    searchData0: { type: Object, default: () => ({}) },
+    MfgOrderTypeList: { type: Array, default: () => [] },
+    type: { type: Array, default: () => [] },
+    AreaList: { type: Array, default: () => [] },
+    DepartmentList: { type: Array, default: () => [] },
+    showProdCpltExpand: { type: Boolean, default: false },
+    showUnscheduledTasks: { type: Boolean, default: false },
+    showWomActions: { type: Boolean, default: false },
+    highlightEmptyRouting: { type: Boolean, default: true },
+    activeAreaId: { type: [String, Number], default: '' },
+    areaTabOffset: { type: Number, default: 0 },
+  },
   created() { },
-  computed: {},
+  computed: {
+    tableHeight() {
+      return this.$store.state.maxTableHeight - this.areaTabOffset
+    },
+  },
   mounted() {
   },
   watch: {
@@ -114,6 +214,32 @@ export default {
       if (obj) {
         return obj.MfgOrderTypeName
       }
+    },
+    getCpltPercent(row) {
+      const qty = Number(row.Qty) || 0
+      const cplt = Number(row.CpltQty) || 0
+      if (qty <= 0) return 0
+      return Math.min(100, ((cplt / qty) * 100))
+    },
+    displayCpltQty(row) {
+      if (row.CpltQty == null || row.CpltQty === '') return 0
+      return row.CpltQty
+    },
+    getUnscheduledList(row) {
+      const list = row.WorkOrderUnscheduledList || []
+      return list.filter(a => Number(a.UnscheduledQty) > 0)
+    },
+    reworkVisiable(row) {
+      return row.MfgOrderStatus == '5'
+    },
+    reportVisiable(row) {
+      return row.MfgOrderStatus == '5'
+    },
+    cpltMfgOrderVisiable(row) {
+      return row.MfgOrderStatus == '5'
+    },
+    closeMfgOrderVisiable(row) {
+      return ['2', '3', '5', '6', '7'].includes(String(row.MfgOrderStatus))
     },
     //审核
     check: function (index, row) {
@@ -205,7 +331,7 @@ export default {
       return row.RoutingVersion != null && String(row.RoutingVersion).trim() !== '';
     },
     routingEmptyRowClass({ row }) {
-      if (!this.hasRoutingVersion(row)) {
+      if (this.highlightEmptyRouting && !this.hasRoutingVersion(row)) {
         return 'routing-version-empty-row';
       }
       return '';
@@ -232,9 +358,10 @@ export default {
 
     getData() {
       this.searchData = JSON.parse(JSON.stringify(this.searchData0))
-      this.InitData()
+      this.InitData(false)
     },
-    InitData: function () {
+    InitData: function (preserveExpand) {
+      if (!this.activeAreaId) return
       //查询条件
       var sortFilter = {
         sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }],
@@ -245,6 +372,7 @@ export default {
       };
       var filters = []
       filters.push({ FieldName: 'SiteId', FieldValues: [this.$store.state.defaultSiteId], Operator: 'Equals' })
+      filters.push({ FieldName: 'AreaId', FieldValues: [this.activeAreaId], Operator: 'Equals' })
       if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
       } else {
         if (this.searchData.ProductId && this.searchData.ProductId != '') {
@@ -255,9 +383,6 @@ export default {
         }
         if (this.searchData.MfgOrderNo && this.searchData.MfgOrderNo != '') {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [this.searchData.MfgOrderNo], Operator: 'Contains' })
-        }
-        if (this.searchData.DeptId && this.searchData.DeptId != '') {
-          filters.push({ FieldName: 'DeptId', FieldValues: [this.searchData.DeptId], Operator: 'Equals' })
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
@@ -278,6 +403,12 @@ export default {
               let result = res.data
               this.TotalCount = result.TotalCount
               this.dataList = result.Collection
+              if (preserveExpand) {
+                const keys = [...this.expandRowKeys]
+                keys.forEach(id => this.loadProdCpltByMfgOrderId(id))
+              } else {
+                this.clearExpandCache()
+              }
             } else {
               let str = this.resMessage(res)
               this.$message.error(str)
@@ -288,11 +419,154 @@ export default {
           })
       }
     },
+    clearExpandCache() {
+      this.expandCache = {}
+      this.expandRowKeys = []
+    },
+    onExpandChange(row, expandedRows) {
+      if (!this.showProdCpltExpand) return
+      this.expandRowKeys = expandedRows.map(r => r.MfgOrderId)
+      const opened = expandedRows.some(r => r.MfgOrderId === row.MfgOrderId)
+      if (opened) {
+        this.loadProdCpltByMfgOrderId(row.MfgOrderId)
+      }
+    },
+    ensureExpandCache(mfgOrderId) {
+      if (!this.expandCache[mfgOrderId]) {
+        this.expandCache = {
+          ...this.expandCache,
+          [mfgOrderId]: { list: [], loading: false },
+        }
+      }
+      return this.expandCache[mfgOrderId]
+    },
+    setExpandCache(mfgOrderId, patch) {
+      const prev = this.ensureExpandCache(mfgOrderId)
+      this.expandCache = {
+        ...this.expandCache,
+        [mfgOrderId]: { ...prev, ...patch },
+      }
+    },
+    getExpandList(mfgOrderId) {
+      return (this.expandCache[mfgOrderId] && this.expandCache[mfgOrderId].list) || []
+    },
+    getExpandLoading(mfgOrderId) {
+      return !!(this.expandCache[mfgOrderId] && this.expandCache[mfgOrderId].loading)
+    },
+    loadProdCpltByMfgOrderId(mfgOrderId) {
+      if (!mfgOrderId) return
+      this.setExpandCache(mfgOrderId, { loading: true })
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'ProdCpltOrderDate', Operator: 'DESC' }],
+        filterConditions: [
+          { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
+        ],
+      }
+      this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          const result = res.data
+          this.setExpandCache(mfgOrderId, {
+            loading: false,
+            list: (result && result.Collection) || [],
+          })
+        } else {
+          this.setExpandCache(mfgOrderId, { loading: false })
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.setExpandCache(mfgOrderId, { loading: false })
+      })
+    },
+    checkProdCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    uncheckProdCpltVisiable(row) {
+      return !!row.ReviewedBy
+    },
+    deleteProdCpltVisiable(row) {
+      return !row.ReviewedBy
+    },
+    checkProdCpltOrder(row) {
+      this.$confirmCheckMsg(() => {
+        this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
+          id: row.ProdCpltOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.审核成功'))
+            this.afterProdCpltChanged()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
+    },
+    uncheckProdCpltOrder(row) {
+      this.$confirmUnCheckMsg(() => {
+        this.$http.get('/api/OrderMgmt/UnCheckProdCpltOrder', {
+          id: row.ProdCpltOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.撤销审核成功'))
+            this.afterProdCpltChanged()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
+    },
+    deleteProdCpltOrder(row) {
+      this.$confirmMsg(() => {
+        this.$http.get('/api/OrderMgmt/DeleteProdCpltOrderById', {
+          id: row.ProdCpltOrderId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.删除成功'))
+            this.afterProdCpltChanged()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
+    },
+    afterProdCpltChanged() {
+      this.InitData(true)
+    },
 
   },
 }
 </script>
 <style scoped>
+.expand-panel {
+  padding: 8px 12px 12px;
+}
+.cplt-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cplt-progress :deep(.el-progress) {
+  flex: 1;
+  min-width: 0;
+}
+.cplt-progress :deep(.el-progress-bar__outer),
+.cplt-progress :deep(.el-progress-bar__inner) {
+  border-radius: 2px;
+}
+.cplt-progress-text {
+  flex-shrink: 0;
+  min-width: 28px;
+  text-align: left;
+  font-size: 12px;
+}
+.unscheduled-tasks {
+  line-height: 1.4;
+  white-space: normal;
+}
+.unscheduled-task-line + .unscheduled-task-line {
+  margin-top: 2px;
+}
 :deep(.routing-version-empty-row) {
   --el-table-tr-bg-color: #fd9b9b;
 }

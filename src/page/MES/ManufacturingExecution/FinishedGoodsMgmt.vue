@@ -1,165 +1,266 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar
-        :title="$t('UI.成品管理')"
-        :show-query="false"
-        @refresh="refreshSearch"
-      >
-        <template #actions>
-          <div class="toolbar-filters">
-            <div class="t-search-out1" style="width:200px">
-              <inventory-select
-                v-model="searchData.ProductId"
-                :filters="filters"
-                @change="onFilterChange"
-              />
-            </div>
-            <div class="t-search-out1">
-              <el-date-picker
-                style="width:300px"
-                v-model="searchData.DataRangeList"
-                type="daterange"
-                value-format="YYYY-MM-DD"
-                format="YYYY-MM-DD"
-                :range-separator="$t('UI.至')"
-                :start-placeholder="$t('UI.开始时间')"
-                :end-placeholder="$t('UI.结束时间')"
-                :clearable="false"
-                @change="onFilterChange"
-              />
-            </div>
+      <SearchToolbar :title="$t('UI.成品管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #filters>
+          <div style='margin-right:10px;display: flex;align-items: center;'>
+            <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
+              <el-checkbox label="1" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
+              <el-checkbox label="2" class="checkItem-status checkItem-status-purple">{{ $t('UI.已下达') }}</el-checkbox>
+              <el-checkbox label="3" class="checkItem-status checkItem-status-cyan">{{ $t('UI.备料') }}</el-checkbox>
+              <el-checkbox label="5" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
+              <el-checkbox label="6" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
+              <el-checkbox label="7" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+              <el-checkbox label="8" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+            </el-checkbox-group>
+          </div>
+          <div class="t-search-out1">
+            <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+          </div>
+          <div class="t-search-out1" style="width:140px">
+            <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
+              <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
           </div>
         </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
+        </template>
       </SearchToolbar>
-
       <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">
-        <el-tab-pane
-          v-for="area in AreaList"
-          :key="area.AreaId"
-          :label="area.AreaName"
-          :name="String(area.AreaId)"
-        />
+        <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
       </el-tabs>
-
-      <div class="table-main" :style="{ height: tableHeight + 'px' }">
-        <el-table
-          :height="tableHeight"
-          :data="tableData"
-          border
-          row-key="ProdCpltOrderId"
-          header-cell-class-name="table-header"
-          v-loading="loading"
-        >
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{ $index }">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" width="160" show-overflow-tooltip />
-          <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="140" />
-          <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="160" />
-          <el-table-column prop="AreaName" :label="$t('UI.区域')" width="100" show-overflow-tooltip />
-          <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')" width="120" show-overflow-tooltip />
-          <el-table-column prop="ProdCpltOrderDate" :label="$t('UI.完工日期')" width="110" :formatter="DateTimeFormat" />
-          <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
-          <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" width="150">
-            <template #default="{ row }">{{ formatDateTime(row.ReviewedAt) }}</template>
-          </el-table-column>
-          <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
-          <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="120" show-overflow-tooltip />
-          <el-table-column :label="$t('UI.操作')" fixed="right" width="180" align="center">
-            <template #default="{ row }">
-              <div class="table-set-btn">
-                <el-button text class="table-btn" @click="openMaterialDialog(row)">{{ $t('UI.物料明细') }}</el-button>
-                <el-button text class="table-btn" @click="openWorkOrderDialog(row)">{{ $t('UI.关联工单') }}</el-button>
-              </div>
-            </template>
-          </el-table-column>
-        </el-table>
+      <div>
+        <MfgOrderList
+          :show-prod-cplt-expand="true"
+          :show-wom-actions="true"
+          :highlight-empty-routing="false"
+          :active-area-id="activeAreaId"
+          :area-tab-offset="AreaList.length > 0 ? 54 : 0"
+          :type="CheckList"
+          :AreaList="AreaList"
+          :DepartmentList="DepartmentList"
+          :MfgOrderTypeList="MfgOrderTypeList"
+          @handleEdit0="handleEdit"
+          @show0="handleShow"
+          @rework="openReworkDialog"
+          @report="openCompleteDialog"
+          @cplt="cpltMfgOrder"
+          @close="closeMfgOrder"
+          :searchData0="searchData"
+          ref="list0"
+        />
       </div>
     </div>
+    <!-- 编辑弹出框 -->
+    <el-dialog class="dialog-small" draggable :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+      <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
+        <el-row>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.订单号')" prop="MfgOrderNo">
+              <el-input v-model="formData.MfgOrderNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.订单类型')" prop="MfgOrderTypeId">
+              <el-input class="input-with-select" v-if="canEdit">
+                <template #prepend>
+                  <el-select v-model="formData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                    <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
+                  </el-select>
+                </template>
+                <template #append>
+                  <el-button icon="el-icon-plus" @click="addMfgOrderType" v-if="canEdit"></el-button>
+                </template>
+              </el-input>
+              <el-input v-else disabled v-model="formData.MfgOrderTypeName">
 
-    <!-- 物料明细 -->
-    <el-dialog
-      class="dialog-medium"
-      draggable
-      :append-to-body="true"
-      :title="materialDialogTitle"
-      v-model="materialVisible"
-      :close-on-click-modal="false"
-    >
-      <el-table
-        :data="materialList"
-        border
-        header-cell-class-name="table-header"
-        v-loading="materialLoading"
-        :max-height="$store.state.maxTableHeight - 100"
-      >
-        <el-table-column :label="$t('UI.序号')" width="55">
-          <template #default="{ $index }">{{ $index + 1 }}</template>
-        </el-table-column>
-        <el-table-column prop="FlowTypeName" :label="$t('UI.类型')" width="80" show-overflow-tooltip />
-        <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120"  />
-        <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="140"  />
-        <el-table-column prop="BatchNo" :label="$t('UI.批次')" width="120" show-overflow-tooltip />
-        <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
-        <el-table-column prop="OpDateTime" :label="$t('UI.操作时间')" width="150">
-          <template #default="{ row }">{{ formatDateTime(row.OpDateTime) }}</template>
-        </el-table-column>
-        <el-table-column prop="OpUserName" :label="$t('UI.操作人')" width="100" show-overflow-tooltip />
-        <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="120" show-overflow-tooltip />
-      </el-table>
+              </el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.订单日期')" prop="MfgOrderDate">
+              <el-date-picker v-model="formData.MfgOrderDate" type="date" format="YYYY-MM-DD" value-format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.区域')" prop="AreaId">
+               <!-- @change="changeArea" -->
+              <el-select v-model="formData.AreaId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-option v-for="(item, index) in AreaList" :key="index" :value="item.AreaId" :label="item.AreaName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.部门')" prop="DeptId">
+              <el-select v-model="formData.DeptId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-option v-for="(item, index) in DepartmentList" :key="index" :value="item.DeptId" :label="item.DeptName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.产品')" prop="ProductId">
+              <!-- <el-input :placeholder="$t('UI.请选择')" v-model="formData.ProductName" readonly :disabled="!canEdit">
+                <template #append>
+                  <el-button @click="showProduct" icon="el-icon-search"></el-button>
+                </template>
+              </el-input> -->
+              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :name="formData.ProductName" :filters="filters" :placeholder="$t('UI.请选择')" @change="setInventory"></inventory-select>
+            </el-form-item>
+          </el-col>
+          <!-- <el-col :span="8">
+            <el-form-item label="工艺" prop="RoutingId">
+              <el-select v-model="formData.RoutingId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-option v-for="(item, index) in RoutingList" :key="index" :value="item.RoutingId" :label="item.RoutingName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="Bom" prop="BomId">
+              <el-select v-model="formData.BomId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-option v-for="(item, index) in BomList" :key="index" :value="item.BomId" :label="item.BomName"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col> -->
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.数量')" prop="Qty">
+              <el-input-number :min="0" :controls="false" v-model="formData.Qty" :disabled="!canEdit" :placeholder="$t('UI.输入数字')">
+              </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.开始日期')" prop="PlanStartAt">
+              <el-date-picker v-model="formData.PlanStartAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.结束日期')" prop="PlanEndAt">
+              <el-date-picker v-model="formData.PlanEndAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              </el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注')">
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <el-tabs v-model="activeName" v-if="formData.MfgOrderPropItem&&formData.MfgOrderPropItem.length>0">
+        <!-- 工单类型下的属性 -->
+        <el-tab-pane :label="$t('UI.属性')" name="first">
+          <el-table :data="formData.MfgOrderPropItem" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
+            <el-table-column prop="PropName" :label="$t('UI.属性名称')">
+              <template #default="scope">
+                <el-input v-model="scope.row.PropName" disabled></el-input>
+              </template>
+            </el-table-column>
+            <el-table-column prop="PropValue" :label="$t('UI.属性值')">
+              <template #default="scope">
+                <el-select :disabled="!canEdit" v-model="scope.row.PropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSrcType=='Enum'" style="width:100%">
+                  <el-option v-for="item in scope.row.PropDict" :key="item.PropKey" :value="item.PropKey" :label="item.PropValue"></el-option>
+                </el-select>
+                <div v-else>
+                  <!-- 布尔类型 -->
+                  <el-checkbox :disabled="!canEdit" v-model="scope.row.PropValue" v-if="scope.row.ValueType==1210" :true-label="'1'" :false-label="'0'" />
+                  <!-- Int,Int16,UInt,Word,Dword -->
+                  <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1220||scope.row.ValueType==1221||scope.row.ValueType==1222||scope.row.ValueType==1223||scope.row.ValueType==1224" :precision="0"></el-input-number>
+                  <!-- Float,Double -->
+                  <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1230||scope.row.ValueType==1231"></el-input-number>
+                  <!-- String 1290-->
+                  <el-input v-model="scope.row.PropValue" :disabled="!canEdit" v-else></el-input>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+        <!-- <el-tab-pane label="报产记录" name="second" v-if="!canEdit">
+          <el-table :data="formData.MfgCpltOrder" :max-height="$store.state.maxTableHeight-400" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
+            <el-table-column prop="MfgCpltOrderDate" label="完工日期" :formatter="DateTimeFormat">
+            </el-table-column>
+            <el-table-column prop="ProductCode" label="产品编码">
+            </el-table-column>
+            <el-table-column prop="ProductName" label="产品名称">
+            </el-table-column>
+            <el-table-column prop="Qty" label="数量">
+            </el-table-column>
+          </el-table>
+        </el-tab-pane> -->
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="materialVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+          <el-button type="info" @click="saveEdit('next')" :loading="edit_loading2" v-if="canEdit" class="dialog-footer-sure" :disabled="edit_loading">{{ $t('UI.保存并添加下一个') }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" :disabled="edit_loading2" v-if="canEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
-
-    <!-- 关联工单 -->
-    <el-dialog
-      class="dialog-medium"
-      draggable
-      :append-to-body="true"
-      :title="workOrderDialogTitle"
-      v-model="workOrderVisible"
-      :close-on-click-modal="false"
-    >
-      <el-table
-        :data="workOrderList"
-        border
-        header-cell-class-name="table-header"
-        v-loading="workOrderLoading"
-        :max-height="$store.state.maxTableHeight - 100"
-        row-key="WorkOrderId"
-      >
-        <el-table-column :label="$t('UI.序号')" width="55">
-          <template #default="{ $index }">{{ $index + 1 }}</template>
-        </el-table-column>
-        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="140" show-overflow-tooltip />
-        <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="120" show-overflow-tooltip />
-        <el-table-column prop="OperationName" :label="$t('UI.工序')" width="100" show-overflow-tooltip />
-        <el-table-column prop="WorkOrderStatus" :label="$t('UI.工单状态')" width="90">
-          <template #default="{ row }">
-            <div v-show="row.WorkOrderStatus == '100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-            <div v-show="row.WorkOrderStatus == '200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
-            <div v-show="row.WorkOrderStatus == '210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-            <div v-show="row.WorkOrderStatus == '220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-            <div v-show="row.WorkOrderStatus == '400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="PlanQty" :label="$t('UI.计划数量')"  />
-        <el-table-column prop="ReportedQty" :label="$t('UI.报工数量')" />
-        <el-table-column prop="BadQty" :label="$t('UI.不良数量')" />
-        <el-table-column prop="PlanStartAt" :label="$t('UI.计划开始时间')" width="150">
-          <template #default="{ row }">{{ formatDateTime(row.PlanStartAt) }}</template>
-        </el-table-column>
-        <el-table-column prop="PlanEndAt" :label="$t('UI.计划结束时间')" width="150">
-          <template #default="{ row }">{{ formatDateTime(row.PlanEndAt) }}</template>
-        </el-table-column>
-      </el-table>
+    <!-- 添加订单类型 -->
+    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.订单类型')" v-model="editVisible1" :close-on-click-modal="false">
+      <MfgOrderType @updateList="updateList" v-if="editVisible1"></MfgOrderType>
       <template #footer>
         <span class="dialog-footer">
-          <el-button @click="workOrderVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+          <el-button @click="editVisible1 = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+    <!-- <dialogInventory v-model:visible="visibleInventory" @setInventory="
+    setInventory" :filters="filters"></dialogInventory> -->
+    <syncMO v-model:visible="visibleSyncMo" @setData="
+    setSyncMO" ref="syncMo"></syncMO>
+    <!-- 返工 -->
+    <WorkOrderScutum ref="reworkWorkOrder" form-only @rework-saved="onReworkSaved" />
+    <!-- 完工报产 -->
+    <el-dialog class="dialog-small" draggable :append-to-body="true" :title="$t('UI.完工报产')" v-model="completeVisible" :close-on-click-modal="false">
+      <el-form ref="completeForm" :model="completeFormData" label-width="100px" :rules="completeRules">
+        <el-row>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.订单号')">
+              <el-input :model-value="currentOrder.MfgOrderNo" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.产品名称')">
+              <el-input :model-value="currentOrder.ProductName" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.完工日期')" prop="ProdCpltOrderDate">
+              <el-date-picker v-model="completeFormData.ProdCpltOrderDate" type="date" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :placeholder="$t('UI.输入日期')" style="width:100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.存储区')" prop="StorageZoneId">
+              <el-select v-model="completeFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+                <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.数量')" prop="Qty">
+              <el-input-number :min="0" :controls="false" v-model="completeFormData.Qty" :placeholder="$t('UI.输入数字')" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注')">
+              <el-input type="textarea" autosize v-model="completeFormData.Memo" :placeholder="$t('UI.输入备注')" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveComplete" :loading="complete_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="completeVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -167,150 +268,903 @@
 </template>
 
 <script>
-import moment from 'moment';
-
+import MfgOrderList from "./MfgOrderList";
+import MfgOrderType from "./MfgOrderType";
+import WorkOrderScutum from "./WorkOrder/WorkOrderScutum.vue";
+import syncMO from "@/components/common/syncMO";
+import moment from 'moment'
+let dataStart = moment().add(-1, "days").format("YYYY-MM-DD");
+let dataEnd = moment().add(2, "days").format("YYYY-MM-DD");
 const today = moment().format('YYYY-MM-DD');
-const defaultBeginDate = moment().subtract(1, 'month').format('YYYY-MM-DD');
-const defaultDateRange = [defaultBeginDate, today];
 
 export default {
   name: 'FinishedGoodsMgmt',
   data() {
     return {
-      activeAreaId: '',
-      AreaList: [],
-      tableData: [],
-      loading: false,
+      loadingSync: false,
+      visibleSyncMo: false,
+      loadingTab1: false,
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
-      searchData: {
-        DataRangeList: [...defaultDateRange],
-        ProductId: '',
+      visibleInventory: false,
+      suffix: 'APS.MfgOrder.',
+      activeName: "first",
+      loadingInventory: true,
+      canEdit: false, //是否可编辑
+      loading: false,
+      edit_loading: false, //防止重复提交
+      edit_loading2:false,
+      dialogName: this.$t('UI.成品管理'),
+      importVisible: false, //数据导入
+      activeAreaId: '',
+      StorageZoneList: [],
+      currentOrder: {},
+      maxReviewedQty: 0,
+      completeVisible: false,
+      complete_loading: false,
+      completeFormData: {
+        ProdCpltOrderDate: today,
+        StorageZoneId: '',
+        StorageZoneName: '',
+        Qty: undefined,
+        Memo: '',
       },
-      materialVisible: false,
-      materialLoading: false,
-      materialDialogTitle: '',
-      materialList: [],
-      workOrderVisible: false,
-      workOrderLoading: false,
-      workOrderDialogTitle: '',
-      workOrderList: [],
-    };
+      completeRules: {
+        ProdCpltOrderDate: [{ required: true, message: this.$t('UI.请选择订单日期'), trigger: 'change' }],
+        StorageZoneId: [{ required: true, message: this.$t('UI.请选择'), trigger: 'change' }],
+        Qty: [{ required: true, message: this.$t('UI.请填写数量'), trigger: 'change' }],
+      },
+      searchData: {
+        optionValue: "MfgOrderNo",
+        PageIndex: 1,
+        PageSize: 20,
+        ProductId: "",
+        DataRangeList: [],
+      },
+      DetailItems: [],
+      tableData: [],
+      ruleForm: {
+        AreaId: [
+          { required: true, message: this.$t('UI.请选择区域'), trigger: "change" }
+        ],
+        DeptId: [
+          { required: true, message: this.$t('UI.请选择部门'), trigger: "change" }
+        ],
+        MfgOrderTypeId: [
+          { required: true, message: this.$t('UI.请选择订单类型'), trigger: "change" }
+        ],
+        MfgOrderNo: [
+          { required: true, message: this.$t('UI.请填写订单号'), trigger: "change" }
+        ],
+        MfgOrderDate: [
+          { required: true, message: this.$t('UI.请选择订单日期'), trigger: "change" }
+        ],
+        ProductId: [
+          { required: true, message: this.$t('UI.请选择产品'), trigger: "change" }
+        ],
+        RoutingId: [
+          { required: true, message: this.$t('UI.请选择工艺'), trigger: "change" }
+        ],
+        Qty: [
+          { required: true, message: this.$t('UI.请填写数量'), trigger: "change" }
+        ],
+        PlanStartAt: [
+          { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
+        ],
+        PlanEndAt: [
+          { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
+        ]
+      },
+      ruleForm1: {
+      },
+      editVisible: false,
+      editVisible1: false,
+      TotalCount: 0,
+      formData: {
+        ProductId: ""
+      },
+      formData1: {},
+      ProductList: [],
+      RoutingList: [],
+      BomList: [],
+      MfgOrderTypeList: [],
+      CheckList: ["1", "2", "5"],
+      filterMfgOrderTypeId: "",
+      InventoryList: [],
+      AreaList: [],
+      DepartmentList: [],
+    }
   },
-  computed: {
-    tableHeight() {
-      const offset = this.AreaList.length > 0 ? 54 : 0;
-      return this.$store.state.maxTableHeight - offset;
-    },
+  components: { MfgOrderList, MfgOrderType, syncMO, WorkOrderScutum },
+  created() { },
+  computed: {},
+  watch: {
   },
-  mounted() {
-    this.getAreaList();
+  async mounted() {
+    // this.searchData.DataRangeList = [dataStart, dataEnd];
+    await this.InitAreaList()
+    this.InitInventoryList()
+      .then(res => {
+        this.loadingInventory = false;
+      })
+      .catch(() => {
+        this.loadingInventory = false;
+      }); //产品
+    this.getMfgOrderType()
+    this.InitDepartmentList()
   },
   methods: {
-    formatDateTime(val) {
-      if (!val) return '';
-      return this.$moment(val).format('YYYY-MM-DD HH:mm:ss');
-    },
-    getAreaList() {
-      const sortFilter = {
-        filterConditions: [{
-          FieldName: 'SiteId',
+
+    InitAreaList() {
+      return new Promise(resolve => {
+        var doc = this;
+        var url = "/api/FactoryModel/GetAreaList";
+        var sortFilter = {
+        };
+        var filters = [];
+        filters.push({
+          FieldName: "SiteId",
           FieldValues: [this.$store.state.defaultSiteId],
-          Operator: 'Equals',
-        }],
-      };
-      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          this.AreaList = res.data.Collection || [];
-          if (this.AreaList.length > 0) {
-            this.activeAreaId = String(this.AreaList[0].AreaId);
-            this.getFinishedGoodsList();
+          Operator: "Equals"
+        });
+        this.loadingTab1 = true
+        sortFilter.filterConditions = filters;
+        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+          if (res.status == 200) {
+            doc.AreaList = res.data.Collection || [];
+            if (doc.AreaList.length > 0) {
+              doc.activeAreaId = String(doc.AreaList[0].AreaId);
+              doc.$nextTick(() => {
+                doc.getData();
+              });
+            }
+            resolve()
+          } else {
+            resolve()
           }
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      });
+        });
+      })
+
     },
     onAreaTabChange() {
-      this.getFinishedGoodsList();
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
-    onFilterChange() {
-      this.getFinishedGoodsList();
+    InitDepartmentList() {
+      var doc = this;
+      var url = "/api/MasterData/GetDepartmentList";
+      var sortFilter = {};
+      var filters = [];
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.DepartmentList = res.data.Collection;
+        }
+      });
     },
+    addMfgOrderType() {
+      this.editVisible1 = true
+    },
+    updateList() {
+      this.getMfgOrderType()
+    },
+    //工艺
+    getRoutingList: function () {
+      var doc = this;
+      var url = "/api/ProcessMgmt/GetRoutingList";
+      var sortFilter = {};
+      var filters = [];
+      filters.push({
+        FieldName: "ProductId",
+        FieldValues: [this.formData.ProductId],
+        Operator: "Equals"
+      });
+      filters.push({
+        FieldName: "RoutingStatus",
+        FieldValues: [ "300"],
+        Operator: "Equals"
+      });
+      sortFilter.filterConditions = filters
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.RoutingList = res.data.Collection;
+        }
+      });
+    },
+    getBomList() {
+      var doc = this;
+      var url = "/api/ProcessMgmt/GetBomList";
+      var sortFilter = {};
+      var filters = [];
+      filters.push({
+        FieldName: "ProductId",
+        FieldValues: [this.formData.ProductId],
+        Operator: "Equals"
+      });
+      filters.push({
+        FieldName: "BomStatus",
+        FieldValues: ["200"],
+        Operator: "Equals"
+      });
+      sortFilter.filterConditions = filters
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.BomList = res.data.Collection;
+        }
+      });
+
+    },
+    getRecipeProcedureList: function () {
+      var doc = this;
+      var url = "/api/ProcessMgmt/GetRecipeProcedureList";
+      var sortFilter = {};
+      var filters = [];
+      filters.push({
+        FieldName: "ProductId",
+        FieldValues: [this.formData.ProductId],
+        Operator: "Equals"
+      });
+      // filters.push({
+      //   FieldName: "RecipeProcedureStatus",
+      //   FieldValues: ["300"],
+      //   Operator: "Equals"
+      // });
+      sortFilter.filterConditions = filters
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          doc.RecipeProcedureList = res.data.Collection;
+        }
+      });
+    },
+    //工单类型
+    getMfgOrderType() {
+      this.$http.post("/api/OrderMgmt/GetMfgOrderTypeList", "{}").then(res => {
+        if (res.status == 200) {
+          let result = res.data.Collection;
+          this.MfgOrderTypeList = result;
+        } else {
+          let str = this.resMessage(res);
+          this.$message.error(str);
+        }
+      })
+    },
+    changeMfgOrderType() {
+      if (this.filterMfgOrderTypeId != this.formData.MfgOrderTypeId) {
+        this.formData.MfgOrderPropItem = []
+      }
+      let arr = this.MfgOrderTypeList.filter(a => { return a.MfgOrderTypeId == this.formData.MfgOrderTypeId })
+      if (arr.length > 0) {
+        let tmpl = arr[0].MfgOrderPropTmpl
+        tmpl.forEach(item => {
+          item.PropValue = ""
+        })
+        this.formData.MfgOrderPropItem = tmpl
+      }
+    },
+
+    //设备属性
+    getMfgOrderPropItem(filterMfgOrderTypeId) {
+      return new Promise(resolve => {
+        if (!filterMfgOrderTypeId) {
+          resolve([])
+          return
+        }
+        var sortFilter = {
+        };
+        var filters = [];
+        filters.push({
+          FieldName: "MfgOrderTypeId",
+          FieldValues: [filterMfgOrderTypeId],
+          Operator: "Equals"
+        });
+        this.loadingTab1 = true
+        sortFilter.filterConditions = filters;
+        this.$http.post("/api/MfgOrderPropTmpl/GetMfgOrderProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
+          this.loadingTab1 = false
+          if (res.status == 200) {
+            let result = res.data.Collection;
+            result.forEach(item => {
+              item.DataSrcType = item.MfgOrderPropTemplate ? item.MfgOrderPropTemplate.DataSrcType : ""
+              item.ValueType = item.MfgOrderPropTemplate ? item.MfgOrderPropTemplate.ValueType : ""
+              item.IsKey = item.MfgOrderPropTemplate ? item.MfgOrderPropTemplate.IsKey : false
+            })
+            resolve(result)
+          } else {
+            let str = this.resMessage(res);
+            this.$message.error(str);
+          }
+        })
+      })
+
+    },
+    setInventory() {
+      delete this.formData.RoutingId
+      delete this.formData.BomId
+      if (this.formData.ProductId) {
+        // this.getRoutingList()
+        this.getBomList()
+      } else {
+        this.RoutingList = []
+      }
+    },
+    // showProduct() {
+    //   this.visibleInventory = true
+    // },
+    //产品
+    InitInventoryList: function () {
+      this.loadingInventory = true;
+      var doc = this;
+      return new Promise((resolve, reject) => {
+        var url = "/api/MasterData/GetInventoryList";
+        var sortFilter = {};
+        var filters = [];
+        filters.push({ FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" });
+        sortFilter.filterConditions = filters;
+        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+          this.loadingInventory = false;
+          if (res.status == 200) {
+            let result = res.data.Collection;
+            doc.InventoryList = result
+            resolve();
+          } else {
+            reject();
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
+    },
+    //修改列表的查询时间
+    changeDate() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    //搜索
     refreshSearch() {
-      this.getFinishedGoodsList();
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
-    getFinishedGoodsList() {
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.ProductId = "";
+      this.searchData.MfgOrderTypeId = "";
+      this.searchData.MfgOrderNo = "";
+      this.searchData.DataRangeList = [];
+      this.CheckList = [];
+      this.refreshSearch();
+    },
+    //重置
+    resetSearch() {
+      this.searchData = {
+        QuickKeyword: "",
+        PageIndex: 1,
+        PageSize: 20,
+        ProductId: "",
+        MfgOrderTypeId: "",
+        MfgOrderNo: "",
+        DataRangeList: [dataStart, dataEnd],
+      };
+      this.CheckList = ["1", "2", "5"];
+      this.refreshSearch();
+    },
+    //查询所有状态下的列表数据
+    getData() {
+      if (!this.activeAreaId || !this.$refs["list0"]) return;
+      this.$refs["list0"].searchData = JSON.parse(JSON.stringify(this.searchData));
+      this.$refs["list0"].getData();
+    },
+    getCurrentTabAreaId() {
+      const area = this.AreaList.find(a => String(a.AreaId) === String(this.activeAreaId));
+      return area ? area.AreaId : this.activeAreaId;
+    },
+
+    //添加
+    handleAdd() {
+      this.canEdit = true;
+      this.editVisible = true;
+      this.edit_loading2 = false
+      this.edit_loading = false
+      this.activeName = "first"
+      this.$forceUpdate();
+      this.RoutingList = []
+      this.RecipeProcedureList = []
+      this.formData = {
+        ProductName: "",
+        ProductId: "",
+        SiteId: this.$store.state.defaultSiteId,
+        AreaId: this.getCurrentTabAreaId(),
+        MfgOrderDate: this.$moment().format("YYYY-MM-DD"),
+        Memo: "",
+      };
+      this.$nextTick(function () {
+        this.$refs.form && this.$refs.form.clearValidate();
+        this.formData.AreaId = this.getCurrentTabAreaId();
+      });
+      if (this.MfgOrderTypeList.length == 1) {
+        this.formData.MfgOrderTypeId = this.MfgOrderTypeList[0].MfgOrderTypeId
+        // this.changeMfgOrderType()
+      }
+      var url = "/api/SystemMgmt/GetOrderNo";
+      this.$http.get(url, { orderType: 1010 }).then(res => {
+        if (res.status == 200) {
+          this.formData.MfgOrderNo = res.data;
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    exportExcel() {
       if (!this.activeAreaId) return;
-      const [beginDate, endDate] = this.searchData.DataRangeList || [];
-      this.loading = true;
-      this.$http.get('/api/FinishedGoodsMgmt/GetFinishedGoodsOutputList', {
-        areaId: this.activeAreaId,
-        beginDateTime: beginDate || '',
-        endDateTime: endDate || '',
-        productId: this.searchData.ProductId || '',
-      }).then(res => {
-        this.loading = false;
+      var doc = this;
+      var url = "/api/OrderMgmt/GetMfgOrderList";
+      var sortFilter = {
+        sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }]
+      };
+      var filters = [];
+      filters.push({
+        FieldName: "SiteId",
+        FieldValues: [this.$store.state.defaultSiteId],
+        Operator: "Equals"
+      });
+      filters.push({
+        FieldName: "AreaId",
+        FieldValues: [this.activeAreaId],
+        Operator: "Equals"
+      });
+      if (this.searchData.ProductId && this.searchData.ProductId != "") {
+        filters.push({
+          FieldName: "ProductId",
+          FieldValues: [this.searchData.ProductId],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.MfgOrderTypeId && this.searchData.MfgOrderTypeId != "") {
+        filters.push({
+          FieldName: "MfgOrderTypeId",
+          FieldValues: [this.searchData.MfgOrderTypeId],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.MfgOrderNo && this.searchData.MfgOrderNo != "") {
+        filters.push({
+          FieldName: "MfgOrderNo",
+          FieldValues: [this.searchData.MfgOrderNo],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
+        filters.push({
+          FieldName: "MfgOrderDate",
+          FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")],
+          Operator: "IsGreaterThanOrEqaulTo"
+        });
+        filters.push({
+          FieldName: "MfgOrderDate",
+          FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, "day").format("YYYY-MM-DD")],
+          Operator: "IsLessThan"
+        });
+      }
+      if (this.CheckList && this.CheckList.length > 0) {
+        filters.push({
+          FieldName: "MfgOrderStatus",
+          FieldValues: this.CheckList,
+          Operator: "Or"
+        });
+      }
+      sortFilter.filterConditions = filters;
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          const result = res.data;
-          this.tableData = Array.isArray(result) ? result : (result.Collection || []);
+          var result = res.data.Collection;
+          var statusMap = {
+            "1": this.$t("UI.等待中"),
+            "2": this.$t("UI.已下达"),
+            "3": this.$t("UI.备料"),
+            "5": this.$t("UI.进行中"),
+            "6": this.$t("UI.已完工"),
+            "7": this.$t("UI.入库"),
+            "8": this.$t("UI.已关闭")
+          };
+          var aoa = [
+            [
+              "ProdOrderNo", "MfgOrderNo", "MfgOrderStatus", "MfgOrderTypeName",
+              "MfgOrderDate", "AreaName", "DeptName", "ProductCode", "ProductName",
+              "ProductModelNo", "Qty", "ProductUnitName", "PlanStartAt", "PlanEndAt", "Memo"
+            ],
+            [
+              this.$t("UI.销售订单号"), this.$t("UI.订单号"), this.$t("UI.订单状态"), this.$t("UI.订单类型"),
+              this.$t("UI.订单日期"), this.$t("UI.区域"), this.$t("UI.部门"), this.$t("UI.产品编码"), this.$t("UI.产品名称"),
+              this.$t("UI.规格型号"), this.$t("UI.数量"), this.$t("UI.单位"), this.$t("UI.计划开始时间"), this.$t("UI.计划结束时间"), this.$t("UI.备注")
+            ]
+          ];
+          for (var i = 0; i < result.length; i++) {
+            var row = result[i];
+            var typeObj = doc.MfgOrderTypeList.find(function(a) {
+              return a.MfgOrderTypeId == row.MfgOrderTypeId;
+            });
+            var MfgOrderTypeName = typeObj ? typeObj.MfgOrderTypeName : "";
+            var statusText = statusMap[row.MfgOrderStatus] || row.MfgOrderStatus;
+            var arr = [
+              row.ProdOrderNo,
+              row.MfgOrderNo,
+              statusText,
+              MfgOrderTypeName,
+              row.MfgOrderDate,
+              row.AreaName,
+              row.DeptName,
+              row.ProductCode,
+              row.ProductName,
+              row.ProductModelNo,
+              row.Qty,
+              row.ProductUnitName,
+              row.PlanStartAt,
+              row.PlanEndAt,
+              row.Memo
+            ];
+            aoa.push(arr);
+          }
+          var sheet = doc.XLSX.utils.aoa_to_sheet(aoa);
+          var excelName = doc.$t("UI.成品管理") + doc.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xlsx";
+          doc.openDownloadDialog(doc.sheet2blob(sheet), excelName);
         } else {
-          this.$message.error(this.resMessage(res));
+          doc.$message.error(doc.resMessage(res));
         }
-      }).catch(() => {
-        this.loading = false;
       });
     },
-    openMaterialDialog(row) {
-      this.materialDialogTitle = `${row.MfgOrderNo} - ${this.$t('UI.物料明细')}`;
-      this.materialVisible = true;
-      this.getMaterialList(row.MfgOrderId);
-    },
-    openWorkOrderDialog(row) {
-      this.workOrderDialogTitle = `${row.MfgOrderNo} - ${this.$t('UI.关联工单')}`;
-      this.workOrderVisible = true;
-      this.getWorkOrderList(row.MfgOrderId);
-    },
-    getMaterialList(mfgOrderId) {
-      if (!mfgOrderId) return;
-      this.materialLoading = true;
-      this.$http.get('/api/FinishedGoodsMgmt/GetMfgOrderMaterialUsage', {
-        mfgOrderId,
-      }).then(res => {
-        this.materialLoading = false;
-        if (res.status == 200) {
-          const result = res.data;
-          this.materialList = result.FlowItems || [];
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      }).catch(() => {
-        this.materialLoading = false;
+    //查看
+    handleShow(index, row) {
+      this.canEdit = false;
+      this.activeName = "first";
+      this.getById(index, row, "show").then(() => {
+        this.getMfgCpltOrder(row.MfgOrderId)
       });
     },
-    getWorkOrderList(mfgOrderId) {
-      if (!mfgOrderId) return;
-      this.workOrderLoading = true;
-      this.$http.get('/api/FinishedGoodsMgmt/GetWorkOrderListByMfgOrderId', {
-        mfgOrderId,
-      }).then(res => {
-        this.workOrderLoading = false;
+    getMfgCpltOrder(id) {
+      return
+      var sortFilter = {
+        sortConditions: [{ FieldName: "MfgCpltOrderDate", Operator: "DESC" }],
+      };
+      var filters = [];
+      filters.push({ FieldName: "MfgOrderId", FieldValues: [id], Operator: "Equals" });
+
+      sortFilter.filterConditions = filters;
+      this.$http
+        .post("/api/MfgCpltOrder/GetList", JSON.stringify(sortFilter))
+        .then(res => {
+          if (res.status == 200) {
+            let result = res.data;
+            this.formData.MfgCpltOrder = result.Collection;
+          } else {
+            let str = this.resMessage(res);
+            this.$message.error(str);
+          }
+        })
+    },
+    // 编辑操作
+    handleEdit(index, row) {
+      this.canEdit = true;
+      this.activeName = "first"
+      this.getById(index, row, "edit");
+    },
+    //获取详情
+    getById(index, row, actionType) {
+      return new Promise((resolve) => {
+        this.edit_loading = false
+        this.edit_loading2 = false
+        this.editVisible = true;
+        this.$nextTick(function () {
+          this.$refs.form.resetFields();
+          this.dialogLoading = true
+        });
+        var doc = this;
+        var url = "/api/OrderMgmt/GetMfgOrderById";
+        doc.$http.get(url, { id: row.MfgOrderId }).then(res => {
+          this.dialogLoading = false
+          if (res.status == 200) {
+            let result = res.data
+            doc.formData = result;
+            // this.getRoutingList()
+            this.getBomList()
+            // this.getRecipeProcedureList()
+            // let arr = this.MfgOrderTypeList.filter(a => { return a.MfgOrderTypeId == this.formData.MfgOrderTypeId })
+            // if (arr.length > 0) {
+            //   let tmpl = arr[0].MfgOrderPropTmpl
+            //   tmpl.forEach(a => {
+            //     a.PropId = parseInt(a.PropId)
+            //     let obj = tmpl.find(b => {
+            //       return a.PropId == b.PropId
+            //     })
+            //     if (obj) {
+            //       a.IsKey = obj.IsKey
+            //       a.DataSrcType = obj.DataSrcType
+            //       a.ValueType = obj.ValueType
+            //       a.PropDict = obj.PropDict
+            //     }
+            //   })
+            //   doc.formData.MfgOrderPropItem.forEach(a => {
+            //     a.PropId = parseInt(a.PropId)
+            //     let obj = tmpl.find(b => {
+            //       return a.PropId == b.PropId
+            //     })
+            //     if (obj) {
+            //       a.IsKey = obj.IsKey
+            //       a.DataSrcType = obj.DataSrcType
+            //       a.ValueType = obj.ValueType
+            //       a.PropDict = obj.PropDict
+            //     }
+            //   })
+            // }
+            resolve()
+          } else {
+            this.canEdit = false
+            this.$refs.form.resetFields()
+            this.$message.error(this.resMessage(res))
+          }
+        });
+      })
+    },
+    // 保存编辑
+    saveEdit(type) {
+      let doc = this;
+      this.$refs["form"].validate(valid => {
+        if (valid) {
+          if (
+            this.$moment(doc.formData.PlanStartAt).format("YYYY-MM-DD HH:mm:ss") >=
+            this.$moment(doc.formData.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")
+          ) {
+            doc.$message.warning(this.$t('UI.开始时间必须小于结束时间'));
+            return false;
+          }
+          if (doc.formData.MfgOrderId && (doc.formData.ParentOrderId == doc.formData.MfgOrderId)) {
+            doc.$message.warning(this.$t('UI.上级订单不能与当前订单相同'));
+            return false;
+          }
+          donext(type)
+        }
+      });
+      function donext(type) {
+        doc.saveSure(type)
+      }
+    },
+    async saveSure(type) {
+      let doc = this
+      if (type == 'next') {
+        if (doc.edit_loading2) {
+          return
+        }
+        doc.edit_loading2 = true
+      } else {
+        if (doc.edit_loading) {
+          return
+        }
+        doc.edit_loading = true
+      }
+      if (!doc.formData.MfgOrderId) {
+        doc.formData.CreatedBy = doc.$store.state.UserId
+        doc.formData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+        doc.formData.RcdTimeStamp = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+        doc.formData.RcdStatus = 100;
+      }
+      this.formData.ProdOrderNo = ""
+      let formData = JSON.parse(JSON.stringify(this.formData))
+      if (!formData.BomId) {
+        delete formData.BomId
+      }
+      let url = !doc.formData.MfgOrderId ? "/api/OrderMgmt/CreateMfgOrder" : "/api/OrderMgmt/UpdateMfgOrder"
+      doc.$http.post(url, JSON.stringify(formData)).then(res => {
+        doc.edit_loading = false
+        doc.edit_loading2 = false
+        if (res.status == 200) {
+          doc.$message.success(doc.$t("UI.保存成功"));
+          this.$refs.list0.getData();
+          this.$bus.$emit("refreshMfgOrder")
+          if (type == 'next') {
+            doc.handleAdd()
+          } else {
+            doc.editVisible = false;
+          }
+        } else {
+          doc.$message.error(doc.resMessage(res));
+        }
+      });
+    },
+
+    //导入提交
+    submitImport(excelData) {
+      return
+      var doc = this;
+      var newExcelData = [];
+      for (var i = 1; i < excelData.length; i++) {
+
+        excelData[i].DAQTagServerId = this.DAQTagServerId
+        excelData[i].DAQTagServerName = this.DAQTagServerName
+
+        newExcelData.push(excelData[i]);
+      }
+      var url = "/api/DAQTagItem/CreateList";
+      this.$http.post(url, JSON.stringify(newExcelData)).then(res => {
+        if (res.success == true) {
+          doc.$message.success(this.$t('UI.导入成功'));
+          doc.importVisible = false;
+          doc.InitData();
+        } else {
+          doc.$message.error(this.resMessage(res));
+          doc.$refs.uploadExcel.clearFiles();
+        }
+      });
+    },
+    //导入
+    importExcel() {
+      this.importVisible = true;
+    },
+    handleSync() {
+      this.visibleSyncMo = true
+    },
+    setSyncMO(val) {
+      console.log(val)
+      if (val.length > 0) {
+        this.$refs.syncMo.loadingSync = true
+        this.$http.post("/api/kingdee/CreateKingdeeMoList", JSON.stringify(val)).then(res => {
+          this.$refs.syncMo.loadingSync = false
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.同步数据成功'));
+            this.visibleSyncMo = false;
+            this.$refs.list0.getData();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        })
+      } else {
+        this.$message.warning(this.$t('UI.请选择同步的数据'));
+      }
+    },
+    getStorageZoneList(areaId) {
+      if (!areaId) {
+        this.StorageZoneList = [];
+        return;
+      }
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'AreaId', FieldValues: [areaId], Operator: 'Equals' },
+        ],
+      };
+      this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           const result = res.data;
-          this.workOrderList = Array.isArray(result) ? result : (result.Collection || []);
-        } else {
-          this.$message.error(this.resMessage(res));
+          this.StorageZoneList = result.Collection || result || [];
         }
-      }).catch(() => {
-        this.workOrderLoading = false;
+      });
+    },
+    fetchReviewedCpltQty(mfgOrderId) {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'WorkOrderDate', Operator: 'DESC' }],
+        pageCondition: { PageIndex: 1, PageSize: 500 },
+        filterConditions: [
+          { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
+        ],
+      };
+      return this.$http.post('/api/OrderMgmt/GetWorkOrderList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          const result = res.data;
+          const list = result.Collection || [];
+          return list.reduce((sum, item) => sum + (Number(item.ReviewedCpltQty) || 0), 0);
+        }
+        this.$message.error(this.resMessage(res));
+        return 0;
+      }).catch(() => 0);
+    },
+    validateQtyLimit(qty) {
+      if (this.maxReviewedQty <= 0) {
+        this.$message.warning(this.$t('UI.该订单暂无已确认完工数量'));
+        return false;
+      }
+      if (qty > this.maxReviewedQty) {
+        this.$message.warning(this.$t('UI.数量不能超过已确认完工数量'));
+        return false;
+      }
+      return true;
+    },
+    openReworkDialog(row) {
+      this.currentOrder = row;
+      this.fetchReviewedCpltQty(row.MfgOrderId).then(qty => {
+        this.maxReviewedQty = qty;
+        if (qty <= 0) {
+          this.$message.warning(this.$t('UI.该订单暂无已确认完工数量'));
+          return;
+        }
+        this.$refs.reworkWorkOrder.openRework(row, qty);
+      });
+    },
+    onReworkSaved() {
+      this.getData();
+    },
+    openCompleteDialog(row) {
+      this.currentOrder = row;
+      this.complete_loading = false;
+      this.completeVisible = true;
+      this.getStorageZoneList(row.AreaId || this.activeAreaId);
+      this.completeFormData = {
+        ProdCpltOrderDate: today,
+        StorageZoneId: '',
+        StorageZoneName: '',
+        Qty: undefined,
+        Memo: '',
+      };
+      this.$nextTick(() => {
+        this.$refs.completeForm && this.$refs.completeForm.resetFields();
+        this.completeFormData.ProdCpltOrderDate = today;
+      });
+      this.fetchReviewedCpltQty(row.MfgOrderId).then(qty => {
+        this.maxReviewedQty = qty;
+      });
+    },
+    saveComplete() {
+      this.$refs.completeForm.validate(valid => {
+        if (!valid || this.complete_loading) return;
+        if (!this.validateQtyLimit(this.completeFormData.Qty)) return;
+        this.complete_loading = true;
+        const payload = {
+          MfgOrderId: this.currentOrder.MfgOrderId,
+          ProductId: this.currentOrder.ProductId,
+          AreaId: this.currentOrder.AreaId || this.getCurrentTabAreaId(),
+          StorageZoneId: this.completeFormData.StorageZoneId,
+          ProdCpltOrderDate: this.completeFormData.ProdCpltOrderDate,
+          Qty: this.completeFormData.Qty,
+          Memo: this.completeFormData.Memo,
+          CreatedBy: this.$store.state.UserId,
+          CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
+        };
+        this.$http.post('/api/OrderMgmt/CreateProdCpltOrder', JSON.stringify(payload)).then(res => {
+          this.complete_loading = false;
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.保存成功'));
+            this.completeVisible = false;
+            if (this.$refs.list0) {
+              this.$refs.list0.InitData(true);
+            } else {
+              this.getData();
+            }
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        }).catch(() => {
+          this.complete_loading = false;
+        });
+      });
+    },
+    cpltMfgOrder(index, row) {
+      this.$confirmCompleteMsg(() => {
+        this.$http.get('/api/OrderMgmt/CpltMfgOrder', {
+          id: row.MfgOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.完成成功'));
+            this.getData();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
+      });
+    },
+    closeMfgOrder(index, row) {
+      this.$confirmCloseMsg(() => {
+        this.$http.get('/api/OrderMgmt/CloseMfgOrder', {
+          id: row.MfgOrderId,
+          userId: this.$store.state.UserId,
+        }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.关闭成功'));
+            this.getData();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
       });
     },
   },
-};
+}
 </script>
 
-<style scoped>
-.toolbar-filters {
-  display: flex;
-  align-items: center;
-}
+<style scoped lang="less">
 </style>

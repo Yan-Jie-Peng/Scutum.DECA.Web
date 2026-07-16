@@ -25,11 +25,6 @@
           <div class="t-search-out1">
             <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
           </div>
-          <div class="t-search-out1" style="width:140px">
-            <el-select v-model="searchData.DeptId" filterable clearable :placeholder="$t('UI.部门')">
-              <el-option v-for="item in DepartmentList" :key="item.DeptId" :value="item.DeptId" :label="item.DeptName"></el-option>
-            </el-select>
-          </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
           </div>
@@ -39,8 +34,11 @@
           <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
         </template>
       </SearchToolbar>
+      <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">
+        <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
+      </el-tabs>
       <div>
-        <MfgOrderList :type="CheckList" :AreaList="AreaList" :DepartmentList="DepartmentList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
+        <MfgOrderList :show-unscheduled-tasks="true" :active-area-id="activeAreaId" :area-tab-offset="AreaList.length > 0 ? 54 : 0" :type="CheckList" :AreaList="AreaList" :DepartmentList="DepartmentList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
       </div>
     </div>
     <!-- 编辑弹出框 -->
@@ -230,12 +228,12 @@ export default {
       edit_loading2:false,
       dialogName: this.$t('UI.制造订单'),
       importVisible: false, //数据导入
+      activeAreaId: '',
       searchData: {
         optionValue: "MfgOrderNo",
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
-        DeptId: "",
         DataRangeList: [],
       },
       DetailItems: [],
@@ -300,7 +298,6 @@ export default {
   async mounted() {
     // this.searchData.DataRangeList = [dataStart, dataEnd];
     await this.InitAreaList()
-    this.getData()
     this.InitInventoryList()
       .then(res => {
         this.loadingInventory = false;
@@ -329,12 +326,24 @@ export default {
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            doc.AreaList = res.data.Collection;
+            doc.AreaList = res.data.Collection || [];
+            if (doc.AreaList.length > 0) {
+              doc.activeAreaId = String(doc.AreaList[0].AreaId);
+              doc.$nextTick(() => {
+                doc.getData();
+              });
+            }
+            resolve()
+          } else {
             resolve()
           }
         });
       })
 
+    },
+    onAreaTabChange() {
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
     InitDepartmentList() {
       var doc = this;
@@ -537,7 +546,6 @@ export default {
       this.searchData.ProductId = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
-      this.searchData.DeptId = "";
       this.searchData.DataRangeList = [];
       this.CheckList = [];
       this.refreshSearch();
@@ -551,7 +559,6 @@ export default {
         ProductId: "",
         MfgOrderTypeId: "",
         MfgOrderNo: "",
-        DeptId: "",
         DataRangeList: [dataStart, dataEnd],
       };
       this.CheckList = ["1", "2", "5"];
@@ -559,15 +566,13 @@ export default {
     },
     //查询所有状态下的列表数据
     getData() {
-      //查询条件
-      // let v1 = this.searchData.optionValue;
-      // let v2 = this.$refs.newOptionInput1.inputSearch;
-      // this.optionData0.forEach(item => {
-      //   this.searchData[item.value] = "";
-      // });
-      // this.searchData[v1] = v2;
+      if (!this.activeAreaId || !this.$refs["list0"]) return;
       this.$refs["list0"].searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs["list0"].getData();
+    },
+    getCurrentTabAreaId() {
+      const area = this.AreaList.find(a => String(a.AreaId) === String(this.activeAreaId));
+      return area ? area.AreaId : this.activeAreaId;
     },
 
     //添加
@@ -580,16 +585,18 @@ export default {
       this.$forceUpdate();
       this.RoutingList = []
       this.RecipeProcedureList = []
-      this.$nextTick(function () {
-        this.$refs.form.resetFields();
-      });
       this.formData = {
         ProductName: "",
         ProductId: "",
         SiteId: this.$store.state.defaultSiteId,
+        AreaId: this.getCurrentTabAreaId(),
         MfgOrderDate: this.$moment().format("YYYY-MM-DD"),
         Memo: "",
       };
+      this.$nextTick(function () {
+        this.$refs.form && this.$refs.form.clearValidate();
+        this.formData.AreaId = this.getCurrentTabAreaId();
+      });
       if (this.MfgOrderTypeList.length == 1) {
         this.formData.MfgOrderTypeId = this.MfgOrderTypeList[0].MfgOrderTypeId
         // this.changeMfgOrderType()
@@ -604,6 +611,7 @@ export default {
       });
     },
     exportExcel() {
+      if (!this.activeAreaId) return;
       var doc = this;
       var url = "/api/OrderMgmt/GetMfgOrderList";
       var sortFilter = {
@@ -613,6 +621,11 @@ export default {
       filters.push({
         FieldName: "SiteId",
         FieldValues: [this.$store.state.defaultSiteId],
+        Operator: "Equals"
+      });
+      filters.push({
+        FieldName: "AreaId",
+        FieldValues: [this.activeAreaId],
         Operator: "Equals"
       });
       if (this.searchData.ProductId && this.searchData.ProductId != "") {
@@ -634,13 +647,6 @@ export default {
           FieldName: "MfgOrderNo",
           FieldValues: [this.searchData.MfgOrderNo],
           Operator: "Contains"
-        });
-      }
-      if (this.searchData.DeptId && this.searchData.DeptId != "") {
-        filters.push({
-          FieldName: "DeptId",
-          FieldValues: [this.searchData.DeptId],
-          Operator: "Equals"
         });
       }
       if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
