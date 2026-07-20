@@ -63,13 +63,15 @@
         <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
         <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
           <template #default="{row}">
-            <div v-show="row.MfgOrderStatus=='1'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-            <div v-show="row.MfgOrderStatus=='2'" class="tag-status tag-status-purple">{{ $t('UI.已下达') }}</div>
+            <div v-show="row.MfgOrderStatus=='1'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
+            <div v-show="row.MfgOrderStatus=='2'" class="tag-status tag-status-purple">{{ $t('UI.发行') }}</div>
             <div v-show="row.MfgOrderStatus=='3'" class="tag-status tag-status-cyan">{{ $t('UI.备料') }}</div>
-            <div v-show="row.MfgOrderStatus=='5'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-            <div v-show="row.MfgOrderStatus=='6'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
+            <div v-show="row.MfgOrderStatus=='4'" class="tag-status tag-status-mint">{{ $t('UI.发料') }}</div>
+            <div v-show="row.MfgOrderStatus=='410'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
+            <div v-show="row.MfgOrderStatus=='5'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
+            <div v-show="row.MfgOrderStatus=='6'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
             <div v-show="row.MfgOrderStatus=='7'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
-            <div v-show="row.MfgOrderStatus=='8'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+            <div v-show="row.MfgOrderStatus=='8'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">

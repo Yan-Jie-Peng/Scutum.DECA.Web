@@ -22,11 +22,11 @@
           <!-- <el-table-column prop="WorkUnitType" label="类型">
             <template #default="{row}">{{getWorkUnitType(row.WorkUnitType)}}</template>
           </el-table-column> -->
+          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
+          </el-table-column>
           <el-table-column prop="WorkUnitCode" :label="$t('UI.编码')">
           </el-table-column>
           <el-table-column prop="WorkUnitName" :label="$t('UI.名称')">
-          </el-table-column>
-          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
 
           <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">

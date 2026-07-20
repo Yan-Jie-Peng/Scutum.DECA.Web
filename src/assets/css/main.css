@@ -40,6 +40,7 @@ body{
   --color-status-red: #f0001a;
   --color-status-cyan: #18b8b8;
   --color-status-teal: #2db7a8;
+  --color-status-mint: #72b194;
 }
 /* 列表里面的状态块 */
 .tag-status{
@@ -77,6 +78,9 @@ body{
 }
 .tag-status-teal,.checkItem-status-teal .el-checkbox__label {
   background: var(--color-status-teal);
+}
+.tag-status-mint,.checkItem-status-mint .el-checkbox__label {
+  background: var(--color-status-mint);
 }
 /* 查询条件里面的checkbox */
 .checkItem-status {
