@@ -285,7 +285,7 @@ export default {
       RoutingList: [],
       BomList: [],
       MfgOrderTypeList: [],
-      CheckList: ["1", "2", "4", "410", "5"],
+      CheckList: ["1", "2", "3", "4", "410", "5"],
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
@@ -565,7 +565,7 @@ export default {
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
       };
-      this.CheckList = ["1", "2", "4", "410", "5"];
+      this.CheckList = ["1", "2", "3", "4", "410", "5"];
       this.refreshSearch();
     },
     //查询所有状态下的列表数据
