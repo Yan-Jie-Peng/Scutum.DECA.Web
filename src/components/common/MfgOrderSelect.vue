@@ -210,7 +210,7 @@ export default {
           let data = res.data.Collection
           this.tableData = data
         } else {
-          this.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res));
         }
       });
     },
