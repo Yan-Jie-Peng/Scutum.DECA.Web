@@ -160,7 +160,9 @@ export default {
       });
     },
     onAreaTabChange() {
-      this.getWipList();
+      this.$nextTick(() => {
+        this.getWipList();
+      });
     },
     handleFilterApply() {
       this.appliedSearch = {

@@ -342,8 +342,10 @@ export default {
 
     },
     onAreaTabChange() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.$nextTick(() => {
+        this.searchData.PageIndex = 1;
+        this.getData();
+      });
     },
     InitDepartmentList() {
       var doc = this;

@@ -85,8 +85,6 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
-        </el-table-column>
         <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')">
           <template #default="{row,$index}">
             <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
@@ -96,7 +94,10 @@
             <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px">
+        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
+        </el-table-column>
+        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
+        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="200px">
         </el-table-column>
         <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="120px">
           <!-- <template #header>
@@ -113,7 +114,7 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="100px">
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="200px">
         </el-table-column>
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px">
         </el-table-column>
@@ -122,6 +123,14 @@
         <el-table-column :label="$t('UI.工序')" prop="OperationName">
         </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty">
+        </el-table-column>
+        <el-table-column :label="$t('UI.报工进度')" width="160">
+          <template #default="{ row }">
+            <div class="cplt-progress">
+              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
+              <span class="cplt-progress-text">{{ displayCpltQty(row) }}</span>
+            </div>
+          </template>
         </el-table-column>
         <el-table-column :label="$t('UI.报工合格数量')" prop="CpltQty" width="130">
           <template #default="{row}">
@@ -529,6 +538,16 @@ export default {
     displayQty(qty) {
       if (qty === null || qty === undefined || qty === '') return 0
       return qty
+    },
+    getCpltPercent(row) {
+      const qty = Number(row.Qty) || 0
+      const cplt = Number(row.ReviewedCpltQty) || 0
+      if (qty <= 0) return 0
+      return Math.min(100, (cplt / qty) * 100)
+    },
+    displayCpltQty(row) {
+      if (row.ReviewedCpltQty == null || row.ReviewedCpltQty === '') return 0
+      return row.ReviewedCpltQty
     },
     openCpltList(row, type) {
       this.cpltListWorkOrder = row
@@ -1430,6 +1449,26 @@ export default {
 }
 .expand-cplt-panel {
   padding: 8px 12px 12px;
+}
+.cplt-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cplt-progress :deep(.el-progress) {
+  flex: 1;
+  min-width: 0;
+}
+.cplt-progress :deep(.el-progress-bar__outer),
+.cplt-progress :deep(.el-progress-bar__inner) {
+  border-radius: 2px;
+}
+.cplt-progress-text {
+  display: inline-block;
+  flex-shrink: 0;
+  min-width: 50px;
+  text-align: left;
+  font-size: 12px;
 }
 </style>
 

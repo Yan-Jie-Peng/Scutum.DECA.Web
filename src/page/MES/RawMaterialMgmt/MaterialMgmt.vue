@@ -387,9 +387,11 @@ export default {
       });
     },
     onAreaTabChange() {
+      this.$nextTick(() => {
       this.collapseExpand();
-      this.searchData.PageIndex = 1;
-      this.getOrderList();
+        this.searchData.PageIndex = 1;
+        this.getOrderList();
+      });
     },
     collapseExpand() {
       this.expandState.mfgOrderId = null;

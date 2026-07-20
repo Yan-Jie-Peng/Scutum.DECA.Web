@@ -84,23 +84,33 @@
         <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
         <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
         <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion" > </el-table-column>
-        <el-table-column v-if="showUnscheduledTasks" :label="$t('UI.未排任务')" min-width="140">
+        <el-table-column v-if="showUnscheduledTasks" :label="$t('UI.未排任务')" width="80" align="center">
           <template #default="{ row }">
-            <div class="unscheduled-tasks">
-              <div
-                v-for="(item, index) in getUnscheduledList(row)"
-                :key="index"
-                class="unscheduled-task-line"
-              >
-                {{ item.OperationName || '-' }}：{{ item.UnscheduledQty ?? 0 }}
-              </div>
-            </div>
+            <el-tooltip
+              v-if="getUnscheduledCount(row) > 0"
+              placement="top"
+              effect="light"
+            >
+              <template #content>
+                <div class="unscheduled-tooltip">
+                  <div class="unscheduled-tooltip-title">{{ $t('UI.未排任务') }}</div>
+                  <div
+                    v-for="(item, index) in getUnscheduledList(row)"
+                    :key="index"
+                    class="unscheduled-tooltip-line"
+                  >
+                    {{ item.OperationName || '-' }}：{{ item.UnscheduledQty ?? 0 }}
+                  </div>
+                </div>
+              </template>
+              <span class="unscheduled-count-badge">{{ getUnscheduledCount(row) }}</span>
+            </el-tooltip>
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
         <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
-        <el-table-column :label="$t('UI.完工进度')" width="160">
+        <el-table-column :label="$t('UI.报产进度')" width="160">
           <template #default="{ row }">
             <div class="cplt-progress">
               <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
@@ -228,6 +238,9 @@ export default {
     getUnscheduledList(row) {
       const list = row.WorkOrderUnscheduledList || []
       return list.filter(a => Number(a.UnscheduledQty) > 0)
+    },
+    getUnscheduledCount(row) {
+      return this.getUnscheduledList(row).length
     },
     reworkVisiable(row) {
       return row.MfgOrderStatus == '5'
@@ -555,16 +568,32 @@ export default {
   border-radius: 2px;
 }
 .cplt-progress-text {
+  display: inline-block;
   flex-shrink: 0;
-  min-width: 28px;
+  min-width:50px;
   text-align: left;
   font-size: 12px;
 }
-.unscheduled-tasks {
-  line-height: 1.4;
-  white-space: normal;
+.unscheduled-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 50%;
+  background: var(--color-status-orange);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: default;
+  box-sizing: border-box;
 }
-.unscheduled-task-line + .unscheduled-task-line {
+.unscheduled-tooltip-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.unscheduled-tooltip-line + .unscheduled-tooltip-line {
   margin-top: 2px;
 }
 :deep(.routing-version-empty-row) {

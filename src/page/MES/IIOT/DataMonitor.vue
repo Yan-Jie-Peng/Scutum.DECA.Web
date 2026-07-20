@@ -180,7 +180,6 @@ export default {
           item1.children = arr2
         })
         this.treeData = JSON.parse(JSON.stringify(r1))
-        console.log(this.treeData)
         // if (r1.length > 0) {
         //   this.currentNodeKey = r1[0].id
         //   this.$nextTick(() => {

@@ -151,8 +151,10 @@ export default {
       });
     },
     onAreaTabChange() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.$nextTick(() => {
+        this.searchData.PageIndex = 1;
+        this.getData();
+      });
     },
     handleFilterApply() {
       this.refreshSearch();
