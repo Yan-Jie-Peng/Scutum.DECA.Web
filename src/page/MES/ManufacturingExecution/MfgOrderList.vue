@@ -61,17 +61,11 @@
         <el-table-column prop="ProdOrderNo" width="160" :label="$t('UI.销售订单号')">
         </el-table-column>
         <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
-        <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
-          <template #default="{row}">
-            <div v-show="row.MfgOrderStatus=='1'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
-            <div v-show="row.MfgOrderStatus=='2'" class="tag-status tag-status-purple">{{ $t('UI.发行') }}</div>
-            <div v-show="row.MfgOrderStatus=='3'" class="tag-status tag-status-cyan">{{ $t('UI.备料') }}</div>
-            <div v-show="row.MfgOrderStatus=='4'" class="tag-status tag-status-mint">{{ $t('UI.发料') }}</div>
-            <div v-show="row.MfgOrderStatus=='410'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
-            <div v-show="row.MfgOrderStatus=='5'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
-            <div v-show="row.MfgOrderStatus=='6'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
-            <div v-show="row.MfgOrderStatus=='7'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
-            <div v-show="row.MfgOrderStatus=='8'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+        <el-table-column :label="$t('UI.ERP状态')" prop="ErpStatus" width="100">
+          <template #default="{ row }">
+            <el-tag v-if="getErpStatusText(row.ErpStatus)" type="info" disable-transitions class="erp-status-tag">
+              {{ getErpStatusText(row.ErpStatus) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">
@@ -80,6 +74,16 @@
           </template>
         </el-table-column>
         <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
+        <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
+          <template #default="{row}">
+            <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
+            <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
+            <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
+            <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
+            <div v-show="row.MfgOrderStatus=='310'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+            <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+          </template>
+        </el-table-column>
         <!-- <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column> -->
         <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
         <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
@@ -192,6 +196,7 @@ export default {
       classItems: [],
       expandRowKeys: [],
       expandCache: {},
+      ErpOrderStatusList: [],
     }
   },
   props: {
@@ -214,11 +219,23 @@ export default {
     },
   },
   mounted() {
+    this.getErpOrderStatusList()
   },
   watch: {
   },
   components: {},
   methods: {
+    getErpOrderStatusList() {
+      this.$http.post('/api/OrderMgmt/GetErpOrderStatusList', JSON.stringify({})).then(res => {
+        if (res.status == 200) {
+          this.ErpOrderStatusList = res.data || []
+        }
+      })
+    },
+    getErpStatusText(status) {
+      const o = (this.ErpOrderStatusList || []).find(a => a.EnumValue == status)
+      return o ? o.DisplayName : (status ?? '')
+    },
     getMfgOrderType(row) {
       let obj = this.MfgOrderTypeList.find(a => {
         return a.MfgOrderTypeId == row.MfgOrderTypeId
@@ -245,16 +262,16 @@ export default {
       return this.getUnscheduledList(row).length
     },
     reworkVisiable(row) {
-      return row.MfgOrderStatus == '5'
+      return row.MfgOrderStatus == '210'
     },
     reportVisiable(row) {
-      return row.MfgOrderStatus == '5'
+      return row.MfgOrderStatus == '210'
     },
     cpltMfgOrderVisiable(row) {
-      return row.MfgOrderStatus == '5'
+      return row.MfgOrderStatus == '210'
     },
     closeMfgOrderVisiable(row) {
-      return ['2', '3', '5', '6', '7'].includes(String(row.MfgOrderStatus))
+      return ['200', '210', '300', '310'].includes(String(row.MfgOrderStatus))
     },
     //审核
     check: function (index, row) {
@@ -324,19 +341,19 @@ export default {
       }).catch(() => {});
     },
     EditVisiable(row) {
-      if (row.MfgOrderStatus == '1') return true;
+      if (row.MfgOrderStatus == '100') return true;
       else return false;
     },
     CheckVisiable(row) {
-      if (row.MfgOrderStatus == '1') return true;
+      if (row.MfgOrderStatus == '100') return true;
       else return false;
     },
     UnCheckVisiable(row) {
-      if (row.MfgOrderStatus == '2') return true;
+      if (row.MfgOrderStatus == '200') return true;
       else return false;
     },
     DeleteVisiable(row) {
-      if (row.MfgOrderStatus == '1') return true;
+      if (row.MfgOrderStatus == '100') return true;
       else return false;
     },
     routingIdIsNull(row) {
@@ -553,6 +570,14 @@ export default {
 }
 </script>
 <style scoped>
+.erp-status-tag {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 24px;
+  color: #000 !important;
+}
 .expand-panel {
   padding: 8px 12px 12px;
 }

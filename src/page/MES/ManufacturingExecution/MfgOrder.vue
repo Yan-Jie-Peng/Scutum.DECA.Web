@@ -5,15 +5,12 @@
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="1" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
-              <el-checkbox label="2" class="checkItem-status checkItem-status-purple">{{ $t('UI.发行') }}</el-checkbox>
-              <el-checkbox label="3" class="checkItem-status checkItem-status-cyan">{{ $t('UI.备料') }}</el-checkbox>
-              <el-checkbox label="4" class="checkItem-status checkItem-status-mint">{{ $t('UI.发料') }}</el-checkbox>
-              <el-checkbox label="410" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
-              <el-checkbox label="5" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
-              <el-checkbox label="6" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
-              <el-checkbox label="7" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
-              <el-checkbox label="8" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
+              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
+              <el-checkbox label="310" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -285,7 +282,7 @@ export default {
       RoutingList: [],
       BomList: [],
       MfgOrderTypeList: [],
-      CheckList: ["1", "2", "3", "4", "410", "5"],
+      CheckList: ["100", "200", "210"],
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
@@ -565,7 +562,7 @@ export default {
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
       };
-      this.CheckList = ["1", "2", "3", "4", "410", "5"];
+      this.CheckList = ["100", "200", "210"];
       this.refreshSearch();
     },
     //查询所有状态下的列表数据
@@ -677,15 +674,12 @@ export default {
         if (res.status == 200) {
           var result = res.data.Collection;
           var statusMap = {
-            "1": this.$t("UI.创建"),
-            "2": this.$t("UI.发行"),
-            "3": this.$t("UI.备料"),
-            "4": this.$t("UI.发料"),
-            "410": this.$t("UI.下达"),
-            "5": this.$t("UI.进行"),
-            "6": this.$t("UI.状态完工"),
-            "7": this.$t("UI.入库"),
-            "8": this.$t("UI.关闭")
+            "100": this.$t("UI.创建"),
+            "200": this.$t("UI.下达"),
+            "210": this.$t("UI.进行"),
+            "300": this.$t("UI.状态完工"),
+            "310": this.$t("UI.入库"),
+            "400": this.$t("UI.关闭")
           };
           var aoa = [
             [

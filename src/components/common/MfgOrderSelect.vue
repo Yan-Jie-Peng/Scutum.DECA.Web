@@ -24,18 +24,9 @@
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
-          <!-- <el-table-column label="订单状态" prop="MfgOrderStatus" width="80">
-            <template #default="{row}">
-              <div>
-                <div :class="'tag-'+row.MfgOrderStatus" style="display: inline-block;">{{row.MfgOrderStatus=='1'?'等待中':row.MfgOrderStatus=='2'?'已下达':row.MfgOrderStatus=='3'?'备料':row.MfgOrderStatus=='5'?'进行中':row.MfgOrderStatus=='6'?'已完工':row.MfgOrderStatus=='7'?'入库':row.MfgOrderStatus=='8'?'已关闭':''}}</div>
-              </div>
-
-            </template>
-          </el-table-column> -->
           <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeName" width="135">
           </el-table-column>
           <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-          <!-- <el-table-column label="工序" prop="OperationName"> </el-table-column> -->
           <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="250"> </el-table-column>
           <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="250"> </el-table-column>
           <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" show-overflow-tooltip=""> </el-table-column>

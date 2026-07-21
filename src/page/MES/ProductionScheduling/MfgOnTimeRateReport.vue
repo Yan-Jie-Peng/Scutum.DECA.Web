@@ -180,7 +180,7 @@ export default {
       }
       filters.push({
         FieldName: 'MfgOrderStatus',
-        FieldValues: [2, 5],
+        FieldValues: [200, 210],
         Operator: 'Or',
       });
       if (this.searchData.MfgOrderNo) {

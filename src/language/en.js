@@ -1364,6 +1364,7 @@ const en = {
     "同步数据成功": "Synchronize Data OK",
     "请选择同步的数据": "Select Synchronize Data",
     "订单状态": "Order Status",
+    "ERP状态": "ERP Status",
     "类型名称": "Type Name",
     "数据源类型": "Source Type",
     "值类型": "Value Type",

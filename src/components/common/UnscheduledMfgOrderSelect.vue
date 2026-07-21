@@ -195,7 +195,7 @@ export default {
       }
       filter.push({
         FieldName: "MfgOrderStatus",
-        FieldValues: [2],
+        FieldValues: [200],
         Operator: "Or"
       });
       var sortFilter = {
