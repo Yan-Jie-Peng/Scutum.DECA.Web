@@ -451,10 +451,10 @@ export default {
           }
           doc.SearchParamsList = doc.InventoryClassList.filter(function (p) {
             return (
-              p.InventoryClassName.indexOf(this.$t('UI.原材料')) > -1 ||
-              p.InventoryClassName == this.$t('UI.半成品') ||
-              p.InventoryClassName == this.$t('UI.产成品') ||
-              p.InventoryClassName == this.$t('UI.委外加工')
+              p.InventoryClassName.indexOf(doc.$t('UI.原材料')) > -1 ||
+              p.InventoryClassName == doc.$t('UI.半成品') ||
+              p.InventoryClassName == doc.$t('UI.产成品') ||
+              p.InventoryClassName == doc.$t('UI.委外加工')
             );
           });
         }

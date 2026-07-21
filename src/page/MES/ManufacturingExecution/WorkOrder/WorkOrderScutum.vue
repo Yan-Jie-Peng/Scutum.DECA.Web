@@ -360,7 +360,7 @@ export default {
       StaffWorkScheduleList: [],
       edit_loading2: false,
       activeNameCard: "0",
-      suffix: 'WOM.WorkOrder.',
+      suffix: 'WOM.WorkOrderMgmt.',
       loadingEdit: false,
       OrderProcessingRecord: [],
       moLoading: false,
@@ -544,12 +544,18 @@ export default {
       }
       await this.$nextTick()
       if (this.mgmtActiveAreaId && this.$refs.list0) {
+        const listRef = this.$refs["list0"];
+        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
         this.$refs.list0.getData()
       }
     } else if (this.embedMode) {
       await this.$nextTick()
+        const listRef = this.$refs["list0"];
+        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs.list0 && this.$refs.list0.getData();
     } else if (!this.formOnly) {
+        const listRef = this.$refs["list0"];
+        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs['list0'].getData();
     }
 

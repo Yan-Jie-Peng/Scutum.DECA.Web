@@ -1970,13 +1970,9 @@
         let durationMs = 0;
   
         if (isFromSidebar) {
-          if (item.isWorkOrder) {
-            let duration = this.$moment(parentOrder.PlanEndAt).diff(this.$moment(parentOrder.PlanStartAt), 'seconds');
-            durationMs = duration * 1000;
-          } else {
-            let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
-            durationMs = totalTime * 1000;
-          }
+          // 待排工单 / 待排订单：统一按准备+生产+后处理计算时长
+          let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
+          durationMs = totalTime * 1000;
         } else {
           durationMs = this.$moment(item.endTime).diff(this.$moment(item.startTime), 'milliseconds');
         }
@@ -2178,16 +2174,11 @@
           newStartMoment = this.dragState.exactStart;
           newStartStr = newStartMoment.format('YYYY-MM-DD HH:mm:ss');
   
-          let totalSeconds = 0;
-          if (this.isWorkOrder) {
-            totalSeconds = this.$moment(this.dragState.parentOrder.PlanEndAt)
-              .diff(this.$moment(this.dragState.parentOrder.PlanStartAt), 'seconds');
-          } else {
-            totalSeconds = remainQty * item.LaborTime
-              + remainQty * item.StandardTime
-              + item.SetupTime
-              + item.TeardownTime;
-          }
+          // 待排工单 / 待排订单：统一按准备+生产+后处理计算结束时间
+          let totalSeconds = remainQty * item.LaborTime
+            + remainQty * item.StandardTime
+            + item.SetupTime
+            + item.TeardownTime;
   
           newEndMoment = newStartMoment.clone().add(totalSeconds, 'seconds');
           newEndStr = newEndMoment.format('YYYY-MM-DD HH:mm:ss');

@@ -139,7 +139,7 @@
                   {{$t('UI.撤审')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
-                <el-button text class="main-operation-button" v-show="routingIdIsNull(row)" @click="autoCloneRouting(row)">
+                <el-button text class="main-operation-button" v-show="routingIdIsNull(row)" @click="autoCloneRouting(row)" :disabled="DisabledBtn(suffix+'Edit')">
                   {{ $t('UI.工艺拷贝') }}</el-button>
                 <template v-if="showWomActions">
                   <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="$emit('rework', row)" :disabled="DisabledBtn(suffix+'Add')">

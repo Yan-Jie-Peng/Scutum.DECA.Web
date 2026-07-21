@@ -226,7 +226,6 @@ export default {
       this.edit_loading = false;
       this.GetTreeNoData(this.InventoryClassList || [], 0).then((res) => {
         this.ParentList = Array.isArray(res) ? res : [];
-        console.log(this.ParentList)
       }).catch(() => {
         this.ParentList = [];
       });
@@ -268,7 +267,6 @@ export default {
           doc.classItems = res.data.Collection;
           doc.InventoryClassList = res.data.Collection;
           doc.classItems = doc.GetTree(doc.classItems, 0);
-          console.log(doc.classItems)
           if (doc.classItems.length > 0) {
             // let n = (doc.classItems[0].InventoryClassId).toString()
             // this.tabList = [n]

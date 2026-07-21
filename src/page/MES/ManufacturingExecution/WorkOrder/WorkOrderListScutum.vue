@@ -352,7 +352,7 @@ export default {
   name: '',
   data() {
     return {
-      suffix: 'WOM.WorkOrder.',
+      suffix: 'WOM.WorkOrderMgmt.',
       visibleWorkOrder: false,
       dialogWorkOrders: [],
       defaultWorkOrder: "",
@@ -1399,7 +1399,6 @@ export default {
             if (res.status == 200) {
               let result = res.data
               this.TotalCount = result.TotalCount
-              console.log(result.Collection)
               this.dataList = result.Collection
               this.dataList.forEach(item => {
                 let ProItems = []

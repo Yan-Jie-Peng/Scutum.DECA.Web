@@ -80,8 +80,8 @@
                 <template #content>
                   <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="handleEditSchedule($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="handleStartShift(row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.开班') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="isInProgress(row)" @click="handleEndShift(row)" :disabled="DisabledBtn(suffix+'End')">{{ $t('UI.结班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="isNotStarted(row)" @click="handleStartShift(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.开班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="isInProgress(row)" @click="handleEndShift(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.结班') }}</el-button>
                   <el-button text class="main-operation-button" v-show="editStartVisible(row)" @click="handleEditStart(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.开班') }}</el-button>
                   <el-button text class="main-operation-button" v-show="editEndVisible(row)" @click="handleEditEnd(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.结班') }}</el-button>
                 </template>
