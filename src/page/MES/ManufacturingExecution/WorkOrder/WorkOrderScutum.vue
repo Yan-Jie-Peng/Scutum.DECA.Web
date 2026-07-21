@@ -154,14 +154,14 @@
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.开始日期')" prop="StartDateTime">
-                <el-date-picker v-model="formData.StartDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.开始日期')" prop="PlanStartAt">
+                <el-date-picker v-model="formData.PlanStartAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item :label="$t('UI.结束日期')" prop="EndDateTime">
-                <el-date-picker v-model="formData.EndDateTime" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+              <el-form-item :label="$t('UI.结束日期')" prop="PlanEndAt">
+                <el-date-picker v-model="formData.PlanEndAt" type="datetime" format="YYYY-MM-DD HH:mm:ss" value-format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                 </el-date-picker>
               </el-form-item>
             </el-col>
@@ -439,10 +439,10 @@ export default {
         WorkOrderDate: [
           { required: true, message: this.$t('UI.请填写工单日期'), trigger: "change" }
         ],
-        StartDateTime: [
+        PlanStartAt: [
           { required: true, message: this.$t('UI.请选择开始时间'), trigger: "change" }
         ],
-        EndDateTime: [
+        PlanEndAt: [
           { required: true, message: this.$t('UI.请选择结束时间'), trigger: "change" }
         ]
       },
@@ -1117,14 +1117,14 @@ export default {
             new Date(Math.round((excelData[i].WorkOrderDate - 25569) * 86400 * 1000))
           ).format("YYYY-MM-DD");
         }
-        if (excelData[i].StartDateTime && typeof excelData[i].StartDateTime == "number") {
-          excelData[i].StartDateTime = this.$moment(
-            new Date(Math.round((excelData[i].StartDateTime - 25569) * 86400 * 1000))
+        if (excelData[i].PlanStartAt && typeof excelData[i].PlanStartAt == "number") {
+          excelData[i].PlanStartAt = this.$moment(
+            new Date(Math.round((excelData[i].PlanStartAt - 25569) * 86400 * 1000))
           ).format("YYYY-MM-DD");
         }
-        if (excelData[i].EndDateTime && typeof excelData[i].EndDateTime == "number") {
-          excelData[i].EndDateTime = this.$moment(
-            new Date(Math.round((excelData[i].EndDateTime - 25569) * 86400 * 1000))
+        if (excelData[i].PlanEndAt && typeof excelData[i].PlanEndAt == "number") {
+          excelData[i].PlanEndAt = this.$moment(
+            new Date(Math.round((excelData[i].PlanEndAt - 25569) * 86400 * 1000))
           ).format("YYYY-MM-DD");
         }
         if (type.length > 1) {
@@ -1215,10 +1215,10 @@ export default {
         ProductModelNo: mfgOrder.ProductModelNo,
         AreaId: mfgOrder.AreaId,
         RoutingId: mfgOrder.RoutingId,
-        StartDateTime: mfgOrder.PlanStartAt
+        PlanStartAt: mfgOrder.PlanStartAt
           ? this.$moment(mfgOrder.PlanStartAt).format('YYYY-MM-DD HH:mm:ss')
           : '',
-        EndDateTime: mfgOrder.PlanEndAt
+        PlanEndAt: mfgOrder.PlanEndAt
           ? this.$moment(mfgOrder.PlanEndAt).format('YYYY-MM-DD HH:mm:ss')
           : '',
         Memo: '',
@@ -1281,16 +1281,16 @@ export default {
       });
 
       this.getById(index, row, "split").then(res => {
-        this.oldFormData = res
+        this.oldFormData = JSON.parse(JSON.stringify(res))
         this.formData.Qty = this.formData.Qty - this.formData.ReviewedCpltQty >= 0 ? this.formData.Qty - this.formData.ReviewedCpltQty : 0
         this.formData.maxQuantity = this.formData.Qty - 1
         this.formData.WorkOrderDate = this.$moment().format("YYYY-MM-DD")
-        if (this.$moment(this.formData.StartDateTime).isBefore(this.$moment())) {//开始日期小于当前时间
-          let duration = this.$moment(this.formData.EndDateTime).diff(this.$moment(this.formData.StartDateTime), 'seconds')
+        if (this.$moment(this.formData.PlanStartAt).isBefore(this.$moment())) {//开始日期小于当前时间
+          let duration = this.$moment(this.formData.PlanEndAt).diff(this.$moment(this.formData.PlanStartAt), 'seconds')
           let newStart = this.$moment().format("YYYY-MM-DD HH:mm:00")
           let newEnd = this.$moment(newStart).add(duration, 'seconds').format("YYYY-MM-DD HH:mm:00")
-          this.formData.StartDateTime = newStart
-          this.formData.EndDateTime = newEnd
+          this.formData.PlanStartAt = newStart
+          this.formData.PlanEndAt = newEnd
         }
         var url = "/api/SystemMgmt/GetOrderNo"
         this.$http.get(url, { orderType: 1020 }).then(res1 => {
@@ -1394,11 +1394,11 @@ export default {
 
             })
 
-            doc.formData.StartDateTime = doc
-              .$moment(doc.formData.StartDateTime)
+            doc.formData.PlanStartAt = doc
+              .$moment(doc.formData.PlanStartAt)
               .format("YYYY-MM-DD HH:mm:ss");
-            doc.formData.EndDateTime = doc
-              .$moment(doc.formData.EndDateTime)
+            doc.formData.PlanEndAt = doc
+              .$moment(doc.formData.PlanEndAt)
               .format("YYYY-MM-DD HH:mm:ss");
             resolve(res.data)
           } else {
@@ -1436,10 +1436,10 @@ export default {
             }
           }
           if (
-            this.$moment(doc.formData.StartDateTime).format(
+            this.$moment(doc.formData.PlanStartAt).format(
               "YYYY-MM-DD HH:mm:ss"
             ) >=
-            this.$moment(doc.formData.EndDateTime).format("YYYY-MM-DD HH:mm:ss")
+            this.$moment(doc.formData.PlanEndAt).format("YYYY-MM-DD HH:mm:ss")
           ) {
             doc.$message.warning(this.$t('UI.开始日期必须小于结束日期'));
             return false;
@@ -1484,6 +1484,7 @@ export default {
         saveData.AreaId = saveData.AreaId ? saveData.AreaId : 0
         saveData.WorkCenterId = saveData.WorkCenterId ? saveData.WorkCenterId : 0
         saveData = [this.oldFormData, saveData]
+        console.log(this.oldFormData)
       } else {
         saveData = JSON.parse(JSON.stringify(this.formData))
         saveData.AreaId = saveData.AreaId ? saveData.AreaId : 0
