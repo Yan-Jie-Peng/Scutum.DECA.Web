@@ -84,6 +84,8 @@
                   <el-button text class="main-operation-button" v-show="isInProgress(row)" @click="handleEndShift(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.结班') }}</el-button>
                   <el-button text class="main-operation-button" v-show="editStartVisible(row)" @click="handleEditStart(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.开班') }}</el-button>
                   <el-button text class="main-operation-button" v-show="editEndVisible(row)" @click="handleEditEnd(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}{{ $t('UI.结班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="cancelStartVisible(row)" @click="cancelStartShift(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.取消开班') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="cancelEndVisible(row)" @click="cancelEndShift(row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.取消结班') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
@@ -160,7 +162,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.人员数量') + ':'">
-              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'LaborCount', 'laborCount'))" disabled />
+              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'LaborCount', 'laborCount'))" :disabled="startReadonly" />
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -398,6 +400,12 @@ export default {
     editEndVisible(row) {
       return this.isEnded(row) && !!this.getEndRecordId(row);
     },
+    cancelStartVisible(row) {
+      return this.isInProgress(row) && !!this.getStartRecordId(row);
+    },
+    cancelEndVisible(row) {
+      return this.isEnded(row) && !!this.getEndRecordId(row);
+    },
     getAreaId(item) {
       return item.AreaId != null ? item.AreaId : item.Id;
     },
@@ -611,6 +619,36 @@ export default {
     },
     handleEditEnd(row) {
       this.loadEndRecord(row, false, this.$t('UI.编辑') + this.$t('UI.结班'));
+    },
+    cancelStartShift(row) {
+      const recordId = this.getStartRecordId(row);
+      if (!recordId) return;
+      var doc = this;
+      doc.$confirmMsg(function () {
+        doc.$http.get("/api/LaborMgmt/DeleteLineStartRecordById", { id: recordId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.取消开班成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
+    },
+    cancelEndShift(row) {
+      const recordId = this.getEndRecordId(row);
+      if (!recordId) return;
+      var doc = this;
+      doc.$confirmMsg(function () {
+        doc.$http.get("/api/LaborMgmt/DeleteLineEndRecordById", { id: recordId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.取消结班成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
     },
     handleStartShift(row) {
       this.currentRow = row;

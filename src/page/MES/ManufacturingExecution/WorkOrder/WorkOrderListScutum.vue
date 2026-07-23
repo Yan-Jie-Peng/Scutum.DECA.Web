@@ -17,24 +17,28 @@
                 header-cell-class-name="table-header"
                 row-key="WorkCpltOrderId"
               >
-                <el-table-column :label="$t('UI.序号')" width="55">
+                <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
                   <template #default="{ $index }">{{ $index + 1 }}</template>
                 </el-table-column>
-                <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" />
-                <el-table-column :label="$t('UI.状态')" width="90">
+                <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
+                <el-table-column :label="$t('UI.状态')" width="90" header-align="center" align="left">
                   <template #default="{ row: item }">
                     <div v-if="item.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
                     <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
                   </template>
                 </el-table-column>
-                <el-table-column prop="Qty" :label="$t('UI.合格数量')" width="90" />
-                <el-table-column prop="BadQty" :label="$t('UI.不合格数量')" width="100" />
-                <el-table-column prop="CreatedByName" :label="$t('UI.操作人')" width="100" />
-                <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150" />
-                <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" />
-                <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
-                <el-table-column prop="Memo" :label="$t('UI.备注')" />
-                <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
+                <el-table-column prop="Qty" :label="$t('UI.合格数量')" width="90" header-align="center" align="right">
+                  <template #default="{ row: item }">{{ displayQty(item.Qty) }}</template>
+                </el-table-column>
+                <el-table-column prop="BadQty" :label="$t('UI.不合格数量')" width="100" header-align="center" align="right">
+                  <template #default="{ row: item }">{{ displayQty(item.BadQty) }}</template>
+                </el-table-column>
+                <el-table-column prop="CreatedByName" :label="$t('UI.操作人')" width="100" header-align="center" align="left" />
+                <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
+                <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" header-align="center" align="left" />
+                <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
+                <el-table-column prop="Memo" :label="$t('UI.备注')" header-align="center" align="left" />
+                <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
                   <template #default="{ row: item, $index }">
                     <el-tooltip placement="left" effect="light">
                       <template #content>
@@ -53,11 +57,11 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.序号')" width="55">
+        <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
 
-        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="180px" v-if="!embedMode">
+        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165px" v-if="!embedMode" header-align="center" align="left">
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
@@ -70,7 +74,7 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="180px">
+        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="165px" header-align="center" align="left">
           <!-- <template #default="{row,$index}">
             <el-popover placement="right" trigger="hover" :disabled="!row.ProItems">
               <template #reference>
@@ -85,7 +89,7 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')">
+        <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')" header-align="center" align="left">
           <template #default="{row,$index}">
             <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
             <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
@@ -94,12 +98,12 @@
             <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
-        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
+        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
-        <el-table-column :label="$t('UI.区域')" prop="AreaName" width="200px">
-        </el-table-column>
-        <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="120px">
+        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px" header-align="center" align="left"> </el-table-column>
+        <!-- <el-table-column :label="$t('UI.区域')" prop="AreaName" width="200px">
+        </el-table-column> -->
+        <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="130px" header-align="center" align="left">
           <!-- <template #header>
             <el-popover class="box-item" title="" content="" placement="bottom">
               <template #reference>
@@ -114,53 +118,54 @@
             </el-popover>
           </template> -->
         </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="200px">
+        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="200px" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px">
+        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="180px">
+        <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="180px" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.工序')" prop="OperationName">
+        <el-table-column :label="$t('UI.工序')" prop="OperationName" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.数量')" prop="Qty">
+        <el-table-column :label="$t('UI.数量')" prop="Qty" width="100" header-align="center" align="right">
+          <template #default="{ row }">{{ displayQty(row.Qty) }}</template>
         </el-table-column>
-        <el-table-column :label="$t('UI.报工进度')" width="160">
+        <el-table-column :label="$t('UI.报工进度')" width="180" header-align="center" align="left">
           <template #default="{ row }">
             <div class="cplt-progress">
               <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
-              <span class="cplt-progress-text">{{ displayCpltQty(row) }}</span>
+              <span class="cplt-progress-text">{{ displayCpltPercent(row) }}</span>
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.报工合格数量')" prop="CpltQty" width="130">
+        <el-table-column :label="$t('UI.报工合格数量')" prop="CpltQty" width="130" header-align="center" align="right">
           <template #default="{row}">
             <span
               v-if="isCpltQtyClickable(row.CpltQty) || isCpltQtyClickable(row.UnReviewedCpltQty)"
              >
               {{ displayQty(row.CpltQty) }}
-              <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltQty }})</span>
+              <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltQty) }})</span>
             </span>
             <span v-else>{{ displayQty(row.CpltQty) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.报工不合格数量')" prop="CpltBadQty" width="140">
+        <el-table-column :label="$t('UI.报工不合格数量')" prop="CpltBadQty" width="140" header-align="center" align="right">
           <template #default="{row}">
             <span
               v-if="isCpltQtyClickable(row.CpltBadQty) || isCpltQtyClickable(row.UnReviewedCpltBadQty)"
            
              >
               {{ displayQty(row.CpltBadQty) }}
-              <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ row.UnReviewedCpltBadQty }})</span>
+              <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltBadQty) }})</span>
             </span>
             <span v-else>{{ displayQty(row.CpltBadQty) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHM" width="150px" header-align="center" align="left">
         </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHMS" width="110px">
+        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHM" width="150px" header-align="center" align="left">
         </el-table-column>
 
-        <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
+        <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="100px" header-align="center" align="left">
           <template #default="{row}">
             {{getWorkOrderType(row)}}
           </template>
@@ -181,17 +186,22 @@
         <!-- <el-table-column prop="ProcessSegmentName" :label="$t('UI.工序')" width="80" v-if="$store.state.EnterpriseCode=='QianHong'">
         </el-table-column> -->
 
-        <el-table-column prop="" :label="item.WorkOrderPropName" v-for="(item,index) in tableProps" :key="index" width="100px">
+        <el-table-column prop="" :label="item.WorkOrderPropName" v-for="(item,index) in tableProps" :key="index" width="100px" header-align="center" align="left">
           <template #default="{row}">
             {{ getPropValue(row,item) }}
           </template>
+        </el-table-column>
+
+        <el-table-column prop="CreatedByName" :label="$t('UI.排产人')" width="100" header-align="center" align="left">
+        </el-table-column>
+        <el-table-column prop="CreatedAt" :label="$t('UI.排产时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left">
         </el-table-column>
 
         <!-- <el-table-column prop="AuditUserName" :label="$t('UI.审核人')">
         </el-table-column>
         <el-table-column prop="AuditDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="140px">
         </el-table-column> -->
-        <el-table-column :label="$t('UI.操作')" fixed="right" width="60" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
@@ -537,17 +547,22 @@ export default {
     },
     displayQty(qty) {
       if (qty === null || qty === undefined || qty === '') return 0
-      return qty
+      const num = Number(qty)
+      if (Number.isNaN(num)) return qty
+      return num.toLocaleString('zh-CN')
     },
     getCpltPercent(row) {
       const qty = Number(row.Qty) || 0
       const cplt = Number(row.ReviewedCpltQty) || 0
       if (qty <= 0) return 0
-      return Math.min(100, (cplt / qty) * 100)
+      return Math.min(100, Math.round((cplt / qty) * 100))
+    },
+    displayCpltPercent(row) {
+      return this.getCpltPercent(row) + '%'
     },
     displayCpltQty(row) {
       if (row.ReviewedCpltQty == null || row.ReviewedCpltQty === '') return 0
-      return row.ReviewedCpltQty
+      return this.displayQty(row.ReviewedCpltQty)
     },
     openCpltList(row, type) {
       this.cpltListWorkOrder = row
@@ -1465,8 +1480,8 @@ export default {
 .cplt-progress-text {
   display: inline-block;
   flex-shrink: 0;
-  min-width: 50px;
-  text-align: left;
+  min-width: 36px;
+  text-align: right;
   font-size: 12px;
 }
 </style>
