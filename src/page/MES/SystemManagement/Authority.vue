@@ -75,7 +75,7 @@
               <el-button @click="saveFunctionPermission" :loading="loadingFunctionSave" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
             </div>
             <el-checkbox-group v-model="checkList">
-              <el-table :height="$store.state.maxTableHeight + 8" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading3" :span-method="objectSpanMethod">
+              <el-table :height="$store.state.maxTableHeight-30" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading3" :span-method="objectSpanMethod">
                 <el-table-column :label="$t('UI.系统模块')" min-width="25%">
                   <template #default="{row}">{{ row.SystemModuleName }}</template>
                 </el-table-column>
@@ -97,7 +97,7 @@
             <div class="permission-tab-toolbar" v-if="hasVisitorSelected && VisitorType === 'Role'">
               <el-button @click="saveAreaPermission" :loading="loadingAreaSave" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.保存') }}</el-button>
             </div>
-            <el-table :height="$store.state.maxTableHeight + 8" :data="areaPermissionList" border header-cell-class-name="table-header" v-loading="loadingArea">
+            <el-table :height="$store.state.maxTableHeight -30" :data="areaPermissionList" border header-cell-class-name="table-header" v-loading="loadingArea">
               <el-table-column prop="AreaName" :label="$t('UI.区域')" min-width="40%"></el-table-column>
               <el-table-column :label="$t('UI.权限配置')" min-width="60%">
                 <template #header>
@@ -693,9 +693,6 @@ export default {
   font-weight: bold;
   color: #000000;
   padding-left: 15px;
-}
-.permission-tabs {
-  margin-top: 10px;
 }
 .permission-tab-toolbar {
   display: flex;

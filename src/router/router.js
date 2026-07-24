@@ -179,7 +179,7 @@ const routes = [
     children: [
       {
         path: '/IndicatorDef',
-        component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/Indicator.vue'),
+        component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/IndicatorDef.vue'),
         meta: { title: 'UI.指标定义' },
       },
     ]
