@@ -171,6 +171,19 @@ const routes = [
       },
     ]
   },
+  //绩效分析
+  {
+    path: '',
+    name: "MES/PerfAnalysis",
+    component: SystemLayout,
+    children: [
+      {
+        path: '/IndicatorDef',
+        component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/Indicator.vue'),
+        meta: { title: 'UI.指标定义' },
+      },
+    ]
+  },
   //工艺管理
   {
     path: '',

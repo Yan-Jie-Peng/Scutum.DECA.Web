@@ -1,0 +1,589 @@
+<template>
+  <div v-dialogDrag>
+    <div class="container">
+      <SearchToolbar
+        :title="$t('UI.指标定义')"
+        v-model:quickValue="searchData.QuickKeyword"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @quick-blur="handleQuickBlurSearch"
+        @quick-apply="refreshSearch"
+        @refresh="refreshSearch"
+      >
+        <template #filters>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.IndicatorCode" :placeholder="$t('UI.指标编码')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.IndicatorName" :placeholder="$t('UI.指标名称')" clearable />
+          </div>
+          <div class="t-search-out1">
+            <el-input v-model="searchData.IndicatorVersion" :placeholder="$t('UI.版本')" clearable />
+          </div>
+        </template>
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">
+            {{ $t("UI.添加") }}
+          </el-button>
+        </template>
+      </SearchToolbar>
+
+      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
+        <el-table
+          :height="$store.state.maxTableHeight"
+          :data="tableData"
+          border
+          ref="multipleTable"
+          header-cell-class-name="table-header"
+          v-loading="loading"
+        >
+          <el-table-column :label="$t('UI.序号')" width="60">
+            <template #default="{ $index }">{{ $index + 1 }}</template>
+          </el-table-column>
+          <el-table-column prop="IndicatorCode" :label="$t('UI.指标编码')" min-width="110" />
+          <el-table-column prop="IndicatorName" :label="$t('UI.指标名称')" min-width="120" />
+          <el-table-column prop="IndicatorVersion" :label="$t('UI.版本')" width="90" />
+          <el-table-column prop="IndicatorExpr" :label="$t('UI.计算公式')" min-width="200" show-overflow-tooltip />
+          <el-table-column prop="IndicatorCaliber" :label="$t('UI.统计口径')" min-width="140" show-overflow-tooltip />
+          <el-table-column
+            prop="EffectiveFrom"
+            :label="$t('UI.生效开始')"
+            width="160"
+            :formatter="DateTimeFormatHMS"
+          />
+          <el-table-column
+            prop="EffectiveTo"
+            :label="$t('UI.生效结束')"
+            width="160"
+            :formatter="DateTimeFormatHMS"
+          />
+          <el-table-column prop="TargetValue" :label="$t('UI.目标值')" width="90" />
+          <el-table-column prop="WarringValue" :label="$t('UI.报警值')" width="90" />
+          <el-table-column prop="CriticalValue" :label="$t('UI.严重值')" width="90" />
+          <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" />
+          <el-table-column
+            prop="CreatedAt"
+            :label="$t('UI.创建时间')"
+            width="160"
+            :formatter="DateTimeFormatHMS"
+          />
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
+            <template #default="{ row, $index }">
+              <div class="table-set-btn">
+                <el-button
+                  text
+                  class="table-btn"
+                  @click="handleEdit($index, row)"
+                  :disabled="DisabledBtn(suffix + 'Edit')"
+                >
+                  {{ $t("UI.编辑") }}
+                </el-button>
+                <el-button
+                  text
+                  class="table-del table-btn"
+                  @click="deleteRow($index, row)"
+                  :disabled="DisabledBtn(suffix + 'Delete')"
+                >
+                  {{ $t("UI.删除") }}
+                </el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+
+      <div class="pagination">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="searchData.PageIndex"
+          :page-sizes="[20, 30, 40, 50]"
+          :page-size="searchData.PageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="TotalCount"
+        />
+      </div>
+    </div>
+
+    <el-dialog
+      class="dialog-medium"
+      :append-to-body="false"
+      :title="dialogName"
+      v-model="editVisible"
+      :close-on-click-modal="false"
+    >
+      <el-form ref="formData" :model="formData" label-width="110px" :rules="ruleForm">
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.指标') + ':'" prop="IndicatorId">
+              <el-select
+                v-model="formData.IndicatorId"
+                :placeholder="$t('UI.请选择')"
+                filterable
+                clearable
+                style="width: 100%"
+                :disabled="!!formData.Id || !canEdit"
+              >
+                <el-option
+                  v-for="item in indicatorOptions"
+                  :key="item.IndicatorId"
+                  :label="indicatorLabel(item)"
+                  :value="item.IndicatorId"
+                />
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.版本') + ':'" prop="IndicatorVersion">
+              <el-input
+                v-model="formData.IndicatorVersion"
+                :placeholder="$t('UI.输入文本')"
+                :readonly="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.生效开始') + ':'" prop="EffectiveFrom">
+              <el-date-picker
+                v-model="formData.EffectiveFrom"
+                type="datetime"
+                format="YYYY-MM-DD HH:mm:ss"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                :placeholder="$t('UI.输入日期')"
+                style="width: 100%"
+                :disabled="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.生效结束') + ':'" prop="EffectiveTo">
+              <el-date-picker
+                v-model="formData.EffectiveTo"
+                type="datetime"
+                format="YYYY-MM-DD HH:mm:ss"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                :placeholder="$t('UI.输入日期')"
+                style="width: 100%"
+                :disabled="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.计算公式') + ':'" prop="IndicatorExpr">
+              <el-input
+                type="textarea"
+                :rows="3"
+                v-model="formData.IndicatorExpr"
+                :placeholder="exprPlaceholder"
+                :readonly="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10" v-if="canEdit">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.可用字段') + ':'">
+              <div class="expr-fields">
+                <el-tag
+                  v-for="field in exprFields"
+                  :key="field"
+                  class="expr-field-tag"
+                  effect="plain"
+                  @click="insertExprField(field)"
+                >
+                  {{ field }}
+                </el-tag>
+              </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.统计口径') + ':'" prop="IndicatorCaliber">
+              <el-input
+                type="textarea"
+                :rows="2"
+                v-model="formData.IndicatorCaliber"
+                :placeholder="$t('UI.输入文本')"
+                :readonly="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="8">
+            <el-form-item :label="$t('UI.目标值') + ':'" prop="TargetValue">
+              <el-input-number
+                v-model="formData.TargetValue"
+                :controls="false"
+                style="width: 100%"
+                :disabled="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('UI.报警值') + ':'" prop="WarringValue">
+              <el-input-number
+                v-model="formData.WarringValue"
+                :controls="false"
+                style="width: 100%"
+                :disabled="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('UI.严重值') + ':'" prop="CriticalValue">
+              <el-input-number
+                v-model="formData.CriticalValue"
+                :controls="false"
+                style="width: 100%"
+                :disabled="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.归一化规则') + ':'" prop="NormalizeRule">
+              <el-input
+                type="textarea"
+                :rows="2"
+                v-model="formData.NormalizeRule"
+                :placeholder="$t('UI.输入文本')"
+                :readonly="!canEdit"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button
+            type="info"
+            @click="saveEdit"
+            :loading="edit_loading"
+            v-if="canEdit"
+            class="dialog-footer-sure"
+          >
+            {{ $t("UI.确定") }}
+          </el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">
+            {{ $t("UI.取消") }}
+          </el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script>
+export default {
+  name: "IndicatorDef",
+  data() {
+    return {
+      suffix: "PA.IndicatorDef.",
+      canEdit: false,
+      loading: false,
+      edit_loading: false,
+      editVisible: false,
+      dialogName: "",
+      TotalCount: 0,
+      tableData: [],
+      indicatorOptions: [],
+      formData: {},
+      searchData: {
+        QuickKeyword: "",
+        IndicatorCode: "",
+        IndicatorName: "",
+        IndicatorVersion: "",
+        PageIndex: 1,
+        PageSize: 20
+      },
+      exprPlaceholder: "如 FactEq.ProductiveHours / FactEq.TotalHours",
+      exprFields: [
+        "FactProd.PlanQty",
+        "FactProd.StdQty",
+        "FactProd.OutputQty",
+        "FactProd.ReworkQty",
+        "FactProd.ScrapQty",
+        "FactProd.QualifiedQty",
+        "FactProd.UnqualifiedQty",
+        "FactProd.PlanHours",
+        "FactProd.RunHours",
+        "FactEq.ProductiveHours",
+        "FactEq.StandbyHours",
+        "FactEq.UnscheduledDowntimeHours",
+        "FactEq.EngineeringHours",
+        "FactEq.ScheduledDowntimeHours",
+        "FactEq.NonScheduledTimeHours",
+        "FactEq.TotalHours",
+        "FactLabor.PlanHeadCount",
+        "FactLabor.ActualHeadCount",
+        "FactLabor.PlanManHours",
+        "FactLabor.ActualManHours",
+        "FactLabor.OvertimeHours"
+      ],
+      ruleForm: {
+        IndicatorId: [{ required: true, message: this.$t("UI.请选择"), trigger: "change" }],
+        IndicatorVersion: [{ required: true, message: this.$t("UI.请输入文本"), trigger: "blur" }],
+        IndicatorExpr: [{ required: true, message: this.$t("UI.请输入文本"), trigger: "blur" }],
+        EffectiveFrom: [{ required: true, message: this.$t("UI.请选择"), trigger: "change" }],
+        EffectiveTo: [{ required: true, message: this.$t("UI.请选择"), trigger: "change" }]
+      }
+    };
+  },
+  mounted() {
+    this.getIndicatorOptions();
+    this.getData();
+  },
+  methods: {
+    indicatorLabel(item) {
+      if (!item) return "";
+      return `${item.IndicatorCode || ""} - ${item.IndicatorName || ""}`;
+    },
+    refreshSearch() {
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    handleFilterApply() {
+      this.searchData.QuickKeyword = "";
+      this.refreshSearch();
+    },
+    handleQuickBlurSearch() {
+      this.searchData.IndicatorCode = "";
+      this.searchData.IndicatorName = "";
+      this.searchData.IndicatorVersion = "";
+      this.refreshSearch();
+    },
+    resetSearch() {
+      this.searchData.IndicatorCode = "";
+      this.searchData.IndicatorName = "";
+      this.searchData.IndicatorVersion = "";
+      this.refreshSearch();
+    },
+    getIndicatorOptions() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: "IndicatorCode", Operator: "ASC" }],
+        pageCondition: { PageIndex: 1, PageSize: 1000 },
+        filterConditions: []
+      };
+      this.$http
+        .post("/api/PerfAnalysis/GetIndicatorList", JSON.stringify(sortFilter))
+        .then(res => {
+          if (res.status == 200) {
+            this.indicatorOptions = (res.data && res.data.Collection) || [];
+          }
+        })
+        .catch(() => {});
+    },
+    getData() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: "EffectiveFrom", Operator: "DESC" }],
+        pageCondition: {
+          PageIndex: this.searchData.PageIndex,
+          PageSize: this.searchData.PageSize
+        },
+        filterConditions: []
+      };
+
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+        sortFilter.filterConditions.push({
+          FieldName: "IndicatorCode",
+          FieldValues: [this.searchData.QuickKeyword],
+          Operator: "Contains"
+        });
+      } else {
+        if (this.searchData.IndicatorCode) {
+          sortFilter.filterConditions.push({
+            FieldName: "IndicatorCode",
+            FieldValues: [this.searchData.IndicatorCode],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.IndicatorName) {
+          sortFilter.filterConditions.push({
+            FieldName: "IndicatorName",
+            FieldValues: [this.searchData.IndicatorName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.IndicatorVersion) {
+          sortFilter.filterConditions.push({
+            FieldName: "IndicatorVersion",
+            FieldValues: [this.searchData.IndicatorVersion],
+            Operator: "Contains"
+          });
+        }
+      }
+
+      this.loading = true;
+      this.$http
+        .post("/api/PerfAnalysis/GetIndicatorDefList", JSON.stringify(sortFilter))
+        .then(res => {
+          this.loading = false;
+          if (res.status == 200) {
+            this.TotalCount = res.data.TotalCount;
+            this.tableData = res.data.Collection || [];
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        })
+        .catch(() => {
+          this.loading = false;
+        });
+    },
+    normalizeDateTime(value) {
+      if (!value) return value;
+      return String(value).replace("T", " ").substring(0, 19);
+    },
+    insertExprField(field) {
+      if (!this.canEdit) return;
+      const current = this.formData.IndicatorExpr || "";
+      this.formData.IndicatorExpr = current ? `${current}${field}` : field;
+    },
+    deleteRow(index, row) {
+      const doc = this;
+      doc.$confirmMsg(function () {
+        doc.$http.get("/api/PerfAnalysis/DeleteIndicatorDefById", { id: row.Id }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t("UI.删除成功"));
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        });
+      });
+    },
+    handleEdit(index, row) {
+      this.canEdit = true;
+      this.dialogName = this.$t("UI.编辑");
+      this.editVisible = true;
+      this.edit_loading = false;
+      this.$nextTick(() => {
+        this.formData = {
+          ...JSON.parse(JSON.stringify(row)),
+          EffectiveFrom: this.normalizeDateTime(row.EffectiveFrom),
+          EffectiveTo: this.normalizeDateTime(row.EffectiveTo)
+        };
+      });
+    },
+    handleAdd() {
+      if (!this.indicatorOptions.length) {
+        this.$message.warning(this.$t("UI.请先维护指标主数据"));
+        this.getIndicatorOptions();
+        return;
+      }
+      this.canEdit = true;
+      this.editVisible = true;
+      this.edit_loading = false;
+      this.dialogName = this.$t("UI.新增");
+      this.$nextTick(() => {
+        this.formData = {
+          Id: 0,
+          IndicatorId: null,
+          IndicatorVersion: "",
+          IndicatorExpr: "",
+          IndicatorCaliber: "",
+          EffectiveFrom: "",
+          EffectiveTo: "",
+          TargetValue: 0,
+          WarringValue: 0,
+          CriticalValue: 0,
+          NormalizeRule: "",
+          CreatedBy: this.$store.state.UserId
+        };
+        if (this.$refs.formData) {
+          this.$refs.formData.resetFields();
+        }
+      });
+    },
+    saveEdit() {
+      this.$refs.formData.validate(valid => {
+        if (!valid) return;
+        if (this.edit_loading) return;
+
+        const from = this.formData.EffectiveFrom;
+        const to = this.formData.EffectiveTo;
+        if (from && to && new Date(to) <= new Date(from)) {
+          this.$message.error(this.$t("UI.生效结束时间必须大于开始时间"));
+          return;
+        }
+
+        const payload = {
+          ...this.formData,
+          IndicatorExpr: (this.formData.IndicatorExpr || "").trim(),
+          IndicatorVersion: (this.formData.IndicatorVersion || "").trim(),
+          IndicatorCaliber: this.formData.IndicatorCaliber || "",
+          NormalizeRule: this.formData.NormalizeRule || "",
+          TargetValue: this.formData.TargetValue == null ? 0 : this.formData.TargetValue,
+          WarringValue: this.formData.WarringValue == null ? 0 : this.formData.WarringValue,
+          CriticalValue: this.formData.CriticalValue == null ? 0 : this.formData.CriticalValue,
+          CreatedBy: this.formData.Id
+            ? this.formData.CreatedBy
+            : this.$store.state.UserId
+        };
+
+        const url = payload.Id
+          ? "/api/PerfAnalysis/UpdateIndicatorDef"
+          : "/api/PerfAnalysis/CreateIndicatorDef";
+
+        this.edit_loading = true;
+        this.$http.post(url, JSON.stringify(payload)).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t("UI.保存成功"));
+            this.editVisible = false;
+            if (!payload.Id) {
+              this.searchData.PageIndex = 1;
+            }
+            this.getData();
+          } else {
+            this.edit_loading = false;
+            this.$message.error(this.resMessage(res));
+          }
+        }).catch(() => {
+          this.edit_loading = false;
+        });
+      });
+    },
+    handleSizeChange(val) {
+      this.searchData.PageSize = val;
+      this.searchData.PageIndex = 1;
+      this.getData();
+    },
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val;
+      this.getData();
+    }
+  }
+};
+</script>
+
+<style scoped>
+.expr-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 120px;
+  overflow: auto;
+  padding: 2px 0;
+}
+.expr-field-tag {
+  cursor: pointer;
+  margin: 0;
+}
+.expr-field-tag:hover {
+  color: #409eff;
+  border-color: #409eff;
+}
+</style>
