@@ -35,13 +35,13 @@
                   <template #default="{ row: item, $index }">
                     <el-tooltip placement="left" effect="light">
                       <template #content>
-                        <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(item)" @click="checkProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Audit')">
+                        <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(item)" @click="checkProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                           {{ $t('UI.审核') }}
                         </el-button>
-                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Audit')">
+                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                           {{ $t('UI.撤审') }}
                         </el-button>
-                        <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(item)" @click="deleteProdCpltOrder(item)" :disabled="DisabledBtn(suffix+'Delete')">
+                        <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(item)" @click="deleteProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
                           {{ $t('UI.删除') }}
                         </el-button>
                       </template>
@@ -178,6 +178,7 @@ export default {
   data() {
     return {
       suffix: 'APS.MfgOrder.',
+      suffixWorkOrder: 'WOM.WorkOrderMgmt.',
       MORequirements: "",
       dialogMORequirementVisible: false,
       MfgOrderId: "",
