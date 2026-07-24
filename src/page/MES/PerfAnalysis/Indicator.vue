@@ -292,7 +292,7 @@ export default {
   name: "IndicatorDef",
   data() {
     return {
-      suffix: "PA.IndicatorDef.",
+      suffix: "PRF.IndicatorDef.",
       canEdit: false,
       loading: false,
       edit_loading: false,
