@@ -347,6 +347,11 @@ let ModuleFunctionJson = {
   "IOT.ServiceDiagnosis.Delete": "IOT.ServiceDiagnosis." + Delete,
   "IOT.ServiceDiagnosis.View": "IOT.ServiceDiagnosis." + View,
 
+  "PRF.IndicatorDef.Add": "PRF.IndicatorDef." + Add,
+  "PRF.IndicatorDef.Edit": "PRF.IndicatorDef." + Edit,
+  "PRF.IndicatorDef.Delete": "PRF.IndicatorDef." + Delete,
+  "PRF.IndicatorDef.View": "PRF.IndicatorDef." + View,
+
   "SYS.Authority.Add": "SYS.Authority." + Add,
   "SYS.Authority.Edit": "SYS.Authority." + Edit,
   "SYS.Authority.Delete": "SYS.Authority." + Delete,
