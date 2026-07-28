@@ -187,7 +187,7 @@
   
               </div>
               <div class="sidebar-search" v-if="visibleWorkOrder">
-                <el-input placeholder="工单号 | 产品" v-model="searchInput0" clearable> </el-input>
+                <el-input placeholder="ERP工单号 | 产品" v-model="searchInput0" clearable> </el-input>
                 <el-button class="btn-search" @click="searchUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
               </div>
               <div
@@ -1513,11 +1513,13 @@
           this.ProdPlanId = ""
           this.getApsFactor(); // 获取排产因子
         } else if (this.sidebarMode == 'manual') { // 手动排产模式
-          this.loadingWorkOrder = true
-          this.searchInput1 = "";
-          this.searchInput0 = ""
-          this.GetUnscheduledMfgOrder(); // 获取待排产订单
-          this.GetUnscheduledWorkOrder()
+          this.searchInput0 = '';
+          this.searchInput1 = '';
+          this.allUnscheduledWorkOrders = [];
+          this.allUnscheduledMfgOrders = [];
+          this.resetSidebarPaging('workOrder');
+          this.resetSidebarPaging('mfgOrder');
+          // 不在此处自动查询，由右侧「搜索」按钮手动触发
         }
         // 侧边栏显隐会改变可用屏幕宽度，触发重新计算防白边自适应宽度
         this.$nextTick(() => { this.handleResize(); });
@@ -1529,13 +1531,8 @@
           return;
         }
         this.loading1 = true;
-        var sortFilter = {
-          sortConditions: [{ FieldName: "MfgOrderDate", Operator: "DESC" }],
-        };
-        var filters = [];
-        filters.push({ FieldName: "SiteId", FieldValues: [this.$store.state.defaultSiteId], Operator: "Equals" });
-        sortFilter.filterConditions = filters;
-        this.$http.post("/api/Aps/GetUnscheduledMfgOrder", JSON.stringify(sortFilter)).then(res => {
+        const qs = encodeURIComponent(this.searchInput1 || '');
+        this.$http.post(`/api/Aps/GetUnscheduledMfgOrder?queryString=${qs}`).then(res => {
           this.loading1 = false;
           if (res.status == 200) {
             let result = res.data;
@@ -1553,11 +1550,6 @@
               }
   
             })
-            if (this.searchInput1) {
-              arr = arr.filter(a => {
-                return a.MfgOrderNo.indexOf(this.searchInput1) > -1 || a.ProductName.indexOf(this.searchInput1) > -1 || a.ProductCode.indexOf(this.searchInput1) > -1 || a.ProductModelNo.indexOf(this.searchInput1) > -1;
-              });
-            }
             this.allUnscheduledMfgOrders = arr;
             this.resetSidebarPaging('mfgOrder')
             this.scrollSidebarListToTop('mfgOrder')
@@ -1568,8 +1560,9 @@
       },
       //待排工单-没有设备的工单
       GetUnscheduledWorkOrder() {
-        let URL = "/api/Aps/GetUnscheduledWorkOrder";
-        this.$http.post(URL).then(res => {
+        this.loadingWorkOrder = true;
+        const qs = encodeURIComponent(this.searchInput0 || '');
+        this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${qs}`).then(res => {
           this.loadingWorkOrder = false
           if (res.status == 200) {
             let result = res.data;
@@ -1597,11 +1590,6 @@
                 isWorkOrder: true//是待排工单
               }]
             })
-            if (this.searchInput0) {
-              result = result.filter(a => {
-                return a.WorkOrderNo.indexOf(this.searchInput0) > -1 || a.ProductName.indexOf(this.searchInput0) > -1 || a.ProductCode.indexOf(this.searchInput0) > -1 || a.ProductModelNo.indexOf(this.searchInput0) > -1;
-              });
-            }
             this.allUnscheduledWorkOrders = result
             this.resetSidebarPaging('workOrder')
             this.scrollSidebarListToTop('workOrder')
