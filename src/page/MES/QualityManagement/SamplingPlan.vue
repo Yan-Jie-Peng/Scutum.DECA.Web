@@ -24,12 +24,18 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column prop="SamplingPlanNo" :label="$t('UI.抽样方案编号')" min-width="140"></el-table-column>
-          <el-table-column prop="SamplingPlanStatus" :label="$t('UI.状态')" width="90">
+          <el-table-column prop="SamplingPlanNo" :label="$t('UI.抽样方案编号')" min-width="200"></el-table-column>
+          <el-table-column prop="SamplingPlanStatus" :label="$t('UI.状态')" min-width="90">
             <template #default="{row}">
               <div :class="getStatusTagClass(row.SamplingPlanStatus)" class="tag-status">{{ getSamplingPlanStatusText(row.SamplingPlanStatus) }}</div>
             </template>
           </el-table-column>
+          <el-table-column prop="DesignedByName" :label="$t('UI.设计人')" min-width="100"></el-table-column>
+          <el-table-column prop="DesignedAt" :label="$t('UI.设计时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
+          <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" min-width="100"></el-table-column>
+          <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
+          <el-table-column prop="ObsoletedByName" :label="$t('UI.废止人')" min-width="100"></el-table-column>
+          <el-table-column prop="ObsoletedAt" :label="$t('UI.废止时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
@@ -57,7 +63,7 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-large" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="130px" :rules="ruleForm" v-loading="loadingEdit">
         <el-row :gutter="10">
           <el-col :span="12">
@@ -73,59 +79,67 @@
         </el-row>
       </el-form>
 
-      <el-tabs>
-        <el-tab-pane :label="$t('UI.抽样方案') + $t('UI.明细')">
-          <el-table v-loading="loadingEdit" :data="formData.SamplingPlanDetail" border class="table" header-cell-class-name="table-header" :max-height="400">
-            <el-table-column prop="InspLevel" :label="$t('UI.检验等级')">
-              <template #default="scope">
-                <el-select :disabled="!canEdit" v-model="scope.row.InspLevel" filterable clearable :placeholder="$t('UI.请选择')">
-                  <el-option v-for="item in InspLevelList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column prop="LotSizeMin" :label="$t('UI.批量下限')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.LotSizeMin" :min="0" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="LotSizeMax" :label="$t('UI.批量上限')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.LotSizeMax" :min="0" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="SampleSize" :label="$t('UI.样本数量')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.SampleSize" :min="0" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="AqlValue" :label="$t('UI.AQL值')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.AqlValue" :min="0" :precision="3" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="AcceptPoint" :label="$t('UI.接受限(Ac)')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.AcceptPoint" :min="0" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column prop="RejectPoint" :label="$t('UI.拒收限(Re)')">
-              <template #default="scope">
-                <el-input-number :disabled="!canEdit" v-model="scope.row.RejectPoint" :min="0" :controls="false"></el-input-number>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.操作')" width="80" align="center" fixed="right">
-              <template #header>
-                <el-tooltip :content="$t('UI.添加明细')" placement="top">
-                  <el-button circle icon="el-icon-plus" size="small" :disabled="!canEdit" @click="addDetailRow"></el-button>
-                </el-tooltip>
-              </template>
-              <template #default="scope">
-                <el-button circle icon="el-icon-delete" size="small" :disabled="!canEdit" @click="removeDetailRow(scope.$index)"></el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </el-tab-pane>
-      </el-tabs>
+      <div class="insp-level-tabs-wrap">
+        <el-button v-if="canEdit" class="aql-add-tab-btn" @click="addAqlColumn(activeInspLevel)">{{ $t('UI.添加AQL列') }}</el-button>
+        <el-tabs v-model="activeInspLevel" class="insp-level-tabs">
+          <el-tab-pane v-for="item in InspLevelList" :key="item.EnumValue" :name="String(item.EnumValue)">
+            <template #label>
+              <span class="insp-tab-label">
+                {{ item.DisplayName }}
+                <span v-if="getLevelDetailCount(item.EnumValue) > 0" class="insp-tab-badge">{{ getLevelDetailCount(item.EnumValue) }}</span>
+              </span>
+            </template>
+
+            <el-table v-loading="loadingEdit" :data="getMatrixRows(item.EnumValue)" border class="table matrix-table" header-cell-class-name="table-header" :max-height="400">
+              <el-table-column :label="$t('UI.批量下限')" min-width="100" header-align="center" align="center">
+                <template #default="{ row }">
+                  <el-input-number :disabled="!canEdit" v-model="row.LotSizeMin" :min="0" :controls="false" style="width:100%"></el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column :label="$t('UI.批量上限')" min-width="100" header-align="center" align="center">
+                <template #default="{ row }">
+                  <el-input-number :disabled="!canEdit" v-model="row.LotSizeMax" :min="0" :controls="false" style="width:100%"></el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column :label="$t('UI.样本数量')" min-width="100" header-align="center" align="center">
+                <template #default="{ row }">
+                  <el-input-number :disabled="!canEdit" v-model="row.SampleSize" :min="0" :controls="false" style="width:100%"></el-input-number>
+                </template>
+              </el-table-column>
+
+              <el-table-column v-for="(col, colIndex) in getMatrixAqlColumns(item.EnumValue)" :key="col.key" header-align="center" align="center" min-width="160">
+                <template #header>
+                  <div class="aql-header">
+                    <el-input-number v-model="col.value" :disabled="!canEdit" :min="0" :controls="false" class="aql-header-input" :placeholder="$t('UI.AQL值')"></el-input-number>
+                    <el-button v-if="canEdit" circle icon="el-icon-close" size="small" class="aql-header-btn" @click="removeAqlColumn(item.EnumValue, colIndex)"></el-button>
+                  </div>
+                </template>
+                <el-table-column label="Ac" min-width="80" header-align="center" align="center">
+                  <template #default="{ row }">
+                    <el-input-number :disabled="!canEdit" v-model="row.cells[col.key].AcceptPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
+                  </template>
+                </el-table-column>
+                <el-table-column label="Re" min-width="80" header-align="center" align="center">
+                  <template #default="{ row }">
+                    <el-input-number :disabled="!canEdit" v-model="row.cells[col.key].RejectPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
+                  </template>
+                </el-table-column>
+              </el-table-column>
+
+              <el-table-column width="55" align="center" fixed="right">
+                <template #header>
+                  <el-tooltip :content="$t('UI.添加明细')" placement="top">
+                    <el-button circle icon="el-icon-plus" size="small" :disabled="!canEdit" @click="addMatrixRow(item.EnumValue)"></el-button>
+                  </el-tooltip>
+                </template>
+                <template #default="{ $index }">
+                  <el-button circle icon="el-icon-delete" size="small" :disabled="!canEdit" @click="removeMatrixRow(item.EnumValue, $index)"></el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
 
       <template #footer>
         <span class="dialog-footer">
@@ -174,7 +188,10 @@ export default {
         200: "tag-status-blue",
         300: "tag-status-purple",
         500: "tag-status-gray"
-      }
+      },
+      activeInspLevel: "",
+      detailMatrix: {},
+      aqlKeySeq: 1
     };
   },
   mounted() {
@@ -212,6 +229,206 @@ export default {
     },
     ObsoleteVisiable(row) {
       return this.isStatus(row, 200);
+    },
+    levelKey(level) {
+      return String(level);
+    },
+    createEmptyMatrix() {
+      return { aqlColumns: [], rows: [] };
+    },
+    nextAqlKey() {
+      const key = `aql_${this.aqlKeySeq}`;
+      this.aqlKeySeq += 1;
+      return key;
+    },
+    createEmptyCell(detailId) {
+      return {
+        AcceptPoint: undefined,
+        RejectPoint: undefined,
+        SamplingPlanDetailId: detailId || 0
+      };
+    },
+    ensureMatrix(level) {
+      const key = this.levelKey(level);
+      if (!this.detailMatrix[key]) {
+        this.detailMatrix[key] = this.createEmptyMatrix();
+      }
+      return this.detailMatrix[key];
+    },
+    getMatrixRows(level) {
+      return this.ensureMatrix(level).rows;
+    },
+    getMatrixAqlColumns(level) {
+      return this.ensureMatrix(level).aqlColumns;
+    },
+    ensureCell(row, aqlKey) {
+      if (!row.cells) {
+        row.cells = {};
+      }
+      if (!row.cells[aqlKey]) {
+        row.cells[aqlKey] = this.createEmptyCell();
+      }
+      return row.cells[aqlKey];
+    },
+    isCellFilled(cell) {
+      if (!cell) return false;
+      return cell.AcceptPoint !== "" && cell.AcceptPoint != null
+        && cell.RejectPoint !== "" && cell.RejectPoint != null;
+    },
+    initDetailMatrix(details) {
+      const matrix = {};
+      (this.InspLevelList || []).forEach((item) => {
+        matrix[this.levelKey(item.EnumValue)] = this.createEmptyMatrix();
+      });
+
+      const list = details || [];
+      const levelAqlMap = {};
+
+      list.forEach((item) => {
+        const key = this.levelKey(item.InspLevel);
+        if (!matrix[key]) {
+          matrix[key] = this.createEmptyMatrix();
+        }
+        if (!levelAqlMap[key]) {
+          levelAqlMap[key] = new Map();
+        }
+        const aqlNum = Number(item.AqlValue);
+        const aqlKeyInMap = Number.isNaN(aqlNum) ? String(item.AqlValue) : aqlNum;
+        if (!levelAqlMap[key].has(aqlKeyInMap)) {
+          const colKey = this.nextAqlKey();
+          levelAqlMap[key].set(aqlKeyInMap, colKey);
+          matrix[key].aqlColumns.push({
+            key: colKey,
+            value: Number.isNaN(aqlNum) ? item.AqlValue : aqlNum
+          });
+        }
+      });
+
+      Object.keys(levelAqlMap).forEach((key) => {
+        matrix[key].aqlColumns.sort((a, b) => Number(a.value) - Number(b.value));
+      });
+
+      const rowMap = {};
+      list.forEach((item) => {
+        const key = this.levelKey(item.InspLevel);
+        const rowId = [item.LotSizeMin, item.LotSizeMax, item.SampleSize].join('|');
+        const mapKey = `${key}__${rowId}`;
+        if (!rowMap[mapKey]) {
+          const cells = {};
+          matrix[key].aqlColumns.forEach((col) => {
+            cells[col.key] = this.createEmptyCell();
+          });
+          const row = {
+            LotSizeMin: item.LotSizeMin,
+            LotSizeMax: item.LotSizeMax,
+            SampleSize: item.SampleSize,
+            cells
+          };
+          rowMap[mapKey] = row;
+          matrix[key].rows.push(row);
+        }
+        const aqlNum = Number(item.AqlValue);
+        const aqlKeyInMap = Number.isNaN(aqlNum) ? String(item.AqlValue) : aqlNum;
+        const colKey = levelAqlMap[key].get(aqlKeyInMap);
+        if (colKey) {
+          // 同等级同批量行同 AQL：后写覆盖（合并）
+          rowMap[mapKey].cells[colKey] = {
+            AcceptPoint: item.AcceptPoint,
+            RejectPoint: item.RejectPoint,
+            SamplingPlanDetailId: item.SamplingPlanDetailId || 0
+          };
+        }
+      });
+
+      Object.keys(matrix).forEach((key) => {
+        matrix[key].rows.sort((a, b) => {
+          const minDiff = Number(a.LotSizeMin) - Number(b.LotSizeMin);
+          if (minDiff !== 0) return minDiff;
+          return Number(a.LotSizeMax) - Number(b.LotSizeMax);
+        });
+      });
+
+      this.detailMatrix = matrix;
+      if (this.InspLevelList.length > 0) {
+        this.activeInspLevel = this.levelKey(this.InspLevelList[0].EnumValue);
+      }
+    },
+    assembleLevelDetails(level) {
+      const matrix = this.detailMatrix[this.levelKey(level)];
+      if (!matrix) return [];
+      const result = [];
+      const inspLevel = Number(level);
+      matrix.rows.forEach((row) => {
+        matrix.aqlColumns.forEach((col) => {
+          const cell = row.cells && row.cells[col.key];
+          if (!this.isCellFilled(cell)) return;
+          if (col.value === "" || col.value == null) return;
+          result.push({
+            SamplingPlanDetailId: cell.SamplingPlanDetailId || 0,
+            SamplingPlanId: this.formData.SamplingPlanId || 0,
+            InspLevel: inspLevel,
+            LotSizeMin: row.LotSizeMin,
+            LotSizeMax: row.LotSizeMax,
+            SampleSize: row.SampleSize,
+            AqlValue: col.value,
+            AcceptPoint: cell.AcceptPoint,
+            RejectPoint: cell.RejectPoint
+          });
+        });
+      });
+      return result;
+    },
+    assembleDetails() {
+      let list = [];
+      (this.InspLevelList || []).forEach((item) => {
+        list = list.concat(this.assembleLevelDetails(item.EnumValue));
+      });
+      // 兜底：若有未在枚举中的等级数据也一并带上
+      Object.keys(this.detailMatrix || {}).forEach((key) => {
+        if ((this.InspLevelList || []).some((item) => this.levelKey(item.EnumValue) === key)) return;
+        list = list.concat(this.assembleLevelDetails(key));
+      });
+      return list;
+    },
+    getLevelDetailCount(level) {
+      const matrix = this.detailMatrix[this.levelKey(level)];
+      return matrix && matrix.rows ? matrix.rows.length : 0;
+    },
+    addAqlColumn(level) {
+      const matrix = this.ensureMatrix(level);
+      const key = this.nextAqlKey();
+      matrix.aqlColumns.push({ key, value: undefined });
+      matrix.rows.forEach((row) => {
+        this.ensureCell(row, key);
+      });
+    },
+    removeAqlColumn(level, colIndex) {
+      const matrix = this.ensureMatrix(level);
+      const col = matrix.aqlColumns[colIndex];
+      if (!col) return;
+      matrix.aqlColumns.splice(colIndex, 1);
+      matrix.rows.forEach((row) => {
+        if (row.cells) {
+          delete row.cells[col.key];
+        }
+      });
+    },
+    addMatrixRow(level) {
+      const matrix = this.ensureMatrix(level);
+      const cells = {};
+      matrix.aqlColumns.forEach((col) => {
+        cells[col.key] = this.createEmptyCell();
+      });
+      matrix.rows.push({
+        LotSizeMin: undefined,
+        LotSizeMax: undefined,
+        SampleSize: undefined,
+        cells
+      });
+    },
+    removeMatrixRow(level, rowIndex) {
+      const matrix = this.ensureMatrix(level);
+      matrix.rows.splice(rowIndex, 1);
     },
     check(index, row) {
       const doc = this;
@@ -304,6 +521,9 @@ export default {
       this.$http.post("/api/QualityMgmt/GetInspLevelList").then((res) => {
         if (res.status === 200) {
           this.InspLevelList = res.data;
+          if (!this.activeInspLevel && this.InspLevelList.length > 0) {
+            this.activeInspLevel = this.levelKey(this.InspLevelList[0].EnumValue);
+          }
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -387,6 +607,7 @@ export default {
         Memo: "",
         SamplingPlanDetail: []
       };
+      this.initDetailMatrix([]);
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.resetFields();
       });
@@ -408,51 +629,73 @@ export default {
             result.SamplingPlanDetail = [];
           }
           doc.formData = result;
+          doc.initDetailMatrix(result.SamplingPlanDetail);
         } else {
           doc.$message.error(doc.resMessage(res));
         }
       });
     },
-    addDetailRow() {
-      if (!this.formData.SamplingPlanDetail) {
-        this.formData.SamplingPlanDetail = [];
-      }
-      this.formData.SamplingPlanDetail.push({});
-    },
-    removeDetailRow(index) {
-      this.formData.SamplingPlanDetail.splice(index, 1);
+    getInspLevelName(level) {
+      const item = (this.InspLevelList || []).find((a) => String(a.EnumValue) === String(level));
+      return item ? item.DisplayName : level;
     },
     validateDetailList() {
-      const list = this.formData.SamplingPlanDetail || [];
-      for (let i = 0; i < list.length; i++) {
-        const row = list[i];
-        if (row.InspLevel === "" || row.InspLevel == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行检验等级不能为空'));
+      const levels = Object.keys(this.detailMatrix || {});
+      for (let li = 0; li < levels.length; li++) {
+        const level = levels[li];
+        const matrix = this.detailMatrix[level];
+        if (!matrix) continue;
+
+        const aqlValues = matrix.aqlColumns.map((c) => c.value);
+        const filledAql = aqlValues.filter((v) => v !== "" && v != null);
+        const uniq = new Set(filledAql.map((v) => Number(v)));
+        if (uniq.size !== filledAql.length) {
+          this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.存在重复AQL值'));
           return false;
         }
-        if (row.LotSizeMin === "" || row.LotSizeMin == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行批量下限不能为空'));
-          return false;
-        }
-        if (row.LotSizeMax === "" || row.LotSizeMax == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行批量上限不能为空'));
-          return false;
-        }
-        if (row.SampleSize === "" || row.SampleSize == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行样本量不能为空'));
-          return false;
-        }
-        if (row.AqlValue === "" || row.AqlValue == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行AQL值不能为空'));
-          return false;
-        }
-        if (row.AcceptPoint === "" || row.AcceptPoint == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行接受限不能为空'));
-          return false;
-        }
-        if (row.RejectPoint === "" || row.RejectPoint == null) {
-          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行拒收限不能为空'));
-          return false;
+
+        for (let ri = 0; ri < matrix.rows.length; ri++) {
+          const row = matrix.rows[ri];
+          const hasFilledCell = matrix.aqlColumns.some((col) => this.isCellFilled(row.cells && row.cells[col.key]));
+          const hasAnyInput = hasFilledCell
+            || (row.LotSizeMin !== "" && row.LotSizeMin != null)
+            || (row.LotSizeMax !== "" && row.LotSizeMax != null)
+            || (row.SampleSize !== "" && row.SampleSize != null);
+
+          if (!hasAnyInput) continue;
+
+          if (row.LotSizeMin === "" || row.LotSizeMin == null) {
+            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量下限不能为空'));
+            return false;
+          }
+          if (row.LotSizeMax === "" || row.LotSizeMax == null) {
+            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量上限不能为空'));
+            return false;
+          }
+          if (Number(row.LotSizeMin) > Number(row.LotSizeMax)) {
+            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量下限不能大于批量上限'));
+            return false;
+          }
+          if (row.SampleSize === "" || row.SampleSize == null) {
+            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行样本量不能为空'));
+            return false;
+          }
+
+          for (let ci = 0; ci < matrix.aqlColumns.length; ci++) {
+            const col = matrix.aqlColumns[ci];
+            const cell = row.cells && row.cells[col.key];
+            const acEmpty = !cell || cell.AcceptPoint === "" || cell.AcceptPoint == null;
+            const reEmpty = !cell || cell.RejectPoint === "" || cell.RejectPoint == null;
+            if (acEmpty && reEmpty) continue;
+            if (col.value === "" || col.value == null) {
+              this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.AQL值不能为空'));
+              return false;
+            }
+            if (acEmpty || reEmpty) {
+              this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行') + ` AQL ${col.value} ` + this.$t('UI.接受限与拒收限需同时填写'));
+              return false;
+            }
+          }
         }
       }
       return true;
@@ -464,6 +707,7 @@ export default {
         if (this.edit_loading) return;
         if (!doc.validateDetailList()) return;
 
+        doc.formData.SamplingPlanDetail = doc.assembleDetails();
         this.edit_loading = true;
         const url = doc.formData.SamplingPlanId
           ? "/api/QualityMgmt/UpdateSamplingPlan"
@@ -517,4 +761,50 @@ export default {
 </script>
 
 <style scoped>
+.insp-level-tabs-wrap {
+  position: relative;
+}
+.aql-add-tab-btn {
+  position: absolute;
+  right: 0;
+  top: 5px;
+  z-index: 2;
+}
+.insp-tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.insp-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #f56c6c;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+.aql-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.aql-header-input {
+  width: 90px;
+}
+.aql-header-btn {
+  flex-shrink: 0;
+}
+.matrix-table :deep(.el-input-number .el-input__inner) {
+  text-align: center;
+}
+.matrix-table :deep(.el-input-number .el-input__wrapper) {
+  padding-left: 8px;
+  padding-right: 8px;
+}
 </style>
