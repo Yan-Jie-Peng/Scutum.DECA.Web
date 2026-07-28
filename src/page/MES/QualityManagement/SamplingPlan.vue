@@ -34,8 +34,8 @@
           <el-table-column prop="DesignedAt" :label="$t('UI.设计时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
           <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" min-width="100"></el-table-column>
           <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
-          <el-table-column prop="ObsoletedByName" :label="$t('UI.废止人')" min-width="100"></el-table-column>
-          <el-table-column prop="ObsoletedAt" :label="$t('UI.废止时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column>
+          <!-- <el-table-column prop="ObsoletedByName" :label="$t('UI.废止人')" min-width="100"></el-table-column>
+          <el-table-column prop="ObsoletedAt" :label="$t('UI.废止时间')" min-width="160" :formatter="DateTimeFormatHM"></el-table-column> -->
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
