@@ -27,7 +27,7 @@
                 <el-button link @click="showProPlan()">{{ $t('UI.排产历史') }}</el-button>
               </div>
             </el-popover> -->
-            <div v-if="sidebarMode === 'manual'" @click="resetWorkOrder" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.一键重排') }}</div>
+            <!-- <div v-if="sidebarMode === 'manual'" @click="resetWorkOrder" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.一键重排') }}</div> -->
             <div v-if="sidebarMode === 'manual'" @click="saveChangedWorkOrder" :type="Object.keys(changedWorkOrdersMap || {}).length > 0 ? 'danger' : ''" class=" t-refresh-out t-refresh-out0" :disabled="DisabledBtn(suffix+'Add')?'1':'0'"> {{ $t('UI.保存排产') }}</div>
           </template>
   
