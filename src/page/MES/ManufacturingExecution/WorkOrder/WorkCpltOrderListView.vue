@@ -15,27 +15,27 @@
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
         <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" width="165" header-align="center" align="left" show-overflow-tooltip />
+        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="165" header-align="center" align="left" show-overflow-tooltip />
         <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="140" header-align="center" align="left" show-overflow-tooltip />
         <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="200" header-align="center" align="left" />
-        <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
-        <el-table-column :label="$t('UI.状态')" width="90" header-align="center" align="left">
-          <template #default="{ row }">
-            <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
-            <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
-          </template>
-        </el-table-column>
+        <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="120" header-align="center" align="left" show-overflow-tooltip />
+        <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工日期')" :formatter="DateTimeFormat" width="110" header-align="center" align="left" />
         <el-table-column prop="Qty" :label="$t('UI.合格数量')" width="90" header-align="center" align="right">
           <template #default="{ row }">{{ displayQty(row.Qty) }}</template>
         </el-table-column>
         <el-table-column prop="BadQty" :label="$t('UI.不合格数量')" width="100" header-align="center" align="right">
           <template #default="{ row }">{{ displayQty(row.BadQty) }}</template>
         </el-table-column>
-        <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="120" header-align="center" align="left" show-overflow-tooltip />
-        <el-table-column prop="CreatedByName" :label="$t('UI.操作人')" width="100" header-align="center" align="left" />
-        <el-table-column prop="CreatedAt" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
+        <el-table-column :label="$t('UI.状态')" width="90" header-align="center" align="left">
+          <template #default="{ row }">
+            <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+            <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="CreatedByName" :label="$t('UI.报工人')" width="100" header-align="center" align="left" />
+        <el-table-column prop="CreatedAt" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
         <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" header-align="center" align="left" />
         <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
-        <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="120" header-align="center" align="left" show-overflow-tooltip />
         <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
           <template #default="{ row, $index }">
             <el-tooltip placement="left" effect="light">
@@ -136,7 +136,7 @@ export default {
     },
     statusList: {
       type: Array,
-      default: () => ['unreviewed', 'reviewed'],
+      default: () => ['unreviewed'],
     },
     tableMaxHeight: {
       type: Number,

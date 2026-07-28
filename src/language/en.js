@@ -1370,6 +1370,8 @@ const en = {
     "值类型": "Value Type",
     "属性模板": "attr Template",
     "报工时间": "Report time",
+    "报工日期": "Report date",
+    "报工人": "Reporter",
     "操作人": "Operator",
     "合格数量": "OK quantity",
     "不合格数量": "NG quantity",

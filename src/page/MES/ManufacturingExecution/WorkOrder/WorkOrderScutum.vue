@@ -366,7 +366,7 @@ export default {
     return {
       mgmtActiveAreaId: '',
       mgmtView: 'workOrder',
-      cpltCheckList: ['unreviewed', 'reviewed'],
+      cpltCheckList: ['unreviewed'],
       cpltSearch: {
         QuickKeyword: '',
         PageIndex: 1,
@@ -1177,7 +1177,7 @@ export default {
           DataRangeList: [],
           AreaId: this.mgmtActiveAreaId || "",
         }
-        this.cpltCheckList = ['unreviewed', 'reviewed']
+        this.cpltCheckList = ['unreviewed']
         this.refreshSearch()
         return
       }
