@@ -1,34 +1,63 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.成品管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
-        <template #filters>
-          <div style='margin-right:10px;display: flex;align-items: center;'>
-            <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
-              <el-checkbox label="310" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
-            </el-checkbox-group>
-          </div>
-          <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
-          </div>
-          <div class="t-search-out1" style="width:140px">
-            <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
-              <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
-          </div>
-          <div class="t-search-out1">
-            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
+      <SearchToolbar :title="$t('UI.成品管理')" v-model:quickValue="activeQuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #title>
+          <div class="view-switch" style="margin-left:12px;">
+            <div @click="changeMgmtView('order')" :class="['view-switch__item', { 'is-active': mgmtView==='order' }]">
+              {{ $t('UI.订单视图') }}
+            </div>
+            <div @click="changeMgmtView('cplt')" :class="['view-switch__item', { 'is-active': mgmtView==='cplt' }]">
+              {{ $t('UI.报产视图') }}
+            </div>
           </div>
         </template>
-        <template #actions>
+        <template #filters>
+          <template v-if="mgmtView==='order'">
+            <div style='margin-right:10px;display: flex;align-items: center;'>
+              <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
+                <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
+                <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
+                <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
+                <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
+                <el-checkbox label="310" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+                <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
+              </el-checkbox-group>
+            </div>
+            <div class="t-search-out1">
+              <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+            </div>
+            <div class="t-search-out1" style="width:140px">
+              <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
+                <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
+              </el-select>
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
+            </div>
+          </template>
+          <template v-else>
+            <div style="margin-right:10px;display:flex;align-items:center;">
+              <el-checkbox-group v-model="cpltCheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
+                <el-checkbox label="unreviewed" class="checkItem-status checkItem-status-orange">{{ $t('UI.未审核') }}</el-checkbox>
+                <el-checkbox label="reviewed" class="checkItem-status checkItem-status-purple">{{ $t('UI.已审核') }}</el-checkbox>
+              </el-checkbox-group>
+            </div>
+            <div class="t-search-out1">
+              <inventory-select v-model="cpltSearch.ProductId" :filters="filters"></inventory-select>
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.订单号')" v-model="cpltSearch.MfgOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-date-picker style="width:300px" v-model="cpltSearch.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" />
+            </div>
+          </template>
+        </template>
+        <template #actions v-if="mgmtView==='order'">
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
         </template>
@@ -36,7 +65,7 @@
       <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">
         <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
       </el-tabs>
-      <div>
+      <div v-show="mgmtView==='order'">
         <MfgOrderList
           :show-prod-cplt-expand="true"
           :show-wom-actions="true"
@@ -55,6 +84,17 @@
           @close="closeMfgOrder"
           :searchData0="searchData"
           ref="list0"
+        />
+      </div>
+      <div v-show="mgmtView==='cplt'">
+        <ProdCpltOrderListView
+          v-if="activeAreaId || AreaList.length === 0"
+          ref="cpltList"
+          :search-data="cpltSearch"
+          :status-list="cpltCheckList"
+          :table-max-height="cpltTableMaxHeight"
+          @page-change="onCpltPageChange"
+          @changed="onCpltChanged"
         />
       </div>
     </div>
@@ -268,6 +308,7 @@
 
 <script>
 import MfgOrderList from "./MfgOrderList";
+import ProdCpltOrderListView from "./ProdCpltOrderListView.vue";
 import MfgOrderType from "./MfgOrderType";
 import WorkOrderScutum from "./WorkOrder/WorkOrderScutum.vue";
 import syncMO from "@/components/common/syncMO";
@@ -295,6 +336,17 @@ export default {
       dialogName: this.$t('UI.成品管理'),
       importVisible: false, //数据导入
       activeAreaId: '',
+      mgmtView: 'order',
+      cpltCheckList: ['unreviewed', 'reviewed'],
+      cpltSearch: {
+        QuickKeyword: '',
+        PageIndex: 1,
+        PageSize: 20,
+        ProductId: '',
+        MfgOrderNo: '',
+        DataRangeList: [],
+        AreaId: '',
+      },
       StorageZoneList: [],
       currentOrder: {},
       maxReviewedQty: 0,
@@ -318,6 +370,7 @@ export default {
         PageSize: 20,
         ProductId: "",
         DataRangeList: [],
+        QuickKeyword: "",
       },
       DetailItems: [],
       tableData: [],
@@ -373,9 +426,30 @@ export default {
       DepartmentList: [],
     }
   },
-  components: { MfgOrderList, MfgOrderType, syncMO, WorkOrderScutum },
+  components: { MfgOrderList, ProdCpltOrderListView, MfgOrderType, syncMO, WorkOrderScutum },
   created() { },
-  computed: {},
+  computed: {
+    cpltTableMaxHeight() {
+      return this.AreaList.length > 0
+        ? this.$store.state.maxTableHeight - 54
+        : this.$store.state.maxTableHeight
+    },
+    activeQuickKeyword: {
+      get() {
+        if (this.mgmtView === 'cplt') {
+          return this.cpltSearch.QuickKeyword
+        }
+        return this.searchData.QuickKeyword
+      },
+      set(val) {
+        if (this.mgmtView === 'cplt') {
+          this.cpltSearch.QuickKeyword = val
+        } else {
+          this.searchData.QuickKeyword = val
+        }
+      },
+    },
+  },
   watch: {
   },
   async mounted() {
@@ -412,6 +486,7 @@ export default {
             doc.AreaList = res.data.Collection || [];
             if (doc.AreaList.length > 0) {
               doc.activeAreaId = String(doc.AreaList[0].AreaId);
+              doc.cpltSearch.AreaId = doc.activeAreaId;
               doc.$nextTick(() => {
                 doc.getData();
               });
@@ -425,10 +500,42 @@ export default {
 
     },
     onAreaTabChange() {
+      this.cpltSearch.AreaId = this.activeAreaId
+      this.cpltSearch.PageIndex = 1
+      this.searchData.PageIndex = 1
       this.$nextTick(() => {
-        this.searchData.PageIndex = 1;
-        this.getData();
+        if (this.mgmtView === 'cplt') {
+          this.refreshCpltList()
+        } else {
+          this.getData();
+        }
       });
+    },
+    changeMgmtView(type) {
+      if (this.mgmtView === type) return
+      this.mgmtView = type
+      this.$nextTick(() => {
+        if (type === 'cplt') {
+          this.cpltSearch.AreaId = this.activeAreaId || ''
+          this.refreshCpltList()
+        } else {
+          this.getData()
+        }
+      })
+    },
+    refreshCpltList() {
+      if (this.$refs.cpltList) {
+        this.$refs.cpltList.getData()
+      }
+    },
+    onCpltPageChange({ PageIndex, PageSize }) {
+      this.cpltSearch.PageIndex = PageIndex
+      this.cpltSearch.PageSize = PageSize
+    },
+    onCpltChanged() {
+      if (this.$refs.list0) {
+        this.$refs.list0.getData()
+      }
     },
     InitDepartmentList() {
       var doc = this;
@@ -620,14 +727,32 @@ export default {
     },
     //搜索
     refreshSearch() {
+      if (this.mgmtView === 'cplt') {
+        this.cpltSearch.PageIndex = 1
+        this.refreshCpltList()
+        return
+      }
       this.searchData.PageIndex = 1;
       this.getData();
     },
     handleFilterApply() {
-      this.searchData.QuickKeyword = "";
+      if (this.mgmtView === 'cplt') {
+        this.cpltSearch.QuickKeyword = ""
+      } else {
+        this.searchData.QuickKeyword = "";
+      }
       this.refreshSearch();
     },
     handleQuickBlurSearch() {
+      if (this.mgmtView === 'cplt') {
+        this.cpltSearch.ProductId = ""
+        this.cpltSearch.MfgOrderNo = ""
+        this.cpltSearch.DataRangeList = []
+        this.cpltSearch.AreaId = this.activeAreaId || ""
+        this.cpltCheckList = []
+        this.refreshSearch()
+        return
+      }
       this.searchData.ProductId = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
@@ -637,6 +762,20 @@ export default {
     },
     //重置
     resetSearch() {
+      if (this.mgmtView === 'cplt') {
+        this.cpltSearch = {
+          QuickKeyword: "",
+          PageIndex: 1,
+          PageSize: 20,
+          ProductId: "",
+          MfgOrderNo: "",
+          DataRangeList: [],
+          AreaId: this.activeAreaId || "",
+        }
+        this.cpltCheckList = ['unreviewed', 'reviewed']
+        this.refreshSearch()
+        return
+      }
       this.searchData = {
         QuickKeyword: "",
         PageIndex: 1,

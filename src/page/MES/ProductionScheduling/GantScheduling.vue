@@ -4,12 +4,12 @@
           <div class="t-search-input-box t-search-input-box-2-btn " style="min-width:1280px;"> -->
       <SearchToolbar :title="$t('UI.排产排程')" :show-quick="false" :show-query="false" :show-refresh="false" style="margin-bottom: 10px;">
         <template #title>
-          <div class='type-container'>
-            <div @click="changeType('chart')" :class="showType=='chart'? 'type-content current-type':'type-content'" style="border-top-left-radius:4px;border-bottom-left-radius: 4px;">
-              <i class="scutum-gantetu scutumfont"></i>{{ $t('UI.图表视图') }}
+          <div class="view-switch" style="margin-left:12px;">
+            <div @click="changeType('chart')" :class="['view-switch__item', { 'is-active': showType=='chart' }]">
+              {{ $t('UI.图表视图') }}
             </div>
-            <div @click="changeType('list')" :class="showType=='list'? 'type-content current-type':'type-content'" style="border-top-right-radius:4px;border-bottom-right-radius: 4px;">
-              <i class="scutum-yewubaobiao scutumfont"></i>{{ $t('UI.列表视图') }}
+            <div @click="changeType('list')" :class="['view-switch__item', { 'is-active': showType=='list' }]">
+              {{ $t('UI.列表视图') }}
             </div>
           </div>
           <template v-if="showType=='chart'">
@@ -188,10 +188,15 @@
               </div>
               <div class="sidebar-search" v-if="visibleWorkOrder">
                 <el-input placeholder="工单号 | 产品" v-model="searchInput0" clearable> </el-input>
-                <el-button class="btn-search" @click="GetUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
+                <el-button class="btn-search" @click="searchUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
               </div>
-              <div class="task-list auto-order-list" v-show="visibleWorkOrder" v-loading="loadingWorkOrder">
-                <div v-for="order in filteredUnscheduledWorkOrders" :key="order.id">
+              <div
+                class="task-list auto-order-list"
+                v-show="visibleWorkOrder"
+                v-loading="loadingWorkOrder"
+                ref="workOrderList"
+              >
+                <div v-for="order in visibleUnscheduledWorkOrders" :key="order.id || order.WorkOrderId">
                   <div class="auto-order-card" v-if="order.WorkOrderUnscheduledList[0]&& !isItemScheduled(order.WorkOrderUnscheduledList[0], order) ">
                     <div class="card-header">{{ $t('UI.工单号') }}: {{ order.WorkOrderNo }}</div>
                     <div class="card-body">
@@ -254,6 +259,11 @@
                   </div>
 
                 </div>
+                <div
+                  v-if="hasMoreUnscheduledWorkOrders"
+                  class="sidebar-load-more"
+                  @click="loadMoreWorkOrders"
+                >{{ $t('UI.查看更多') }}</div>
                 <div v-show="filteredUnscheduledWorkOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
               </div>
             </template>
@@ -272,11 +282,16 @@
               </div>
               <div class="sidebar-search" v-if="visibleMfgOrder">
                 <el-input placeholder="ERP工单号 | 产品" v-model="searchInput1" clearable> </el-input>
-                <el-button class="btn-search" @click="GetUnscheduledMfgOrder">{{ $t('UI.搜索') }}</el-button>
+                <el-button class="btn-search" @click="searchUnscheduledMfgOrder">{{ $t('UI.搜索') }}</el-button>
               </div>
   
-              <div class="task-list auto-order-list" v-loading="loading1" v-show="visibleMfgOrder">
-                <div class="auto-order-card" v-for="order in filteredUnscheduledMfgOrders" :key="order.id" v-show="hasUnscheduledProcesses(order)">
+              <div
+                class="task-list auto-order-list"
+                v-loading="loading1"
+                v-show="visibleMfgOrder"
+                ref="mfgOrderList"
+              >
+                <div class="auto-order-card" v-for="order in visibleUnscheduledMfgOrders" :key="order.id || order.MfgOrderId" v-show="hasUnscheduledProcesses(order)">
                   <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
                   <div class="card-body">
                     <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
@@ -337,6 +352,11 @@
                   </div>
                 </div>
 
+                <div
+                  v-if="hasMoreUnscheduledMfgOrders"
+                  class="sidebar-load-more"
+                  @click="loadMoreMfgOrders"
+                >{{ $t('UI.查看更多') }}</div>
                 <div v-show="filteredUnscheduledMfgOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
               </div>
             </template>
@@ -814,6 +834,9 @@
         ],
         allUnscheduledWorkOrders: [], // 手动排产源数据-工单
         allUnscheduledMfgOrders: [], // 手动排产源数据-订单
+        sidebarPageSize: 20,
+        workOrderDisplayCount: 20,
+        mfgOrderDisplayCount: 20,
         // 侧边栏的待排产工单数据
         // unscheduledOrders: [
         //   { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] },
@@ -946,6 +969,19 @@
             return { ...order, WorkOrderUnscheduledList: list };
           })
           .filter(Boolean);
+      },
+
+      visibleUnscheduledWorkOrders() {
+        return this.filteredUnscheduledWorkOrders.slice(0, this.workOrderDisplayCount);
+      },
+      hasMoreUnscheduledWorkOrders() {
+        return this.workOrderDisplayCount < this.filteredUnscheduledWorkOrders.length;
+      },
+      visibleUnscheduledMfgOrders() {
+        return this.filteredUnscheduledMfgOrders.slice(0, this.mfgOrderDisplayCount);
+      },
+      hasMoreUnscheduledMfgOrders() {
+        return this.mfgOrderDisplayCount < this.filteredUnscheduledMfgOrders.length;
       },
 
       processPopoverStyle() {
@@ -1218,6 +1254,42 @@
       showMfgOrder() {
         this.visibleMfgOrder = !this.visibleMfgOrder
       },
+      resetSidebarPaging(type) {
+        if (type === 'workOrder' || !type) {
+          this.workOrderDisplayCount = this.sidebarPageSize
+        }
+        if (type === 'mfgOrder' || !type) {
+          this.mfgOrderDisplayCount = this.sidebarPageSize
+        }
+      },
+      scrollSidebarListToTop(type) {
+        this.$nextTick(() => {
+          if (type === 'workOrder' || !type) {
+            const el = this.$refs.workOrderList
+            if (el) el.scrollTop = 0
+          }
+          if (type === 'mfgOrder' || !type) {
+            const el = this.$refs.mfgOrderList
+            if (el) el.scrollTop = 0
+          }
+        })
+      },
+      loadMoreWorkOrders() {
+        this.workOrderDisplayCount += this.sidebarPageSize
+      },
+      loadMoreMfgOrders() {
+        this.mfgOrderDisplayCount += this.sidebarPageSize
+      },
+      searchUnscheduledWorkOrder() {
+        this.resetSidebarPaging('workOrder')
+        this.scrollSidebarListToTop('workOrder')
+        this.GetUnscheduledWorkOrder()
+      },
+      searchUnscheduledMfgOrder() {
+        this.resetSidebarPaging('mfgOrder')
+        this.scrollSidebarListToTop('mfgOrder')
+        this.GetUnscheduledMfgOrder()
+      },
       toRefreshWorkOrder() {
         this.getWorkOrderData()
         if (this.sidebarMode == 'manual') { // 手动排产模式
@@ -1487,6 +1559,8 @@
               });
             }
             this.allUnscheduledMfgOrders = arr;
+            this.resetSidebarPaging('mfgOrder')
+            this.scrollSidebarListToTop('mfgOrder')
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -1529,6 +1603,8 @@
               });
             }
             this.allUnscheduledWorkOrders = result
+            this.resetSidebarPaging('workOrder')
+            this.scrollSidebarListToTop('workOrder')
           } else {
             let str = this.resMessage(res);
             this.$message.error(str);
@@ -1797,6 +1873,8 @@
             region.expanded = true;
           }
         }
+        this.resetSidebarPaging()
+        this.scrollSidebarListToTop()
       },
   
       changeScale(scale) {
@@ -4282,6 +4360,7 @@
   }
   .task-list {
     flex: 1;
+    min-height: 0;
     padding: 10px 15px;
     overflow-y: auto;
     background: #f9fbfc;
@@ -4291,6 +4370,17 @@
   .auto-order-list {
     background: #fff;
     padding: 10px 0 0 0;
+  }
+  .sidebar-load-more {
+    text-align: center;
+    padding: 10px 0 14px;
+    color: var(--color-theme1);
+    font-size: 13px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .sidebar-load-more:hover {
+    opacity: 0.85;
   }
   .auto-order-card {
     border: 1px solid #d4d4d4;
@@ -4766,30 +4856,6 @@
 
   .drag-hover-row-invalid .line-name {
     background-color: #fef0f0 !important;
-  }
-  .type-container {
-    position: relative;
-    display: flex;
-    line-height: 26px;
-    cursor: pointer;
-    border-radius: 4px;
-    font-size: 14px;
-  }
-  .type-content {
-    color: #333;
-    text-align: center;
-    padding: 0 10px;
-    border: 1px solid #adb0b8;
-    box-sizing: border-box;
-  }
-  .type-content .scutumfont {
-    margin-right: 4px;
-    font-size: 15px;
-  }
-  .type-content.current-type {
-    border: none;
-    background-color: #de1c31;
-    color: #fff;
   }
   </style>
 

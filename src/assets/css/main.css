@@ -42,6 +42,36 @@ body{
   --color-status-teal: #2db7a8;
   --color-status-mint: #72b194;
 }
+/* 视图切换分段按钮（工单/成品等） */
+.view-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--color-nav-active-bg);
+  line-height: 26px;
+  cursor: pointer;
+  font-size: 14px;
+  gap: 2px;
+}
+.view-switch__item {
+  color: #333;
+  text-align: center;
+  padding: 2px 22px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  font-weight: 400;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  user-select: none;
+}
+.view-switch__item.is-active {
+  background-color: #fff;
+  color: var(--color-theme1);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(64, 158, 255, 0.18);
+}
 /* 列表里面的状态块 */
 .tag-status{
     display: inline-block;
@@ -268,6 +298,9 @@ justify-content: flex-end;
   width: calc(100% - 260px);
 }
 .panel-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   font-size: 14px;
   font-weight: bold;
   line-height: 28px;
@@ -279,8 +312,9 @@ justify-content: flex-end;
   content: "";
   width: 4px;
   height: 16px;
-  top: 6px;
+  top: 50%;
   left: 0;
+  transform: translateY(-50%);
   background: var(--color-theme1);
   position: absolute;
   border-radius: 4px;
