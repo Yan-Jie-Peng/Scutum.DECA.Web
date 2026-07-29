@@ -1403,6 +1403,7 @@ const en = {
     "请选择需要审核的订单": "Select orders to review",
     "请选择新建状态的订单": "Select New Status Order",
     "确定批量审核吗？": "Review selected items in batch?",
+    "批量审核": "Batch Review",
     "请选择需要撤审的订单": "Select orders to unreview",
     "请选择审核状态的订单": "Select Review Status Order",
     "确定批量撤审吗？": "Withdraw review in batch?",

@@ -10,7 +10,9 @@
         header-cell-class-name="table-header"
         v-loading="loading"
         row-key="WorkCpltOrderId"
+        @selection-change="handleSelectionChange"
       >
+        <el-table-column type="selection" width="45" :selectable="row => !row.ReviewedBy" />
         <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
@@ -149,6 +151,7 @@ export default {
       loading: false,
       dataList: [],
       TotalCount: 0,
+      multipleSelection: [],
       localSearch: {
         PageIndex: 1,
         PageSize: 50,
@@ -351,6 +354,55 @@ export default {
           }
         })
       })
+    },
+    handleSelectionChange(val) {
+      this.multipleSelection = val
+    },
+    batchCheck() {
+      const targets = (this.multipleSelection || []).filter(r => !r.ReviewedBy)
+      if (!targets.length) {
+        this.$message.warning(this.$t('UI.请选择需要审核的订单'))
+        return Promise.resolve()
+      }
+      return this.$confirm(
+        this.$t('UI.确定批量审核吗？'),
+        this.$t('UI.提示'),
+        {
+          confirmButtonText: this.$t('UI.继续'),
+          cancelButtonText: this.$t('UI.取消'),
+          type: 'warning',
+        }
+      ).then(async () => {
+        let ok = 0
+        let fail = 0
+        for (const row of targets) {
+          try {
+            const res = await this.$http.get('/api/OrderMgmt/CheckWorkCpltOrder', {
+              id: row.WorkCpltOrderId,
+              userId: this.$store.state.UserId,
+            })
+            if (res.status == 200) {
+              ok++
+            } else {
+              fail++
+              this.$message.error(this.resMessage(res))
+            }
+          } catch (e) {
+            fail++
+          }
+        }
+        if (ok) {
+          this.$message.success(this.$t('UI.审核成功') + '：' + ok + (fail ? '，失败：' + fail : ''))
+        } else if (fail) {
+          this.$message.error(this.$t('UI.操作失败'))
+        }
+        this.multipleSelection = []
+        if (this.$refs.multipleTable) {
+          this.$refs.multipleTable.clearSelection()
+        }
+        this.InitData()
+        this.$emit('changed')
+      }).catch(() => {})
     },
     uncheckCpltOrder(index, row) {
       const doc = this

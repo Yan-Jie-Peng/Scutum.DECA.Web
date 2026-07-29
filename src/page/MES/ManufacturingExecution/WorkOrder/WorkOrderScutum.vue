@@ -61,10 +61,18 @@
             </div>
           </template>
         </template>
-        <template #actions v-if="!mgmtMode">
-          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-          <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+        <template #actions>
+          <template v-if="!mgmtMode">
+            <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+            <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+            <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+          </template>
+          <el-button
+            v-if="mgmtMode && mgmtView==='cplt'"
+            @click="handleBatchCheckCplt"
+            :loading="batchCheckLoading"
+            :disabled="DisabledBtn(suffix+'Audit')"
+          >{{ $t('UI.批量审核') }}</el-button>
         </template>
       </SearchToolbar>
       <div v-else class="embed-toolbar">
@@ -366,6 +374,7 @@ export default {
     return {
       mgmtActiveAreaId: '',
       mgmtView: 'workOrder',
+      batchCheckLoading: false,
       cpltCheckList: ['unreviewed'],
       cpltSearch: {
         QuickKeyword: '',
@@ -1324,6 +1333,14 @@ export default {
     },
     handleUncheckList() {
       this.$refs.list0.uncheckList()
+    },
+    handleBatchCheckCplt() {
+      const list = this.$refs.cpltList
+      if (!list || !list.batchCheck) return
+      this.batchCheckLoading = true
+      Promise.resolve(list.batchCheck()).finally(() => {
+        this.batchCheckLoading = false
+      })
     },
     openRework(mfgOrder, maxReviewedQty) {
       this.handleType = 'rework'
