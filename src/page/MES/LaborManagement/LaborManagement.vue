@@ -161,8 +161,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.人员数量') + ':'">
-              <el-input :model-value="displayText(currentRow && pickRow(currentRow, 'LaborCount', 'laborCount'))" :disabled="startReadonly" />
+            <el-form-item :label="$t('UI.人员数量') + ':'" prop="LaborCount">
+              <el-input-number v-model="startFormData.LaborCount" :min="1" :precision="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width: 100%" :disabled="startReadonly"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -319,6 +319,19 @@ export default {
       startRules: {
         LeaderUserId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
         StartAt: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
+        LaborCount: [
+          { required: true, message: this.$t('UI.输入数字'), trigger: "blur" },
+          {
+            validator: (rule, value, callback) => {
+              if (value === null || value === undefined || value === '' || Number(value) <= 0) {
+                callback(new Error(this.$t('UI.输入数字')));
+              } else {
+                callback();
+              }
+            },
+            trigger: "blur",
+          },
+        ],
       },
       endRules: {
         LeaderUserId: [{ required: true, message: this.$t('UI.请选择'), trigger: "change" }],
@@ -586,7 +599,16 @@ export default {
       this.startVisible = true;
       this.$http.get("/api/LaborMgmt/GetLineStartRecordById", { id: recordId }).then(res => {
         if (res.status == 200) {
-          this.startFormData = res.data;
+          const data = res.data || {};
+          const laborCount = data.LaborCount != null && data.LaborCount !== ''
+            ? data.LaborCount
+            : this.pickRow(row, 'LaborCount', 'laborCount');
+          this.startFormData = {
+            ...data,
+            LaborCount: laborCount === null || laborCount === undefined || laborCount === ''
+              ? undefined
+              : Number(laborCount),
+          };
         } else {
           this.$message.error(this.resMessage(res));
         }
@@ -657,10 +679,14 @@ export default {
       this.startVisible = true;
       this.startDialogName = this.$t("UI.开班");
       this.$nextTick(() => {
+        const laborCount = this.pickRow(row, 'LaborCount', 'laborCount');
         this.startFormData = {
           ScheduleId: this.getScheduleId(row),
           AreaId: this.pickRow(row, 'AreaId', 'areaId') || this.getAreaIdValue(),
           WorkShiftId: this.pickRow(row, 'WorkShiftId', 'workShiftId'),
+          LaborCount: laborCount === null || laborCount === undefined || laborCount === ''
+            ? undefined
+            : Number(laborCount),
           IsStaffConfirmed: false,
           IsEquipmentOk: false,
           IsMaterialReady: false,
@@ -668,6 +694,9 @@ export default {
         };
         this.$refs.startForm && this.$refs.startForm.resetFields();
         this.startFormData.ScheduleId = this.getScheduleId(row);
+        this.startFormData.LaborCount = laborCount === null || laborCount === undefined || laborCount === ''
+          ? undefined
+          : Number(laborCount);
         this.startFormData.StartAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
       });
     },
@@ -709,6 +738,32 @@ export default {
         });
       });
     },
+    updateScheduleLaborCount() {
+      const scheduleId = this.startFormData.ScheduleId || (this.currentRow && this.getScheduleId(this.currentRow));
+      if (!scheduleId || this.startFormData.LaborCount == null || this.startFormData.LaborCount === '') {
+        return Promise.resolve(true);
+      }
+      const currentCount = this.currentRow && this.pickRow(this.currentRow, 'LaborCount', 'laborCount');
+      if (currentCount !== undefined && currentCount !== null && currentCount !== ''
+        && Number(currentCount) === Number(this.startFormData.LaborCount)) {
+        return Promise.resolve(true);
+      }
+      return this.$http.get("/api/LaborMgmt/GetLineShiftScheduleById", { id: scheduleId }).then(res => {
+        if (res.status != 200) {
+          this.$message.error(this.resMessage(res));
+          return false;
+        }
+        const schedule = res.data || {};
+        schedule.LaborCount = this.startFormData.LaborCount;
+        return this.$http.post("/api/LaborMgmt/UpdateLineShiftSchedule", JSON.stringify(schedule)).then(updateRes => {
+          if (updateRes.status != 200) {
+            this.$message.error(this.resMessage(updateRes));
+            return false;
+          }
+          return true;
+        });
+      });
+    },
     saveStart() {
       if (this.startReadonly) return;
       this.$refs.startForm.validate(valid => {
@@ -720,14 +775,22 @@ export default {
         this.startFormData.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
         const url = !this.startFormData.Id ? "/api/LaborMgmt/CreateLineStartRecord" : "/api/LaborMgmt/UpdateLineStartRecord";
         this.$http.post(url, JSON.stringify(this.startFormData)).then(res => {
-          this.start_loading = false;
-          if (res.status == 200) {
+          if (res.status != 200) {
+            this.start_loading = false;
+            this.$message.error(this.resMessage(res));
+            return;
+          }
+          this.updateScheduleLaborCount().then(ok => {
+            this.start_loading = false;
+            if (!ok) return;
             this.$message.success(this.$t("UI.保存成功"));
             this.getData();
             this.startVisible = false;
-          } else {
-            this.$message.error(this.resMessage(res));
-          }
+          }).catch(() => {
+            this.start_loading = false;
+          });
+        }).catch(() => {
+          this.start_loading = false;
         });
       });
     },
