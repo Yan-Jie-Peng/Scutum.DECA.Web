@@ -775,6 +775,9 @@
         loading1: false,
         searchInput1: "",
         searchInput0: "",
+        // 右侧待排列表是否已手动搜索过（未搜索过则保存/刷新时不调列表接口）
+        hasSearchedUnscheduledWorkOrder: false,
+        hasSearchedUnscheduledMfgOrder: false,
         ProdPlanNo: "",
         ProdPlanId: "",
         visibleMO: false,
@@ -929,6 +932,8 @@
         },
         // 用于在本地暂存所有被拖拽/拉伸修改过的数据，键名为 WorkOrderId
         changedWorkOrdersMap: {},
+        // 工艺路线工序适用生产中心缓存：`${RoutingId}_${OperationId}` -> RoutingCenterAsgmt[]
+        routingCenterCache: {},
       };
     },
     components: { chooseMO, chooseProPlan },
@@ -1215,6 +1220,52 @@
         if (list.length === 0) return true;
         return list.some(a => Number(a.WorkCenterId) === Number(workCenterId));
       },
+      isWorkCenterInAsgmt(asgmtList, workCenterId) {
+        if (!asgmtList || asgmtList.length === 0) return true;
+        return asgmtList.some(a => Number(a.WorkCenterId) === Number(workCenterId));
+      },
+      flattenRoutingOperations(operations) {
+        const result = [];
+        const seen = new Set();
+        const walk = (items) => {
+          if (!items || !items.length) return;
+          items.forEach(item => {
+            if (Array.isArray(item)) {
+              walk(item);
+              return;
+            }
+            if (item && item.OperationId && !seen.has(item.OperationId)) {
+              seen.add(item.OperationId);
+              result.push(item);
+            }
+            if (item && item.nodeList && item.nodeList.length) {
+              item.nodeList.forEach(batch => walk(batch));
+            }
+          });
+        };
+        walk(operations);
+        return result;
+      },
+      getRoutingCenterAsgmtByIds(routingId, operationId) {
+        if (!routingId || !operationId) {
+          return Promise.resolve([]);
+        }
+        const cacheKey = `${routingId}_${operationId}`;
+        if (Object.prototype.hasOwnProperty.call(this.routingCenterCache, cacheKey)) {
+          return Promise.resolve(this.routingCenterCache[cacheKey]);
+        }
+        return this.$http.get('/api/ProcessMgmt/GetRoutingById', { id: routingId }).then(res => {
+          if (res.status != 200) {
+            this.$message.error(this.resMessage(res));
+            return null;
+          }
+          const ops = this.flattenRoutingOperations((res.data && res.data.RoutingOperation) || []);
+          const op = ops.find(o => Number(o.OperationId) === Number(operationId));
+          const list = (op && op.RoutingCenterAsgmt) ? op.RoutingCenterAsgmt : [];
+          this.routingCenterCache[cacheKey] = list;
+          return list;
+        }).catch(() => null);
+      },
       formatPlanDateRange(order) {
         if (!order) return '-';
         if (order.PlanStartAt && order.PlanEndAt) {
@@ -1281,20 +1332,30 @@
         this.mfgOrderDisplayCount += this.sidebarPageSize
       },
       searchUnscheduledWorkOrder() {
+        this.hasSearchedUnscheduledWorkOrder = true
         this.resetSidebarPaging('workOrder')
         this.scrollSidebarListToTop('workOrder')
         this.GetUnscheduledWorkOrder()
       },
       searchUnscheduledMfgOrder() {
+        this.hasSearchedUnscheduledMfgOrder = true
         this.resetSidebarPaging('mfgOrder')
         this.scrollSidebarListToTop('mfgOrder')
         this.GetUnscheduledMfgOrder()
       },
+      // 仅刷新已手动搜索过的待排列表；type: 'workOrder' | 'mfgOrder' | 空=两者
+      refreshUnscheduledListsIfSearched(type) {
+        if (this.sidebarMode !== 'manual') return;
+        if ((!type || type === 'mfgOrder') && this.hasSearchedUnscheduledMfgOrder) {
+          this.GetUnscheduledMfgOrder();
+        }
+        if ((!type || type === 'workOrder') && this.hasSearchedUnscheduledWorkOrder) {
+          this.GetUnscheduledWorkOrder();
+        }
+      },
       toRefreshWorkOrder() {
         this.getWorkOrderData()
-        if (this.sidebarMode == 'manual') { // 手动排产模式
-          this.GetUnscheduledWorkOrder()
-        }
+        this.refreshUnscheduledListsIfSearched('workOrder')
       },
       getDHM(totalSeconds) {
         // 确保输入为有效数字，且不为负数
@@ -1347,10 +1408,7 @@
         })
       },
       refreshUnscheduledMfgOrder() {
-        if (this.sidebarMode === 'manual') {
-          this.GetUnscheduledMfgOrder()
-          this.GetUnscheduledWorkOrder()
-        }
+        this.refreshUnscheduledListsIfSearched()
       },
   
       filterWorkCenter() {
@@ -1517,9 +1575,14 @@
           this.searchInput1 = '';
           this.allUnscheduledWorkOrders = [];
           this.allUnscheduledMfgOrders = [];
+          this.hasSearchedUnscheduledWorkOrder = false;
+          this.hasSearchedUnscheduledMfgOrder = false;
           this.resetSidebarPaging('workOrder');
           this.resetSidebarPaging('mfgOrder');
           // 不在此处自动查询，由右侧「搜索」按钮手动触发
+        } else {
+          this.hasSearchedUnscheduledWorkOrder = false;
+          this.hasSearchedUnscheduledMfgOrder = false;
         }
         // 侧边栏显隐会改变可用屏幕宽度，触发重新计算防白边自适应宽度
         this.$nextTick(() => { this.handleResize(); });
@@ -1738,10 +1801,7 @@
       doRefresh() {
         this.getAreaWorkCenter();
         this.getWorkOrderData();
-        if (this.sidebarMode === 'manual') {
-          this.GetUnscheduledMfgOrder();
-          this.GetUnscheduledWorkOrder();
-        }
+        this.refreshUnscheduledListsIfSearched();
       },
       onDateChange() {
         // 日期组件改变时，强行重绘时间列，并强行充满屏幕防白边
@@ -2070,6 +2130,14 @@
         const isFromSidebarDrag = this.dragState.source === 'sidebar';
         if (isFromSidebarDrag && this.dragState.item) {
           this.dragWorkCenterMismatch = !this.isWorkCenterAllowed(this.dragState.item, lineId);
+        } else if (this.dragState.source === 'gantt' && this.dragState.item) {
+          const od = this.dragState.item.originalData || {};
+          const cacheKey = `${od.RoutingId}_${od.OperationId}`;
+          if (Object.prototype.hasOwnProperty.call(this.routingCenterCache, cacheKey)) {
+            this.dragWorkCenterMismatch = !this.isWorkCenterInAsgmt(this.routingCenterCache[cacheKey], lineId);
+          } else {
+            this.dragWorkCenterMismatch = false;
+          }
         } else {
           this.dragWorkCenterMismatch = false;
         }
@@ -2288,77 +2356,120 @@
           this.showInsertDialog = true;
         } else {
           const task = this.scheduledTasks.find(t => t.id === this.dragState.item.id);
-          if (this.checkOverlap(lineId, newStartStr, newEndStr, task.id)) {
-            this.$message.warning(this.$t("UI.当前位置的时间长度不够，无法保存"));
-            this.onDragEnd(); return;
+          if (!task) {
+            this.onDragEnd();
+            return;
           }
-  
-          task.lineId = lineId;
-          task.startTime = newStartStr;
-          task.endTime = newEndStr;
-  
-          const originalData = this.dragState.item.originalData;
-          const saveData = {
-            ...originalData,
-            AreaId: areaId,
-            WorkCenterId: lineId,
-            PlanStartAt: newStartStr,
-            PlanEndAt: newEndStr,
-          };
-          task.originalData = saveData;
-  
-          let mapKey = saveData.WorkOrderId || task.id;
-          const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
-          if (hasWorkOrderId) {
-            this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+          const originalData = this.dragState.item.originalData || {};
+          const mapKey = originalData.WorkOrderId || task.id;
+          const existing = this.changedWorkOrdersMap[mapKey];
+          const baseWorkOrder = (existing && existing.scheduleSource === 'workOrder' && existing.workOrder)
+            ? existing.workOrder
+            : originalData;
+          const workCenterChanged = Number(baseWorkOrder.WorkCenterId) !== Number(lineId);
+          const status = Number(baseWorkOrder.WorkOrderStatus != null ? baseWorkOrder.WorkOrderStatus : task.status);
+
+          if (workCenterChanged && ![100, 200].includes(status)) {
+            this.$message.warning('当前状态不允许更改生产中心');
+            this.onDragEnd();
+            return;
+          }
+
+          const applyGanttMove = () => {
+            if (this.checkOverlap(lineId, newStartStr, newEndStr, task.id)) {
+              this.$message.warning(this.$t("UI.当前位置的时间长度不够，无法保存"));
+              this.onDragEnd();
+              return;
+            }
+
+            task.lineId = lineId;
+            task.startTime = newStartStr;
+            task.endTime = newEndStr;
+
+            const saveData = {
+              ...originalData,
               AreaId: areaId,
               WorkCenterId: lineId,
               PlanStartAt: newStartStr,
               PlanEndAt: newEndStr,
-              Qty: saveData.Qty,
-            });
-          } else {
-            this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(
-              {
-                MfgOrderId: originalData.MfgOrderId,
-                MfgOrderNo: originalData.MfgOrderNo,
-                ProductId: originalData.ProductId,
-                ProductName: originalData.ProductName,
-                ProductCode: originalData.ProductCode,
-                ProductModelNo: originalData.ProductModelNo,
-              },
-              {
-                OperationId: originalData.OperationId,
-                OperationSn: originalData.OperationSn,
-                OperationName: originalData.OperationName,
-                ProductId: originalData.ProductId,
-                ProductName: originalData.ProductName,
-                ProductCode: originalData.ProductCode,
-                ProductModelNo: originalData.ProductModelNo,
-                UnscheduledQty: originalData.Qty,
-              },
-              {
+            };
+            task.originalData = saveData;
+
+            const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
+            if (hasWorkOrderId) {
+              this.mergeWorkOrderScheduleChange(mapKey, baseWorkOrder, {
                 AreaId: areaId,
                 WorkCenterId: lineId,
                 PlanStartAt: newStartStr,
                 PlanEndAt: newEndStr,
                 Qty: saveData.Qty,
-                WorkOrderNo: saveData.WorkOrderNo,
-                WorkOrderType: saveData.WorkOrderType,
-                WorkOrderStatus: saveData.WorkOrderStatus,
-                WorkOrderDate: saveData.WorkOrderDate,
-                MfgOrderId: saveData.MfgOrderId,
-                MfgOrderNo: saveData.MfgOrderNo,
-                OperationId: saveData.OperationId,
-                OperationSn: saveData.OperationSn,
-                ProductId: saveData.ProductId,
-                ProductModelNo: saveData.ProductModelNo,
+              });
+            } else {
+              this.changedWorkOrdersMap[mapKey] = this.createMfgOrderChangeEntry(
+                {
+                  MfgOrderId: originalData.MfgOrderId,
+                  MfgOrderNo: originalData.MfgOrderNo,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                },
+                {
+                  OperationId: originalData.OperationId,
+                  OperationSn: originalData.OperationSn,
+                  OperationName: originalData.OperationName,
+                  ProductId: originalData.ProductId,
+                  ProductName: originalData.ProductName,
+                  ProductCode: originalData.ProductCode,
+                  ProductModelNo: originalData.ProductModelNo,
+                  UnscheduledQty: originalData.Qty,
+                },
+                {
+                  AreaId: areaId,
+                  WorkCenterId: lineId,
+                  PlanStartAt: newStartStr,
+                  PlanEndAt: newEndStr,
+                  Qty: saveData.Qty,
+                  WorkOrderNo: saveData.WorkOrderNo,
+                  WorkOrderType: saveData.WorkOrderType,
+                  WorkOrderStatus: saveData.WorkOrderStatus,
+                  WorkOrderDate: saveData.WorkOrderDate,
+                  MfgOrderId: saveData.MfgOrderId,
+                  MfgOrderNo: saveData.MfgOrderNo,
+                  OperationId: saveData.OperationId,
+                  OperationSn: saveData.OperationSn,
+                  ProductId: saveData.ProductId,
+                  ProductModelNo: saveData.ProductModelNo,
+                }
+              );
+            }
+
+            this.generateTimeColumns(false);
+            this.onDragEnd();
+          };
+
+          if (workCenterChanged) {
+            this.loadingGantt = true;
+            this.getRoutingCenterAsgmtByIds(baseWorkOrder.RoutingId, baseWorkOrder.OperationId).then(list => {
+              this.loadingGantt = false;
+              if (list === null) {
+                this.onDragEnd();
+                return;
               }
-            );
+              if (!this.isWorkCenterInAsgmt(list, lineId)) {
+                this.$message.error('当前生产中心不适用');
+                this.onDragEnd();
+                return;
+              }
+              applyGanttMove();
+            }).catch(() => {
+              this.loadingGantt = false;
+              this.onDragEnd();
+            });
+            return;
           }
-  
-          this.generateTimeColumns(false);
-          this.onDragEnd();
+
+          applyGanttMove();
         }
       },
   
@@ -2698,7 +2809,7 @@
               let mapKey = saveData.WorkOrderId || task.id;
               const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
               if (hasWorkOrderId) {
-                this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+                this.mergeWorkOrderScheduleChange(mapKey, originalData, {
                   PlanStartAt: saveData.PlanStartAt,
                   PlanEndAt: saveData.PlanEndAt,
                   WorkCenterId: saveData.WorkCenterId,
@@ -2905,7 +3016,7 @@
                 setupTime: 0,
                 teardownTime: 0,
                 originalData: item,
-                draggable: item.WorkOrderStatus == 100 && !this.DisabledBtn(this.suffix + 'Edit') ? true : false
+                draggable: [100, 200].includes(Number(item.WorkOrderStatus)) && !this.DisabledBtn(this.suffix + 'Edit')
               };
               arr0.push(obj);
             });
@@ -3048,9 +3159,7 @@
                 doc.$bus.$emit("refreshWorkOrderPlanScheduling",this.page)
                 doc.getWorkOrderData()
                 doc.hideTooltip();
-                if (doc.sidebarMode === 'manual') {
-                  doc.GetUnscheduledMfgOrder()
-                }
+                doc.refreshUnscheduledListsIfSearched('mfgOrder')
               } else {
                 doc.$message.error(doc.resMessage(res));
               }
@@ -3155,8 +3264,7 @@
                 doc.$bus.$emit("refreshWorkOrderPlanScheduling",this.page)
                 doc.getWorkOrderData()
                 doc.hideTooltip();
-                doc.GetUnscheduledWorkOrder()
-                doc.GetUnscheduledMfgOrder()
+                doc.refreshUnscheduledListsIfSearched()
               } else {
                 doc.$message.error(doc.resMessage(res));
               }
@@ -3236,9 +3344,7 @@
                 doc.$bus.$emit("refreshWorkOrderPlanScheduling",this.page)
                 doc.getWorkOrderData()
                 doc.hideTooltip();
-                if (doc.sidebarMode == 'manual') {
-                  doc.GetUnscheduledWorkOrder()
-                }
+                doc.refreshUnscheduledListsIfSearched('workOrder')
               } else {
                 doc.$message.error(doc.resMessage(res));
               }
@@ -3601,7 +3707,7 @@
               let mapKey = saveData.WorkOrderId || task.id;
               const hasWorkOrderId = originalData.WorkOrderId && !String(originalData.WorkOrderId).startsWith('temp_');
               if (hasWorkOrderId) {
-                this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(originalData, {
+                this.mergeWorkOrderScheduleChange(mapKey, originalData, {
                   PlanStartAt: finalStartStr,
                   PlanEndAt: finalEndStr,
                   WorkCenterId: saveData.WorkCenterId,
@@ -3758,6 +3864,17 @@
           scheduleInfo: scheduleInfo ? JSON.parse(JSON.stringify(scheduleInfo)) : {},
         };
       },
+      // 合并工单排产暂存，保留原始工单基准
+      mergeWorkOrderScheduleChange(mapKey, currentData, scheduleInfo) {
+        const existing = this.changedWorkOrdersMap[mapKey];
+        const baseWorkOrder = (existing && existing.scheduleSource === 'workOrder' && existing.workOrder)
+          ? existing.workOrder
+          : currentData;
+        this.changedWorkOrdersMap[mapKey] = this.createWorkOrderChangeEntry(
+          baseWorkOrder,
+          scheduleInfo || {}
+        );
+      },
       createMfgOrderChangeEntry(mfgOrder, process, scheduleInfo) {
         return {
           scheduleSource: 'mfgOrder',
@@ -3842,6 +3959,22 @@
           };
         });
       },
+      // 待生产工单保存前批量撤审
+      uncheckPendingWorkOrders(entries) {
+        const ids = entries
+          .filter(entry => {
+            const wo = entry.workOrder || {};
+            return Number(wo.WorkOrderStatus) === 200 && wo.WorkOrderId;
+          })
+          .map(entry => entry.workOrder.WorkOrderId);
+        if (ids.length === 0) {
+          return Promise.resolve({ status: 200 });
+        }
+        return this.$http.post(
+          '/api/OrderMgmt/uncheckWorkOrders?userId=' + this.$store.state.UserId,
+          JSON.stringify(ids)
+        );
+      },
       saveChangedWorkOrder() {
         return new Promise((resolve, reject) => {
           const entries = Object.entries(this.changedWorkOrdersMap).map(([key, item]) =>
@@ -3855,26 +3988,36 @@
   
           const mfgEntries = entries.filter(item => item.scheduleSource === 'mfgOrder');
           const workEntries = entries.filter(item => item.scheduleSource === 'workOrder');
-          const requests = [];
-  
+
           const mfgPayload = this.buildMfgOrderSchedulePayload(mfgEntries);
-          if (mfgPayload.length > 0) {
-            requests.push(this.$http.post('/api/Aps/ScheduleMfgOrderList', JSON.stringify(mfgPayload)));
-          }
-  
           const workPayload = this.buildWorkOrderSchedulePayload(workEntries);
-          if (workPayload.length > 0) {
-            requests.push(this.$http.post('/api/Aps/ScheduleWorkOrderList', JSON.stringify(workPayload)));
-          }
-  
-          if (requests.length === 0) {
+
+          if (mfgPayload.length === 0 && workPayload.length === 0) {
             this.$message.warning(this.$t('UI.暂无需要保存的排产修改'));
             resolve();
             return;
           }
   
           this.loadingGantt = true;
-          Promise.all(requests).then(results => {
+          // ① 待生产先批量撤审，② 再统一排产
+          this.uncheckPendingWorkOrders(workEntries).then(uncheckRes => {
+            if (uncheckRes.status != 200) {
+              this.loadingGantt = false;
+              this.$message.error(this.resMessage(uncheckRes));
+              reject();
+              return;
+            }
+
+            const requests = [];
+            if (mfgPayload.length > 0) {
+              requests.push(this.$http.post('/api/Aps/ScheduleMfgOrderList', JSON.stringify(mfgPayload)));
+            }
+            if (workPayload.length > 0) {
+              requests.push(this.$http.post('/api/Aps/ScheduleWorkOrderList', JSON.stringify(workPayload)));
+            }
+            return Promise.all(requests);
+          }).then(results => {
+            if (!results) return;
             this.loadingGantt = false;
             const failed = results.find(res => res.status != 200);
             if (failed) {
@@ -3887,10 +4030,7 @@
             this.$bus.$emit('refreshWorkOrderPlanScheduling', this.page);
             this.getAreaWorkCenter();
             this.getWorkOrderData();
-            if (this.sidebarMode === 'manual') {
-              this.GetUnscheduledMfgOrder();
-              this.GetUnscheduledWorkOrder();
-            }
+            this.refreshUnscheduledListsIfSearched();
             resolve();
           }).catch(err => {
             this.loadingGantt = false;
