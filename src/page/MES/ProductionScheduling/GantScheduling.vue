@@ -158,7 +158,7 @@
   
                       <div class="task-content">
                         <!-- <span v-if="task.draggable === false">🔒 </span> -->
-                        {{ task.name }} | {{ task.qty }}
+                        {{ task.originalData?.MfgOrderNo }} | {{ task.name }} | {{ task.qty }}
                       </div>
   
                       <div v-if="enableTaskResize && task.draggable !== false&&sidebarMode === 'manual'" class="task-handle right-handle" @mousedown.stop.prevent="onResizeStart($event, task, 'right')" @click.stop="() => {}">⋮</div>
@@ -175,192 +175,107 @@
         <div class="sidebar" v-if="sidebarMode !== ''">
   
           <div class="sidebar-inner" v-if="sidebarMode === 'manual'">
-            <!-- 待排工单 -->
-            <template v-if='true'>
-              <div class="section-title">
-                <div class="title-left" style="cursor:pointer" @click="showWorkOrder">
-                  <span class="title-bar"></span>
-                  <span>{{ $t('UI.待排工单') }}</span>
-                  <i class="scutumfont scutum-xiala2" v-if="visibleWorkOrder" style="margin-left:5px;font-size:10px;color: #999;"></i>
-                  <i class="scutumfont scutum-xiala1" v-else style="margin-left:5px;font-size:10px;color: #999;"></i>
-                </div>
-  
+            <!-- 待排任务（待排工单 + 待排订单合并） -->
+            <div class="section-title">
+              <div class="title-left" style="cursor:pointer" @click="showPendingTask">
+                <span class="title-bar"></span>
+                <span>{{ $t('UI.待排任务') }}</span>
+                <i class="scutumfont scutum-xiala2" v-if="visiblePendingTask !== false" style="margin-left:5px;font-size:10px;color: #999;"></i>
+                <i class="scutumfont scutum-xiala1" v-else style="margin-left:5px;font-size:10px;color: #999;"></i>
               </div>
-              <div class="sidebar-search" v-if="visibleWorkOrder">
-                <el-input placeholder="ERP工单号 | 产品" v-model="searchInput0" clearable> </el-input>
-                <el-button class="btn-search" @click="searchUnscheduledWorkOrder">{{ $t('UI.搜索') }}</el-button>
-              </div>
+            </div>
+            <div class="sidebar-search" v-if="visiblePendingTask !== false">
+              <el-input placeholder="ERP工单号 | 产品" v-model="searchInputTask" clearable> </el-input>
+              <el-button class="btn-search" @click="searchUnscheduledTasks">{{ $t('UI.搜索') }}</el-button>
+            </div>
+            <div
+              class="task-list auto-order-list"
+              v-show="visiblePendingTask !== false"
+              v-loading="loadingPendingTask"
+              ref="pendingTaskList"
+            >
               <div
-                class="task-list auto-order-list"
-                v-show="visibleWorkOrder"
-                v-loading="loadingWorkOrder"
-                ref="workOrderList"
+                v-for="order in visiblePendingTasks"
+                :key="order._taskKey"
+                class="auto-order-card"
+                :class="{ 'is-suspended': order.isWorkOrder }"
               >
-                <div v-for="order in visibleUnscheduledWorkOrders" :key="order.id || order.WorkOrderId">
-                  <div class="auto-order-card" v-if="order.WorkOrderUnscheduledList[0]&& !isItemScheduled(order.WorkOrderUnscheduledList[0], order) ">
-                    <div class="card-header">{{ $t('UI.工单号') }}: {{ order.WorkOrderNo }}</div>
-                    <div class="card-body">
-                      <div class="row">{{ $t('UI.订单号') }}：{{ order.MfgOrderNo || '-' }}</div>
-                      <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
-                      <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
-                      <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
-                      <div class="row plan-date-row">{{ $t('UI.订单日期') }}：{{ formatPlanDateRange(order) }}</div>
-                      <div class="process-grid">
-                        <el-popover
-                          v-for="(process,index) in order.WorkOrderUnscheduledList"
-                          :key="index"
-                          class="process-popover-wrap"
-                          trigger="hover"
-                          placement="bottom"
-                          teleported
-                          :width="processPopoverWidth"
-                          :popper-style="processPopoverStyle"
-                          :popper-options="processPopoverOptions"
-                          popper-class="process-detail-popover"
+                <div class="card-header" :class="{ 'card-header--suspended': order.isWorkOrder }">
+                  <template v-if="order.isWorkOrder">
+                    {{ order.MfgOrderNo || '-' }} ({{ $t('UI.挂起') }})
+                  </template>
+                  <template v-else>
+                    {{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}
+                  </template>
+                </div>
+                <div class="card-body">
+                  <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
+                  <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
+                  <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
+                  <div class="row plan-date-row">{{ $t('UI.订单日期') }}：{{ formatPlanDateRange(order) }}</div>
+                  <div class="process-grid">
+                    <el-popover
+                      v-for="(process,index) in (order.WorkOrderUnscheduledList || [])"
+                      :key="index"
+                      v-show="order.isWorkOrder || !isItemScheduled(process, order)"
+                      class="process-popover-wrap"
+                      trigger="hover"
+                      placement="bottom"
+                      teleported
+                      :width="processPopoverWidth"
+                      :popper-style="processPopoverStyle"
+                      :popper-options="processPopoverOptions"
+                      popper-class="process-detail-popover"
+                    >
+                      <template #reference>
+                        <div
+                          class="grid-item draggable-item"
+                          :class="{
+                            'is-dragged': isItemScheduled(process, order),
+                            'grid-item--suspended': order.isWorkOrder
+                          }"
+                          :draggable="order.isWorkOrder ? !isItemScheduled(process, order) : true"
+                          @dragstart="onDragStart($event, process, 'sidebar', order)"
+                          @dragend="onDragEnd"
                         >
-                          <template #reference>
-                            <div
-                              class="grid-item draggable-item"
-                              :draggable="!isItemScheduled(process, order)"
-                              :class="{ 'is-dragged': isItemScheduled(process, order) }"
-                              @dragstart="onDragStart($event, process, 'sidebar', order)"
-                              @dragend="onDragEnd"
-                            >
-                              <div class="process-row-content">
-                                <span class="process-name">{{ process.OperationName || '-' }}</span>
-                                <span class="process-qty">{{ process.UnscheduledQty }}</span>
-                              </div>
-                            </div>
-                          </template>
-                          <div class="process-popover-body">
-                            <div class="process-popover-item">
-                              <span class="label">{{ $t('UI.生产前准备时间') }}</span>
-                              <span class="value">{{ getDHM(process.SetupTime) }}</span>
-                            </div>
-                            <div class="process-popover-item">
-                              <span class="label">{{ $t('UI.生产所需时间') }}</span>
-                              <span class="value">{{ getProcessProductionTime(process) }}</span>
-                            </div>
-                            <div class="process-popover-item">
-                              <span class="label">{{ $t('UI.生产后处理时间') }}</span>
-                              <span class="value">{{ getDHM(process.TeardownTime) }}</span>
-                            </div>
-                            <div class="process-popover-item process-popover-machines">
-                              <span class="label">{{ $t('UI.适用生产中心') }}</span>
-                              <div class="machine-list" v-if="getApplicableWorkCenterNames(process).length">
-                                <div class="machine-item" v-for="(name, machineIndex) in getApplicableWorkCenterNames(process)" :key="machineIndex">{{ name }}</div>
-                              </div>
-                              <span class="value" v-else>{{ $t('UI.未设置') }}</span>
-                            </div>
-                          </div>
-                        </el-popover>
-                      </div>
-                    </div>
-                  </div>
-
-                </div>
-                <div
-                  v-if="hasMoreUnscheduledWorkOrders"
-                  class="sidebar-load-more"
-                  @click="loadMoreWorkOrders"
-                >{{ $t('UI.查看更多') }}</div>
-                <div v-show="filteredUnscheduledWorkOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
-              </div>
-            </template>
-  
-            <!-- 待排订单 -->
-            <template v-if="page=='PlanScheduling'">
-              <div class="section-title">
-                <div class="title-left" @click="showMfgOrder" style="cursor:pointer">
-                  <span class="title-bar"></span>
-                  <span>{{ $t('UI.待排订单') }}</span>
-                  <i class="scutumfont scutum-xiala2" v-if="visibleMfgOrder" style="margin-left:5px;font-size:10px;color: #999;"></i>
-                  <i class="scutumfont scutum-xiala1" v-else style="margin-left:5px;font-size:10px;color: #999;"></i>
-                </div>
-                <div class="title-right">
-                </div>
-              </div>
-              <div class="sidebar-search" v-if="visibleMfgOrder">
-                <el-input placeholder="ERP工单号 | 产品" v-model="searchInput1" clearable> </el-input>
-                <el-button class="btn-search" @click="searchUnscheduledMfgOrder">{{ $t('UI.搜索') }}</el-button>
-              </div>
-  
-              <div
-                class="task-list auto-order-list"
-                v-loading="loading1"
-                v-show="visibleMfgOrder"
-                ref="mfgOrderList"
-              >
-                <div class="auto-order-card" v-for="order in visibleUnscheduledMfgOrders" :key="order.id || order.MfgOrderId" v-show="hasUnscheduledProcesses(order)">
-                  <div class="card-header">{{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}</div>
-                  <div class="card-body">
-                    <div class="row">{{ $t('UI.产品编码') }}：{{ order.ProductCode || '-' }}</div>
-                    <div class="row">{{ $t('UI.产品名称') }}：{{ order.ProductName || '-' }}</div>
-                    <div class="row">{{ $t('UI.产品规格') }}：{{ order.ProductModelNo || '-' }}</div>
-                    <div class="row plan-date-row">{{ $t('UI.订单日期') }}：{{ formatPlanDateRange(order) }}</div>
-
-                    <div class="process-grid">
-                      <el-popover
-                        v-for="(process,index) in order.WorkOrderUnscheduledList"
-                        :key="index"
-                        v-show="!isItemScheduled(process, order)"
-                        class="process-popover-wrap"
-                        trigger="hover"
-                        placement="bottom"
-                        teleported
-                        :width="processPopoverWidth"
-                        :popper-style="processPopoverStyle"
-                        :popper-options="processPopoverOptions"
-                        popper-class="process-detail-popover"
-                      >
-                        <template #reference>
-                          <div
-                            class="grid-item draggable-item"
-                            draggable="true"
-                            @dragstart="onDragStart($event, process, 'sidebar', order)"
-                            @dragend="onDragEnd"
-                          >
-                            <div class="process-row-content">
-                              <span class="process-name">{{ process.OperationName || '-' }}</span>
-                              <span class="process-qty">{{ getRemainingQty(process, order) }}</span>
-                            </div>
-                          </div>
-                        </template>
-                        <div class="process-popover-body">
-                          <div class="process-popover-item">
-                            <span class="label">{{ $t('UI.生产前准备时间') }}</span>
-                            <span class="value">{{ getDHM(process.SetupTime) }}</span>
-                          </div>
-                          <div class="process-popover-item">
-                            <span class="label">{{ $t('UI.生产所需时间') }}</span>
-                            <span class="value">{{ getProcessProductionTime(process) }}</span>
-                          </div>
-                          <div class="process-popover-item">
-                            <span class="label">{{ $t('UI.生产后处理时间') }}</span>
-                            <span class="value">{{ getDHM(process.TeardownTime) }}</span>
-                          </div>
-                          <div class="process-popover-item process-popover-machines">
-                            <span class="label">{{ $t('UI.适用生产中心') }}</span>
-                            <div class="machine-list" v-if="getApplicableWorkCenterNames(process).length">
-                              <div class="machine-item" v-for="(name, machineIndex) in getApplicableWorkCenterNames(process)" :key="machineIndex">{{ name }}</div>
-                            </div>
-                            <span class="value" v-else>{{ $t('UI.未设置') }}</span>
+                          <div class="process-row-content">
+                            <span class="process-name">{{ process.OperationName || '-' }}</span>
+                            <span class="process-qty">{{ order.isWorkOrder ? process.UnscheduledQty : getRemainingQty(process, order) }}</span>
                           </div>
                         </div>
-                      </el-popover>
-                    </div>
+                      </template>
+                      <div class="process-popover-body">
+                        <div class="process-popover-item">
+                          <span class="label">{{ $t('UI.生产前准备时间') }}</span>
+                          <span class="value">{{ getDHM(process.SetupTime) }}</span>
+                        </div>
+                        <div class="process-popover-item">
+                          <span class="label">{{ $t('UI.生产所需时间') }}</span>
+                          <span class="value">{{ getProcessProductionTime(process) }}</span>
+                        </div>
+                        <div class="process-popover-item">
+                          <span class="label">{{ $t('UI.生产后处理时间') }}</span>
+                          <span class="value">{{ getDHM(process.TeardownTime) }}</span>
+                        </div>
+                        <div class="process-popover-item process-popover-machines">
+                          <span class="label">{{ $t('UI.适用生产中心') }}</span>
+                          <div class="machine-list" v-if="getApplicableWorkCenterNames(process).length">
+                            <div class="machine-item" v-for="(name, machineIndex) in getApplicableWorkCenterNames(process)" :key="machineIndex">{{ name }}</div>
+                          </div>
+                          <span class="value" v-else>{{ $t('UI.未设置') }}</span>
+                        </div>
+                      </div>
+                    </el-popover>
                   </div>
                 </div>
-
-                <div
-                  v-if="hasMoreUnscheduledMfgOrders"
-                  class="sidebar-load-more"
-                  @click="loadMoreMfgOrders"
-                >{{ $t('UI.查看更多') }}</div>
-                <div v-show="filteredUnscheduledMfgOrders.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
               </div>
-            </template>
-  
+              <div
+                v-if="hasMorePendingTasks"
+                class="sidebar-load-more"
+                @click="loadMorePendingTasks"
+              >{{ $t('UI.查看更多') }}</div>
+              <div v-show="filteredPendingTasks.length==0" class="no-data">{{ $t('UI.暂无数据') }}</div>
+            </div>
           </div>
   
           <div class="sidebar-inner auto-schedule-sidebar" v-if="sidebarMode === 'auto'">
@@ -760,7 +675,6 @@
     data() {
       return {
         suffix: 'APS.PlanScheduling.',
-        loadingWorkOrder: false,
         showType: 'chart',
         activeNameDtl: "first",
         handleType: "",
@@ -772,12 +686,10 @@
         // ===== UI 状态变量 =====
         WorkOrderTypeList: [],
         loadingGantt: false,
-        loading1: false,
-        searchInput1: "",
-        searchInput0: "",
-        // 右侧待排列表是否已手动搜索过（未搜索过则保存/刷新时不调列表接口）
-        hasSearchedUnscheduledWorkOrder: false,
-        hasSearchedUnscheduledMfgOrder: false,
+        loadingPendingTask: false,
+        searchInputTask: "",
+        // 右侧待排任务是否已手动搜索过（未搜索过则保存/刷新时不调列表接口）
+        hasSearchedPendingTask: false,
         ProdPlanNo: "",
         ProdPlanId: "",
         visibleMO: false,
@@ -838,8 +750,7 @@
         allUnscheduledWorkOrders: [], // 手动排产源数据-工单
         allUnscheduledMfgOrders: [], // 手动排产源数据-订单
         sidebarPageSize: 20,
-        workOrderDisplayCount: 20,
-        mfgOrderDisplayCount: 20,
+        pendingTaskDisplayCount: 20,
         // 侧边栏的待排产工单数据
         // unscheduledOrders: [
         //   { id: 'o1', orderNo: 'PO-202602-001', productName: '智能手机 旗舰版', productSpec: '256GB 钛合金', deliveryDate: moment().add(20, 'days').format('YYYY-MM-DD'), processes: [{ id: 'p1-1', name: 'SMT贴片', qty: 3000, estHours: 48, setupTime: 120, teardownTime: 60 }, { id: 'p1-2', name: '主板测试', qty: 3000, estHours: 12, setupTime: 60, teardownTime: 30 }, { id: 'p1-3', name: '整机组装', qty: 3000, estHours: 48, setupTime: 180, teardownTime: 90 }] },
@@ -892,8 +803,7 @@
         scrollAnimationId: null,
         scrollDirection: 0,
         GantAreaWidth: 0,
-        visibleWorkOrder: true,
-        visibleMfgOrder: true,
+        visiblePendingTask: true,
         processPopoverWidth: 200,
         loadingSave: false,
         WorkCenterList: [],
@@ -955,7 +865,8 @@
 
       filteredUnscheduledWorkOrders() {
         const areaId = this.selectedAreaId;
-        return this.allUnscheduledWorkOrders.filter(order => {
+        const list = this.allUnscheduledWorkOrders || [];
+        return list.filter(order => {
           const process = order.WorkOrderUnscheduledList && order.WorkOrderUnscheduledList[0];
           if (!process) return false;
           if (this.isItemScheduled(process, order)) return false;
@@ -965,7 +876,8 @@
 
       filteredUnscheduledMfgOrders() {
         const areaId = this.selectedAreaId;
-        return this.allUnscheduledMfgOrders
+        const source = this.allUnscheduledMfgOrders || [];
+        return source
           .map(order => {
             const list = (order.WorkOrderUnscheduledList || [])
               .filter(p => !this.isItemScheduled(p, order))
@@ -976,17 +888,36 @@
           .filter(Boolean);
       },
 
-      visibleUnscheduledWorkOrders() {
-        return this.filteredUnscheduledWorkOrders.slice(0, this.workOrderDisplayCount);
+      // 待排工单 + 待排订单合并，按计划开始日期升序
+      filteredPendingTasks() {
+        const workOrders = this.filteredUnscheduledWorkOrders.map(o => ({
+          ...o,
+          isWorkOrder: true,
+          _taskKey: `wo-${o.WorkOrderId || o.id || o.WorkOrderNo || 'unknown'}`,
+          _sortAt: o.PlanStartAt || o.WorkOrderDate || '',
+        }));
+        const mfgOrders = this.filteredUnscheduledMfgOrders.map(o => ({
+          ...o,
+          isWorkOrder: false,
+          _taskKey: `mo-${o.MfgOrderId || o.id || o.MfgOrderNo || 'unknown'}`,
+          _sortAt: o.PlanStartAt || o.MfgOrderDate || '',
+        }));
+        return [...workOrders, ...mfgOrders].sort((a, b) => {
+          const ta = a._sortAt ? this.$moment(a._sortAt).valueOf() : Number.MAX_SAFE_INTEGER;
+          const tb = b._sortAt ? this.$moment(b._sortAt).valueOf() : Number.MAX_SAFE_INTEGER;
+          if (Number.isNaN(ta) && Number.isNaN(tb)) return 0;
+          if (Number.isNaN(ta)) return 1;
+          if (Number.isNaN(tb)) return -1;
+          return ta - tb;
+        });
       },
-      hasMoreUnscheduledWorkOrders() {
-        return this.workOrderDisplayCount < this.filteredUnscheduledWorkOrders.length;
+      visiblePendingTasks() {
+        const count = this.pendingTaskDisplayCount || this.sidebarPageSize || 20;
+        return this.filteredPendingTasks.slice(0, count);
       },
-      visibleUnscheduledMfgOrders() {
-        return this.filteredUnscheduledMfgOrders.slice(0, this.mfgOrderDisplayCount);
-      },
-      hasMoreUnscheduledMfgOrders() {
-        return this.mfgOrderDisplayCount < this.filteredUnscheduledMfgOrders.length;
+      hasMorePendingTasks() {
+        const count = this.pendingTaskDisplayCount || this.sidebarPageSize || 20;
+        return count < this.filteredPendingTasks.length;
       },
 
       processPopoverStyle() {
@@ -1299,63 +1230,53 @@
           .map(a => a.WorkCenterName)
           .filter(Boolean);
       },
-      showWorkOrder() {
-        this.visibleWorkOrder = !this.visibleWorkOrder
+      showPendingTask() {
+        // 明确在 true/false 间切换，避免热更新后字段为 undefined 时表现异常
+        this.visiblePendingTask = this.visiblePendingTask === false
       },
-      showMfgOrder() {
-        this.visibleMfgOrder = !this.visibleMfgOrder
+      resetSidebarPaging() {
+        this.pendingTaskDisplayCount = this.sidebarPageSize
       },
-      resetSidebarPaging(type) {
-        if (type === 'workOrder' || !type) {
-          this.workOrderDisplayCount = this.sidebarPageSize
-        }
-        if (type === 'mfgOrder' || !type) {
-          this.mfgOrderDisplayCount = this.sidebarPageSize
-        }
-      },
-      scrollSidebarListToTop(type) {
+      scrollSidebarListToTop() {
         this.$nextTick(() => {
-          if (type === 'workOrder' || !type) {
-            const el = this.$refs.workOrderList
-            if (el) el.scrollTop = 0
-          }
-          if (type === 'mfgOrder' || !type) {
-            const el = this.$refs.mfgOrderList
-            if (el) el.scrollTop = 0
-          }
+          const el = this.$refs.pendingTaskList
+          if (el) el.scrollTop = 0
         })
       },
-      loadMoreWorkOrders() {
-        this.workOrderDisplayCount += this.sidebarPageSize
+      loadMorePendingTasks() {
+        this.pendingTaskDisplayCount += this.sidebarPageSize
       },
-      loadMoreMfgOrders() {
-        this.mfgOrderDisplayCount += this.sidebarPageSize
+      searchUnscheduledTasks() {
+        this.hasSearchedPendingTask = true
+        this.resetSidebarPaging()
+        this.loadPendingTasks()
       },
-      searchUnscheduledWorkOrder() {
-        this.hasSearchedUnscheduledWorkOrder = true
-        this.resetSidebarPaging('workOrder')
-        this.scrollSidebarListToTop('workOrder')
-        this.GetUnscheduledWorkOrder()
+      // 并行拉取待排工单 + 待排订单
+      loadPendingTasks() {
+        this.loadingPendingTask = true
+        const qs = encodeURIComponent(this.searchInputTask || '')
+        const pWo = this.GetUnscheduledWorkOrder(qs)
+        const pMo = this.page === 'PlanScheduling'
+          ? this.GetUnscheduledMfgOrder(qs)
+          : Promise.resolve().then(() => { this.allUnscheduledMfgOrders = [] })
+        return Promise.all([pWo, pMo]).catch(() => {
+          // 接口异常时仍结束 loading，避免侧栏一直遮罩空白
+        }).finally(() => {
+          this.loadingPendingTask = false
+          this.resetSidebarPaging()
+          this.scrollSidebarListToTop()
+        })
       },
-      searchUnscheduledMfgOrder() {
-        this.hasSearchedUnscheduledMfgOrder = true
-        this.resetSidebarPaging('mfgOrder')
-        this.scrollSidebarListToTop('mfgOrder')
-        this.GetUnscheduledMfgOrder()
-      },
-      // 仅刷新已手动搜索过的待排列表；type: 'workOrder' | 'mfgOrder' | 空=两者
-      refreshUnscheduledListsIfSearched(type) {
+      // 仅刷新已手动搜索过的待排任务列表
+      refreshUnscheduledListsIfSearched() {
         if (this.sidebarMode !== 'manual') return;
-        if ((!type || type === 'mfgOrder') && this.hasSearchedUnscheduledMfgOrder) {
-          this.GetUnscheduledMfgOrder();
-        }
-        if ((!type || type === 'workOrder') && this.hasSearchedUnscheduledWorkOrder) {
-          this.GetUnscheduledWorkOrder();
+        if (this.hasSearchedPendingTask) {
+          this.loadPendingTasks();
         }
       },
       toRefreshWorkOrder() {
         this.getWorkOrderData()
-        this.refreshUnscheduledListsIfSearched('workOrder')
+        this.refreshUnscheduledListsIfSearched()
       },
       getDHM(totalSeconds) {
         // 确保输入为有效数字，且不为负数
@@ -1571,37 +1492,33 @@
           this.ProdPlanId = ""
           this.getApsFactor(); // 获取排产因子
         } else if (this.sidebarMode == 'manual') { // 手动排产模式
-          this.searchInput0 = '';
-          this.searchInput1 = '';
+          this.searchInputTask = '';
           this.allUnscheduledWorkOrders = [];
           this.allUnscheduledMfgOrders = [];
-          this.hasSearchedUnscheduledWorkOrder = false;
-          this.hasSearchedUnscheduledMfgOrder = false;
-          this.resetSidebarPaging('workOrder');
-          this.resetSidebarPaging('mfgOrder');
+          this.hasSearchedPendingTask = false;
+          this.resetSidebarPaging();
           // 不在此处自动查询，由右侧「搜索」按钮手动触发
         } else {
-          this.hasSearchedUnscheduledWorkOrder = false;
-          this.hasSearchedUnscheduledMfgOrder = false;
+          this.hasSearchedPendingTask = false;
         }
         // 侧边栏显隐会改变可用屏幕宽度，触发重新计算防白边自适应宽度
         this.$nextTick(() => { this.handleResize(); });
       },
   
-      // 手动排产：获取待排产订单 API
-      GetUnscheduledMfgOrder() {
-        if(this.page!='PlanScheduling'){
-          return;
+      // 手动排产：获取待排产订单 API（返回 Promise，供合并加载）
+      GetUnscheduledMfgOrder(qs) {
+        if (this.page != 'PlanScheduling') {
+          this.allUnscheduledMfgOrders = [];
+          return Promise.resolve();
         }
-        this.loading1 = true;
-        const qs = encodeURIComponent(this.searchInput1 || '');
-        this.$http.post(`/api/Aps/GetUnscheduledMfgOrder?queryString=${qs}`).then(res => {
-          this.loading1 = false;
+        const query = qs !== undefined ? qs : encodeURIComponent(this.searchInputTask || '');
+        return this.$http.post(`/api/Aps/GetUnscheduledMfgOrder?queryString=${query}`).then(res => {
           if (res.status == 200) {
-            let result = res.data;
+            let result = Array.isArray(res.data) ? res.data : [];
             let arr = []
             result.forEach(item => {
-              item.WorkOrderUnscheduledList = item.WorkOrderUnscheduledList.filter(a => {
+              const processes = Array.isArray(item.WorkOrderUnscheduledList) ? item.WorkOrderUnscheduledList : [];
+              item.WorkOrderUnscheduledList = processes.filter(a => {
                 return a.UnscheduledQty > 0
               })
               if (item.WorkOrderUnscheduledList.length > 0) {
@@ -1609,27 +1526,27 @@
                   a.LaborTotalTime = a.LaborTime * a.UnscheduledQty
                   a.StandardTotalTime = a.StandardTime * a.UnscheduledQty
                 })
+                item.isWorkOrder = false
                 arr.push(item)
               }
-  
             })
             this.allUnscheduledMfgOrders = arr;
-            this.resetSidebarPaging('mfgOrder')
-            this.scrollSidebarListToTop('mfgOrder')
           } else {
+            this.allUnscheduledMfgOrders = [];
             this.$message.error(this.resMessage(res));
           }
+        }).catch(() => {
+          this.allUnscheduledMfgOrders = [];
         });
       },
-      //待排工单-没有设备的工单
-      GetUnscheduledWorkOrder() {
-        this.loadingWorkOrder = true;
-        const qs = encodeURIComponent(this.searchInput0 || '');
-        this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${qs}`).then(res => {
-          this.loadingWorkOrder = false
+      // 待排工单-没有设备的工单（返回 Promise，供合并加载）
+      GetUnscheduledWorkOrder(qs) {
+        const query = qs !== undefined ? qs : encodeURIComponent(this.searchInputTask || '');
+        return this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${query}`).then(res => {
           if (res.status == 200) {
-            let result = res.data;
+            let result = Array.isArray(res.data) ? res.data : [];
             result.forEach(a => {
+              a.isWorkOrder = true
               a.LaborTotalTime = a.LaborTime * a.UnscheduledQty
               a.StandardTotalTime = a.StandardTime * a.UnscheduledQty
               a.WorkOrderUnscheduledList = [{
@@ -1654,12 +1571,13 @@
               }]
             })
             this.allUnscheduledWorkOrders = result
-            this.resetSidebarPaging('workOrder')
-            this.scrollSidebarListToTop('workOrder')
           } else {
+            this.allUnscheduledWorkOrders = [];
             let str = this.resMessage(res);
             this.$message.error(str);
           }
+        }).catch(() => {
+          this.allUnscheduledWorkOrders = [];
         });
       },
       // 撤销自动排产
@@ -4300,7 +4218,7 @@
   }
   
   .region-row {
-    height: 32px;
+    height: 42px;
     border-bottom: 1px solid #d9d9d9;
     cursor: pointer;
   }
@@ -4516,12 +4434,19 @@
     border-radius: 4px;
     overflow: hidden;
   }
+  .auto-order-card.is-suspended {
+    border-color: var(--color-status-yellow);
+  }
   .auto-order-card .card-header {
     background-color: #e4e7ed;
     color: #5d6271;
     padding: 6px 10px;
     font-size: 14px;
     font-weight: bold;
+  }
+  .auto-order-card .card-header--suspended {
+    background-color: var(--color-status-yellow);
+    color: #333;
   }
   .auto-order-card .card-body {
     padding: 10px;
@@ -4539,10 +4464,14 @@
     border-right: 1px solid #d4d4d4;
      border-top: 1px solid #d4d4d4;
     box-sizing: border-box;
+    border-radius: 5px;
   }
   .auto-order-card .grid-item:last-child {
     border-bottom: 1px solid #d4d4d4;
 
+  }
+  .auto-order-card .grid-item--suspended {
+    border-color: var(--color-status-yellow) !important;
   }
   .auto-order-card .process-popover-wrap {
     display: block;
@@ -4739,9 +4668,9 @@
   .tip-progress-bar {
     flex: 1;
     max-width: 120px;
-    height: 14px;
+    height: 10px;
     border: 1px solid #dcdfe6;
-    border-radius: 2px;
+    border-radius: 5px;
     background: #fff;
     overflow: hidden;
   }

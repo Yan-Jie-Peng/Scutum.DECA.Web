@@ -593,7 +593,7 @@ export default {
 }
 .cplt-progress :deep(.el-progress-bar__outer),
 .cplt-progress :deep(.el-progress-bar__inner) {
-  border-radius: 2px;
+  border-radius: 5px;
 }
 .cplt-progress-text {
   display: inline-block;

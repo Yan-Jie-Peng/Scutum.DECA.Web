@@ -2009,6 +2009,7 @@ const en = {
     "显示全部产线": "Show all Line",
     "待排工单": "Pending Work Order",
     "待排订单": "Pending order",
+    "待排任务": "Pending Tasks",
     "查看更多": "View more",
     "排产订单": "Sched Order",
     "排产": "Sched",
