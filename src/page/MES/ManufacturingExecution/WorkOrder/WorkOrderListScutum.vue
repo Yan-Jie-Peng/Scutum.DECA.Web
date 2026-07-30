@@ -1217,7 +1217,7 @@ export default {
     exportExcel() {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "WorkOrderId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" },  { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
       }
       var filters = []
 
@@ -1345,7 +1345,7 @@ export default {
     InitData: function () {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" }, { FieldName: "WorkCenterName", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" },],
+        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" },  { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
       }
       // 独立工单页保留分页；展开嵌入查该订单全部工单
       if (!this.embedMode) {
