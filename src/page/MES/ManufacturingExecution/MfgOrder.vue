@@ -1,45 +1,96 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.生产计划')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
-        <template #filters>
-          <div style='margin-right:10px;display: flex;align-items: center;'>
-            <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
-              <el-checkbox label="310" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
-            </el-checkbox-group>
-          </div>
-          <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
-          </div>
-          <div class="t-search-out1" style="width:140px">
-            <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
-              <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
-          </div>
-          <div class="t-search-out1">
-            <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
+      <SearchToolbar :title="$t('UI.生产计划')" v-model:quickValue="activeQuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+        <template #title>
+          <div class="view-switch" style="margin-left:12px;">
+            <div @click="changePlanView('plan')" :class="['view-switch__item', { 'is-active': planView==='plan' }]">
+              {{ $t('UI.计划列表') }}
+            </div>
+            <div @click="changePlanView('unscheduled')" :class="['view-switch__item', { 'is-active': planView==='unscheduled' }]">
+              {{ $t('UI.取消排程') }}
+            </div>
           </div>
         </template>
-        <template #actions>
+        <template #filters>
+          <template v-if="planView==='plan'">
+            <div style='margin-right:10px;display: flex;align-items: center;'>
+              <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
+                <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.创建') }}</el-checkbox>
+                <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
+                <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
+                <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.状态完工') }}</el-checkbox>
+                <el-checkbox label="310" class="checkItem-status checkItem-status-teal">{{ $t('UI.入库') }}</el-checkbox>
+                <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
+              </el-checkbox-group>
+            </div>
+            <div class="t-search-out1">
+              <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+            </div>
+            <div class="t-search-out1" style="width:140px">
+              <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
+                <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"> </el-option>
+              </el-select>
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate" />
+            </div>
+          </template>
+          <template v-else>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.订单号')" v-model="unscheduledSearch.MfgOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.产品编码')" v-model="unscheduledSearch.ProductCode" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.产品名称')" v-model="unscheduledSearch.ProductName" clearable />
+            </div>
+          </template>
+        </template>
+        <template #actions v-if="planView==='plan'">
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
           <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
         </template>
       </SearchToolbar>
-      <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">
+      <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="planView==='plan' && AreaList.length > 0">
         <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
       </el-tabs>
-      <div>
+      <div v-show="planView==='plan'">
         <MfgOrderList :show-unscheduled-tasks="true" :active-area-id="activeAreaId" :area-tab-offset="AreaList.length > 0 ? 54 : 0" :type="CheckList" :AreaList="AreaList" :DepartmentList="DepartmentList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
       </div>
+      <div v-show="planView==='unscheduled'" class="table-main" :style="{height: unscheduledTableHeight +'px'}">
+        <el-table :height="unscheduledTableHeight" :data="unscheduledList" border highlight-current-row v-loading="unscheduledLoading" header-cell-class-name="table-header" row-key="WorkOrderId">
+          <el-table-column :label="$t('UI.序号')" width="55">
+            <template #default="{$index}">{{ $index + 1 }}</template>
+          </el-table-column>
+          <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="140" show-overflow-tooltip />
+          <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="160" show-overflow-tooltip />
+          <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="PlanStartAt" :label="$t('UI.开始日期')" width="160" :formatter="DateTimeFormatHM" />
+          <el-table-column prop="PlanEndAt" :label="$t('UI.结束日期')" width="160" :formatter="DateTimeFormatHM" />
+          <el-table-column prop="OperationName" :label="$t('UI.工序')" min-width="120" show-overflow-tooltip />
+          <el-table-column prop="Qty" :label="$t('UI.数量')" width="90" align="right" />
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+            <template #default="{ row, $index }">
+              <el-tooltip placement="left" effect="light">
+                <template #content>
+                  <el-button text class="main-operation-button" @click="handleUnscheduledSplit($index, row)" :disabled="DisabledBtn(suffixWorkOrder+'Edit')">{{ $t('UI.拆分') }}</el-button>
+                </template>
+                <div class="table-set-btn">
+                  <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
+                </div>
+              </el-tooltip>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
+    <WorkOrderScutum form-only ref="workOrderForm" @split-saved="getUnscheduledList" />
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-small" draggable :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
@@ -204,6 +255,7 @@
 <script>
 import MfgOrderList from "./MfgOrderList";
 import MfgOrderType from "./MfgOrderType";
+import WorkOrderScutum from "./WorkOrder/WorkOrderScutum";
 import syncMO from "@/components/common/syncMO";
 import moment from 'moment'
 let dataStart = moment().add(-1, "days").format("YYYY-MM-DD");
@@ -219,6 +271,16 @@ export default {
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       visibleInventory: false,
       suffix: 'APS.MfgOrder.',
+      suffixWorkOrder: 'WOM.WorkOrderMgmt.',
+      planView: 'plan',
+      unscheduledLoading: false,
+      unscheduledList: [],
+      unscheduledSearch: {
+        QuickKeyword: '',
+        MfgOrderNo: '',
+        ProductCode: '',
+        ProductName: '',
+      },
       activeName: "first",
       loadingInventory: true,
       canEdit: false, //是否可编辑
@@ -230,6 +292,7 @@ export default {
       activeAreaId: '',
       searchData: {
         optionValue: "MfgOrderNo",
+        QuickKeyword: '',
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
@@ -289,9 +352,22 @@ export default {
       DepartmentList: [],
     }
   },
-  components: { MfgOrderList, MfgOrderType, syncMO },
+  components: { MfgOrderList, MfgOrderType, WorkOrderScutum, syncMO },
   created() { },
-  computed: {},
+  computed: {
+    activeQuickKeyword: {
+      get() {
+        return this.planView === 'plan' ? this.searchData.QuickKeyword : this.unscheduledSearch.QuickKeyword
+      },
+      set(val) {
+        if (this.planView === 'plan') this.searchData.QuickKeyword = val
+        else this.unscheduledSearch.QuickKeyword = val
+      }
+    },
+    unscheduledTableHeight() {
+      return this.$store.state.maxTableHeight
+    },
+  },
   watch: {
   },
   async mounted() {
@@ -306,9 +382,57 @@ export default {
       }); //产品
     this.getMfgOrderType()
     this.InitDepartmentList()
+    this.$bus.$on('refreshWorkOrder', this.onRefreshWorkOrder)
+  },
+  beforeUnmount() {
+    this.$bus.$off('refreshWorkOrder', this.onRefreshWorkOrder)
   },
   methods: {
-
+    changePlanView(view) {
+      if (this.planView === view) return
+      this.planView = view
+      this.$nextTick(() => {
+        if (view === 'plan') this.getData()
+        else this.getUnscheduledList()
+      })
+    },
+    onRefreshWorkOrder() {
+      if (this.planView === 'unscheduled') this.getUnscheduledList()
+    },
+    getUnscheduledList() {
+      this.unscheduledLoading = true
+      const keyword = (this.unscheduledSearch.QuickKeyword || '').trim()
+      const query = encodeURIComponent(keyword)
+      this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${query}`).then(res => {
+        this.unscheduledLoading = false
+        if (res.status == 200) {
+          let result = Array.isArray(res.data) ? res.data : []
+          const mfgNo = (this.unscheduledSearch.MfgOrderNo || '').trim().toLowerCase()
+          const code = (this.unscheduledSearch.ProductCode || '').trim().toLowerCase()
+          const name = (this.unscheduledSearch.ProductName || '').trim().toLowerCase()
+          if (mfgNo) result = result.filter(a => String(a.MfgOrderNo || '').toLowerCase().includes(mfgNo))
+          if (code) result = result.filter(a => String(a.ProductCode || '').toLowerCase().includes(code))
+          if (name) result = result.filter(a => String(a.ProductName || '').toLowerCase().includes(name))
+          result.sort((a, b) => {
+            const ta = a.PlanStartAt ? this.$moment(a.PlanStartAt).valueOf() : 0
+            const tb = b.PlanStartAt ? this.$moment(b.PlanStartAt).valueOf() : 0
+            return ta - tb
+          })
+          this.unscheduledList = result
+        } else {
+          this.unscheduledList = []
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.unscheduledLoading = false
+        this.unscheduledList = []
+      })
+    },
+    handleUnscheduledSplit(index, row) {
+      if (this.$refs.workOrderForm) {
+        this.$refs.workOrderForm.handleSplit(index, row)
+      }
+    },
     InitAreaList() {
       return new Promise(resolve => {
         var doc = this;
@@ -536,14 +660,30 @@ export default {
     },
     //搜索
     refreshSearch() {
+      if (this.planView === 'unscheduled') {
+        this.getUnscheduledList()
+        return
+      }
       this.searchData.PageIndex = 1;
       this.getData();
     },
     handleFilterApply() {
+      if (this.planView === 'unscheduled') {
+        this.unscheduledSearch.QuickKeyword = ""
+        this.getUnscheduledList()
+        return
+      }
       this.searchData.QuickKeyword = "";
       this.refreshSearch();
     },
     handleQuickBlurSearch() {
+      if (this.planView === 'unscheduled') {
+        this.unscheduledSearch.MfgOrderNo = ""
+        this.unscheduledSearch.ProductCode = ""
+        this.unscheduledSearch.ProductName = ""
+        this.getUnscheduledList()
+        return
+      }
       this.searchData.ProductId = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
@@ -553,6 +693,16 @@ export default {
     },
     //重置
     resetSearch() {
+      if (this.planView === 'unscheduled') {
+        this.unscheduledSearch = {
+          QuickKeyword: '',
+          MfgOrderNo: '',
+          ProductCode: '',
+          ProductName: '',
+        }
+        this.getUnscheduledList()
+        return
+      }
       this.searchData = {
         QuickKeyword: "",
         PageIndex: 1,
@@ -567,6 +717,7 @@ export default {
     },
     //查询所有状态下的列表数据
     getData() {
+      if (this.planView !== 'plan') return;
       if (!this.activeAreaId || !this.$refs["list0"]) return;
       this.$refs["list0"].searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs["list0"].getData();

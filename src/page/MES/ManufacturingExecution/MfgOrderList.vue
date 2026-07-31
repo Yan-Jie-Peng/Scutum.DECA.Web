@@ -119,7 +119,7 @@
         <el-table-column :label="$t('UI.报产进度')" width="160">
           <template #default="{ row }">
             <div class="cplt-progress">
-              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
+              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" :color="getCpltProgressColor(row)" :show-text="false" />
               <span class="cplt-progress-text">{{ displayCpltQty(row) }}</span>
             </div>
           </template>
@@ -249,7 +249,10 @@ export default {
       const qty = Number(row.Qty) || 0
       const cplt = Number(row.CpltQty) || 0
       if (qty <= 0) return 0
-      return Math.min(100, ((cplt / qty) * 100))
+      return Math.min(100, Math.round((cplt / qty) * 100))
+    },
+    getCpltProgressColor(row) {
+      return this.getCpltPercent(row) >= 100 ? 'var(--color-status-red)' : 'var(--color-status-green)'
     },
     displayCpltQty(row) {
       if (row.CpltQty == null || row.CpltQty === '') return 0

@@ -95,6 +95,7 @@
             <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
             <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
             <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
             <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
           </template>
         </el-table-column>
@@ -132,7 +133,7 @@
         <el-table-column :label="$t('UI.报工进度')" width="180" header-align="center" align="left">
           <template #default="{ row }">
             <div class="cplt-progress">
-              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" color="var(--color-status-green)" :show-text="false" />
+              <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" :color="getCpltProgressColor(row)" :show-text="false" />
               <span class="cplt-progress-text">{{ displayCpltPercent(row) }}</span>
             </div>
           </template>
@@ -210,9 +211,9 @@
                   {{$t('UI.编辑')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
-                <el-button text class="main-operation-button" v-show="SplitVisiable(row)" @click="handleSplit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</el-button>
                 <el-button text class="main-operation-button" v-show="checkVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                 <el-button text class="main-operation-button" v-show="uncheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                <!-- <el-button text class="main-operation-button" v-show="SplitVisiable(row)" @click="handleSplit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</el-button> -->
                 <el-button text class="main-operation-button" v-show="StartupVisiable(row)" @click="startup($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.启动') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="SuspendVisiable(row)" @click="suspend($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
                   {{ $t('UI.暂停') }}</el-button> -->
@@ -221,8 +222,9 @@
                 <el-button text class="main-operation-button" v-show="stopVisiable(row)" @click="toStop($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.挂起') }}</el-button>
                 <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
                   {{ $t('UI.恢复') }}</el-button>
+                <el-button text class="main-operation-button" v-show="CpltVisiable(row)" @click="cpltWorkOrder($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.状态完工') }}</el-button>
                 <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
-                <el-button text class="main-operation-button" v-show="row.WorkOrderStatus == '210'" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
+                <el-button text class="main-operation-button" v-show="ReportVisiable(row)" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="BindEquipVisiable(row)" @click="BindEquip($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
                   {{ $t('UI.更换生产单元') }}</el-button>
                 <el-button text class="main-operation-button" v-show="changeMoldVisiable(row)" @click="changeMoldRow($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
@@ -557,6 +559,9 @@ export default {
       if (qty <= 0) return 0
       return Math.min(100, Math.round((cplt / qty) * 100))
     },
+    getCpltProgressColor(row) {
+      return this.getCpltPercent(row) >= 100 ? 'var(--color-status-red)' : 'var(--color-status-green)'
+    },
     displayCpltPercent(row) {
       return this.getCpltPercent(row) + '%'
     },
@@ -701,11 +706,51 @@ export default {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.审核成功'))
             doc.refreshCpltViews(parentRow)
+            doc.promptCloseIfQtyReached(parentRow || doc.cpltListWorkOrder)
           } else {
             doc.$message.error(doc.resMessage(res))
           }
         })
       })
+    },
+    promptCloseIfQtyReached(workOrderRow) {
+      if (!workOrderRow || !workOrderRow.WorkOrderId) return
+      const doc = this
+      doc.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: workOrderRow.WorkOrderId }).then(res => {
+        if (res.status != 200 || !res.data) return
+        const qty = Number(res.data.Qty) || 0
+        const reviewed = Number(res.data.ReviewedCpltQty) || 0
+        if (qty <= 0 || reviewed < qty) return
+        if (String(res.data.WorkOrderStatus) === '400') return
+        doc.$confirm(doc.$t('UI.工单数量已达标，是否关闭'), doc.$t('UI.提示'), {
+          confirmButtonText: doc.$t('UI.确定'),
+          cancelButtonText: doc.$t('UI.取消'),
+          type: 'warning'
+        }).then(() => {
+          doc.Cancel(0, res.data)
+        }).catch(() => { })
+      })
+    },
+    cpltWorkOrder(index, row) {
+      var doc = this
+      doc.$confirm(doc.$t('UI.确定要完工吗？'), doc.$t('UI.提示'), {
+        confirmButtonText: doc.$t('UI.确定'),
+        cancelButtonText: doc.$t('UI.取消'),
+        type: 'warning'
+      }).then(() => {
+        doc.$http.get('/api/OrderMgmt/CpltWorkOrder', {
+          id: row.WorkOrderId,
+          userId: doc.$store.state.UserId
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.操作成功'))
+            doc.$emit('updateList', ['list0', 'list1', 'list2', 'list4'])
+            doc.$bus.$emit('refreshWorkOrder')
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      }).catch(() => { })
     },
     uncheckCpltOrder(index, row, parentRow) {
       var doc = this
@@ -1161,8 +1206,14 @@ export default {
       else return false;
     },
     CancelVisiable(row) {
-      if (row.WorkOrderStatus == '100' || row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220') return true;
+      if (row.WorkOrderStatus == '200' || row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220' || row.WorkOrderStatus == '300') return true;
       else return false;
+    },
+    CpltVisiable(row) {
+      return row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220';
+    },
+    ReportVisiable(row) {
+      return row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220' || row.WorkOrderStatus == '300';
     },
     // SuspendVisiable(row) {
     //   if (row.WorkOrderStatus == '210') return true;
@@ -1217,7 +1268,7 @@ export default {
     exportExcel() {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" },  { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
       }
       var filters = []
 
@@ -1345,7 +1396,7 @@ export default {
     InitData: function () {
       //查询条件
       var sortFilter = {
-        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" },  { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "PlanStartAt", Operator: "ASC" }, { FieldName: "WorkOrderDate", Operator: "DESC" }, { FieldName: "WorkCenterName", Operator: "ASC" }],
       }
       // 独立工单页保留分页；展开嵌入查该订单全部工单
       if (!this.embedMode) {

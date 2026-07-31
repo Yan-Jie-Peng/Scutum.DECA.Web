@@ -349,6 +349,44 @@ export default {
             doc.$message.success(doc.$t('UI.审核成功'))
             doc.InitData()
             doc.$emit('changed')
+            doc.promptCloseIfQtyReached(row)
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
+    promptCloseIfQtyReached(workOrderRow) {
+      if (!workOrderRow || !workOrderRow.WorkOrderId) return
+      const doc = this
+      doc.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: workOrderRow.WorkOrderId }).then(res => {
+        if (res.status != 200 || !res.data) return
+        const qty = Number(res.data.Qty) || 0
+        const reviewed = Number(res.data.ReviewedCpltQty) || 0
+        if (qty <= 0 || reviewed < qty) return
+        if (String(res.data.WorkOrderStatus) === '400') return
+        doc.$confirm(doc.$t('UI.工单数量已达标，是否关闭'), doc.$t('UI.提示'), {
+          confirmButtonText: doc.$t('UI.确定'),
+          cancelButtonText: doc.$t('UI.取消'),
+          type: 'warning'
+        }).then(() => {
+          doc.closeWorkOrder(res.data)
+        }).catch(() => { })
+      })
+    },
+    closeWorkOrder(row) {
+      const doc = this
+      doc.$confirmCloseWithMemoMsg(function (memo) {
+        doc.$http.get('/api/OrderMgmt/closeWorkOrder', {
+          id: row.WorkOrderId,
+          userId: doc.$store.state.UserId,
+          memo: memo
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.关闭成功'))
+            doc.InitData()
+            doc.$emit('changed')
+            doc.$bus.$emit('refreshWorkOrder')
           } else {
             doc.$message.error(doc.resMessage(res))
           }

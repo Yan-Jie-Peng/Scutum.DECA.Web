@@ -20,6 +20,7 @@
                 <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
                 <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
                 <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
+                <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完工') }}</el-checkbox>
                 <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
               </el-checkbox-group>
             </div>
@@ -525,7 +526,7 @@ export default {
       chartData: [],
       InitChartData: null,//用来保存初始的甘特图数据
       resultChartData: [],
-      CheckList: ["210", "100", "200", "220","400"],
+      CheckList: ["210", "100", "200", "220", "300", "400"],
       activeNameWorkCenter: "0",
       loadingChart: true,
       newData: [],
@@ -1204,7 +1205,7 @@ export default {
         // DataRangeList: [dataStart, dataEnd],
         DataRangeList: [],
       };
-      this.CheckList = ["210", "100", "200", "220", "400"];
+      this.CheckList = ["210", "100", "200", "220", "300", "400"];
       this.refreshSearch();
     },
     changeMgmtView(type) {
@@ -1433,15 +1434,9 @@ export default {
       this.getById(index, row, "split").then(res => {
         this.oldFormData = JSON.parse(JSON.stringify(res))
         this.formData.Qty = this.formData.Qty - this.formData.ReviewedCpltQty >= 0 ? this.formData.Qty - this.formData.ReviewedCpltQty : 0
-        this.formData.maxQuantity = this.formData.Qty - 1
+        this.formData.maxQuantity = this.formData.Qty
         this.formData.WorkOrderDate = this.$moment().format("YYYY-MM-DD")
-        if (this.$moment(this.formData.PlanStartAt).isBefore(this.$moment())) {//开始日期小于当前时间
-          let duration = this.$moment(this.formData.PlanEndAt).diff(this.$moment(this.formData.PlanStartAt), 'seconds')
-          let newStart = this.$moment().format("YYYY-MM-DD HH:mm:00")
-          let newEnd = this.$moment(newStart).add(duration, 'seconds').format("YYYY-MM-DD HH:mm:00")
-          this.formData.PlanStartAt = newStart
-          this.formData.PlanEndAt = newEnd
-        }
+        // 拆分保持原工单开始/结束时间
         var url = "/api/SystemMgmt/GetOrderNo"
         this.$http.get(url, { orderType: 1020 }).then(res1 => {
           if (res1.status == 200) {
@@ -1651,9 +1646,10 @@ export default {
         if (res.status == 200) {
           this.$bus.$emit("refreshWorkOrder")
           doc.$message.success(doc.$t("UI.保存成功"));
-          if (doc.formOnly && doc.handleType == 'rework') {
+          if (doc.formOnly && (doc.handleType == 'rework' || doc.handleType == 'split')) {
             doc.editVisible = false
-            doc.$emit('rework-saved', doc.formData.MfgOrderId)
+            if (doc.handleType == 'rework') doc.$emit('rework-saved', doc.formData.MfgOrderId)
+            else doc.$emit('split-saved')
             return
           }
           if (doc.$refs.list0) {
