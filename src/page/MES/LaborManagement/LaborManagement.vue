@@ -566,9 +566,15 @@ export default {
       this.schedule_loading = false;
       this.scheduleDialogName = this.$t("UI.新增");
       this.$nextTick(() => {
-        this.scheduleFormData = { AreaId: this.getAreaIdValue(), LaborCount: undefined };
+        const today = this.$moment().format("YYYY-MM-DD");
+        this.scheduleFormData = {
+          AreaId: this.getAreaIdValue(),
+          ScheduleDate: today,
+          LaborCount: undefined,
+        };
         this.$refs.scheduleForm && this.$refs.scheduleForm.resetFields();
         this.scheduleFormData.AreaId = this.getAreaIdValue();
+        this.scheduleFormData.ScheduleDate = today;
         this.scheduleFormData.LaborCount = undefined;
       });
     },
