@@ -111,6 +111,9 @@ border: none !important;
 .table-header .el-button--small{
   min-height: auto;
 }
+.table-header .cell{
+  padding:8px 10px !important;
+}
 .table-set-btn .el-button:focus,.table-set-btn .el-button:focus-visible,.table-set-btn .el-button:active,.table-set-btn .el-button:visited,.table-set-btn .el-button{
   border: none;
   background-color:transparent;

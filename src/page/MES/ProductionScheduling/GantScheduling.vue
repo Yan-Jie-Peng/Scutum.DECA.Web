@@ -864,24 +864,21 @@ export default {
     },
 
     filteredUnscheduledWorkOrders() {
-      const areaId = this.selectedAreaId;
       const list = this.allUnscheduledWorkOrders || [];
       return list.filter(order => {
         const process = order.WorkOrderUnscheduledList && order.WorkOrderUnscheduledList[0];
         if (!process) return false;
         if (this.isItemScheduled(process, order)) return false;
-        return this.isProcessMatchArea(process, areaId);
+        return true;
       });
     },
 
     filteredUnscheduledMfgOrders() {
-      const areaId = this.selectedAreaId;
       const source = this.allUnscheduledMfgOrders || [];
       return source
         .map(order => {
           const list = (order.WorkOrderUnscheduledList || [])
-            .filter(p => !this.isItemScheduled(p, order))
-            .filter(p => this.isProcessMatchArea(p, areaId));
+            .filter(p => !this.isItemScheduled(p, order));
           if (list.length === 0) return null;
           return { ...order, WorkOrderUnscheduledList: list };
         })
@@ -1140,11 +1137,15 @@ export default {
     getRoutingCenterAsgmt(process) {
       return (process && process.RoutingCenterAsgmt) ? process.RoutingCenterAsgmt : [];
     },
-    isProcessMatchArea(process, areaId) {
-      if (!areaId) return true;
-      const list = this.getRoutingCenterAsgmt(process);
-      if (list.length === 0) return true;
-      return list.some(a => Number(a.AreaId) === Number(areaId));
+    // 待排任务请求头 Area：选中区域传单个，未选则传下拉数据源全部区域
+    getPendingTaskAreaHeader() {
+      if (this.selectedAreaId) {
+        return String(this.selectedAreaId);
+      }
+      const ids = (this.productionRegions || [])
+        .map(r => r.id)
+        .filter(id => id != null && Number(id) > 0);
+      return ids.length ? ids.join(',') : '0';
     },
     isWorkCenterAllowed(process, workCenterId) {
       const list = this.getRoutingCenterAsgmt(process);
@@ -1512,7 +1513,8 @@ export default {
         return Promise.resolve();
       }
       const query = qs !== undefined ? qs : encodeURIComponent(this.searchInputTask || '');
-      return this.$http.post(`/api/Aps/GetUnscheduledMfgOrder?queryString=${query}`).then(res => {
+      const areaHeader = { Area: this.getPendingTaskAreaHeader() };
+      return this.$http.post(`/api/Aps/GetUnscheduledMfgOrder?queryString=${query}`, null, areaHeader).then(res => {
         if (res.status == 200) {
           let result = Array.isArray(res.data) ? res.data : [];
           let arr = []
@@ -1542,7 +1544,8 @@ export default {
     // 待排工单-没有设备的工单（返回 Promise，供合并加载）
     GetUnscheduledWorkOrder(qs) {
       const query = qs !== undefined ? qs : encodeURIComponent(this.searchInputTask || '');
-      return this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${query}`).then(res => {
+      const areaHeader = { Area: this.getPendingTaskAreaHeader() };
+      return this.$http.post(`/api/Aps/GetUnscheduledWorkOrder?queryString=${query}`, null, areaHeader).then(res => {
         if (res.status == 200) {
           let result = Array.isArray(res.data) ? res.data : [];
           result.forEach(a => {
@@ -1841,6 +1844,10 @@ export default {
       }
       this.resetSidebarPaging()
       this.scrollSidebarListToTop()
+      // 已搜索过则按当前区域重拉；未搜索过则等用户点搜索后再请求
+      if (this.sidebarMode === 'manual' && this.hasSearchedPendingTask) {
+        this.loadPendingTasks()
+      }
     },
 
     changeScale(scale) {
