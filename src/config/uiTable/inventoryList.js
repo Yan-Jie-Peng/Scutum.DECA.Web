@@ -1,9 +1,9 @@
 /** 存货列表 UiTableCode，与后端 UiTable.UiTableCode 对应 */
-export const UI_TABLE_CODE = 'InventoryList'
+export const UI_TABLE_CODE = 'Inventory'
 
 /**
  * 前端默认列配置（不含序号、不含操作列）。
- * ColumnWidth 为百分比权重；formatType / cellType / labelKey / allowFormat 仅前端使用，不入库。
+ * ColumnWidth 为百分比权重（渲染时经 widthToMinPx 转为像素 min-width）；formatType / cellType / labelKey / allowFormat 仅前端使用，不入库。
  * 列表默认可见列保持原样；其余来自 InventorySet，默认隐藏，可在字段配置中开启。
  */
 function col(partial) {
@@ -71,7 +71,6 @@ export const DEFAULT_COLUMNS = [
     cellType: 'boolTag',
   }),
 
-  // —— InventorySet 其它字段，默认隐藏 ——
   col({ ColumnCode: 'InventoryClassName', labelKey: 'UI.分类', ColumnSn: 7 }),
   col({ ColumnCode: 'InventoryTypeName', labelKey: 'UI.存货类型', ColumnSn: 8 }),
   col({ ColumnCode: 'InventoryExtCode', labelKey: 'UI.External编码', ColumnSn: 9 }),
@@ -102,22 +101,10 @@ export const DEFAULT_COLUMNS = [
   }),
 
   col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 16, ColumnWidth: 10 }),
-  col({ ColumnCode: 'IsHalf', labelKey: 'UI.半成品', ColumnSn: 17, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
   col({ ColumnCode: 'IsSale', labelKey: 'UI.销售件', ColumnSn: 18, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
   col({ ColumnCode: 'IsOutsourcing', labelKey: 'UI.委外件', ColumnSn: 19, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
   col({ ColumnCode: 'HasBatch', labelKey: 'UI.批次管理', ColumnSn: 20, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'HasGtin', labelKey: 'UI.Gtin管理', ColumnSn: 21, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'IsFIFO', labelKey: 'UI.先进先出', ColumnSn: 22, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'HasExpDate', labelKey: 'UI.有效期管理', ColumnSn: 23, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'IsInspection', labelKey: 'UI.质量管理', ColumnSn: 24, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
   col({ ColumnCode: 'HasShelfLife', labelKey: 'UI.保质期管理', ColumnSn: 25, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
   col({ ColumnCode: 'HasSN', labelKey: 'UI.序列号管理', ColumnSn: 26, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'HasPackSpec', labelKey: 'UI.包装管理', ColumnSn: 27, ColumnWidth: 6, AlignMode: 2, cellType: 'boolTag' }),
-  col({ ColumnCode: 'BatchMode', labelKey: 'UI.批次模式', ColumnSn: 28 }),
-  col({ ColumnCode: 'ShelfLifeDays', labelKey: 'UI.保质期', ColumnSn: 29, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
-  col({ ColumnCode: 'GrossWeight', labelKey: 'UI.毛重', ColumnSn: 30, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
-  col({ ColumnCode: 'NetWeight', labelKey: 'UI.净重', ColumnSn: 31, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
-  col({ ColumnCode: 'Depth', labelKey: 'UI.长度', ColumnSn: 32, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
-  col({ ColumnCode: 'Width', labelKey: 'UI.宽度', ColumnSn: 33, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
-  col({ ColumnCode: 'Height', labelKey: 'UI.高度', ColumnSn: 34, ColumnWidth: 6, AlignMode: 3, cellType: 'number' }),
+  col({ ColumnCode: 'ShelfLifeDays', labelKey: 'UI.保质期', ColumnSn: 29, ColumnWidth: 6, AlignMode: 3, cellType: 'number', formatType: 'number' }),
 ]

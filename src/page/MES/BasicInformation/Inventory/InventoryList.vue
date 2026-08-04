@@ -46,8 +46,9 @@
           :key="col.ColumnCode"
           :prop="col.ColumnCode"
           :label="col.ColumnDisplayName"
-          :min-width="widthPercent(col.ColumnWidth)"
+          :min-width="widthToMinPx(col.ColumnWidth)"
           :align="alignToEl(col.AlignMode)"
+          header-align="center"
           :fixed="freezeToEl(col.FreezeMode) || undefined"
         >
           <template #default="scope">
@@ -62,7 +63,7 @@
             <span v-else>{{ formatCell(scope.row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
+        <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center" header-align="center">
           <template #default="{row}">
             <div class="table-set-btn">
               <el-button text @click="handleEdit(row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
@@ -81,6 +82,7 @@
       ref="colSetting"
       :ui-table-code="UI_TABLE_CODE"
       :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
       @saved="onColumnSettingSaved"
     />
   </div>
@@ -97,10 +99,10 @@ import {
   resolveDefaultColumns,
   alignToEl,
   freezeToEl,
-  widthPercent,
+  widthToMinPx,
   formatCellValue,
 } from '@/utils/uiColumn'
-import { getUiTableColumns, extractColumnsFromResponse } from '@/api/uiSetting'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: "",
@@ -148,6 +150,7 @@ export default {
       DEFAULT_COLUMNS,
       allColumns: [],
       columns: [],
+      hasDbConfig: false,
     };
   },
   components: { dialogImport, UiColumnSettingDialog },
@@ -170,7 +173,7 @@ export default {
   methods: {
     alignToEl,
     freezeToEl,
-    widthPercent,
+    widthToMinPx,
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
       this.allColumns = mergeColumns(defaults, dbCols || [])
@@ -179,12 +182,15 @@ export default {
     async loadColumns() {
       // 先用前端默认配置，保证表格始终有列
       this.applyColumnConfig([])
+      this.hasDbConfig = false
       try {
         const res = await getUiTableColumns(UI_TABLE_CODE)
         // 仅成功时用库配置覆盖；失败 / 非 200 保持默认
         if (res && res.status === 200) {
-          const dbCols = extractColumnsFromResponse(res)
-          this.applyColumnConfig(dbCols)
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          // 仅当前用户自己的配置才显示「恢复默认设置」
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
         }
       } catch (_e) {
         // 接口调用失败：继续使用上面的前端默认配置
@@ -195,6 +201,7 @@ export default {
     },
     async onColumnSettingSaved(payload) {
       if (payload && payload.useDefault) {
+        this.hasDbConfig = false
         this.applyColumnConfig([])
         return
       }

@@ -107,6 +107,11 @@ const routes = [
         meta: { title: 'UI.工单管理' },
       },
       {
+        path: '/DowntimeRecord',
+        component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/DowntimeRecord.vue'),
+        meta: { title: 'UI.停线记录' },
+      },
+      {
         path: '/WorkInProcessMgmt',
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/WorkInProcessMgmt.vue'),
         meta: { title: 'UI.在制品管理' },

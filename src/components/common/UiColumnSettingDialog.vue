@@ -3,7 +3,7 @@
     v-model="visible"
     :title="$t('UI.字段配置')"
     direction="rtl"
-    size="860px"
+    size="940px"
     :append-to-body="true"
     class="ui-column-setting-drawer"
     @closed="onClosed"
@@ -84,19 +84,20 @@
         </draggable>
       </div>
       <div class="ui-column-setting-footer">
-        <el-button class="dialog-footer-cancel ui-column-setting-reset" :loading="saving" @click="handleReset">
+        <el-button v-if="hasDbConfig" class="dialog-footer-cancel ui-column-setting-reset" :loading="resetting" :disabled="busy" @click="handleReset">
           {{ $t('UI.恢复默认设置') }}
         </el-button>
         <el-button
           v-if="isAdmin"
           class="dialog-footer-cancel"
-          :loading="saving"
+          :loading="savingPublic"
+          :disabled="busy"
           @click="handleSave(true)"
         >{{ $t('UI.保存为公共配置') }}</el-button>
-        <el-button type="info" class="dialog-footer-sure" :loading="saving" @click="handleSave(false)">
+        <el-button type="info" class="dialog-footer-sure" :loading="savingPersonal" :disabled="busy" @click="handleSave(false)">
           {{ $t('UI.确 定') }}
         </el-button>
-        <el-button class="dialog-footer-cancel" @click="visible = false">{{ $t('UI.取 消') }}</el-button>
+        <el-button class="dialog-footer-cancel" :disabled="busy" @click="visible = false">{{ $t('UI.取 消') }}</el-button>
       </div>
     </div>
   </el-drawer>
@@ -125,17 +126,26 @@ export default {
       type: Array,
       required: true,
     },
+    hasDbConfig: {
+      type: Boolean,
+      default: false,
+    },
   },
   data() {
     return {
       visible: false,
-      saving: false,
+      savingPersonal: false,
+      savingPublic: false,
+      resetting: false,
       editList: [],
     }
   },
   computed: {
     isAdmin() {
       return isAdminUser(this.$store)
+    },
+    busy() {
+      return this.savingPersonal || this.savingPublic || this.resetting
     },
   },
   methods: {
@@ -147,14 +157,19 @@ export default {
     },
     onClosed() {
       this.editList = []
+      this.savingPersonal = false
+      this.savingPublic = false
+      this.resetting = false
     },
     async handleSave(asPublic) {
       if (asPublic && !this.isAdmin) {
         this.$message.warning(this.$t('UI.仅管理员可保存公共配置'))
         return
       }
+      if (this.busy) return
       const columns = toSaveColumns(this.editList)
-      this.saving = true
+      if (asPublic) this.savingPublic = true
+      else this.savingPersonal = true
       try {
         const res = await saveUiTableColumns({
           UiTableCode: this.uiTableCode,
@@ -171,16 +186,18 @@ export default {
       } catch (e) {
         this.$message.error(this.$t('UI.保存失败'))
       } finally {
-        this.saving = false
+        this.savingPersonal = false
+        this.savingPublic = false
       }
     },
     handleReset() {
+      if (this.busy) return
       this.$confirm(this.$t('UI.确认恢复默认列配置'), this.$t('UI.提示'), {
         type: 'warning',
       }).then(async () => {
-        this.saving = true
+        this.resetting = true
         try {
-          const res = await resetUiTableColumns(this.uiTableCode, false)
+          const res = await resetUiTableColumns(this.uiTableCode)
           if (res && res.status === 200) {
             this.$message.success(this.$t('UI.已恢复默认'))
             this.visible = false
@@ -195,7 +212,7 @@ export default {
           this.visible = false
           this.$emit('saved', { useDefault: true })
         } finally {
-          this.saving = false
+          this.resetting = false
         }
       }).catch(() => {})
     },
@@ -258,16 +275,17 @@ export default {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.col-name { width: 120px; flex-shrink: 0; }
+.col-name { flex: 1; min-width: 120px; }
 .col-width { width: 72px; flex-shrink: 0; }
 .col-align { width: 88px; flex-shrink: 0; }
 .col-freeze { width: 88px; flex-shrink: 0; }
-.col-visible { width: 64px; flex-shrink: 0; text-align: center; }
-.col-format { flex: 1; min-width: 0; }
+.col-visible { width: 56px; flex-shrink: 0; text-align: center; }
+.col-format { width: 120px; flex-shrink: 0; }
 .col-name :deep(.el-input),
 .col-width :deep(.el-input-number),
 .col-align :deep(.el-select),
 .col-freeze :deep(.el-select),
+.col-format :deep(.el-select),
 .col-format :deep(.el-input) {
   width: 100%;
 }

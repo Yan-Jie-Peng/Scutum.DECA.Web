@@ -180,50 +180,21 @@
                   </el-form-item>
                 </div>
                 <el-row>
-                  <el-col :span="6" v-if="formData.HasBatch">
+                  <!-- <el-col :span="6" v-if="formData.HasBatch">
                     <el-form-item :label="$t('UI.批次模式')">
                       <el-select :placeholder="$t('UI.请选择')" v-model="formData.BatchMode" clearable>
                         <el-option v-for="(item) in BatchModeList" :key="item.Key" :value="item.Key" :label="item.Description">
                         </el-option>
                       </el-select>
                     </el-form-item>
-                  </el-col>
+                  </el-col> -->
                   <el-col :span="6" v-if="formData.HasShelfLife">
                     <el-form-item :label="$t('UI.保质期')+'(天):'">
                       <el-input-number v-model="formData.ShelfLifeDays" :min="formData.HasShelfLife?1:0" :precision="0" :step="1" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col>
-                  <!-- <el-col :span="6">
-                    <el-form-item :label="$t('UI.毛重')+'(kg):'">
-                      <el-input-number v-model="formData.GrossWeight" :precision="2" :min="0" :step="1" :placeholder="$t('UI.输入数字')"></el-input-number>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-form-item :label="$t('UI.净重')+'(kg):'">
-                      <el-input-number v-model="formData.NetWeight" :min="0" :precision="2" :step="1" :placeholder="$t('UI.输入数字')">
-                      </el-input-number>
-                    </el-form-item>
-                  </el-col> -->
                 </el-row>
-                <!-- <el-row>
-                  <el-col :span="6">
-                    <el-form-item :label="$t('UI.长度')+'(cm):'">
-                      <el-input-number v-model="formData.Depth" :min="0" :precision="2" :step="1" :placeholder="$t('UI.输入数字')"></el-input-number>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-form-item :label="$t('UI.宽度')+'(cm):'">
-                      <el-input-number v-model="formData.Width" :min="0" :precision="2" :step="1" :placeholder="$t('UI.输入数字')">
-                      </el-input-number>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="6">
-                    <el-form-item :label="$t('UI.高度')+'(cm):'">
-                      <el-input-number v-model="formData.Height" :min="0" :precision="2" :step="1" :placeholder="$t('UI.输入数字')">
-                      </el-input-number>
-                    </el-form-item>
-                  </el-col>
-                </el-row> -->
+              
 
               </div>
             </el-col>

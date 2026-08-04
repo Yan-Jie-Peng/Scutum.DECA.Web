@@ -18,6 +18,7 @@ export function mergeColumns(defaultCols, dbCols) {
     const allowFormat = !!def.formatType || !!def.allowFormat
     return {
       ...def,
+      UiColumnId: db.UiColumnId || 0,
       ColumnDisplayName: db.ColumnDisplayName || def.ColumnDisplayName,
       ColumnSn: db.ColumnSn != null ? db.ColumnSn : def.ColumnSn,
       ColumnWidth: db.ColumnWidth != null ? db.ColumnWidth : def.ColumnWidth,
@@ -52,13 +53,23 @@ export function freezeToEl(mode) {
   return false
 }
 
+/** 设计基准宽：权重 8 → 96px，12 → 144px；列少时仍可撑满，列多时出横滚 */
+const BASE_TABLE_WIDTH = 1200
+const MIN_COL_PX = 80
+
 /**
- * ColumnWidth 存的是百分比权重，给 el-table-column 的 min-width 用（按比例分配剩余宽度）。
- * Element Plus 的 width 不支持百分比，勿再返回 'xx%'。
+ * ColumnWidth 存的是百分比权重，换算为 el-table-column 的 min-width（像素）。
+ * 不能把权重直接当 px，否则列再多也不会触发横向滚动。
  */
+export function widthToMinPx(pct) {
+  const w = Number(pct)
+  if (pct == null || pct === '' || !w || w <= 0) return MIN_COL_PX
+  return Math.max(MIN_COL_PX, Math.round((w / 100) * BASE_TABLE_WIDTH))
+}
+
+/** @deprecated 请用 widthToMinPx */
 export function widthPercent(pct) {
-  if (pct == null || pct === '' || Number(pct) <= 0) return 10
-  return Number(pct)
+  return widthToMinPx(pct)
 }
 
 /** 用 i18n 补全默认列显示名 */
@@ -76,6 +87,7 @@ export function toSaveColumns(editList) {
     .map((c, i) => {
       const allowFormat = !!c.formatType || !!c.allowFormat
       return {
+        UiColumnId: c.UiColumnId || 0,
         ColumnCode: c.ColumnCode,
         ColumnSn: i + 1,
         ColumnWidth: c.ColumnWidth != null ? Number(c.ColumnWidth) : 0,
@@ -124,7 +136,17 @@ export function formatCellValue(val, col, moment) {
   if (col.cellType === 'number' || col.formatType === 'number') {
     const num = typeof val === 'number' ? val : Number(val)
     if (Number.isNaN(num)) return val
-    const m = fmt.match(/0\.(0+)/)
+    // 千分位格式：#,##0 或 #,##0.00
+    if (fmt.indexOf('#,##0') === 0) {
+      const decMatch = fmt.match(/#,##0\.(0+)/)
+      const decimals = decMatch ? decMatch[1].length : 0
+      return num.toLocaleString('zh-CN', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      })
+    }
+    // 纯小数位格式：0.00 / 0.0 / 0.000
+    const m = fmt.match(/^0\.(0+)$/)
     if (m) return num.toFixed(m[1].length)
     if (fmt === '0') return String(Math.round(num))
     return num
