@@ -24,8 +24,15 @@
           </el-popover>
           <div class="search-toolbar-actions">
             <slot name="actions"></slot>
-            <el-button v-if="showRefresh" class="search-toolbar-refresh-btn" plain icon="el-icon-refresh" @click="handleRefresh">
-            </el-button>
+            <el-tooltip v-if="showRefresh" :content="$t('UI.刷新列表')" placement="top">
+              <el-button class="search-toolbar-refresh-btn" plain icon="el-icon-refresh" @click="handleRefresh">
+              </el-button>
+            </el-tooltip>
+            <el-tooltip v-if="showColumnSetting" :content="$t('UI.字段配置')" placement="top">
+              <el-button class="search-toolbar-refresh-btn search-toolbar-column-btn" plain @click="handleColumnSetting">
+                <i class="scutumfont scutum-scc-parameter"></i>
+              </el-button>
+            </el-tooltip>
           </div>
         </div>
       </el-row>
@@ -48,6 +55,10 @@ export default {
     showRefresh: {
       type: Boolean,
       default: true
+    },
+    showColumnSetting: {
+      type: Boolean,
+      default: false
     },
     showQuick: {
       type: Boolean,
@@ -150,6 +161,9 @@ export default {
     },
     handleRefresh() {
       this.$emit('refresh')
+    },
+    handleColumnSetting() {
+      this.$emit('column-setting')
     },
     close() {
       this.popoverVisible = false

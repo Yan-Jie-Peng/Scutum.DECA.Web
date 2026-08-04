@@ -395,6 +395,16 @@ justify-content: flex-end;
   padding: 0 7px;
   flex-shrink: 0;
 }
+.search-toolbar-refresh-btn .el-icon {
+  font-size: 16px;
+}
+.search-toolbar-refresh-btn .el-icon svg {
+  width: 16px;
+  height: 16px;
+}
+.search-toolbar-column-btn .scutum-scc-parameter {
+  font-size: 16px;
+}
 .search-toolbar-popover {
   padding: 4px 0 0;
 }

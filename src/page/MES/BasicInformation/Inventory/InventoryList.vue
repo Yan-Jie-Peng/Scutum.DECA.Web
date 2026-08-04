@@ -1,6 +1,16 @@
 <template>
   <div v-dialogDrag style="height:100%">
-    <SearchToolbar :title="$t('UI.存货')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <SearchToolbar
+      :title="$t('UI.存货')"
+      v-model:quickValue="searchData.QuickKeyword"
+      :showColumnSetting="true"
+      @apply="handleFilterApply"
+      @reset="resetSearch"
+      @quick-blur="handleQuickBlurSearch"
+      @quick-apply="refreshSearch"
+      @refresh="refreshSearch"
+      @column-setting="openColumnSetting"
+    >
       <template #filters>
         <div class="t-search-out1">
           <el-input v-model="searchData.InventoryCode" :placeholder="$t('UI.存货编码')" clearable />
@@ -31,61 +41,27 @@
     </SearchToolbar>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
       <el-table :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column :label="$t('UI.序号')" width="80">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
-        <el-table-column prop="InventoryCode" :label="$t('UI.存货编码')">
-        </el-table-column>
-        <el-table-column prop="InventoryName" :label="$t('UI.存货名称')" width="340">
-        </el-table-column>
-        <el-table-column prop="InventoryModelNo" :label="$t('UI.规格型号')" width="340">
-        </el-table-column>
-        <el-table-column prop="MainUnitName" :label="$t('UI.单位')">
-        </el-table-column>
-        <el-table-column :label="$t('UI.自制件')">
+        <el-table-column
+          v-for="col in columns"
+          :key="col.ColumnCode"
+          :prop="col.ColumnCode"
+          :label="col.ColumnDisplayName"
+          :min-width="widthPercent(col.ColumnWidth)"
+          :align="alignToEl(col.AlignMode)"
+          :fixed="freezeToEl(col.FreezeMode) || undefined"
+        >
           <template #default="scope">
-            <div>
-              <el-tag :type="scope.row.IsSelf ? 'success' : 'danger'" disable-transitions>{{ scope.row.IsSelf ? $t('UI.是') : $t('UI.否') }}</el-tag>
-
-            </div>
+            <el-tag
+              v-if="col.cellType === 'boolTag'"
+              :type="scope.row[col.ColumnCode] ? 'success' : 'danger'"
+              disable-transitions
+            >
+              {{ scope.row[col.ColumnCode] ? $t('UI.是') : $t('UI.否') }}
+            </el-tag>
+            <span v-else-if="col.ColumnCode === 'BatchMode'">{{ getBatchMode(scope.row.BatchMode) || scope.row.BatchMode }}</span>
+            <span v-else>{{ formatCell(scope.row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.采购件')">
-          <template #default="scope">
-            <div>
-              <el-tag :type="scope.row.IsPurchase ? 'success' : 'danger'" disable-transitions>{{ scope.row.IsPurchase ? $t('UI.是') : $t('UI.否') }}</el-tag>
-            </div>
-          </template>
-        </el-table-column>
-        <!-- <el-table-column prop="" label="业务类型">
-          <template #default="scope">
-            <span style="color:red " class="padr">
-              <span v-show="scope.row.IsSelf == true">自制件&nbsp</span>
-              <span v-show="scope.row.IsPurchase == true">采购件&nbsp</span>
-              <span v-show="scope.row.IsSale == true">销售件&nbsp</span>
-              <span v-show="scope.row.IsOutsourcing == true">委外件&nbsp</span>
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column prop="" label="管理模式">
-          <template #default="scope">
-            <span style="color:red " class="padr">
-              <span v-show="scope.row.HasBatch == true">批次管理&nbsp</span>
-              <span v-show="scope.row.HasGtin== true">Gtin管理&nbsp</span>
-              <span v-show="scope.row.HasShelfLife == true">保质期管理&nbsp</span>
-              <span v-show="scope.row.HasSN == true">序列号管理</span>
-              <span v-show="scope.row.HasPackSpec == true">序列号管理</span>
-            </span>
-          </template>
-        </el-table-column> -->
-        <!-- <el-table-column prop="InventoryTypeName" :label="$t('UI.存货类型')">
-        </el-table-column> -->
-        <!-- <el-table-column label="属性">
-          <template #default="scope">
-            {{ scope.row.InventoryPropItems }}
-          </template>
-        </el-table-column> -->
-
         <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
           <template #default="{row}">
             <div class="table-set-btn">
@@ -101,12 +77,31 @@
       <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
     </div>
     <dialogImport ref="uploadExcel" v-model:visible="importVisible" :loading="loadingExcel" @submitImport="submitImport"></dialogImport>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
 import dialogImport from "@/components/common/dialogImport.vue";
+import UiColumnSettingDialog from "@/components/common/UiColumnSettingDialog.vue";
 import bus from '@/assets/js/bus'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/inventoryList'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthPercent,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, extractColumnsFromResponse } from '@/api/uiSetting'
+
 export default {
   name: "",
   data() {
@@ -149,9 +144,13 @@ export default {
         "InventoryExtCode",
         " ] ",
       ],
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
     };
   },
-  components: { dialogImport },
+  components: { dialogImport, UiColumnSettingDialog },
   props: {
     InventoryClassId: {},
     InventoryClassList: {}
@@ -163,12 +162,47 @@ export default {
     this.InitInventoryClass();
     await this.getInventoryTypes()
     this.InitUnitGroup()
-
+    await this.loadColumns()
     this.InitInventory();
     this.InitBatchMode()
   },
   watch: {},
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthPercent,
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      // 先用前端默认配置，保证表格始终有列
+      this.applyColumnConfig([])
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        // 仅成功时用库配置覆盖；失败 / 非 200 保持默认
+        if (res && res.status === 200) {
+          const dbCols = extractColumnsFromResponse(res)
+          this.applyColumnConfig(dbCols)
+        }
+      } catch (_e) {
+        // 接口调用失败：继续使用上面的前端默认配置
+      }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
 
     //单位组
     InitUnitGroup: function () {
