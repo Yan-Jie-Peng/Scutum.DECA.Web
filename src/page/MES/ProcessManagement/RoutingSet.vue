@@ -60,28 +60,23 @@
                   </el-form-item>
                 </el-col> -->
                 <el-col :span="24">
-                  <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24">
                   <el-form-item :label="$t('UI.产品')+':'" prop="ProductId" class="form-item-required">
-                    <!-- <el-input :placeholder="$t('UI.请选择')" v-model="formDataR.ProductName" readonly :disabled="!canEdit">
-                      <template #append>
-                        <el-button @click="showProduct(-1)" icon="el-icon-search"></el-button>
-                      </template>
-                    </el-input> -->
-                    <inventory-select :disabled="!canEdit" v-model="formDataR.ProductId" :filters="InventoryFilters" :name="formDataR.ProductName" :placeholder="$t('UI.请选择')" @change="changeProduct"></inventory-select>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="24">
-                  <el-form-item :label="$t('UI.设计编号') + ':'" prop="RoutingDesignNo" class="form-item-required">
-                    <el-input v-model="formDataR.RoutingDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                    <inventory-select :disabled="!canEdit" v-model="formDataR.ProductId" :filters="InventoryFilters" :name="formDataR.ProductCode" :placeholder="$t('UI.请选择')" @change="changeProduct"></inventory-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
                   <el-form-item :label="$t('UI.版本') + ':'" prop="RoutingVersion" class="form-item-required">
                     <el-input v-model="formDataR.RoutingVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.名称') + ':'" prop="RoutingName" class="form-item-required">
+                    <el-input v-model="formDataR.RoutingName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.设计编号') + ':'" prop="RoutingDesignNo">
+                    <el-input v-model="formDataR.RoutingDesignNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
@@ -486,11 +481,11 @@ export default {
       this.configType = "Routing"
       this.currentNode = this.guid()
       if (this.$route.query.useCaoGao) {
-        this.formDataR = localStorage.getItem("Routing") ? JSON.parse(localStorage.getItem("Routing")) : { Memo: "", RoutingOperation: [], RoutingType: 1010 }
+        this.formDataR = localStorage.getItem("Routing") ? JSON.parse(localStorage.getItem("Routing")) : { Memo: "", RoutingDesignNo: "", RoutingOperation: [], RoutingType: 1010 }
         this.RoutingOperationList = this.formDataR.RoutingOperation
         delete this.formDataR.RoutingOperation
       } else {
-        this.formDataR = { Memo: "", RoutingOperation: [], RoutingType: 1010 }
+        this.formDataR = { Memo: "", RoutingDesignNo: "", RoutingOperation: [], RoutingType: 1010 }
       }
       this.formDataR.RoutingId = this.currentNode
       this.formDataR = JSON.parse(JSON.stringify(this.formDataR))
@@ -521,11 +516,11 @@ export default {
         this.configType = "Routing"
         this.currentNode = this.guid()
         if (this.$route.query.useCaoGao) {
-          this.formDataR = localStorage.getItem("Routing") ? JSON.parse(localStorage.getItem("Routing")) : { Memo: "", RoutingOperation: [], RoutingType: 1010 }
+          this.formDataR = localStorage.getItem("Routing") ? JSON.parse(localStorage.getItem("Routing")) : { Memo: "", RoutingDesignNo: "", RoutingOperation: [], RoutingType: 1010 }
           this.RoutingOperationList = this.formDataR.RoutingOperation
           delete this.formDataR.RoutingOperation
         } else {
-          this.formDataR = { Memo: "", RoutingOperation: [], RoutingType: 1010 }
+          this.formDataR = { Memo: "", RoutingDesignNo: "", RoutingOperation: [], RoutingType: 1010 }
         }
         this.formDataR.RoutingId = this.currentNode
         this.formDataR = JSON.parse(JSON.stringify(this.formDataR))
@@ -980,8 +975,57 @@ export default {
       });
     },
     changeProduct(val) {
+      if (!val || !val.InventoryId) {
+        this.formDataR.ProductId = ""
+        this.formDataR.ProductName = ""
+        this.formDataR.ProductCode = ""
+        return
+      }
       this.formDataR.ProductId = val.InventoryId
       this.formDataR.ProductName = val.InventoryName
+      this.formDataR.ProductCode = val.InventoryCode
+      this.fetchNextRoutingVersion(val.InventoryId).then(ver => {
+        this.formDataR.RoutingVersion = ver
+        this.formDataR.RoutingName = (val.InventoryName || '') + '-' + ver
+      })
+    },
+    // 同产品最大版本 + 0.1；无记录从 1.0 开始
+    calcNextRoutingVersion(versions) {
+      let max = null
+        ; (versions || []).forEach(v => {
+          if (v == null || v === '') return
+          const m = String(v).trim().match(/^(\d+)\.(\d+)$/)
+          if (!m) return
+          const n = parseFloat(m[1] + '.' + m[2])
+          if (Number.isNaN(n)) return
+          if (max === null || n > max) max = n
+        })
+      if (max === null) return '1.0'
+      return (Math.round((max + 0.1) * 10) / 10).toFixed(1)
+    },
+    fetchNextRoutingVersion(productId) {
+      return new Promise(resolve => {
+        if (!productId) {
+          resolve('1.0')
+          return
+        }
+        const sortFilter = {
+          filterConditions: [
+            { FieldName: "ProductId", FieldValues: [productId], Operator: "Equals" }
+          ]
+        }
+        this.$http.post("/api/ProcessMgmt/GetRoutingList", JSON.stringify(sortFilter)).then(res => {
+          if (res.status == 200) {
+            const list = (res.data && res.data.Collection) ? res.data.Collection : []
+            resolve(this.calcNextRoutingVersion(list.map(a => a.RoutingVersion)))
+          } else {
+            resolve('1.0')
+          }
+        }).catch(() => resolve('1.0'))
+      })
+    },
+    isValidRoutingVersion(ver) {
+      return /^\d+\.\d$/.test(String(ver == null ? '' : ver).trim())
     },
     getOperationStepList(OperationId) {
       let doc = this
@@ -1296,10 +1340,6 @@ export default {
           this.$message.error(this.$t('UI.请填写名称'));
           return;
         }
-        if (!formData.RoutingDesignNo) {
-          this.$message.error(this.$t('UI.请填写设计编号'));
-          return;
-        }
         if (!formData.RoutingType) {
           this.$message.error(this.$t('UI.请选择类型'));
           return;
@@ -1310,6 +1350,10 @@ export default {
         }
         if (!formData.RoutingVersion) {
           this.$message.error(this.$t('UI.请填写版本'));
+          return;
+        }
+        if (!this.isValidRoutingVersion(formData.RoutingVersion)) {
+          this.$message.error(this.$t('UI.版本号格式不正确'));
           return;
         }
         json = this.getSaveJson(this.RoutingOperationList)

@@ -1763,6 +1763,7 @@ const en = {
     "替代料": "Substitute",
     "请填写设计编号": "Fill Design No.",
     "请填写版本": "Fill version",
+    "版本号格式不正确": "Version must be number.number with 1 digit after decimal (e.g. 1.0)",
     "请选择误差控制": "Select error ctrl",
     "产品不能与联副产品中的相同，请重新选择": "The product cannot be the same as a co/by-product. Please select again.",
     "联副产品不能与产品相同": "Company/by-product cannot be the same as the product.",
