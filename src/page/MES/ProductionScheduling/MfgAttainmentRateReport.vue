@@ -1,7 +1,15 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.生产达成率')" :show-quick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+      <SearchToolbar
+        :title="$t('UI.生产达成率')"
+        :show-quick="false"
+        :showColumnSetting="true"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
+      >
         <template #filters>
           <div class="t-search-out1">
             <el-date-picker
@@ -38,29 +46,28 @@
           <el-table-column :label="$t('UI.序号')" width="55">
             <template #default="{$index}">{{ $index + 1 }}</template>
           </el-table-column>
-          <el-table-column :label="$t('UI.制造订单')">
-            <template #default="{ row }">{{ pickRow(row, 'MfgOrderNo', 'mfgOrderNo') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.产品编码')">
-            <template #default="{ row }">{{ pickRow(row, 'ProductCode', 'productCode') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.产品名称')">
-            <template #default="{ row }">{{ pickRow(row, 'ProductName', 'productName') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.计划数量')" align="right">
-            <template #default="{ row }">{{ pickRow(row, 'PlanQty', 'planQty') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.实际产量')" align="right">
-            <template #default="{ row }">{{ pickRow(row, 'ActualQty', 'actualQty') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.达成率')" align="right" width="100">
-            <template #default="{ row }">{{ formatRate(pickRow(row, 'AttainmentRate', 'attainmentRate')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.开始日期')" width="170">
-            <template #default="{ row }">{{ formatDateTime(pickRow(row, 'PlanStartTime', 'planStartTime')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.结束日期')" width="170">
-            <template #default="{ row }">{{ formatDateTime(pickRow(row, 'PlanEndTime', 'planEndTime')) }}</template>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <template v-if="col.cellType === 'mfgOrderStatus'">
+                <div v-show="row.MfgOrderStatus=='100' || row.MfgOrderStatus==100" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
+                <div v-show="row.MfgOrderStatus=='200' || row.MfgOrderStatus==200" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
+                <div v-show="row.MfgOrderStatus=='210' || row.MfgOrderStatus==210" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
+                <div v-show="row.MfgOrderStatus=='300' || row.MfgOrderStatus==300" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
+                <div v-show="row.MfgOrderStatus=='310' || row.MfgOrderStatus==310" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+                <div v-show="row.MfgOrderStatus=='400' || row.MfgOrderStatus==400" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+              </template>
+              <span v-else-if="col.cellType === 'percentRate'">{{ formatRate(row[col.ColumnCode]) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
+            </template>
           </el-table-column>
         </el-table>
       </div>
@@ -77,14 +84,40 @@
         />
       </div>
     </div>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/mfgAttainmentRateReport'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'MfgAttainmentRateReport',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'APS.MfgAttainmentRate.',
       loading: false,
       AreaList: [],
@@ -106,24 +139,50 @@ export default {
       return this.$store.state.maxTableHeight - offset;
     },
   },
-  mounted() {
+  async mounted() {
     this.initDefaultDateRange();
+    await this.loadColumns();
     this.getAreaList();
   },
   methods: {
-    pickRow(row, pascalKey, camelKey) {
-      if (!row) return '';
-      if (row[pascalKey] !== undefined && row[pascalKey] !== null) {
-        return row[pascalKey];
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment);
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this));
+      this.allColumns = mergeColumns(defaults, dbCols || []);
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false));
+    },
+    async loadColumns() {
+      this.applyColumnConfig([]);
+      this.hasDbConfig = false;
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE);
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE);
+          this.hasDbConfig = canReset;
+          this.applyColumnConfig(columns);
+        }
+      } catch (_e) {
+        // 接口失败时使用前端默认列
       }
-      return row[camelKey];
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns);
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false;
+        this.applyColumnConfig([]);
+        return;
+      }
+      await this.loadColumns();
     },
     getAreaId(area) {
       return area.AreaId != null ? area.AreaId : area.areaId;
-    },
-    formatDateTime(val) {
-      if (!val) return '';
-      return this.$moment(val).format('YYYY-MM-DD HH:mm:ss');
     },
     formatRate(val) {
       if (val === '' || val == null) return '';

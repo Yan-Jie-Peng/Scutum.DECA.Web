@@ -533,6 +533,16 @@ export default {
         this.setExpandCache(workOrderId, { loading: false })
       })
     },
+    refreshExpandedCplt(workOrderId) {
+      if (!this.showCpltExpand || !workOrderId) return
+      if (this.expandRowKeys.includes(workOrderId)) {
+        this.loadExpandCpltList(workOrderId)
+      }
+    },
+    refreshAllExpandedCplt() {
+      if (!this.showCpltExpand || !this.expandRowKeys.length) return
+      this.expandRowKeys.forEach(id => this.loadExpandCpltList(id))
+    },
     refreshCpltViews(parentRow) {
       if (this.cpltListVisible) {
         this.getCpltListData()
@@ -1485,6 +1495,7 @@ export default {
                 })
                 item.QualifiedQty_ = parseFloat(QualifiedQty.toFixed(1))
               })
+              this.refreshAllExpandedCplt()
               // this.dataList = result.Collection.sort(function (a, b) {
               //   return a.EquipmentCode.localeCompare(b.EquipmentCode)
               // })

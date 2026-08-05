@@ -1030,7 +1030,14 @@ export default {
               this.edit_loading = false
               this.$message.success(doc.$t("UI.保存成功"));
               this.visibleCpltOrder = false;
+              const workOrderId = this.formDataCpltOrder.WorkOrderId
               this.getData()
+              this.$nextTick(() => {
+                const list = this.$refs.list0
+                if (list && list.refreshExpandedCplt) {
+                  list.refreshExpandedCplt(workOrderId)
+                }
+              })
               this.$bus.$emit("refreshWorkCpltOrder")
             } else {
               this.edit_loading = false

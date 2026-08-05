@@ -2,7 +2,15 @@
     <div class="gantt-container container" @click="handleBackgroundClick">
       <!-- <div class="t-search-box" style="margin-bottom:10px;overflow: auto;">
           <div class="t-search-input-box t-search-input-box-2-btn " style="min-width:1280px;"> -->
-      <SearchToolbar :title="$t('UI.排产排程')" :show-quick="false" :show-query="false" :show-refresh="false" style="margin-bottom: 10px;">
+      <SearchToolbar
+        :title="$t('UI.排产排程')"
+        :show-quick="false"
+        :show-query="false"
+        :show-refresh="false"
+        :showColumnSetting="page === 'PlanScheduling' && showType === 'list'"
+        style="margin-bottom: 10px;"
+        @column-setting="openColumnSetting"
+      >
         <template #title>
           <div class="view-switch" style="margin-left:12px;">
             <div @click="changeType('chart')" :class="['view-switch__item', { 'is-active': showType=='chart' }]">
@@ -333,40 +341,26 @@
       <!-- 列表视图 -->
       <div class="main-content" v-show="showType=='list'">
         <el-table class="el-table" :height="$store.state.maxTableHeight+50" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header">
-          <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="120px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="160px">
-          </el-table-column>
-          <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="160px">
-          </el-table-column>
-          <el-table-column prop="WorkOrderDate" width="120" :label="$t('UI.工单日期')" :formatter="DateTimeFormat">
-          </el-table-column>
-          <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')">
-            <template #default="{row,$index}">
-              <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-              <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
-              <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-              <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-              <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.产品名称')" prop="ProductName" width="180px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" width="180px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.工序')" prop="OperationName">
-          </el-table-column>
-          <el-table-column :label="$t('UI.数量')" prop="Qty">
-          </el-table-column>
-          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHMS" width="110px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHMS" width="110px">
-          </el-table-column>
-          <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="120px">
-            <template #default="{row}">
-              {{getWorkOrderType(row)}}
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <template v-if="col.cellType === 'workOrderStatus'">
+                <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+                <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+                <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+                <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+                <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+              </template>
+              <span v-else-if="col.cellType === 'workOrderType'">{{ getWorkOrderType(row) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
         </el-table>
@@ -527,7 +521,14 @@
                   @change="onPlanTimeRangeChange"
                 />
               </div>
-              <div class="info-row"><span>{{ $t('UI.排产数量') }}</span> {{ pendingInsertData?.UnscheduledQty }}</div>
+              <div class="info-row">
+                <span>{{ $t('UI.理论工时/排产工时') }}</span>
+                {{ formatWorkDuration(insertTheoreticalWorkSeconds) }} / {{ formatWorkDuration(insertScheduleWorkSeconds) }}
+              </div>
+              <div class="input-row">
+                <span>{{ $t('UI.排产数量') }}</span>
+                <el-input-number :min="1" :max="pendingInsertData.UnscheduledQty" :controls="false" class="qty-input" v-model="pendingInsertData.inputQty" @change="changeUnscheduledQty"></el-input-number>
+              </div>
             </template>
           </div>
           <div class="modal-footer">
@@ -661,6 +662,14 @@
       </el-dialog>
       <chooseMO v-model:visible="visibleMO" @setData="setMO" :checkedRightData="unscheduledOrders"></chooseMO>
       <chooseProPlan v-model:visible="visibleProPlan" @reProPlan="reProPlan"></chooseProPlan>
+      <UiColumnSettingDialog
+        v-if="page === 'PlanScheduling'"
+        ref="colSetting"
+        :ui-table-code="UI_TABLE_CODE"
+        :default-columns="DEFAULT_COLUMNS"
+        :has-db-config="hasDbConfig"
+        @saved="onColumnSettingSaved"
+      />
     </div>
   </template>
   
@@ -668,12 +677,29 @@
 import moment from 'moment';
 import chooseMO from './chooseMO.vue';
 import chooseProPlan from './chooseProPlan.vue';
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue';
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/planScheduling'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 import { h, reactive } from 'vue'
 import { ElMessageBox, ElMessage, ElRadio, ElRadioGroup, ElDatePicker } from 'element-plus';
 export default {
   name: "PlanScheduling",
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'APS.PlanScheduling.',
       showType: 'chart',
       activeNameDtl: "first",
@@ -846,7 +872,7 @@ export default {
       routingCenterCache: {},
     };
   },
-  components: { chooseMO, chooseProPlan },
+  components: { chooseMO, chooseProPlan, UiColumnSettingDialog },
 
   computed: {
     // 根据 showAllLines 过滤产线
@@ -981,6 +1007,10 @@ export default {
     this.$bus.$on('collapse', this.refreshCollapse)
   },
   mounted() {
+    this.applyColumnConfig([])
+    if (this.page === 'PlanScheduling') {
+      this.loadColumns()
+    }
     this.getWorkOrderTypes()
     this.refreshData()
     // 监听系统视口大小变化，自适应重绘网格
@@ -1363,6 +1393,43 @@ export default {
       if (obj) {
         return obj.DisplayName
       }
+    },
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment || moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) {
+        // 接口失败时使用前端默认列
+      }
+    },
+    openColumnSetting() {
+      if (this.page !== 'PlanScheduling') return
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
     },
     changeWorkOrderType() {
       if (this.filterWorkOrderType != this.formData.WorkOrderType) {
@@ -2448,7 +2515,10 @@ export default {
       this.planTimeManuallyEdited = true;
     },
     confirmInsert() {
-      // 1. 弹窗必填验证 (如果是待排订单)
+      const maxQty = Number(this.pendingInsertData.UnscheduledQty) || 0;
+      const inputQty = Number(this.pendingInsertData.inputQty) || 0;
+
+      // 1. 弹窗必填验证
       if (!this.isWorkOrder) {
         if (!this.pendingInsertData.WorkOrderNo) {
           this.$message.warning(this.$t('UI.请输入工单号'))
@@ -2458,10 +2528,14 @@ export default {
           this.$message.warning(this.$t('UI.请选择工单类型'))
           return
         }
-        if (this.pendingInsertData.inputQty <= 0) {
-          this.$message.warning(this.$t('UI.排产数量必须大于0'))
-          return
-        }
+      }
+      if (inputQty <= 0) {
+        this.$message.warning(this.$t('UI.排产数量必须大于0'))
+        return
+      }
+      if (inputQty > maxQty) {
+        this.$message.warning(this.$t('UI.排产数量不得大于原数量'))
+        return
       }
 
       // 2. 同步弹窗最终时间（以用户选择的起止时间为准）

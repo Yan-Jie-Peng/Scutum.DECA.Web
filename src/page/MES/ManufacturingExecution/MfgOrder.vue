@@ -1,7 +1,17 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.生产计划')" v-model:quickValue="activeQuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar
+        :title="$t('UI.生产计划')"
+        v-model:quickValue="activeQuickKeyword"
+        :showColumnSetting="true"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @quick-blur="handleQuickBlurSearch"
+        @quick-apply="refreshSearch"
+        @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
+      >
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -36,8 +46,28 @@
       <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">
         <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
       </el-tabs>
-      <MfgOrderList :show-unscheduled-tasks="true" :active-area-id="activeAreaId" :area-tab-offset="AreaList.length > 0 ? 54 : 0" :type="CheckList" :AreaList="AreaList" :DepartmentList="DepartmentList" :MfgOrderTypeList="MfgOrderTypeList" @handleEdit0="handleEdit" @show0="handleShow" :searchData0="searchData" ref="list0"></MfgOrderList>
+      <MfgOrderList
+        :show-unscheduled-tasks="true"
+        :active-area-id="activeAreaId"
+        :area-tab-offset="AreaList.length > 0 ? 54 : 0"
+        :type="CheckList"
+        :AreaList="AreaList"
+        :DepartmentList="DepartmentList"
+        :MfgOrderTypeList="MfgOrderTypeList"
+        :columns="columns"
+        @handleEdit0="handleEdit"
+        @show0="handleShow"
+        :searchData0="searchData"
+        ref="list0"
+      />
     </div>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
     <!-- 编辑弹出框 -->
     <el-dialog class="dialog-small" draggable :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
@@ -203,6 +233,14 @@
 import MfgOrderList from "./MfgOrderList";
 import MfgOrderType from "./MfgOrderType";
 import syncMO from "@/components/common/syncMO";
+import UiColumnSettingDialog from "@/components/common/UiColumnSettingDialog.vue";
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/mfgOrder'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 import moment from 'moment'
 let dataStart = moment().add(-1, "days").format("YYYY-MM-DD");
 let dataEnd = moment().add(2, "days").format("YYYY-MM-DD");
@@ -211,6 +249,11 @@ export default {
   name: 'MfgOrder',
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       loadingSync: false,
       visibleSyncMo: false,
       loadingTab1: false,
@@ -288,7 +331,7 @@ export default {
       DepartmentList: [],
     }
   },
-  components: { MfgOrderList, MfgOrderType, syncMO },
+  components: { MfgOrderList, MfgOrderType, syncMO, UiColumnSettingDialog },
   created() { },
   computed: {
     activeQuickKeyword: {
@@ -304,6 +347,7 @@ export default {
   },
   async mounted() {
     // this.searchData.DataRangeList = [dataStart, dataEnd];
+    await this.loadColumns()
     await this.InitAreaList()
     this.InitInventoryList()
       .then(res => {
@@ -316,6 +360,36 @@ export default {
     this.InitDepartmentList()
   },
   methods: {
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) {
+        // 接口失败时使用前端默认列
+      }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     InitAreaList() {
       return new Promise(resolve => {
         var doc = this;

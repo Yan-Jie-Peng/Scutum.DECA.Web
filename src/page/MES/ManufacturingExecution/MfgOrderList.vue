@@ -58,79 +58,64 @@
         <el-table-column :label="$t('UI.序号')" width="55">
           <template #default="{$index}">{{ $index + 1 }}</template>
         </el-table-column>
-        <el-table-column prop="ProdOrderNo" width="160" :label="$t('UI.销售订单号')">
-        </el-table-column>
-        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"> </el-table-column>
-        <el-table-column :label="$t('UI.ERP状态')" prop="ErpStatus" width="100">
+        <el-table-column
+          v-for="col in displayColumns"
+          :key="col.ColumnCode"
+          :prop="col.ColumnCode"
+          :label="col.ColumnDisplayName"
+          :min-width="widthToMinPx(col.ColumnWidth)"
+          :align="alignToEl(col.AlignMode)"
+          header-align="center"
+          :fixed="freezeToEl(col.FreezeMode) || undefined"
+        >
           <template #default="{ row }">
-            <el-tag v-if="getErpStatusText(row.ErpStatus)" type="info" disable-transitions class="erp-status-tag">
+            <el-tag
+              v-if="col.cellType === 'erpStatus'"
+              v-show="getErpStatusText(row.ErpStatus)"
+              type="info"
+              disable-transitions
+              class="erp-status-tag"
+            >
               {{ getErpStatusText(row.ErpStatus) }}
             </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.订单类型')" prop="MfgOrderTypeId" width="135">
-          <template #default="{row}">
-            {{getMfgOrderType(row)}}
-          </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100"> </el-table-column>
-        <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
-          <template #default="{row}">
-            <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
-            <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
-            <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
-            <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
-            <div v-show="row.MfgOrderStatus=='310'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
-            <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
-          </template>
-        </el-table-column>
-        <!-- <el-table-column :label="$t('UI.区域')" prop="AreaName" width="120px"> </el-table-column> -->
-        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px"> </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="220"> </el-table-column>
-        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="220"> </el-table-column>
-        <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo"> </el-table-column>
-        <el-table-column :label="$t('UI.工艺路线')" prop="RoutingVersion" > </el-table-column>
-        <el-table-column v-if="showUnscheduledTasks" :label="$t('UI.未排任务')" width="80" align="center">
-          <template #default="{ row }">
-            <el-tooltip
-              v-if="getUnscheduledCount(row) > 0"
-              placement="top"
-              effect="light"
-            >
-              <template #content>
-                <div class="unscheduled-tooltip">
-                  <div class="unscheduled-tooltip-title">{{ $t('UI.未排任务') }}</div>
-                  <div
-                    v-for="(item, index) in getUnscheduledList(row)"
-                    :key="index"
-                    class="unscheduled-tooltip-line"
-                  >
-                    {{ item.OperationName || '-' }}：{{ item.UnscheduledQty ?? 0 }}
+            <span v-else-if="col.cellType === 'mfgOrderType'">{{ getMfgOrderType(row) }}</span>
+            <template v-else-if="col.cellType === 'mfgOrderStatus'">
+              <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
+              <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
+              <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
+              <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
+              <div v-show="row.MfgOrderStatus=='310'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+              <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+            </template>
+            <template v-else-if="col.cellType === 'unscheduled'">
+              <el-tooltip
+                v-if="getUnscheduledCount(row) > 0"
+                placement="top"
+                effect="light"
+              >
+                <template #content>
+                  <div class="unscheduled-tooltip">
+                    <div class="unscheduled-tooltip-title">{{ $t('UI.未排任务') }}</div>
+                    <div
+                      v-for="(item, index) in getUnscheduledList(row)"
+                      :key="index"
+                      class="unscheduled-tooltip-line"
+                    >
+                      {{ item.OperationName || '-' }}：{{ item.UnscheduledQty ?? 0 }}
+                    </div>
                   </div>
-                </div>
-              </template>
-              <span class="unscheduled-count-badge">{{ getUnscheduledCount(row) }}</span>
-            </el-tooltip>
-          </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120"> </el-table-column>
-        <el-table-column :label="$t('UI.数量')" prop="Qty" width="80"> </el-table-column>
-        <el-table-column :label="$t('UI.报产进度')" width="160">
-          <template #default="{ row }">
-            <div class="cplt-progress">
+                </template>
+                <span class="unscheduled-count-badge">{{ getUnscheduledCount(row) }}</span>
+              </el-tooltip>
+            </template>
+            <div v-else-if="col.cellType === 'cpltProgress'" class="cplt-progress">
               <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" :color="getCpltProgressColor(row)" :show-text="false" />
               <span class="cplt-progress-text">{{ displayCpltQty(row) }}</span>
             </div>
+            <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80"> </el-table-column>
-        <el-table-column prop="CreatedByName" :label="$t('UI.制单人')" width="100" show-overflow-tooltip />
-        <el-table-column prop="CreatedAt" :label="$t('UI.制单时间')" :formatter="DateTimeFormatHM" width="150" />
-        <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
-        <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
-        <el-table-column :label="$t('UI.备注')" prop="Memo" width="220" show-overflow-tooltip />
-        <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center" header-align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
@@ -173,6 +158,16 @@
 </template>
 
 <script>
+import { DEFAULT_COLUMNS } from '@/config/uiTable/mfgOrder'
+import {
+  resolveDefaultColumns,
+  sortForTable,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+
 export default {
   name: '',
   data() {
@@ -198,6 +193,7 @@ export default {
       expandRowKeys: [],
       expandCache: {},
       ErpOrderStatusList: [],
+      fallbackColumns: [],
     }
   },
   props: {
@@ -212,11 +208,24 @@ export default {
     highlightEmptyRouting: { type: Boolean, default: true },
     activeAreaId: { type: [String, Number], default: '' },
     areaTabOffset: { type: Number, default: 0 },
+    /** 父页字段配置后的可见列；为空时用前端默认列 */
+    columns: { type: Array, default: null },
   },
-  created() { },
+  created() {
+    this.fallbackColumns = sortForTable(
+      resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this)).filter(c => c.IsVisible !== false)
+    )
+  },
   computed: {
     tableHeight() {
       return this.$store.state.maxTableHeight - this.areaTabOffset
+    },
+    displayColumns() {
+      const list = (this.columns && this.columns.length) ? this.columns : this.fallbackColumns
+      return list.filter(c => {
+        if (c.ColumnCode === 'UnscheduledTasks' && !this.showUnscheduledTasks) return false
+        return true
+      })
     },
   },
   mounted() {
@@ -226,6 +235,12 @@ export default {
   },
   components: {},
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
     getErpOrderStatusList() {
       this.$http.post('/api/OrderMgmt/GetErpOrderStatusList', JSON.stringify({})).then(res => {
         if (res.status == 200) {
