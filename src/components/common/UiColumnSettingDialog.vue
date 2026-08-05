@@ -41,9 +41,11 @@
               <span class="col-width">
                 <el-input-number
                   v-model="row.ColumnWidth"
-                  :min="0"
+                  :min="1"
                   :max="100"
                   :controls="false"
+                  :value-on-clear="null"
+                  :disabled="!row.IsVisible"
                 />
               </span>
               <span class="col-align">
@@ -61,7 +63,7 @@
                 </el-select>
               </span>
               <span class="col-visible">
-                <el-switch v-model="row.IsVisible" />
+                <el-switch v-model="row.IsVisible" @change="(val) => onVisibleChange(row, val)" />
               </span>
               <span class="col-format">
                 <el-select
@@ -152,8 +154,19 @@ export default {
     getFormatOptions,
     open(currentColumns) {
       const defaults = resolveDefaultColumns(this.defaultColumns, this.$t.bind(this))
-      this.editList = mergeColumns(defaults, currentColumns || [])
+      this.editList = mergeColumns(defaults, currentColumns || []).map(c => ({
+        ...c,
+        // 未显示或宽度为 0 → 输入框显示为空
+        ColumnWidth: c.IsVisible === false || !c.ColumnWidth
+          ? null
+          : Number(c.ColumnWidth),
+      }))
       this.visible = true
+    },
+    onVisibleChange(row, visible) {
+      if (!visible) {
+        row.ColumnWidth = null
+      }
     },
     onClosed() {
       this.editList = []
@@ -167,6 +180,7 @@ export default {
         return
       }
       if (this.busy) return
+      if (!this.validateVisibleColumnWidths()) return
       const columns = toSaveColumns(this.editList)
       if (asPublic) this.savingPublic = true
       else this.savingPersonal = true
@@ -189,6 +203,17 @@ export default {
         this.savingPersonal = false
         this.savingPublic = false
       }
+    },
+    validateVisibleColumnWidths() {
+      const invalid = (this.editList || []).find(c => {
+        if (!c || c.IsVisible === false) return false
+        const w = Number(c.ColumnWidth)
+        return c.ColumnWidth == null || c.ColumnWidth === '' || Number.isNaN(w) || w <= 0
+      })
+      if (!invalid) return true
+      const name = invalid.ColumnDisplayName || invalid.ColumnCode || ''
+      this.$message.warning(this.$t('UI.请填写') + name + this.$t('UI.的列宽'))
+      return false
     },
     handleReset() {
       if (this.busy) return

@@ -55,7 +55,7 @@ export function freezeToEl(mode) {
 
 /** 设计基准宽：权重 8 → 96px，12 → 144px；列少时仍可撑满，列多时出横滚 */
 const BASE_TABLE_WIDTH = 1200
-const MIN_COL_PX = 80
+const MIN_COL_PX = 10
 
 /**
  * ColumnWidth 存的是百分比权重，换算为 el-table-column 的 min-width（像素）。
@@ -90,7 +90,10 @@ export function toSaveColumns(editList) {
         UiColumnId: c.UiColumnId || 0,
         ColumnCode: c.ColumnCode,
         ColumnSn: i + 1,
-        ColumnWidth: c.ColumnWidth != null ? Number(c.ColumnWidth) : 0,
+        ColumnWidth: (() => {
+          const n = Number(c.ColumnWidth)
+          return c.ColumnWidth != null && c.ColumnWidth !== '' && !Number.isNaN(n) ? n : 0
+        })(),
         ColumnDisplayName: c.ColumnDisplayName || '',
         FormatString: allowFormat ? (c.FormatString || '') : '',
         AlignMode: c.AlignMode != null ? c.AlignMode : 1,

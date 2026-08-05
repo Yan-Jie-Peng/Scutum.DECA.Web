@@ -51,6 +51,8 @@ const en = {
     "字段编码": "Field Code",
     "显示名称": "Display Name",
     "列宽百分比": "Width(%)",
+    "请填写": "Please enter width for ",
+    "的列宽": "",
     "对齐方式": "Alignment",
     "冻结列": "Freeze Column",
     "显示": "Visible",

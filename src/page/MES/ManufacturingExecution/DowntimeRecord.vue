@@ -11,12 +11,12 @@
         @refresh="refreshSearch"
       >
         <template #filters>
-          <div class="t-search-out1" style="width:140px">
+          <!-- <div class="t-search-out1" style="width:140px">
             <el-select v-model="searchData.IsScheduled" filterable clearable :placeholder="$t('UI.计划内/外')">
               <el-option :value="true" :label="$t('UI.计划内')" />
               <el-option :value="false" :label="$t('UI.计划外')" />
             </el-select>
-          </div>
+          </div> -->
           <div class="t-search-out1" style="width:160px">
             <el-select
               v-model="searchData.WorkCenterId"
@@ -380,32 +380,22 @@ export default {
       this.searchData.IsScheduled = ''
       this.refreshSearch()
     },
-    buildAreaWorkCenterFilter(filters) {
-      // 后端列表无 AreaId：用当前 Area 下生产中心 Id 做 Or 过滤
+    getData() {
+      if (!this.activeAreaId && this.AreaList.length > 0) return
+      const filters = []
+      if (this.activeAreaId) {
+        filters.push({
+          FieldName: 'AreaId',
+          FieldValues: [this.activeAreaId],
+          Operator: 'Equals',
+        })
+      }
       if (this.searchData.WorkCenterId) {
         filters.push({
           FieldName: 'WorkCenterId',
           FieldValues: [this.searchData.WorkCenterId],
           Operator: 'Equals',
         })
-        return true
-      }
-      const ids = this.areaWorkCenterList.map((a) => a.WorkCenterId)
-      if (!ids.length) return false
-      filters.push({
-        FieldName: 'WorkCenterId',
-        FieldValues: ids.map(String),
-        Operator: 'Or',
-      })
-      return true
-    },
-    getData() {
-      if (!this.activeAreaId && this.AreaList.length > 0) return
-      const filters = []
-      if (!this.buildAreaWorkCenterFilter(filters)) {
-        this.tableData = []
-        this.TotalCount = 0
-        return
       }
       if (this.searchData.IsScheduled === true || this.searchData.IsScheduled === false) {
         filters.push({
