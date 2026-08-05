@@ -32,9 +32,7 @@
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight+52 + 'px' }">
         <el-table :height="$store.state.maxTableHeight+52" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <!-- <el-table-column prop="WorkCenterName" label="生产中心">
           </el-table-column> -->
           <el-table-column prop="EqName" :label="$t('UI.设备名称')">

@@ -25,9 +25,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="ToolingSetupType" :label="$t('UI.业务类型')">
             <template #default="{row}">{{ getToolingSetupTypeName(row) }}</template>
           </el-table-column>

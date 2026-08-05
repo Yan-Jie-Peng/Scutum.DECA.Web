@@ -14,9 +14,7 @@
       </div>
       <div class="table-main" :style="{ height: (FilterId?MaxHeight:$store.state.maxTableHeight) + 'px' }">
         <el-table :height="FilterId?MaxHeight:$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="80px">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="SiteCode" :label="$t('UI.编码')">
           </el-table-column>
           <el-table-column prop="SiteName" :label="$t('UI.名称')">

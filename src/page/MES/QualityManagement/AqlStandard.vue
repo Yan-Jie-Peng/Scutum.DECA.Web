@@ -13,9 +13,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="AqlStandardName" :label="$t('UI.AQL标准名称')" min-width="140">
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">

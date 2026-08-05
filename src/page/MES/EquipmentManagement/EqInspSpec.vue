@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.点检规格书')" :showQuick="false" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.点检规格书')" :showQuick="false" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
             <el-input v-model="searchData.EqInspSpecCode" :placeholder="$t('UI.编码')" clearable />
@@ -16,25 +16,27 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column prop="EqClassName" :label="$t('UI.设备分类')">
-          </el-table-column>
-
-          <el-table-column prop="EqInspSpecCode" :label="$t('UI.编码')">
-          </el-table-column>
-          <el-table-column prop="EqInspSpecName" :label="$t('UI.名称')">
-          </el-table-column>
-          <el-table-column prop="EqInspSpecVersion" :label="$t('UI.版本')">
-          </el-table-column>
-
-          <el-table-column prop="EqInspSpecStatus" :label="$t('UI.状态')" width="90">
-            <template #default="{row}">
-              <div :class="getSpecStatusTagClass(row.EqInspSpecStatus)" class="tag-status">{{ getSpecStatusText(row.EqInspSpecStatus) }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="col.cellType === 'eqInspSpecStatus'"
+                :class="getSpecStatusTagClass(row.EqInspSpecStatus)"
+                class="tag-status"
+              >{{ getSpecStatusText(row.EqInspSpecStatus) }}</div>
+              <span v-else-if="col.cellType === 'inspCycleType'">{{ getInspCycleTypeText(row.InspCycleType) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -216,10 +218,29 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspSpec'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -227,8 +248,14 @@ const SPEC_STATUS_LABEL = { 100: 'UI.设计', 200: 'UI.审核', 300: 'UI.发布'
 
 export default {
   name: "EquipmentInspectionSpecification",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       eqClassList: [],
       EqSpecStatusList: [],
       SpecStatusClassMap: {
@@ -283,7 +310,8 @@ export default {
     };
   },
   created() { },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getData();
     this.initEqClassList();
     this.loadInspCycleTypeList();
@@ -291,6 +319,40 @@ export default {
     this.loadValueTypeList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     postMaintAction(action, params) {
       const qs = Object.keys(params)
         .map(k => `${k}=${encodeURIComponent(params[k])}`)

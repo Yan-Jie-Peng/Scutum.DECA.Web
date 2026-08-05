@@ -28,9 +28,7 @@
       <el-table :height="$store.state.maxTableHeight + 48" :data="PointList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loadingTable" row-key="TagId" @selection-change="handleSelectionChang">
         <!-- <el-table-column type="selection" :reserve-selection="true" fixed="left">
         </el-table-column> -->
-        <el-table-column :label="$t('UI.序号')" width="80" align="center">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <el-table-column prop="TagName" :label="$t('UI.点位名称')" min-width="120px"> </el-table-column>
         <el-table-column prop="TagTopic" :label="$t('UI.主题')" min-width="120px" v-if="CommPortocol==1020"> </el-table-column>
         <el-table-column prop="TagAddress" :label="$t('UI.点位地址')" min-width="120px" v-if="DeviceTagTypeValue != 'Calculation'"> </el-table-column>

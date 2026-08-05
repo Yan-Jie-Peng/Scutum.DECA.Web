@@ -196,11 +196,7 @@
                 <template v-if="item.EqParamClass.length==1">
                   <div v-for="(item2,index2) in item1.EqParamAttr" :key="index2+'attr'">
                     <el-table max-height="320" :data="item1.EqParamGroup" border ref="multipleTable" header-cell-class-name="table-header">
-                      <el-table-column width="120" :label="$t('UI.序号')">
-                        <template #default=" {row,$index}">
-                          <span>{{$index + 1}}</span>
-                        </template>
-                      </el-table-column>
+
                       <el-table-column prop="EqParamGroupCode" :label="$t('UI.参数编码')" min-width="180px">
                       </el-table-column>
                       <el-table-column prop="EqParamGroupName" :label="$t('UI.参数名称')" min-width="150px">
@@ -262,9 +258,7 @@
       </div>
       <div class="table-main">
         <el-table :height="$store.state.maxTableHeight-200" :data="tableDataAndon" border ref="multipleTable" header-cell-class-name="table-header">
-          <el-table-column :label="$t('UI.序号')">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="RequestType" :label="$t('UI.呼叫类型')">
             <template #default="scope">
               <div>

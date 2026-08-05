@@ -29,9 +29,7 @@
     <!-- <div style="overflow:auto" v-show="!loading"> -->
     <div class="table-main" :style="{ height: $store.state.maxTableHeight+30 + 'px' }">
       <el-table :data="tableData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight+ 30" :highlight-current-row="true">
-        <el-table-column :label="$t('UI.序号')">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <!-- <el-table-column prop="WorkCenterName" label="生产中心">
               </el-table-column> -->
         <el-table-column prop="EqCode" :label="$t('UI.设备编码')">

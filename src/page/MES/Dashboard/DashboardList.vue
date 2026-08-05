@@ -4,9 +4,7 @@
       <SearchToolbar :title="$t('UI.看板管理')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
         <el-table :height="$store.state.maxTableHeight + 48" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" min-width="20%">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="DashboardTypeName" :label="$t('UI.看板类型')">
           </el-table-column>
           <el-table-column prop="DashboardName" :label="$t('UI.看板名称')">

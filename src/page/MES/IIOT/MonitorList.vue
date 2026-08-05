@@ -12,9 +12,7 @@
     </SearchToolbar>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
       <el-table :height="$store.state.maxTableHeight + 48" :data="PointList2" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loadingTable">
-        <el-table-column :label="$t('UI.序号')" width="80" align="center">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <el-table-column prop="TagFullName" :label="$t('UI.点位名称')" width="400"> </el-table-column>
         <el-table-column prop="ValueType" :label="$t('UI.数据类型')">
           <template #default="{row}">

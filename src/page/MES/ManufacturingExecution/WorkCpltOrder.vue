@@ -20,9 +20,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" width="160" show-overflow-tooltip>
           </el-table-column>
           <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="160" show-overflow-tooltip>
@@ -216,9 +214,7 @@
 
     <el-dialog class="dialog-large" :append-to-body="false" :title="cpltListTitle" v-model="cpltListVisible" :close-on-click-modal="false">
       <el-table :data="cpltListData" border header-cell-class-name="table-header" v-loading="cpltListLoading" max-height="400">
-        <el-table-column :label="$t('UI.序号')">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM">
         </el-table-column>
         <!-- <el-table-column prop="WorkCpltOrderStatus" :label="$t('UI.状态')">

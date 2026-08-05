@@ -21,9 +21,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="SamplingPlanNo" :label="$t('UI.抽样方案编号')" min-width="200"></el-table-column>
           <el-table-column prop="SamplingPlanStatus" :label="$t('UI.状态')" min-width="90">
             <template #default="{row}">

@@ -17,9 +17,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: 500 + 'px' }">
         <el-table :height="500" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="DefectCode" :label="$t('UI.编码')">
           </el-table-column>
           <el-table-column prop="DefectName" :label="$t('UI.名称')">

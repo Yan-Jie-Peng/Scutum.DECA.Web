@@ -24,9 +24,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="ProductName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
           <el-table-column prop="ControlPlanName" :label="$t('UI.控制计划名称')" min-width="140" show-overflow-tooltip></el-table-column>
           <el-table-column prop="ControlPlanType" :label="$t('UI.控制计划类型')" min-width="120">

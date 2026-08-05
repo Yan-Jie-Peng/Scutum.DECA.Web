@@ -16,9 +16,7 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
         <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="PropCode" :label="$t('UI.属性编码')">
           </el-table-column>
           <el-table-column prop="PropName" :label="$t('UI.属性名称')">

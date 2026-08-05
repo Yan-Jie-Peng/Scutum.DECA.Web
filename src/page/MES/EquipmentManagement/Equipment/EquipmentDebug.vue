@@ -36,9 +36,7 @@
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="90">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="OrderNo" :label="$t('UI.单据号')">
           </el-table-column>
           <el-table-column prop="EqName" :label="$t('UI.设备名称')">

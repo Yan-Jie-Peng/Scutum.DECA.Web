@@ -20,9 +20,7 @@
       </div>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTableMain" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
           </el-table-column>
           <el-table-column prop="ProductionLineCode" :label="$t('UI.编码')">

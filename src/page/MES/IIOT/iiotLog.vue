@@ -15,9 +15,7 @@
       </el-tabs>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight -60+ 'px' }">
         <el-table :height="$store.state.maxTableHeight-60" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="100">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="Message" :label="$t('UI.信息')">
           </el-table-column>
           <el-table-column prop="Level" :label="$t('UI.级别')" width="150">

@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.成品管理')" v-model:quickValue="activeQuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.成品管理')" v-model:quickValue="activeQuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #title>
           <div class="view-switch" style="margin-left:12px;">
             <div @click="changeMgmtView('order')" :class="['view-switch__item', { 'is-active': mgmtView==='order' }]">
@@ -76,6 +76,7 @@
           :AreaList="AreaList"
           :DepartmentList="DepartmentList"
           :MfgOrderTypeList="MfgOrderTypeList"
+          :columns="orderColumns"
           @handleEdit0="handleEdit"
           @show0="handleShow"
           @rework="openReworkDialog"
@@ -93,6 +94,7 @@
           :search-data="cpltSearch"
           :status-list="cpltCheckList"
           :table-max-height="cpltTableMaxHeight"
+          :columns="cpltColumns"
           @page-change="onCpltPageChange"
           @changed="onCpltChanged"
         />
@@ -303,6 +305,20 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSettingOrder"
+      :ui-table-code="ORDER_UI_TABLE_CODE"
+      :default-columns="ORDER_DEFAULT_COLUMNS"
+      :has-db-config="orderHasDbConfig"
+      @saved="onOrderColumnSettingSaved"
+    />
+    <UiColumnSettingDialog
+      ref="colSettingCplt"
+      :ui-table-code="CPLT_UI_TABLE_CODE"
+      :default-columns="CPLT_DEFAULT_COLUMNS"
+      :has-db-config="cpltHasDbConfig"
+      @saved="onCpltColumnSettingSaved"
+    />
   </div>
 </template>
 
@@ -312,6 +328,21 @@ import ProdCpltOrderListView from "./ProdCpltOrderListView.vue";
 import MfgOrderType from "./MfgOrderType";
 import WorkOrderScutum from "./WorkOrder/WorkOrderScutum.vue";
 import syncMO from "@/components/common/syncMO";
+import UiColumnSettingDialog from "@/components/common/UiColumnSettingDialog.vue";
+import {
+  UI_TABLE_CODE as ORDER_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as ORDER_DEFAULT_COLUMNS,
+} from '@/config/uiTable/finishedGoodsMfgOrder'
+import {
+  UI_TABLE_CODE as CPLT_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as CPLT_DEFAULT_COLUMNS,
+} from '@/config/uiTable/finishedGoodsProdCpltOrder'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 import moment from 'moment'
 let dataStart = moment().add(-1, "days").format("YYYY-MM-DD");
 let dataEnd = moment().add(2, "days").format("YYYY-MM-DD");
@@ -321,6 +352,16 @@ export default {
   name: 'FinishedGoodsMgmt',
   data() {
     return {
+      ORDER_UI_TABLE_CODE,
+      ORDER_DEFAULT_COLUMNS,
+      CPLT_UI_TABLE_CODE,
+      CPLT_DEFAULT_COLUMNS,
+      orderAllColumns: [],
+      orderColumns: [],
+      orderHasDbConfig: false,
+      cpltAllColumns: [],
+      cpltColumns: [],
+      cpltHasDbConfig: false,
       loadingSync: false,
       visibleSyncMo: false,
       loadingTab1: false,
@@ -426,7 +467,7 @@ export default {
       DepartmentList: [],
     }
   },
-  components: { MfgOrderList, ProdCpltOrderListView, MfgOrderType, syncMO, WorkOrderScutum },
+  components: { MfgOrderList, ProdCpltOrderListView, MfgOrderType, syncMO, WorkOrderScutum, UiColumnSettingDialog },
   created() { },
   computed: {
     cpltTableMaxHeight() {
@@ -454,6 +495,7 @@ export default {
   },
   async mounted() {
     // this.searchData.DataRangeList = [dataStart, dataEnd];
+    await this.loadAllColumns()
     await this.InitAreaList()
     this.InitInventoryList()
       .then(res => {
@@ -466,6 +508,66 @@ export default {
     this.InitDepartmentList()
   },
   methods: {
+    applyOrderColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(ORDER_DEFAULT_COLUMNS, this.$t.bind(this))
+      this.orderAllColumns = mergeColumns(defaults, dbCols || [])
+      this.orderColumns = sortForTable(this.orderAllColumns.filter(c => c.IsVisible !== false))
+    },
+    applyCpltColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(CPLT_DEFAULT_COLUMNS, this.$t.bind(this))
+      this.cpltAllColumns = mergeColumns(defaults, dbCols || [])
+      this.cpltColumns = sortForTable(this.cpltAllColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadOrderColumns() {
+      this.applyOrderColumnConfig([])
+      this.orderHasDbConfig = false
+      try {
+        const res = await getUiTableColumns(ORDER_UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, ORDER_UI_TABLE_CODE)
+          this.orderHasDbConfig = canReset
+          this.applyOrderColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    async loadCpltColumns() {
+      this.applyCpltColumnConfig([])
+      this.cpltHasDbConfig = false
+      try {
+        const res = await getUiTableColumns(CPLT_UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, CPLT_UI_TABLE_CODE)
+          this.cpltHasDbConfig = canReset
+          this.applyCpltColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    async loadAllColumns() {
+      await Promise.all([this.loadOrderColumns(), this.loadCpltColumns()])
+    },
+    openColumnSetting() {
+      if (this.mgmtView === 'cplt') {
+        this.$refs.colSettingCplt && this.$refs.colSettingCplt.open(this.cpltAllColumns)
+      } else {
+        this.$refs.colSettingOrder && this.$refs.colSettingOrder.open(this.orderAllColumns)
+      }
+    },
+    async onOrderColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.orderHasDbConfig = false
+        this.applyOrderColumnConfig([])
+        return
+      }
+      await this.loadOrderColumns()
+    },
+    async onCpltColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.cpltHasDbConfig = false
+        this.applyCpltColumnConfig([])
+        return
+      }
+      await this.loadCpltColumns()
+    },
 
     InitAreaList() {
       return new Promise(resolve => {

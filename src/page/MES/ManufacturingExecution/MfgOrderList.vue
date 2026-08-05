@@ -14,9 +14,7 @@
                 header-cell-class-name="table-header"
                 row-key="ProdCpltOrderId"
               >
-                <el-table-column :label="$t('UI.序号')" width="55">
-                  <template #default="{ $index }">{{ $index + 1 }}</template>
-                </el-table-column>
+
                 <el-table-column prop="ProdCpltOrderDate" :label="$t('UI.完工日期')" :formatter="DateTimeFormat" width="110" />
                 <el-table-column :label="$t('UI.状态')" width="80">
                   <template #default="{ row: item }">
@@ -55,9 +53,7 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.序号')" width="55">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <el-table-column
           v-for="col in displayColumns"
           :key="col.ColumnCode"

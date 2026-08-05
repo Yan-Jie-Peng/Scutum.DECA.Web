@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.点检单')" :showQuick="false" :popoverWidth="520" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.点检单')" :showQuick="false" :popoverWidth="520" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
@@ -27,23 +27,27 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column prop="OrderNO" :label="$t('UI.单据号')" />
-          <el-table-column prop="PlanDate" :label="$t('UI.单据日期')" :formatter="DateTimeFormat" />
-          <el-table-column prop="EqInspOrderStatus" :label="$t('UI.状态')" width="90">
-            <template #default="{row}">
-              <div v-show="String(row.EqInspOrderStatus)=='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
-              <div v-show="String(row.EqInspOrderStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.执行') }}</div>
-              <div v-show="String(row.EqInspOrderStatus)=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
-              <div v-show="String(row.EqInspOrderStatus)=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <template v-if="col.cellType === 'eqInspOrderStatus'">
+                <div v-show="String(row.EqInspOrderStatus)=='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
+                <div v-show="String(row.EqInspOrderStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.执行') }}</div>
+                <div v-show="String(row.EqInspOrderStatus)=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
+                <div v-show="String(row.EqInspOrderStatus)=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+              </template>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="EqCode" :label="$t('UI.设备编码')" />
-          <el-table-column prop="EqName" :label="$t('UI.设备名称')" />
-          <el-table-column prop="EqInspSpecName" :label="$t('UI.点检规格书')" />
-          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
+          <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -156,17 +160,42 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqById } from '@/api/equipment/eq'
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspOrder'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: 'EqInspOrder',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'EQP.EqInspOrder.',
       eqClassList: [],
       ValueTypeList: [],
@@ -208,13 +237,48 @@ export default {
       return (this.formData.EqCode || '') + ' ' + (this.formData.EqName || '')
     },
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
     this.searchData.DataRange = this.getDefaultDateRange()
     this.loadValueTypeList()
     this.initEqClassList()
     this.getData()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getDefaultDateRange() {
       return [
         this.$moment().add(-15, 'days').format('YYYY-MM-DD'),

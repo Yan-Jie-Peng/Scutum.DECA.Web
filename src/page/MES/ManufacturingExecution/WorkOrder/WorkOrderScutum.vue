@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="!formOnly" :class="embedMode ? 'embed-work-order-panel' : 'container'">
-      <SearchToolbar v-if="!embedMode" :title="mgmtMode ? $t('UI.工单管理') : $t('UI.生产工单')" v-model:quickValue="activeQuickKeyword" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar v-if="!embedMode" :title="mgmtMode ? $t('UI.工单管理') : $t('UI.生产工单')" v-model:quickValue="activeQuickKeyword" :showColumnSetting="mgmtMode" style="overflow:auto" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template v-if="mgmtMode" #title>
           <div class="view-switch" style="margin-left:12px;">
             <div @click="changeMgmtView('workOrder')" :class="['view-switch__item', { 'is-active': mgmtView==='workOrder' }]">
@@ -101,6 +101,7 @@
           :fixed-mfg-order-id="embedMode ? fixedMfgOrderId : ''"
           :table-max-height="listTableMaxHeight"
           :show-cplt-expand="mgmtMode"
+          :columns="mgmtMode ? workOrderColumns : null"
           v-if="tabClicks.indexOf('0')>-1 && (!mgmtMode || mgmtActiveAreaId)"
           @handleEdit0="handleEdit"
           @handleSplit0="handleSplit"
@@ -122,6 +123,7 @@
           :search-data="cpltSearch"
           :status-list="cpltCheckList"
           :table-max-height="listTableMaxHeight"
+          :columns="cpltColumns"
           @page-change="onCpltPageChange"
           @changed="onCpltChanged"
         />
@@ -331,6 +333,22 @@
     </el-dialog>
 
     <dialogImport ref="uploadExcel" :loading="uploadExcelLoading" v-model:visible="importVisible" @submitImport="submitImport"></dialogImport>
+    <UiColumnSettingDialog
+      v-if="mgmtMode"
+      ref="colSettingWork"
+      :ui-table-code="WORK_ORDER_UI_TABLE_CODE"
+      :default-columns="WORK_ORDER_DEFAULT_COLUMNS"
+      :has-db-config="workOrderHasDbConfig"
+      @saved="onWorkOrderColumnSettingSaved"
+    />
+    <UiColumnSettingDialog
+      v-if="mgmtMode"
+      ref="colSettingCplt"
+      :ui-table-code="CPLT_UI_TABLE_CODE"
+      :default-columns="CPLT_DEFAULT_COLUMNS"
+      :has-db-config="cpltHasDbConfig"
+      @saved="onCpltColumnSettingSaved"
+    />
   </div>
 </template>
 
@@ -338,6 +356,21 @@
 import WorkOrderList from "./WorkOrderListScutum";
 import WorkCpltOrderListView from "./WorkCpltOrderListView.vue";
 import dialogImport from "@/components/common/dialogImport.vue";
+import UiColumnSettingDialog from "@/components/common/UiColumnSettingDialog.vue";
+import {
+  UI_TABLE_CODE as WORK_ORDER_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as WORK_ORDER_DEFAULT_COLUMNS,
+} from '@/config/uiTable/workOrder'
+import {
+  UI_TABLE_CODE as CPLT_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as CPLT_DEFAULT_COLUMNS,
+} from '@/config/uiTable/workCpltOrder'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 import bus from '@/assets/js/bus'
 import moment from 'moment'
 let dataStart = moment().add(-1, "days").format("YYYY-MM-DD");
@@ -373,6 +406,16 @@ export default {
   },
   data() {
     return {
+      WORK_ORDER_UI_TABLE_CODE,
+      WORK_ORDER_DEFAULT_COLUMNS,
+      CPLT_UI_TABLE_CODE,
+      CPLT_DEFAULT_COLUMNS,
+      workOrderAllColumns: [],
+      workOrderColumns: [],
+      workOrderHasDbConfig: false,
+      cpltAllColumns: [],
+      cpltColumns: [],
+      cpltHasDbConfig: false,
       mgmtActiveAreaId: '',
       mgmtView: 'workOrder',
       batchCheckLoading: false,
@@ -578,7 +621,7 @@ export default {
       oldFormData: {}
     }
   },
-  components: { WorkOrderList, WorkCpltOrderListView, dialogImport },
+  components: { WorkOrderList, WorkCpltOrderListView, dialogImport, UiColumnSettingDialog },
   created() {
     this.$bus.$on("refreshWorkOrderPlanScheduling", this.updateMOList)
   },
@@ -616,6 +659,7 @@ export default {
     this.getWorkOrderTypes()
     await this.InitAreaList()
     if (this.mgmtMode) {
+      await this.loadAllColumns()
       if (this.AreaList.length > 0) {
         this.mgmtActiveAreaId = String(this.AreaList[0].AreaId)
         this.searchData.AreaId = this.mgmtActiveAreaId
@@ -645,6 +689,66 @@ export default {
   },
 
   methods: {
+    applyWorkOrderColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(WORK_ORDER_DEFAULT_COLUMNS, this.$t.bind(this))
+      this.workOrderAllColumns = mergeColumns(defaults, dbCols || [])
+      this.workOrderColumns = sortForTable(this.workOrderAllColumns.filter(c => c.IsVisible !== false))
+    },
+    applyCpltColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(CPLT_DEFAULT_COLUMNS, this.$t.bind(this))
+      this.cpltAllColumns = mergeColumns(defaults, dbCols || [])
+      this.cpltColumns = sortForTable(this.cpltAllColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadWorkOrderColumns() {
+      this.applyWorkOrderColumnConfig([])
+      this.workOrderHasDbConfig = false
+      try {
+        const res = await getUiTableColumns(WORK_ORDER_UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, WORK_ORDER_UI_TABLE_CODE)
+          this.workOrderHasDbConfig = canReset
+          this.applyWorkOrderColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    async loadCpltColumns() {
+      this.applyCpltColumnConfig([])
+      this.cpltHasDbConfig = false
+      try {
+        const res = await getUiTableColumns(CPLT_UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, CPLT_UI_TABLE_CODE)
+          this.cpltHasDbConfig = canReset
+          this.applyCpltColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    async loadAllColumns() {
+      await Promise.all([this.loadWorkOrderColumns(), this.loadCpltColumns()])
+    },
+    openColumnSetting() {
+      if (this.mgmtView === 'cplt') {
+        this.$refs.colSettingCplt && this.$refs.colSettingCplt.open(this.cpltAllColumns)
+      } else {
+        this.$refs.colSettingWork && this.$refs.colSettingWork.open(this.workOrderAllColumns)
+      }
+    },
+    async onWorkOrderColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.workOrderHasDbConfig = false
+        this.applyWorkOrderColumnConfig([])
+        return
+      }
+      await this.loadWorkOrderColumns()
+    },
+    async onCpltColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.cpltHasDbConfig = false
+        this.applyCpltColumnConfig([])
+        return
+      }
+      await this.loadCpltColumns()
+    },
     refreshEmbedList() {
       if (this.embedMode && this.$refs.list0) {
         this.$refs.list0.getData();

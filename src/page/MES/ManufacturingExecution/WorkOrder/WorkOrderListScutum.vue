@@ -17,9 +17,7 @@
                 header-cell-class-name="table-header"
                 row-key="WorkCpltOrderId"
               >
-                <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
-                  <template #default="{ $index }">{{ $index + 1 }}</template>
-                </el-table-column>
+
                 <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
                 <el-table-column :label="$t('UI.状态')" width="90" header-align="center" align="left">
                   <template #default="{ row: item }">
@@ -57,151 +55,57 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
 
-        <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165px" v-if="!embedMode" header-align="center" align="left">
-          <!-- <template #header>
-            <el-popover class="box-item" title="" content="" placement="bottom">
-              <template #reference>
-                <span :class="searchData2.ManufacturingOrderNO?'search-header search-header-1':'search-header'">
-                  {{ $t('UI.订单号') }}
-                  <span class="s-icon-shaixuan s-iconfont"></span>
-                </span>
-              </template>
-              <el-input :placeholder="$t('UI.订单号')" v-model="searchData2.ManufacturingOrderNO" clearable style="width:200px"></el-input>
-            </el-popover>
-          </template> -->
-        </el-table-column>
-        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="165px" header-align="center" align="left">
-          <!-- <template #default="{row,$index}">
-            <el-popover placement="right" trigger="hover" :disabled="!row.ProItems">
-              <template #reference>
-                <span class="show-link" @click="show($index,row)">{{row.OrderNO}}</span>
-              </template>
-              <el-table v-if="row.ProItems" :data="row.ProItems" :max-height="$store.state.maxTableHeight-300" header-cell-class-name="table-header" style="width:400px">
-                <el-table-column prop="WorkOrderPropName" :label="$t('UI.属性名称')" width="200">
-                </el-table-column>
-                <el-table-column prop="WorkOrderPropValue" :label="$t('UI.属性值')" width="200">
-                </el-table-column>
-              </el-table>
-            </el-popover>
-          </template> -->
-        </el-table-column>
-        <el-table-column prop="WorkOrderStatus" width="80" :label="$t('UI.状态')" header-align="center" align="left">
-          <template #default="{row,$index}">
-            <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-            <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
-            <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-            <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-            <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
-            <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="WorkOrderDate" width="130" :label="$t('UI.工单日期')" :formatter="DateTimeFormat" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.部门')" prop="DeptName" width="120px" header-align="center" align="left"> </el-table-column>
-        <!-- <el-table-column :label="$t('UI.区域')" prop="AreaName" width="200px">
-        </el-table-column> -->
-        <el-table-column :label="$t('UI.生产中心')" prop="WorkCenterName" width="130px" header-align="center" align="left">
-          <!-- <template #header>
-            <el-popover class="box-item" title="" content="" placement="bottom">
-              <template #reference>
-                <span :class="searchData2.WorkCenterId?'search-header search-header-1':'search-header'">
-                  {{ $t('UI.生产中心') }}
-                  <span class="s-icon-shaixuan s-iconfont"></span>
-                </span>
-              </template>
-              <div class="t-search-out1" style="width:130px">
-                <newOption v-model="searchData2.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName"></newOption>
-              </div>
-            </el-popover>
-          </template> -->
-        </el-table-column>
-        <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" min-width="200px" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="300px" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="180px" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.工序')" prop="OperationName" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.数量')" prop="Qty" width="100" header-align="center" align="right">
-          <template #default="{ row }">{{ displayQty(row.Qty) }}</template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.报工进度')" width="180" header-align="center" align="left">
+
+        <el-table-column
+          v-for="col in displayColumns"
+          :key="col.ColumnCode"
+          :prop="col.ColumnCode"
+          :label="col.ColumnDisplayName"
+          :min-width="widthToMinPx(col.ColumnWidth)"
+          :align="alignToEl(col.AlignMode)"
+          header-align="center"
+          :fixed="freezeToEl(col.FreezeMode) || undefined"
+        >
           <template #default="{ row }">
-            <div class="cplt-progress">
+            <template v-if="col.cellType === 'workOrderStatus'">
+              <div v-show="row.WorkOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+              <div v-show="row.WorkOrderStatus=='200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+              <div v-show="row.WorkOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+              <div v-show="row.WorkOrderStatus=='220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+              <div v-show="row.WorkOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完工') }}</div>
+              <div v-show="row.WorkOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+            </template>
+            <div v-else-if="col.cellType === 'cpltProgress'" class="cplt-progress">
               <el-progress :percentage="getCpltPercent(row)" :stroke-width="10" :color="getCpltProgressColor(row)" :show-text="false" />
               <span class="cplt-progress-text">{{ displayCpltPercent(row) }}</span>
             </div>
+            <template v-else-if="col.cellType === 'cpltQtyPending'">
+              <span v-if="isCpltQtyClickable(row.CpltQty) || isCpltQtyClickable(row.UnReviewedCpltQty)">
+                {{ displayQty(row.CpltQty) }}
+                <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltQty) }})</span>
+              </span>
+              <span v-else>{{ displayQty(row.CpltQty) }}</span>
+            </template>
+            <template v-else-if="col.cellType === 'cpltBadQtyPending'">
+              <span v-if="isCpltQtyClickable(row.CpltBadQty) || isCpltQtyClickable(row.UnReviewedCpltBadQty)">
+                {{ displayQty(row.CpltBadQty) }}
+                <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltBadQty) }})</span>
+              </span>
+              <span v-else>{{ displayQty(row.CpltBadQty) }}</span>
+            </template>
+            <span v-else-if="col.cellType === 'workOrderType'">{{ getWorkOrderType(row) }}</span>
+            <span v-else-if="col.cellType === 'number'">{{ displayQty(row[col.ColumnCode]) }}</span>
+            <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.报工合格数量')" prop="CpltQty" width="130" header-align="center" align="right">
-          <template #default="{row}">
-            <span
-              v-if="isCpltQtyClickable(row.CpltQty) || isCpltQtyClickable(row.UnReviewedCpltQty)"
-             >
-              {{ displayQty(row.CpltQty) }}
-              <span v-if="isCpltQtyClickable(row.UnReviewedCpltQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltQty) }})</span>
-            </span>
-            <span v-else>{{ displayQty(row.CpltQty) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.报工不合格数量')" prop="CpltBadQty" width="140" header-align="center" align="right">
-          <template #default="{row}">
-            <span
-              v-if="isCpltQtyClickable(row.CpltBadQty) || isCpltQtyClickable(row.UnReviewedCpltBadQty)"
-           
-             >
-              {{ displayQty(row.CpltBadQty) }}
-              <span v-if="isCpltQtyClickable(row.UnReviewedCpltBadQty)" class="cplt-qty-pending">({{ displayQty(row.UnReviewedCpltBadQty) }})</span>
-            </span>
-            <span v-else>{{ displayQty(row.CpltBadQty) }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormatHM" width="150px" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormatHM" width="150px" header-align="center" align="left">
         </el-table-column>
 
-        <el-table-column :label="$t('UI.工单类型')" prop="WorkOrderTypeName" width="100px" header-align="center" align="left">
-          <template #default="{row}">
-            {{getWorkOrderType(row)}}
-          </template>
-          <!-- <template #header>
-            <el-popover class="box-item" title="" content="" placement="bottom">
-              <template #reference>
-                <span :class="searchData2.WorkOrderType?'search-header search-header-1':'search-header'">
-                  {{ $t('UI.工单类型') }}
-                  <span class="s-icon-shaixuan s-iconfont"></span>
-                </span>
-              </template>
-              <div class="t-search-out1" style="width:130px">
-                <newOption v-model="searchData2.WorkOrderType" :placeholder="$t('UI.工单类型')" :optionData="WorkOrderTypeList" value="EnumValue" label="DisplayName" @changeSelect="changeSelectWorkOrderType"></newOption>
-              </div>
-            </el-popover>
-          </template> -->
-        </el-table-column>
-        <!-- <el-table-column prop="ProcessSegmentName" :label="$t('UI.工序')" width="80" v-if="$store.state.EnterpriseCode=='QianHong'">
-        </el-table-column> -->
-
-        <el-table-column prop="" :label="item.WorkOrderPropName" v-for="(item,index) in tableProps" :key="index" width="100px" header-align="center" align="left">
+        <el-table-column prop="" :label="item.WorkOrderPropName" v-for="(item,index) in tableProps" :key="'prop-' + index" width="100px" header-align="center" align="left">
           <template #default="{row}">
             {{ getPropValue(row,item) }}
           </template>
         </el-table-column>
 
-        <el-table-column prop="CreatedByName" :label="$t('UI.排产人')" width="100" header-align="center" align="left">
-        </el-table-column>
-        <el-table-column prop="CreatedAt" :label="$t('UI.排产时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left">
-        </el-table-column>
-
-        <!-- <el-table-column prop="AuditUserName" :label="$t('UI.审核人')">
-        </el-table-column>
-        <el-table-column prop="AuditDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="140px">
-        </el-table-column> -->
         <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
@@ -250,9 +154,7 @@
 
     <el-dialog class="dialog-large" :append-to-body="true" :title="cpltListTitle" v-model="cpltListVisible" :close-on-click-modal="false">
       <el-table :data="cpltListData" border header-cell-class-name="table-header" v-loading="cpltListLoading" max-height="400">
-        <el-table-column :label="$t('UI.序号')">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
+
         <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM">
         </el-table-column>
         <el-table-column :label="$t('UI.状态')" width="90">
@@ -360,6 +262,16 @@
 </template>
 
 <script>
+import { DEFAULT_COLUMNS } from '@/config/uiTable/workOrder'
+import {
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+
 export default {
   name: '',
   data() {
@@ -467,6 +379,10 @@ export default {
       type: Boolean,
       default: false,
     },
+    columns: {
+      type: Array,
+      default: null,
+    },
   },
   created() { },
   computed: {
@@ -476,10 +392,29 @@ export default {
       }
       return this.$store.state.maxTableHeight;
     },
+    displayColumns() {
+      let cols
+      if (this.columns && this.columns.length) {
+        cols = this.columns
+      } else {
+        const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+        cols = sortForTable(defaults.filter(c => c.IsVisible !== false))
+      }
+      if (this.embedMode) {
+        cols = cols.filter(c => c.ColumnCode !== 'MfgOrderNo')
+      }
+      return cols
+    },
   },
   mounted() {
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
     onExpandChange(row, expandedRows) {
       if (!this.showCpltExpand) return
       this.expandRowKeys = expandedRows.map(r => r.WorkOrderId)

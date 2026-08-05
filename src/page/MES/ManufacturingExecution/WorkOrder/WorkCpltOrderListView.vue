@@ -13,31 +13,27 @@
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="45" :selectable="row => !row.ReviewedBy" />
-        <el-table-column :label="$t('UI.序号')" width="55" header-align="center">
-          <template #default="{$index}">{{ $index + 1 }}</template>
-        </el-table-column>
-        <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" width="165" header-align="center" align="left" show-overflow-tooltip />
-        <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="165" header-align="center" align="left" show-overflow-tooltip />
-        <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="140" header-align="center" align="left" show-overflow-tooltip />
-        <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="200" header-align="center" align="left" />
-        <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="120" header-align="center" align="left" show-overflow-tooltip />
-        <el-table-column prop="WorkCpltOrderDate" :label="$t('UI.报工日期')" :formatter="DateTimeFormat" width="110" header-align="center" align="left" />
-        <el-table-column prop="Qty" :label="$t('UI.合格数量')" width="90" header-align="center" align="right">
-          <template #default="{ row }">{{ displayQty(row.Qty) }}</template>
-        </el-table-column>
-        <el-table-column prop="BadQty" :label="$t('UI.不合格数量')" width="100" header-align="center" align="right">
-          <template #default="{ row }">{{ displayQty(row.BadQty) }}</template>
-        </el-table-column>
-        <el-table-column :label="$t('UI.状态')" width="90" header-align="center" align="left">
+
+        <el-table-column
+          v-for="col in displayColumns"
+          :key="col.ColumnCode"
+          :prop="col.ColumnCode"
+          :label="col.ColumnDisplayName"
+          :min-width="widthToMinPx(col.ColumnWidth)"
+          :align="alignToEl(col.AlignMode)"
+          header-align="center"
+          :fixed="freezeToEl(col.FreezeMode) || undefined"
+        >
           <template #default="{ row }">
-            <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
-            <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+            <template v-if="col.cellType === 'reviewStatus'">
+              <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+              <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
+            </template>
+            <span v-else-if="col.cellType === 'number'">{{ displayQty(row[col.ColumnCode]) }}</span>
+            <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="CreatedByName" :label="$t('UI.报工人')" width="100" header-align="center" align="left" />
-        <el-table-column prop="CreatedAt" :label="$t('UI.报工时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
-        <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" header-align="center" align="left" />
-        <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" header-align="center" align="left" />
+
         <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
           <template #default="{ row, $index }">
             <el-tooltip placement="left" effect="light">
@@ -129,6 +125,16 @@
 </template>
 
 <script>
+import { DEFAULT_COLUMNS } from '@/config/uiTable/workCpltOrder'
+import {
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+
 export default {
   name: 'WorkCpltOrderListView',
   props: {
@@ -143,6 +149,10 @@ export default {
     tableMaxHeight: {
       type: Number,
       default: 0,
+    },
+    columns: {
+      type: Array,
+      default: null,
     },
   },
   data() {
@@ -182,8 +192,21 @@ export default {
       }
       return this.$store.state.maxTableHeight
     },
+    displayColumns() {
+      if (this.columns && this.columns.length) {
+        return this.columns
+      }
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      return sortForTable(defaults.filter(c => c.IsVisible !== false))
+    },
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
     displayQty(qty) {
       if (qty === null || qty === undefined || qty === '') return 0
       const num = Number(qty)

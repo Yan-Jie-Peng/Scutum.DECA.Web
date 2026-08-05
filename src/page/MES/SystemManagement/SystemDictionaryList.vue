@@ -12,8 +12,7 @@
     </div>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
       <el-table :height="$store.state.maxTableHeight" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-        <el-table-column type="index" :label="$t('UI.序号')" width="50px">
-        </el-table-column>
+
         <el-table-column prop="SystemDictionaryIndexId" :label="$t('UI.系统字典分类')">
           <template #default={row}>{{getIndex(row)}}</template>
         </el-table-column>

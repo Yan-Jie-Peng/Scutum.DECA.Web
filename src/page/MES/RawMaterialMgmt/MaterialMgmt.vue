@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.原料管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.原料管理')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="statusList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
@@ -34,9 +34,7 @@
                       <el-button class="add-action-btn" @click="handleAddReceive(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
                     </div>
                     <el-table :data="detailData.receive.list" border size="small" v-loading="detailData.receive.loading" max-height="320">
-                      <el-table-column :label="$t('UI.序号')" width="55">
-                        <template #default="{$index}">{{ $index + 1 }}</template>
-                      </el-table-column>
+
                       <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
                       <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
@@ -64,9 +62,7 @@
                       <el-button class="add-action-btn" @click="handleAddConsume(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
                     </div>
                     <el-table :data="detailData.consume.list" border size="small" v-loading="detailData.consume.loading" max-height="320">
-                      <el-table-column :label="$t('UI.序号')" width="55">
-                        <template #default="{$index}">{{ $index + 1 }}</template>
-                      </el-table-column>
+
                       <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
                       <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
@@ -97,9 +93,7 @@
                       <el-button class="add-action-btn" @click="handleAddReturn(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
                     </div>
                     <el-table :data="detailData.return.list" border size="small" v-loading="detailData.return.loading" max-height="320">
-                      <el-table-column :label="$t('UI.序号')" width="55">
-                        <template #default="{$index}">{{ $index + 1 }}</template>
-                      </el-table-column>
+
                       <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
                       <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
@@ -126,35 +120,38 @@
               </div>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165" />
-          <el-table-column :label="$t('UI.ERP状态')" prop="ErpStatus" width="100">
+
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
             <template #default="{ row }">
-              <el-tag v-if="getErpStatusText(row.ErpStatus)" type="info" disable-transitions class="erp-status-tag">
+              <el-tag
+                v-if="col.cellType === 'erpStatus'"
+                v-show="getErpStatusText(row.ErpStatus)"
+                type="info"
+                disable-transitions
+                class="erp-status-tag"
+              >
                 {{ getErpStatusText(row.ErpStatus) }}
               </el-tag>
+              <template v-else-if="col.cellType === 'mfgOrderStatus'">
+                <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
+                <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
+                <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
+                <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
+                <div v-show="row.MfgOrderStatus=='310'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
+                <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
+              </template>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.订单日期')" prop="MfgOrderDate" :formatter="DateTimeFormat" width="100" />
-          <el-table-column :label="$t('UI.订单状态')" prop="MfgOrderStatus" width="80">
-            <template #default="{row}">
-              <div v-show="row.MfgOrderStatus=='100'" class="tag-status tag-status-orange">{{ $t('UI.创建') }}</div>
-              <div v-show="row.MfgOrderStatus=='200'" class="tag-status tag-status-yellow">{{ $t('UI.下达') }}</div>
-              <div v-show="row.MfgOrderStatus=='210'" class="tag-status tag-status-green">{{ $t('UI.进行') }}</div>
-              <div v-show="row.MfgOrderStatus=='300'" class="tag-status tag-status-blue">{{ $t('UI.状态完工') }}</div>
-              <div v-show="row.MfgOrderStatus=='310'" class="tag-status tag-status-teal">{{ $t('UI.入库') }}</div>
-              <div v-show="row.MfgOrderStatus=='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" />
-          <el-table-column :label="$t('UI.产品名称')" prop="ProductName" />
-          <el-table-column :label="$t('UI.规格型号')" prop="ProductModelNo" />
-          <el-table-column :label="$t('UI.数量')" prop="Qty" width="80" />
-          <el-table-column :label="$t('UI.单位')" prop="ProductUnitName" width="80" />
-          <el-table-column :label="$t('UI.计划开始时间')" prop="PlanStartAt" :formatter="DateTimeFormat" width="120" />
-          <el-table-column :label="$t('UI.计划结束时间')" prop="PlanEndAt" :formatter="DateTimeFormat" width="120" />
         </el-table>
       </div>
 
@@ -286,14 +283,40 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/materialMgmt'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'MaterialMgmt',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'WOM.MaterialMgmt.',
       activeAreaId: '',
       statusList: ['200', '210'],
@@ -357,12 +380,47 @@ export default {
       return this.$store.state.maxTableHeight - offset;
     },
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getErpOrderStatusList();
     this.getConsumptionModeList();
     this.getAreaList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getErpOrderStatusList() {
       this.$http.post('/api/OrderMgmt/GetErpOrderStatusList', JSON.stringify({})).then(res => {
         if (res.status == 200) {

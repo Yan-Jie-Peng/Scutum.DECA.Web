@@ -17,9 +17,7 @@
       </div>
       <div class="table-main" :style="{ height: isComponent?$store.state.maxTableHeight - 40+'px':$store.state.maxTableHeight + 'px' }">
         <el-table :height="isComponent?$store.state.maxTableHeight - 40:$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="OrderNO" :label="$t('UI.维保计划单号')">
           </el-table-column>
           <el-table-column prop="OrderDate" :formatter="DateTimeFormat" :label="$t('UI.维保计划日期')">

@@ -213,7 +213,7 @@
                     {{ order.MfgOrderNo || '-' }} ({{ $t('UI.挂起') }})
                   </template>
                   <template v-else>
-                    {{ $t('UI.订单号') }}: {{ order.MfgOrderNo }}
+                  {{ order.MfgOrderNo }}
                   </template>
                 </div>
                 <div class="card-body">

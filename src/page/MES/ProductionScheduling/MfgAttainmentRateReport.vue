@@ -43,9 +43,7 @@
 
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
         <el-table :height="tableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"

@@ -37,9 +37,7 @@
           header-cell-class-name="table-header"
           v-loading="loading"
         >
-          <el-table-column :label="$t('UI.序号')" width="60">
-            <template #default="{ $index }">{{ $index + 1 }}</template>
-          </el-table-column>
+
           <el-table-column prop="IndicatorCode" :label="$t('UI.指标编码')" min-width="110" />
           <el-table-column prop="IndicatorName" :label="$t('UI.指标名称')" min-width="120" />
           <el-table-column prop="IndicatorVersion" :label="$t('UI.版本')" width="90" />

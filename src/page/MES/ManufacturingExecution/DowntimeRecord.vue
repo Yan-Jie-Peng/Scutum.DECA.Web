@@ -4,11 +4,13 @@
       <SearchToolbar
         :title="$t('UI.停线记录')"
         v-model:quickValue="searchData.QuickKeyword"
+        :showColumnSetting="true"
         @apply="handleFilterApply"
         @reset="resetSearch"
         @quick-blur="handleQuickBlurSearch"
         @quick-apply="refreshSearch"
         @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
       >
         <template #filters>
           <!-- <div class="t-search-out1" style="width:140px">
@@ -58,67 +60,30 @@
           v-loading="loading"
         >
           <el-table-column
-            prop="WorkCenterName"
-            :label="$t('UI.生产中心')"
-         
-            show-overflow-tooltip
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
             header-align="center"
-            align="left"
-          />
-          <el-table-column :label="$t('UI.状态')" width="100" header-align="center" align="left">
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
             <template #default="{ row }">
-              <div
-                class="tag-status"
-                :class="row.ClosedBy == null ? 'tag-status-downtime-open' : 'tag-status-gray'"
-              >
-                {{ row.ClosedBy == null ? $t('UI.停线中') : $t('UI.已结束') }}
-              </div>
+              <template v-if="col.cellType === 'downtimeStatus'">
+                <div
+                  class="tag-status"
+                  :class="row.ClosedBy == null ? 'tag-status-downtime-open' : 'tag-status-gray'"
+                >
+                  {{ row.ClosedBy == null ? $t('UI.停线中') : $t('UI.已结束') }}
+                </div>
+              </template>
+              <span v-else-if="col.cellType === 'isScheduled'">
+                {{ row.IsScheduled ? $t('UI.计划内') : $t('UI.计划外') }}
+              </span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column
-            prop="BeginAt"
-            :label="$t('UI.开始停线时间')"
-          
-            :formatter="DateTimeFormatHM"
-            header-align="center"
-            align="left"
-          />
-          <el-table-column
-            prop="CreateUserName"
-            :label="$t('UI.开始停线人')"
-          
-            show-overflow-tooltip
-            header-align="center"
-            align="left"
-          />
-          <el-table-column :label="$t('UI.计划内/外')" width="100" header-align="center" align="left">
-            <template #default="{ row }">
-              {{ row.IsScheduled ? $t('UI.计划内') : $t('UI.计划外') }}
-            </template>
-          </el-table-column>
-          <el-table-column
-            prop="DowntimeReason"
-            :label="$t('UI.停线原因')"
-          
-            show-overflow-tooltip
-            header-align="center"
-            align="left"
-          />
-          <el-table-column
-            prop="EndAt"
-            :label="$t('UI.结束停线时间')"
-           
-            :formatter="DateTimeFormatHM"
-            header-align="center"
-            align="left"
-          />
-          <el-table-column
-            prop="CloseUserName"
-            :label="$t('UI.结束停线人')"
-         
-            header-align="center"
-            align="left"
-          />
           <el-table-column :label="$t('UI.操作')" fixed="right" width="60" header-align="center" align="center">
             <template #default="{ row }">
               <el-tooltip placement="left" effect="light">
@@ -264,15 +229,40 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/downtimeRcd'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: 'DowntimeRecord',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'WOM.LineStopRecord.',
       loading: false,
       edit_loading: false,
@@ -315,6 +305,7 @@ export default {
     },
   },
   async mounted() {
+    await this.loadColumns()
     await Promise.all([this.initAreaList(), this.initWorkCenterList()])
     if (this.AreaList.length > 0) {
       this.activeAreaId = String(this.AreaList[0].AreaId)
@@ -322,6 +313,40 @@ export default {
     this.getData()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     initAreaList() {
       return new Promise((resolve) => {
         const sortFilter = {

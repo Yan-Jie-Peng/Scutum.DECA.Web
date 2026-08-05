@@ -28,9 +28,7 @@
         <div>
           <div class="table-main" :style="{ height: $store.state.maxTableHeight-30 +'px' ,'margin-top':0,'border-bottom':'1px solid #e5e8ed'}">
             <el-table :data="tableData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight-30" :row-style="rowStyle" @row-click="ClickItem" v-loading="loading">
-              <el-table-column :label="$t('UI.序号')">
-                <template #default="{$index}">{{ $index + 1 }}</template>
-              </el-table-column>
+
               <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')">
               </el-table-column>
               <el-table-column prop="EqName" :label="$t('UI.设备名称')">
@@ -56,9 +54,7 @@
           <div style="width:100%;height:100%">
             <div class="table-main" :style="{ height: $store.state.maxTableHeight/2-20 +'px' ,'margin-top':0}">
               <el-table :data="rightData" border :empty-text="$t('UI.没有数据')" :height=" $store.state.maxTableHeight/2-20" show-summary :summary-method="getSum">
-                <el-table-column :label="$t('UI.序号')">
-                  <template #default="{$index}">{{ $index + 1 }}</template>
-                </el-table-column>
+
                 <el-table-column prop="Day" :label="$t('UI.日期')" :formatter="DateTimeFormat">
                 </el-table-column>
                 <el-table-column prop="Qty" :label="$t('UI.数量')">

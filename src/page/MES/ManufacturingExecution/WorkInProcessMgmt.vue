@@ -3,9 +3,11 @@
     <div class="container">
       <SearchToolbar
         :title="$t('UI.在制品管理')"
+        :showColumnSetting="true"
         @apply="handleFilterApply"
         @reset="handleFilterApply"
         @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
       >
         <template #filters>
           <div class="t-search-out1">
@@ -53,45 +55,64 @@
           header-cell-class-name="table-header"
           v-loading="loading"
         >
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{ $index }">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column prop="WorkOrderNo" :label="$t('UI.工单号')" width="160" show-overflow-tooltip />
-          <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" width="160" show-overflow-tooltip />
-          <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" width="140" show-overflow-tooltip />
-          <el-table-column prop="OperationName" :label="$t('UI.工序')" width="100" show-overflow-tooltip />
-          <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="220" />
-          <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="220" />
-          <el-table-column prop="WorkOrderStatus" :label="$t('UI.工单状态')" width="90">
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
             <template #default="{ row }">
-              <div v-show="row.WorkOrderStatus == '100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
-              <div v-show="row.WorkOrderStatus == '200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
-              <div v-show="row.WorkOrderStatus == '210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
-              <div v-show="row.WorkOrderStatus == '220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
-              <div v-show="row.WorkOrderStatus == '400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+              <template v-if="col.cellType === 'workOrderStatus'">
+                <div v-show="row.WorkOrderStatus == '100'" class="tag-status tag-status-orange">{{ $t('UI.等待中') }}</div>
+                <div v-show="row.WorkOrderStatus == '200'" class="tag-status tag-status-purple">{{ $t('UI.待生产') }}</div>
+                <div v-show="row.WorkOrderStatus == '210'" class="tag-status tag-status-green">{{ $t('UI.进行中') }}</div>
+                <div v-show="row.WorkOrderStatus == '220'" class="tag-status tag-status-yellow">{{ $t('UI.已挂起') }}</div>
+                <div v-show="row.WorkOrderStatus == '400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+              </template>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
-          </el-table-column>
-          <el-table-column prop="PlanQty" :label="$t('UI.计划数量')" width="90" />
-          <el-table-column prop="ReportedQty" :label="$t('UI.报工数量')" width="90" />
-          <el-table-column prop="BadQty" :label="$t('UI.不良数量')" width="90" />
-          <el-table-column prop="ProductionWipQty" :label="$t('UI.在制品数量')" width="100" />
-          <el-table-column prop="PlanStartAt" :label="$t('UI.计划开始时间')" width="150">
-            <template #default="{ row }">{{ formatDateTime(row.PlanStartAt) }}</template>
-          </el-table-column>
-          <el-table-column prop="LastReportAt" :label="$t('UI.最后报工时间')" width="150">
-            <template #default="{ row }">{{ formatDateTime(row.LastReportAt) }}</template>
           </el-table-column>
         </el-table>
       </div>
     </div>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/workInProcessMgmt'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'WorkInProcessMgmt',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       activeAreaId: '',
       AreaList: [],
       sourceList: [],
@@ -117,10 +138,45 @@ export default {
       return this.filterWipList(this.sourceList);
     },
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getAreaList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     formatDateTime(val) {
       if (!val) return '';
       return this.$moment(val).format('YYYY-MM-DD HH:mm:ss');

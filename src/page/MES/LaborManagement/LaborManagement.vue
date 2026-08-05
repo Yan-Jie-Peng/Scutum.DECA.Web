@@ -1,7 +1,17 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.人员管理')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar
+        :title="$t('UI.人员管理')"
+        v-model:quickValue="searchData.QuickKeyword"
+        :showColumnSetting="true"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @quick-blur="handleQuickBlurSearch"
+        @quick-apply="refreshSearch"
+        @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
+      >
         <template #filters>
           <div class="t-search-out1">
             <el-date-picker v-model="searchData.DataRangeList" type="daterange" range-separator="至" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
@@ -24,57 +34,39 @@
 
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
         <el-table :height="tableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column :label="$t('UI.序号')" width="55">
-            <template #default="{$index}">{{ $index + 1 }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.排班日期')">
-            <template #default="{row}">{{ formatDateTime(pickRow(row, 'ScheduleDate', 'scheduleDate'), 'YYYY-MM-DD') }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.班次')">
-            <template #default="{row}">{{ displayText(pickRow(row, 'WorkShiftName', 'workShiftName')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.班组')">
-            <template #default="{row}">{{ displayText(pickRow(row, 'WorkGroupName', 'workGroupName')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.人员数量')" width="90" align="right">
-            <template #default="{row}">{{ displayText(pickRow(row, 'LaborCount', 'laborCount')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.状态')">
-            <template #default="{row}">
-              <div v-show="getShiftRunStatus(row) === 0" class="tag-status tag-status-orange">{{ getShiftRunStatusName(row) }}</div>
-              <div v-show="getShiftRunStatus(row) === 100" class="tag-status tag-status-green">{{ getShiftRunStatusName(row) }}</div>
-              <div v-show="getShiftRunStatus(row) === 200" class="tag-status tag-status-blue">{{ getShiftRunStatusName(row) }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.开班') + $t('UI.线长')">
-            <template #default="{row}">{{ displayText(pickRow(row, 'StartLeaderUserName', 'startLeaderUserName')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.开班时间')" width="180">
-            <template #default="{row}">
-              <template v-if="!isNotStarted(row)">
-                <span v-if="isStartTimeClickable(row)" class="time-link" @click="viewStartRecord(row)">{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
-                <span v-else>{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
+
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <template v-if="col.cellType === 'shiftRunStatus'">
+                <div v-show="getShiftRunStatus(row) === 0" class="tag-status tag-status-orange">{{ getShiftRunStatusName(row) }}</div>
+                <div v-show="getShiftRunStatus(row) === 100" class="tag-status tag-status-green">{{ getShiftRunStatusName(row) }}</div>
+                <div v-show="getShiftRunStatus(row) === 200" class="tag-status tag-status-blue">{{ getShiftRunStatusName(row) }}</div>
               </template>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.结班') + $t('UI.线长')">
-            <template #default="{row}">{{ displayText(pickRow(row, 'EndLeaderUserName', 'endLeaderUserName')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.结班时间')" width="180">
-            <template #default="{row}">
-              <template v-if="isEnded(row)">
-                <span v-if="isEndTimeClickable(row)" class="time-link" @click="viewEndRecord(row)">{{ formatDateTime(pickRow(row, 'EndAt', 'endAt')) }}</span>
-                <span v-else>{{ formatDateTime(pickRow(row, 'EndAt', 'endAt')) }}</span>
+              <template v-else-if="col.cellType === 'startAtLink'">
+                <template v-if="!isNotStarted(row)">
+                  <span v-if="isStartTimeClickable(row)" class="time-link" @click="viewStartRecord(row)">{{ formatDateTime(row.StartAt) }}</span>
+                  <span v-else>{{ formatDateTime(row.StartAt) }}</span>
+                </template>
               </template>
+              <template v-else-if="col.cellType === 'endAtLink'">
+                <template v-if="isEnded(row)">
+                  <span v-if="isEndTimeClickable(row)" class="time-link" @click="viewEndRecord(row)">{{ formatDateTime(row.EndAt) }}</span>
+                  <span v-else>{{ formatDateTime(row.EndAt) }}</span>
+                </template>
+              </template>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.创建人')">
-            <template #default="{row}">{{ displayText(pickRow(row, 'CreatedByUserName', 'createdByUserName')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.创建时间')" width="180">
-            <template #default="{row}">{{ formatDateTime(pickRow(row, 'CreatedAt', 'createdAt')) }}</template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="60">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" header-align="center" width="60">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -267,14 +259,40 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/lineShiftSchedule'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'PersonnelMgmt',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'WOM.LaborManagement.',
       activeAreaId: '',
       schedule_loading: false,
@@ -359,7 +377,8 @@ export default {
       return this.$store.state.maxTableHeight - offset;
     },
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getShiftRunStatusList();
     this.getAreaList();
     this.getWorkShiftList();
@@ -367,6 +386,42 @@ export default {
     this.getUserList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment);
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this));
+      this.allColumns = mergeColumns(defaults, dbCols || []);
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false));
+    },
+    async loadColumns() {
+      this.applyColumnConfig([]);
+      this.hasDbConfig = false;
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE);
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE);
+          this.hasDbConfig = canReset;
+          this.applyColumnConfig(columns);
+        }
+      } catch (_e) {
+        // 接口失败时使用前端默认列
+      }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns);
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false;
+        this.applyColumnConfig([]);
+        return;
+      }
+      await this.loadColumns();
+    },
     pickRow(row, pascalKey, camelKey) {
       if (!row) return undefined;
       if (row[pascalKey] !== undefined && row[pascalKey] !== null && row[pascalKey] !== '') {

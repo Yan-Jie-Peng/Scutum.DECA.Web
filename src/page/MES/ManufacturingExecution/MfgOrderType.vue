@@ -23,9 +23,7 @@
         </div>
         <div style="width:calc(100% - 215px);padding-left:15px" v-if="false">
           <el-table height="400" :data="MfgOrderPropTmpl" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-            <el-table-column :label="$t('UI.序号')" width="80">
-              <template #default="{$index}">{{ $index + 1 }}</template>
-            </el-table-column>
+
             <el-table-column prop="PropName" :label="$t('UI.属性名称')">
             </el-table-column>
             <el-table-column prop="DataSrcType" :label="$t('UI.数据源类型')">
