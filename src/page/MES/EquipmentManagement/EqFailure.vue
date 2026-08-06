@@ -4,9 +4,11 @@
       <SearchToolbar
         :title="$t('UI.故障档案')"
         :showQuick="false"
+        :showColumnSetting="true"
         @apply="handleFilterApply"
         @reset="resetSearch"
         @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
       >
         <template #filters>
           <div class="t-search-out1">
@@ -27,12 +29,22 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="EqClassName" :label="$t('UI.设备分类')"></el-table-column>
-          <el-table-column prop="EqFailureCode" :label="$t('UI.故障编码')"></el-table-column>
-          <el-table-column prop="EqFailureName" :label="$t('UI.故障名称')"></el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.备注')"></el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span v-if="col.cellType === 'eqFailureSeverity'">{{ getSeverityText(row.EqFailureSeverity) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
                 <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
@@ -77,17 +89,42 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqFailure'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 const MM = '/api/MaintMgmt'
 
 export default {
   name: "EquipmentFailure",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'EQP.EqFailure.',
       eqClassList: [],
       severityList: [],
@@ -114,12 +151,52 @@ export default {
       formData: {}
     };
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
     this.loadEqClassList();
     this.loadSeverityList();
     this.getData();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
+    getSeverityText(val) {
+      if (val === '' || val == null) return ''
+      const item = this.severityList.find(x => String(x.EnumValue) === String(val))
+      return item ? item.DisplayName : val
+    },
     loadEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {

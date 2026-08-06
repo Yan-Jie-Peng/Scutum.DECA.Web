@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div>
-      <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
             <el-input v-model="searchData.AlarmSourceName" :placeholder="$t('UI.报警来源名称')" clearable />
@@ -19,34 +19,27 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
         <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <!-- <el-table-column prop="AlarmSourceType" label="报警来源名称" >
-            <template #default="scope">
-              {{getAlarmSourceType(scope.row)}}
-            </template>
-          </el-table-column> -->
-          <el-table-column prop="AlarmSourceName" :label="$t('UI.报警来源名称')">
-          </el-table-column>
-          <el-table-column prop="AlarmType" :label="$t('UI.报警方式')">
-            <template #default="scope">
-              {{getAlarmType(scope.row)}}
-            </template>
-          </el-table-column>
-          <el-table-column prop="ParamSourceName" :label="$t('UI.参数源名称')">
-          </el-table-column>
-          <el-table-column prop="ParamName" :label="$t('UI.参数名称')">
-          </el-table-column>
-          <el-table-column prop="TotalCount" :label="$t('UI.累计报警次数')">
-          </el-table-column>
-          <el-table-column prop="TotalDuration" :label="$t('UI.累计报警时长')">
-            <template #default="scope">
-              {{getTime(scope.row)}}
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span v-if="col.cellType === 'alarmType'">{{ getAlarmType(row) }}</span>
+              <span v-else-if="col.cellType === 'alarmDuration'">{{ getTime(row) }}</span>
+              <span v-else-if="col.cellType === 'paramSource'">{{ getParamSourceText(row.ParamSource) }}</span>
+              <span v-else-if="col.cellType === 'compareMethod'">{{ getCompareMethodText(row.CompareMethod) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="150" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" align="center" header-align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
-                <!-- <el-button text @click="handleShow($index, row)" class="table-btn"  >{{ $t("UI.查看") }}</el-button> -->
                 <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
                 <el-button text @click="handleDelete($index, row)" class="table-del table-btn" :disabled="DisabledBtn(suffix+'Delete')">{{ $t("UI.删除") }}</el-button>
               </div>
@@ -295,13 +288,46 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import {
+  UI_TABLE_CODE as PARAM_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as PARAM_DEFAULT_COLUMNS,
+} from '@/config/uiTable/paramAlarmSetting'
+import {
+  UI_TABLE_CODE as ANDON_UI_TABLE_CODE,
+  DEFAULT_COLUMNS as ANDON_DEFAULT_COLUMNS,
+} from '@/config/uiTable/andonAlarmSetting'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "Alarm",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE: PARAM_UI_TABLE_CODE,
+      DEFAULT_COLUMNS: PARAM_DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'ALM.Alarm.',
       loadingERPSync: false,
       importVisible: false,
@@ -376,7 +402,9 @@ export default {
   },
   props: ["AlarmSourceName", "AlarmSourceType", "AlarmSourceList"],
   created() { },
-  mounted() {
+  async mounted() {
+    this.resolveTableConfig()
+    await this.loadColumns()
     this.InitData();
     this.getEq();
     // this.getMeter();
@@ -384,6 +412,57 @@ export default {
     this.getAndonTypeList()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    resolveTableConfig() {
+      if (String(this.AlarmSourceType) === '1020') {
+        this.UI_TABLE_CODE = ANDON_UI_TABLE_CODE
+        this.DEFAULT_COLUMNS = ANDON_DEFAULT_COLUMNS
+      } else {
+        this.UI_TABLE_CODE = PARAM_UI_TABLE_CODE
+        this.DEFAULT_COLUMNS = PARAM_DEFAULT_COLUMNS
+      }
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(this.DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(this.UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, this.UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
+    getParamSourceText(val) {
+      const item = this.ParamSourceList.find(a => String(a.Key) === String(val))
+      return item ? item.Description : (val ?? '')
+    },
+    getCompareMethodText(val) {
+      const item = this.AllCompareMethodList.find(a => String(a.Key) === String(val))
+      return item ? item.Description : (val ?? '')
+    },
     changeParam() {
       if (this.formData.AlarmSourceType != 1020) { //非安灯报警设置
         this.getTagValueType(list[0].TagId)

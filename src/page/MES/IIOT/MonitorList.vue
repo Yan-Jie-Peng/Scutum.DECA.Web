@@ -1,6 +1,6 @@
 <template>
   <div v-dialogDrag style="height:100%">
-    <SearchToolbar :title="$t('UI.点位列表')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+    <SearchToolbar :title="$t('UI.点位列表')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
       <template #filters>
         <div class="t-search-out1">
           <el-input v-model="searchData.TagName" :placeholder="$t('UI.点位名称')" clearable />
@@ -12,33 +12,29 @@
     </SearchToolbar>
     <div class="table-main" :style="{ height: $store.state.maxTableHeight + 48 + 'px' }">
       <el-table :height="$store.state.maxTableHeight + 48" :data="PointList2" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loadingTable">
-
-        <el-table-column prop="TagFullName" :label="$t('UI.点位名称')" width="400"> </el-table-column>
-        <el-table-column prop="ValueType" :label="$t('UI.数据类型')">
-          <template #default="{row}">
-            {{ getValueType(row.ValueType) }}
+        <el-table-column
+          v-for="col in columns"
+          :key="col.ColumnCode"
+          :prop="col.ColumnCode"
+          :label="col.ColumnDisplayName"
+          :min-width="widthToMinPx(col.ColumnWidth)"
+          :align="alignToEl(col.AlignMode)"
+          header-align="center"
+          :fixed="freezeToEl(col.FreezeMode) || undefined"
+        >
+          <template #default="{ row }">
+            <span v-if="col.cellType === 'valueType'">{{ getValueType(row.ValueType) }}</span>
+            <span v-else-if="col.cellType === 'tagType'">{{ getEnumDisplay(TagTypeList, row.TagType) }}</span>
+            <span v-else-if="col.cellType === 'calcMethod'">{{ getEnumDisplay(CalcMethodList, row.CalcMethod) }}</span>
+            <span v-else-if="col.cellType === 'rwType'">{{ getEnumDisplay(RwTypeList, row.RwType) }}</span>
+            <span v-else-if="col.cellType === 'uploadMethod'">{{ getEnumDisplay(UploadMethodList, row.UploadMethod) }}</span>
+            <span v-else-if="col.cellType === 'tagRealtimeValue'">{{ getRealtimeValue(row) }}</span>
+            <span v-else-if="col.cellType === 'tagRealtimeTime'">{{ getRealtimeTime(row) }}</span>
+            <span v-else-if="col.cellType === 'tagRealtimeStatus'">{{ getRealtimeStatus(row) }}</span>
+            <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="TagValue" :label="$t('UI.点位值')">
-          <template #default="{row}">
-            <div>
-              {{  $store.state.allTagValueGoodObj[row.TagFullName]|| $store.state.allTagValueGoodObj[row.TagFullName]==0? $store.state.allTagValueGoodObj[row.TagFullName]:'-' }}
-            </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="" :label="$t('UI.时间')">
-          <template #default="{row}">
-            {{ $store.state.allTagTimeGoodObj[row.TagFullName]&&  $store.state.allTagTimeGoodObj[row.TagFullName]!='-'?$moment( $store.state.allTagTimeGoodObj[row.TagFullName]).format("YYYY-MM-DD HH:mm:ss"):'-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="Status" :label="$t('UI.质量')">
-          <template #default="{row}">
-            {{  $store.state.allTagStatusGoodObj[row.TagFullName]|| $store.state.allTagStatusGoodObj[row.TagFullName]==0? $store.state.allTagStatusGoodObj[row.TagFullName]:'-' }}
-          </template>
-        </el-table-column>
-        <el-table-column prop="Memo" :label="$t('UI.备注')">
-        </el-table-column>
-        <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="100">
+        <el-table-column :label="$t('UI.操作')" fixed="right" align="center" header-align="center" width="100">
           <template #default="{row}">
             <div class="edit-row">
               <el-tooltip effect="dark" :content="$t('UI.趋势')" placement="top">
@@ -69,16 +65,41 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
 let echarts = require('echarts')
-import bus from "@/assets/js/bus"
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/tag'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'IOT.DataMonitor.',
       edit_loading: false,
       importVisible: false,
@@ -101,50 +122,100 @@ export default {
         DataRangeChart: []
       },
       chartData: [],
+      RwTypeList: [],
+      CalcMethodList: [],
+      UploadMethodList: [],
     };
   },
   props: {
     DeviceId: {},
     DeviceTagType: {},
-    // allTagValueGoodObj: {
-    //   type: Object,
-    //   default: function () {
-    //     return {}
-    //   }
-    // },
-    // allTagStatusGoodObj: {
-    //   type: Object,
-    //   default: function () {
-    //     return {}
-    //   }
-    // },
-    // allTagTimeGoodObj: {
-    //   type: Object,
-    //   default: function () {
-    //     return {}
-    //   }
-    // },
     ValueTypeList: {
       type: Array,
       default: function () {
         return []
       }
-    }
+    },
+    TagTypeList: {
+      type: Array,
+      default: function () {
+        return []
+      }
+    },
   },
   created() { },
   computed: {},
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
+    this.loadEnumLists()
     this.InitData();
   },
   watch: {},
   methods: {
-    getValueType(id) {
-      let obj = this.ValueTypeList.find(a => {
-        return a.EnumValue == id
-      })
-      if (obj) {
-        return obj.DisplayName
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
       }
+      await this.loadColumns()
+    },
+    loadEnumLists() {
+      this.$http.post('/api/SystemMgmt/GetRwTypeList').then(res => {
+        if (res.status == 200) this.RwTypeList = res.data || []
+      })
+      this.$http.post('/api/Iot/GetCalcMethodList').then(res => {
+        if (res.status == 200) this.CalcMethodList = res.data || []
+      })
+      this.$http.post('/api/Iot/GetUploadMethodList').then(res => {
+        if (res.status == 200) this.UploadMethodList = res.data || []
+      })
+    },
+    getEnumDisplay(list, id) {
+      if (id === '' || id == null || !list || !list.length) return id ?? ''
+      const obj = list.find(a => String(a.EnumValue) === String(id))
+      return obj ? obj.DisplayName : id
+    },
+    getValueType(id) {
+      return this.getEnumDisplay(this.ValueTypeList, id)
+    },
+    getRealtimeValue(row) {
+      const v = this.$store.state.allTagValueGoodObj[row.TagFullName]
+      return (v || v === 0) ? v : '-'
+    },
+    getRealtimeTime(row) {
+      const t = this.$store.state.allTagTimeGoodObj[row.TagFullName]
+      return (t && t !== '-') ? this.$moment(t).format('YYYY-MM-DD HH:mm:ss') : '-'
+    },
+    getRealtimeStatus(row) {
+      const s = this.$store.state.allTagStatusGoodObj[row.TagFullName]
+      return (s || s === 0) ? s : '-'
     },
     //搜索
     refreshSearch() {
@@ -301,7 +372,7 @@ export default {
                 }
               ]
             };
-            // 使用刚指定的配置项和数据显示图表。
+            // 使用刚设置的配置项和数据显示图表。
             myChart.setOption(option);
             window.addEventListener("resize", function () {
               myChart.resize();

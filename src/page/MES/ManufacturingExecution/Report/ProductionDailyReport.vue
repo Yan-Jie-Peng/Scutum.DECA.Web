@@ -55,21 +55,21 @@
               <i class="scutumfont scutum-qushi"></i>
               <span>{{ $t('UI.近7日OEE趋势') }}</span>
             </div>
-            <div ref="chartOee" class="chart-box"></div>
+            <div id="daily_chart_oee" class="chart-box"></div>
           </div>
           <div class="panel-box">
             <div class="section-title">
               <i class="scutumfont scutum-qushi"></i>
               <span>{{ $t('UI.近7日合格率趋势') }}</span>
             </div>
-            <div ref="chartYield" class="chart-box"></div>
+            <div id="daily_chart_yield" class="chart-box"></div>
           </div>
           <div class="panel-box">
             <div class="section-title">
               <i class="scutumfont scutum-qushi"></i>
               <span>{{ $t('UI.近7日停线时长趋势') }}</span>
             </div>
-            <div ref="chartDowntime" class="chart-box"></div>
+            <div id="daily_chart_downtime" class="chart-box"></div>
           </div>
         </div>
 
@@ -252,10 +252,9 @@ export default {
       setTimeout(() => {
         this.applyMockData()
         this.loading = false
+        // 等 loading 遮罩移除后再渲染，避免挡住鼠标事件
         this.$nextTick(() => {
-          this.renderCharts()
-          // 等 flex 布局完成后再 resize，避免图表高度不准
-          setTimeout(() => this.resizeCharts(), 50)
+          setTimeout(() => this.renderCharts(), 50)
         })
       }, 200)
     },
@@ -346,20 +345,23 @@ export default {
       const unitText = unit === '%' ? '%' : unit === 'min' ? 'min' : ''
       return {
         tooltip: {
-          show: true,
           trigger: 'axis',
-          appendToBody: true,
-          confine: false,
-          extraCssText: 'z-index: 9999;',
           axisPointer: {
-            type: 'line',
-            snap: true,
+            type: 'cross',
+            label: { backgroundColor: '#6a7985' },
+          },
+          formatter(params) {
+            const list = Array.isArray(params) ? params : [params]
+            const item = list[0]
+            if (!item) return ''
+            const val = item.value == null || item.value === '' ? '-' : item.value + unitText
+            return (item.axisValueLabel || item.axisValue || '') + '<br/>' + item.marker + (item.seriesName || seriesName) + '：' + val
           },
         },
-        grid: { left: 40, right: 28, top: 12, bottom: 20 },
+        grid: { left: 40, right: 28, top: 16, bottom: 24 },
         xAxis: {
           type: 'category',
-          data: xData,
+          data: xData || [],
           boundaryGap: false,
           axisLabel: { fontSize: 11 },
         },
@@ -375,23 +377,39 @@ export default {
           {
             name: seriesName,
             type: 'line',
-            data: yData,
+            data: yData || [],
             smooth: true,
             symbol: 'circle',
-            symbolSize: 6,
+            symbolSize: 8,
             showSymbol: true,
-            emphasis: {
-              focus: 'series',
-              itemStyle: {
-                borderWidth: 2,
-                borderColor: '#fff',
-              },
-            },
-            tooltip: {
-              valueFormatter: (value) => (value == null ? '-' : value + unitText),
-            },
+            triggerLineEvent: true,
             lineStyle: { width: 2, color },
             itemStyle: { color },
+            emphasis: {
+              scale: true,
+              focus: 'series',
+              itemStyle: {
+                color,
+                borderColor: '#fff',
+                borderWidth: 2,
+                shadowBlur: 6,
+              },
+              label: {
+                show: true,
+                position: 'top',
+                distance: 6,
+                color: '#303133',
+                fontSize: 12,
+                fontWeight: 600,
+                backgroundColor: 'rgba(255,255,255,0.92)',
+                padding: [2, 6],
+                borderRadius: 2,
+                formatter(p) {
+                  if (p.value == null || p.value === '') return '-'
+                  return p.value + unitText
+                },
+              },
+            },
             areaStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 { offset: 0, color: this.hexToRgba(color, 0.45) },
@@ -402,36 +420,67 @@ export default {
         ],
       }
     },
-    ensureChart(refName, key) {
-      const el = this.$refs[refName]
+    initChart(domId) {
+      const el = document.getElementById(domId)
       if (!el) return null
-      if (this.chartInstances[key]) {
-        this.chartInstances[key].dispose()
-      }
-      this.chartInstances[key] = echarts.init(el)
-      return this.chartInstances[key]
+      const old = echarts.getInstanceByDom(el)
+      if (old) old.dispose()
+      return echarts.init(el)
     },
     renderCharts() {
-      const oeeChart = this.ensureChart('chartOee', 'oee')
-      const yieldChart = this.ensureChart('chartYield', 'yield')
-      const downtimeChart = this.ensureChart('chartDowntime', 'downtime')
-      if (oeeChart) oeeChart.setOption(this.buildLineOption(this.trend.dates, this.trend.oee, '%', '#409eff', this.$t('UI.OEE')))
-      if (yieldChart) yieldChart.setOption(this.buildLineOption(this.trend.dates, this.trend.yieldRate, '%', '#85ce61', this.$t('UI.合格率')))
-      if (downtimeChart) downtimeChart.setOption(this.buildLineOption(this.trend.dates, this.trend.downtime, 'min', '#f9a8c4', this.$t('UI.停机时长')))
-      this.resizeCharts()
+      this.$nextTick(() => {
+        const draw = () => {
+          const oeeEl = document.getElementById('daily_chart_oee')
+          const yieldEl = document.getElementById('daily_chart_yield')
+          const downtimeEl = document.getElementById('daily_chart_downtime')
+          if (!oeeEl || !yieldEl || !downtimeEl) return false
+          if (!oeeEl.clientHeight || !yieldEl.clientHeight || !downtimeEl.clientHeight) return false
+
+          const oeeChart = this.initChart('daily_chart_oee')
+          const yieldChart = this.initChart('daily_chart_yield')
+          const downtimeChart = this.initChart('daily_chart_downtime')
+          if (!oeeChart || !yieldChart || !downtimeChart) return false
+
+          oeeChart.setOption(this.buildLineOption(this.trend.dates, this.trend.oee, '%', '#409eff', this.$t('UI.OEE')))
+          yieldChart.setOption(this.buildLineOption(this.trend.dates, this.trend.yieldRate, '%', '#85ce61', this.$t('UI.合格率')))
+          downtimeChart.setOption(this.buildLineOption(this.trend.dates, this.trend.downtime, 'min', '#f9a8c4', this.$t('UI.停机时长')))
+
+          this.chartInstances = {
+            oee: oeeChart,
+            yield: yieldChart,
+            downtime: downtimeChart,
+          }
+          this.resizeCharts()
+          return true
+        }
+
+        if (draw()) return
+        setTimeout(() => draw(), 100)
+      })
     },
     resizeCharts() {
-      Object.keys(this.chartInstances).forEach(key => {
-        if (this.chartInstances[key]) this.chartInstances[key].resize()
+      Object.keys(this.chartInstances || {}).forEach(key => {
+        const chart = this.chartInstances[key]
+        if (!chart) return
+        try {
+          chart.resize()
+        } catch (_e) {
+          // ignore
+        }
       })
     },
     disposeCharts() {
-      Object.keys(this.chartInstances).forEach(key => {
-        if (this.chartInstances[key]) {
-          this.chartInstances[key].dispose()
-          this.chartInstances[key] = null
-        }
+      ;['daily_chart_oee', 'daily_chart_yield', 'daily_chart_downtime'].forEach(id => {
+        const el = document.getElementById(id)
+        if (!el) return
+        const chart = echarts.getInstanceByDom(el)
+        if (chart) chart.dispose()
       })
+      this.chartInstances = {
+        oee: null,
+        yield: null,
+        downtime: null,
+      }
     },
   },
 }
@@ -565,11 +614,6 @@ export default {
   overflow: hidden;
 }
 
-.col-left {
-  overflow: visible;
-  z-index: 2;
-}
-
 .col-left,
 .col-mid {
   grid-template-rows: 1fr 1fr 1fr;
@@ -593,10 +637,6 @@ export default {
   min-height: 0;
   overflow: hidden;
   box-sizing: border-box;
-}
-
-.col-left .panel-box {
-  overflow: visible;
 }
 
 .section-title {
@@ -623,11 +663,5 @@ export default {
   min-height: 0;
   width: 100%;
   overflow: hidden;
-}
-
-.chart-box {
-  overflow: visible;
-  position: relative;
-  z-index: 1;
 }
 </style>
