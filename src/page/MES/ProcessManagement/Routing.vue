@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.工艺路线')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.工艺路线')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -32,52 +32,28 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="300">
-          </el-table-column>
-          <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="200">
-          </el-table-column>
-          <!-- <el-table-column prop="RoutingCode" :label="$t('UI.编码')">
-          </el-table-column> -->
-          <el-table-column prop="RoutingName" :label="$t('UI.名称')" min-width="200">
-          </el-table-column>
-          <el-table-column prop="RoutingDesignNo" :label="$t('UI.设计编号')" width="90">
-          </el-table-column>
-          <el-table-column prop="RoutingType" :label="$t('UI.类型')" width="160">
-            <template #default="{row}">{{getRoutingType(row)}}</template>
-          </el-table-column>
-          <el-table-column prop="RoutingScope" :label="$t('UI.作用范围')"  width="130">
-            <template #default="{row}">{{getRoutingScope(row)}}</template>
-          </el-table-column>
-          <el-table-column prop="RoutingVersion" :label="$t('UI.版本')" width="90">
-          </el-table-column>
-          <el-table-column prop="RoutingStatus" :label="$t('UI.状态')" width="80">
-            <template #default="{row}">
-              <div :class="'tag-'+row.RoutingStatus" style="display: inline-block;">{{ row.RoutingStatus=='100' ? $t('UI.新建') : row.RoutingStatus=='200' ? $t('UI.审核') : row.RoutingStatus=='300' ? $t('UI.发布') : row.RoutingStatus=='500' ? $t('UI.废止') : '' }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span v-if="col.cellType === 'routingType'">{{ getRoutingType(row) }}</span>
+              <span v-else-if="col.cellType === 'routingScope'">{{ getRoutingScope(row) }}</span>
+              <div
+                v-else-if="col.cellType === 'routingStatus'"
+                :class="'tag-'+row.RoutingStatus"
+                style="display: inline-block;"
+              >{{ row.RoutingStatus=='100' ? $t('UI.新建') : row.RoutingStatus=='200' ? $t('UI.审核') : row.RoutingStatus=='300' ? $t('UI.发布') : row.RoutingStatus=='500' ? $t('UI.废止') : '' }}</div>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="DesignedByName" :label="$t('UI.制单人')" width="90">
-          </el-table-column>
-          <el-table-column prop="DesignedAt" :label="$t('UI.制单时间')" width="150">
-            <template #default="{row}">
-              <span>{{ row.DesignedAt ? $moment(row.DesignedAt).format('YYYY-MM-DD HH:mm') : '' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="90">
-          </el-table-column>
-          <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" width="150">
-            <template #default="{row}">
-              <span>{{ row.ReviewedAt ? $moment(row.ReviewedAt).format('YYYY-MM-DD HH:mm') : '' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="ReleasedByName" :label="$t('UI.发布人')" width="90">
-          </el-table-column>
-          <el-table-column prop="ReleasedAt" :label="$t('UI.发布时间')" width="150">
-            <template #default="{row}">
-              <span>{{ row.ReleasedAt ? $moment(row.ReleasedAt).format('YYYY-MM-DD HH:mm') : '' }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -180,14 +156,40 @@
     </el-dialog>
     <dialogInventory v-model:visible="visibleInventory" @setInventory="
     setInventory" :filters="filters"></dialogInventory>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
 import bus from '@/assets/js/bus'
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/routing'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "Routing",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       filters: [],
       visibleInventory: false,
       loadingInventory: false,
@@ -247,8 +249,8 @@ export default {
     };
   },
   created() { },
-  components: {},
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getData();
     this.getRoutingTypeList()
     this.getRoutingScopeList()
@@ -257,6 +259,40 @@ export default {
     })
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getRoutingType(row) {
       let arr = this.RoutingTypeList.filter(a => { return a.EnumValue == row.RoutingType })
       if (arr.length > 0) {
