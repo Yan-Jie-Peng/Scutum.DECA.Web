@@ -765,6 +765,146 @@ export default {
       }
       return true;
     },
+    isAqlValueFilled(val) {
+      return val !== "" && val != null;
+    },
+    isRowHasAnyInput(row, matrix) {
+      if (!row || !matrix) return false;
+      const hasFilledCell = (matrix.aqlColumns || []).some((col) => this.isCellFilled(row.cells && row.cells[col.key]));
+      return hasFilledCell
+        || (row.LotSizeMin !== "" && row.LotSizeMin != null)
+        || (row.LotSizeMax !== "" && row.LotSizeMax != null)
+        || (row.SampleSize !== "" && row.SampleSize != null);
+    },
+    countRowValidCells(row, matrix) {
+      let validCount = 0;
+      (matrix.aqlColumns || []).forEach((col) => {
+        const cell = row.cells && row.cells[col.key];
+        if (this.isCellFilled(cell) && this.isAqlValueFilled(col.value)) {
+          validCount += 1;
+        }
+      });
+      return validCount;
+    },
+    countColValidCells(col, matrix) {
+      let validCount = 0;
+      (matrix.rows || []).forEach((row) => {
+        const cell = row.cells && row.cells[col.key];
+        if (this.isCellFilled(cell) && this.isAqlValueFilled(col.value)) {
+          validCount += 1;
+        }
+      });
+      return validCount;
+    },
+    hasDetailShell() {
+      const levels = Object.keys(this.detailMatrix || {});
+      for (let i = 0; i < levels.length; i++) {
+        const matrix = this.detailMatrix[levels[i]];
+        if (!matrix) continue;
+        if ((matrix.rows && matrix.rows.length > 0) || (matrix.aqlColumns && matrix.aqlColumns.length > 0)) {
+          return true;
+        }
+      }
+      return false;
+    },
+    // 空行壳：存在完全空白行，且同等级已有其它有输入的行（图3）
+    hasEmptyShellRows() {
+      const levels = Object.keys(this.detailMatrix || {});
+      for (let li = 0; li < levels.length; li++) {
+        const matrix = this.detailMatrix[levels[li]];
+        if (!matrix || !matrix.rows || matrix.rows.length === 0) continue;
+        let hasInputRow = false;
+        let hasEmptyRow = false;
+        matrix.rows.forEach((row) => {
+          if (this.isRowHasAnyInput(row, matrix)) hasInputRow = true;
+          else hasEmptyRow = true;
+        });
+        if (hasInputRow && hasEmptyRow) return true;
+      }
+      return false;
+    },
+    // 未完成 AQL 列：列未填 AQL 值，或已填 AQL 值但整列没有任何有效格（图2）；图1 稀疏填法不算
+    hasIncompleteAqlColumns() {
+      const levels = Object.keys(this.detailMatrix || {});
+      for (let li = 0; li < levels.length; li++) {
+        const matrix = this.detailMatrix[levels[li]];
+        if (!matrix || !matrix.aqlColumns || matrix.aqlColumns.length === 0) continue;
+        const hasAnyValidInLevel = (matrix.rows || []).some((row) => this.countRowValidCells(row, matrix) > 0);
+        for (let ci = 0; ci < matrix.aqlColumns.length; ci++) {
+          const col = matrix.aqlColumns[ci];
+          // 加了列但未填 AQL 值
+          if (!this.isAqlValueFilled(col.value)) return true;
+          // 已填 AQL 值，但整列无有效格，且同等级已有其它有效数据
+          if (hasAnyValidInLevel && this.countColValidCells(col, matrix) === 0) return true;
+        }
+      }
+      return false;
+    },
+    // 残缺行：行有部分输入，但组不出任何有效明细（只填批量等）
+    hasIncompleteDetailRows() {
+      const levels = Object.keys(this.detailMatrix || {});
+      for (let li = 0; li < levels.length; li++) {
+        const matrix = this.detailMatrix[levels[li]];
+        if (!matrix) continue;
+        for (let ri = 0; ri < matrix.rows.length; ri++) {
+          const row = matrix.rows[ri];
+          if (!this.isRowHasAnyInput(row, matrix)) continue;
+          if (this.countRowValidCells(row, matrix) === 0) return true;
+        }
+      }
+      return false;
+    },
+    getEmptyDetailConfirmMsg(details) {
+      const detailCount = (details && details.length) || 0;
+      if (detailCount === 0) {
+        if (this.hasDetailShell()) {
+          return this.$t('UI.抽样方案空壳明细提示');
+        }
+        return this.$t('UI.抽样方案无有效明细提示');
+      }
+      // 图3：空行壳
+      if (this.hasEmptyShellRows()) {
+        return this.$t('UI.抽样方案存在空行提示');
+      }
+      // 图2：未完成 AQL 列
+      if (this.hasIncompleteAqlColumns()) {
+        return this.$t('UI.抽样方案存在未完成AQL列提示');
+      }
+      // 残缺行（有输入但无有效格）
+      if (this.hasIncompleteDetailRows()) {
+        return this.$t('UI.抽样方案存在残缺明细行提示');
+      }
+      // 图1：各行稀疏填不同 AQL 列 —— 不提示
+      return "";
+    },
+    doSaveSamplingPlan(details) {
+      const doc = this;
+      doc.formData.SamplingPlanDetail = details;
+      doc.edit_loading = true;
+      const url = doc.formData.SamplingPlanId
+        ? "/api/QualityMgmt/UpdateSamplingPlan"
+        : "/api/QualityMgmt/CreateSamplingPlan";
+      doc.formData.DesignedBy = this.$store.state.UserId;
+      doc.formData.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss");
+      doc.$http
+        .post(url, JSON.stringify(doc.formData))
+        .then((res) => {
+          doc.edit_loading = false;
+          if (res.status === 200) {
+            doc.$message.success(doc.$t("UI.保存成功"));
+            doc.editVisible = false;
+            if (!doc.formData.SamplingPlanId) {
+              doc.searchData.PageIndex = 1;
+            }
+            doc.getData();
+          } else {
+            doc.$message.error(doc.resMessage(res));
+          }
+        })
+        .catch(() => {
+          doc.edit_loading = false;
+        });
+    },
     saveEdit() {
       const doc = this;
       this.$refs.form.validate((valid) => {
@@ -772,31 +912,19 @@ export default {
         if (this.edit_loading) return;
         if (!doc.validateDetailList()) return;
 
-        doc.formData.SamplingPlanDetail = doc.assembleDetails();
-        this.edit_loading = true;
-        const url = doc.formData.SamplingPlanId
-          ? "/api/QualityMgmt/UpdateSamplingPlan"
-          : "/api/QualityMgmt/CreateSamplingPlan";
-        doc.formData.DesignedBy = this.$store.state.UserId
-        doc.formData.DesignedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
-        doc.$http
-          .post(url, JSON.stringify(doc.formData))
-          .then((res) => {
-            doc.edit_loading = false;
-            if (res.status === 200) {
-              doc.$message.success(doc.$t("UI.保存成功"));
-              doc.editVisible = false;
-              if (!doc.formData.SamplingPlanId) {
-                doc.searchData.PageIndex = 1;
-              }
-              doc.getData();
-            } else {
-              doc.$message.error(doc.resMessage(res));
-            }
-          })
-          .catch(() => {
-            doc.edit_loading = false;
-          });
+        const details = doc.assembleDetails();
+        const confirmMsg = doc.getEmptyDetailConfirmMsg(details);
+        if (confirmMsg) {
+          doc.$confirm(confirmMsg, doc.$t('UI.提示'), {
+            confirmButtonText: doc.$t('UI.确定'),
+            cancelButtonText: doc.$t('UI.取消'),
+            type: 'warning'
+          }).then(() => {
+            doc.doSaveSamplingPlan(details);
+          }).catch(() => {});
+          return;
+        }
+        doc.doSaveSamplingPlan(details);
       });
     },
     deleteRow(index, row) {
