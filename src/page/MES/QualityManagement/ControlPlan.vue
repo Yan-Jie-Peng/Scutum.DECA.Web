@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.控制计划')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.控制计划')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -24,19 +24,27 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="ProductName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="ControlPlanName" :label="$t('UI.控制计划名称')" min-width="140" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="ControlPlanType" :label="$t('UI.控制计划类型')" min-width="120">
-            <template #default="{row}">{{ getEnumText(ControlPlanTypeList, row.ControlPlanType) }}</template>
-          </el-table-column>
-          <el-table-column prop="ControlPlanVersion" :label="$t('UI.控制计划版本')" width="150"></el-table-column>
-          <el-table-column prop="ControlPlanStatus" :label="$t('UI.状态')" width="90">
-            <template #default="{row}">
-              <div :class="getStatusTagClass(row.ControlPlanStatus)" class="tag-status">{{ getEnumText(ControlPlanStatusList, row.ControlPlanStatus) }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="col.cellType === 'controlPlanStatus'"
+                :class="getStatusTagClass(row.ControlPlanStatus)"
+                class="tag-status"
+              >{{ getEnumText(ControlPlanStatusList, row.ControlPlanStatus) }}</div>
+              <span v-else-if="col.cellType === 'controlPlanType'">{{ getEnumText(ControlPlanTypeList, row.ControlPlanType) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -239,10 +247,30 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/controlPlan'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 const IPQC_STAGE = 2000;
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
@@ -251,8 +279,14 @@ const SAMPLING_AQL = 3;
 
 export default {
   name: "ControlPlan",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: "QCM.ControlPlan.",
       IPQC_STAGE,
       InventoryFilters: [
@@ -299,12 +333,47 @@ export default {
       }
     };
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getData();
     this.loadEnumLists();
     this.getDefectList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     // 根据枚举列表获取显示文本
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val);

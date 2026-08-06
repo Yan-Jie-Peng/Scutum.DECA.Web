@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.标准检验规程')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.标准检验规程')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -25,27 +25,30 @@
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="SipType" :label="$t('UI.类型')" min-width="100">
-            <template #default="{row}">{{ getEnumText(SipTypeList, row.SipType) }}</template>
-          </el-table-column>
-          <el-table-column prop="InspType" :label="$t('UI.检验类型')" min-width="100">
-            <template #default="{row}">{{ getEnumText(InspTypeList, row.InspType) }}</template>
-          </el-table-column>
-          <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="140" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="SipStatus" :label="$t('UI.状态')" width="90">
-            <template #default="{row}">
-              <div :class="getStatusTagClass(row.SipStatus)" class="tag-status">{{ getSipStatusText(row.SipStatus) }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="col.cellType === 'sipStatus'"
+                :class="getStatusTagClass(row.SipStatus)"
+                class="tag-status"
+              >{{ getSipStatusText(row.SipStatus) }}</div>
+              <span v-else-if="col.cellType === 'sipType'">{{ getEnumText(SipTypeList, row.SipType) }}</span>
+              <span v-else-if="col.cellType === 'inspType'">{{ getEnumText(InspTypeList, row.InspType) }}</span>
+              <span v-else-if="col.cellType === 'samplingType'">{{ getEnumText(SamplingTypeList, row.SamplingType) }}</span>
+              <span v-else-if="col.cellType === 'inspLevel'">{{ getEnumText(InspLevelList, row.InspLevel) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="SipVersion" :label="$t('UI.版本')" width="90"></el-table-column>
-          <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="140" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="SamplingPlanNo" :label="$t('UI.检验方案')" min-width="120" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="SamplingType" :label="$t('UI.抽样类型')" min-width="100">
-            <template #default="{row}">{{ getEnumText(SamplingTypeList, row.SamplingType) }}</template>
-          </el-table-column>
-          <el-table-column prop="SampleSize" :label="$t('UI.样本数量')" min-width="100"></el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -265,10 +268,30 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/sip'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
 const SAMPLING_BY_TIME = 2;
@@ -276,8 +299,14 @@ const SAMPLING_AQL = 3;
 
 export default {
   name: "Sip",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: "QCM.Sip.",
       SAMPLING_NONE,
       SAMPLING_BY_LOT,
@@ -329,16 +358,52 @@ export default {
         InspType: [{ required: true, message: this.$t("UI.请选择检验类型"), trigger: "change" }],
         SipName: [{ required: true, message: this.$t("UI.请填写SIP名称"), trigger: "change" }],
         SipVersion: [{ required: true, message: this.$t("UI.请填写版本"), trigger: "change" }],
-        SamplingType: [{ required: true, message: this.$t("UI.行抽样类型不能为空"), trigger: "change" }]
+        SamplingType: [{ required: true, message: this.$t("UI.行抽样类型不能为空"), trigger: "change" }],
+        InspLevel: [{ required: true, message: this.$t("UI.请选择检验等级"), trigger: "change" }]
       }
     };
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getData();
     this.loadEnumLists();
     this.getPublishedSamplingPlanList();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val);
       return o ? o.DisplayName : val;
@@ -432,15 +497,12 @@ export default {
         this.formData.SampleSize = 0;
         this.formData.AqlValue = 0;
         this.formData.SamplingInterval = 0;
-        this.formData.InspLevel = null;
       } else if (this.isSamplingByLot(this.formData)) {
         this.formData.AqlValue = 0;
         this.formData.SamplingInterval = 0;
-        this.formData.InspLevel = null;
       } else if (this.isSamplingByTime(this.formData)) {
         this.formData.SampleSize = 0;
         this.formData.AqlValue = 0;
-        this.formData.InspLevel = null;
       } else if (this.isSamplingAql(this.formData)) {
         this.formData.SampleSize = 0;
         this.formData.SamplingInterval = 0;
@@ -526,6 +588,10 @@ export default {
       return data;
     },
     validateMainSampling() {
+      if (this.formData.InspLevel === "" || this.formData.InspLevel == null) {
+        this.$message.warning(this.$t("UI.请选择检验等级"));
+        return false;
+      }
       if (this.isSamplingByLot(this.formData) && (!this.formData.SampleSize || this.formData.SampleSize <= 0)) {
         this.$message.warning(this.$t("UI.请填写样本数量"));
         return false;
@@ -535,10 +601,6 @@ export default {
         return false;
       }
       if (this.isSamplingAql(this.formData)) {
-        if (this.formData.InspLevel === "" || this.formData.InspLevel == null) {
-          this.$message.warning(this.$t("UI.请选择检验等级"));
-          return false;
-        }
         if (this.formData.AqlValue === "" || this.formData.AqlValue == null) {
           this.$message.warning(this.$t("UI.行AQL值不能为空"));
           return false;

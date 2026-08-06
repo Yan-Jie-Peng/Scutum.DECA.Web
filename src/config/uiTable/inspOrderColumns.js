@@ -1,0 +1,146 @@
+/**
+ * 质检单（IQC/IPQC/FQC/OQC）共用默认列。
+ * @param {{ sourceVisible?: boolean }} options sourceVisible=true 时「生产订单」默认显示（IPQC/FQC）
+ */
+function col(partial) {
+  const merged = {
+    ColumnDisplayName: '',
+    AlignMode: 1,
+    FreezeMode: 0,
+    IsVisible: false,
+    FormatString: '',
+    formatType: '',
+    cellType: 'text',
+    ColumnWidth: 0,
+    ...partial,
+  }
+  merged.allowFormat = !!merged.formatType
+  return merged
+}
+
+export function buildInspOrderColumns({ sourceVisible = false } = {}) {
+  let sn = 1
+  const nextSn = () => sn++
+
+  const columns = [
+    col({
+      ColumnCode: 'InspOrderNo',
+      labelKey: 'UI.单据号',
+      ColumnSn: nextSn(),
+      ColumnWidth: 13,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'InspOrderDate',
+      labelKey: 'UI.质检日期',
+      ColumnSn: nextSn(),
+      ColumnWidth: 10,
+      IsVisible: true,
+      cellType: 'date',
+      formatType: 'date',
+      FormatString: 'yyyy-MM-dd',
+    }),
+    col({
+      ColumnCode: 'InspOrderStatus',
+      labelKey: 'UI.状态',
+      ColumnSn: nextSn(),
+      ColumnWidth: 8,
+      AlignMode: 2,
+      IsVisible: true,
+      cellType: 'inspOrderStatus',
+    }),
+  ]
+
+  if (sourceVisible) {
+    columns.push(col({
+      ColumnCode: 'SourceNo',
+      labelKey: 'UI.生产订单',
+      ColumnSn: nextSn(),
+      ColumnWidth: 13,
+      IsVisible: true,
+    }))
+  }
+
+  columns.push(
+    col({
+      ColumnCode: 'InventoryName',
+      labelKey: 'UI.产品',
+      ColumnSn: nextSn(),
+      ColumnWidth: 12,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'BatchNo',
+      labelKey: 'UI.产品批次',
+      ColumnSn: nextSn(),
+      ColumnWidth: 10,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'Qty',
+      labelKey: 'UI.检测数量',
+      ColumnSn: nextSn(),
+      ColumnWidth: 9,
+      AlignMode: 2,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'QualifiedQty',
+      labelKey: 'UI.质检合格数量',
+      ColumnSn: nextSn(),
+      ColumnWidth: 10,
+      AlignMode: 2,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'SipName',
+      labelKey: 'UI.SIP名称',
+      ColumnSn: nextSn(),
+      ColumnWidth: 12,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'CreatedByName',
+      labelKey: 'UI.创建人',
+      ColumnSn: nextSn(),
+      ColumnWidth: 8,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'CreatedAt',
+      labelKey: 'UI.创建时间',
+      ColumnSn: nextSn(),
+      ColumnWidth: 13,
+      IsVisible: true,
+      cellType: 'datetime',
+      formatType: 'date',
+      FormatString: 'yyyy-MM-dd HH:mm',
+    }),
+    col({
+      ColumnCode: 'ReviewedByName',
+      labelKey: 'UI.审核人',
+      ColumnSn: nextSn(),
+      ColumnWidth: 8,
+      IsVisible: true,
+    }),
+    col({
+      ColumnCode: 'ReviewedAt',
+      labelKey: 'UI.审核时间',
+      ColumnSn: nextSn(),
+      ColumnWidth: 13,
+      IsVisible: true,
+      cellType: 'datetime',
+      formatType: 'date',
+      FormatString: 'yyyy-MM-dd HH:mm',
+    }),
+    col({ ColumnCode: 'InventoryCode', labelKey: 'UI.产品编码', ColumnSn: nextSn() }),
+  )
+
+  if (!sourceVisible) {
+    columns.push(col({ ColumnCode: 'SourceNo', labelKey: 'UI.生产订单', ColumnSn: nextSn() }))
+  }
+
+  columns.push(col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: nextSn() }))
+
+  return columns
+}

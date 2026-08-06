@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="title" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="title" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="enableColumnSetting" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
@@ -28,21 +28,43 @@
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="InspOrderNo" :label="$t('UI.单据号')" min-width="130" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="InspOrderDate" :label="$t('UI.质检日期')" width="110" :formatter="DateTimeFormat"></el-table-column>
-          <el-table-column prop="InspOrderStatus" :label="$t('UI.状态')" width="90">
-            <template #default="{row}">
-              <div :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getSipStatusText(row.InspOrderStatus) }}</div>
-            </template>
-          </el-table-column>
-          <el-table-column v-if="showSourceField" prop="SourceNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="BatchNo" :label="$t('UI.产品批次')" min-width="100" show-overflow-tooltip></el-table-column>
-          <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
-          <el-table-column prop="QualifiedQty" :label="$t('UI.质检合格数量')" width="110"></el-table-column>
-          <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <template v-if="enableColumnSetting">
+            <el-table-column
+              v-for="col in columns"
+              :key="col.ColumnCode"
+              :prop="col.ColumnCode"
+              :label="col.ColumnDisplayName"
+              :min-width="widthToMinPx(col.ColumnWidth)"
+              :align="alignToEl(col.AlignMode)"
+              header-align="center"
+              :fixed="freezeToEl(col.FreezeMode) || undefined"
+            >
+              <template #default="{ row }">
+                <div
+                  v-if="col.cellType === 'inspOrderStatus'"
+                  :class="getStatusTagClass(row.InspOrderStatus)"
+                  class="tag-status"
+                >{{ getSipStatusText(row.InspOrderStatus) }}</div>
+                <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
+              </template>
+            </el-table-column>
+          </template>
+          <template v-else>
+            <el-table-column prop="InspOrderNo" :label="$t('UI.单据号')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="InspOrderDate" :label="$t('UI.质检日期')" width="110" :formatter="DateTimeFormat"></el-table-column>
+            <el-table-column prop="InspOrderStatus" :label="$t('UI.状态')" width="90">
+              <template #default="{row}">
+                <div :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getSipStatusText(row.InspOrderStatus) }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column v-if="showSourceField" prop="SourceNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="BatchNo" :label="$t('UI.产品批次')" min-width="100" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
+            <el-table-column prop="QualifiedQty" :label="$t('UI.质检合格数量')" width="110"></el-table-column>
+            <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
+          </template>
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -163,15 +185,36 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      v-if="enableColumnSetting"
+      ref="colSetting"
+      :ui-table-code="uiTableCode"
+      :default-columns="defaultColumns"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 const STAGE_IPQC = 2000;
 const STAGE_FQC = 3000;
 
 export default {
   name: "InspOrderPage",
+  components: { UiColumnSettingDialog },
   props: {
     controlPlanStage: {
       type: [Number, String],
@@ -184,10 +227,21 @@ export default {
     suffix: {
       type: String,
       default: "QCM.InspOrder."
+    },
+    uiTableCode: {
+      type: String,
+      default: ""
+    },
+    defaultColumns: {
+      type: Array,
+      default: () => []
     }
   },
   data() {
     return {
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       InventoryFilters: [
         { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
       ],
@@ -235,6 +289,9 @@ export default {
     };
   },
   computed: {
+    enableColumnSetting() {
+      return !!this.uiTableCode && (this.defaultColumns || []).length > 0;
+    },
     showSourceField() {
       const stage = Number(this.controlPlanStage);
       return stage === STAGE_IPQC || stage === STAGE_FQC;
@@ -243,11 +300,50 @@ export default {
       return this.showSourceField && !!this.formData.SourceId;
     }
   },
-  mounted() {
+  async mounted() {
     this.updateSourceRules();
+    if (this.enableColumnSetting) {
+      await this.loadColumns();
+    }
     this.getData();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(this.defaultColumns, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      if (!this.enableColumnSetting) return
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(this.uiTableCode)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, this.uiTableCode)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      if (!this.enableColumnSetting) return
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getSipStatusText(status) {
       const key = this.SipStatusMap[status] || this.SipStatusMap[String(status)];
       return key ? this.$t(key) : "";
