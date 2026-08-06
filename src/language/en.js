@@ -2244,6 +2244,8 @@ const en = {
     "测量设备": "Measurement Device",
     "控制方法": "Control Method",
     "抽样类型": "Sampling Type",
+    "抽样(类型/等级/间隔/数量)": "Sampling (Type/Level/Interval/Qty)",
+    "编辑明细": "Edit Detail",
     "反应计划": "Reaction Plan",
     "缺陷严重度": "Defect Severity",
     "请输入控制计划名称": "Enter Control Plan Name",
