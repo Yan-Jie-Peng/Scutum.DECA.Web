@@ -1,12 +1,14 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="Bom" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar title="Bom" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem checkItem300">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem checkItem500">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -30,45 +32,26 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="ProductCode" :label="$t('UI.产品')">
-          </el-table-column>
-          <el-table-column prop="ProductName" :label="$t('UI.产品名称')">
-          </el-table-column>
-          <!-- <el-table-column prop="ProductModelNo" :label="$t('UI.产品规格')">
-          </el-table-column>
-          <el-table-column prop="UnitName" :label="$t('UI.单位')">
-          </el-table-column> -->
-          <!-- <el-table-column prop="BomCode" :label="$t('UI.配方编码')">
-          </el-table-column> -->
-          <el-table-column prop="BomName" :label="$t('UI.配方名称')">
-          </el-table-column>
-          <el-table-column prop="BomDesignNo" :label="$t('UI.设计编号')">
-          </el-table-column>
-          <el-table-column prop="BomVersion" :label="$t('UI.版本')">
-          </el-table-column>
-          <el-table-column prop="BomStatus" :label="$t('UI.状态')" min-width="80">
-            <template #default="{row}">
-              <div :class="'tag-'+row.BomStatus" style="display: inline-block;">{{row.BomStatus=='100'?$t('UI.新建'):row.BomStatus=='200'?$t('UI.审核'):''}}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="col.cellType === 'bomStatus'"
+                :class="'tag-' + row.BomStatus"
+                style="display: inline-block;"
+              >{{ getBomStatusText(row.BomStatus) }}</div>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <!-- <el-table-column prop="Operator" :label="$t('UI.操作人')" min-width="80">
-          </el-table-column>
-          <el-table-column prop="OperateDateTime" :label="$t('UI.操作时间')" :formatter="DateTimeFormatHMS" min-width="140">
-          </el-table-column>
-          <el-table-column prop="Verifier" :label="$t('UI.审核人')" min-width="80">
-          </el-table-column>
-          <el-table-column prop="VerifyDateTime" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHMS" min-width="140">
-          </el-table-column>
-          <el-table-column prop="Publisher" :label="$t('UI.发布人')" min-width="80">
-          </el-table-column>
-          <el-table-column prop="PublishDateTime" :label="$t('UI.发布时间')" :formatter="DateTimeFormatHMS" min-width="140">
-          </el-table-column>
-          <el-table-column prop="LastUpdateUser" :label="$t('UI.最后更新人')" min-width="100">
-          </el-table-column>
-          <el-table-column prop="LastUpdateDateTime" :label="$t('UI.最后更新时间')" :formatter="DateTimeFormatHMS" min-width="140">
-          </el-table-column> -->
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -81,10 +64,12 @@
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button>
-                  <!-- <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.发布')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.撤销发布')}}</el-button> -->
+                    {{$t('UI.撤销发布')}}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                    {{$t('UI.废止')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
                   <!-- <el-button text  class="main-operation-button"  v-show="DefaultVisiable(row)" @click="DefaultRow($index, row)" v-has="suffix+'default'">
@@ -603,13 +588,39 @@
     </el-dialog>
     <dialogInventory v-model:visible="visibleInventory" @setInventory="
     setInventory" :filters="filters"></dialogInventory>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/bom'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "Bom",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       InventoryFilters: [
         { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
       ],
@@ -623,7 +634,7 @@ export default {
       suffix: 'BAS.Bom.',
       InventoryList: [],
       InventoryList2: [],
-      CheckListList: ["100", "200"],
+      CheckListList: ["100", "200", "300"],
       list: [],
       dialogSearch: {},
       activeNameDtl: "detail",
@@ -712,8 +723,8 @@ export default {
     };
   },
   created() { },
-  components: {},
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
     this.getData();
     this.InitInventoryList()
     this.InitIsPurchaseList()
@@ -721,6 +732,47 @@ export default {
     this.getToleranceCtlTypeList()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
+    getBomStatusText(status) {
+      if (status == '100' || status == 100) return this.$t('UI.新建')
+      if (status == '200' || status == 200) return this.$t('UI.审核')
+      if (status == '300' || status == 300) return this.$t('UI.发布')
+      if (status == '500' || status == 500) return this.$t('UI.废止')
+      return ''
+    },
     getToleranceCtlType(row) {
       let arr = this.ToleranceCtlTypeList.filter(a => { return a.EnumValue == row.ToleranceCtl })
       if (arr.length > 0) {
@@ -817,6 +869,10 @@ export default {
       else return false;
     },
     UnPublishVisiable(row) {
+      if (row.BomStatus == "300") return true;
+      else return false;
+    },
+    ObsoleteVisiable(row) {
       if (row.BomStatus == "300") return true;
       else return false;
     },
@@ -1065,7 +1121,7 @@ export default {
       this.refreshSearch();
     },
     resetSearch() {
-      this.CheckListList = ['100', '200'];
+      this.CheckListList = ['100', '200', '300'];
       this.searchData.ProductId = "";
       this.searchData.BomCode = "";
       this.searchData.BomName = "";
@@ -1190,7 +1246,7 @@ export default {
         type: "warning",
       })
         .then(() => {
-          var url = "/api/ProcessMgmt/Publish";
+          var url = "/api/ProcessMgmt/ReleaseBom";
           doc.$http
             .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
@@ -1213,12 +1269,35 @@ export default {
         type: "warning",
       })
         .then(() => {
-          let url = "/api/ProcessMgmt/UnPublish";
+          let url = "/api/ProcessMgmt/UnReleaseBom";
           doc.$http
             .get(url, { id: val, userId: doc.$store.state.UserId })
             .then((res) => {
               if (res.status == 200) {
                 doc.$message.success(this.$t('UI.撤销发布成功'));
+                doc.getData();
+              } else {
+                doc.$message.error(doc.resMessage(res));
+              }
+            });
+        })
+        .catch(() => { });
+    },
+    //废止
+    obsolete: function (val) {
+      var doc = this;
+      this.$confirm(this.$t('UI.确定要废止吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t("UI.确定"),
+        cancelButtonText: this.$t("UI.取消"),
+        type: "warning",
+      })
+        .then(() => {
+          var url = "/api/ProcessMgmt/ObsoleteBom";
+          doc.$http
+            .get(url, { id: val, userId: doc.$store.state.UserId })
+            .then((res) => {
+              if (res.status == 200) {
+                doc.$message.success(doc.$t('UI.废止') + doc.$t('UI.成功'));
                 doc.getData();
               } else {
                 doc.$message.error(doc.resMessage(res));
@@ -1496,6 +1575,12 @@ export default {
 .checkItem200 /deep/.el-checkbox__label {
   background-color: #445ff7;
 }
+.checkItem300 /deep/.el-checkbox__label {
+  background-color: var(--color-status-purple);
+}
+.checkItem500 /deep/.el-checkbox__label {
+  background-color: var(--color-status-gray);
+}
 .tag-100 {
   height: 24px;
   padding: 0 7px;
@@ -1511,6 +1596,22 @@ export default {
   font-size: 12px;
   color: rgba(255, 255, 255, 1) !important;
   background: #445ff7;
+}
+.tag-300 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 1) !important;
+  background: var(--color-status-purple);
+}
+.tag-500 {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 1) !important;
+  background: var(--color-status-gray);
 }
 :deep(.displayCellIcon) .el-table__expand-icon {
   display: none;

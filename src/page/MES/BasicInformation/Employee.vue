@@ -1,7 +1,7 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.人员')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.人员')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
             <el-input v-model="searchData.EmplCode" :placeholder="$t('UI.人员编码')" clearable />
@@ -21,23 +21,23 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="EmplCode" :label="$t('UI.人员编码')">
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span v-if="col.cellType === 'empStatus'">{{ getEmpStatusText(row.EmpStatus) }}</span>
+              <span v-else-if="col.cellType === 'empContractType'">{{ getEmpContractTypeText(row.EmpContractType) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
+            </template>
           </el-table-column>
-          <el-table-column prop="EmplName" :label="$t('UI.人员姓名')">
-          </el-table-column>
-          <el-table-column prop="EmpStatus" :label="$t('UI.人员状态')">
-            <template #default="{row}">{{ getEmpStatusText(row.EmpStatus) }}</template>
-          </el-table-column>
-          <el-table-column prop="EmpContractType" :label="$t('UI.合同类型')">
-            <template #default="{row}">{{ getEmpContractTypeText(row.EmpContractType) }}</template>
-          </el-table-column>
-          <el-table-column prop="EmpUserId" :label="$t('UI.关联用户')">
-            <template #default="{row}">{{ getUserName(row.EmpUserId) }}</template>
-          </el-table-column>
-          <el-table-column prop="TerminatedAt" :label="$t('UI.离职时间')" :formatter="DateTimeFormat">
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" header-align="center" width="150">
             <template #default="{row,$index}">
               <div class="table-set-btn">
                 <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
@@ -107,14 +107,40 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/employee'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'Employee',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'BAS.Labor.',
       canEdit: false,
       loading: false,
@@ -151,13 +177,48 @@ export default {
       formData: {},
     }
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
     this.getEmpStatusList()
     this.getEmpContractTypeList()
     this.getUserList()
     this.getData()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getEmpStatusText(status) {
       var arr = this.EmpStatusList.filter(a => a.EnumValue == status)
       if (arr.length > 0) {

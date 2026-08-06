@@ -1,12 +1,14 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.标准作业规程')" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar :title="$t('UI.标准作业规程')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.设计') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem checkItem300">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem checkItem500">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -25,21 +27,26 @@
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="ProductName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip>
-          </el-table-column>
-          <el-table-column prop="SopName" :label="$t('UI.名称')" min-width="120" show-overflow-tooltip>
-          </el-table-column>
-          <el-table-column prop="SopVersion" :label="$t('UI.版本')" width="100">
-          </el-table-column>
-          <el-table-column prop="SopStatus" :label="$t('UI.状态')" min-width="80">
-            <template #default="{row}">
-              <div :class="'tag-'+row.SopStatus" style="display:inline-block;">{{ getSopStatusText(row.SopStatus) }}</div>
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <div
+                v-if="col.cellType === 'sopStatus'"
+                :class="'tag-' + row.SopStatus"
+                style="display:inline-block;"
+              >{{ getSopStatusText(row.SopStatus) }}</div>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.备注')" min-width="120" show-overflow-tooltip>
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
@@ -47,6 +54,9 @@
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤销发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 </template>
                 <div class="table-set-btn">
@@ -162,19 +172,45 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/sop'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: 'Sop',
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'BAS.Sop.',
       InventoryFilters: [
         { FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }
       ],
-      CheckListList: ['100', '200'],
+      CheckListList: ['100', '200', '300'],
       canEdit: false,
       loading: false,
       edit_loading: false,
@@ -207,14 +243,51 @@ export default {
       SopStatusMap: {
         100: 'UI.设计',
         200: 'UI.审核',
+        300: 'UI.发布',
+        500: 'UI.废止',
       },
     }
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
     this.getWiTypeList()
     this.getData()
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     getSopStatusText(status) {
       var key = this.SopStatusMap[status] || this.SopStatusMap[String(status)]
       return key ? this.$t(key) : ''
@@ -233,6 +306,15 @@ export default {
     },
     UnCheckVisiable(row) {
       return row.SopStatus == 200 || row.SopStatus == '200'
+    },
+    PublishVisiable(row) {
+      return row.SopStatus == 200 || row.SopStatus == '200'
+    },
+    UnPublishVisiable(row) {
+      return row.SopStatus == 300 || row.SopStatus == '300'
+    },
+    ObsoleteVisiable(row) {
+      return row.SopStatus == 300 || row.SopStatus == '300'
     },
     getWiTypeList() {
       this.$http.post('/api/ProcessMgmt/GetWiTypeList', JSON.stringify({})).then(res => {
@@ -253,7 +335,7 @@ export default {
       this.refreshSearch()
     },
     resetSearch() {
-      this.CheckListList = ['100', '200']
+      this.CheckListList = ['100', '200', '300']
       this.searchData.ProductId = ''
       this.searchData.SopName = ''
       this.searchData.SopVersion = ''
@@ -342,6 +424,57 @@ export default {
           }
         })
       })
+    },
+    publish(val) {
+      var doc = this
+      this.$confirm(this.$t('UI.确定要发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        doc.$http.get('/api/ProcessMgmt/ReleaseSop', { id: val, userId: doc.$store.state.UserId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.发布成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
+    unpublish(val) {
+      var doc = this
+      this.$confirm(this.$t('UI.确定要撤销发布吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        doc.$http.get('/api/ProcessMgmt/UnReleaseSop', { id: val, userId: doc.$store.state.UserId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.撤销发布成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
+    obsolete(val) {
+      var doc = this
+      this.$confirm(this.$t('UI.确定要废止吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        doc.$http.get('/api/ProcessMgmt/ObsoleteSop', { id: val, userId: doc.$store.state.UserId }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.废止') + doc.$t('UI.成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      }).catch(() => { })
     },
     deleteRow(index, row) {
       var doc = this
@@ -623,8 +756,16 @@ export default {
 .checkItem200 :deep(.el-checkbox__label) {
   background-color: #445ff7;
 }
+.checkItem300 :deep(.el-checkbox__label) {
+  background-color: var(--color-status-purple);
+}
+.checkItem500 :deep(.el-checkbox__label) {
+  background-color: var(--color-status-gray);
+}
 .tag-100,
-.tag-200 {
+.tag-200,
+.tag-300,
+.tag-500 {
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
@@ -637,5 +778,11 @@ export default {
 }
 .tag-200 {
   background: #445ff7;
+}
+.tag-300 {
+  background: var(--color-status-purple);
+}
+.tag-500 {
+  background: var(--color-status-gray);
 }
 </style>
