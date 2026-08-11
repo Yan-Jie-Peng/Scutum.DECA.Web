@@ -966,6 +966,8 @@ const en = {
     "导入中": "Importing",
     "上传结果": "Upload Result",
     "导出失败的记录": "Export Failed Records",
+    "导出异常清单": "Export Exception List",
+    "请选择车间": "Please select workshop",
     "预测": "Forecast",
     "请选择预测月份": "Select forecast mo",
     "请先上传导入文件": "Upload import file first",

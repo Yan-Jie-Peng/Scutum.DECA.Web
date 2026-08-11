@@ -5,6 +5,9 @@
         <el-button type="primary" @click="importExcel">
           {{ $t('UI.导入') }}
         </el-button>
+        <el-button type="primary" @click="openExportException">
+          {{ $t('UI.导出异常清单') }}
+        </el-button>
         <el-button type="primary" @click="downloadTemplate">
           {{ $t('UI.下载模板') }}
         </el-button>
@@ -50,6 +53,33 @@
       @submitImport="submitImport"
     />
 
+    <el-dialog
+      class="dialog-mini"
+      :title="$t('UI.导出异常清单')"
+      v-model="exportVisible"
+      :close-on-click-modal="false"
+      :append-to-body="false"
+    >
+      <el-form label-width="80px">
+        <el-form-item :label="$t('UI.车间')" required>
+          <el-select v-model="exportAreaId" filterable clearable :placeholder="$t('UI.请选择')">
+            <el-option
+              v-for="item in AreaList"
+              :key="item.AreaId"
+              :value="item.AreaId"
+              :label="item.AreaName"
+            />
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" class="dialog-footer-sure" :loading="exporting" @click="confirmExportException">{{ $t('UI.确定') }}</el-button>
+          <el-button class="dialog-footer-cancel" @click="exportVisible = false">{{ $t('UI.取消') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
     <div v-if="importing" class="import-loading-mask">
       <div class="import-loading-spinner"></div>
       <div class="import-loading-text">{{ importLoadingText }}</div>
@@ -61,6 +91,7 @@
 import dialogImport from '@/components/common/dialogImport.vue'
 
 const IMPORT_API = '/api/ProcessMgmt/ImportRoutingRows'
+const EXPORT_EXCEPTION_API = '/api/ProcessMgmt/ExportNoRoutingProduct'
 const IMPORT_TIMEOUT = 60 * 60 * 1000
 
 const COLUMNS = [
@@ -78,6 +109,23 @@ const COLUMNS = [
   { prop: 'AfterDuration', label: '生产后处理时间（秒）', width: 150 },
 ]
 
+// 与模板一致，末列备注（ProductCode 与接口/模板字段一致）
+const EXCEPTION_COLUMNS = [
+  { prop: 'SortNo', label: '序号' },
+  { prop: 'AreaCode', label: '区域' },
+  { prop: 'ProductCode', label: '产品编码' },
+  { prop: 'ProductName', label: '产品名称' },
+  { prop: 'ProcessName', label: '工序' },
+  { prop: 'WorkCenters', label: '适用机台（工作中心编码，多个以英文逗号隔开）' },
+  { prop: 'Molds', label: '模具（模具编码，多个以英文逗号隔开）' },
+  { prop: 'CavityCount', label: '穴数' },
+  { prop: 'BeforeDuration', label: '生产前准备时间(秒)' },
+  { prop: 'AutoDurationBy', label: '单件机器运行时间（秒）' },
+  { prop: 'ManualDurationBy', label: '单件人工参与时间（秒）' },
+  { prop: 'AfterDuration', label: '生产后处理时间（秒）' },
+  { prop: 'Memo', label: '备注' },
+]
+
 export default {
   name: 'importRouting',
   components: { dialogImport },
@@ -91,6 +139,10 @@ export default {
       importStartAt: 0,
       importTimer: null,
       tableHeight: window.innerHeight - 80,
+      exportVisible: false,
+      exporting: false,
+      exportAreaId: null,
+      AreaList: [],
     }
   },
   computed: {
@@ -106,6 +158,7 @@ export default {
   },
   mounted() {
     window.addEventListener('resize', this.setTableHeight)
+    this.loadAreaList()
   },
   beforeUnmount() {
     window.removeEventListener('resize', this.setTableHeight)
@@ -240,6 +293,72 @@ export default {
       ]
       const sheet = this.XLSX.utils.aoa_to_sheet(aoa)
       this.openDownloadDialog(this.sheet2blob(sheet), 'DECA产品工艺表.xlsx')
+    },
+    loadAreaList() {
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then(res => {
+        if (res.status === 200) {
+          this.AreaList = (res.data && res.data.Collection) || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
+    openExportException() {
+      this.exportAreaId = null
+      this.exportVisible = true
+      if (!this.AreaList.length) {
+        this.loadAreaList()
+      }
+    },
+    confirmExportException() {
+      if (!this.exportAreaId) {
+        this.$message.warning(this.$t('UI.请选择车间'))
+        return
+      }
+      if (this.exporting) return
+      this.exporting = true
+      const url = EXPORT_EXCEPTION_API + '?areaId=' + this.exportAreaId
+      this.$http.post(url, JSON.stringify({})).then(res => {
+        if (res.status !== 200) {
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const data = res.data
+        const list = Array.isArray(data)
+          ? data
+          : (data && (data.Collection || data.Items || data.Rows)) || []
+        if (!list.length) {
+          this.$message.warning(this.$t('UI.没有数据可导出'))
+          return
+        }
+        const aoa = [
+          EXCEPTION_COLUMNS.map(col => col.prop),
+          EXCEPTION_COLUMNS.map(col => col.label),
+        ]
+        list.forEach((row, index) => {
+          aoa.push(EXCEPTION_COLUMNS.map(col => {
+            if (col.prop === 'SortNo') {
+              return index + 1
+            }
+            if (col.prop === 'ProductCode') {
+              return row.ProductCode ?? row.PorductCode ?? ''
+            }
+            if (col.prop === 'Memo') {
+              return row.Memo ?? row.Remark ?? row.Remarks ?? ''
+            }
+            return row[col.prop] ?? ''
+          }))
+        })
+        const sheet = this.XLSX.utils.aoa_to_sheet(aoa)
+        const name = '异常清单_' + this.$moment().format('YYYYMMDDHHmmss') + '.xlsx'
+        this.openDownloadDialog(this.sheet2blob(sheet), name)
+        this.exportVisible = false
+        this.$message.success(this.$t('UI.导出成功'))
+      }).catch(() => {
+        this.$message.error(this.$t('UI.失败'))
+      }).finally(() => {
+        this.exporting = false
+      })
     },
     exportFailed() {
       if (!this.failedRows.length) {
