@@ -5,7 +5,7 @@
       <el-table class="el-table" :height="embedMode ? undefined : listTableHeight" :max-height="embedMode ? listTableHeight : undefined" :data="dataList" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" :row-key="getRowKey" :expand-row-keys="expandRowKeys" @expand-change="onExpandChange">
         <!-- <el-table-column type="selection" :reserve-selection="true" fixed="left">
         </el-table-column> -->
-        <el-table-column v-if="showCpltExpand" type="expand" width="40">
+        <el-table-column v-if="showCpltExpand" type="expand" width="40" fixed="left">
           <template #default="{ row }">
             <div class="expand-cplt-panel" v-loading="getExpandLoading(row.WorkOrderId)">
               <el-table
