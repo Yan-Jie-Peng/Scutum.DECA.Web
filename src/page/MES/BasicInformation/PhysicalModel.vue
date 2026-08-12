@@ -598,7 +598,7 @@ export default {
     },
     getArea() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "AreaCode", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
       };
       var filters = [];
       sortFilter.filterConditions = filters;

@@ -38,14 +38,22 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
+    ColumnCode: 'SortNo',
+    labelKey: 'UI.排序',
+    ColumnSn: 3,
+    ColumnWidth: 8,
+    AlignMode: 2,
+    IsVisible: true,
+  }),
+  col({
     ColumnCode: 'SiteName',
     labelKey: 'UI.工厂',
-    ColumnSn: 3,
+    ColumnSn: 4,
     ColumnWidth: 16,
     IsVisible: true,
   }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'SiteCode', labelKey: 'UI.工厂编码', ColumnSn: 4 }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 5 }),
+  col({ ColumnCode: 'SiteCode', labelKey: 'UI.工厂编码', ColumnSn: 5 }),
+  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 6 }),
 ]

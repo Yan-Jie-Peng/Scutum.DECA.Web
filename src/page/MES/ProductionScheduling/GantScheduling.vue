@@ -3049,7 +3049,7 @@ export default {
       return new Promise(resolve => {
         var url = "/api/FactoryModel/GetAreaList";
         var sortFilter = {
-          sortConditions: [{ FieldName: "AreaName", Operator: "ASC" }],
+          sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
         }
         var filters = [];
         filters.push({ FieldName: "SiteId", FieldValues: [this.$store.state.defaultSiteId], Operator: "Equals" });

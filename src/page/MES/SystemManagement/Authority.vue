@@ -222,6 +222,7 @@ export default {
     },
     getAreaList() {
       const sortFilter = {
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
         filterConditions: [{
           FieldName: 'SiteId',
           FieldValues: [this.$store.state.defaultSiteId],

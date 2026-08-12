@@ -195,7 +195,9 @@ export default {
       this.searchData.DataRangeList = [start, end];
     },
     getAreaList() {
-      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then(res => {
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+      })).then(res => {
         if (res.status == 200) {
           this.AreaList = res.data.Collection || res.data || [];
           if (this.AreaList.length > 0) {

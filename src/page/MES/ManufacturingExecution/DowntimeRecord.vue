@@ -350,6 +350,7 @@ export default {
     initAreaList() {
       return new Promise((resolve) => {
         const sortFilter = {
+          sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
           filterConditions: [
             {
               FieldName: 'SiteId',

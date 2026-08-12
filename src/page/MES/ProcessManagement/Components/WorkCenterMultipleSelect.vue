@@ -147,7 +147,9 @@ export default {
     },
     //存货区域
     getAreas() {
-      this.$http.post("/api/FactoryModel/GetAreaList", "{}").then(res => {
+      this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify({
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
+      })).then(res => {
         if (res.status == 200) {
           let result = res.data.Collection;
           this.AreaList = result;

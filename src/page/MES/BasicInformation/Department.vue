@@ -405,7 +405,10 @@ export default {
     },
     getAreaList() {
       this.loadingArea = true;
-      const sortFilter = { filterConditions: [] };
+      const sortFilter = {
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
+        filterConditions: [],
+      };
       if (this.$store.state.defaultSiteId) {
         sortFilter.filterConditions.push({
           FieldName: "SiteId",

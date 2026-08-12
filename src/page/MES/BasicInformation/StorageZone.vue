@@ -208,7 +208,9 @@ export default {
     },
     getAreaList() {
       this.$http
-        .post("/api/FactoryModel/GetAreaList", JSON.stringify({}))
+        .post("/api/FactoryModel/GetAreaList", JSON.stringify({
+          sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
+        }))
         .then(res => {
           if (res.status == 200) {
             let result = res.data;

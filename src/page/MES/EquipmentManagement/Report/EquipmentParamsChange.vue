@@ -181,7 +181,7 @@ export default {
           Operator: 'equals'
         }],
         SortConditions: [{
-          FieldName: 'AreaId',
+          FieldName: 'SortNo',
           Operator: 'ASC'
         }]
       }

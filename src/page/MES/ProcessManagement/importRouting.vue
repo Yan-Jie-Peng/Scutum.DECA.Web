@@ -295,7 +295,9 @@ export default {
       this.openDownloadDialog(this.sheet2blob(sheet), 'DECA产品工艺表.xlsx')
     },
     loadAreaList() {
-      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then(res => {
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+      })).then(res => {
         if (res.status === 200) {
           this.AreaList = (res.data && res.data.Collection) || []
         } else {

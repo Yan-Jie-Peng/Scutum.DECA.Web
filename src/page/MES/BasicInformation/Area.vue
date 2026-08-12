@@ -73,6 +73,19 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="24">
+            <el-form-item :label="$t('UI.排序') + ':'" prop="SortNo">
+              <el-input-number
+                v-model="formData.SortNo"
+                :min="0"
+                :precision="0"
+                :controls="true"
+                style="width: 100%"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
@@ -147,6 +160,10 @@ export default {
         ],
         AreaName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
+        ],
+        SortNo: [
+          { required: true, message: this.$t('UI.请输入排序'), trigger: "change" },
+          { type: "number", message: this.$t('UI.请输入排序'), trigger: "change" },
         ],
       },
       editVisible: false,
@@ -245,7 +262,7 @@ export default {
     },
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "AreaCode", Operator: "ASC" }],
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -384,7 +401,8 @@ export default {
       this.$nextTick(function () {
         this.formData = {
           Memo: "",
-          SiteId: this.FilterId
+          SiteId: this.FilterId,
+          SortNo: 0,
         };
         this.$refs.formData.resetFields();
       });

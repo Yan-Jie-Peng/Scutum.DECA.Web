@@ -574,6 +574,7 @@ export default {
         var doc = this;
         var url = "/api/FactoryModel/GetAreaList";
         var sortFilter = {
+          sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
         };
         var filters = [];
         filters.push({
