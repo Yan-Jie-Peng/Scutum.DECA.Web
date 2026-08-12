@@ -608,6 +608,10 @@ const routes = [
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Sip.vue'),
         meta: { title: 'UI.标准检验规程' },
       }, {
+        path: '/SipSet',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipSet.vue'),
+        meta: { title: 'UI.标准检验规程详情', noRequireAuth: true },
+      }, {
         path: '/InspOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspOrder.vue'),
         meta: { title: 'UI.检验单' },
@@ -651,6 +655,10 @@ const routes = [
         path: '/ControlPlan',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ControlPlan.vue'),
         meta: { title: 'UI.控制计划' },
+      }, {
+        path: '/ControlPlanSet',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ControlPlanSet.vue'),
+        meta: { title: 'UI.控制计划详情', noRequireAuth: true },
       }, {
         path: '/Defect',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Defect.vue'),
