@@ -4,7 +4,7 @@
       <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
       <el-form-item>
         <div style="display: flex;justify-content:right;width: 100%;">
-          <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.区域')">
+          <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable :placeholder="$t('UI.请选择区域')">
             <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
           </el-select>
           <el-input v-if="filterItems.indexOf('WorkCenterCode')>-1" v-model="searchData.WorkCenterCode" :placeholder="$t('UI.生产中心编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -14,9 +14,8 @@
         </div>
       </el-form-item>
 
-      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="WorkCenterId" @selection-change="handleSelectChange" @select="handleSelect">
+      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="WorkCenterId" @selection-change="handleSelectChange">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
-        <el-table-column property="AreaName" :label="$t('UI.区域')" />
         <el-table-column property="WorkCenterCode" :label="$t('UI.生产中心编码')" />
         <el-table-column property="WorkCenterName" :label="$t('UI.生产中心名称')" />
       </el-table>
@@ -47,7 +46,8 @@ export default {
       loading: false,
       searchName: "",
       selectedObj: {},
-      selectedData: []
+      selectedData: [],
+      suppressSelectionChange: false,
     }
   },
   props: {
@@ -104,20 +104,14 @@ export default {
     },
     'selectedData0': {
       deep: true,
-      handler: function (newv, oldV) {
-        if (newv) {
-          this.selectedData = newv
-          this.selectedData.forEach(item => {
-            this.$refs.tableRef.toggleRowSelection(item, true)
-          })
-        }
+      handler: function (newv) {
+        this.initSelectionFromProps(newv)
       }
     }
   },
   created() { },
   computed: {},
   mounted() {
-    this.getData()
     this.getAreas()
     let doc = this
     document.body.onclick = function () {
@@ -126,14 +120,22 @@ export default {
     if (this.name) {
       this.searchName = this.name
     }
-    if (this.selectedData0.length > 0) {
-      this.selectedData = this.selectedData0
-      this.selectedData.forEach(item => {
-        this.$refs.tableRef.toggleRowSelection(item, true)
-      })
-    }
+    this.initSelectionFromProps(this.selectedData0)
   },
   methods: {
+    initSelectionFromProps(list) {
+      this.selectedObj = {}
+      this.selectedData = []
+      ;(list || []).forEach(item => {
+        if (item && item.WorkCenterId != null) {
+          this.selectedObj[item.WorkCenterId] = item
+          this.selectedData.push(item)
+        }
+      })
+      this.$nextTick(() => {
+        this.handleRowSelection()
+      })
+    },
     showPop() {
       if (this.disabled) {
         return
@@ -151,9 +153,12 @@ export default {
         sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
       })).then(res => {
         if (res.status == 200) {
-          let result = res.data.Collection;
+          let result = res.data.Collection || [];
           this.AreaList = result;
-
+          if (!this.searchData.AreaId && result.length > 0) {
+            this.searchData.AreaId = result[0].AreaId;
+            this.getData();
+          }
         } else {
           let str = this.resMessage(res);
           this.$message.error(str);
@@ -161,7 +166,13 @@ export default {
       })
     },
     getData() {
+      if (!this.searchData.AreaId) {
+        this.tableData = []
+        this.TotalCount = 0
+        return Promise.resolve()
+      }
       this.loading = true
+      this.suppressSelectionChange = true
       var url = "/api/FactoryModel/GetWorkCenterList";
       var filter = [];
       if (this.searchData.WorkCenterName) {
@@ -178,15 +189,14 @@ export default {
           Operator: "Contains"
         });
       }
-      if (this.searchData.AreaId) {
-        filter.push({ FieldName: "AreaId", FieldValues: [this.searchData.AreaId], Operator: "Equals" });
-      }
+      filter.push({ FieldName: "AreaId", FieldValues: [this.searchData.AreaId], Operator: "Equals" });
       if (this.filters.length > 0) {//传入更多的查询条件
         this.filters.forEach(item => {
           filter.push(item)
         })
       }
       var sortFilter = {
+        sortConditions: [{ FieldName: "WorkCenterName", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -199,37 +209,42 @@ export default {
           if (res.status == 200) {
             this.TotalCount = res.data.TotalCount;
             this.tableData = res.data.Collection;
+            this.$nextTick(() => {
+              this.handleRowSelection()
+              this.suppressSelectionChange = false
+            })
             resolve()
           } else {
+            this.suppressSelectionChange = false
             this.$message.error(this.resMessage(res));
             reject()
           }
+        }).catch(() => {
+          this.loading = false
+          this.suppressSelectionChange = false
+          reject()
         });
       })
     },
 
     //搜索
     refreshSearch() {
+      if (!this.searchData.AreaId) {
+        this.$message.warning(this.$t('UI.请选择区域'));
+        return;
+      }
       this.searchData.PageIndex = 1;
       this.getData();
     },
     handleSizeChange(val) {
       this.searchData.PageSize = val;
       this.searchData.PageIndex = 1;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
     // 分页导航
     handleCurrentChange(val) {
       this.searchData.PageIndex = val;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
     clear() {
       this.searchName = ""
@@ -250,39 +265,28 @@ export default {
       this.$emit("cancelChange")
       this.visiblePop = false
     },
+    // reserve-selection 下 selection 为跨页全部勾选结果，直接以其为准
     handleSelectChange(selection) {
-      // 全选取消，删除当前页所有数据
-      if (selection.length === 0) {
-        this.tableData.forEach(item => {
-          delete this.selectedObj[item.WorkCenterId]
-        })
-      }
-      // 勾选数据 添加
-      selection.forEach(item => {
-        this.selectedObj[item.WorkCenterId] = item
-      })
-      // 获取所有分页勾选的数据
-      this.selectedData = []
-      for (const key in this.selectedObj) {
-        this.selectedData.push(this.selectedObj[key])
-      }
-    },
-
-    handleSelect(selection, row) {
-      // 取消单个勾选时，删除对应属性
-      if (!selection.some(item => item.WorkCenterId === row.WorkCenterId)) {
-        delete this.selectedObj[row.WorkCenterId]
-      }
-    },
-
-    // 处理当前列表选中状态    
-    handleRowSelection() {
-      this.tableData.forEach(item => {
-        if (this.selectedObj[item.WorkCenterId]) {
-          this.$nextTick(() => {
-            this.$refs.tableRef.toggleRowSelection(item, true)
-          })
+      if (this.suppressSelectionChange) return
+      const map = {}
+      ;(selection || []).forEach(item => {
+        if (item && item.WorkCenterId != null) {
+          map[item.WorkCenterId] = item
         }
+      })
+      this.selectedObj = map
+      this.selectedData = Object.values(map)
+    },
+
+    // 按 selectedObj 恢复当前页勾选状态
+    handleRowSelection() {
+      if (!this.$refs.tableRef) return
+      this.suppressSelectionChange = true
+      this.tableData.forEach(item => {
+        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.WorkCenterId])
+      })
+      this.$nextTick(() => {
+        this.suppressSelectionChange = false
       })
     }
   },

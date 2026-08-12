@@ -14,7 +14,7 @@
         </div>
       </el-form-item>
 
-      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="InventoryId" @selection-change="handleSelectChange" @select="handleSelect">
+      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="InventoryId" @selection-change="handleSelectChange">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
         <el-table-column property="InventoryCode" :label="$t('UI.产品编码')" />
         <el-table-column property="InventoryName" :label="$t('UI.产品名称')" />
@@ -52,7 +52,8 @@ export default {
       loading: false,
       searchName: "",
       selectedData: [],
-      selectedObj: {}
+      selectedObj: {},
+      suppressSelectionChange: false,
     }
   },
   props: {
@@ -149,10 +150,9 @@ export default {
   },
   methods: {
     setSelectedData() {
-      console.log(this.selectedData0, this.tableData)
-      let selectedData0 = JSON.parse(JSON.stringify(this.selectedData0))
-      let selectedData = []
-      selectedData0.forEach((item, index) => {
+      let selectedData0 = JSON.parse(JSON.stringify(this.selectedData0 || []))
+      this.selectedObj = {}
+      selectedData0.forEach((item) => {
         if (this.type == 'Output') {
           item.InventoryId = item.ProductId
           item.InventoryCode = item.ProductCode
@@ -165,13 +165,14 @@ export default {
           item.InventoryName = item.MaterialName
           item.InventoryModelNo = item.MaterialModelNo
         }
-        let tabIndex = this.tableData.findIndex(item0 => item0.InventoryId == item.InventoryId)
-        if (tabIndex > -1) {
-          this.$refs.tableRef.toggleRowSelection(item, true)
-          selectedData.push(item)
+        if (item.InventoryId != null) {
+          this.selectedObj[item.InventoryId] = item
         }
       })
-      this.selectedData = selectedData
+      this.selectedData = Object.values(this.selectedObj)
+      this.$nextTick(() => {
+        this.handleRowSelection()
+      })
     },
     showPop() {
       if (this.disabled) {
@@ -353,38 +354,25 @@ export default {
       this.visiblePop = false
     },
     handleSelectChange(selection) {
-      // 全选取消，删除当前页所有数据
-      if (selection.length === 0) {
-        this.tableData.forEach(item => {
-          delete this.selectedObj[item.InventoryId]
-        })
-      }
-      // 勾选数据 添加
-      selection.forEach(item => {
-        this.selectedObj[item.InventoryId] = item
-      })
-      // 获取所有分页勾选的数据
-      this.selectedData = []
-      for (const key in this.selectedObj) {
-        this.selectedData.push(this.selectedObj[key])
-      }
-    },
-
-    handleSelect(selection, row) {
-      // 取消单个勾选时，删除对应属性
-      if (!selection.some(item => item.InventoryId === row.InventoryId)) {
-        delete this.selectedObj[row.InventoryId]
-      }
-    },
-
-    // 处理当前列表选中状态    
-    handleRowSelection() {
-      this.tableData.forEach(item => {
-        if (this.selectedObj[item.InventoryId]) {
-          this.$nextTick(() => {
-            this.$refs.tableRef.toggleRowSelection(item, true)
-          })
+      if (this.suppressSelectionChange) return
+      const map = {}
+      ;(selection || []).forEach(item => {
+        if (item && item.InventoryId != null) {
+          map[item.InventoryId] = item
         }
+      })
+      this.selectedObj = map
+      this.selectedData = Object.values(map)
+    },
+
+    handleRowSelection() {
+      if (!this.$refs.tableRef) return
+      this.suppressSelectionChange = true
+      this.tableData.forEach(item => {
+        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.InventoryId])
+      })
+      this.$nextTick(() => {
+        this.suppressSelectionChange = false
       })
     }
   },

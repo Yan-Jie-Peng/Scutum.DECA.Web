@@ -14,7 +14,7 @@
         </div>
       </el-form-item>
 
-      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="ToolingId" @selection-change="handleSelectChange" @select="handleSelect">
+      <el-table :data="tableData" ref="tableRef" max-height="400" :style="{width:width+'px'}" :loading="loading" cell-class-name="pop-cell1" row-key="ToolingId" @selection-change="handleSelectChange">
         <el-table-column type="selection" width="55" :reserve-selection="true" />
         <el-table-column property="ToolingTypeName" :label="$t('UI.工具类型')" />
         <el-table-column property="ToolingCode" :label="$t('UI.工具编码')" />
@@ -47,7 +47,8 @@ export default {
       loading: false,
       searchName: "",
       selectedObj: {},
-      selectedData: []
+      selectedData: [],
+      suppressSelectionChange: false,
     }
   },
   props: {
@@ -104,13 +105,8 @@ export default {
     },
     'selectedData0': {
       deep: true,
-      handler: function (newv, oldV) {
-        if (newv) {
-          this.selectedData = newv
-          this.selectedData.forEach(item => {
-            this.$refs.tableRef.toggleRowSelection(item, true)
-          })
-        }
+      handler: function (newv) {
+        this.initSelectionFromProps(newv)
       }
     }
   },
@@ -126,14 +122,22 @@ export default {
     if (this.name) {
       this.searchName = this.name
     }
-    if (this.selectedData0.length > 0) {
-      this.selectedData = this.selectedData0
-      this.selectedData.forEach(item => {
-        this.$refs.tableRef.toggleRowSelection(item, true)
-      })
-    }
+    this.initSelectionFromProps(this.selectedData0)
   },
   methods: {
+    initSelectionFromProps(list) {
+      this.selectedObj = {}
+      this.selectedData = []
+      ;(list || []).forEach(item => {
+        if (item && item.ToolingId != null) {
+          this.selectedObj[item.ToolingId] = item
+          this.selectedData.push(item)
+        }
+      })
+      this.$nextTick(() => {
+        this.handleRowSelection()
+      })
+    },
     showPop() {
       if (this.disabled) {
         return
@@ -160,6 +164,7 @@ export default {
     },
     getData() {
       this.loading = true
+      this.suppressSelectionChange = true
       var url = "/api/ToolingMgmt/GetToolingList";
       var filter = [];
       if (this.searchData.ToolingName) {
@@ -197,11 +202,20 @@ export default {
           if (res.status == 200) {
             this.TotalCount = res.data.TotalCount;
             this.tableData = res.data.Collection;
+            this.$nextTick(() => {
+              this.handleRowSelection()
+              this.suppressSelectionChange = false
+            })
             resolve()
           } else {
+            this.suppressSelectionChange = false
             this.$message.error(this.resMessage(res));
             reject()
           }
+        }).catch(() => {
+          this.loading = false
+          this.suppressSelectionChange = false
+          reject()
         });
       })
     },
@@ -214,20 +228,12 @@ export default {
     handleSizeChange(val) {
       this.searchData.PageSize = val;
       this.searchData.PageIndex = 1;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
     // 分页导航
     handleCurrentChange(val) {
       this.searchData.PageIndex = val;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
     clear() {
       this.searchName = ""
@@ -249,38 +255,25 @@ export default {
       this.visiblePop = false
     },
     handleSelectChange(selection) {
-      // 全选取消，删除当前页所有数据
-      if (selection.length === 0) {
-        this.tableData.forEach(item => {
-          delete this.selectedObj[item.ToolingId]
-        })
-      }
-      // 勾选数据 添加
-      selection.forEach(item => {
-        this.selectedObj[item.ToolingId] = item
-      })
-      // 获取所有分页勾选的数据
-      this.selectedData = []
-      for (const key in this.selectedObj) {
-        this.selectedData.push(this.selectedObj[key])
-      }
-    },
-
-    handleSelect(selection, row) {
-      // 取消单个勾选时，删除对应属性
-      if (!selection.some(item => item.ToolingId === row.ToolingId)) {
-        delete this.selectedObj[row.ToolingId]
-      }
-    },
-
-    // 处理当前列表选中状态    
-    handleRowSelection() {
-      this.tableData.forEach(item => {
-        if (this.selectedObj[item.ToolingId]) {
-          this.$nextTick(() => {
-            this.$refs.tableRef.toggleRowSelection(item, true)
-          })
+      if (this.suppressSelectionChange) return
+      const map = {}
+      ;(selection || []).forEach(item => {
+        if (item && item.ToolingId != null) {
+          map[item.ToolingId] = item
         }
+      })
+      this.selectedObj = map
+      this.selectedData = Object.values(map)
+    },
+
+    handleRowSelection() {
+      if (!this.$refs.tableRef) return
+      this.suppressSelectionChange = true
+      this.tableData.forEach(item => {
+        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.ToolingId])
+      })
+      this.$nextTick(() => {
+        this.suppressSelectionChange = false
       })
     }
   },
