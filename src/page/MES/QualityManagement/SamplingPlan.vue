@@ -67,7 +67,7 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-large" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-large" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="10vh">
       <el-form ref="form" :model="formData" label-width="130px" :rules="ruleForm" v-loading="loadingEdit">
         <el-row :gutter="10">
           <el-col :span="12">
@@ -84,7 +84,9 @@
       </el-form>
 
       <div class="insp-level-tabs-wrap">
-        <el-button v-if="canEdit" class="aql-add-tab-btn" @click="addAqlColumn(activeInspLevel)">{{ $t('UI.添加AQL列') }}</el-button>
+        <div class="matrix-toolbar" v-if="canEdit">
+          <el-button @click="addAqlColumn">{{ $t('UI.添加AQL列') }}</el-button>
+        </div>
         <el-tabs v-model="activeInspLevel" class="insp-level-tabs">
           <el-tab-pane v-for="item in InspLevelList" :key="item.EnumValue" :name="String(item.EnumValue)">
             <template #label>
@@ -93,56 +95,110 @@
                 <span v-if="getLevelDetailCount(item.EnumValue) > 0" class="insp-tab-badge">{{ getLevelDetailCount(item.EnumValue) }}</span>
               </span>
             </template>
-
-            <el-table v-loading="loadingEdit" :data="getMatrixRows(item.EnumValue)" border class="table matrix-table" header-cell-class-name="table-header" :max-height="400">
-              <el-table-column :label="$t('UI.批量下限')" min-width="100" header-align="center" align="center">
-                <template #default="{ row }">
-                  <el-input-number :disabled="!canEdit" v-model="row.LotSizeMin" :min="0" :controls="false" style="width:100%"></el-input-number>
-                </template>
-              </el-table-column>
-              <el-table-column :label="$t('UI.批量上限')" min-width="100" header-align="center" align="center">
-                <template #default="{ row }">
-                  <el-input-number :disabled="!canEdit" v-model="row.LotSizeMax" :min="0" :controls="false" style="width:100%"></el-input-number>
-                </template>
-              </el-table-column>
-              <el-table-column :label="$t('UI.样本数量')" min-width="100" header-align="center" align="center">
-                <template #default="{ row }">
-                  <el-input-number :disabled="!canEdit" v-model="row.SampleSize" :min="0" :controls="false" style="width:100%"></el-input-number>
-                </template>
-              </el-table-column>
-
-              <el-table-column v-for="(col, colIndex) in getMatrixAqlColumns(item.EnumValue)" :key="col.key" header-align="center" align="center" min-width="160">
-                <template #header>
-                  <div class="aql-header">
-                    <el-input-number v-model="col.value" :disabled="!canEdit" :min="0" :controls="false" class="aql-header-input" :placeholder="$t('UI.AQL值')"></el-input-number>
-                    <el-button v-if="canEdit" circle icon="el-icon-close" size="small" class="aql-header-btn" @click="removeAqlColumn(item.EnumValue, colIndex)"></el-button>
-                  </div>
-                </template>
-                <el-table-column label="Ac" min-width="80" header-align="center" align="center">
-                  <template #default="{ row }">
-                    <el-input-number :disabled="!canEdit" v-model="row.cells[col.key].AcceptPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
-                  </template>
-                </el-table-column>
-                <el-table-column label="Re" min-width="80" header-align="center" align="center">
-                  <template #default="{ row }">
-                    <el-input-number :disabled="!canEdit" v-model="row.cells[col.key].RejectPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
-                  </template>
-                </el-table-column>
-              </el-table-column>
-
-              <el-table-column width="55" align="center" fixed="right">
-                <template #header>
-                  <el-tooltip :content="$t('UI.添加明细')" placement="top">
-                    <el-button circle icon="el-icon-plus" size="small" :disabled="!canEdit" @click="addMatrixRow(item.EnumValue)"></el-button>
-                  </el-tooltip>
-                </template>
-                <template #default="{ $index }">
-                  <el-button circle icon="el-icon-delete" size="small" :disabled="!canEdit" @click="removeMatrixRow(item.EnumValue, $index)"></el-button>
-                </template>
-              </el-table-column>
-            </el-table>
           </el-tab-pane>
         </el-tabs>
+
+        <el-table
+          v-loading="loadingEdit"
+          :data="lotRows"
+          border
+          class="table matrix-table"
+          header-cell-class-name="table-header"
+          height="560"
+          style="width: 100%"
+        >
+          <el-table-column
+            :label="$t('UI.批量下限')"
+            min-width="120"
+            :fixed="hasAqlColumns ? 'left' : false"
+            header-align="center"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-input-number :disabled="!canEdit" v-model="row.LotSizeMin" :min="0" :controls="false" style="width:100%"></el-input-number>
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="$t('UI.批量上限')"
+            min-width="120"
+            :fixed="hasAqlColumns ? 'left' : false"
+            header-align="center"
+            align="center"
+          >
+            <template #default="{ row }">
+              <el-input-number :disabled="!canEdit" v-model="row.LotSizeMax" :min="0" :controls="false" style="width:100%"></el-input-number>
+            </template>
+          </el-table-column>
+          <el-table-column
+            :label="$t('UI.样本数量')"
+            min-width="150"
+            :fixed="hasAqlColumns ? 'left' : false"
+            header-align="center"
+            align="center"
+          >
+            <template #default="{ row }">
+              <div class="sample-size-cell">
+                <el-input-number
+                  :disabled="!canEdit"
+                  v-model="ensureLevelData(row, activeInspLevel).SampleSize"
+                  :min="0"
+                  :controls="false"
+                  class="sample-size-input"
+                ></el-input-number>
+                <el-button
+                  v-if="canEdit"
+                  circle
+                  size="small"
+                  icon="el-icon-document-copy"
+                  :title="$t('UI.从同样本量行复制AcRe')"
+                  @click="copyAcReBySameSampleSize(row)"
+                ></el-button>
+              </div>
+            </template>
+          </el-table-column>
+
+          <el-table-column v-for="(col, colIndex) in aqlColumns" :key="col.key" header-align="center" align="center" min-width="160">
+            <template #header>
+              <div class="aql-header">
+                <el-input-number v-model="col.value" :disabled="!canEdit" :min="0" :controls="false" class="aql-header-input" :placeholder="$t('UI.AQL值')"></el-input-number>
+                <el-button v-if="canEdit" circle icon="el-icon-close" size="small" class="aql-header-btn" @click="removeAqlColumn(colIndex)"></el-button>
+              </div>
+            </template>
+            <el-table-column label="Ac" min-width="80" header-align="center" align="center">
+              <template #default="{ row }">
+                <el-input-number
+                  :disabled="!canEdit"
+                  v-model="ensureLevelCell(row, activeInspLevel, col.key).AcceptPoint"
+                  :min="0"
+                  :controls="false"
+                  style="width:100%"
+                ></el-input-number>
+              </template>
+            </el-table-column>
+            <el-table-column label="Re" min-width="80" header-align="center" align="center">
+              <template #default="{ row }">
+                <el-input-number
+                  :disabled="!canEdit"
+                  v-model="ensureLevelCell(row, activeInspLevel, col.key).RejectPoint"
+                  :min="0"
+                  :controls="false"
+                  style="width:100%"
+                ></el-input-number>
+              </template>
+            </el-table-column>
+          </el-table-column>
+
+          <el-table-column width="55" align="center" fixed="right">
+            <template #header>
+              <el-tooltip :content="$t('UI.添加明细')" placement="top">
+                <el-button circle icon="el-icon-plus" size="small" :disabled="!canEdit" @click="addMatrixRow"></el-button>
+              </el-tooltip>
+            </template>
+            <template #default="{ $index }">
+              <el-button circle icon="el-icon-delete" size="small" :disabled="!canEdit" @click="removeMatrixRow($index)"></el-button>
+            </template>
+          </el-table-column>
+        </el-table>
       </div>
 
       <template #footer>
@@ -220,9 +276,24 @@ export default {
         500: "tag-status-gray"
       },
       activeInspLevel: "",
-      detailMatrix: {},
-      aqlKeySeq: 1
+      aqlColumns: [],
+      lotRows: [],
+      aqlKeySeq: 1,
+      rowKeySeq: 1
     };
+  },
+  computed: {
+    hasAqlColumns() {
+      return (this.aqlColumns || []).length > 0;
+    }
+  },
+  watch: {
+    activeInspLevel(val) {
+      if (!val) return;
+      (this.lotRows || []).forEach((row) => {
+        this.ensureLevelData(row, val);
+      });
+    }
   },
   async mounted() {
     await this.loadColumns();
@@ -298,12 +369,14 @@ export default {
     levelKey(level) {
       return String(level);
     },
-    createEmptyMatrix() {
-      return { aqlColumns: [], rows: [] };
-    },
     nextAqlKey() {
       const key = `aql_${this.aqlKeySeq}`;
       this.aqlKeySeq += 1;
+      return key;
+    },
+    nextRowKey() {
+      const key = `row_${this.rowKeySeq}`;
+      this.rowKeySeq += 1;
       return key;
     },
     createEmptyCell(detailId) {
@@ -313,91 +386,108 @@ export default {
         SamplingPlanDetailId: detailId || 0
       };
     },
-    ensureMatrix(level) {
+    createEmptyLevelData() {
+      const cells = {};
+      (this.aqlColumns || []).forEach((col) => {
+        cells[col.key] = this.createEmptyCell();
+      });
+      return {
+        SampleSize: undefined,
+        cells
+      };
+    },
+    ensureLevelData(row, level) {
       const key = this.levelKey(level);
-      if (!this.detailMatrix[key]) {
-        this.detailMatrix[key] = this.createEmptyMatrix();
+      if (!row.byLevel) {
+        row.byLevel = {};
       }
-      return this.detailMatrix[key];
-    },
-    getMatrixRows(level) {
-      return this.ensureMatrix(level).rows;
-    },
-    getMatrixAqlColumns(level) {
-      return this.ensureMatrix(level).aqlColumns;
-    },
-    ensureCell(row, aqlKey) {
-      if (!row.cells) {
-        row.cells = {};
+      if (!row.byLevel[key]) {
+        row.byLevel[key] = this.createEmptyLevelData();
       }
-      if (!row.cells[aqlKey]) {
-        row.cells[aqlKey] = this.createEmptyCell();
+      if (!row.byLevel[key].cells) {
+        row.byLevel[key].cells = {};
       }
-      return row.cells[aqlKey];
+      (this.aqlColumns || []).forEach((col) => {
+        if (!row.byLevel[key].cells[col.key]) {
+          row.byLevel[key].cells[col.key] = this.createEmptyCell();
+        }
+      });
+      return row.byLevel[key];
+    },
+    ensureLevelCell(row, level, aqlKey) {
+      const levelData = this.ensureLevelData(row, level);
+      if (!levelData.cells[aqlKey]) {
+        levelData.cells[aqlKey] = this.createEmptyCell();
+      }
+      return levelData.cells[aqlKey];
     },
     isCellFilled(cell) {
       if (!cell) return false;
       return cell.AcceptPoint !== "" && cell.AcceptPoint != null
         && cell.RejectPoint !== "" && cell.RejectPoint != null;
     },
+    isLotRangeFilled(row) {
+      return (row.LotSizeMin !== "" && row.LotSizeMin != null)
+        || (row.LotSizeMax !== "" && row.LotSizeMax != null);
+    },
+    isLevelRowHasInput(row, level) {
+      const ld = row.byLevel && row.byLevel[this.levelKey(level)];
+      if (!ld) return false;
+      const hasFilledCell = (this.aqlColumns || []).some((col) => this.isCellFilled(ld.cells && ld.cells[col.key]));
+      return hasFilledCell || (ld.SampleSize !== "" && ld.SampleSize != null);
+    },
+    isLotRowHasAnyInput(row) {
+      if (this.isLotRangeFilled(row)) return true;
+      return (this.InspLevelList || []).some((item) => this.isLevelRowHasInput(row, item.EnumValue));
+    },
+    lotRangeKey(min, max) {
+      return `${min}|${max}`;
+    },
     initDetailMatrix(details) {
-      const matrix = {};
-      (this.InspLevelList || []).forEach((item) => {
-        matrix[this.levelKey(item.EnumValue)] = this.createEmptyMatrix();
-      });
+      this.aqlKeySeq = 1;
+      this.rowKeySeq = 1;
+      this.aqlColumns = [];
+      this.lotRows = [];
 
       const list = details || [];
-      const levelAqlMap = {};
-
+      const aqlMap = new Map();
       list.forEach((item) => {
-        const key = this.levelKey(item.InspLevel);
-        if (!matrix[key]) {
-          matrix[key] = this.createEmptyMatrix();
-        }
-        if (!levelAqlMap[key]) {
-          levelAqlMap[key] = new Map();
-        }
         const aqlNum = Number(item.AqlValue);
         const aqlKeyInMap = Number.isNaN(aqlNum) ? String(item.AqlValue) : aqlNum;
-        if (!levelAqlMap[key].has(aqlKeyInMap)) {
+        if (!aqlMap.has(aqlKeyInMap)) {
           const colKey = this.nextAqlKey();
-          levelAqlMap[key].set(aqlKeyInMap, colKey);
-          matrix[key].aqlColumns.push({
+          aqlMap.set(aqlKeyInMap, colKey);
+          this.aqlColumns.push({
             key: colKey,
             value: Number.isNaN(aqlNum) ? item.AqlValue : aqlNum
           });
         }
       });
+      this.aqlColumns.sort((a, b) => Number(a.value) - Number(b.value));
 
-      Object.keys(levelAqlMap).forEach((key) => {
-        matrix[key].aqlColumns.sort((a, b) => Number(a.value) - Number(b.value));
-      });
-
-      const rowMap = {};
+      const rowMap = new Map();
       list.forEach((item) => {
-        const key = this.levelKey(item.InspLevel);
-        const rowId = [item.LotSizeMin, item.LotSizeMax, item.SampleSize].join('|');
-        const mapKey = `${key}__${rowId}`;
-        if (!rowMap[mapKey]) {
-          const cells = {};
-          matrix[key].aqlColumns.forEach((col) => {
-            cells[col.key] = this.createEmptyCell();
-          });
+        const rangeKey = this.lotRangeKey(item.LotSizeMin, item.LotSizeMax);
+        if (!rowMap.has(rangeKey)) {
           const row = {
+            rowKey: this.nextRowKey(),
             LotSizeMin: item.LotSizeMin,
             LotSizeMax: item.LotSizeMax,
-            SampleSize: item.SampleSize,
-            cells
+            byLevel: {}
           };
-          rowMap[mapKey] = row;
-          matrix[key].rows.push(row);
+          rowMap.set(rangeKey, row);
+          this.lotRows.push(row);
+        }
+        const row = rowMap.get(rangeKey);
+        const levelData = this.ensureLevelData(row, item.InspLevel);
+        if (item.SampleSize !== "" && item.SampleSize != null) {
+          levelData.SampleSize = item.SampleSize;
         }
         const aqlNum = Number(item.AqlValue);
         const aqlKeyInMap = Number.isNaN(aqlNum) ? String(item.AqlValue) : aqlNum;
-        const colKey = levelAqlMap[key].get(aqlKeyInMap);
+        const colKey = aqlMap.get(aqlKeyInMap);
         if (colKey) {
-          // 同等级同批量行同 AQL：后写覆盖（合并）
-          rowMap[mapKey].cells[colKey] = {
+          levelData.cells[colKey] = {
             AcceptPoint: item.AcceptPoint,
             RejectPoint: item.RejectPoint,
             SamplingPlanDetailId: item.SamplingPlanDetailId || 0
@@ -405,27 +495,24 @@ export default {
         }
       });
 
-      Object.keys(matrix).forEach((key) => {
-        matrix[key].rows.sort((a, b) => {
-          const minDiff = Number(a.LotSizeMin) - Number(b.LotSizeMin);
-          if (minDiff !== 0) return minDiff;
-          return Number(a.LotSizeMax) - Number(b.LotSizeMax);
-        });
+      this.lotRows.sort((a, b) => {
+        const minDiff = Number(a.LotSizeMin) - Number(b.LotSizeMin);
+        if (minDiff !== 0) return minDiff;
+        return Number(a.LotSizeMax) - Number(b.LotSizeMax);
       });
 
-      this.detailMatrix = matrix;
       if (this.InspLevelList.length > 0) {
         this.activeInspLevel = this.levelKey(this.InspLevelList[0].EnumValue);
       }
     },
     assembleLevelDetails(level) {
-      const matrix = this.detailMatrix[this.levelKey(level)];
-      if (!matrix) return [];
       const result = [];
       const inspLevel = Number(level);
-      matrix.rows.forEach((row) => {
-        matrix.aqlColumns.forEach((col) => {
-          const cell = row.cells && row.cells[col.key];
+      (this.lotRows || []).forEach((row) => {
+        const levelData = row.byLevel && row.byLevel[this.levelKey(level)];
+        if (!levelData) return;
+        (this.aqlColumns || []).forEach((col) => {
+          const cell = levelData.cells && levelData.cells[col.key];
           if (!this.isCellFilled(cell)) return;
           if (col.value === "" || col.value == null) return;
           result.push({
@@ -434,7 +521,7 @@ export default {
             InspLevel: inspLevel,
             LotSizeMin: row.LotSizeMin,
             LotSizeMax: row.LotSizeMax,
-            SampleSize: row.SampleSize,
+            SampleSize: levelData.SampleSize,
             AqlValue: col.value,
             AcceptPoint: cell.AcceptPoint,
             RejectPoint: cell.RejectPoint
@@ -445,55 +532,111 @@ export default {
     },
     assembleDetails() {
       let list = [];
+      const levelSet = new Set();
       (this.InspLevelList || []).forEach((item) => {
+        levelSet.add(this.levelKey(item.EnumValue));
         list = list.concat(this.assembleLevelDetails(item.EnumValue));
       });
-      // 兜底：若有未在枚举中的等级数据也一并带上
-      Object.keys(this.detailMatrix || {}).forEach((key) => {
-        if ((this.InspLevelList || []).some((item) => this.levelKey(item.EnumValue) === key)) return;
-        list = list.concat(this.assembleLevelDetails(key));
+      // 兜底：明细里可能有未在枚举中的等级
+      (this.lotRows || []).forEach((row) => {
+        Object.keys(row.byLevel || {}).forEach((key) => {
+          if (levelSet.has(key)) return;
+          levelSet.add(key);
+          list = list.concat(this.assembleLevelDetails(key));
+        });
       });
       return list;
     },
     getLevelDetailCount(level) {
-      const matrix = this.detailMatrix[this.levelKey(level)];
-      return matrix && matrix.rows ? matrix.rows.length : 0;
+      return (this.lotRows || []).filter((row) => this.isLevelRowHasInput(row, level)).length;
     },
-    addAqlColumn(level) {
-      const matrix = this.ensureMatrix(level);
+    addAqlColumn() {
       const key = this.nextAqlKey();
-      matrix.aqlColumns.push({ key, value: undefined });
-      matrix.rows.forEach((row) => {
-        this.ensureCell(row, key);
+      this.aqlColumns.push({ key, value: undefined });
+      (this.lotRows || []).forEach((row) => {
+        Object.keys(row.byLevel || {}).forEach((levelKey) => {
+          this.ensureLevelCell(row, levelKey, key);
+        });
       });
     },
-    removeAqlColumn(level, colIndex) {
-      const matrix = this.ensureMatrix(level);
-      const col = matrix.aqlColumns[colIndex];
+    removeAqlColumn(colIndex) {
+      const col = this.aqlColumns[colIndex];
       if (!col) return;
-      matrix.aqlColumns.splice(colIndex, 1);
-      matrix.rows.forEach((row) => {
-        if (row.cells) {
-          delete row.cells[col.key];
-        }
+      this.aqlColumns.splice(colIndex, 1);
+      (this.lotRows || []).forEach((row) => {
+        Object.keys(row.byLevel || {}).forEach((levelKey) => {
+          const ld = row.byLevel[levelKey];
+          if (ld && ld.cells) {
+            delete ld.cells[col.key];
+          }
+        });
       });
     },
-    addMatrixRow(level) {
-      const matrix = this.ensureMatrix(level);
-      const cells = {};
-      matrix.aqlColumns.forEach((col) => {
-        cells[col.key] = this.createEmptyCell();
-      });
-      matrix.rows.push({
+    addMatrixRow() {
+      const row = {
+        rowKey: this.nextRowKey(),
         LotSizeMin: undefined,
         LotSizeMax: undefined,
-        SampleSize: undefined,
-        cells
+        byLevel: {}
+      };
+      (this.InspLevelList || []).forEach((item) => {
+        this.ensureLevelData(row, item.EnumValue);
       });
+      this.lotRows.push(row);
     },
-    removeMatrixRow(level, rowIndex) {
-      const matrix = this.ensureMatrix(level);
-      matrix.rows.splice(rowIndex, 1);
+    removeMatrixRow(rowIndex) {
+      this.lotRows.splice(rowIndex, 1);
+    },
+    copyAcReBySameSampleSize(row) {
+      const level = this.activeInspLevel;
+      if (!row || !level) return;
+      const dst = this.ensureLevelData(row, level);
+      if (dst.SampleSize === "" || dst.SampleSize == null) {
+        this.$message.warning(this.$t("UI.请先填写样本量"));
+        return;
+      }
+      const sample = Number(dst.SampleSize);
+      const targetLevelKey = this.levelKey(level);
+      let sourceLevelData = null;
+
+      const tryUseLevelData = (r, levelKey) => {
+        if (r === row && levelKey === targetLevelKey) return false;
+        const ld = r.byLevel && r.byLevel[levelKey];
+        if (!ld) return false;
+        if (ld.SampleSize === "" || ld.SampleSize == null) return false;
+        if (Number(ld.SampleSize) !== sample) return false;
+        if (!(this.aqlColumns || []).some((col) => this.isCellFilled(ld.cells && ld.cells[col.key]))) {
+          return false;
+        }
+        sourceLevelData = ld;
+        return true;
+      };
+
+      // 先找其他等级同样本量且已填 Ac/Re 的行，再找当前等级其他行
+      const levels = (this.InspLevelList || []).map((item) => this.levelKey(item.EnumValue));
+      const otherLevels = levels.filter((k) => k !== targetLevelKey);
+      const orderedLevels = otherLevels.concat([targetLevelKey]);
+
+      outer: for (let li = 0; li < orderedLevels.length; li++) {
+        const levelKey = orderedLevels[li];
+        for (let ri = 0; ri < (this.lotRows || []).length; ri++) {
+          if (tryUseLevelData(this.lotRows[ri], levelKey)) break outer;
+        }
+      }
+
+      if (!sourceLevelData) {
+        this.$message.warning(this.$t("UI.未找到同样本量且已填AcRe的行"));
+        return;
+      }
+      (this.aqlColumns || []).forEach((col) => {
+        const sc = (sourceLevelData.cells && sourceLevelData.cells[col.key]) || this.createEmptyCell();
+        dst.cells[col.key] = {
+          AcceptPoint: sc.AcceptPoint,
+          RejectPoint: sc.RejectPoint,
+          SamplingPlanDetailId: 0
+        };
+      });
+      this.$message.success(this.$t("UI.复制成功"));
     },
     check(index, row) {
       const doc = this;
@@ -705,59 +848,58 @@ export default {
       return item ? item.DisplayName : level;
     },
     validateDetailList() {
-      const levels = Object.keys(this.detailMatrix || {});
-      for (let li = 0; li < levels.length; li++) {
-        const level = levels[li];
-        const matrix = this.detailMatrix[level];
-        if (!matrix) continue;
+      const aqlValues = (this.aqlColumns || []).map((c) => c.value);
+      const filledAql = aqlValues.filter((v) => v !== "" && v != null);
+      const uniq = new Set(filledAql.map((v) => Number(v)));
+      if (uniq.size !== filledAql.length) {
+        this.$message.warning(this.$t("UI.存在重复AQL值"));
+        return false;
+      }
 
-        const aqlValues = matrix.aqlColumns.map((c) => c.value);
-        const filledAql = aqlValues.filter((v) => v !== "" && v != null);
-        const uniq = new Set(filledAql.map((v) => Number(v)));
-        if (uniq.size !== filledAql.length) {
-          this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.存在重复AQL值'));
+      for (let ri = 0; ri < (this.lotRows || []).length; ri++) {
+        const row = this.lotRows[ri];
+        const hasAnyLevelInput = (this.InspLevelList || []).some((item) => this.isLevelRowHasInput(row, item.EnumValue));
+        const hasLotInput = this.isLotRangeFilled(row);
+        if (!hasAnyLevelInput && !hasLotInput) continue;
+
+        if (row.LotSizeMin === "" || row.LotSizeMin == null) {
+          this.$message.warning(this.$t("UI.明细第") + (ri + 1) + this.$t("UI.行批量下限不能为空"));
+          return false;
+        }
+        if (row.LotSizeMax === "" || row.LotSizeMax == null) {
+          this.$message.warning(this.$t("UI.明细第") + (ri + 1) + this.$t("UI.行批量上限不能为空"));
+          return false;
+        }
+        if (Number(row.LotSizeMin) > Number(row.LotSizeMax)) {
+          this.$message.warning(this.$t("UI.明细第") + (ri + 1) + this.$t("UI.行批量下限不能大于批量上限"));
           return false;
         }
 
-        for (let ri = 0; ri < matrix.rows.length; ri++) {
-          const row = matrix.rows[ri];
-          const hasFilledCell = matrix.aqlColumns.some((col) => this.isCellFilled(row.cells && row.cells[col.key]));
-          const hasAnyInput = hasFilledCell
-            || (row.LotSizeMin !== "" && row.LotSizeMin != null)
-            || (row.LotSizeMax !== "" && row.LotSizeMax != null)
-            || (row.SampleSize !== "" && row.SampleSize != null);
-
-          if (!hasAnyInput) continue;
-
-          if (row.LotSizeMin === "" || row.LotSizeMin == null) {
-            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量下限不能为空'));
+        for (let li = 0; li < (this.InspLevelList || []).length; li++) {
+          const levelItem = this.InspLevelList[li];
+          if (!this.isLevelRowHasInput(row, levelItem.EnumValue)) continue;
+          const levelData = this.ensureLevelData(row, levelItem.EnumValue);
+          if (levelData.SampleSize === "" || levelData.SampleSize == null) {
+            this.$message.warning(
+              this.$t("UI.检验等级") + ` ${levelItem.DisplayName} ` + this.$t("UI.明细第") + (ri + 1) + this.$t("UI.行样本量不能为空")
+            );
             return false;
           }
-          if (row.LotSizeMax === "" || row.LotSizeMax == null) {
-            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量上限不能为空'));
-            return false;
-          }
-          if (Number(row.LotSizeMin) > Number(row.LotSizeMax)) {
-            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行批量下限不能大于批量上限'));
-            return false;
-          }
-          if (row.SampleSize === "" || row.SampleSize == null) {
-            this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行样本量不能为空'));
-            return false;
-          }
-
-          for (let ci = 0; ci < matrix.aqlColumns.length; ci++) {
-            const col = matrix.aqlColumns[ci];
-            const cell = row.cells && row.cells[col.key];
+          for (let ci = 0; ci < (this.aqlColumns || []).length; ci++) {
+            const col = this.aqlColumns[ci];
+            const cell = levelData.cells && levelData.cells[col.key];
             const acEmpty = !cell || cell.AcceptPoint === "" || cell.AcceptPoint == null;
             const reEmpty = !cell || cell.RejectPoint === "" || cell.RejectPoint == null;
             if (acEmpty && reEmpty) continue;
             if (col.value === "" || col.value == null) {
-              this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.AQL值不能为空'));
+              this.$message.warning(this.$t("UI.AQL值不能为空"));
               return false;
             }
             if (acEmpty || reEmpty) {
-              this.$message.warning(this.$t('UI.检验等级') + ` ${this.getInspLevelName(level)} ` + this.$t('UI.明细第') + (ri + 1) + this.$t('UI.行') + ` AQL ${col.value} ` + this.$t('UI.接受限与拒收限需同时填写'));
+              this.$message.warning(
+                this.$t("UI.检验等级") + ` ${levelItem.DisplayName} ` + this.$t("UI.明细第") + (ri + 1) + this.$t("UI.行")
+                  + ` AQL ${col.value} ` + this.$t("UI.接受限与拒收限需同时填写")
+              );
               return false;
             }
           }
@@ -768,88 +910,62 @@ export default {
     isAqlValueFilled(val) {
       return val !== "" && val != null;
     },
-    isRowHasAnyInput(row, matrix) {
-      if (!row || !matrix) return false;
-      const hasFilledCell = (matrix.aqlColumns || []).some((col) => this.isCellFilled(row.cells && row.cells[col.key]));
-      return hasFilledCell
-        || (row.LotSizeMin !== "" && row.LotSizeMin != null)
-        || (row.LotSizeMax !== "" && row.LotSizeMax != null)
-        || (row.SampleSize !== "" && row.SampleSize != null);
-    },
-    countRowValidCells(row, matrix) {
+    countLevelRowValidCells(row, level) {
+      const ld = row.byLevel && row.byLevel[this.levelKey(level)];
+      if (!ld) return 0;
       let validCount = 0;
-      (matrix.aqlColumns || []).forEach((col) => {
-        const cell = row.cells && row.cells[col.key];
+      (this.aqlColumns || []).forEach((col) => {
+        const cell = ld.cells && ld.cells[col.key];
         if (this.isCellFilled(cell) && this.isAqlValueFilled(col.value)) {
           validCount += 1;
         }
       });
       return validCount;
     },
-    countColValidCells(col, matrix) {
+    countColValidCells(col) {
       let validCount = 0;
-      (matrix.rows || []).forEach((row) => {
-        const cell = row.cells && row.cells[col.key];
-        if (this.isCellFilled(cell) && this.isAqlValueFilled(col.value)) {
-          validCount += 1;
-        }
+      (this.lotRows || []).forEach((row) => {
+        (this.InspLevelList || []).forEach((item) => {
+          const ld = row.byLevel && row.byLevel[this.levelKey(item.EnumValue)];
+          const cell = ld && ld.cells && ld.cells[col.key];
+          if (this.isCellFilled(cell) && this.isAqlValueFilled(col.value)) {
+            validCount += 1;
+          }
+        });
       });
       return validCount;
     },
     hasDetailShell() {
-      const levels = Object.keys(this.detailMatrix || {});
-      for (let i = 0; i < levels.length; i++) {
-        const matrix = this.detailMatrix[levels[i]];
-        if (!matrix) continue;
-        if ((matrix.rows && matrix.rows.length > 0) || (matrix.aqlColumns && matrix.aqlColumns.length > 0)) {
-          return true;
-        }
-      }
-      return false;
+      return (this.lotRows || []).length > 0 || (this.aqlColumns || []).length > 0;
     },
-    // 空行壳：存在完全空白行，且同等级已有其它有输入的行（图3）
     hasEmptyShellRows() {
-      const levels = Object.keys(this.detailMatrix || {});
-      for (let li = 0; li < levels.length; li++) {
-        const matrix = this.detailMatrix[levels[li]];
-        if (!matrix || !matrix.rows || matrix.rows.length === 0) continue;
-        let hasInputRow = false;
-        let hasEmptyRow = false;
-        matrix.rows.forEach((row) => {
-          if (this.isRowHasAnyInput(row, matrix)) hasInputRow = true;
-          else hasEmptyRow = true;
-        });
-        if (hasInputRow && hasEmptyRow) return true;
-      }
-      return false;
+      let hasInputRow = false;
+      let hasEmptyRow = false;
+      (this.lotRows || []).forEach((row) => {
+        if (this.isLotRowHasAnyInput(row)) hasInputRow = true;
+        else hasEmptyRow = true;
+      });
+      return hasInputRow && hasEmptyRow;
     },
-    // 未完成 AQL 列：列未填 AQL 值，或已填 AQL 值但整列没有任何有效格（图2）；图1 稀疏填法不算
     hasIncompleteAqlColumns() {
-      const levels = Object.keys(this.detailMatrix || {});
-      for (let li = 0; li < levels.length; li++) {
-        const matrix = this.detailMatrix[levels[li]];
-        if (!matrix || !matrix.aqlColumns || matrix.aqlColumns.length === 0) continue;
-        const hasAnyValidInLevel = (matrix.rows || []).some((row) => this.countRowValidCells(row, matrix) > 0);
-        for (let ci = 0; ci < matrix.aqlColumns.length; ci++) {
-          const col = matrix.aqlColumns[ci];
-          // 加了列但未填 AQL 值
-          if (!this.isAqlValueFilled(col.value)) return true;
-          // 已填 AQL 值，但整列无有效格，且同等级已有其它有效数据
-          if (hasAnyValidInLevel && this.countColValidCells(col, matrix) === 0) return true;
-        }
+      if (!this.aqlColumns || this.aqlColumns.length === 0) return false;
+      const hasAnyValid = (this.lotRows || []).some((row) =>
+        (this.InspLevelList || []).some((item) => this.countLevelRowValidCells(row, item.EnumValue) > 0)
+      );
+      for (let ci = 0; ci < this.aqlColumns.length; ci++) {
+        const col = this.aqlColumns[ci];
+        if (!this.isAqlValueFilled(col.value)) return true;
+        if (hasAnyValid && this.countColValidCells(col) === 0) return true;
       }
       return false;
     },
-    // 残缺行：行有部分输入，但组不出任何有效明细（只填批量等）
     hasIncompleteDetailRows() {
-      const levels = Object.keys(this.detailMatrix || {});
-      for (let li = 0; li < levels.length; li++) {
-        const matrix = this.detailMatrix[levels[li]];
-        if (!matrix) continue;
-        for (let ri = 0; ri < matrix.rows.length; ri++) {
-          const row = matrix.rows[ri];
-          if (!this.isRowHasAnyInput(row, matrix)) continue;
-          if (this.countRowValidCells(row, matrix) === 0) return true;
+      for (let ri = 0; ri < (this.lotRows || []).length; ri++) {
+        const row = this.lotRows[ri];
+        for (let li = 0; li < (this.InspLevelList || []).length; li++) {
+          const level = this.InspLevelList[li].EnumValue;
+          if (!this.isLevelRowHasInput(row, level)) continue;
+          if (this.countLevelRowValidCells(row, level) === 0) return true;
         }
       }
       return false;
@@ -921,7 +1037,7 @@ export default {
             type: 'warning'
           }).then(() => {
             doc.doSaveSamplingPlan(details);
-          }).catch(() => {});
+          }).catch(() => { });
           return;
         }
         doc.doSaveSamplingPlan(details);
@@ -957,11 +1073,30 @@ export default {
 .insp-level-tabs-wrap {
   position: relative;
 }
-.aql-add-tab-btn {
-  position: absolute;
-  right: 0;
-  top: 5px;
-  z-index: 2;
+.insp-level-tabs :deep(.el-tabs__content) {
+  display: none;
+}
+.insp-level-tabs :deep(.el-tabs__header) {
+  margin-bottom: 8px;
+}
+.matrix-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.copy-source-select {
+  width: 160px;
+}
+.sample-size-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sample-size-input {
+  flex: 1;
+  min-width: 0;
 }
 .insp-tab-label {
   display: inline-flex;
@@ -992,6 +1127,19 @@ export default {
 }
 .aql-header-btn {
   flex-shrink: 0;
+}
+.matrix-table {
+  width: 100%;
+}
+.matrix-table :deep(.el-table__header-wrapper th.el-table-fixed-column--left),
+.matrix-table :deep(.el-table__body-wrapper td.el-table-fixed-column--left),
+.matrix-table :deep(.el-table__header-wrapper th.el-table-fixed-column--right),
+.matrix-table :deep(.el-table__body-wrapper td.el-table-fixed-column--right) {
+  background-color: #fff;
+}
+.matrix-table :deep(.el-table__header-wrapper th.el-table-fixed-column--left.table-header),
+.matrix-table :deep(.el-table__header-wrapper th.table-header) {
+  background-color: var(--el-table-header-bg-color, #f5f7fa);
 }
 .matrix-table :deep(.el-input-number .el-input__inner) {
   text-align: center;
