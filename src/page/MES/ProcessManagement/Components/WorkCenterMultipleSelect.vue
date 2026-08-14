@@ -4,7 +4,7 @@
       <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
       <el-form-item>
         <div style="display: flex;justify-content:right;width: 100%;">
-          <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable :placeholder="$t('UI.请选择区域')">
+          <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable :placeholder="$t('UI.请选择区域')" @change="onAreaChange">
             <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
           </el-select>
           <el-input v-if="filterItems.indexOf('WorkCenterCode')>-1" v-model="searchData.WorkCenterCode" :placeholder="$t('UI.生产中心编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -136,6 +136,13 @@ export default {
         this.handleRowSelection()
       })
     },
+    idKey(id) {
+      return id == null ? "" : String(id)
+    },
+    hasSelected(id) {
+      const key = this.idKey(id)
+      return Object.keys(this.selectedObj || {}).some(k => this.idKey(k) === key)
+    },
     showPop() {
       if (this.disabled) {
         return
@@ -144,7 +151,7 @@ export default {
       this.selectedData = []
       this.selectedObj = {}
       this.$nextTick(() => {
-        this.$refs.tableRef.clearSelection()
+        this.$refs.tableRef && this.$refs.tableRef.clearSelection()
       })
     },
     //存货区域
@@ -164,6 +171,10 @@ export default {
           this.$message.error(str);
         }
       })
+    },
+    onAreaChange() {
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
     getData() {
       if (!this.searchData.AreaId) {
@@ -211,7 +222,6 @@ export default {
             this.tableData = res.data.Collection;
             this.$nextTick(() => {
               this.handleRowSelection()
-              this.suppressSelectionChange = false
             })
             resolve()
           } else {
@@ -265,25 +275,37 @@ export default {
       this.$emit("cancelChange")
       this.visiblePop = false
     },
-    // reserve-selection 下 selection 为跨页全部勾选结果，直接以其为准
+    // 只同步当前页勾选，其它车间/页的已选项保留
     handleSelectChange(selection) {
       if (this.suppressSelectionChange) return
-      const map = {}
-      ;(selection || []).forEach(item => {
-        if (item && item.WorkCenterId != null) {
-          map[item.WorkCenterId] = item
+      const pageIdSet = new Set((this.tableData || []).map(r => this.idKey(r.WorkCenterId)))
+      const kept = {}
+      Object.keys(this.selectedObj || {}).forEach(key => {
+        const item = this.selectedObj[key]
+        if (!item || item.WorkCenterId == null) return
+        if (!pageIdSet.has(this.idKey(item.WorkCenterId))) {
+          kept[item.WorkCenterId] = item
         }
       })
-      this.selectedObj = map
-      this.selectedData = Object.values(map)
+      ;(selection || []).forEach(item => {
+        if (item && item.WorkCenterId != null) {
+          kept[item.WorkCenterId] = item
+        }
+      })
+      this.selectedObj = kept
+      this.selectedData = Object.values(kept)
     },
 
     // 按 selectedObj 恢复当前页勾选状态
     handleRowSelection() {
-      if (!this.$refs.tableRef) return
+      if (!this.$refs.tableRef) {
+        this.suppressSelectionChange = false
+        return
+      }
       this.suppressSelectionChange = true
+      this.$refs.tableRef.clearSelection()
       this.tableData.forEach(item => {
-        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.WorkCenterId])
+        this.$refs.tableRef.toggleRowSelection(item, this.hasSelected(item.WorkCenterId))
       })
       this.$nextTick(() => {
         this.suppressSelectionChange = false

@@ -13,7 +13,7 @@
           <el-row :gutter="10">
             <el-col :span="6">
               <el-form-item :label="$t('UI.产品')" prop="InventoryId">
-                <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit" :filters="InventoryFilters" :placeholder="$t('UI.请选择')"></inventory-select>
+                <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
@@ -195,38 +195,93 @@
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="isNumericType(itemFormData.ValueType)">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.值精度')" prop="ValuePrecision">
-              <el-input-number :disabled="!canEdit" v-model="itemFormData.ValuePrecision" :min="0" :max="10" :precision="0" :controls="false" style="width:100%"></el-input-number>
+              <el-input-number
+                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-model="itemFormData.ValuePrecision"
+                :min="0"
+                :max="10"
+                :precision="0"
+                :controls="false"
+                style="width:100%"
+              ></el-input-number>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="itemFormData.ValueType !== '' && itemFormData.ValueType != null">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.默认值')">
-              <el-select v-if="isBooleanType(itemFormData.ValueType)" :disabled="!canEdit" v-model="itemFormData.ValueDefault" clearable :placeholder="$t('UI.请选择')">
+              <el-select
+                v-if="isBooleanType(itemFormData.ValueType)"
+                :disabled="!canEdit"
+                v-model="itemFormData.ValueDefault"
+                clearable
+                :placeholder="$t('UI.请选择')"
+              >
                 <el-option value="1" :label="$t('UI.是')"></el-option>
                 <el-option value="0" :label="$t('UI.否')"></el-option>
               </el-select>
-              <el-input-number v-else-if="isNumericType(itemFormData.ValueType)" :disabled="!canEdit" v-model="itemFormData.ValueDefault" :precision="itemFormData.ValuePrecision || 0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
-              <el-input v-else :disabled="!canEdit" v-model="itemFormData.ValueDefault" :placeholder="$t('UI.输入文本')"></el-input>
+              <el-input-number
+                v-else-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
+                v-model="itemFormData.ValueDefault"
+                :precision="itemFormData.ValuePrecision || 0"
+                :controls="false"
+                style="width:100%"
+                :placeholder="$t('UI.输入数字')"
+              ></el-input-number>
+              <el-input
+                v-else
+                :disabled="!canEdit || !isStringType(itemFormData.ValueType)"
+                v-model="itemFormData.ValueDefault"
+                :placeholder="$t('UI.输入文本')"
+              ></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="isBooleanType(itemFormData.ValueType) || isNumericType(itemFormData.ValueType)">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.目标值')">
-              <el-select v-if="isBooleanType(itemFormData.ValueType)" :disabled="!canEdit" v-model="itemFormData.NominalValue" clearable :placeholder="$t('UI.请选择')">
+              <el-select
+                v-if="isBooleanType(itemFormData.ValueType)"
+                :disabled="!canEdit"
+                v-model="itemFormData.NominalValue"
+                clearable
+                :placeholder="$t('UI.请选择')"
+              >
                 <el-option value="1" :label="$t('UI.是')"></el-option>
                 <el-option value="0" :label="$t('UI.否')"></el-option>
               </el-select>
-              <el-input-number v-else :disabled="!canEdit" v-model="itemFormData.NominalValue" :precision="itemFormData.ValuePrecision || 0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
+              <el-input-number
+                v-else
+                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-model="itemFormData.NominalValue"
+                :precision="itemFormData.ValuePrecision || 0"
+                :controls="false"
+                style="width:100%"
+                :placeholder="$t('UI.输入数字')"
+              ></el-input-number>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="isNumericType(itemFormData.ValueType)">
-            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue">
-              <el-input-number :disabled="!canEdit" v-model="itemFormData.LslValue" :precision="itemFormData.ValuePrecision || 0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue" :required="isNumericType(itemFormData.ValueType)">
+              <el-input-number
+                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-model="itemFormData.LslValue"
+                :precision="itemFormData.ValuePrecision || 0"
+                :controls="false"
+                style="width:100%"
+                :placeholder="$t('UI.输入数字')"
+              ></el-input-number>
             </el-form-item>
           </el-col>
-          <el-col :span="12" v-if="isNumericType(itemFormData.ValueType)">
-            <el-form-item :label="$t('UI.上限USL')" prop="UslValue">
-              <el-input-number :disabled="!canEdit" v-model="itemFormData.UslValue" :precision="itemFormData.ValuePrecision || 0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.上限USL')" prop="UslValue" :required="isNumericType(itemFormData.ValueType)">
+              <el-input-number
+                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-model="itemFormData.UslValue"
+                :precision="itemFormData.ValuePrecision || 0"
+                :controls="false"
+                style="width:100%"
+                :placeholder="$t('UI.输入数字')"
+              ></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -305,6 +360,9 @@ const SAMPLING_AQL = 3;
 const VALUE_BOOLEAN = 1000;
 const VALUE_NUMERIC = 2000;
 const VALUE_STRING = 3000;
+const SIP_TYPE_IQC = 1000;
+const SIP_TYPE_IPQC = 2000;
+const SIP_TYPE_OQC = 4000;
 
 let sipItemKeySeq = 1;
 
@@ -317,9 +375,7 @@ export default {
       SAMPLING_BY_LOT,
       SAMPLING_BY_TIME,
       SAMPLING_AQL,
-      InventoryFilters: [
-        { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
-      ],
+      InventoryFilters: [],
       name: "",
       canEdit: false,
       loading: false,
@@ -366,7 +422,6 @@ export default {
         InspItemName: [{ required: true, message: this.$t("UI.请填写名称"), trigger: "change" }],
         ValueType: [{ required: true, message: this.$t("UI.请选择值类型"), trigger: "change" }],
         LslValue: [{
-          required: true,
           validator: (rule, value, callback) => {
             if (!this.isNumericType(this.itemFormData.ValueType)) {
               callback();
@@ -381,7 +436,6 @@ export default {
           trigger: "change"
         }],
         UslValue: [{
-          required: true,
           validator: (rule, value, callback) => {
             if (!this.isNumericType(this.itemFormData.ValueType)) {
               callback();
@@ -464,6 +518,28 @@ export default {
         Memo: "",
         SipInspItem: []
       };
+    },
+    onInventoryChange(row) {
+      if (row && row.InventoryId) {
+        this.formData.InventoryName = row.InventoryName || "";
+        const sipType = this.resolveSipTypeFromInventory(row);
+        if (sipType != null) {
+          this.formData.SipType = sipType;
+        }
+      } else {
+        this.formData.InventoryName = "";
+      }
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.clearValidate(["InventoryId", "SipType"]);
+      });
+    },
+    // 采购件→来料检，自制件→过程检，销售件→出货检（多选时优先采购>销售>自制）
+    resolveSipTypeFromInventory(inv) {
+      if (!inv) return null;
+      if (inv.IsPurchase) return SIP_TYPE_IQC;
+      if (inv.IsSale) return SIP_TYPE_OQC;
+      if (inv.IsSelf) return SIP_TYPE_IPQC;
+      return null;
     },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val);
@@ -663,9 +739,20 @@ export default {
       this.itemDialogVisible = true;
       this.itemFormData = {
         _rowKey: `sip-item-${sipItemKeySeq++}`,
+        InspItemType: null,
+        InspItemName: "",
+        ValueType: null,
+        ValuePrecision: 0,
+        ValueDefault: "",
+        NominalValue: "",
+        LslValue: null,
+        UslValue: null,
         Specification: "",
         MeasurementDevice: "",
         InspMethodDesc: "",
+        AqlValue: null,
+        AcceptPoint: null,
+        RejectPoint: null,
         Memo: "",
         IsSpcItem: false
       };

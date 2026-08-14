@@ -4989,11 +4989,11 @@ export default {
 
   /* 生产中心不匹配时的整行浅红色高亮 */
   .drag-hover-row-invalid {
-    background-color: #fef0f0 !important;
+    background-color: #fcd3d3 !important;
   }
 
   .drag-hover-row-invalid .line-name {
-    background-color: #fef0f0 !important;
+    background-color: #fcd3d3 !important;
   }
   </style>
 

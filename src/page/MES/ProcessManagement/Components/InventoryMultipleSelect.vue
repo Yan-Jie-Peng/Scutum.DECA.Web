@@ -353,23 +353,42 @@ export default {
       this.$emit("cancelChange")
       this.visiblePop = false
     },
+    idKey(id) {
+      return id == null ? "" : String(id)
+    },
+    hasSelected(id) {
+      const key = this.idKey(id)
+      return Object.keys(this.selectedObj || {}).some(k => this.idKey(k) === key)
+    },
     handleSelectChange(selection) {
       if (this.suppressSelectionChange) return
-      const map = {}
-      ;(selection || []).forEach(item => {
-        if (item && item.InventoryId != null) {
-          map[item.InventoryId] = item
+      const pageIdSet = new Set((this.tableData || []).map(r => this.idKey(r.InventoryId)))
+      const kept = {}
+      Object.keys(this.selectedObj || {}).forEach(key => {
+        const item = this.selectedObj[key]
+        if (!item || item.InventoryId == null) return
+        if (!pageIdSet.has(this.idKey(item.InventoryId))) {
+          kept[item.InventoryId] = item
         }
       })
-      this.selectedObj = map
-      this.selectedData = Object.values(map)
+      ;(selection || []).forEach(item => {
+        if (item && item.InventoryId != null) {
+          kept[item.InventoryId] = item
+        }
+      })
+      this.selectedObj = kept
+      this.selectedData = Object.values(kept)
     },
 
     handleRowSelection() {
-      if (!this.$refs.tableRef) return
+      if (!this.$refs.tableRef) {
+        this.suppressSelectionChange = false
+        return
+      }
       this.suppressSelectionChange = true
+      this.$refs.tableRef.clearSelection()
       this.tableData.forEach(item => {
-        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.InventoryId])
+        this.$refs.tableRef.toggleRowSelection(item, this.hasSelected(item.InventoryId))
       })
       this.$nextTick(() => {
         this.suppressSelectionChange = false

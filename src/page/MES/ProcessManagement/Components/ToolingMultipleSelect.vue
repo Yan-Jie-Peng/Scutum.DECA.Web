@@ -204,7 +204,6 @@ export default {
             this.tableData = res.data.Collection;
             this.$nextTick(() => {
               this.handleRowSelection()
-              this.suppressSelectionChange = false
             })
             resolve()
           } else {
@@ -254,23 +253,43 @@ export default {
       this.$emit("cancelChange")
       this.visiblePop = false
     },
+    idKey(id) {
+      return id == null ? "" : String(id)
+    },
+    hasSelected(id) {
+      const key = this.idKey(id)
+      return Object.keys(this.selectedObj || {}).some(k => this.idKey(k) === key)
+    },
+    // 只同步当前页勾选，其它页/筛选下的已选项保留
     handleSelectChange(selection) {
       if (this.suppressSelectionChange) return
-      const map = {}
-      ;(selection || []).forEach(item => {
-        if (item && item.ToolingId != null) {
-          map[item.ToolingId] = item
+      const pageIdSet = new Set((this.tableData || []).map(r => this.idKey(r.ToolingId)))
+      const kept = {}
+      Object.keys(this.selectedObj || {}).forEach(key => {
+        const item = this.selectedObj[key]
+        if (!item || item.ToolingId == null) return
+        if (!pageIdSet.has(this.idKey(item.ToolingId))) {
+          kept[item.ToolingId] = item
         }
       })
-      this.selectedObj = map
-      this.selectedData = Object.values(map)
+      ;(selection || []).forEach(item => {
+        if (item && item.ToolingId != null) {
+          kept[item.ToolingId] = item
+        }
+      })
+      this.selectedObj = kept
+      this.selectedData = Object.values(kept)
     },
 
     handleRowSelection() {
-      if (!this.$refs.tableRef) return
+      if (!this.$refs.tableRef) {
+        this.suppressSelectionChange = false
+        return
+      }
       this.suppressSelectionChange = true
+      this.$refs.tableRef.clearSelection()
       this.tableData.forEach(item => {
-        this.$refs.tableRef.toggleRowSelection(item, !!this.selectedObj[item.ToolingId])
+        this.$refs.tableRef.toggleRowSelection(item, this.hasSelected(item.ToolingId))
       })
       this.$nextTick(() => {
         this.suppressSelectionChange = false
