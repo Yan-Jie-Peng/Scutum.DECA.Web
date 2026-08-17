@@ -1,7 +1,17 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch">
+      <SearchToolbar
+        title=""
+        v-model:quickValue="searchData.QuickKeyword"
+        :showColumnSetting="true"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @quick-blur="handleQuickBlurSearch"
+        @quick-apply="refreshSearch"
+        @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
+      >
         <template #filters>
           <div class="t-search-out1">
             <el-input v-model="searchData.DefectCode" :placeholder="$t('UI.编码')" clearable />
@@ -9,21 +19,39 @@
           <div class="t-search-out1">
             <el-input v-model="searchData.DefectName" :placeholder="$t('UI.名称')" clearable />
           </div>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.DefectClass" filterable clearable :placeholder="$t('UI.缺陷分类')">
+              <el-option
+                v-for="item in DefectClassList"
+                :key="item.DictionaryCode"
+                :value="item.DictionaryCode"
+                :label="item.DictionaryName"
+              ></el-option>
+            </el-select>
+          </div>
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
-      <div class="table-main" :style="{ height:  $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight " :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <el-table-column prop="DefectCode" :label="$t('UI.编码')">
+      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
+        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+          <el-table-column
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span v-if="col.cellType === 'defectClass'">{{ getDefectClassName(row.DefectClass) }}</span>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
+            </template>
           </el-table-column>
-          <el-table-column prop="DefectName" :label="$t('UI.名称')">
-          </el-table-column>
-          <el-table-column prop="Memo" :label="$t('UI.备注')">
-          </el-table-column>
-          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center">
+          <el-table-column :label="$t('UI.操作')" width="150" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
               <div class="table-set-btn">
                 <el-button text @click="handleEdit($index, row)" class="table-btn" :disabled="DisabledBtn(suffix+'Edit')">{{ $t("UI.编辑") }}</el-button>
@@ -39,7 +67,6 @@
       </div>
     </div>
 
-    <!-- 编辑弹出框 -->
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row>
@@ -51,6 +78,18 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.名称')" prop="DefectName">
               <el-input v-model="formData.DefectName" autocomplete="off" :placeholder="$t('UI.名称')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.缺陷分类')" prop="DefectClass">
+              <el-select v-model="formData.DefectClass" filterable clearable :placeholder="$t('UI.请选择')">
+                <el-option
+                  v-for="item in DefectClassList"
+                  :key="item.DictionaryCode"
+                  :value="item.DictionaryCode"
+                  :label="item.DictionaryName"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -67,29 +106,55 @@
         </span>
       </template>
     </el-dialog>
+
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/defect'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "InspDefect",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: 'QCM.Defect.',
-      canEdit: false, //是否可编辑
+      canEdit: false,
       loading: false,
-      edit_loading: false, //防止重复提交
+      edit_loading: false,
       dialogName: this.$t('UI.检验缺陷'),
-      importVisible: false, //数据导入
-      activeName: "first",
       searchData: {
         QuickKeyword: "",
         DefectCode: "",
         DefectName: "",
+        DefectClass: "",
         PageIndex: 1,
         PageSize: 20
       },
-
       tableData: [],
+      DefectClassList: [],
       ruleForm: {
         DefectCode: [
           { required: true, message: this.$t('UI.请输入编码'), trigger: "change" }
@@ -97,22 +162,69 @@ export default {
         DefectName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
+        DefectClass: [
+          { required: true, message: this.$t('UI.请选择缺陷分类'), trigger: "change" }
+        ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {},
     };
   },
-  created() { },
-  mounted() {
+  async mounted() {
+    await this.loadColumns();
+    this.getDefectClassList();
     this.getData();
   },
   methods: {
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
     },
-    //搜索
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
+    getDefectClassName(code) {
+      if (code === "" || code == null) return "";
+      const item = (this.DefectClassList || []).find((a) => a.DictionaryCode == code);
+      return item ? item.DictionaryName : code;
+    },
+    getDefectClassList() {
+      this.$http.get("/api/QualityMgmt/GetDefectClass", JSON.stringify({})).then((res) => {
+        if (res.status === 200) {
+          this.DefectClassList = res.data || [];
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
@@ -124,16 +236,17 @@ export default {
     handleQuickBlurSearch() {
       this.searchData.DefectCode = "";
       this.searchData.DefectName = "";
+      this.searchData.DefectClass = "";
       this.refreshSearch();
     },
     resetSearch() {
       this.searchData.DefectCode = "";
       this.searchData.DefectName = "";
+      this.searchData.DefectClass = "";
       this.refreshSearch();
     },
     getData() {
       var sortFilter = {
-        // sortConditions: [{ FieldName: "", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -156,6 +269,13 @@ export default {
             Operator: "Contains"
           });
         }
+        if (this.searchData.DefectClass && this.searchData.DefectClass != "") {
+          filters.push({
+            FieldName: "DefectClass",
+            FieldValues: [this.searchData.DefectClass],
+            Operator: "Equals"
+          });
+        }
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
@@ -167,11 +287,10 @@ export default {
               this.TotalCount = result.TotalCount;
               this.tableData = result.Collection;
             } else {
-              let str = this.resMessage(res);
-              this.$message.error(str);
+              this.$message.error(this.resMessage(res));
             }
           })
-          .catch(e => {
+          .catch(() => {
             this.loading = false;
           });
       }
@@ -179,8 +298,7 @@ export default {
     deleteRow(index, row) {
       var doc = this;
       doc.$confirmMsg(function () {
-        var url = "/api/QualityMgmt/DeleteDefectById";
-        doc.$http.get(url, { id: row.DefectId }).then(res => {
+        doc.$http.get("/api/QualityMgmt/DeleteDefectById", { id: row.DefectId }).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
@@ -191,16 +309,9 @@ export default {
         });
       });
     },
-    // 触发搜索按钮
-    handleSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    // 编辑操作
     handleEdit(index, row) {
       var doc = this;
       this.canEdit = true;
-      this.activeName = "first";
       this.dialogName = this.$t("UI.编辑");
       this.editVisible = true;
       doc.edit_loading = false
@@ -208,7 +319,6 @@ export default {
         doc.formData = JSON.parse(JSON.stringify(row));
       });
     },
-    // 保存编辑
     saveEdit() {
       let doc = this;
       this.$refs["form"].validate(valid => {
@@ -233,8 +343,9 @@ export default {
               this.edit_loading = false
               doc.$message.error(doc.resMessage(res));
             }
+          }).catch(() => {
+            this.edit_loading = false
           });
-
         }
       });
     },
@@ -243,26 +354,23 @@ export default {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    // 分页导航
     handleCurrentChange(val) {
-      this.searchData.PageIndex = val;
       this.searchData.PageIndex = val;
       this.getData();
     },
-    //添加
     handleAdd() {
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false
-      this.activeName = "first";
-      this.$forceUpdate();
       this.dialogName = this.$t("UI.新增");
       this.formData = {
+        DefectCode: "",
+        DefectName: "",
+        DefectClass: "",
         Memo: "",
       };
-
       this.$nextTick(function () {
-        this.$refs["form"].resetFields();
+        this.$refs["form"] && this.$refs["form"].clearValidate();
       });
     }
   }

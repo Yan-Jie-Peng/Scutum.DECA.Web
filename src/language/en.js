@@ -2348,6 +2348,8 @@ const en = {
     "请输入业务类型名称": "Enter Biz Type Name",
     "缺陷类型编码": "Defect type code",
     "缺陷类型名称": "Defect type name",
+    "缺陷分类": "Defect Class",
+    "请选择缺陷分类": "Select Defect Class",
     "本年": "Self Year",
     "良率": "Yield",
     "基": "Base",
