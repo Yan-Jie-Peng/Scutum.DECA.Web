@@ -247,6 +247,10 @@ export default {
     },
     getData() {
       var sortFilter = {
+        sortConditions: [
+          { FieldName: "DefectClass", Operator: "ASC" },
+          { FieldName: "DefectCode", Operator: "ASC" }
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
