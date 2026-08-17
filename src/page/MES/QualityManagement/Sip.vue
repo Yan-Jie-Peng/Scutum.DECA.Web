@@ -43,7 +43,7 @@
               >{{ getSipStatusText(row.SipStatus) }}</div>
               <span v-else-if="col.cellType === 'sipType'">{{ getEnumText(SipTypeList, row.SipType) }}</span>
               <span v-else-if="col.cellType === 'inspType'">{{ getEnumText(InspTypeList, row.InspType) }}</span>
-              <span v-else-if="col.cellType === 'samplingType'">{{ getEnumText(SamplingTypeList, row.SamplingType) }}</span>
+              <span v-else-if="col.cellType === 'samplingType'">{{ formatSamplingType(row.SamplingType) }}</span>
               <span v-else-if="col.cellType === 'inspLevel'">{{ getEnumText(InspLevelList, row.InspLevel) }}</span>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
@@ -61,6 +61,7 @@
                   <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                   <el-button text class="main-operation-button" @click="copyRow($index, row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.复制') }}</el-button>
+                  <el-button text class="main-operation-button" @click="openBatchCopy($index, row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.批量复制') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -191,7 +192,13 @@ export default {
     },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val);
-      return o ? o.DisplayName : val;
+      return o ? o.DisplayName : (val == null || val === "" ? "" : val);
+    },
+    formatSamplingType(val) {
+      if (val == null || val === "" || val == 0 || val === "0") {
+        return "";
+      }
+      return this.getEnumText(this.SamplingTypeList, val);
     },
     getSipStatusText(status) {
       const key = this.SipStatusMap[status] || this.SipStatusMap[String(status)];
@@ -253,6 +260,9 @@ export default {
     },
     copyRow(index, row) {
       bus.$emit('refreshPath', { path: "/SipSet", params: { copyId: row.SipId, name: this.$t('UI.新增') } })
+    },
+    openBatchCopy(index, row) {
+      bus.$emit('refreshPath', { path: "/SipSet", params: { copyBatchId: row.SipId, name: this.$t('UI.批量复制') } })
     },
     check(index, row) {
       const doc = this;

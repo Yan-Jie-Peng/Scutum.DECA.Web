@@ -529,9 +529,9 @@ const routes = [
         meta: { title: 'UI.滚动字幕' },
       },
       {
-        path: '/SystemDictionary',
-        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/SystemDictionary.vue'),
-        meta: { title: 'UI.系统字典' },
+        path: '/Dictionary',
+        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Dictionary.vue'),
+        meta: { title: 'UI.字典' },
       },
       {
         path: '/MailServer',

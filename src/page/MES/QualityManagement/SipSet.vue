@@ -1,14 +1,16 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit" :disabled="DisabledBtn(suffix + (formData.SipId ? 'Edit' : 'Add'))">{{ $t('UI.保存') }}</el-button>
+      <el-button class="save-btn" @click="save" :loading="edit_loading" v-if="canEdit || isBatchCopy" :disabled="DisabledBtn(suffix + (isBatchCopy ? 'Add' : (formData.SipId ? 'Edit' : 'Add')))">{{ $t('UI.保存') }}</el-button>
       <div class="crumbs">
         <el-breadcrumb :separator-icon="ArrowRight">
           <el-breadcrumb-item :to="{ path: '/Sip' }">{{ $t('UI.标准检验规程') }}</el-breadcrumb-item>
           <el-breadcrumb-item>{{ name }}</el-breadcrumb-item>
         </el-breadcrumb>
       </div>
-      <div style="margin-top:20px;height:calc(100% - 42px);overflow-y:auto;overflow-x:hidden" v-loading="loading">
+      <div style="margin-top:20px;height:calc(100% - 42px);overflow:hidden" v-loading="loading">
+        <el-row class="box-out">
+          <el-col :span="isBatchCopy ? 18 : 24" class="box-item sip-main-pane" :class="{ 'sip-main-pane-with-copy': isBatchCopy }">
         <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
           <el-row :gutter="10">
             <el-col :span="6">
@@ -199,13 +201,40 @@
                   </el-col>
                 </el-row>
               </div>
-              <div class="cp-item-actions">
+              <div class="cp-item-actions" v-if="!isBatchCopy">
                 <el-button text class="main-operation-button" @click="openEditItemDialog(item, index)">{{ canEdit ? $t('UI.编辑') : $t('UI.查看') }}</el-button>
                 <el-button v-if="canEdit" text class="main-operation-button" @click="deleteSipInspItem(index)">{{ $t('UI.删除') }}</el-button>
               </div>
             </div>
           </div>
         </div>
+          </el-col>
+          <el-col v-if="isBatchCopy" :span="6" class="box-item sip-copy-pane">
+            <div v-if="!isAsgmt">
+              <div class="section-title">
+                {{ $t('UI.选择产品') }} ({{ copyInventoryList.length }})
+                <i class="setting-icon el-icon-setting" @click="openCopyInventorySelect"></i>
+              </div>
+              <div v-if="copyInventoryList.length" class="tag-list">
+                <div class="tag-item" v-for="(item, index) in copyInventoryList" :key="item.InventoryId || index">
+                  <span class="tag-text" :title="item.InventoryCode || item.InventoryName">{{ item.InventoryCode || item.InventoryName }}</span>
+                  <i class="el-icon-close" @click="deleteCopyInventory(index)"></i>
+                </div>
+              </div>
+              <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
+            </div>
+            <div v-else>
+              <div class="section-title">{{ $t('UI.选择产品') }}</div>
+              <InventoryMultipleSelect
+                :selectedData0="copyInventoryList"
+                :filters="InventoryFilters"
+                :width="420"
+                @handleChange="selectCopyInventory"
+                @cancelChange="isAsgmt = false"
+              />
+            </div>
+          </el-col>
+        </el-row>
       </div>
     </div>
 
@@ -431,6 +460,7 @@
 
 <script>
 import bus from '@/assets/js/bus'
+import InventoryMultipleSelect from '@/page/MES/ProcessManagement/Components/InventoryMultipleSelect.vue'
 
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
@@ -450,6 +480,7 @@ let sipItemKeySeq = 1;
 
 export default {
   name: "SipSet",
+  components: { InventoryMultipleSelect },
   data() {
     return {
       suffix: "QCM.Sip.",
@@ -462,6 +493,9 @@ export default {
       ],
       name: "",
       canEdit: false,
+      isBatchCopy: false,
+      isAsgmt: false,
+      copyInventoryList: [],
       loading: false,
       edit_loading: false,
       formData: {
@@ -599,6 +633,9 @@ export default {
   methods: {
     initPage() {
       const query = this.$route.query || {};
+      this.isBatchCopy = false;
+      this.isAsgmt = false;
+      this.copyInventoryList = [];
       if (query.id) {
         if (query.show) {
           this.canEdit = false;
@@ -608,6 +645,11 @@ export default {
           this.name = this.$t("UI.编辑");
         }
         this.getById(query.id);
+      } else if (query.copyBatchId) {
+        this.isBatchCopy = true;
+        this.canEdit = false;
+        this.name = query.name || this.$t("UI.批量复制");
+        this.getById(query.copyBatchId);
       } else if (query.copyId) {
         this.canEdit = true;
         this.name = this.$t("UI.新增");
@@ -1167,6 +1209,10 @@ export default {
       });
     },
     save() {
+      if (this.isBatchCopy) {
+        this.saveBatchCopy();
+        return;
+      }
       const doc = this;
       this.$refs.form.validate((valid) => {
         if (!valid) return;
@@ -1194,6 +1240,44 @@ export default {
           doc.edit_loading = false;
         });
       });
+    },
+    openCopyInventorySelect() {
+      this.isAsgmt = true;
+    },
+    selectCopyInventory(list) {
+      this.copyInventoryList = list || [];
+      this.isAsgmt = false;
+    },
+    deleteCopyInventory(index) {
+      this.copyInventoryList.splice(index, 1);
+    },
+    saveBatchCopy() {
+      if (!this.formData.SipId) {
+        return;
+      }
+      const inventoryIds = (this.copyInventoryList || [])
+        .map((item) => item.InventoryId)
+        .filter((id) => id != null && id !== "");
+      if (!inventoryIds.length) {
+        this.$message.error(this.$t("UI.请选择要复制到的产品"));
+        return;
+      }
+      if (this.edit_loading) return;
+      this.edit_loading = true;
+      this.$http.post(
+        "/api/QualityMgmt/CopySip?id=" + this.formData.SipId + "&userId=" + this.$store.state.UserId,
+        JSON.stringify(inventoryIds)
+      ).then((res) => {
+        this.edit_loading = false;
+        if (res.status === 200) {
+          this.$message.success(this.$t("UI.保存成功"));
+          bus.$emit("refreshSip");
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      }).catch(() => {
+        this.edit_loading = false;
+      });
     }
   }
 };
@@ -1205,6 +1289,108 @@ export default {
   right: 30px;
   top: 12px;
   z-index: 1;
+}
+.box-out {
+  height: 100%;
+}
+.box-item {
+  height: 100%;
+}
+.sip-main-pane {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sip-main-pane-with-copy {
+  padding-right: 16px;
+  border-right: 1px solid #f1f1f1;
+  box-sizing: border-box;
+}
+.sip-copy-pane {
+  height: 100%;
+  padding-left: 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.card-title {
+  height: 30px;
+  line-height: 30px;
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.card-title:before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  top: 7px;
+  left: 0;
+  background: var(--color-theme1);
+  position: absolute;
+  border-radius: 4px;
+}
+.section-title {
+  font-size: 14px;
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #f1f1f1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f1f1f1;
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+.section-title i {
+  font-size: 20px;
+  cursor: pointer;
+}
+.tag-list {
+  width: 100%;
+}
+.tag-item {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: 28px;
+  line-height: 28px;
+  color: #333333;
+  background: #ffffff;
+  padding: 0 8px 0 12px;
+  font-size: 14px;
+  border: 1px solid var(--color-theme2);
+  border-radius: 4px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+}
+.tag-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #333333;
+}
+.tag-item i {
+  flex-shrink: 0;
+  line-height: 28px;
+  font-size: 14px;
+  padding-left: 6px;
+  cursor: pointer;
+}
+.nodata {
+  width: 100%;
+  height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  text-align: center;
 }
 .sip-detail-section {
   margin-top: 8px;

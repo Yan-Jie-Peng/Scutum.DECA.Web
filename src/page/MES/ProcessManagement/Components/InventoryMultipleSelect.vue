@@ -8,7 +8,6 @@
             <el-option v-for="item in InventoryTypeList" :key="item.InventoryTypeId" :value="item.InventoryTypeId" :label="item.InventoryTypeName"></el-option>
           </el-select>
           <el-input v-if="filterItems.indexOf('InventoryCode')>-1" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
-          <!-- <input type="text" v-model="searchData.InventoryCode" :placeholder="$t('UI.产品编码')"> -->
           <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" :placeholder="$t('UI.产品名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
           <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
         </div>
@@ -29,7 +28,7 @@
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
       </div>
     </div>
-    <div style="width:100%;text-align:right;padding-top:20px">
+    <div v-if="!hideActions" style="width:100%;text-align:right;padding-top:20px">
       <el-button type="info" @click="saveEdit" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
       <el-button @click="cancel" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
     </div>
@@ -60,8 +59,8 @@ export default {
     disabled: {
       default: false
     },
-    name: {},//用于form表单里面，查看的时候回显selectName值
-    width: {//宽度
+    name: {},
+    width: {
       default: 500
     },
     modelValue: {
@@ -79,13 +78,13 @@ export default {
     type: {
       default: "",
     },
-    filters: {//可以传入额外的查询条件
+    filters: {
       default: function () {
         return []
       },
       type: Array
     },
-    filterItems: {//默认显示的查询内容，后面可以拓展加入更多的查询条件
+    filterItems: {
       default: function () {
         return ["InventoryTypeId", "InventoryCode", 'InventoryName']
       },
@@ -96,13 +95,16 @@ export default {
         return []
       },
       type: Array
+    },
+    hideActions: {
+      type: Boolean,
+      default: false
     }
-
   },
   watch: {
     'modelValue': {
       deep: true,
-      handler: function (newv, oldV) {
+      handler: function (newv) {
         if (!newv) {
           this.searchName = ""
         }
@@ -110,7 +112,7 @@ export default {
     },
     'name': {
       deep: true,
-      handler: function (newv, oldV) {
+      handler: function (newv) {
         if (newv) {
           setTimeout(() => {
             this.searchName = newv
@@ -118,20 +120,10 @@ export default {
         }
       }
     },
-    'tableData': {
-      deep: true,
-      handler: function (newv, oldV) {
-        if (newv) {
-          this.setSelectedData()
-        }
-      }
-    },
     'selectedData0': {
       deep: true,
-      handler: function (newv, oldV) {
-        if (newv) {
-          this.setSelectedData()
-        }
+      handler: function (newv) {
+        this.initSelectionFromProps(newv)
       }
     }
   },
@@ -147,29 +139,35 @@ export default {
     if (this.name) {
       this.searchName = this.name
     }
+    this.initSelectionFromProps(this.selectedData0)
   },
   methods: {
-    setSelectedData() {
-      let selectedData0 = JSON.parse(JSON.stringify(this.selectedData0 || []))
+    normalizePropItem(item) {
+      const row = { ...(item || {}) }
+      if (this.type == 'Output') {
+        row.InventoryId = row.ProductId
+        row.InventoryCode = row.ProductCode
+        row.InventoryName = row.ProductName
+        row.InventoryModelNo = row.ProductModelNo
+      }
+      if (this.type == 'Input') {
+        row.InventoryId = row.MaterialId
+        row.InventoryCode = row.MaterialCode
+        row.InventoryName = row.MaterialName
+        row.InventoryModelNo = row.MaterialModelNo
+      }
+      return row
+    },
+    initSelectionFromProps(list) {
       this.selectedObj = {}
-      selectedData0.forEach((item) => {
-        if (this.type == 'Output') {
-          item.InventoryId = item.ProductId
-          item.InventoryCode = item.ProductCode
-          item.InventoryName = item.ProductName
-          item.InventoryModelNo = item.ProductModelNo
-        }
-        if (this.type == 'Input') {
-          item.InventoryId = item.MaterialId
-          item.InventoryCode = item.MaterialCode
-          item.InventoryName = item.MaterialName
-          item.InventoryModelNo = item.MaterialModelNo
-        }
-        if (item.InventoryId != null) {
-          this.selectedObj[item.InventoryId] = item
+      this.selectedData = []
+      ;(list || []).forEach((item) => {
+        const row = this.normalizePropItem(item)
+        if (row && row.InventoryId != null) {
+          this.selectedObj[row.InventoryId] = row
+          this.selectedData.push(row)
         }
       })
-      this.selectedData = Object.values(this.selectedObj)
       this.$nextTick(() => {
         this.handleRowSelection()
       })
@@ -182,16 +180,14 @@ export default {
       this.selectedData = []
       this.selectedObj = {}
       this.$nextTick(() => {
-        this.$refs.tableRef.clearSelection()
+        this.$refs.tableRef && this.$refs.tableRef.clearSelection()
       })
     },
-    //存货类型
     getInventoryTypes() {
       this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
         if (res.status == 200) {
           let result = res.data.Collection;
           this.InventoryTypeList = result;
-
         } else {
           let str = this.resMessage(res);
           this.$message.error(str);
@@ -200,96 +196,131 @@ export default {
     },
     getData() {
       if (this.putType == 1) {
-        if (this.ProductId) {
-          this.loading = true
-          var url = "/api/ProcessMgmt/GetBomList";
-          var sortFilter = {};
-          var filters = [];
-          filters.push({ FieldName: "ProductId", FieldValues: [this.ProductId], Operator: "Equals" });
-          filters.push({ FieldName: "BomStatus", FieldValues: ["200"], Operator: "Equals" });
-          sortFilter.filterConditions = filters;
+        if (!this.ProductId) {
+          this.tableData = []
+          this.TotalCount = 0
+          return Promise.resolve()
+        }
+        this.loading = true
+        this.suppressSelectionChange = true
+        var url = "/api/ProcessMgmt/GetBomList";
+        var sortFilter = {};
+        var filters = [];
+        filters.push({ FieldName: "ProductId", FieldValues: [this.ProductId], Operator: "Equals" });
+        filters.push({ FieldName: "BomStatus", FieldValues: ["200"], Operator: "Equals" });
+        sortFilter.filterConditions = filters;
+        return new Promise((resolve, reject) => {
           this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
             if (res.status == 200) {
               let result = res.data.Collection;
               if (result.length > 0) {
-                this.$http.get("/api/ProcessMgmt/GetBomById?id=" + result[0].BomId).then(res => {
+                this.$http.get("/api/ProcessMgmt/GetBomById?id=" + result[0].BomId).then(res2 => {
                   this.loading = false
-                  if (res.status == 200) {
-                    let result = res.data
-                    let components = result.BomComponent.filter(a => a.IsSelf == true)
+                  if (res2.status == 200) {
+                    let bom = res2.data
+                    let components = bom.BomComponent.filter(a => a.IsSelf == true)
                     let json = []
                     components.forEach(item => {
-                      let obj = {
+                      json.push({
                         InventoryId: item.MaterialId,
                         InventoryCode: item.MaterialCode,
                         InventoryName: item.MaterialName,
                         InventoryModelNo: item.MaterialModelNo,
                         NQuantity: item.NQuantity,
                         DQuantity: item.DQuantity,
-                      }
-                      json.push(obj)
+                      })
                     })
                     this.tableData = json
+                    this.$nextTick(() => {
+                      this.handleRowSelection()
+                    })
+                    resolve()
                   } else {
-                    this.$message.error(this.resMessage(res));
+                    this.suppressSelectionChange = false
+                    this.$message.error(this.resMessage(res2));
+                    reject()
                   }
+                }).catch(() => {
+                  this.loading = false
+                  this.suppressSelectionChange = false
+                  reject()
                 })
               } else {
                 this.loading = false
+                this.tableData = []
+                this.suppressSelectionChange = false
+                resolve()
               }
             } else {
               this.loading = false
-              this.$message.error(doc.resMessage(res));
+              this.suppressSelectionChange = false
+              this.$message.error(this.resMessage(res));
+              reject()
             }
+          }).catch(() => {
+            this.loading = false
+            this.suppressSelectionChange = false
+            reject()
           })
+        })
+      }
+
+      this.loading = true
+      this.suppressSelectionChange = true
+      var listUrl = "/api/MasterData/GetInventoryList";
+      var filter = [];
+      if (this.searchData.InventoryName) {
+        filter.push({
+          FieldName: "InventoryName",
+          FieldValues: [this.searchData.InventoryName],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.InventoryCode) {
+        filter.push({
+          FieldName: "InventoryCode",
+          FieldValues: [this.searchData.InventoryCode],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.InventoryTypeId) {
+        filter.push({ FieldName: "InventoryTypeId", FieldValues: [this.searchData.InventoryTypeId], Operator: "Equals" });
+      }
+      filter.push({ FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" })
+      if (this.filters.length > 0) {
+        this.filters.forEach(item => {
+          filter.push(item)
+        })
+      }
+      var listSortFilter = {
+        pageCondition: {
+          PageIndex: this.searchData.PageIndex,
+          PageSize: this.searchData.PageSize
         }
-      } else {
-        this.loading = true
-        var url = "/api/MasterData/GetInventoryList";
-        var filter = [];
-        if (this.searchData.InventoryName) {
-          filter.push({
-            FieldName: "InventoryName",
-            FieldValues: [this.searchData.InventoryName],
-            Operator: "Contains"
-          });
-        }
-        if (this.searchData.InventoryCode) {
-          filter.push({
-            FieldName: "InventoryCode",
-            FieldValues: [this.searchData.InventoryCode],
-            Operator: "Contains"
-          });
-        }
-        if (this.searchData.InventoryTypeId) {
-          filter.push({ FieldName: "InventoryTypeId", FieldValues: [this.searchData.InventoryTypeId], Operator: "Equals" });
-        }
-        filter.push({ FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" })
-        if (this.filters.length > 0) {//传入更多的查询条件
-          this.filters.forEach(item => {
-            filter.push(item)
-          })
-        }
-        var sortFilter = {
-          pageCondition: {
-            PageIndex: this.searchData.PageIndex,
-            PageSize: this.searchData.PageSize
-          }
-        };
-        sortFilter.filterConditions = filter;
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+      };
+      listSortFilter.filterConditions = filter;
+      return new Promise((resolve, reject) => {
+        this.$http.post(listUrl, JSON.stringify(listSortFilter)).then(res => {
           this.loading = false
           if (res.status == 200) {
             this.TotalCount = res.data.TotalCount;
             this.tableData = res.data.Collection;
+            this.$nextTick(() => {
+              this.handleRowSelection()
+            })
+            resolve()
           } else {
-            this.$message.error(doc.resMessage(res));
+            this.suppressSelectionChange = false
+            this.$message.error(this.resMessage(res));
+            reject()
           }
+        }).catch(() => {
+          this.loading = false
+          this.suppressSelectionChange = false
+          reject()
         });
-      }
+      })
     },
-
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
@@ -297,32 +328,18 @@ export default {
     handleSizeChange(val) {
       this.searchData.PageSize = val;
       this.searchData.PageIndex = 1;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
-    // 分页导航
     handleCurrentChange(val) {
       this.searchData.PageIndex = val;
-      this.getData().then(() => {
-        this.$nextTick(() => {
-          this.handleRowSelection()
-        })
-      });
+      this.getData();
     },
     clear() {
       this.searchName = ""
       this.$emit("update:modelValue", "");
       this.$emit("change", {})
     },
-    rowClick(row) {
-      // this.visiblePop = false
-      // this.searchName = row.InventoryName
-      // this.$emit("update:modelValue", row.InventoryId);
-      // this.$emit("change", row)
-    },
+    rowClick() {},
     saveEdit() {
       if (this.type == 'Output' && this.selectedData.length > 1) {
         this.$message.error(this.$t('UI.产出不能超过1个'))
@@ -360,6 +377,7 @@ export default {
       const key = this.idKey(id)
       return Object.keys(this.selectedObj || {}).some(k => this.idKey(k) === key)
     },
+    // 只同步当前页勾选，其它页已选项保留
     handleSelectChange(selection) {
       if (this.suppressSelectionChange) return
       const pageIdSet = new Set((this.tableData || []).map(r => this.idKey(r.InventoryId)))
@@ -378,8 +396,8 @@ export default {
       })
       this.selectedObj = kept
       this.selectedData = Object.values(kept)
+      this.$emit("selectionChange", this.selectedData)
     },
-
     handleRowSelection() {
       if (!this.$refs.tableRef) {
         this.suppressSelectionChange = false
