@@ -78,6 +78,9 @@ font-size: 14px;
 .el-button--success{
   border-color:#67C23A ;
 }
+.el-switch {
+  --el-switch-on-color: #13ce66;
+}
 .el-button--primary{
   border-color:var(--color-theme2)  !important;
   color: #FFF !important;

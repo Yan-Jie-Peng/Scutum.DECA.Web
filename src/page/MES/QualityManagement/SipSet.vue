@@ -203,6 +203,7 @@
               </div>
               <div class="cp-item-actions" v-if="!isBatchCopy">
                 <el-button text class="main-operation-button" @click="openEditItemDialog(item, index)">{{ canEdit ? $t('UI.编辑') : $t('UI.查看') }}</el-button>
+                <el-button v-if="canEdit" text class="main-operation-button" @click="copySipInspItem(index)">{{ $t('UI.复制') }}</el-button>
                 <el-button v-if="canEdit" text class="main-operation-button" @click="deleteSipInspItem(index)">{{ $t('UI.删除') }}</el-button>
               </div>
             </div>
@@ -286,8 +287,8 @@
                 clearable
                 :placeholder="$t('UI.请选择')"
               >
-                <el-option value="1" :label="$t('UI.是')"></el-option>
-                <el-option value="0" :label="$t('UI.否')"></el-option>
+                <el-option value="1" label="OK"></el-option>
+                <el-option value="0" label="NG"></el-option>
               </el-select>
               <el-input-number
                 v-else-if="isNumericType(itemFormData.ValueType)"
@@ -311,18 +312,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.目标值')">
-              <el-select
-                v-if="isBooleanType(itemFormData.ValueType)"
-                :disabled="!canEdit"
-                v-model="itemFormData.NominalValue"
-                clearable
-                :placeholder="$t('UI.请选择')"
-              >
-                <el-option value="1" :label="$t('UI.是')"></el-option>
-                <el-option value="0" :label="$t('UI.否')"></el-option>
-              </el-select>
               <el-input-number
-                v-else-if="isNumericType(itemFormData.ValueType)"
+                v-if="isNumericType(itemFormData.ValueType)"
                 :disabled="!canEdit"
                 v-model="itemFormData.NominalValue"
                 :precision="Number(itemFormData.ValuePrecision) || 0"
@@ -541,16 +532,6 @@ export default {
         InspItemType: [{ required: true, message: this.$t("UI.请选择项目类型"), trigger: "change" }],
         InspItemName: [{ required: true, message: this.$t("UI.请填写名称"), trigger: "change" }],
         ValueType: [{ required: true, message: this.$t("UI.请选择值类型"), trigger: "change" }],
-        AqlValue: [{
-          validator: (rule, value, callback) => {
-            if (value === "" || value == null) {
-              callback(new Error(this.$t("UI.请填写AQL")));
-              return;
-            }
-            callback();
-          },
-          trigger: "change"
-        }],
         LslValue: [{
           validator: (rule, value, callback) => {
             if (!this.isNumericType(this.itemFormData.ValueType)) {
@@ -747,7 +728,7 @@ export default {
       return digits > 0 ? Number(`1e-${digits}`) : 1;
     },
     hasTarget(item) {
-      return this.isBooleanType(item.ValueType) || this.isNumericType(item.ValueType);
+      return this.isNumericType(item.ValueType);
     },
     displayLimit(val) {
       return val === "" || val == null ? "-" : val;
@@ -755,8 +736,8 @@ export default {
     formatBoolishValue(valueType, val) {
       if (val === "" || val == null) return "-";
       if (this.isBooleanType(valueType)) {
-        if (val == "1" || val === 1 || val === true) return this.$t("UI.是");
-        if (val == "0" || val === 0 || val === false) return this.$t("UI.否");
+        if (val == "1" || val === 1 || val === true) return "OK";
+        if (val == "0" || val === 0 || val === false) return "NG";
       }
       return val;
     },
@@ -865,8 +846,8 @@ export default {
         row.ValuePrecision = null;
         row.LslValue = null;
         row.UslValue = null;
+        row.NominalValue = null;
         if (row.ValueDefault !== "1" && row.ValueDefault !== "0") row.ValueDefault = "";
-        if (row.NominalValue !== "1" && row.NominalValue !== "0") row.NominalValue = "";
       } else if (this.isNumericType(row.ValueType)) {
         if (row.ValuePrecision == null) row.ValuePrecision = 0;
       } else if (this.isStringType(row.ValueType)) {
@@ -891,7 +872,7 @@ export default {
       if (this.isBooleanType(row.ValueType)) {
         row.ValuePrecision = null;
         row.ValueDefault = "";
-        row.NominalValue = "";
+        row.NominalValue = null;
       } else if (this.isNumericType(row.ValueType)) {
         row.ValuePrecision = row.ValuePrecision || 0;
         row.ValueDefault = null;
@@ -983,6 +964,7 @@ export default {
         if (!this.validateItemValueFields(this.itemFormData)) return;
         const payload = JSON.parse(JSON.stringify(this.itemFormData));
         this.clearIrrelevantValueFields(payload);
+        if (payload.AqlValue == null || payload.AqlValue === "") payload.AqlValue = 0;
         delete payload.InspItemSn;
         if (!this.formData.SipInspItem) this.formData.SipInspItem = [];
         if (this.itemEditIndex >= 0) {
@@ -1019,6 +1001,38 @@ export default {
         doc.formData.SipInspItem.splice(index, 1);
       });
     },
+    copySipInspItem(index) {
+      const src = (this.formData.SipInspItem || [])[index];
+      if (!src) return;
+      this.itemEditIndex = -1;
+      this.itemDialogTitle = this.$t("UI.添加明细");
+      this.itemDialogKey += 1;
+      this.skipValueTypeChange = true;
+      const data = JSON.parse(JSON.stringify(src));
+      delete data.InspItemId;
+      delete data.InspItemSn;
+      data._rowKey = `sip-item-${sipItemKeySeq++}`;
+      data.IsSpcItem = false;
+      if (this.isNumericType(data.ValueType)) {
+        if (data.LslValue !== "" && data.LslValue != null) data.LslValue = Number(data.LslValue);
+        if (data.UslValue !== "" && data.UslValue != null) data.UslValue = Number(data.UslValue);
+        if (data.ValueDefault !== "" && data.ValueDefault != null) data.ValueDefault = Number(data.ValueDefault);
+        if (data.NominalValue !== "" && data.NominalValue != null) data.NominalValue = Number(data.NominalValue);
+        if (data.ValuePrecision !== "" && data.ValuePrecision != null) data.ValuePrecision = Number(data.ValuePrecision);
+      } else {
+        data.LslValue = null;
+        data.UslValue = null;
+      }
+      this.clearIrrelevantValueFields(data);
+      this.itemFormData = data;
+      this.itemDialogVisible = true;
+      this.$nextTick(() => {
+        this.$refs.itemForm && this.$refs.itemForm.clearValidate();
+        this.$nextTick(() => {
+          this.skipValueTypeChange = false;
+        });
+      });
+    },
     normalizeFormDataOnLoad(data) {
       if (!data.InventoryCode) data.InventoryCode = data.InventoryCode || "";
       if (data.SampleSize == null && data.SamplingSize != null) {
@@ -1038,7 +1052,7 @@ export default {
         data.SamplingInterval = null;
       }
       (data.SipInspItem || []).forEach((item) => {
-        if (item.AqlValue == null) item.AqlValue = 0;
+        if (item.AqlValue == null || item.AqlValue === "") item.AqlValue = 0;
         if (item.AcceptPoint == null) item.AcceptPoint = 0;
         if (item.RejectPoint == null) item.RejectPoint = 0;
         if (item.IsSpcItem == null) item.IsSpcItem = false;
@@ -1081,7 +1095,7 @@ export default {
         delete item._rowKey;
         item.InspItemSn = i + 1;
         this.clearIrrelevantValueFields(item);
-        if (item.AqlValue == null) item.AqlValue = 0;
+        if (item.AqlValue == null || item.AqlValue === "") item.AqlValue = 0;
         if (item.AcceptPoint == null) item.AcceptPoint = 0;
         if (item.RejectPoint == null) item.RejectPoint = 0;
         if (item.ValuePrecision == null) item.ValuePrecision = 0;
@@ -1128,10 +1142,6 @@ export default {
         }
         if (row.ValueType === "" || row.ValueType == null) {
           this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.请选择值类型"));
-          return false;
-        }
-        if (row.AqlValue === "" || row.AqlValue == null) {
-          this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.请填写AQL"));
           return false;
         }
         const dupKey = `${row.InspItemType}_${row.InspItemName}`;
