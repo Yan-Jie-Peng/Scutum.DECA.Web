@@ -73,33 +73,16 @@ export const DEFAULT_COLUMNS = [
     formatType: 'date',
     FormatString: 'yyyy-MM-dd HH:mm',
   }),
-  col({
-    ColumnCode: 'ReleasedByName',
-    labelKey: 'UI.发布人',
-    ColumnSn: 7,
-    ColumnWidth: 8,
-    IsVisible: true,
-  }),
-  col({
-    ColumnCode: 'ReleasedAt',
-    labelKey: 'UI.发布时间',
-    ColumnSn: 8,
-    ColumnWidth: 13,
-    IsVisible: true,
-    cellType: 'datetime',
-    formatType: 'date',
-    FormatString: 'yyyy-MM-dd HH:mm',
-  }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'ObsoletedByName', labelKey: 'UI.废止人', ColumnSn: 9 }),
+  col({ ColumnCode: 'ObsoletedByName', labelKey: 'UI.废止人', ColumnSn: 7 }),
   col({
     ColumnCode: 'ObsoletedAt',
     labelKey: 'UI.废止时间',
-    ColumnSn: 10,
+    ColumnSn: 8,
     cellType: 'datetime',
     formatType: 'date',
     FormatString: 'yyyy-MM-dd HH:mm',
   }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 11 }),
+  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 9 }),
 ]

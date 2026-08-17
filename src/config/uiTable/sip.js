@@ -63,23 +63,30 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
-    ColumnCode: 'InventoryName',
-    labelKey: 'UI.产品',
+    ColumnCode: 'InventoryCode',
+    labelKey: 'UI.产品编码',
     ColumnSn: 6,
+    ColumnWidth: 14,
+    IsVisible: true,
+  }),
+  col({
+    ColumnCode: 'InventoryName',
+    labelKey: 'UI.产品名称',
+    ColumnSn: 7,
     ColumnWidth: 14,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'SamplingPlanNo',
     labelKey: 'UI.检验方案',
-    ColumnSn: 7,
+    ColumnSn: 8,
     ColumnWidth: 12,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'SamplingType',
     labelKey: 'UI.抽样类型',
-    ColumnSn: 8,
+    ColumnSn: 9,
     ColumnWidth: 10,
     IsVisible: true,
     cellType: 'samplingType',
@@ -87,7 +94,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'SampleSize',
     labelKey: 'UI.样本数量',
-    ColumnSn: 9,
+    ColumnSn: 10,
     ColumnWidth: 10,
     AlignMode: 2,
     IsVisible: true,
@@ -95,14 +102,14 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'DesignedByName',
     labelKey: 'UI.设计人',
-    ColumnSn: 10,
+    ColumnSn: 11,
     ColumnWidth: 8,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'DesignedAt',
     labelKey: 'UI.设计时间',
-    ColumnSn: 11,
+    ColumnSn: 12,
     ColumnWidth: 13,
     IsVisible: true,
     cellType: 'datetime',
@@ -112,14 +119,14 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'ReviewedByName',
     labelKey: 'UI.审核人',
-    ColumnSn: 12,
+    ColumnSn: 13,
     ColumnWidth: 8,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'ReviewedAt',
     labelKey: 'UI.审核时间',
-    ColumnSn: 13,
+    ColumnSn: 14,
     ColumnWidth: 13,
     IsVisible: true,
     cellType: 'datetime',
@@ -129,14 +136,14 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'ReleasedByName',
     labelKey: 'UI.发布人',
-    ColumnSn: 14,
+    ColumnSn: 15,
     ColumnWidth: 8,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'ReleasedAt',
     labelKey: 'UI.发布时间',
-    ColumnSn: 15,
+    ColumnSn: 16,
     ColumnWidth: 13,
     IsVisible: true,
     cellType: 'datetime',
@@ -145,7 +152,6 @@ export const DEFAULT_COLUMNS = [
   }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'InventoryCode', labelKey: 'UI.产品编码', ColumnSn: 16 }),
   col({
     ColumnCode: 'InspLevel',
     labelKey: 'UI.检验等级',

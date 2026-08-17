@@ -12,13 +12,25 @@
         <el-form ref="form" :model="formData" label-width="120px" :rules="ruleForm">
           <el-row :gutter="10">
             <el-col :span="6">
-              <el-form-item :label="$t('UI.产品')" prop="InventoryId">
-                <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
+              <el-form-item :label="$t('UI.产品编码')" prop="InventoryId">
+                <inventory-select
+                  v-model="formData.InventoryId"
+                  :name="formData.InventoryCode"
+                  :disabled="!canEdit"
+                  :filters="InventoryFilters"
+                  :placeholder="$t('UI.请选择')"
+                  @change="onInventoryChange"
+                ></inventory-select>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
+              <el-form-item :label="$t('UI.产品名称')">
+                <el-input v-model="formData.InventoryName" disabled></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="6">
               <el-form-item :label="$t('UI.SIP类型')" prop="SipType">
-                <el-select v-model="formData.SipType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
+                <el-select v-model="formData.SipType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onSipTypeChange">
                   <el-option v-for="item in SipTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
@@ -29,14 +41,9 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.SIP版本')" prop="SipVersion">
-                <el-input v-model="formData.SipVersion" :disabled="!canEdit" maxlength="10" :placeholder="$t('UI.输入文本')"></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
               <el-form-item :label="$t('UI.检验类型')" prop="InspType">
                 <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
-                  <el-option v-for="item in InspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                  <el-option v-for="item in filteredInspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
@@ -55,20 +62,49 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.样本数量')" prop="SampleSize">
+              <el-form-item prop="SampleSize">
+                <template #label>
+                  <span class="form-label-tip">
+                    {{ $t('UI.样本数量') }}
+                    <el-tooltip placement="top" effect="dark" popper-class="sip-tip-popper">
+                      <template #content>
+                        <div class="sip-tip-content">{{ $t('UI.SIP样本数量提示') }}</div>
+                      </template>
+                      <i class="el-icon-question form-tip-icon"></i>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <el-input-number :disabled="!canEdit" v-model="formData.SampleSize" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.抽样类型')" prop="SamplingType">
+              <el-form-item :label="$t('UI.抽样类型')">
                 <el-select v-model="formData.SamplingType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onMainSamplingTypeChange">
                   <el-option v-for="item in SamplingTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.抽样间隔')" prop="SamplingInterval">
-                <el-input-number :disabled="!canEdit" v-model="formData.SamplingInterval" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+              <el-form-item prop="SamplingInterval">
+                <template #label>
+                  <span class="form-label-tip">
+                    {{ $t('UI.抽样间隔') }}
+                    <el-tooltip placement="top" effect="dark" popper-class="sip-tip-popper">
+                      <template #content>
+                        <div class="sip-tip-content">{{ $t('UI.SIP抽样间隔提示') }}</div>
+                      </template>
+                      <i class="el-icon-question form-tip-icon"></i>
+                    </el-tooltip>
+                  </span>
+                </template>
+                <el-input-number
+                  :disabled="!canEdit || !needSamplingInterval"
+                  v-model="formData.SamplingInterval"
+                  :min="0"
+                  :controls="false"
+                  :placeholder="needSamplingInterval ? $t('UI.输入数字') : ''"
+                  style="width:100%"
+                ></el-input-number>
               </el-form-item>
             </el-col>
             <el-col :span="12">
@@ -173,8 +209,8 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-small" :title="itemDialogTitle" v-model="itemDialogVisible" :close-on-click-modal="false" append-to-body top="8vh">
-      <el-form ref="itemForm" :model="itemFormData" label-width="120px" :rules="itemRuleForm" :disabled="!canEdit">
+    <el-dialog class="dialog-small" :title="itemDialogTitle" v-model="itemDialogVisible" :close-on-click-modal="false" append-to-body top="8vh" @closed="onItemDialogClosed">
+      <el-form v-if="itemDialogVisible" :key="itemDialogKey" ref="itemForm" :model="itemFormData" label-width="120px" :rules="itemRuleForm" :disabled="!canEdit">
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item :label="$t('UI.项目类型')" prop="InspItemType">
@@ -198,14 +234,18 @@
           <el-col :span="12">
             <el-form-item :label="$t('UI.值精度')" prop="ValuePrecision">
               <el-input-number
-                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
                 v-model="itemFormData.ValuePrecision"
                 :min="0"
                 :max="10"
                 :precision="0"
                 :controls="false"
                 style="width:100%"
+                :placeholder="$t('UI.输入数字')"
+                :value-on-clear="null"
               ></el-input-number>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -224,17 +264,20 @@
                 v-else-if="isNumericType(itemFormData.ValueType)"
                 :disabled="!canEdit"
                 v-model="itemFormData.ValueDefault"
-                :precision="itemFormData.ValuePrecision || 0"
+                :precision="Number(itemFormData.ValuePrecision) || 0"
+                :step="numericStep(itemFormData.ValuePrecision)"
                 :controls="false"
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
+                :value-on-clear="null"
               ></el-input-number>
               <el-input
-                v-else
-                :disabled="!canEdit || !isStringType(itemFormData.ValueType)"
+                v-else-if="isStringType(itemFormData.ValueType)"
+                :disabled="!canEdit"
                 v-model="itemFormData.ValueDefault"
                 :placeholder="$t('UI.输入文本')"
               ></el-input>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -250,38 +293,49 @@
                 <el-option value="0" :label="$t('UI.否')"></el-option>
               </el-select>
               <el-input-number
-                v-else
-                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-else-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
                 v-model="itemFormData.NominalValue"
-                :precision="itemFormData.ValuePrecision || 0"
+                :precision="Number(itemFormData.ValuePrecision) || 0"
+                :step="numericStep(itemFormData.ValuePrecision)"
                 :controls="false"
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
+                :value-on-clear="null"
               ></el-input-number>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue" :required="isNumericType(itemFormData.ValueType)">
+            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue" :class="{ 'is-required': isNumericType(itemFormData.ValueType) }">
               <el-input-number
-                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
                 v-model="itemFormData.LslValue"
-                :precision="itemFormData.ValuePrecision || 0"
+                :precision="Number(itemFormData.ValuePrecision) || 0"
+                :step="numericStep(itemFormData.ValuePrecision)"
                 :controls="false"
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
+                :value-on-clear="null"
               ></el-input-number>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.上限USL')" prop="UslValue" :required="isNumericType(itemFormData.ValueType)">
+            <el-form-item :label="$t('UI.上限USL')" prop="UslValue" :class="{ 'is-required': isNumericType(itemFormData.ValueType) }">
               <el-input-number
-                :disabled="!canEdit || !isNumericType(itemFormData.ValueType)"
+                v-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
                 v-model="itemFormData.UslValue"
-                :precision="itemFormData.ValuePrecision || 0"
+                :precision="Number(itemFormData.ValuePrecision) || 0"
+                :step="numericStep(itemFormData.ValuePrecision)"
                 :controls="false"
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
+                :value-on-clear="null"
               ></el-input-number>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -302,7 +356,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.AQL')">
+            <el-form-item :label="$t('UI.AQL')" prop="AqlValue">
               <el-select
                 v-if="canSelectItemAql"
                 :disabled="!canEdit"
@@ -322,17 +376,40 @@
                 :precision="3"
                 :controls="false"
                 style="width:100%"
+                :placeholder="$t('UI.输入数字')"
               ></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.接受限')">
-              <el-input-number :disabled="!canEdit" v-model="itemFormData.AcceptPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
+            <el-form-item prop="AcceptPoint">
+              <template #label>
+                <span class="form-label-tip">
+                  {{ $t('UI.接受限') }}
+                  <el-tooltip placement="top" effect="dark" popper-class="sip-tip-popper">
+                    <template #content>
+                      <div class="sip-tip-content">{{ $t('UI.SIP接受限提示') }}</div>
+                    </template>
+                    <i class="el-icon-question form-tip-icon"></i>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-input-number :disabled="!canEdit" v-model="itemFormData.AcceptPoint" :min="0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.拒收限')">
-              <el-input-number :disabled="!canEdit" v-model="itemFormData.RejectPoint" :min="0" :controls="false" style="width:100%"></el-input-number>
+            <el-form-item prop="RejectPoint">
+              <template #label>
+                <span class="form-label-tip">
+                  {{ $t('UI.拒收限') }}
+                  <el-tooltip placement="top" effect="dark" popper-class="sip-tip-popper">
+                    <template #content>
+                      <div class="sip-tip-content">{{ $t('UI.SIP拒收限提示') }}</div>
+                    </template>
+                    <i class="el-icon-question form-tip-icon"></i>
+                  </el-tooltip>
+                </span>
+              </template>
+              <el-input-number :disabled="!canEdit" v-model="itemFormData.RejectPoint" :min="0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -353,6 +430,8 @@
 </template>
 
 <script>
+import bus from '@/assets/js/bus'
+
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
 const SAMPLING_BY_TIME = 2;
@@ -360,9 +439,12 @@ const SAMPLING_AQL = 3;
 const VALUE_BOOLEAN = 1000;
 const VALUE_NUMERIC = 2000;
 const VALUE_STRING = 3000;
-const SIP_TYPE_IQC = 1000;
 const SIP_TYPE_IPQC = 2000;
-const SIP_TYPE_OQC = 4000;
+const SIP_TYPE_FQC = 3000;
+const INSP_TYPE_FIRST = 1000;
+const INSP_TYPE_PATROL = 1100;
+const INSP_TYPE_FULL = 1300;
+const INSP_TYPE_SAMPLING = 1400;
 
 let sipItemKeySeq = 1;
 
@@ -375,24 +457,27 @@ export default {
       SAMPLING_BY_LOT,
       SAMPLING_BY_TIME,
       SAMPLING_AQL,
-      InventoryFilters: [],
+      InventoryFilters: [
+        { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
+      ],
       name: "",
       canEdit: false,
       loading: false,
       edit_loading: false,
       formData: {
         InventoryId: "",
+        InventoryCode: "",
         InventoryName: "",
         SipType: null,
         InspType: null,
         SipName: "",
         SipVersion: "",
         SamplingPlanNo: "",
-        SamplingType: SAMPLING_NONE,
+        SamplingType: null,
         SampleSize: 0,
         InspLevel: null,
         AqlValue: 0,
-        SamplingInterval: 0,
+        SamplingInterval: null,
         SipStatus: "100",
         Memo: "",
         SipInspItem: []
@@ -406,21 +491,32 @@ export default {
       PublishedSamplingPlanList: [],
       itemDialogVisible: false,
       itemDialogTitle: "",
+      itemDialogKey: 0,
       itemEditIndex: -1,
+      skipValueTypeChange: false,
       itemFormData: {},
       ruleForm: {
         InventoryId: [{ required: true, message: this.$t("UI.请选择产品"), trigger: "change" }],
         SipType: [{ required: true, message: this.$t("UI.请选择类型"), trigger: "change" }],
         InspType: [{ required: true, message: this.$t("UI.请选择检验类型"), trigger: "change" }],
         SipName: [{ required: true, message: this.$t("UI.请填写SIP名称"), trigger: "change" }],
-        SipVersion: [{ required: true, message: this.$t("UI.请填写版本"), trigger: "change" }],
-        SamplingType: [{ required: true, message: this.$t("UI.行抽样类型不能为空"), trigger: "change" }],
+        SamplingPlanNo: [{ required: true, message: this.$t("UI.请选择检验方案"), trigger: "change" }],
         InspLevel: [{ required: true, message: this.$t("UI.请选择检验等级"), trigger: "change" }]
       },
       itemRuleForm: {
         InspItemType: [{ required: true, message: this.$t("UI.请选择项目类型"), trigger: "change" }],
         InspItemName: [{ required: true, message: this.$t("UI.请填写名称"), trigger: "change" }],
         ValueType: [{ required: true, message: this.$t("UI.请选择值类型"), trigger: "change" }],
+        AqlValue: [{
+          validator: (rule, value, callback) => {
+            if (value === "" || value == null) {
+              callback(new Error(this.$t("UI.请填写AQL")));
+              return;
+            }
+            callback();
+          },
+          trigger: "change"
+        }],
         LslValue: [{
           validator: (rule, value, callback) => {
             if (!this.isNumericType(this.itemFormData.ValueType)) {
@@ -454,6 +550,28 @@ export default {
     };
   },
   computed: {
+    needSamplingInterval() {
+      return this.isSamplingByLot(this.formData) || this.isSamplingByTime(this.formData);
+    },
+    filteredInspTypeList() {
+      const list = this.InspTypeList || [];
+      const sipType = this.formData.SipType;
+      if (sipType == SIP_TYPE_IPQC || sipType == String(SIP_TYPE_IPQC)) {
+        return list.filter((item) => {
+          const name = item.DisplayName || "";
+          const val = Number(item.EnumValue);
+          return name === "首件检" || name === "巡检" || val === INSP_TYPE_FIRST || val === INSP_TYPE_PATROL;
+        });
+      }
+      if (sipType == SIP_TYPE_FQC || sipType == String(SIP_TYPE_FQC)) {
+        return list.filter((item) => {
+          const name = item.DisplayName || "";
+          const val = Number(item.EnumValue);
+          return name === "全检" || name === "抽样检" || val === INSP_TYPE_FULL || val === INSP_TYPE_SAMPLING;
+        });
+      }
+      return [];
+    },
     canSelectItemAql() {
       return !!(this.formData.SamplingPlanNo && this.formData.InspLevel !== "" && this.formData.InspLevel != null);
     },
@@ -503,17 +621,18 @@ export default {
     createEmptyForm() {
       return {
         InventoryId: "",
+        InventoryCode: "",
         InventoryName: "",
         SipType: null,
         InspType: null,
         SipName: "",
         SipVersion: "",
         SamplingPlanNo: "",
-        SamplingType: SAMPLING_NONE,
+        SamplingType: null,
         SampleSize: 0,
         InspLevel: null,
         AqlValue: 0,
-        SamplingInterval: 0,
+        SamplingInterval: null,
         SipStatus: "100",
         Memo: "",
         SipInspItem: []
@@ -521,25 +640,43 @@ export default {
     },
     onInventoryChange(row) {
       if (row && row.InventoryId) {
+        this.formData.InventoryCode = row.InventoryCode || "";
         this.formData.InventoryName = row.InventoryName || "";
-        const sipType = this.resolveSipTypeFromInventory(row);
-        if (sipType != null) {
-          this.formData.SipType = sipType;
-        }
       } else {
+        this.formData.InventoryCode = "";
         this.formData.InventoryName = "";
       }
       this.$nextTick(() => {
-        this.$refs.form && this.$refs.form.clearValidate(["InventoryId", "SipType"]);
+        this.$refs.form && this.$refs.form.clearValidate(["InventoryId"]);
       });
     },
-    // 采购件→来料检，自制件→过程检，销售件→出货检（多选时优先采购>销售>自制）
-    resolveSipTypeFromInventory(inv) {
-      if (!inv) return null;
-      if (inv.IsPurchase) return SIP_TYPE_IQC;
-      if (inv.IsSale) return SIP_TYPE_OQC;
-      if (inv.IsSelf) return SIP_TYPE_IPQC;
-      return null;
+    onSipTypeChange() {
+      const allowed = this.filteredInspTypeList || [];
+      const stillValid = allowed.some((item) => item.EnumValue == this.formData.InspType);
+      if (!stillValid) {
+        this.formData.InspType = null;
+      }
+      this.autoSelectIfSingle("InspType", allowed);
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.clearValidate(["InspType"]);
+      });
+    },
+    autoSelectIfSingle(field, list) {
+      if (!this.canEdit) return;
+      const options = list || [];
+      if (options.length !== 1) return;
+      const current = this.formData[field];
+      if (current !== "" && current != null) return;
+      this.formData[field] = options[0].EnumValue != null ? options[0].EnumValue : (options[0].SamplingPlanNo || options[0].value);
+    },
+    autoSelectRequiredSingles() {
+      this.autoSelectIfSingle("SipType", this.SipTypeList);
+      this.autoSelectIfSingle("InspType", this.filteredInspTypeList);
+      this.autoSelectIfSingle("InspLevel", this.InspLevelList);
+      if (this.canEdit && (!this.formData.SamplingPlanNo) && (this.PublishedSamplingPlanList || []).length === 1) {
+        this.formData.SamplingPlanNo = this.PublishedSamplingPlanList[0].SamplingPlanNo;
+        this.loadSamplingPlanDetails();
+      }
     },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val);
@@ -562,6 +699,11 @@ export default {
     isStringType(val) {
       return val == VALUE_STRING || val == String(VALUE_STRING);
     },
+    numericStep(precision) {
+      const p = Number(precision);
+      const digits = Number.isFinite(p) && p > 0 ? Math.floor(p) : 0;
+      return digits > 0 ? Number(`1e-${digits}`) : 1;
+    },
     hasTarget(item) {
       return this.isBooleanType(item.ValueType) || this.isNumericType(item.ValueType);
     },
@@ -577,7 +719,7 @@ export default {
       return val;
     },
     isSamplingNone(row) {
-      return row.SamplingType == SAMPLING_NONE || row.SamplingType == String(SAMPLING_NONE);
+      return row.SamplingType == null || row.SamplingType === "" || row.SamplingType == SAMPLING_NONE || row.SamplingType == String(SAMPLING_NONE);
     },
     isSamplingByLot(row) {
       return row.SamplingType == SAMPLING_BY_LOT || row.SamplingType == String(SAMPLING_BY_LOT);
@@ -590,16 +732,22 @@ export default {
     },
     loadEnumLists() {
       const enumApis = [
-        { url: "/api/QualityMgmt/GetSipTypeList", key: "SipTypeList" },
+        { url: "/api/QualityMgmt/GetSipTypeList", key: "SipTypeList", field: "SipType" },
         { url: "/api/QualityMgmt/GetInspTypeList", key: "InspTypeList" },
         { url: "/api/QualityMgmt/GetSamplingTypeList", key: "SamplingTypeList" },
-        { url: "/api/QualityMgmt/GetInspLevelList", key: "InspLevelList" },
+        { url: "/api/QualityMgmt/GetInspLevelList", key: "InspLevelList", field: "InspLevel" },
         { url: "/api/QualityMgmt/getInspItemTypeList", key: "InspItemTypeList" }
       ];
       enumApis.forEach((item) => {
         this.$http.post(item.url, JSON.stringify({})).then((res) => {
           if (res.status === 200) {
             this[item.key] = res.data;
+            if (item.field) {
+              this.autoSelectIfSingle(item.field, res.data);
+            }
+            if (item.key === "InspTypeList" || item.key === "SipTypeList") {
+              this.autoSelectIfSingle("InspType", this.filteredInspTypeList);
+            }
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -623,6 +771,7 @@ export default {
       this.$http.post("/api/QualityMgmt/GetSamplingPlanList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.PublishedSamplingPlanList = res.data.Collection || [];
+          this.autoSelectRequiredSingles();
           if (this.formData.SamplingPlanNo) {
             this.loadSamplingPlanDetails();
           }
@@ -659,19 +808,8 @@ export default {
       });
     },
     onMainSamplingTypeChange() {
-      if (this.isSamplingNone(this.formData)) {
-        this.formData.SampleSize = 0;
-        this.formData.AqlValue = 0;
-        this.formData.SamplingInterval = 0;
-      } else if (this.isSamplingByLot(this.formData)) {
-        this.formData.AqlValue = 0;
-        this.formData.SamplingInterval = 0;
-      } else if (this.isSamplingByTime(this.formData)) {
-        this.formData.SampleSize = 0;
-        this.formData.AqlValue = 0;
-      } else if (this.isSamplingAql(this.formData)) {
-        this.formData.SampleSize = 0;
-        this.formData.SamplingInterval = 0;
+      if (!this.needSamplingInterval) {
+        this.formData.SamplingInterval = null;
       }
     },
     ensureItemRowKey(item) {
@@ -682,52 +820,48 @@ export default {
     },
     clearIrrelevantValueFields(row) {
       if (this.isBooleanType(row.ValueType)) {
-        row.ValuePrecision = 0;
-        row.LslValue = "";
-        row.UslValue = "";
+        row.ValuePrecision = null;
+        row.LslValue = null;
+        row.UslValue = null;
         if (row.ValueDefault !== "1" && row.ValueDefault !== "0") row.ValueDefault = "";
         if (row.NominalValue !== "1" && row.NominalValue !== "0") row.NominalValue = "";
       } else if (this.isNumericType(row.ValueType)) {
         if (row.ValuePrecision == null) row.ValuePrecision = 0;
       } else if (this.isStringType(row.ValueType)) {
-        row.ValuePrecision = 0;
-        row.NominalValue = "";
-        row.LslValue = "";
-        row.UslValue = "";
+        row.ValuePrecision = null;
+        row.NominalValue = null;
+        row.LslValue = null;
+        row.UslValue = null;
       } else {
-        row.ValuePrecision = 0;
+        row.ValuePrecision = null;
         row.ValueDefault = "";
-        row.NominalValue = "";
-        row.LslValue = "";
-        row.UslValue = "";
+        row.NominalValue = null;
+        row.LslValue = null;
+        row.UslValue = null;
       }
     },
     onItemValueTypeChange() {
+      if (this.skipValueTypeChange) return;
       const row = this.itemFormData;
+      // 先清空上下限，避免精度变为 0 时 input-number 把 0.5 四舍五入成 1
+      row.LslValue = null;
+      row.UslValue = null;
       if (this.isBooleanType(row.ValueType)) {
-        row.ValuePrecision = 0;
+        row.ValuePrecision = null;
         row.ValueDefault = "";
         row.NominalValue = "";
-        row.LslValue = "";
-        row.UslValue = "";
       } else if (this.isNumericType(row.ValueType)) {
         row.ValuePrecision = row.ValuePrecision || 0;
         row.ValueDefault = null;
         row.NominalValue = null;
-        row.LslValue = null;
-        row.UslValue = null;
       } else if (this.isStringType(row.ValueType)) {
-        row.ValuePrecision = 0;
+        row.ValuePrecision = null;
         row.ValueDefault = "";
-        row.NominalValue = "";
-        row.LslValue = "";
-        row.UslValue = "";
+        row.NominalValue = null;
       } else {
-        row.ValuePrecision = 0;
+        row.ValuePrecision = null;
         row.ValueDefault = "";
-        row.NominalValue = "";
-        row.LslValue = "";
-        row.UslValue = "";
+        row.NominalValue = null;
       }
       this.$nextTick(() => {
         this.$refs.itemForm && this.$refs.itemForm.clearValidate(["LslValue", "UslValue"]);
@@ -736,39 +870,70 @@ export default {
     openAddItemDialog() {
       this.itemEditIndex = -1;
       this.itemDialogTitle = this.$t("UI.添加明细");
-      this.itemDialogVisible = true;
+      this.itemDialogKey += 1;
+      this.skipValueTypeChange = true;
+      const itemType = (this.InspItemTypeList || []).length === 1 ? this.InspItemTypeList[0].EnumValue : null;
+      const valueType = (this.ValueTypeList || []).length === 1 ? this.ValueTypeList[0].EnumValue : null;
+      const aqlSingle = this.canSelectItemAql && (this.itemAqlOptions || []).length === 1 ? this.itemAqlOptions[0] : null;
       this.itemFormData = {
         _rowKey: `sip-item-${sipItemKeySeq++}`,
-        InspItemType: null,
+        InspItemType: itemType,
         InspItemName: "",
-        ValueType: null,
-        ValuePrecision: 0,
+        ValueType: valueType,
+        ValuePrecision: null,
         ValueDefault: "",
-        NominalValue: "",
+        NominalValue: null,
         LslValue: null,
         UslValue: null,
         Specification: "",
         MeasurementDevice: "",
         InspMethodDesc: "",
-        AqlValue: null,
+        AqlValue: aqlSingle,
         AcceptPoint: null,
         RejectPoint: null,
         Memo: "",
         IsSpcItem: false
       };
+      if (valueType) {
+        this.clearIrrelevantValueFields(this.itemFormData);
+      }
+      this.itemDialogVisible = true;
       this.$nextTick(() => {
-        this.$refs.itemForm && this.$refs.itemForm.resetFields();
+        this.$refs.itemForm && this.$refs.itemForm.clearValidate();
+        this.$nextTick(() => {
+          this.skipValueTypeChange = false;
+        });
       });
     },
     openEditItemDialog(item, index) {
       this.itemEditIndex = index;
       this.itemDialogTitle = this.canEdit ? this.$t("UI.编辑明细") : this.$t("UI.查看");
+      this.itemDialogKey += 1;
+      this.skipValueTypeChange = true;
+      const data = JSON.parse(JSON.stringify(this.ensureItemRowKey(item)));
+      if (this.isNumericType(data.ValueType)) {
+        if (data.LslValue !== "" && data.LslValue != null) data.LslValue = Number(data.LslValue);
+        if (data.UslValue !== "" && data.UslValue != null) data.UslValue = Number(data.UslValue);
+        if (data.ValueDefault !== "" && data.ValueDefault != null) data.ValueDefault = Number(data.ValueDefault);
+        if (data.NominalValue !== "" && data.NominalValue != null) data.NominalValue = Number(data.NominalValue);
+        if (data.ValuePrecision !== "" && data.ValuePrecision != null) data.ValuePrecision = Number(data.ValuePrecision);
+      } else {
+        data.LslValue = null;
+        data.UslValue = null;
+      }
+      this.clearIrrelevantValueFields(data);
+      this.itemFormData = data;
       this.itemDialogVisible = true;
-      this.itemFormData = JSON.parse(JSON.stringify(this.ensureItemRowKey(item)));
-      this.clearIrrelevantValueFields(this.itemFormData);
       this.$nextTick(() => {
         this.$refs.itemForm && this.$refs.itemForm.clearValidate();
+        this.$nextTick(() => {
+          this.skipValueTypeChange = false;
+        });
       });
+    },
+    onItemDialogClosed() {
+      this.itemFormData = {};
+      this.itemEditIndex = -1;
     },
     saveItemDialog() {
       this.$refs.itemForm.validate((valid) => {
@@ -813,6 +978,7 @@ export default {
       });
     },
     normalizeFormDataOnLoad(data) {
+      if (!data.InventoryCode) data.InventoryCode = data.InventoryCode || "";
       if (data.SampleSize == null && data.SamplingSize != null) {
         data.SampleSize = data.SamplingSize;
       }
@@ -821,7 +987,14 @@ export default {
       }
       if (data.SampleSize == null) data.SampleSize = 0;
       if (data.AqlValue == null) data.AqlValue = 0;
-      if (data.SamplingInterval == null) data.SamplingInterval = 0;
+      if (data.SamplingType == SAMPLING_NONE || data.SamplingType == String(SAMPLING_NONE)) {
+        data.SamplingType = null;
+      }
+      if (data.SamplingInterval == null) data.SamplingInterval = null;
+      const samplingRow = { SamplingType: data.SamplingType };
+      if (!(this.isSamplingByLot(samplingRow) || this.isSamplingByTime(samplingRow))) {
+        data.SamplingInterval = null;
+      }
       (data.SipInspItem || []).forEach((item) => {
         if (item.AqlValue == null) item.AqlValue = 0;
         if (item.AcceptPoint == null) item.AcceptPoint = 0;
@@ -851,6 +1024,16 @@ export default {
     },
     prepareFormDataForSave() {
       const data = JSON.parse(JSON.stringify(this.formData));
+      data.SipVersion = "";
+      if (data.SamplingType == null || data.SamplingType === "") {
+        data.SamplingType = SAMPLING_NONE;
+      }
+      if (!(this.isSamplingByLot(data) || this.isSamplingByTime(data))) {
+        data.SamplingInterval = 0;
+      } else if (data.SamplingInterval == null || data.SamplingInterval === "") {
+        data.SamplingInterval = 0;
+      }
+      if (data.SampleSize == null || data.SampleSize === "") data.SampleSize = 0;
       (data.SipInspItem || []).forEach((item, i) => {
         delete item.InspItemId;
         delete item._rowKey;
@@ -859,6 +1042,7 @@ export default {
         if (item.AqlValue == null) item.AqlValue = 0;
         if (item.AcceptPoint == null) item.AcceptPoint = 0;
         if (item.RejectPoint == null) item.RejectPoint = 0;
+        if (item.ValuePrecision == null) item.ValuePrecision = 0;
         // 库字段为 NOT NULL 字符串，null 改为空串；数值型上下限转字符串
         if (item.LslValue == null) item.LslValue = "";
         else item.LslValue = String(item.LslValue);
@@ -880,11 +1064,7 @@ export default {
         this.$message.warning(this.$t("UI.请选择检验等级"));
         return false;
       }
-      if (this.isSamplingByLot(this.formData) && (!this.formData.SampleSize || this.formData.SampleSize <= 0)) {
-        this.$message.warning(this.$t("UI.请填写样本数量"));
-        return false;
-      }
-      if (this.isSamplingByTime(this.formData) && (!this.formData.SamplingInterval || this.formData.SamplingInterval <= 0)) {
+      if (this.needSamplingInterval && (!this.formData.SamplingInterval || this.formData.SamplingInterval <= 0)) {
         this.$message.warning(this.$t("UI.请填写抽检间隔"));
         return false;
       }
@@ -906,6 +1086,10 @@ export default {
         }
         if (row.ValueType === "" || row.ValueType == null) {
           this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.请选择值类型"));
+          return false;
+        }
+        if (row.AqlValue === "" || row.AqlValue == null) {
+          this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.请填写AQL"));
           return false;
         }
         const dupKey = `${row.InspItemType}_${row.InspItemName}`;
@@ -1001,6 +1185,7 @@ export default {
             if (doc.name == doc.$t("UI.新增")) {
               doc.refreshPage();
             }
+            bus.$emit('refreshSip');
             doc.$message.success(doc.$t("UI.保存成功"));
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -1046,6 +1231,7 @@ export default {
   text-align: center;
   color: #909399;
   padding: 24px 0;
+  font-size: 14px;
 }
 .cp-item-card {
   display: flex;
@@ -1089,5 +1275,28 @@ export default {
 .cp-item-actions :deep(.main-operation-button) {
   display: inline-block;
   background-color: transparent !important;
+}
+.form-label-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-tip-icon {
+  color: #909399;
+  cursor: help;
+  font-size: 14px;
+}
+.sip-tip-content {
+  white-space: pre-line;
+  line-height: 1.6;
+  max-width: 360px;
+}
+</style>
+
+<style>
+.sip-tip-popper .sip-tip-content {
+  white-space: pre-line;
+  line-height: 1.6;
+  max-width: 360px;
 }
 </style>

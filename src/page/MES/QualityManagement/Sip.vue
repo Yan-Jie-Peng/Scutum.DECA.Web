@@ -147,6 +147,12 @@ export default {
     await this.loadColumns();
     this.getData();
     this.loadEnumLists();
+    bus.$on('refreshSip', () => {
+      this.getData();
+    });
+  },
+  beforeUnmount() {
+    bus.$off('refreshSip');
   },
   methods: {
     alignToEl,

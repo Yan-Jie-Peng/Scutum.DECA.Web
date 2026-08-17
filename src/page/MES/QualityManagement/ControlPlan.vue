@@ -131,6 +131,12 @@ export default {
     await this.loadColumns();
     this.getData();
     this.loadEnumLists();
+    bus.$on('refreshControlPlan', () => {
+      this.getData();
+    });
+  },
+  beforeUnmount() {
+    bus.$off('refreshControlPlan');
   },
   methods: {
     alignToEl,

@@ -236,6 +236,8 @@
   </div>
 </template>
 <script>
+import bus from '@/assets/js/bus'
+
 const IPQC_STAGE = 2000;
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
@@ -924,6 +926,7 @@ export default {
             if (doc.name == doc.$t("UI.新增")) {
               doc.refreshPage();
             }
+            bus.$emit('refreshControlPlan');
             doc.$message.success(doc.$t("UI.保存成功"));
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -986,6 +989,7 @@ export default {
   text-align: center;
   color: #909399;
   padding: 24px 0;
+  font-size: 14px;
 }
 .cp-item-card {
   display: flex;
