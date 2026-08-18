@@ -100,20 +100,21 @@ export default {
   data() {
     return {
       popoverVisible: false,
-      _advFilterPointerTarget: null
+      // pointerdown 时就算好：清空图标等会立刻卸掉 DOM，事后 closest 会误判
+      _advFilterPointerOnAuxiliary: false
     }
   },
   watch: {
     popoverVisible(val) {
       if (val) {
-        this._advFilterPointerTarget = null
+        this._advFilterPointerOnAuxiliary = false
       }
     }
   },
   mounted() {
     this._onGlobalPointerDown = (e) => {
       if (!this.popoverVisible) return
-      this._advFilterPointerTarget = e.target
+      this._advFilterPointerOnAuxiliary = this.isClickOnAuxiliaryFloatingLayer(e.target)
     }
     document.addEventListener('pointerdown', this._onGlobalPointerDown, true)
   },
@@ -135,10 +136,7 @@ export default {
       )
     },
     onPopoverVisibleUpdate(val) {
-      if (
-        val === false &&
-        this.isClickOnAuxiliaryFloatingLayer(this._advFilterPointerTarget)
-      ) {
+      if (val === false && this._advFilterPointerOnAuxiliary) {
         return
       }
       this.popoverVisible = val
