@@ -26,7 +26,6 @@
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column property="InventoryCode" :label="$t('UI.产品编码')" />
           <el-table-column property="InventoryName" :label="$t('UI.产品名称')" />
-          <el-table-column property="InventoryModelNo" :label="$t('UI.产品规格')" />
         </el-table>
         <div class="pagination">
           <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
@@ -67,7 +66,7 @@ export default {
       default: "",
     },
     placeholder: {
-      default: 'UI.产品名称',
+      default: 'UI.产品编码',
     },
     filters: {//可以传入额外的查询条件
       default: function () {
@@ -206,7 +205,7 @@ export default {
     },
     rowClick(row) {
       this.visiblePop = false
-      this.searchName = row.InventoryName
+      this.searchName = row.InventoryCode
       this.$emit("update:modelValue", row.InventoryId);
       this.$emit("change", row)
     }
