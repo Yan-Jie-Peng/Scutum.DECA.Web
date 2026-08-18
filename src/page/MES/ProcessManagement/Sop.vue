@@ -12,7 +12,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="InventoryFilters"></inventory-select>
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.SopName" :placeholder="$t('UI.名称')" clearable />
@@ -219,6 +219,7 @@ export default {
       searchData: {
         QuickKeyword: '',
         ProductId: '',
+        ProductCode: '',
         SopName: '',
         SopVersion: '',
         PageIndex: 1,
@@ -337,6 +338,7 @@ export default {
     resetSearch() {
       this.CheckListList = ['100', '200', '300']
       this.searchData.ProductId = ''
+      this.searchData.ProductCode = ''
       this.searchData.SopName = ''
       this.searchData.SopVersion = ''
       this.refreshSearch()
@@ -344,6 +346,7 @@ export default {
     handleQuickBlurSearch() {
       this.CheckListList = []
       this.searchData.ProductId = ''
+      this.searchData.ProductCode = ''
       this.searchData.SopName = ''
       this.searchData.SopVersion = ''
       this.refreshSearch()
@@ -378,6 +381,12 @@ export default {
             FieldName: 'ProductId',
             FieldValues: [this.searchData.ProductId],
             Operator: 'Equals'
+          })
+        } else if (this.searchData.ProductCode && this.searchData.ProductCode !== '') {
+          filters.push({
+            FieldName: 'ProductCode',
+            FieldValues: [this.searchData.ProductCode],
+            Operator: 'Contains'
           })
         }
         if (this.CheckListList.length > 0) {

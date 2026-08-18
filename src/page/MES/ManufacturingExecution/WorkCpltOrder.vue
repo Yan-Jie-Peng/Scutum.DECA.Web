@@ -7,7 +7,7 @@
             <el-input v-model="searchData.WorkCenterName" :placeholder="$t('UI.生产中心')" clearable />
           </div>
           <div class="t-search-out1" style="width:120px">
-            <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="filters"></inventory-select>
           </div>
           <div class="t-search-out1" style="min-width:110px">
             <el-input v-model="searchData.OperationName" :placeholder="$t('UI.工序')" clearable />
@@ -291,6 +291,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: '',
+        ProductCode: '',
         WorkCenterName: '',
         OperationName: '',
         DataRangeList: [dataStart, dataEnd],
@@ -455,6 +456,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: '',
+        ProductCode: '',
         WorkCenterName: '',
         OperationName: '',
         DataRangeList: [dataStart, dataEnd],
@@ -463,6 +465,7 @@ export default {
     },
     handleQuickBlurSearch() {
       this.searchData.ProductId = ''
+      this.searchData.ProductCode = ''
       this.searchData.WorkCenterName = ''
       this.searchData.OperationName = ''
       this.searchData.DataRangeList = []
@@ -494,6 +497,8 @@ export default {
         }
         if (this.searchData.ProductId && this.searchData.ProductId !== '') {
           filters.push({ FieldName: 'ProductId', FieldValues: [this.searchData.ProductId], Operator: 'Equals' })
+        } else if (this.searchData.ProductCode && this.searchData.ProductCode !== '') {
+          filters.push({ FieldName: 'ProductCode', FieldValues: [this.searchData.ProductCode], Operator: 'Contains' })
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'WorkOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format('YYYY-MM-DD')], Operator: 'IsGreaterThanOrEqaulTo' })

@@ -1386,6 +1386,8 @@ export default {
         }
         if (this.searchData.ProductId && this.searchData.ProductId != '') {
           filters.push({ FieldName: 'ProductId', FieldValues: [this.searchData.ProductId], Operator: 'Equals' })
+        } else if (this.searchData.ProductCode && this.searchData.ProductCode != '') {
+          filters.push({ FieldName: 'ProductCode', FieldValues: [this.searchData.ProductCode], Operator: 'Contains' })
         }
         if (this.searchData2.WorkOrderType && this.searchData2.WorkOrderType != '') {
           filters.push({ FieldName: 'WorkOrderType', FieldValues: [this.searchData2.WorkOrderType], Operator: 'Equals' })

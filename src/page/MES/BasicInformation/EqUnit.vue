@@ -24,6 +24,9 @@
     <!-- 添加：选择设备（分页勾选） -->
     <el-dialog class="dialog-mini" :title="$t('UI.选择设备')" v-model="selectEqVisible" :close-on-click-modal="false">
       <div class="eq-select-filter">
+        <el-select v-model="eqSearch.EqClassId" filterable clearable :placeholder="$t('UI.设备分类')" style="width: 140px;">
+          <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
+        </el-select>
         <el-input v-model="eqSearch.EqCode" :placeholder="$t('UI.设备编码')" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
         <el-input v-model="eqSearch.EqName" :placeholder="$t('UI.设备名称')" clearable style="width: 140px;" @keyup.enter="eqFilterSearch" />
         <el-button type="primary" @click="eqFilterSearch">{{ $t('UI.查询') }}</el-button>
@@ -64,6 +67,8 @@
 </template>
 
 <script>
+import { getEqClassList } from '@/api/equipment/eqClass'
+
 export default {
   name: 'EqUnit',
   props: {
@@ -82,9 +87,11 @@ export default {
       eqLoading: false,
       eqPageList: [],
       eqTotalCount: 0,
+      eqClassList: [],
       eqSearch: {
         PageIndex: 1,
         PageSize: 20,
+        EqClassId: '',
         EqCode: '',
         EqName: ''
       },
@@ -144,9 +151,17 @@ export default {
       });
       this.saveLoading0 = false;
       this.selectEqVisible = true;
+      this.loadEqClassList();
       this.$nextTick(() => {
         this.eqSearch.PageIndex = 1;
         this.loadEqPage();
+      });
+    },
+    loadEqClassList() {
+      getEqClassList({}).then(res => {
+        if (res.status === 200) {
+          this.eqClassList = res.data.Collection || [];
+        }
       });
     },
     loadEqPage() {
@@ -159,6 +174,13 @@ export default {
         },
         filterConditions: []
       };
+      if (this.eqSearch.EqClassId) {
+        sortFilter.filterConditions.push({
+          FieldName: 'EqClassId',
+          FieldValues: [this.eqSearch.EqClassId],
+          Operator: 'Equals'
+        });
+      }
       if (this.eqSearch.EqCode) {
         sortFilter.filterConditions.push({
           FieldName: 'EqCode',

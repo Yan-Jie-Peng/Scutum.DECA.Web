@@ -12,7 +12,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.ControlPlanName" :placeholder="$t('UI.控制计划名称')" clearable />
@@ -110,6 +110,7 @@ export default {
       searchData: {
         QuickKeyword: "",
         ProductId: "",
+        ProductCode: "",
         ControlPlanName: "",
         PageIndex: 1,
         PageSize: 20
@@ -306,11 +307,13 @@ export default {
     },
     handleQuickBlurSearch() {
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.ControlPlanName = "";
       this.refreshSearch();
     },
     resetSearch() {
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.ControlPlanName = "";
       this.refreshSearch();
     },
@@ -330,6 +333,12 @@ export default {
             FieldName: "ProductId",
             FieldValues: [this.searchData.ProductId],
             Operator: "Equals"
+          });
+        } else if (this.searchData.ProductCode) {
+          filters.push({
+            FieldName: "ProductCode",
+            FieldValues: [this.searchData.ProductCode],
+            Operator: "Contains"
           });
         }
         if (this.searchData.ControlPlanName) {

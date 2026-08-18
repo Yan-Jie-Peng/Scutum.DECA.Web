@@ -12,7 +12,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.InventoryId" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
+            <inventory-select v-model="searchData.InventoryId" v-model:keyword="searchData.InventoryCode" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.InspOrderNo" :placeholder="$t('UI.单据号')" clearable />
@@ -255,6 +255,7 @@ export default {
         QuickKeyword: "",
         InspOrderNo: "",
         InventoryId: "",
+        InventoryCode: "",
         DataRange: null,
         PageIndex: 1,
         PageSize: 20
@@ -562,12 +563,14 @@ export default {
     handleQuickBlurSearch() {
       this.searchData.InspOrderNo = "";
       this.searchData.InventoryId = "";
+      this.searchData.InventoryCode = "";
       this.searchData.DataRange = null;
       this.refreshSearch();
     },
     resetSearch() {
       this.searchData.InspOrderNo = "";
       this.searchData.InventoryId = "";
+      this.searchData.InventoryCode = "";
       this.searchData.DataRange = null;
       this.refreshSearch();
     },
@@ -585,6 +588,8 @@ export default {
       ];
       if (this.searchData.InventoryId) {
         filters.push({ FieldName: "InventoryId", FieldValues: [this.searchData.InventoryId], Operator: "Equals" });
+      } else if (this.searchData.InventoryCode) {
+        filters.push({ FieldName: "InventoryCode", FieldValues: [this.searchData.InventoryCode], Operator: "Contains" });
       }
       if (this.searchData.InspOrderNo) {
         filters.push({ FieldName: "InspOrderNo", FieldValues: [this.searchData.InspOrderNo], Operator: "Contains" });

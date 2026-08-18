@@ -465,7 +465,6 @@ export default {
           { required: true, message: this.$t('UI.请选择生产中心'), trigger: "change" }
         ],
         EqName: [{ required: true, message: this.$t('UI.请填写名称'), trigger: 'change' }],
-        EqSpec: [{ required: true, message: this.$t('UI.请填写规格'), trigger: 'change' }],
         EqCode: [
           { required: true, message: this.$t('UI.请填写编码'), trigger: "change" }
         ],
