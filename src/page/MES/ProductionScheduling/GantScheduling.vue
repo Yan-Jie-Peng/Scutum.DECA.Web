@@ -142,7 +142,7 @@
   
               <template v-if="region.expanded">
                 <div class="gantt-row" :class="{ 'drag-hover-row': hoverLineId === line.id && !dragWorkCenterMismatch, 'drag-hover-row-invalid': hoverLineId === line.id && dragWorkCenterMismatch }" v-for="line in region.children" :key="line.id" @dragover.prevent="onDragOver($event, line.id)" @drop.stop.prevent="onDrop($event,region.id, line.id,region.name,line.name)">
-                  <div class="line-name line-child-name">{{ line.name }} <span v-show="line.WorkCenterSpec">【{{line.WorkCenterSpec}}】</span></div>
+                  <div class="line-name line-child-name">{{ line.name }} <span v-show="line.WorkCenterSpec && String(line.WorkCenterSpec).trim()">【{{line.WorkCenterSpec}}】</span></div>
   
                   <div class="line-track" :style="{ 
                       '--col-width': colWidth + 'px', 

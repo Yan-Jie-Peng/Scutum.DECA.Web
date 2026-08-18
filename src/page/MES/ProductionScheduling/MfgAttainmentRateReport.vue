@@ -27,7 +27,7 @@
             <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.制造订单')" clearable />
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode"></inventory-select>
           </div>
         </template>
       </SearchToolbar>
@@ -126,6 +126,7 @@ export default {
         DataRangeList: [],
         MfgOrderNo: '',
         ProductId: '',
+        ProductCode: '',
         PageIndex: 1,
         PageSize: 20,
       },
@@ -221,6 +222,7 @@ export default {
     resetSearch() {
       this.searchData.MfgOrderNo = '';
       this.searchData.ProductId = '';
+      this.searchData.ProductCode = '';
       this.initDefaultDateRange();
       this.refreshSearch();
     },
@@ -254,6 +256,12 @@ export default {
           FieldName: 'ProductId',
           FieldValues: [this.searchData.ProductId],
           Operator: 'Equals',
+        });
+      } else if (this.searchData.ProductCode) {
+        filters.push({
+          FieldName: 'ProductCode',
+          FieldValues: [this.searchData.ProductCode],
+          Operator: 'Contains',
         });
       }
       if (this.searchData.DataRangeList && this.searchData.DataRangeList.length === 2) {

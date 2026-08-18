@@ -25,7 +25,7 @@
               </el-checkbox-group>
             </div>
             <div class="t-search-out1">
-              <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+              <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="filters"></inventory-select>
             </div>
             <div class="t-search-out1" style="width:140px">
               <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
@@ -47,7 +47,7 @@
               </el-checkbox-group>
             </div>
             <div class="t-search-out1">
-              <inventory-select v-model="cpltSearch.ProductId" :filters="filters"></inventory-select>
+              <inventory-select v-model="cpltSearch.ProductId" v-model:keyword="cpltSearch.ProductCode" :filters="filters"></inventory-select>
             </div>
             <div class="t-search-out1">
               <el-input :placeholder="$t('UI.订单号')" v-model="cpltSearch.MfgOrderNo" clearable />
@@ -384,6 +384,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: '',
+        ProductCode: '',
         MfgOrderNo: '',
         DataRangeList: [],
         AreaId: '',
@@ -410,6 +411,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
+        ProductCode: "",
         DataRangeList: [],
         QuickKeyword: "",
       },
@@ -849,6 +851,7 @@ export default {
     handleQuickBlurSearch() {
       if (this.mgmtView === 'cplt') {
         this.cpltSearch.ProductId = ""
+        this.cpltSearch.ProductCode = ""
         this.cpltSearch.MfgOrderNo = ""
         this.cpltSearch.DataRangeList = []
         this.cpltSearch.AreaId = this.activeAreaId || ""
@@ -857,6 +860,7 @@ export default {
         return
       }
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
       this.searchData.DataRangeList = [];
@@ -871,6 +875,7 @@ export default {
           PageIndex: 1,
           PageSize: 20,
           ProductId: "",
+          ProductCode: "",
           MfgOrderNo: "",
           DataRangeList: [],
           AreaId: this.activeAreaId || "",
@@ -884,6 +889,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
+        ProductCode: "",
         MfgOrderTypeId: "",
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
@@ -960,6 +966,12 @@ export default {
           FieldName: "ProductId",
           FieldValues: [this.searchData.ProductId],
           Operator: "Equals"
+        });
+      } else if (this.searchData.ProductCode && this.searchData.ProductCode != "") {
+        filters.push({
+          FieldName: "ProductCode",
+          FieldValues: [this.searchData.ProductCode],
+          Operator: "Contains"
         });
       }
       if (this.searchData.MfgOrderTypeId && this.searchData.MfgOrderTypeId != "") {

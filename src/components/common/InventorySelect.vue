@@ -2,12 +2,20 @@
   <div :class="disabled?'search-out search-out-disabled':searchName?'search-out search-out-selected':'search-out '" @click.stop>
     <el-popover placement="bottom" :visible="visiblePop">
       <template #reference>
-        <div style="height: 100%;" @click="showPop">
-          <div :class="searchName?'search-name':'search-name search-name-placeholder'">{{ searchName ? searchName : $t(placeholder) }}</div>
-          <i class="el-icon-arrow-down"></i>
+        <div style="height: 100%;">
+          <input
+            class="search-name"
+            v-model="searchName"
+            :placeholder="$t(placeholder)"
+            :disabled="disabled"
+            @click.stop
+            @input="onManualInput"
+            @paste="onPasteTrim"
+          />
+          <i class="el-icon-arrow-down search-arrow-btn" @click.stop="showPop"></i>
         </div>
       </template>
-      <div @click.stop>
+      <div @click.stop @paste="onPasteTrim">
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
 
@@ -26,7 +34,6 @@
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column property="InventoryCode" :label="$t('UI.产品编码')" />
           <el-table-column property="InventoryName" :label="$t('UI.产品名称')" />
-          <el-table-column property="InventoryModelNo" :label="$t('UI.产品规格')" />
         </el-table>
         <div class="pagination">
           <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-size="searchData.PageSize" layout="total,  prev, pager, next" :total="TotalCount"></el-pagination>
@@ -34,7 +41,7 @@
       </div>
 
     </el-popover>
-    <i class="el-icon-circle-close" v-show="modelValue&&modelValue!=''" @click="clear"></i>
+    <i class="el-icon-circle-close" v-show="searchName" @click="clear"></i>
   </div>
 </template>
 
@@ -66,8 +73,11 @@ export default {
     modelValue: {
       default: "",
     },
+    keyword: {
+      default: "",
+    },
     placeholder: {
-      default: 'UI.产品名称',
+      default: 'UI.产品编码',
     },
     filters: {//可以传入额外的查询条件
       default: function () {
@@ -87,10 +97,21 @@ export default {
     'modelValue': {
       deep: true,
       handler: function (newv, oldV) {
+        if (this._fromSelf) {
+          this._fromSelf = false
+          return
+        }
         if (!this.modelValue) {
-          this.searchName = ""
+          this.searchName = this.keyword || ""
         } else {
           this.searchName = this.searchName ? this.searchName : this.name ? this.name : ""
+        }
+      }
+    },
+    'keyword': {
+      handler: function (newv) {
+        if (!this.modelValue && newv !== this.searchName) {
+          this.searchName = newv || ""
         }
       }
     },
@@ -112,7 +133,9 @@ export default {
     document.body.addEventListener('click', function () {
       doc.visiblePop = false
     })
-    if (this.name) {
+    if (this.keyword) {
+      this.searchName = this.keyword
+    } else if (this.name) {
       this.searchName = this.name
     }
   },
@@ -199,15 +222,41 @@ export default {
       this.searchData.PageIndex = val;
       this.getData();
     },
-    clear() {
-      this.searchName = ""
-      this.$emit("update:modelValue", "");
+    onManualInput() {
+      this.visiblePop = false
+      const keyword = (this.searchName || "").trim()
+      this._fromSelf = !!this.modelValue
+      if (this.modelValue) {
+        this.$emit("update:modelValue", "")
+      }
+      this.$emit("update:keyword", keyword)
       this.$emit("change", {})
     },
+    clear() {
+      this.searchName = ""
+      this.$emit("update:modelValue", "")
+      this.$emit("update:keyword", "")
+      this.$emit("change", {})
+    },
+    onPasteTrim(e) {
+      const el = e.target
+      if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return
+      const text = (e.clipboardData || window.clipboardData).getData('text') || ''
+      const trimmed = text.trim()
+      if (trimmed === text) return
+      e.preventDefault()
+      const start = el.selectionStart ?? 0
+      const end = el.selectionEnd ?? 0
+      el.value = el.value.slice(0, start) + trimmed + el.value.slice(end)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    },
     rowClick(row) {
+      const text = window.getSelection && window.getSelection().toString()
+      if (text) return
       this.visiblePop = false
-      this.searchName = row.InventoryName
+      this.searchName = row.InventoryCode
       this.$emit("update:modelValue", row.InventoryId);
+      this.$emit("update:keyword", row.InventoryCode)
       this.$emit("change", row)
     }
   },
@@ -216,4 +265,19 @@ export default {
 
 <style scoped>
 @import "./search.less";
+.search-arrow-btn {
+  width: 28px !important;
+  right: 0 !important;
+  background: #f5f7fa;
+  border-left: 1px solid #e2e3e5;
+  border-radius: 0 var(--el-inputs-border-radius) var(--el-inputs-border-radius) 0;
+  color: #909399;
+}
+.search-arrow-btn:hover {
+  background: #ebeef5;
+  color: var(--color-theme2);
+}
+:deep(input.search-name) {
+  width: calc(100% - 28px);
+}
 </style>

@@ -12,7 +12,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="InventoryFilters"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="InventoryFilters"></inventory-select>
           </div>
           <!-- <div class="t-search-out1">
             <el-input v-model="searchData.RoutingCode" :placeholder="$t('UI.编码')" clearable />
@@ -211,6 +211,7 @@ export default {
       searchData: {
         QuickKeyword: "",
         ProductId: "",
+        ProductCode: "",
         RoutingCode: "",
         RoutingName: "",
         RoutingVersion: "",
@@ -383,6 +384,7 @@ export default {
     resetSearch() {
       this.CheckListList = ['100', '300'];
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.RoutingCode = "";
       this.searchData.RoutingName = "";
       this.searchData.RoutingVersion = "";
@@ -391,6 +393,7 @@ export default {
     handleQuickBlurSearch() {
       this.CheckListList = [];
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.RoutingCode = "";
       this.searchData.RoutingName = "";
       this.searchData.RoutingVersion = "";
@@ -448,6 +451,15 @@ export default {
             FieldName: "ProductId",
             FieldValues: [this.searchData.ProductId],
             Operator: "Equals"
+          });
+        } else if (
+          this.searchData.ProductCode &&
+          this.searchData.ProductCode != ""
+        ) {
+          filters.push({
+            FieldName: "ProductCode",
+            FieldValues: [this.searchData.ProductCode],
+            Operator: "Contains"
           });
         }
         if (this.CheckListList.length > 0) {

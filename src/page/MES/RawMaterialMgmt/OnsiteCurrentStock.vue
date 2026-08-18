@@ -19,7 +19,7 @@
             </el-select>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.MaterialId" :filters="InventoryFilters"></inventory-select>
+            <inventory-select v-model="searchData.MaterialId" v-model:keyword="searchData.MaterialCode" :filters="InventoryFilters"></inventory-select>
           </div>
         </template>
       </SearchToolbar>
@@ -69,6 +69,7 @@ export default {
         StorageUnitId: "",
         StorageCellId: "",
         MaterialId: "",
+        MaterialCode: "",
         PageIndex: 1,
         PageSize: 20,
       },
@@ -184,6 +185,7 @@ export default {
       this.searchData.StorageUnitId = "";
       this.searchData.StorageCellId = "";
       this.searchData.MaterialId = "";
+      this.searchData.MaterialCode = "";
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
       this.refreshSearch();
@@ -193,6 +195,7 @@ export default {
       this.searchData.StorageUnitId = "";
       this.searchData.StorageCellId = "";
       this.searchData.MaterialId = "";
+      this.searchData.MaterialCode = "";
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
       this.refreshSearch();
@@ -247,6 +250,15 @@ export default {
             FieldName: "MaterialId",
             FieldValues: [this.searchData.MaterialId],
             Operator: "Equals"
+          });
+        } else if (
+          this.searchData.MaterialCode &&
+          this.searchData.MaterialCode != ""
+        ) {
+          filters.push({
+            FieldName: "MaterialCode",
+            FieldValues: [this.searchData.MaterialCode],
+            Operator: "Contains"
           });
         }
         sortFilter.filterConditions = filters;

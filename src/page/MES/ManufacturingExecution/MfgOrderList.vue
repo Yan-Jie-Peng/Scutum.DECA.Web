@@ -424,6 +424,8 @@ export default {
       } else {
         if (this.searchData.ProductId && this.searchData.ProductId != '') {
           filters.push({ FieldName: 'ProductId', FieldValues: [this.searchData.ProductId], Operator: 'Equals' })
+        } else if (this.searchData.ProductCode && this.searchData.ProductCode != '') {
+          filters.push({ FieldName: 'ProductCode', FieldValues: [this.searchData.ProductCode], Operator: 'Contains' })
         }
         if (this.searchData.MfgOrderTypeId && this.searchData.MfgOrderTypeId != '') {
           filters.push({ FieldName: 'MfgOrderTypeId', FieldValues: [this.searchData.MfgOrderTypeId], Operator: 'Equals' })

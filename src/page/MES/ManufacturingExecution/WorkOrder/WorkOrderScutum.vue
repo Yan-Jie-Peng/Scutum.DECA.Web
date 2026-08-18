@@ -25,7 +25,7 @@
               </el-checkbox-group>
             </div>
             <div class="t-search-out1" style="width:120px">
-              <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+              <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="filters"></inventory-select>
             </div>
             <div class="t-search-out1" v-if="mgmtMode">
               <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
@@ -51,7 +51,7 @@
               </el-checkbox-group>
             </div>
             <div class="t-search-out1" style="width:120px">
-              <inventory-select v-model="cpltSearch.ProductId" :filters="filters"></inventory-select>
+              <inventory-select v-model="cpltSearch.ProductId" v-model:keyword="cpltSearch.ProductCode" :filters="filters"></inventory-select>
             </div>
             <div class="t-search-out1">
               <el-input v-model="cpltSearch.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
@@ -425,6 +425,7 @@ export default {
         PageIndex: 1,
         PageSize: 50,
         ProductId: '',
+        ProductCode: '',
         MfgOrderNo: '',
         DataRangeList: [],
         AreaId: '',
@@ -501,6 +502,7 @@ export default {
         PageSize: 50,
         DataRangeList: [],
         ProductId: "",
+        ProductCode: "",
         AreaId: "",
         WorkCenterId: "",
         OperationName: "",
@@ -1264,6 +1266,7 @@ export default {
     handleQuickBlurSearch() {
       if (this.mgmtMode && this.mgmtView === 'cplt') {
         this.cpltSearch.ProductId = ""
+        this.cpltSearch.ProductCode = ""
         this.cpltSearch.MfgOrderNo = ""
         this.cpltSearch.DataRangeList = []
         this.cpltSearch.AreaId = this.mgmtActiveAreaId || ""
@@ -1272,6 +1275,7 @@ export default {
         return
       }
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.WorkCenterId = "";
       this.searchData.WorkCenterName = "";
       this.searchData.OperationName = "";
@@ -1294,6 +1298,7 @@ export default {
           PageIndex: 1,
           PageSize: 50,
           ProductId: "",
+          ProductCode: "",
           MfgOrderNo: "",
           DataRangeList: [],
           AreaId: this.mgmtActiveAreaId || "",
@@ -1307,6 +1312,7 @@ export default {
         PageIndex: 1,
         PageSize: 50,
         ProductId: "",
+        ProductCode: "",
         AreaId: this.mgmtMode ? (this.mgmtActiveAreaId || "") : "",
         WorkCenterId: "",
         WorkCenterName: "",

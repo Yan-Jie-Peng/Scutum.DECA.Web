@@ -24,7 +24,7 @@
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.ProductId" :filters="filters"></inventory-select>
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :filters="filters"></inventory-select>
           </div>
           <div class="t-search-out1" style="width:140px">
             <el-select v-model="searchData.MfgOrderTypeId" filterable clearable :placeholder="$t('UI.订单类型')">
@@ -275,6 +275,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
+        ProductCode: "",
         DataRangeList: [],
       },
       DetailItems: [],
@@ -627,6 +628,7 @@ export default {
     },
     handleQuickBlurSearch() {
       this.searchData.ProductId = "";
+      this.searchData.ProductCode = "";
       this.searchData.MfgOrderTypeId = "";
       this.searchData.MfgOrderNo = "";
       this.searchData.DataRangeList = [];
@@ -640,6 +642,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
         ProductId: "",
+        ProductCode: "",
         MfgOrderTypeId: "",
         MfgOrderNo: "",
         DataRangeList: [dataStart, dataEnd],
@@ -716,6 +719,12 @@ export default {
           FieldName: "ProductId",
           FieldValues: [this.searchData.ProductId],
           Operator: "Equals"
+        });
+      } else if (this.searchData.ProductCode && this.searchData.ProductCode != "") {
+        filters.push({
+          FieldName: "ProductCode",
+          FieldValues: [this.searchData.ProductCode],
+          Operator: "Contains"
         });
       }
       if (this.searchData.MfgOrderTypeId && this.searchData.MfgOrderTypeId != "") {

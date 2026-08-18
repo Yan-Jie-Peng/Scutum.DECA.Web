@@ -9,7 +9,7 @@
                 <el-input :placeholder="$t('UI.订单号')" style="margin-right:10px" v-model="dialogSearch1.MfgOrderNo" clearable></el-input>
               </div>
               <div class="t-search-out1" style="max-width:200px">
-                <inventory-select v-model="dialogSearch1.ProductId"></inventory-select>
+                <inventory-select v-model="dialogSearch1.ProductId" v-model:keyword="dialogSearch1.ProductCode"></inventory-select>
               </div>
               <div class="t-search-out1" style="max-width:250px">
                 <el-date-picker v-model="dialogSearch1.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="true">
@@ -61,7 +61,7 @@
                 <!-- <el-input placeholder="订单号" style="margin-right:10px" v-model="dialogSearch2.MfgOrderNo" clearable></el-input> -->
               </div>
               <!-- <div class="t-search-out1" style="max-width:200px">
-                <inventory-select v-model="dialogSearch2.ProductId"></inventory-select>
+                <inventory-select v-model="dialogSearch2.ProductId" v-model:keyword="dialogSearch2.ProductCode"></inventory-select>
               </div>
               <div class="t-search-out1" style="max-width:250px">
                 <el-date-picker v-model="dialogSearch2.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" :clearable="false">
@@ -129,13 +129,14 @@ export default {
       innerLoading2: false,
       innerVisible: false,
       dialogSearch1: {
-        InventoryCode: "",
-        InventoryName: "",
+        ProductId: "",
+        ProductCode: "",
+        MfgOrderNo: "",
         DataRangeList: []
       },
       dialogSearch2: {
-        InventoryCode: "",
-        InventoryName: "",
+        ProductId: "",
+        ProductCode: "",
         DataRangeList: []
       },
       dataList1: [],
@@ -171,8 +172,9 @@ export default {
       this.innerVisible = val
       if (val) {
         this.dialogSearch1 = {
-          InventoryCode: "",
-          InventoryName: "",
+          ProductId: "",
+          ProductCode: "",
+          MfgOrderNo: "",
           DataRangeList: []
         }
         this.dataList1 = []
@@ -290,6 +292,8 @@ export default {
       }
       if (this.dialogSearch1.ProductId) {
         filters.push({ FieldName: "ProductId", FieldValues: [this.dialogSearch1.ProductId], Operator: "Equals" });
+      } else if (this.dialogSearch1.ProductCode) {
+        filters.push({ FieldName: "ProductCode", FieldValues: [this.dialogSearch1.ProductCode], Operator: "Contains" });
       }
 
       if (this.dialogSearch1.DataRangeList && this.dialogSearch1.DataRangeList.length > 0) {

@@ -7,7 +7,7 @@
           <i class="el-icon-arrow-down"></i>
         </div>
       </template>
-      <div @click.stop>
+      <div @click.stop @paste="onPasteTrim">
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
             <el-input v-if="filterItems.indexOf('EqInspSpecCode')>-1" v-model="searchData.EqInspSpecCode" :placeholder="$t('UI.编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -197,7 +197,21 @@ export default {
       this.$emit('update:modelValue', '')
       this.$emit('change', {})
     },
+    onPasteTrim(e) {
+      const el = e.target
+      if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return
+      const text = (e.clipboardData || window.clipboardData).getData('text') || ''
+      const trimmed = text.trim()
+      if (trimmed === text) return
+      e.preventDefault()
+      const start = el.selectionStart ?? 0
+      const end = el.selectionEnd ?? 0
+      el.value = el.value.slice(0, start) + trimmed + el.value.slice(end)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    },
     rowClick(row) {
+      const text = window.getSelection && window.getSelection().toString()
+      if (text) return
       this.visiblePop = false
       this.searchName = row.EqInspSpecName
       this.$emit('update:modelValue', row.EqInspSpecId)

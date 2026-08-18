@@ -19,7 +19,7 @@
             </el-select>
           </div>
           <div class="t-search-out1">
-            <inventory-select v-model="searchData.MaterialId" :filters="InventoryFilters"></inventory-select>
+            <inventory-select v-model="searchData.MaterialId" v-model:keyword="searchData.MaterialCode" :filters="InventoryFilters"></inventory-select>
           </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate">
@@ -184,6 +184,7 @@ export default {
         StorageUnitId: "",
         StorageCellId: "",
         MaterialId: "",
+        MaterialCode: "",
         DataRangeList: null,
         PageIndex: 1,
         PageSize: 20,
@@ -431,6 +432,7 @@ export default {
       this.searchData.StorageUnitId = "";
       this.searchData.StorageCellId = "";
       this.searchData.MaterialId = "";
+      this.searchData.MaterialCode = "";
       this.searchData.DataRangeList = null;
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
@@ -441,6 +443,7 @@ export default {
       this.searchData.StorageUnitId = "";
       this.searchData.StorageCellId = "";
       this.searchData.MaterialId = "";
+      this.searchData.MaterialCode = "";
       this.searchData.DataRangeList = null;
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
@@ -496,6 +499,15 @@ export default {
             FieldName: "MaterialId",
             FieldValues: [this.searchData.MaterialId],
             Operator: "Equals"
+          });
+        } else if (
+          this.searchData.MaterialCode &&
+          this.searchData.MaterialCode != ""
+        ) {
+          filters.push({
+            FieldName: "MaterialCode",
+            FieldValues: [this.searchData.MaterialCode],
+            Operator: "Contains"
           });
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {

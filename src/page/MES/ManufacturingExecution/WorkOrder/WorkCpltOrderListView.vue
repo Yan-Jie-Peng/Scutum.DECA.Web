@@ -230,6 +230,8 @@ export default {
         }
         if (sd.ProductId) {
           filters.push({ FieldName: 'ProductId', FieldValues: [sd.ProductId], Operator: 'Equals' })
+        } else if (sd.ProductCode) {
+          filters.push({ FieldName: 'ProductCode', FieldValues: [sd.ProductCode], Operator: 'Contains' })
         }
         if (sd.MfgOrderNo) {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [sd.MfgOrderNo], Operator: 'Contains' })
