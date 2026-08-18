@@ -1001,6 +1001,8 @@ export default {
           payload.IsSpcItem = old ? !!old.IsSpcItem : !!payload.IsSpcItem;
           this.formData.SipInspItem.splice(this.itemEditIndex, 1, this.ensureItemRowKey(payload));
         } else {
+          delete payload.SipInspItemId;
+          delete payload.InspItemId;
           payload.IsSpcItem = false;
           this.formData.SipInspItem.push(this.ensureItemRowKey(payload));
         }
@@ -1029,6 +1031,7 @@ export default {
       this.itemDialogKey += 1;
       this.skipValueTypeChange = true;
       const data = JSON.parse(JSON.stringify(src));
+      delete data.SipInspItemId;
       delete data.InspItemId;
       delete data.InspItemSn;
       data._rowKey = `sip-item-${sipItemKeySeq++}`;
@@ -1206,6 +1209,7 @@ export default {
           const data = doc.normalizeFormDataOnLoad(res.data);
           delete data.SipId;
           (data.SipInspItem || []).forEach((item) => {
+            delete item.SipInspItemId;
             delete item.InspItemId;
             delete item.SipId;
           });
