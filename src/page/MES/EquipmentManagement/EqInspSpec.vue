@@ -151,7 +151,7 @@
                   </el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="NominalValue" :label="$t('UI.目标值')" min-width="100">
+              <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="100">
                 <template #default="scope">
                   <el-checkbox v-if="isBoolValueType(scope.row.ValueType)" true-label="1" false-label="0" v-model="scope.row.NominalValue" :disabled="!canEdit"></el-checkbox>
                   <el-input v-else v-model="scope.row.NominalValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit || isEnumValueType(scope.row.ValueType)"></el-input>

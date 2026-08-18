@@ -86,7 +86,7 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
     }),
     col({
       ColumnCode: 'QualifiedQty',
-      labelKey: 'UI.质检合格数量',
+      labelKey: 'UI.合格数量',
       ColumnSn: nextSn(),
       ColumnWidth: 10,
       AlignMode: 2,

@@ -55,7 +55,7 @@
             width="160"
             :formatter="DateTimeFormatHMS"
           />
-          <el-table-column prop="TargetValue" :label="$t('UI.目标值')" width="90" />
+          <el-table-column prop="TargetValue" :label="$t('UI.标准值')" width="90" />
           <el-table-column prop="WarringValue" :label="$t('UI.报警值')" width="90" />
           <el-table-column prop="CriticalValue" :label="$t('UI.严重值')" width="90" />
           <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" />
@@ -219,7 +219,7 @@
 
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.目标值') + ':'" prop="TargetValue">
+            <el-form-item :label="$t('UI.标准值') + ':'" prop="TargetValue">
               <el-input-number
                 v-model="formData.TargetValue"
                 :controls="false"

@@ -229,7 +229,7 @@
             </el-table-column>
             <el-table-column prop="InspItemName" :label="$t('UI.检验项目')">
             </el-table-column>
-            <el-table-column prop="NominalValue" :label="$t('UI.目标值')"></el-table-column>
+            <el-table-column prop="NominalValue" :label="$t('UI.标准值')"></el-table-column>
             <el-table-column prop="LslValue" :label="$t('UI.下限LSL')"></el-table-column>
             <el-table-column prop="UslValue" :label="$t('UI.上限USL')"></el-table-column>
             <el-table-column prop="IsSpcItem" :label="$t('UI.是否过程控制项目')">
@@ -500,23 +500,21 @@ export default {
 
     changeInspItemValue(item) {
       let bool = true
-      if (item.LslValue) {
-        let LslValue = parseFloat(item.LslValue)
-        let InspItemValue = parseFloat(item.InspItemValue)
-        if (InspItemValue < LslValue) {
+      const hasLsl = item.LslValue !== "" && item.LslValue != null && !Number.isNaN(parseFloat(item.LslValue))
+      const hasUsl = item.UslValue !== "" && item.UslValue != null && !Number.isNaN(parseFloat(item.UslValue))
+      const InspItemValue = parseFloat(item.InspItemValue)
+      if (hasLsl) {
+        if (InspItemValue < parseFloat(item.LslValue)) {
           bool = false
         }
       }
-      if (item.UslValue) {
-        let UslValue = parseFloat(item.UslValue)
-        let InspItemValue = parseFloat(item.InspItemValue)
-        if (InspItemValue > UslValue) {
+      if (hasUsl) {
+        if (InspItemValue > parseFloat(item.UslValue)) {
           bool = false
         }
       }
-      if (!item.LslValue && !item.UslValue && item.NominalValue) {
+      if (!hasLsl && !hasUsl && item.NominalValue !== "" && item.NominalValue != null) {
         let NominalValue = parseFloat(item.NominalValue)
-        let InspItemValue = parseFloat(item.InspItemValue)
         if (NominalValue != InspItemValue) {
           bool = false
         }

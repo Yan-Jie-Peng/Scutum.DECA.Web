@@ -11,6 +11,9 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
+            <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable clearable :placeholder="$t('UI.区域')" @change="onAreaChange">
+              <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
+            </el-select>
             <el-select v-if="filterItems.indexOf('WorkOrderType')>-1" v-model="searchData.WorkOrderType" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
@@ -68,6 +71,7 @@ export default {
       },
       tableData: [],
       WorkOrderTypeList: [],
+      AreaList: [],
       TotalCount: 0,
       loading: false,
       searchName: ""
@@ -86,6 +90,9 @@ export default {
     },
     placeholder: {
       default: 'UI.工单号',
+    },
+    labelField: {
+      default: "WorkOrderNo"
     },
     filters: {//可以传入额外的查询条件
       default: function () {
@@ -151,7 +158,25 @@ export default {
       if (this.visiblePop) {
         this.getData()
         this.loadWorkOrderTypeList()
+        if (this.filterItems.indexOf('AreaId') > -1) {
+          this.getAreas()
+        }
       }
+    },
+    getAreas() {
+      this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify({
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
+      })).then(res => {
+        if (res.status == 200) {
+          this.AreaList = res.data.Collection || [];
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      })
+    },
+    onAreaChange() {
+      this.searchData.PageIndex = 1;
+      this.getData();
     },
     loadWorkOrderTypeList() {
       this.$http.post("/api/OrderMgmt/GetWorkOrderTypeList", "{}").then(res => {
@@ -190,6 +215,9 @@ export default {
       }
       if (this.searchData.WorkOrderType) {
         filter.push({ FieldName: "WorkOrderType", FieldValues: [this.searchData.WorkOrderType], Operator: "Equals" });
+      }
+      if (this.searchData.AreaId) {
+        filter.push({ FieldName: "AreaId", FieldValues: [this.searchData.AreaId], Operator: "Equals" });
       }
       if (this.filters.length > 0) {//传入更多的查询条件
         this.filters.forEach(item => {
@@ -238,7 +266,7 @@ export default {
     },
     rowClick(row) {
       this.visiblePop = false
-      this.searchName = row.WorkOrderNo
+      this.searchName = row[this.labelField] || row.WorkOrderNo
       this.$emit("update:modelValue", row.WorkOrderId);
       this.$emit("change", row)
     }

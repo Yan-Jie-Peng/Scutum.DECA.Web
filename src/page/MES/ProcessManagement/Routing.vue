@@ -6,7 +6,7 @@
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+              <!-- <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox> -->
               <el-checkbox label="300" class="checkItem checkItem300">{{ $t('UI.发布') }}</el-checkbox>
               <el-checkbox label="500" class="checkItem checkItem500">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
@@ -62,10 +62,10 @@
                   <el-button text class="main-operation-button" @click="handleShow(row)" >{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit(row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <!-- <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    {{$t('UI.撤审')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
                     发布</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
@@ -199,7 +199,7 @@ export default {
       InventoryFilters: [
         { FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" }
       ],
-      CheckListList: ["100", "200", "300"],
+      CheckListList: ["100", "300"],
       canEdit: false, //是否可编辑
       loading: false,
       loading0: false,
@@ -332,7 +332,7 @@ export default {
       else return false;
     },
     PublishVisiable(row) {
-      if (row.RoutingStatus == "200") return true;
+      if (row.RoutingStatus == "100" || row.RoutingStatus == "200") return true;
       else return false;
     },
     UnPublishVisiable(row) {
@@ -381,7 +381,7 @@ export default {
       this.refreshSearch();
     },
     resetSearch() {
-      this.CheckListList = ['100', '200'];
+      this.CheckListList = ['100', '300'];
       this.searchData.ProductId = "";
       this.searchData.RoutingCode = "";
       this.searchData.RoutingName = "";
@@ -557,7 +557,7 @@ export default {
     //废止
     obsolete: function (val) {
       var doc = this;
-      this.$confirm( this.$t('UI.确定要废止吗？') , this.$t('UI.提示'), {
+      this.$confirm(this.$t('UI.确定要废止吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t("UI.确定"),
         cancelButtonText: this.$t("UI.取消"),
         type: "warning",

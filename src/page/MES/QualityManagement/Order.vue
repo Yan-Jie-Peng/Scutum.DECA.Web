@@ -61,7 +61,7 @@
             <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.产品批次')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
-            <el-table-column prop="QualifiedQty" :label="$t('UI.质检合格数量')" width="110"></el-table-column>
+            <el-table-column prop="QualifiedQty" :label="$t('UI.合格数量')" width="110"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
           </template>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
@@ -107,23 +107,43 @@
           </el-col>
           <el-col :span="6" v-if="showSourceField">
             <el-form-item :label="$t('UI.生产订单')" prop="SourceId">
-              <MfgOrderSelect v-model="formData.SourceId" :name="formData.SourceNo" :disabled="!canEdit" :width="900" :placeholder="$t('UI.请选择')" @change="onMfgOrderChange"></MfgOrderSelect>
+              <WorkOrderSelect
+                v-if="isIpqc"
+                v-model="formData.SourceId"
+                :name="formData.SourceNo"
+                :disabled="!canEdit"
+                :width="1100"
+                :placeholder="$t('UI.请选择')"
+                label-field="MfgOrderNo"
+                :filter-items="workOrderFilterItems"
+                @change="onWorkOrderChange"
+              ></WorkOrderSelect>
+              <ProdCpltOrderSelect
+                v-else
+                v-model="formData.SourceId"
+                :name="formData.SourceNo"
+                :disabled="!canEdit"
+                :width="1100"
+                :placeholder="$t('UI.请选择')"
+                :filter-items="prodCpltOrderFilterItems"
+                @change="onProdCpltOrderChange"
+              ></ProdCpltOrderSelect>
             </el-form-item>
           </el-col>
           <el-col :span="6">
             <el-form-item :label="$t('UI.产品')" prop="InventoryId">
-              <inventory-select v-model="formData.InventoryId" :name="formData.InventoryName" :disabled="!canEdit || sourceLocksInventory" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
+              <inventory-select v-model="formData.InventoryId" :name="formData.InventoryCode" :disabled="!canEdit || sourceLocksInventory" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item :label="$t('UI.产品批次')" prop="BatchNo">
+            <el-form-item :label="$t('UI.产品批次')">
               <el-input v-model="formData.BatchNo" :disabled="!canEdit" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item :label="$t('UI.SIP名称')" prop="SipId">
+            <el-form-item :label="$t('UI.SIP名称')">
               <el-select v-model="formData.SipId" :disabled="!canEdit || !formData.InventoryId" filterable clearable :placeholder="$t('UI.请选择')" @change="onSipChange" style="width:100%">
-                <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="item.SipName"></el-option>
+                <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -133,7 +153,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="6">
-            <el-form-item :label="$t('UI.质检合格数量')" prop="QualifiedQty">
+            <el-form-item :label="$t('UI.合格数量')" prop="QualifiedQty">
               <el-input-number v-model="formData.QualifiedQty" :min="0" :controls="false" :disabled="!canEdit" style="width:100%"></el-input-number>
             </el-form-item>
           </el-col>
@@ -154,24 +174,27 @@
               </template>
             </el-table-column>
             <el-table-column prop="_InspItemName" :label="$t('UI.检验项目')" min-width="120" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="_NominalValue" :label="$t('UI.目标值')" min-width="90" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="_NominalValue" :label="$t('UI.标准值')" min-width="90" show-overflow-tooltip></el-table-column>
             <el-table-column prop="_LslValue" :label="$t('UI.下限LSL')" min-width="90" show-overflow-tooltip></el-table-column>
             <el-table-column prop="_UslValue" :label="$t('UI.上限USL')" min-width="90" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="_UnitSymbol" :label="$t('UI.单位')" min-width="70" show-overflow-tooltip></el-table-column>
             <el-table-column prop="_Specification" :label="$t('UI.规格要求')" min-width="110" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="_MeasurementDevice" :label="$t('UI.测量设备')" min-width="110" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="_InspMethodDesc" :label="$t('UI.控制方法')" min-width="110" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InspItemValue" :label="$t('UI.检验值')" min-width="110">
               <template #default="scope">
-                <el-checkbox v-if="scope.row._ValueType == 1000 || scope.row._ValueType == '1000'" :disabled="!canEdit" v-model="scope.row.InspItemValue" :true-label="'1'" :false-label="'0'" @change="onInspItemValueChange(scope.row)" />
-                <el-input-number v-else-if="scope.row._ValueType == 2000 || scope.row._ValueType == '2000'" :disabled="!canEdit" v-model="scope.row.InspItemValue" :precision="scope.row._ValuePrecision || 0" :controls="false" @change="onInspItemValueChange(scope.row)"></el-input-number>
+                <span v-if="isBooleanType(scope.row._ValueType)"></span>
+                <el-input-number v-else-if="isNumericType(scope.row._ValueType)" :disabled="!canEdit" v-model="scope.row.InspItemValue" :precision="scope.row._ValuePrecision || 0" :controls="false" @change="onInspItemValueChange(scope.row)"></el-input-number>
                 <el-input v-else :disabled="!canEdit" v-model="scope.row.InspItemValue" :placeholder="$t('UI.输入文本')" @change="onInspItemValueChange(scope.row)"></el-input>
               </template>
             </el-table-column>
             <el-table-column prop="InspResult" :label="$t('UI.检验结果')" width="150">
               <template #default="scope">
-                <el-radio-group v-model="scope.row.InspResult" size="small" v-if="canEdit">
-                  <el-radio :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">{{ $t('UI.合格') }}</span></el-radio>
-                  <el-radio :label="-1" @click.stop="toggleInspResult(scope.row, -1)"><span style="color:red">{{ $t('UI.不合格') }}</span></el-radio>
+                <el-radio-group v-model="scope.row.InspResult" size="small" class="insp-result-group" v-if="canEdit">
+                  <el-radio class="insp-result-pass" :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">{{ isBooleanType(scope.row._ValueType) ? 'OK' : $t('UI.合格') }}</span></el-radio>
+                  <el-radio class="insp-result-fail" :label="-1" @click.stop="toggleInspResult(scope.row, -1)"><span style="color:red">{{ isBooleanType(scope.row._ValueType) ? 'NG' : $t('UI.不合格') }}</span></el-radio>
                 </el-radio-group>
-                <span v-else :style="{ color: scope.row.InspResult == 1 ? 'green' : scope.row.InspResult == -1 ? 'red' : '#000' }">{{ getInspResultText(scope.row.InspResult) }}</span>
+                <span v-else :style="{ color: scope.row.InspResult == 1 ? 'green' : scope.row.InspResult == -1 ? 'red' : '#000' }">{{ getInspResultText(scope.row) }}</span>
               </template>
             </el-table-column>
           </el-table>
@@ -198,6 +221,7 @@
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import ProdCpltOrderSelect from '@/components/common/ProdCpltOrderSelect.vue'
 import {
   mergeColumns,
   sortForTable,
@@ -211,10 +235,13 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 const STAGE_IPQC = 2000;
 const STAGE_FQC = 3000;
+const VALUE_BOOLEAN = 1000;
+const VALUE_NUMERIC = 2000;
+const VALUE_STRING = 3000;
 
 export default {
   name: "InspOrderPage",
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, ProdCpltOrderSelect },
   props: {
     controlPlanStage: {
       type: [Number, String],
@@ -263,13 +290,15 @@ export default {
       TotalCount: 0,
       formData: {},
       SipList: [],
+      SipTypeList: [],
+      InspTypeList: [],
+      workOrderFilterItems: ["AreaId", "WorkOrderType", "WorkOrderNo", "ProductCode", "ProductName"],
+      prodCpltOrderFilterItems: ["AreaId", "MfgOrderNo", "ProductCode", "ProductName"],
       CheckListList: ["100", "200"],
       ruleForm: {
         InspOrderNo: [{ required: true, message: this.$t("UI.请输入单据号"), trigger: "change" }],
         InspOrderDate: [{ required: true, message: this.$t("UI.请填写质检日期"), trigger: "change" }],
         InventoryId: [{ required: true, message: this.$t("UI.请选择产品"), trigger: "change" }],
-        BatchNo: [{ required: true, message: this.$t("UI.请填写产品批次"), trigger: "change" }],
-        SipId: [{ required: true, message: this.$t("UI.请选择标准检验规程"), trigger: "change" }],
         Qty: [{ required: true, message: this.$t("UI.请填写检测数量"), trigger: "change" }],
         QualifiedQty: [{ required: true, message: this.$t("UI.请填写合格数量"), trigger: "change" }]
       },
@@ -296,12 +325,19 @@ export default {
       const stage = Number(this.controlPlanStage);
       return stage === STAGE_IPQC || stage === STAGE_FQC;
     },
+    isIpqc() {
+      return Number(this.controlPlanStage) === STAGE_IPQC;
+    },
+    isFqc() {
+      return Number(this.controlPlanStage) === STAGE_FQC;
+    },
     sourceLocksInventory() {
       return this.showSourceField && !!this.formData.SourceId;
     }
   },
   async mounted() {
     this.updateSourceRules();
+    this.loadSipEnums();
     if (this.enableColumnSetting) {
       await this.loadColumns();
     }
@@ -353,22 +389,130 @@ export default {
     },
     updateSourceRules() {
       if (this.showSourceField) {
-        this.ruleForm.SourceId = [{ required: true, message: this.$t("UI.请选择生产订单"), trigger: "change" }];
+        this.ruleForm.SourceId = [{
+          required: true,
+          validator: (rule, value, callback) => {
+            if (value === "" || value == null || value === 0) {
+              callback(new Error(this.$t("UI.请选择生产订单")));
+            } else {
+              callback();
+            }
+          },
+          trigger: "change"
+        }];
       } else {
         delete this.ruleForm.SourceId;
       }
+    },
+    validateSourceField() {
+      if (!this.showSourceField || !this.$refs.form) return;
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.validateField("SourceId");
+      });
     },
     toInt(val) {
       if (val === null || val === undefined) return val;
       const n = typeof val === "string" ? parseInt(val, 10) : val;
       return Number.isNaN(n) ? val : n;
     },
-    getInspResultText(val) {
-      const v = this.toInt(val);
+    getInspResultText(row) {
+      const v = this.toInt(typeof row === "object" ? row.InspResult : row);
+      if (typeof row === "object" && this.isBooleanType(row._ValueType)) {
+        if (v === 1) return "OK";
+        if (v === -1) return "NG";
+        return "-";
+      }
       if (v === 1) return this.$t("UI.合格");
       if (v === -1) return this.$t("UI.不合格");
       if (v === 0) return this.$t("UI.未检");
       return "-";
+    },
+    isBooleanType(val) {
+      return val == VALUE_BOOLEAN || val == String(VALUE_BOOLEAN);
+    },
+    isNumericType(val) {
+      return val == VALUE_NUMERIC || val == String(VALUE_NUMERIC);
+    },
+    isStringType(val) {
+      return val == VALUE_STRING || val == String(VALUE_STRING);
+    },
+    hasNumericLimit(val) {
+      if (val === "" || val == null) return false;
+      const n = typeof val === "number" ? val : parseFloat(val);
+      return !Number.isNaN(n);
+    },
+    toNumericLimit(val) {
+      return typeof val === "number" ? val : parseFloat(val);
+    },
+    formatDateValue(val) {
+      if (!val) return "";
+      const m = this.$moment(val);
+      return m.isValid() ? m.format("YYYYMMDD") : "";
+    },
+    getEnumText(list, val) {
+      const o = (list || []).find((a) => a.EnumValue == val);
+      return o ? o.DisplayName : "";
+    },
+    formatSipOption(item) {
+      const typeName = this.getEnumText(this.SipTypeList, item.SipType);
+      const inspName = this.getEnumText(this.InspTypeList, item.InspType);
+      return [typeName, inspName, item.SipName].filter(Boolean).join("-");
+    },
+    loadSipEnums() {
+      this.$http.post("/api/QualityMgmt/GetSipTypeList", JSON.stringify({})).then((res) => {
+        if (res.status === 200) this.SipTypeList = res.data || [];
+      });
+      this.$http.post("/api/QualityMgmt/GetInspTypeList", JSON.stringify({})).then((res) => {
+        if (res.status === 200) this.InspTypeList = res.data || [];
+      });
+    },
+    currentSourceType() {
+      if (this.isIpqc) return "WorkOrder";
+      if (this.isFqc) return "ProdCpltOrder";
+      return "";
+    },
+    applySourceProduct(row) {
+      this.formData.InventoryId = row.ProductId || row.InventoryId || "";
+      this.formData.InventoryCode = row.ProductCode || row.InventoryCode || "";
+      this.formData.InventoryName = row.ProductName || row.InventoryName || "";
+      this.formData.SipId = null;
+      this.formData.SipName = "";
+      this.formData.InspOrderDetail = [];
+      this.getSipList();
+    },
+    onWorkOrderChange(row) {
+      if (row && row.WorkOrderId) {
+        this.formData.SourceId = row.WorkOrderId;
+        this.formData.SourceNo = row.MfgOrderNo || "";
+        this.formData.BatchNo = this.formatDateValue(row.WorkOrderDate);
+        this.applySourceProduct(row);
+      } else {
+        this.formData.SourceId = "";
+        this.formData.SourceNo = "";
+      }
+      this.validateSourceField();
+    },
+    onProdCpltOrderChange(row) {
+      if (row && row.ProdCpltOrderId) {
+        this.formData.SourceId = row.ProdCpltOrderId;
+        this.formData.SourceNo = row.MfgOrderNo || "";
+        this.formData.BatchNo = this.formatDateValue(row.ProdCpltOrderDate);
+        this.applySourceProduct(row);
+      } else {
+        this.formData.SourceId = "";
+        this.formData.SourceNo = "";
+      }
+      this.validateSourceField();
+    },
+    onMfgOrderChange(row) {
+      if (row && row.MfgOrderId) {
+        this.formData.SourceId = row.MfgOrderId;
+        this.formData.SourceNo = row.MfgOrderNo;
+        this.applySourceProduct(row);
+      } else {
+        this.formData.SourceId = "";
+        this.formData.SourceNo = "";
+      }
     },
     toggleInspResult(row, val) {
       const cur = this.toInt(row.InspResult);
@@ -381,29 +525,22 @@ export default {
       }
     },
     onInspItemValueChange(row) {
-      if (row._ValueType != 2000 && row._ValueType != "2000") return;
-      let pass = true;
+      if (this.isStringType(row._ValueType) || this.isBooleanType(row._ValueType)) return;
+      if (!this.isNumericType(row._ValueType)) return;
       const val = parseFloat(row.InspItemValue);
-      if (row._LslValue && !Number.isNaN(val) && val < parseFloat(row._LslValue)) pass = false;
-      if (row._UslValue && !Number.isNaN(val) && val > parseFloat(row._UslValue)) pass = false;
-      if (!row._LslValue && !row._UslValue && row._NominalValue) {
-        if (parseFloat(row._NominalValue) !== val) pass = false;
+      if (row.InspItemValue === "" || row.InspItemValue == null || Number.isNaN(val)) {
+        row.InspResult = 0;
+        return;
+      }
+      const hasLsl = this.hasNumericLimit(row._LslValue);
+      const hasUsl = this.hasNumericLimit(row._UslValue);
+      let pass = true;
+      if (hasLsl && val < this.toNumericLimit(row._LslValue)) pass = false;
+      if (hasUsl && val > this.toNumericLimit(row._UslValue)) pass = false;
+      if (!hasLsl && !hasUsl && this.hasNumericLimit(row._NominalValue) && val !== this.toNumericLimit(row._NominalValue)) {
+        pass = false;
       }
       row.InspResult = pass ? 1 : -1;
-    },
-    onMfgOrderChange(row) {
-      if (row && row.MfgOrderId) {
-        this.formData.SourceId = row.MfgOrderId;
-        this.formData.SourceNo = row.MfgOrderNo;
-        this.formData.InventoryId = row.ProductId;
-        this.formData.InventoryName = row.ProductName;
-        this.formData.SipId = null;
-        this.formData.InspOrderDetail = [];
-        this.getSipList();
-      } else {
-        this.formData.SourceId = "";
-        this.formData.SourceNo = "";
-      }
     },
     onInventoryChange(val) {
       if (val && val.InventoryId) {
@@ -424,6 +561,13 @@ export default {
           { FieldName: "InventoryId", FieldValues: [this.formData.InventoryId], Operator: "Equals" }
         ]
       };
+      if (this.isIpqc || this.isFqc) {
+        sortFilter.filterConditions.push({
+          FieldName: "SipType",
+          FieldValues: [Number(this.controlPlanStage)],
+          Operator: "Equals"
+        });
+      }
       return this.$http.post("/api/QualityMgmt/GetSipList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.SipList = res.data.Collection || [];
@@ -458,23 +602,54 @@ export default {
         }
       });
     },
+    isTruthyDefault(val) {
+      return val === true || val === 1 || val === "1" || String(val).toUpperCase() === "OK";
+    },
+    isFalsyDefault(val) {
+      return val === false || val === 0 || val === "0" || String(val).toUpperCase() === "NG";
+    },
+    applyDefaultAndJudge(row, item) {
+      const def = item.ValueDefault;
+      if (this.isBooleanType(item.ValueType)) {
+        row.InspItemValue = "";
+        if (def !== "" && def != null) {
+          if (this.isTruthyDefault(def)) row.InspResult = 1;
+          else if (this.isFalsyDefault(def)) row.InspResult = -1;
+        }
+        return;
+      }
+      if (def === "" || def == null) return;
+      if (this.isNumericType(item.ValueType)) {
+        row.InspItemValue = Number(def);
+        this.onInspItemValueChange(row);
+        return;
+      }
+      row.InspItemValue = String(def);
+    },
     buildDetailFromSip(sip) {
       const items = (sip.SipInspItem || []).slice().sort((a, b) => a.InspItemSn - b.InspItemSn);
-      return items.map((item) => ({
-        InspSn: item.InspItemSn,
-        SipInspItemId: item.SipInspItemId,
-        InspItemValue: item.ValueType == 1000 || item.ValueType == "1000" ? "" : (item.ValueType == 2000 || item.ValueType == "2000" ? null : ""),
-        InspResult: 0,
-        _InspItemName: item.InspItemName,
-        _InspItemType: item.InspItemType,
-        _ValueType: item.ValueType,
-        _ValuePrecision: item.ValuePrecision,
-        _NominalValue: item.NominalValue,
-        _LslValue: item.LslValue,
-        _UslValue: item.UslValue,
-        _Specification: item.Specification,
-        _IsSpcItem: item.IsSpcItem
-      }));
+      return items.map((item) => {
+        const row = {
+          InspSn: item.InspItemSn,
+          SipInspItemId: item.SipInspItemId,
+          InspItemValue: this.isNumericType(item.ValueType) ? null : "",
+          InspResult: 0,
+          _InspItemName: item.InspItemName,
+          _InspItemType: item.InspItemType,
+          _ValueType: item.ValueType,
+          _ValuePrecision: item.ValuePrecision,
+          _NominalValue: item.NominalValue,
+          _LslValue: item.LslValue,
+          _UslValue: item.UslValue,
+          _UnitSymbol: item.UnitSymbol,
+          _Specification: item.Specification,
+          _MeasurementDevice: item.MeasurementDevice,
+          _InspMethodDesc: item.InspMethodDesc,
+          _IsSpcItem: item.IsSpcItem
+        };
+        this.applyDefaultAndJudge(row, item);
+        return row;
+      });
     },
     enrichDetailFromSip(sip, details) {
       const map = {};
@@ -486,7 +661,7 @@ export default {
         return {
           ...row,
           InspResult: this.toInt(row.InspResult),
-          InspItemValue: row.InspItemValue == null ? (item.ValueType == 2000 || item.ValueType == "2000" ? null : "") : row.InspItemValue,
+          InspItemValue: row.InspItemValue == null ? (this.isNumericType(item.ValueType) ? null : "") : row.InspItemValue,
           _InspItemName: item.InspItemName || row._InspItemName,
           _InspItemType: item.InspItemType,
           _ValueType: item.ValueType,
@@ -494,7 +669,10 @@ export default {
           _NominalValue: item.NominalValue,
           _LslValue: item.LslValue,
           _UslValue: item.UslValue,
+          _UnitSymbol: item.UnitSymbol || row._UnitSymbol,
           _Specification: item.Specification,
+          _MeasurementDevice: item.MeasurementDevice,
+          _InspMethodDesc: item.InspMethodDesc,
           _IsSpcItem: item.IsSpcItem
         };
       }).sort((a, b) => a.InspSn - b.InspSn);
@@ -503,13 +681,20 @@ export default {
       const data = JSON.parse(JSON.stringify(this.formData));
       data.ControlPlanStage = Number(this.controlPlanStage);
       if (this.showSourceField) {
-        data.SourceType = "MfgOrder";
+        data.SourceType = this.currentSourceType();
       } else {
         data.SourceType = "";
         data.SourceId = 0;
       }
       delete data.SourceNo;
+      data.SipId = data.SipId || 0;
       (data.InspOrderDetail || []).forEach((item) => {
+        if (this.isBooleanType(item._ValueType)) {
+          const result = this.toInt(item.InspResult);
+          if (result === 1) item.InspItemValue = "OK";
+          else if (result === -1) item.InspItemValue = "NG";
+          else item.InspItemValue = "";
+        }
         Object.keys(item).forEach((key) => {
           if (key.startsWith("_")) delete item[key];
         });
@@ -628,7 +813,7 @@ export default {
       this.formData = {
         InspOrderDate: this.$moment().format("YYYY-MM-DD"),
         ControlPlanStage: Number(this.controlPlanStage),
-        SourceType: this.showSourceField ? "MfgOrder" : "",
+        SourceType: this.currentSourceType(),
         SourceId: this.showSourceField ? "" : 0,
         SourceNo: "",
         InventoryId: "",
@@ -668,7 +853,6 @@ export default {
       this.$http.get("/api/QualityMgmt/GetInspOrderById", { id: row.InspOrderId }).then((res) => {
         if (res.status === 200) {
           const data = res.data;
-          console.log(res.data)
           if (!data.InspOrderDetail) data.InspOrderDetail = [];
           this.formData = data;
           if (this.showSourceField && data.SourceId) {
@@ -701,8 +885,8 @@ export default {
       this.$refs.form.validate((valid) => {
         if (!valid) return;
         if (this.edit_loading) return;
-        if (!this.formData.InspOrderDetail || this.formData.InspOrderDetail.length === 0) {
-          this.$message.warning(this.$t("UI.请选择标准检验规程"));
+        if (this.showSourceField && !this.formData.SourceId) {
+          this.$message.warning(this.$t("UI.请选择生产订单"));
           return;
         }
         if (this.formData.Qty <= 0) {
@@ -713,7 +897,9 @@ export default {
         const url = payload.InspOrderId ? "/api/QualityMgmt/UpdateInspOrder" : "/api/QualityMgmt/CreateInspOrder";
         this.edit_loading = true;
         payload.CreatedBy = this.$store.state.UserId
+        payload.GeneratedBy = this.$store.state.UserId
         payload.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+        payload.GeneratedAt = payload.CreatedAt
         this.$http.post(url, JSON.stringify(payload)).then((res) => {
           this.edit_loading = false;
           if (res.status === 200) {
@@ -832,19 +1018,28 @@ export default {
 </script>
 
 <style scoped>
-.el-radio-group {
+.insp-result-group {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
 }
-.el-radio {
+:deep(.insp-result-pass) {
   display: flex;
   flex-flow: row;
+  align-items: center;
+  width: 50%;
   margin-right: 0;
 }
-:deep(.el-radio__label) {
-  padding-left: 10px;
+:deep(.insp-result-fail) {
+  display: flex;
+  flex-flow: row;
+  align-items: center;
+  width: 50%;
+  margin-right: 0;
 }
-:deep(.el-radio.el-radio--small) {
+:deep(.insp-result-group .el-radio__label) {
+  padding-left: 6px;
+}
+:deep(.insp-result-group .el-radio.el-radio--small) {
   height: 30px;
 }
 </style>
