@@ -207,7 +207,7 @@
 
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.目标值') + ':'" prop="TargetValue">
+            <el-form-item :label="$t('UI.标准值') + ':'" prop="TargetValue">
               <el-input-number
                 v-model="formData.TargetValue"
                 :controls="false"

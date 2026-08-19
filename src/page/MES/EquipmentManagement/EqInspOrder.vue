@@ -128,7 +128,7 @@
           <el-table v-loading="loadingEdit" :data="formData.EqInspDetail" class="table" ref="eqInspDetailTable" header-cell-class-name="table-header" :max-height="350" border>
             <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="70" />
             <el-table-column prop="EqInspItemName" :label="$t('UI.检验项目')" min-width="120" />
-            <el-table-column prop="NominalValue" :label="$t('UI.目标值')" min-width="90" />
+            <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="90" />
             <el-table-column prop="LslValue" :label="$t('UI.下限LSL')" min-width="90" />
             <el-table-column prop="UslValue" :label="$t('UI.上限USL')" min-width="90" />
             <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="140" show-overflow-tooltip />

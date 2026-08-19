@@ -127,17 +127,17 @@
             <div v-for="(item, index) in formData.SipInspItem" :key="item._rowKey || index" class="cp-item-card">
               <div class="cp-item-body">
                 <el-row :gutter="12">
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.项目类型') }}：</span>{{ getEnumText(InspItemTypeList, item.InspItemType) || '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.项目名称') }}：</span>{{ item.InspItemName || '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field cp-item-field-switch">
                       <span class="label">{{ $t('UI.启用过程控制') }}：</span>
                       <el-switch :disabled="!canEdit" v-model="item.IsSpcItem"></el-switch>
@@ -145,56 +145,61 @@
                   </el-col>
                 </el-row>
                 <el-row :gutter="12">
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.值类型') }}：</span>{{ formatValueTypeDisplay(item) }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.默认值') }}：</span>{{ formatBoolishValue(item.ValueType, item.ValueDefault) }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
-                      <span class="label">{{ $t('UI.目标值') }}：</span>{{ hasTarget(item) ? formatBoolishValue(item.ValueType, item.NominalValue) : '-' }}
+                      <span class="label">{{ $t('UI.标准值') }}：</span>{{ hasTarget(item) ? formatBoolishValue(item.ValueType, item.NominalValue) : '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">LSL / USL：</span>{{ displayLimit(item.LslValue) }} / {{ displayLimit(item.UslValue) }}
                     </div>
                   </el-col>
+                  <el-col :span="4">
+                    <div class="cp-item-field">
+                      <span class="label">{{ $t('UI.单位') }}：</span>{{ item.UnitSymbol || '-' }}
+                    </div>
+                  </el-col>
                 </el-row>
                 <el-row :gutter="12">
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.规格要求') }}：</span>{{ item.Specification || '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.测量设备') }}：</span>{{ item.MeasurementDevice || '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.控制方法') }}：</span>{{ item.InspMethodDesc || '-' }}
                     </div>
                   </el-col>
                 </el-row>
                 <el-row :gutter="12">
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.AQL') }}：</span>{{ item.AqlValue != null && item.AqlValue !== '' ? item.AqlValue : '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.接受限') }}：</span>{{ item.AcceptPoint != null && item.AcceptPoint !== '' ? item.AcceptPoint : '-' }}
                     </div>
                   </el-col>
-                  <el-col :span="6">
+                  <el-col :span="5">
                     <div class="cp-item-field">
                       <span class="label">{{ $t('UI.拒收限') }}：</span>{{ item.RejectPoint != null && item.RejectPoint !== '' ? item.RejectPoint : '-' }}
                     </div>
@@ -202,9 +207,9 @@
                 </el-row>
               </div>
               <div class="cp-item-actions" v-if="!isBatchCopy">
-                <el-button text class="main-operation-button" @click="openEditItemDialog(item, index)">{{ canEdit ? $t('UI.编辑') : $t('UI.查看') }}</el-button>
-                <el-button v-if="canEdit" text class="main-operation-button" @click="copySipInspItem(index)">{{ $t('UI.复制') }}</el-button>
-                <el-button v-if="canEdit" text class="main-operation-button" @click="deleteSipInspItem(index)">{{ $t('UI.删除') }}</el-button>
+                <el-button text class="main-operation-button action-edit" @click="openEditItemDialog(item, index)">{{ canEdit ? $t('UI.编辑') : $t('UI.查看') }}</el-button>
+                <el-button v-if="canEdit" text class="main-operation-button action-copy" @click="copySipInspItem(index)">{{ $t('UI.复制') }}</el-button>
+                <el-button v-if="canEdit" text class="main-operation-button action-delete" @click="deleteSipInspItem(index)">{{ $t('UI.删除') }}</el-button>
               </div>
             </div>
           </div>
@@ -311,7 +316,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.目标值')">
+            <el-form-item :label="$t('UI.标准值')">
               <el-input-number
                 v-if="isNumericType(itemFormData.ValueType)"
                 :disabled="!canEdit"
@@ -327,7 +332,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue" :class="{ 'is-required': isNumericType(itemFormData.ValueType) }">
+            <el-form-item :label="$t('UI.下限LSL')" prop="LslValue">
               <el-input-number
                 v-if="isNumericType(itemFormData.ValueType)"
                 :disabled="!canEdit"
@@ -338,12 +343,13 @@
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
                 :value-on-clear="null"
+                @change="revalidateNumericLimits"
               ></el-input-number>
               <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.上限USL')" prop="UslValue" :class="{ 'is-required': isNumericType(itemFormData.ValueType) }">
+            <el-form-item :label="$t('UI.上限USL')" prop="UslValue">
               <el-input-number
                 v-if="isNumericType(itemFormData.ValueType)"
                 :disabled="!canEdit"
@@ -354,18 +360,31 @@
                 style="width:100%"
                 :placeholder="$t('UI.输入数字')"
                 :value-on-clear="null"
+                @change="revalidateNumericLimits"
               ></el-input-number>
               <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.规格要求')">
-              <el-input :disabled="!canEdit" v-model="itemFormData.Specification" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
+            <el-form-item :label="$t('UI.单位')">
+              <el-input
+                v-if="isNumericType(itemFormData.ValueType)"
+                :disabled="!canEdit"
+                v-model="itemFormData.UnitSymbol"
+                maxlength="20"
+                :placeholder="$t('UI.输入文本')"
+              ></el-input>
+              <el-input v-else disabled :model-value="''" placeholder=""></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.测量设备')">
               <el-input :disabled="!canEdit" v-model="itemFormData.MeasurementDevice" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.规格要求')">
+              <el-input :disabled="!canEdit" v-model="itemFormData.Specification" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -533,31 +552,11 @@ export default {
         InspItemName: [{ required: true, message: this.$t("UI.请填写名称"), trigger: "change" }],
         ValueType: [{ required: true, message: this.$t("UI.请选择值类型"), trigger: "change" }],
         LslValue: [{
-          validator: (rule, value, callback) => {
-            if (!this.isNumericType(this.itemFormData.ValueType)) {
-              callback();
-              return;
-            }
-            if (value === "" || value == null) {
-              callback(new Error(this.$t("UI.请填写上下限")));
-              return;
-            }
-            callback();
-          },
+          validator: (rule, value, callback) => this.validateNumericLimitField(callback),
           trigger: "change"
         }],
         UslValue: [{
-          validator: (rule, value, callback) => {
-            if (!this.isNumericType(this.itemFormData.ValueType)) {
-              callback();
-              return;
-            }
-            if (value === "" || value == null) {
-              callback(new Error(this.$t("UI.请填写上下限")));
-              return;
-            }
-            callback();
-          },
+          validator: (rule, value, callback) => this.validateNumericLimitField(callback),
           trigger: "change"
         }]
       },
@@ -733,6 +732,29 @@ export default {
     displayLimit(val) {
       return val === "" || val == null ? "-" : val;
     },
+    hasLimitValue(val) {
+      return val !== "" && val != null;
+    },
+    getNumericLimitMessage(row) {
+      if (!this.isNumericType(row.ValueType)) return "";
+      const hasLsl = this.hasLimitValue(row.LslValue);
+      const hasUsl = this.hasLimitValue(row.UslValue);
+      if (!hasLsl && !hasUsl) return this.$t("UI.请至少填写下限或上限");
+      if (hasLsl && !this.$isStrictNumber(row.LslValue)) return this.$t("UI.行，下限LSL只能填数字类型");
+      if (hasUsl && !this.$isStrictNumber(row.UslValue)) return this.$t("UI.行，上限USL只能填数字类型");
+      if (hasLsl && hasUsl && Number(row.LslValue) > Number(row.UslValue)) return this.$t("UI.下限不能大于上限");
+      return "";
+    },
+    validateNumericLimitField(callback) {
+      const msg = this.getNumericLimitMessage(this.itemFormData);
+      if (msg) callback(new Error(msg));
+      else callback();
+    },
+    revalidateNumericLimits() {
+      this.$nextTick(() => {
+        this.$refs.itemForm && this.$refs.itemForm.validateField(["LslValue", "UslValue"]);
+      });
+    },
     formatBoolishValue(valueType, val) {
       if (val === "" || val == null) return "-";
       if (this.isBooleanType(valueType)) {
@@ -847,6 +869,7 @@ export default {
         row.LslValue = null;
         row.UslValue = null;
         row.NominalValue = null;
+        row.UnitSymbol = "";
         if (row.ValueDefault !== "1" && row.ValueDefault !== "0") row.ValueDefault = "";
       } else if (this.isNumericType(row.ValueType)) {
         if (row.ValuePrecision == null) row.ValuePrecision = 0;
@@ -855,12 +878,14 @@ export default {
         row.NominalValue = null;
         row.LslValue = null;
         row.UslValue = null;
+        row.UnitSymbol = "";
       } else {
         row.ValuePrecision = null;
         row.ValueDefault = "";
         row.NominalValue = null;
         row.LslValue = null;
         row.UslValue = null;
+        row.UnitSymbol = "";
       }
     },
     onItemValueTypeChange() {
@@ -873,6 +898,7 @@ export default {
         row.ValuePrecision = null;
         row.ValueDefault = "";
         row.NominalValue = null;
+        row.UnitSymbol = "";
       } else if (this.isNumericType(row.ValueType)) {
         row.ValuePrecision = row.ValuePrecision || 0;
         row.ValueDefault = null;
@@ -881,10 +907,12 @@ export default {
         row.ValuePrecision = null;
         row.ValueDefault = "";
         row.NominalValue = null;
+        row.UnitSymbol = "";
       } else {
         row.ValuePrecision = null;
         row.ValueDefault = "";
         row.NominalValue = null;
+        row.UnitSymbol = "";
       }
       this.$nextTick(() => {
         this.$refs.itemForm && this.$refs.itemForm.clearValidate(["LslValue", "UslValue"]);
@@ -908,6 +936,7 @@ export default {
         NominalValue: null,
         LslValue: null,
         UslValue: null,
+        UnitSymbol: "",
         Specification: "",
         MeasurementDevice: "",
         InspMethodDesc: "",
@@ -972,6 +1001,8 @@ export default {
           payload.IsSpcItem = old ? !!old.IsSpcItem : !!payload.IsSpcItem;
           this.formData.SipInspItem.splice(this.itemEditIndex, 1, this.ensureItemRowKey(payload));
         } else {
+          delete payload.SipInspItemId;
+          delete payload.InspItemId;
           payload.IsSpcItem = false;
           this.formData.SipInspItem.push(this.ensureItemRowKey(payload));
         }
@@ -979,19 +1010,10 @@ export default {
       });
     },
     validateItemValueFields(row) {
-      if (this.isNumericType(row.ValueType)) {
-        if (row.LslValue === "" || row.LslValue == null || row.UslValue === "" || row.UslValue == null) {
-          this.$message.warning(this.$t("UI.请填写上下限"));
-          return false;
-        }
-        if (!this.$isStrictNumber(row.LslValue)) {
-          this.$message.warning(this.$t("UI.行，下限LSL只能填数字类型"));
-          return false;
-        }
-        if (!this.$isStrictNumber(row.UslValue)) {
-          this.$message.warning(this.$t("UI.行，上限USL只能填数字类型"));
-          return false;
-        }
+      const msg = this.getNumericLimitMessage(row);
+      if (msg) {
+        this.$message.warning(msg);
+        return false;
       }
       return true;
     },
@@ -1009,6 +1031,7 @@ export default {
       this.itemDialogKey += 1;
       this.skipValueTypeChange = true;
       const data = JSON.parse(JSON.stringify(src));
+      delete data.SipInspItemId;
       delete data.InspItemId;
       delete data.InspItemSn;
       data._rowKey = `sip-item-${sipItemKeySeq++}`;
@@ -1109,6 +1132,7 @@ export default {
         if (item.ValueDefault == null) item.ValueDefault = "";
         else item.ValueDefault = String(item.ValueDefault);
         if (item.Specification == null) item.Specification = "";
+        if (item.UnitSymbol == null) item.UnitSymbol = "";
         if (item.MeasurementDevice == null) item.MeasurementDevice = "";
         if (item.InspMethodDesc == null) item.InspMethodDesc = "";
         if (item.Memo == null) item.Memo = "";
@@ -1150,19 +1174,10 @@ export default {
           return false;
         }
         nameKeys.add(dupKey);
-        if (this.isNumericType(row.ValueType)) {
-          if (row.LslValue === "" || row.LslValue == null || row.UslValue === "" || row.UslValue == null) {
-            this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.行") + this.$t("UI.请填写上下限"));
-            return false;
-          }
-          if (!this.$isStrictNumber(row.LslValue)) {
-            this.$message.warning(this.$t("UI.第") + rowNo + this.$t("UI.行，下限LSL只能填数字类型"));
-            return false;
-          }
-          if (!this.$isStrictNumber(row.UslValue)) {
-            this.$message.warning(this.$t("UI.第") + rowNo + this.$t("UI.行，上限USL只能填数字类型"));
-            return false;
-          }
+        const limitMsg = this.getNumericLimitMessage(row);
+        if (limitMsg) {
+          this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.行") + limitMsg);
+          return false;
         }
       }
       return true;
@@ -1194,6 +1209,7 @@ export default {
           const data = doc.normalizeFormDataOnLoad(res.data);
           delete data.SipId;
           (data.SipInspItem || []).forEach((item) => {
+            delete item.SipInspItemId;
             delete item.InspItemId;
             delete item.SipId;
           });
@@ -1471,6 +1487,15 @@ export default {
 .cp-item-actions :deep(.main-operation-button) {
   display: inline-block;
   background-color: transparent !important;
+}
+.cp-item-actions :deep(.action-edit) {
+  color: #409eff !important;
+}
+.cp-item-actions :deep(.action-copy) {
+  color: #67c23a !important;
+}
+.cp-item-actions :deep(.action-delete) {
+  color: #f56c6c !important;
 }
 .form-label-tip {
   display: inline-flex;
