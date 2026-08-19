@@ -2652,6 +2652,8 @@ const en = {
     "废止": "Obsolete",
     "确定要废止吗？": "Are you sure you want to obsolete?",
     "请上传PDF文件": "Please upload a PDF file",
+    "请上传PDF或MP4文件": "Please upload a PDF or MP4 file",
+    "请填写pdf或mp4链接": "Link must be a pdf or mp4 file",
     "模具信息": "Mold Information",
     "模具监控": "Mold Monitor",
     "模具使用计划": "Mold use plan",

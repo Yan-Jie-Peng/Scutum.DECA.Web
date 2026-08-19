@@ -6,7 +6,7 @@
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.设计') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox>
+              <!-- <el-checkbox label="200" class="checkItem checkItem200">{{ $t('UI.审核') }}</el-checkbox> -->
               <el-checkbox label="300" class="checkItem checkItem300">{{ $t('UI.发布') }}</el-checkbox>
               <el-checkbox label="500" class="checkItem checkItem500">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
@@ -52,8 +52,8 @@
                 <template #content>
                   <el-button text class="main-operation-button" @click="handleShow($index, row)" >{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <!-- <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
                   <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.发布') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤销发布') }}</el-button>
                   <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.废止') }}</el-button>
@@ -73,25 +73,25 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
-      <el-form ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
+    <el-dialog class="dialog-small" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+      <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.产品') + ':'" prop="ProductId">
-              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :filters="InventoryFilters" :name="formData.ProductName" :placeholder="$t('UI.请选择')" @change="onProductChange"></inventory-select>
+              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :filters="InventoryFilters" :name="formData.ProductCode" :placeholder="$t('UI.请选择')" @change="onProductChange"></inventory-select>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.名称') + ':'" prop="SopName">
               <el-input v-model="formData.SopName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.版本') + ':'" prop="SopVersion">
               <el-input v-model="formData.SopVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :disabled="!canEdit" maxlength="500"></el-input>
             </el-form-item>
@@ -104,64 +104,60 @@
           {{ $t('UI.作业指导书') }} ({{ formData.WorkInstruction ? formData.WorkInstruction.length : 0 }})
           <el-button v-if="canEdit" type="primary" @click="addWorkInstruction">{{ $t('UI.添加') }}</el-button>
         </div>
-        <div v-if="formData.WorkInstruction && formData.WorkInstruction.length > 0" style="max-height:450px;overflow-y:auto;">
-          <div class="asgmt-item-content-item" v-for="(item, index) in formData.WorkInstruction" :key="index">
-            <i class="scutumfont scutum-shrink-s" @click="deleteWorkInstruction(index)" v-if="canEdit"></i>
-            <el-card class="section-card">
-              <el-form :model="item" label-width="100px">
-                <el-row :gutter="10">
-                  <el-col :span="8">
-                    <el-form-item :label="$t('UI.显示顺序') + ':'">
-                      <el-input-number :min="0" :precision="0" :controls="false" v-model="item.WiSn" :disabled="!canEdit" :placeholder="$t('UI.输入数字')"></el-input-number>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item :label="$t('UI.编号') + ':'">
-                      <el-input v-model="item.WiCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="25"></el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item :label="$t('UI.标题') + ':'">
-                      <el-input v-model="item.WiTitle" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item :label="$t('UI.类型') + ':'">
-                      <el-select :placeholder="$t('UI.请选择')" v-model="item.WiType" clearable :disabled="!canEdit">
-                        <el-option v-for="wi in WiTypeList" :key="wi.EnumValue" :value="wi.EnumValue" :label="wi.DisplayName"></el-option>
-                      </el-select>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8" v-if="item.WiType == 1000">
-                    <el-form-item :label="$t('UI.内容') + ':'">
-                      <el-input type="textarea" autosize v-model="item.WiContent" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="500"></el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8" v-if="item.WiType == 2000">
-                    <el-form-item :label="$t('UI.文件') + ':'">
-                      <div style="display:flex">
-                        <el-input class="file-input" readonly v-model="item.FileName" @click="openWiFile(item)"></el-input>
-                        <el-upload action="" style="margin-left:4px" accept=".pdf" :show-file-list="false" :limit="1" :http-request="() => {}" :on-change="(file) => changeWiFile(file, item)" v-if="canEdit">
-                          <el-button type="primary" :loading="loadingUpload">{{ $t('UI.浏览') }}</el-button>
-                        </el-upload>
-                      </div>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8" v-if="item.WiType == 3000">
-                    <el-form-item :label="$t('UI.地址') + ':'">
-                      <el-input v-model="item.WiFileUrl" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="250"></el-input>
-                    </el-form-item>
-                  </el-col>
-                  <el-col :span="8">
-                    <el-form-item :label="$t('UI.备注') + ':'">
-                      <el-input type="textarea" autosize v-model="item.Memo" :disabled="!canEdit" maxlength="500"></el-input>
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              </el-form>
-            </el-card>
-          </div>
-        </div>
+        <draggable
+          v-if="formData.WorkInstruction && formData.WorkInstruction.length > 0"
+          v-model="formData.WorkInstruction"
+          item-key="_rowKey"
+          handle=".drag-handle"
+          :disabled="!canEdit"
+          animation="150"
+          class="wi-list"
+        >
+          <template #item="{ element: item, index }">
+            <div class="wi-item">
+              <i class="scutumfont scutum-shrink-s" @click="deleteWorkInstruction(index)" v-if="canEdit"></i>
+              <el-card class="section-card">
+                <el-form :model="item" label-width="70px" class="wi-item-form">
+                  <el-row :gutter="10">
+                    <el-col :span="12">
+                      <el-form-item :label="$t('UI.标题')">
+                        <el-input v-model="item.WiTitle" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="50"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="12">
+                      <el-form-item :label="$t('UI.类型')">
+                        <el-select :placeholder="$t('UI.请选择')" v-model="item.WiType" clearable :disabled="!canEdit" style="width:100%">
+                          <el-option v-for="wi in WiTypeList" :key="wi.EnumValue" :value="wi.EnumValue" :label="wi.DisplayName"></el-option>
+                        </el-select>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="24" v-if="item.WiType == 1000">
+                      <el-form-item :label="$t('UI.内容')">
+                        <el-input type="textarea" autosize v-model="item.WiContent" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="500"></el-input>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="24" v-if="item.WiType == 2000">
+                      <el-form-item :label="$t('UI.文件')" class="wi-full-item">
+                        <div class="file-row">
+                          <el-input class="file-input" readonly v-model="item.FileName" @click="openWiFile(item)"></el-input>
+                          <el-upload action="" class="file-upload" accept=".pdf" :show-file-list="false" :limit="1" :http-request="() => {}" :on-change="(file) => changeWiFile(file, item)" v-if="canEdit">
+                            <el-button type="primary" :loading="loadingUpload">{{ $t('UI.浏览') }}</el-button>
+                          </el-upload>
+                        </div>
+                      </el-form-item>
+                    </el-col>
+                    <el-col :span="24" v-if="item.WiType == 3000">
+                      <el-form-item :label="$t('UI.地址')" class="wi-full-item">
+                        <el-input v-model="item.WiFileUrl" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" maxlength="250" @blur="validateWiLink(item)"></el-input>
+                      </el-form-item>
+                    </el-col>
+                  </el-row>
+                </el-form>
+              </el-card>
+              <i class="s-iconfont s-icon-gengduo3 drag-handle" v-if="canEdit"></i>
+            </div>
+          </template>
+        </draggable>
         <div class="nodata" v-else>{{ $t('UI.暂无数据') }}</div>
       </div>
 
@@ -184,6 +180,7 @@
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import draggable from 'vuedraggable'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/sop'
 import {
   mergeColumns,
@@ -198,7 +195,7 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: 'Sop',
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, draggable },
   data() {
     return {
       UI_TABLE_CODE,
@@ -241,9 +238,10 @@ export default {
       TotalCount: 0,
       formData: {},
       WiTypeList: [],
+      wiKeySeq: 1,
       SopStatusMap: {
         100: 'UI.设计',
-        200: 'UI.审核',
+        // 200: 'UI.审核',
         300: 'UI.发布',
         500: 'UI.废止',
       },
@@ -295,6 +293,61 @@ export default {
     },
     onProductChange(val) {
       this.formData.ProductName = val ? val.InventoryName : ''
+      this.formData.ProductCode = val ? val.InventoryCode : ''
+      if (!this.canEdit) return
+      if (!val || !val.InventoryId) {
+        this.formData.SopName = ''
+        this.formData.SopVersion = ''
+        return
+      }
+      this.formData.SopName = (val.InventoryName || '') + '-' + this.$t('UI.作业指导书')
+      this.fetchNextSopVersion(val.InventoryId).then((ver) => {
+        this.formData.SopVersion = ver
+      })
+    },
+    calcNextSopVersion(versions) {
+      let max = null
+        ; (versions || []).forEach((v) => {
+          if (v == null || v === '') return
+          const m = String(v).trim().match(/^(\d+)\.(\d+)$/)
+          if (!m) return
+          const n = parseFloat(m[1] + '.' + m[2])
+          if (Number.isNaN(n)) return
+          if (max === null || n > max) max = n
+        })
+      if (max === null) return '1.0'
+      return (Math.round((max + 0.1) * 10) / 10).toFixed(1)
+    },
+    fetchNextSopVersion(productId) {
+      return new Promise((resolve) => {
+        if (!productId) {
+          resolve('1.0')
+          return
+        }
+        const sortFilter = {
+          filterConditions: [
+            { FieldName: 'ProductId', FieldValues: [productId], Operator: 'Equals' }
+          ],
+          pageCondition: { PageIndex: 1, PageSize: 500 }
+        }
+        this.$http.post('/api/ProcessMgmt/GetSopList', JSON.stringify(sortFilter)).then((res) => {
+          if (res.status === 200) {
+            const list = (res.data && res.data.Collection) ? res.data.Collection : []
+            const versions = list
+              .filter((a) => a.SopId !== this.formData.SopId)
+              .map((a) => a.SopVersion)
+            resolve(this.calcNextSopVersion(versions))
+          } else {
+            resolve('1.0')
+          }
+        }).catch(() => resolve('1.0'))
+      })
+    },
+    ensureWiRowKey(item) {
+      if (!item._rowKey) {
+        item._rowKey = 'wi-' + (this.wiKeySeq++)
+      }
+      return item
     },
     EditVisiable(row) {
       return row.SopStatus == 100 || row.SopStatus == '100'
@@ -309,7 +362,7 @@ export default {
       return row.SopStatus == 200 || row.SopStatus == '200'
     },
     PublishVisiable(row) {
-      return row.SopStatus == 200 || row.SopStatus == '200'
+      return row.SopStatus == 100 || row.SopStatus == '100' || row.SopStatus == 200 || row.SopStatus == '200'
     },
     UnPublishVisiable(row) {
       return row.SopStatus == 300 || row.SopStatus == '300'
@@ -505,7 +558,9 @@ export default {
           if (!result.WorkInstruction) {
             result.WorkInstruction = []
           }
+          result.WorkInstruction.sort((a, b) => (a.WiSn || 0) - (b.WiSn || 0))
           result.WorkInstruction.forEach(item => {
+            this.ensureWiRowKey(item)
             if (item.WiFilePath && !item.FileName) {
               item.FileName = item.WiFilePath.split('/').pop()
             }
@@ -556,17 +611,18 @@ export default {
       if (!this.formData.WorkInstruction) {
         this.formData.WorkInstruction = []
       }
-      this.formData.WorkInstruction.push({
+      const defaultType = this.WiTypeList.length ? this.WiTypeList[0].EnumValue : 2000
+      this.formData.WorkInstruction.push(this.ensureWiRowKey({
         WiSn: this.formData.WorkInstruction.length + 1,
         WiCode: '',
         WiTitle: '',
-        WiType: '',
+        WiType: defaultType,
         WiContent: '',
         WiFilePath: '',
         WiFileUrl: '',
         Memo: '',
         FileName: '',
-      })
+      }))
     },
     deleteWorkInstruction(index) {
       this.formData.WorkInstruction.splice(index, 1)
@@ -576,6 +632,16 @@ export default {
         return
       }
       window.open(this.$getPathByServerPath(item.WiFilePath))
+    },
+    isPdfOrMp4Path(value) {
+      const path = String(value || '').trim().split('?')[0].split('#')[0]
+      return /\.(pdf|mp4)$/i.test(path)
+    },
+    validateWiLink(item) {
+      if (!item || !item.WiFileUrl) return true
+      if (this.isPdfOrMp4Path(item.WiFileUrl)) return true
+      this.$message.warning(this.$t('UI.请填写pdf或mp4链接'))
+      return false
     },
     changeWiFile(file, item) {
       if (!file || !file.raw) {
@@ -623,14 +689,14 @@ export default {
           this.$message.warning(prefix + '，' + this.$t('UI.请选择类型'))
           return false
         }
-        if (!item.WiSn && item.WiSn !== 0) {
-          this.$message.warning(prefix + '，' + this.$t('UI.显示顺序') + this.$t('UI.不能为空'))
-          return false
-        }
-        if (!item.WiCode) {
-          this.$message.warning(prefix + '，' + this.$t('UI.编号') + this.$t('UI.不能为空'))
-          return false
-        }
+        // if (!item.WiSn && item.WiSn !== 0) {
+        //   this.$message.warning(prefix + '，' + this.$t('UI.显示顺序') + this.$t('UI.不能为空'))
+        //   return false
+        // }
+        // if (!item.WiCode) {
+        //   this.$message.warning(prefix + '，' + this.$t('UI.编号') + this.$t('UI.不能为空'))
+        //   return false
+        // }
         if (!item.WiTitle) {
           this.$message.warning(prefix + '，' + this.$t('UI.标题') + this.$t('UI.不能为空'))
           return false
@@ -645,6 +711,10 @@ export default {
         }
         if (item.WiType == 3000 && !item.WiFileUrl) {
           this.$message.warning(prefix + '，' + this.$t('UI.地址') + this.$t('UI.不能为空'))
+          return false
+        }
+        if (item.WiType == 3000 && item.WiFileUrl && !this.isPdfOrMp4Path(item.WiFileUrl)) {
+          this.$message.warning(prefix + '，' + this.$t('UI.请填写pdf或mp4链接'))
           return false
         }
       }
@@ -665,6 +735,9 @@ export default {
         if (!doc.formData.WorkInstruction) {
           doc.formData.WorkInstruction = []
         }
+        doc.formData.WorkInstruction.forEach((item, i) => {
+          item.WiSn = i + 1
+        })
         doc.normalizeWorkInstruction(doc.formData.WorkInstruction)
         if (doc.formData.Memo === null || doc.formData.Memo === undefined) {
           doc.formData.Memo = ''
@@ -714,20 +787,57 @@ export default {
   color: #333333;
   margin-bottom: 8px;
 }
-.asgmt-item-content-item {
-  position: relative;
+.wi-list {
+  max-height: 450px;
+  overflow-y: auto;
+}
+.wi-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   margin-bottom: 12px;
 }
-.asgmt-item-content-item .scutumfont {
-  position: absolute;
-  left: 0;
-  top: 12px;
-  z-index: 1;
+.wi-item .wi-del {
+  flex-shrink: 0;
   cursor: pointer;
-  margin-right: 10px;
+  font-size: 20px;
+  margin-top: 12px;
 }
-.asgmt-item-content-item .section-card {
-  margin-left: 24px;
+.wi-item .drag-handle {
+  flex-shrink: 0;
+  cursor: move;
+  color: #909399;
+  font-size: 16px;
+  margin-top: 14px;
+}
+.wi-item .section-card {
+  flex: 1;
+  min-width: 0;
+}
+.wi-item-form {
+  width: 100%;
+}
+.wi-full-item {
+  width: 100%;
+}
+.wi-full-item :deep(.el-form-item__content) {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.file-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 8px;
+}
+.file-input {
+  flex: 1;
+  min-width: 0;
+}
+.file-upload {
+  flex-shrink: 0;
 }
 .nodata {
   width: 100%;
@@ -742,9 +852,6 @@ export default {
 }
 .section-card :deep(.el-form-item) {
   margin-bottom: 12px;
-}
-.file-input {
-  flex: 1;
 }
 .checkItem {
   margin-right: 10px;

@@ -4,6 +4,11 @@
       <SearchToolbar :title="$t('UI.工具上下机')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
+            <el-select v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" clearable filterable>
+              <el-option v-for="item in areaWorkCenterList" :key="item.WorkCenterId" :value="item.WorkCenterId" :label="item.WorkCenterName" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
             <el-select v-model="searchData.ToolingSetupType" :placeholder="$t('UI.装卸类型')" clearable filterable>
               <el-option v-for="item in ToolingSetupTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName" />
             </el-select>
@@ -162,6 +167,7 @@ export default {
       activeAreaId: "",
       searchData: {
         QuickKeyword: "",
+        WorkCenterId: "",
         ToolingSetupType: "",
         ToolingId: "",
         DataRangeList: null,
@@ -397,6 +403,7 @@ export default {
       return null;
     },
     onAreaTabChange() {
+      this.searchData.WorkCenterId = "";
       this.searchData.PageIndex = 1;
       this.getData();
     },
@@ -413,12 +420,14 @@ export default {
       this.refreshSearch();
     },
     handleQuickBlurSearch() {
+      this.searchData.WorkCenterId = "";
       this.searchData.ToolingSetupType = "";
       this.searchData.ToolingId = "";
       this.searchData.DataRangeList = null;
       this.refreshSearch();
     },
     resetSearch() {
+      this.searchData.WorkCenterId = "";
       this.searchData.ToolingSetupType = "";
       this.searchData.ToolingId = "";
       this.searchData.DataRangeList = null;
@@ -445,6 +454,13 @@ export default {
         }
       ];
       if (!this.searchData.QuickKeyword || this.searchData.QuickKeyword === "") {
+        if (this.searchData.WorkCenterId) {
+          filters.push({
+            FieldName: "WorkCenterId",
+            FieldValues: [this.searchData.WorkCenterId],
+            Operator: "Equals"
+          });
+        }
         if (this.searchData.ToolingSetupType !== "" && this.searchData.ToolingSetupType != null) {
           filters.push({
             FieldName: "ToolingSetupType",
