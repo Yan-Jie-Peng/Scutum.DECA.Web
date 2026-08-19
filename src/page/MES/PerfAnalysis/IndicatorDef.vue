@@ -4,11 +4,13 @@
       <SearchToolbar
         :title="$t('UI.指标定义')"
         v-model:quickValue="searchData.QuickKeyword"
+        :showColumnSetting="true"
         @apply="handleFilterApply"
         @reset="resetSearch"
         @quick-blur="handleQuickBlurSearch"
         @quick-apply="refreshSearch"
         @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
       >
         <template #filters>
           <div class="t-search-out1">
@@ -37,35 +39,21 @@
           header-cell-class-name="table-header"
           v-loading="loading"
         >
-
-          <el-table-column prop="IndicatorCode" :label="$t('UI.指标编码')" min-width="110" />
-          <el-table-column prop="IndicatorName" :label="$t('UI.指标名称')" min-width="120" />
-          <el-table-column prop="IndicatorVersion" :label="$t('UI.版本')" width="90" />
-          <el-table-column prop="IndicatorExpr" :label="$t('UI.计算公式')" min-width="200" show-overflow-tooltip />
-          <el-table-column prop="IndicatorCaliber" :label="$t('UI.统计口径')" min-width="140" show-overflow-tooltip />
           <el-table-column
-            prop="EffectiveFrom"
-            :label="$t('UI.生效开始')"
-            width="160"
-            :formatter="DateTimeFormatHMS"
-          />
-          <el-table-column
-            prop="EffectiveTo"
-            :label="$t('UI.生效结束')"
-            width="160"
-            :formatter="DateTimeFormatHMS"
-          />
-          <el-table-column prop="TargetValue" :label="$t('UI.目标值')" width="90" />
-          <el-table-column prop="WarringValue" :label="$t('UI.报警值')" width="90" />
-          <el-table-column prop="CriticalValue" :label="$t('UI.严重值')" width="90" />
-          <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" />
-          <el-table-column
-            prop="CreatedAt"
-            :label="$t('UI.创建时间')"
-            width="160"
-            :formatter="DateTimeFormatHMS"
-          />
-          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" width="150">
+            v-for="col in columns"
+            :key="col.ColumnCode"
+            :prop="col.ColumnCode"
+            :label="col.ColumnDisplayName"
+            :min-width="widthToMinPx(col.ColumnWidth)"
+            :align="alignToEl(col.AlignMode)"
+            header-align="center"
+            :fixed="freezeToEl(col.FreezeMode) || undefined"
+          >
+            <template #default="{ row }">
+              <span>{{ formatCell(row[col.ColumnCode], col) }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.操作')" fixed="right" align="center" header-align="center" width="150">
             <template #default="{ row, $index }">
               <div class="table-set-btn">
                 <el-button
@@ -282,14 +270,40 @@
         </span>
       </template>
     </el-dialog>
+    <UiColumnSettingDialog
+      ref="colSetting"
+      :ui-table-code="UI_TABLE_CODE"
+      :default-columns="DEFAULT_COLUMNS"
+      :has-db-config="hasDbConfig"
+      @saved="onColumnSettingSaved"
+    />
   </div>
 </template>
 
 <script>
+import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/indicatorDef'
+import {
+  mergeColumns,
+  sortForTable,
+  resolveDefaultColumns,
+  alignToEl,
+  freezeToEl,
+  widthToMinPx,
+  formatCellValue,
+} from '@/utils/uiColumn'
+import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+
 export default {
   name: "IndicatorDef",
+  components: { UiColumnSettingDialog },
   data() {
     return {
+      UI_TABLE_CODE,
+      DEFAULT_COLUMNS,
+      allColumns: [],
+      columns: [],
+      hasDbConfig: false,
       suffix: "PRF.IndicatorDef.",
       canEdit: false,
       loading: false,
@@ -341,11 +355,46 @@ export default {
       }
     };
   },
-  mounted() {
+  async mounted() {
+    await this.loadColumns()
     this.getIndicatorOptions();
     this.getData();
   },
   methods: {
+    alignToEl,
+    freezeToEl,
+    widthToMinPx,
+    formatCell(val, col) {
+      return formatCellValue(val, col, this.$moment)
+    },
+    applyColumnConfig(dbCols) {
+      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      this.allColumns = mergeColumns(defaults, dbCols || [])
+      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    },
+    async loadColumns() {
+      this.applyColumnConfig([])
+      this.hasDbConfig = false
+      try {
+        const res = await getUiTableColumns(UI_TABLE_CODE)
+        if (res && res.status === 200) {
+          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          this.hasDbConfig = canReset
+          this.applyColumnConfig(columns)
+        }
+      } catch (_e) { /* keep defaults */ }
+    },
+    openColumnSetting() {
+      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
+    },
+    async onColumnSettingSaved(payload) {
+      if (payload && payload.useDefault) {
+        this.hasDbConfig = false
+        this.applyColumnConfig([])
+        return
+      }
+      await this.loadColumns()
+    },
     indicatorLabel(item) {
       if (!item) return "";
       return `${item.IndicatorCode || ""} - ${item.IndicatorName || ""}`;
