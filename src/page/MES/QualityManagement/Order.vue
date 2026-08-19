@@ -901,10 +901,12 @@ export default {
         const payload = this.prepareFormDataForSave();
         const url = payload.InspOrderId ? "/api/QualityMgmt/UpdateInspOrder" : "/api/QualityMgmt/CreateInspOrder";
         this.edit_loading = true;
-        payload.CreatedBy = this.$store.state.UserId
-        payload.GeneratedBy = this.$store.state.UserId
-        payload.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
-        payload.GeneratedAt = payload.CreatedAt
+        if (!payload.InspOrderId) {
+          payload.CreatedBy = this.$store.state.UserId
+          payload.GeneratedBy = this.$store.state.UserId
+          payload.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+          payload.GeneratedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
+        }
         this.$http.post(url, JSON.stringify(payload)).then((res) => {
           this.edit_loading = false;
           if (res.status === 200) {
