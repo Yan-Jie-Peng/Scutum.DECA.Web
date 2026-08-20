@@ -548,6 +548,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/ParamManagement.vue'),
         meta: { title: 'UI.参数设置' },
       },
+      {
+        path: '/QaExchange',
+        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/QaExchange/QaExchange.vue'),
+        meta: { title: 'UI.QA交流' },
+      },
 
     ],
   },

@@ -376,5 +376,10 @@ let ModuleFunctionJson = {
   "SYS.SystemSettings.Edit": "SYS.SystemSettings." + Edit,
   "SYS.SystemSettings.Delete": "SYS.SystemSettings." + Delete,
   "SYS.SystemSettings.View": "SYS.SystemSettings." + View,
+
+  "SYS.QaExchange.Add": "SYS.QaExchange." + Add,
+  "SYS.QaExchange.Reply": "SYS.QaExchange." + Edit,
+  "SYS.QaExchange.Delete": "SYS.QaExchange." + Delete,
+  "SYS.QaExchange.View": "SYS.QaExchange." + View,
 }
 export default ModuleFunctionJson

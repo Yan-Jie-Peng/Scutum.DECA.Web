@@ -24,7 +24,7 @@
 
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
         <el-table :height="tableHeight" :data="orderList" border row-key="MfgOrderId" :expand-row-keys="expandRowKeys" ref="orderTable" header-cell-class-name="table-header" v-loading="loading" @expand-change="onExpandChange">
-          <el-table-column type="expand">
+          <el-table-column type="expand" fixed="left">
             <template #default="{ row }">
               <div class="expand-panel" v-if="expandState.mfgOrderId === row.MfgOrderId">
                 <el-tabs v-model="expandState.activeTab" @tab-change="onDetailTabChange">
