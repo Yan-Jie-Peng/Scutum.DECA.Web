@@ -1268,12 +1268,6 @@ export default {
           this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.请选择值类型"));
           return false;
         }
-        const dupKey = `${row.InspItemType}_${row.InspItemName}`;
-        if (nameKeys.has(dupKey)) {
-          this.$message.warning(this.$t("UI.不能添加重复的检验项目"));
-          return false;
-        }
-        nameKeys.add(dupKey);
         const limitMsg = this.getNumericLimitMessage(row);
         if (limitMsg) {
           this.$message.warning(this.$t("UI.明细第") + rowNo + this.$t("UI.行") + limitMsg);
