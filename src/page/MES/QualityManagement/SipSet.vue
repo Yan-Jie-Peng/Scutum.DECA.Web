@@ -33,8 +33,10 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.SIP名称')" prop="SipName">
-                <el-input v-model="formData.SipName" :disabled="!canEdit" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
+              <el-form-item :label="$t('UI.检验类型')" prop="InspType">
+                <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onInspTypeChange">
+                  <el-option v-for="item in filteredInspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                </el-select>
               </el-form-item>
             </el-col>
             <el-col :span="6">
@@ -43,10 +45,8 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.检验类型')" prop="InspType">
-                <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onInspTypeChange">
-                  <el-option v-for="item in filteredInspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
-                </el-select>
+              <el-form-item :label="$t('UI.SIP名称')" prop="SipName">
+                <el-input v-model="formData.SipName" :disabled="!canEdit" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
               </el-form-item>
             </el-col>
             <el-col :span="6">
