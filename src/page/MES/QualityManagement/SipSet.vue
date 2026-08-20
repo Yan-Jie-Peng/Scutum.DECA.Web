@@ -26,11 +26,6 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
-              <el-form-item :label="$t('UI.产品名称')">
-                <el-input v-model="formData.InventoryName" disabled></el-input>
-              </el-form-item>
-            </el-col>
-            <el-col :span="6">
               <el-form-item :label="$t('UI.SIP类型')" prop="SipType">
                 <el-select v-model="formData.SipType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onSipTypeChange">
                   <el-option v-for="item in SipTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
@@ -43,8 +38,13 @@
               </el-form-item>
             </el-col>
             <el-col :span="6">
+              <el-form-item :label="$t('UI.SIP版本')" prop="SipVersion">
+                <el-input v-model="formData.SipVersion" :disabled="!canEdit" maxlength="10" :placeholder="$t('UI.输入文本')"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
               <el-form-item :label="$t('UI.检验类型')" prop="InspType">
-                <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')">
+                <el-select v-model="formData.InspType" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="onInspTypeChange">
                   <el-option v-for="item in filteredInspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
@@ -124,7 +124,18 @@
           </div>
           <div class="cp-item-list">
             <div v-if="!(formData.SipInspItem || []).length" class="cp-item-empty">{{ $t('UI.暂无数据') }}</div>
-            <div v-for="(item, index) in formData.SipInspItem" :key="item._rowKey || index" class="cp-item-card">
+            <draggable
+              v-else
+              v-model="formData.SipInspItem"
+              item-key="_rowKey"
+              handle=".sip-drag-handle"
+              :disabled="!canEdit || isBatchCopy"
+              animation="150"
+              class="sip-item-draggable"
+              @end="syncSipItemSn"
+            >
+              <template #item="{ element: item, index }">
+            <div class="cp-item-card">
               <div class="cp-item-body">
                 <el-row :gutter="12">
                   <el-col :span="5">
@@ -174,7 +185,7 @@
                 <el-row :gutter="12">
                   <el-col :span="5">
                     <div class="cp-item-field">
-                      <span class="label">{{ $t('UI.规格要求') }}：</span>{{ item.Specification || '-' }}
+                      <span class="label">{{ $t('UI.技术要求') }}：</span>{{ item.Specification || '-' }}
                     </div>
                   </el-col>
                   <el-col :span="5">
@@ -211,7 +222,10 @@
                 <el-button v-if="canEdit" text class="main-operation-button action-copy" @click="copySipInspItem(index)">{{ $t('UI.复制') }}</el-button>
                 <el-button v-if="canEdit" text class="main-operation-button action-delete" @click="deleteSipInspItem(index)">{{ $t('UI.删除') }}</el-button>
               </div>
+              <i class="s-iconfont s-icon-gengduo3 sip-drag-handle" v-if="canEdit && !isBatchCopy"></i>
             </div>
+              </template>
+            </draggable>
           </div>
         </div>
           </el-col>
@@ -244,7 +258,7 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-small" :title="itemDialogTitle" v-model="itemDialogVisible" :close-on-click-modal="false" append-to-body top="8vh" @closed="onItemDialogClosed">
+    <el-dialog class="dialog-small" :title="itemDialogTitle" v-model="itemDialogVisible" :close-on-click-modal="false" top="8vh" @closed="onItemDialogClosed">
       <el-form v-if="itemDialogVisible" :key="itemDialogKey" ref="itemForm" :model="itemFormData" label-width="120px" :rules="itemRuleForm" :disabled="!canEdit">
         <el-row :gutter="10">
           <el-col :span="12">
@@ -383,7 +397,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.规格要求')">
+            <el-form-item :label="$t('UI.技术要求')">
               <el-input :disabled="!canEdit" v-model="itemFormData.Specification" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
@@ -470,6 +484,7 @@
 
 <script>
 import bus from '@/assets/js/bus'
+import draggable from 'vuedraggable'
 import InventoryMultipleSelect from '@/page/MES/ProcessManagement/Components/InventoryMultipleSelect.vue'
 
 const SAMPLING_NONE = 0;
@@ -490,7 +505,7 @@ let sipItemKeySeq = 1;
 
 export default {
   name: "SipSet",
-  components: { InventoryMultipleSelect },
+  components: { InventoryMultipleSelect, draggable },
   data() {
     return {
       suffix: "QCM.Sip.",
@@ -544,6 +559,7 @@ export default {
         SipType: [{ required: true, message: this.$t("UI.请选择类型"), trigger: "change" }],
         InspType: [{ required: true, message: this.$t("UI.请选择检验类型"), trigger: "change" }],
         SipName: [{ required: true, message: this.$t("UI.请填写SIP名称"), trigger: "change" }],
+        SipVersion: [{ required: true, message: this.$t("UI.请填写版本"), trigger: "change" }],
         SamplingPlanNo: [{ required: true, message: this.$t("UI.请选择检验方案"), trigger: "change" }],
         InspLevel: [{ required: true, message: this.$t("UI.请选择检验等级"), trigger: "change" }]
       },
@@ -638,7 +654,23 @@ export default {
         this.canEdit = true;
         this.name = query.name || this.$t("UI.新增");
         this.formData = this.createEmptyForm();
+        this.applyCreatePrefill(query);
       }
+    },
+    applyCreatePrefill(query) {
+      if (!query) return;
+      if (query.inventoryId) {
+        this.formData.InventoryId = Number(query.inventoryId) || query.inventoryId;
+        this.formData.InventoryCode = query.inventoryCode || "";
+        this.formData.InventoryName = query.inventoryName || "";
+      }
+      if (query.sipType != null && query.sipType !== "") {
+        this.formData.SipType = Number(query.sipType);
+      }
+      if (query.inspType != null && query.inspType !== "") {
+        this.formData.InspType = Number(query.inspType);
+      }
+      this.tryRefreshSipVersion();
     },
     createEmptyForm() {
       return {
@@ -660,6 +692,62 @@ export default {
         SipInspItem: []
       };
     },
+    calcNextSipVersion(versions) {
+      let max = null;
+      (versions || []).forEach((v) => {
+        if (v == null || v === "") return;
+        const m = String(v).trim().match(/^(\d+)\.(\d+)$/);
+        if (!m) return;
+        const n = parseFloat(m[1] + "." + m[2]);
+        if (Number.isNaN(n)) return;
+        if (max === null || n > max) max = n;
+      });
+      if (max === null) return "1.0";
+      return (Math.round((max + 0.1) * 10) / 10).toFixed(1);
+    },
+    isValidSipVersion(ver) {
+      return /^\d+\.\d$/.test(String(ver == null ? "" : ver).trim());
+    },
+    fetchNextSipVersion(inventoryId, sipType, inspType) {
+      return new Promise((resolve) => {
+        if (!inventoryId || sipType == null || sipType === "" || inspType == null || inspType === "") {
+          resolve("1.0");
+          return;
+        }
+        const sortFilter = {
+          filterConditions: [
+            { FieldName: "InventoryId", FieldValues: [inventoryId], Operator: "Equals" },
+            { FieldName: "SipType", FieldValues: [sipType], Operator: "Equals" },
+            { FieldName: "InspType", FieldValues: [inspType], Operator: "Equals" }
+          ],
+          pageCondition: { PageIndex: 1, PageSize: 500 }
+        };
+        this.$http.post("/api/QualityMgmt/GetSipList", JSON.stringify(sortFilter)).then((res) => {
+          if (res.status === 200) {
+            const list = (res.data && res.data.Collection) ? res.data.Collection : [];
+            const versions = list
+              .filter((a) => a.SipId !== this.formData.SipId)
+              .map((a) => a.SipVersion);
+            resolve(this.calcNextSipVersion(versions));
+          } else {
+            resolve("1.0");
+          }
+        }).catch(() => resolve("1.0"));
+      });
+    },
+    tryRefreshSipVersion() {
+      if (!this.canEdit || this.formData.SipId) return;
+      const inventoryId = this.formData.InventoryId;
+      const sipType = this.formData.SipType;
+      const inspType = this.formData.InspType;
+      if (!inventoryId || sipType == null || sipType === "" || inspType == null || inspType === "") {
+        this.formData.SipVersion = "";
+        return;
+      }
+      this.fetchNextSipVersion(inventoryId, sipType, inspType).then((ver) => {
+        this.formData.SipVersion = ver;
+      });
+    },
     onInventoryChange(row) {
       if (row && row.InventoryId) {
         this.formData.InventoryCode = row.InventoryCode || "";
@@ -668,6 +756,7 @@ export default {
         this.formData.InventoryCode = "";
         this.formData.InventoryName = "";
       }
+      this.tryRefreshSipVersion();
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.clearValidate(["InventoryId"]);
       });
@@ -679,9 +768,13 @@ export default {
         this.formData.InspType = null;
       }
       this.autoSelectIfSingle("InspType", allowed);
+      this.tryRefreshSipVersion();
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.clearValidate(["InspType"]);
       });
+    },
+    onInspTypeChange() {
+      this.tryRefreshSipVersion();
     },
     autoSelectIfSingle(field, list) {
       if (!this.canEdit) return;
@@ -792,6 +885,7 @@ export default {
             }
             if (item.key === "InspTypeList" || item.key === "SipTypeList") {
               this.autoSelectIfSingle("InspType", this.filteredInspTypeList);
+              this.tryRefreshSipVersion();
             }
           } else {
             this.$message.error(this.resMessage(res));
@@ -862,6 +956,11 @@ export default {
         item._rowKey = `sip-item-${sipItemKeySeq++}`;
       }
       return item;
+    },
+    syncSipItemSn() {
+      (this.formData.SipInspItem || []).forEach((item, i) => {
+        item.InspItemSn = i + 1;
+      });
     },
     clearIrrelevantValueFields(row) {
       if (this.isBooleanType(row.ValueType)) {
@@ -1006,6 +1105,7 @@ export default {
           payload.IsSpcItem = false;
           this.formData.SipInspItem.push(this.ensureItemRowKey(payload));
         }
+        this.syncSipItemSn();
         this.itemDialogVisible = false;
       });
     },
@@ -1021,6 +1121,7 @@ export default {
       const doc = this;
       doc.$confirmMsg(function () {
         doc.formData.SipInspItem.splice(index, 1);
+        doc.syncSipItemSn();
       });
     },
     copySipInspItem(index) {
@@ -1103,7 +1204,6 @@ export default {
     },
     prepareFormDataForSave() {
       const data = JSON.parse(JSON.stringify(this.formData));
-      data.SipVersion = "";
       if (data.SamplingType == null || data.SamplingType === "") {
         data.SamplingType = SAMPLING_NONE;
       }
@@ -1217,6 +1317,7 @@ export default {
           data.SipStatus = "100";
           doc.formData = data;
           doc.loadSamplingPlanDetails();
+          doc.tryRefreshSipVersion();
           doc.$nextTick(() => {
             doc.$refs.form && doc.$refs.form.clearValidate();
           });
@@ -1244,6 +1345,14 @@ export default {
         if (!valid) return;
         if (!doc.validateMainSampling()) return;
         if (!doc.validateSipInspItemList()) return;
+        if (!doc.formData.SipVersion) {
+          doc.$message.error(doc.$t("UI.请填写版本"));
+          return;
+        }
+        if (!doc.isValidSipVersion(doc.formData.SipVersion)) {
+          doc.$message.error(doc.$t("UI.版本号格式不正确"));
+          return;
+        }
         if (doc.edit_loading) return;
 
         doc.edit_loading = true;
@@ -1445,12 +1554,21 @@ export default {
   padding: 24px 0;
   font-size: 14px;
 }
+.sip-item-draggable {
+  min-height: 80px;
+}
 .cp-item-card {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
   background: transparent;
+}
+.sip-drag-handle {
+  flex-shrink: 0;
+  cursor: move;
+  color: #909399;
+  font-size: 16px;
 }
 .cp-item-body {
   flex: 1;
