@@ -1,8 +1,8 @@
 @font-face {
   font-family: "scutumfont"; /* Project id 4812565 */
-  src: url('font_4812565_iconfont.woff2?t=1785995154372') format('woff2'),
-       url('font_4812565_iconfont.woff?t=1785995154372') format('woff'),
-       url('font_4812565_iconfont.ttf?t=1785995154372') format('truetype');
+  src: url('font_4812565_iconfont.woff2?t=1787291115075') format('woff2'),
+       url('font_4812565_iconfont.woff?t=1787291115075') format('woff'),
+       url('font_4812565_iconfont.ttf?t=1787291115075') format('truetype');
 }
 
 .scutumfont {
@@ -11,6 +11,26 @@
   font-style: normal;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.scutum-zhishiku:before {
+  content: "\e7d1";
+}
+
+.scutum-zhishikuB:before {
+  content: "\101cd";
+}
+
+.scutum-pdfwenjian:before {
+  content: "\e7cf";
+}
+
+.scutum-dianying2:before {
+  content: "\e7d0";
+}
+
+.scutum-tupian:before {
+  content: "\e7ce";
 }
 
 .scutum-xiangshang4:before {

@@ -549,9 +549,9 @@ const routes = [
         meta: { title: 'UI.参数设置' },
       },
       {
-        path: '/QaExchange',
-        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/QaExchange/QaExchange.vue'),
-        meta: { title: 'UI.QA交流' },
+        path: '/QaQuestion',
+        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/QaQuestion/QaQuestion.vue'),
+        meta: { title: 'UI.Q&A知识库' },
       },
 
     ],

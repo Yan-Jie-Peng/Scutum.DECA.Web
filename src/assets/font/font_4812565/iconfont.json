@@ -6,6 +6,41 @@
   "description": "无锡数腾云计算Scutum@APP专用",
   "glyphs": [
     {
+      "icon_id": "9509959",
+      "name": "知识库",
+      "font_class": "zhishiku",
+      "unicode": "e7d1",
+      "unicode_decimal": 59345
+    },
+    {
+      "icon_id": "42319510",
+      "name": "知识库B",
+      "font_class": "zhishikuB",
+      "unicode": "101cd",
+      "unicode_decimal": 65997
+    },
+    {
+      "icon_id": "11179910",
+      "name": "pdf文件",
+      "font_class": "pdfwenjian",
+      "unicode": "e7cf",
+      "unicode_decimal": 59343
+    },
+    {
+      "icon_id": "33445473",
+      "name": "电影",
+      "font_class": "dianying2",
+      "unicode": "e7d0",
+      "unicode_decimal": 59344
+    },
+    {
+      "icon_id": "2018142",
+      "name": "图片 ",
+      "font_class": "tupian",
+      "unicode": "e7ce",
+      "unicode_decimal": 59342
+    },
+    {
       "icon_id": "630342",
       "name": "向上4",
       "font_class": "xiangshang4",

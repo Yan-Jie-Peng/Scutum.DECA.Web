@@ -2,16 +2,23 @@
   <div v-dialogDrag>
     <div class="container qa-exchange">
       <SearchToolbar
-        :title="$t('UI.QA交流')"
+        :title="$t('UI.Q&A知识库')"
         :showQuick="true"
         :showQuery="false"
         v-model:quickValue="keyword"
         quickPlaceholder="UI.搜索问题内容"
         @quick-apply="refreshSearch"
-        @quick-blur="refreshSearch"
         @refresh="refreshSearch"
       >
         <template #actions>
+          <el-button
+            class="search-toolbar-query-btn"
+            type="primary"
+            plain
+            @click="refreshSearch"
+          >
+            {{ $t('UI.查询') }}
+          </el-button>
           <el-button
             class="add-action-btn"
             :disabled="DisabledBtn(suffix + 'Add')"
@@ -22,19 +29,17 @@
         </template>
       </SearchToolbar>
 
-      <div
-        class="qa-list"
-        v-loading="loading"
-        :style="{ height: listHeight + 'px' }"
-      >
-        <el-empty v-if="!loading && !list.length" :description="$t('UI.暂无问题，点击上方发布问题')" />
+      <div class="qa-list" v-loading="loading" :style="{ height: listHeight + 'px' }">
+        <el-empty
+          v-if="!loading && !list.length"
+          :description="$t('UI.暂无问题，点击上方发布问题')"
+        />
         <QuestionCard
           v-for="item in list"
-          :key="item.Id"
+          :key="item.QuestionId"
           :question="item"
           :suffix="suffix"
           @delete="onDeleteQuestion"
-          @reply-count-change="n => onReplyCountChange(item, n)"
         />
       </div>
 
@@ -59,13 +64,15 @@
       destroy-on-close
       @closed="onCreateClosed"
     >
-      <PostComposer
-        ref="composer"
-        :content-placeholder="$t('UI.请输入问题内容')"
-      />
+      <PostComposer ref="composer" :content-placeholder="$t('UI.请输入问题内容')" />
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" :loading="submitting" class="dialog-footer-sure" @click="submitCreate">
+          <el-button
+            type="info"
+            :loading="submitting"
+            class="dialog-footer-sure"
+            @click="submitCreate"
+          >
             {{ $t('UI.确定') }}
           </el-button>
           <el-button class="dialog-footer-cancel" @click="createVisible = false">
@@ -81,14 +88,14 @@
 import SearchToolbar from '@/components/common/SearchToolbar.vue'
 import QuestionCard from './components/QuestionCard.vue'
 import PostComposer from './components/PostComposer.vue'
-import { getQuestionList, createQuestion, deleteQuestionById } from './api/qaExchangeApi'
+import { getQuestionList, createQuestion, disableQuestionById } from './api/qaQuestionApi'
 
 export default {
-  name: 'QaExchange',
+  name: 'QaQuestion',
   components: { SearchToolbar, QuestionCard, PostComposer },
   data() {
     return {
-      suffix: 'SYS.QaExchange.',
+      suffix: 'SYS.Question.',
       loading: false,
       submitting: false,
       keyword: '',
@@ -101,8 +108,7 @@ export default {
   },
   computed: {
     listHeight() {
-      const pager = 52
-      return Math.max((this.$store.state.maxTableHeight || 400) - pager, 240)
+      return Math.max(this.$store.state.maxTableHeight || 400, 240)
     }
   },
   created() {
@@ -132,10 +138,10 @@ export default {
         .then(res => {
           this.loading = false
           if (res.status == 200) {
-            this.totalCount = res.data.TotalCount || 0
-            this.list = res.data.Items || []
+            this.totalCount = (res.data && res.data.TotalCount) || 0
+            this.list = (res.data && res.data.Collection) || []
           } else {
-            this.$message.error((res.data && res.data.Message) || this.$t('UI.加载失败'))
+            this.$message.error(this.resMessage(res) || this.$t('UI.加载失败'))
           }
         })
         .catch(() => {
@@ -161,7 +167,7 @@ export default {
             this.createVisible = false
             this.refreshSearch()
           } else {
-            this.$message.error((res.data && res.data.Message) || this.$t('UI.操作失败'))
+            this.$message.error(this.resMessage(res) || this.$t('UI.操作失败'))
           }
         })
         .catch(() => {
@@ -172,18 +178,15 @@ export default {
     onDeleteQuestion(row) {
       const doc = this
       doc.$confirmMsg(function () {
-        deleteQuestionById(doc, row.Id).then(res => {
+        disableQuestionById(doc, row.QuestionId).then(res => {
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.删除成功'))
             doc.getList()
           } else {
-            doc.$message.error((res.data && res.data.Message) || doc.$t('UI.操作失败'))
+            doc.$message.error(doc.resMessage(res) || doc.$t('UI.操作失败'))
           }
         })
       })
-    },
-    onReplyCountChange(item, n) {
-      if (item) item.ReplyCount = n
     }
   }
 }
@@ -192,6 +195,6 @@ export default {
 <style scoped>
 .qa-exchange .qa-list {
   overflow: auto;
-  padding: 8px 0;
+  padding: 8px 0 0;
 }
 </style>

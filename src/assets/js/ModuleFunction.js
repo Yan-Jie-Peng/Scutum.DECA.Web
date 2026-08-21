@@ -5,7 +5,7 @@ let Edit = "Edit"//编辑-用Edit
 let Delete = "Edit"//删除-用Edit
 let View = "View"//查看-用View
 let Exec = "Exec"//调度-用Exec
-
+let Standard = "Standard"//置顶回复-用Standard
 let ModuleFunctionJson = {
   "BAS.Bom.Add": "BAS.Bom." + Add,
   "BAS.Bom.Edit": "BAS.Bom." + Edit,
@@ -389,9 +389,8 @@ let ModuleFunctionJson = {
   "SYS.SystemSettings.Delete": "SYS.SystemSettings." + Delete,
   "SYS.SystemSettings.View": "SYS.SystemSettings." + View,
 
-  "SYS.QaExchange.Add": "SYS.QaExchange." + Add,
-  "SYS.QaExchange.Reply": "SYS.QaExchange." + Edit,
-  "SYS.QaExchange.Delete": "SYS.QaExchange." + Delete,
-  "SYS.QaExchange.View": "SYS.QaExchange." + View,
+  "SYS.Question.Add": "SYS.Question." + Add,
+  "SYS.Question.Standard": "SYS.Question." + Standard,
+  "SYS.Question.View": "SYS.Question." + View,
 }
 export default ModuleFunctionJson
