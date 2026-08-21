@@ -775,10 +775,13 @@ export default {
 .attach-list {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   margin-top: 8px;
 }
 .attach-link {
+  display: inline-block;
+  max-width: 100%;
   color: #303133;
   font-size: 13px;
   font-style: italic;
