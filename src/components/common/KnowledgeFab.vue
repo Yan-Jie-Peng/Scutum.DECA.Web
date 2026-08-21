@@ -96,6 +96,10 @@
           <span>{{ detail.CreateUserName }}</span>
           <span class="meta-sep">·</span>
           <span>{{ $t('UI.发布于') }} {{ formatDateTime(detail.CreateAt) }}</span>
+          <span class="like-stat" :class="{ liked }" @click="onToggleLike">
+            <i class="scutumfont scutum-xihuan foot-icon"></i>
+            <span class="like-num">{{ likeCount }}</span>
+          </span>
         </div>
         <div v-if="questionImages.length" class="question-image-grid">
           <el-image
@@ -176,7 +180,9 @@ import {
   getQuestionList,
   getQuestionById,
   createAnswer,
-  formatDateTime
+  formatDateTime,
+  toggleQuestionAttend,
+  isAttended
 } from '../../page/MES/SystemManagement/QaQuestion/api/qaQuestionApi'
 
 const STORAGE_KEY = 'qa-knowledge-fab-top'
@@ -235,6 +241,12 @@ export default {
       return ((this.detail && this.detail.Attachment) || [])
         .map(a => this.resolveUrl(a && a.ServerPath))
         .filter(Boolean)
+    },
+    likeCount() {
+      return ((this.detail && this.detail.QuestionAttention) || []).length
+    },
+    liked() {
+      return isAttended(this.detail, this.$store.state.UserId)
     }
   },
   mounted() {
@@ -461,6 +473,21 @@ export default {
       this.detail = null
       this.replySubmitting = false
       if (this.$refs.replyComposer) this.$refs.replyComposer.reset()
+    },
+    onToggleLike() {
+      if (!this.detail || this._likeLoading) return
+      this._likeLoading = true
+      toggleQuestionAttend(this, this.detail)
+        .then(res => {
+          this._likeLoading = false
+          if (res.status != 200) {
+            this.showToast('error', (res.data && res.data.Message) || this.$t('UI.操作失败'))
+          }
+        })
+        .catch(() => {
+          this._likeLoading = false
+          this.showToast('error', this.$t('UI.操作失败'))
+        })
     },
     showToast(type, message) {
       // ElMessage 的 zIndex 选项实际不生效（用内部计数），Dialog 写死 4000 会盖住提示
@@ -699,9 +726,37 @@ export default {
   font-size: 13px;
   color: #909399;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
 }
 .meta-sep {
   margin: 0 4px;
+}
+.like-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 24px;
+  color: #909399;
+  cursor: pointer;
+  user-select: none;
+  font-size: 14px;
+}
+.like-stat:hover {
+  color: #606266;
+}
+.like-stat.liked .foot-icon,
+.like-stat.liked:hover .foot-icon {
+  color: #de1c31;
+}
+.foot-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+.like-num {
+  line-height: 1;
+  color: #909399;
 }
 .question-image-grid {
   display: flex;
