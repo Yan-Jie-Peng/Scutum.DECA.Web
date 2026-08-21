@@ -87,7 +87,7 @@ export default {
     tipText() {
       return this.isAttachment
         ? this.$t('UI.最多上传9个附件，支持图片/PDF/视频')
-        : this.$t('UI.最多上传9张图片，支持jpg/png，单张不超过2MB')
+        : this.$t('UI.最多上传9张图片，支持jpg/png，单张不超过10MB')
     }
   },
   methods: {
@@ -153,16 +153,16 @@ export default {
           return false
         }
         const sizeMb = file.size / 1024 / 1024
-        if (kind === 'image' && sizeMb > 2) {
-          this.$message.warning(this.$t('UI.图片大小不能超过2M'))
+        if (kind === 'image' && sizeMb > 10) {
+          this.$message.warning(this.$t('UI.图片大小不能超过10M'))
           return false
         }
         if (kind === 'pdf' && sizeMb > 20) {
           this.$message.warning(this.$t('UI.PDF大小不能超过20M'))
           return false
         }
-        if (kind === 'video' && sizeMb > 50) {
-          this.$message.warning(this.$t('UI.视频大小不能超过50M'))
+        if (kind === 'video' && sizeMb > 200) {
+          this.$message.warning(this.$t('UI.视频大小不能超过200M'))
           return false
         }
         return true
@@ -171,8 +171,8 @@ export default {
         this.$message.warning(this.$t('UI.不支持的图片格式'))
         return false
       }
-      if (file.size / 1024 / 1024 > 2) {
-        this.$message.warning(this.$t('UI.图片大小不能超过2M'))
+      if (file.size / 1024 / 1024 > 10) {
+        this.$message.warning(this.$t('UI.图片大小不能超过10M'))
         return false
       }
       return true

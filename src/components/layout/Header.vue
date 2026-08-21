@@ -735,7 +735,7 @@ export default {
       const isjpg = file.type == "image/jpg";
       const isjpeg = file.type == "image/jpeg";
       const isicon = file.type == "image/x-icon";
-      const isLt2M = file.size / 1024 / 1024 < 2;
+      const isLt2M = file.size / 1024 / 1024 < 10;
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.ImageUrl = "";
         this.file = "";
@@ -745,7 +745,7 @@ export default {
       if (!isLt2M) {
         this.ImageUrl = "";
         this.file = "";
-        this.$message.warning(this.$t("UI.上传图片大小不能超过 2MB!"));
+        this.$message.warning(this.$t("UI.上传图片大小不能超过 10MB!"));
         return false;
       }
       return true;

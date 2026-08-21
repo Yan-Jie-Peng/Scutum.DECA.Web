@@ -6,6 +6,13 @@
   "description": "无锡数腾云计算Scutum@APP专用",
   "glyphs": [
     {
+      "icon_id": "1115084",
+      "name": "向上",
+      "font_class": "xiangshang2",
+      "unicode": "e7d2",
+      "unicode_decimal": 59346
+    },
+    {
       "icon_id": "9509959",
       "name": "知识库",
       "font_class": "zhishiku",

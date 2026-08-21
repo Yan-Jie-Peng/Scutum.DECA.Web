@@ -17,6 +17,7 @@
           <el-backtop target=".content-home"></el-backtop>
         </div>
       </div>
+      <KnowledgeFab />
     </div>
   </el-config-provider>
 </template>
@@ -25,6 +26,7 @@
 import vHead from './Header.vue'
 import vSidebar from './Sidebar.vue'
 import vTips from './tips.vue'
+import KnowledgeFab from '../common/KnowledgeFab.vue'
 import bus from '../../assets/js/bus'
 import cn from 'element-plus/dist/locale/zh-cn.mjs'
 import en from 'element-plus/dist/locale/en.mjs'
@@ -39,7 +41,8 @@ export default {
   components: {
     vHead,
     vSidebar,
-    vTips
+    vTips,
+    KnowledgeFab
   },
   mounted() {
     let doc = this

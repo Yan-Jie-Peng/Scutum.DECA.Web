@@ -267,13 +267,13 @@ export default {
       const isjpg = file.type == "image/jpg";
       const isjpeg = file.type == "image/jpeg";
       const isicon = file.type == "image/x-icon";
-      const isLt2M = file.size / 1024 / 1024 < 2;
+      const isLt2M = file.size / 1024 / 1024 < 10;
       if (!ispng && !isjpg && !isjpeg && !isicon) {
         this.$message.warning(this.$t('UI.不支持的图片格式'));
         return false;
       }
       if (!isLt2M) {
-        this.$message.warning(this.$t('UI.图片大小不能超过2M'));
+        this.$message.warning(this.$t('UI.图片大小不能超过10M'));
         return false;
       }
       return true;
@@ -286,13 +286,13 @@ export default {
     },
     beforeAvatarUpload(file) {
       const isJPG = file.type === "image/jpeg";
-      const isLt2M = file.size / 1024 / 1024 < 2;
+      const isLt2M = file.size / 1024 / 1024 < 10;
 
       if (!isJPG) {
         this.$message.error("上传头像图片只能是 JPG 格式!");
       }
       if (!isLt2M) {
-        this.$message.error("上传头像图片大小不能超过 2MB!");
+        this.$message.error("上传头像图片大小不能超过 10MB!");
       }
       return isJPG && isLt2M;
     },
