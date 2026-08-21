@@ -1,40 +1,31 @@
 <template>
   <div class="question-card">
-    <div class="card-head">
-      <span class="author">{{ question.CreatorName }}</span>
-      <el-button
-        v-if="question.CanDelete && !DisabledBtn(suffix + 'Delete')"
-        text
-        type="danger"
-        class="del-btn"
-        @click="$emit('delete', question)"
-      >
-        {{ $t('UI.删除') }}
-      </el-button>
+    <div class="card-head" v-if="canDelete">
+      <span class="del-text" @click="$emit('delete', question)">{{ $t('UI.删除') }}</span>
     </div>
 
     <div class="card-body">
-      <!-- 隐藏测量节点：用于计算是否超两行及截断长度 -->
       <div ref="measureEl" class="content measure-hidden" aria-hidden="true"></div>
 
       <div ref="contentEl" class="content">
         <template v-if="!expanded && needClamp">
-          <span>{{ truncatedText }}</span><span
-            class="read-more"
-            @click.stop="toggleExpand"
-          >...{{ $t('UI.阅读全文') }}<el-icon class="read-more-icon"><ArrowDown /></el-icon></span>
+          <span>{{ truncatedText }}</span
+          ><span class="read-more" @click.stop="toggleExpand"
+            >...{{ $t('UI.阅读全文') }}<el-icon class="read-more-icon"><ArrowDown /></el-icon
+          ></span>
         </template>
         <template v-else>
-          <span class="full-text">{{ question.Content }}</span><span
-            v-if="needClamp"
-            class="collapse-link"
-            @click.stop="toggleExpand"
-          >{{ $t('UI.收起') }}<el-icon class="read-more-icon"><ArrowUp /></el-icon></span>
+          <span class="full-text">{{ question.QuestionDescription }}</span
+          ><span v-if="needClamp" class="collapse-link" @click.stop="toggleExpand"
+            >{{ $t('UI.收起') }}<el-icon class="read-more-icon"><ArrowUp /></el-icon
+          ></span>
         </template>
       </div>
 
       <div class="publish-meta">
-        {{ $t('UI.发布于') }} {{ question.CreatedTime }}
+        <span>{{ question.CreateUserName }}</span>
+        <span class="meta-sep">·</span>
+        <span>{{ $t('UI.发布于') }} {{ formatDateTime(question.CreateAt) }}</span>
       </div>
 
       <div v-if="imageList.length" class="image-grid">
@@ -52,60 +43,80 @@
 
     <div class="card-foot">
       <span class="reply-stat" @click="onToggleReplies">
-        <el-icon :size="18"><ChatDotRound /></el-icon>
-        <span class="reply-num">{{ question.ReplyCount || 0 }}</span>
+        <i class="scutumfont scutum-liaotian foot-icon"></i>
+        <span class="reply-num">{{ replyCount }}</span>
+      </span>
+      <span class="like-stat" :class="{ liked: liked }" @click="onToggleLike">
+        <i class="scutumfont scutum-xihuan foot-icon"></i>
+        <span class="like-num">{{ likeCount }}</span>
       </span>
     </div>
 
     <ReplyPanel
-      v-if="showReplies"
-      :question-id="question.Id"
+      v-show="showReplies"
+      ref="replyPanel"
+      :question-id="question.QuestionId"
+      :answers="question.Answer"
       :suffix="suffix"
-      @reply-count-change="$emit('reply-count-change', $event)"
+      @answers-change="onAnswersChange"
     />
   </div>
 </template>
 
 <script>
-import { ChatDotRound, ArrowDown, ArrowUp } from '@element-plus/icons-vue'
+import { ArrowDown, ArrowUp } from '@element-plus/icons-vue'
 import ReplyPanel from './ReplyPanel.vue'
+import {
+  toggleQuestionAttend,
+  isAttended,
+  canDeleteByCreateBy,
+  formatDateTime
+} from '../api/qaQuestionApi'
 
 const LINE_COUNT = 2
 
 export default {
   name: 'QuestionCard',
-  components: { ReplyPanel, ChatDotRound, ArrowDown, ArrowUp },
+  components: { ReplyPanel, ArrowDown, ArrowUp },
   props: {
-    question: {
-      type: Object,
-      required: true
-    },
-    suffix: {
-      type: String,
-      default: 'SYS.QaExchange.'
-    }
+    question: { type: Object, required: true },
+    suffix: { type: String, default: 'SYS.Question.' }
   },
-  emits: ['delete', 'reply-count-change'],
+  emits: ['delete'],
   data() {
     return {
       expanded: false,
       needClamp: false,
       truncatedText: '',
-      showReplies: false
+      showReplies: true
     }
   },
   computed: {
     imageList() {
-      return (this.question.ImageUrls || []).map(u => this.resolveUrl(u)).filter(Boolean)
+      return (this.question.Attachment || [])
+        .map(a => this.resolveUrl(a.ServerPath))
+        .filter(Boolean)
+    },
+    replyCount() {
+      return (this.question.Answer || []).filter(a => !a.IsDelete).length
+    },
+    likeCount() {
+      return (this.question.QuestionAttention || []).length
+    },
+    liked() {
+      return isAttended(this.question, this.$store.state.UserId)
+    },
+    canDelete() {
+      return canDeleteByCreateBy(this.question.CreateBy, this.$store.state.UserId)
     }
   },
   watch: {
-    'question.Content'() {
+    'question.QuestionDescription'() {
       this.$nextTick(() => this.recomputeClamp())
     },
-    'question.Id'() {
+    'question.QuestionId'() {
       this.expanded = false
-      this.showReplies = false
+      this.showReplies = true
       this.$nextTick(() => this.recomputeClamp())
     }
   },
@@ -118,6 +129,7 @@ export default {
     window.removeEventListener('resize', this._onResize)
   },
   methods: {
+    formatDateTime,
     resolveUrl(url) {
       if (!url) return ''
       if (
@@ -132,8 +144,7 @@ export default {
     },
     getLineHeight(el) {
       const lh = parseFloat(window.getComputedStyle(el).lineHeight)
-      if (!Number.isNaN(lh) && lh > 0) return lh
-      return 22.4
+      return !Number.isNaN(lh) && lh > 0 ? lh : 22.4
     },
     recomputeClamp() {
       if (this.expanded) {
@@ -144,7 +155,7 @@ export default {
       const content = this.$refs.contentEl
       if (!measure || !content) return
 
-      const full = this.question.Content || ''
+      const full = this.question.QuestionDescription || ''
       const width = content.clientWidth
       if (!width) return
 
@@ -161,9 +172,7 @@ export default {
 
       this.needClamp = true
       const suffix = '...' + this.$t('UI.阅读全文')
-      // 预留箭头宽度，避免末行溢出
       const suffixPad = suffix + '∨'
-
       let low = 0
       let high = full.length
       let best = 0
@@ -177,8 +186,6 @@ export default {
           high = mid - 1
         }
       }
-
-      // 尽量不在单词/中文中间硬切过多空白
       let cut = best
       while (cut > 0 && /\s/.test(full[cut - 1])) cut -= 1
       this.truncatedText = full.slice(0, cut)
@@ -192,6 +199,24 @@ export default {
     },
     onToggleReplies() {
       this.showReplies = !this.showReplies
+    },
+    onAnswersChange(answers) {
+      this.question.Answer = answers || []
+    },
+    onToggleLike() {
+      if (this._likeLoading) return
+      this._likeLoading = true
+      toggleQuestionAttend(this, this.question)
+        .then(res => {
+          this._likeLoading = false
+          if (res.status != 200) {
+            this.$message.error((res.data && res.data.Message) || this.$t('UI.操作失败'))
+          }
+        })
+        .catch(() => {
+          this._likeLoading = false
+          this.$message.error(this.$t('UI.操作失败'))
+        })
     }
   }
 }
@@ -207,26 +232,27 @@ export default {
 }
 .card-head {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 8px;
+  justify-content: flex-end;
+  margin-bottom: 4px;
   font-size: 13px;
+}
+.del-text {
   color: #909399;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
 }
-.author {
-  color: #303133;
-  font-weight: 600;
-}
-.del-btn {
-  margin-left: auto;
+.del-text:hover {
+  color: #de1c31;
 }
 .card-body {
   position: relative;
 }
 .content {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.6;
   color: #303133;
+  font-weight: 600;
   word-break: break-word;
   white-space: pre-wrap;
 }
@@ -238,6 +264,7 @@ export default {
   height: auto;
   overflow: visible;
   white-space: pre-wrap;
+  font-weight: 600;
 }
 .full-text {
   white-space: pre-wrap;
@@ -245,8 +272,10 @@ export default {
 .read-more,
 .collapse-link {
   display: inline;
-  color: #175199;
+  color: #409eff;
   font-size: 14px;
+  font-weight: normal;
+  font-style: italic;
   line-height: 1.6;
   cursor: pointer;
   user-select: none;
@@ -268,6 +297,9 @@ export default {
   line-height: 1.5;
   color: #8590a6;
 }
+.meta-sep {
+  margin: 0 6px;
+}
 .image-grid {
   display: flex;
   flex-wrap: wrap;
@@ -283,9 +315,13 @@ export default {
 .card-foot {
   margin-top: 8px;
   border-top: 1px solid #f2f2f2;
-  padding-top: 8px;
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 36px;
 }
-.reply-stat {
+.reply-stat,
+.like-stat {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -294,10 +330,21 @@ export default {
   user-select: none;
   font-size: 14px;
 }
-.reply-stat:hover {
+.foot-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+.reply-stat:hover,
+.like-stat:hover {
   color: #606266;
 }
-.reply-num {
+.like-stat.liked .foot-icon,
+.like-stat.liked:hover .foot-icon {
+  color: #de1c31;
+}
+.reply-num,
+.like-num {
   line-height: 1;
+  color: #909399;
 }
 </style>
