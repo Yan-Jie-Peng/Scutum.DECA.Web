@@ -7,7 +7,7 @@
     @mousedown.prevent="onDragStart"
     @click="onClick"
   >
-    <i class="scutumfont scutum-zhishikuB fab-icon"></i>
+    <i class="scutumfont scutum-jiqiren fab-icon" style="color: #409eff;"></i>
   </div>
 
   <!-- 展开：查询面板 -->
