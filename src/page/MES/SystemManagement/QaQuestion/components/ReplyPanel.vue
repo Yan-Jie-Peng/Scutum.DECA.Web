@@ -17,7 +17,7 @@
           v-if="!item.IsStandardAnswer && canStandard"
           class="pin-action pin-set"
           @click="onPin(item, true)"
-          >{{ $t('UI.置顶') }}</span
+          >{{ $t('UI.精选') }}</span
         >
         <span
           v-if="item.IsStandardAnswer"
@@ -25,8 +25,8 @@
           :class="{ 'can-unpin': canStandard }"
           @click="canStandard && onPin(item, false)"
         >
-          <span class="pin-label-pinned">{{ $t('UI.已置顶') }}</span>
-          <span v-if="canStandard" class="pin-label-unpin">{{ $t('UI.取消置顶') }}</span>
+          <span class="pin-label-pinned">{{ $t('UI.已精选') }}</span>
+          <span v-if="canStandard" class="pin-label-unpin">{{ $t('UI.取消精选') }}</span>
         </span>
       </div>
       <div v-if="item.AnswerContent" class="reply-content">{{ item.AnswerContent }}</div>
@@ -241,7 +241,7 @@ export default {
       setAnswerStandard(this, item.AnswerId, pinned)
         .then(res => {
           if (res.status == 200) {
-            this.$message.success(pinned ? this.$t('UI.置顶成功') : this.$t('UI.已取消置顶'))
+            this.$message.success(pinned ? this.$t('UI.精选成功') : this.$t('UI.已取消精选'))
             this.refreshAnswers()
           } else {
             this.$message.error((res.data && res.data.Message) || this.$t('UI.操作失败'))
