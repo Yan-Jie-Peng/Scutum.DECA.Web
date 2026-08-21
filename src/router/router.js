@@ -213,7 +213,7 @@ const routes = [
       {
         path: '/RoutingSet',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/ProcessManagement/RoutingSet.vue'),
-        meta: { title: 'UI.工艺路线流程' },
+        meta: { title: 'UI.工艺路线流程', parentPath: '/Routing' },
       },
       {
         path: '/Sop',
@@ -404,7 +404,7 @@ const routes = [
       {
         path: '/InventorySet',
         component: () => import(/* webpackChunkName: "BasicInformation" */ '../page/MES/BasicInformation/Inventory/InventorySet.vue'),
-        meta: { title: 'UI.存货详情', noRequireAuth: true },
+        meta: { title: 'UI.存货详情', noRequireAuth: true, parentPath: '/Inventory' },
       },
       {
         path: '/Customer',
@@ -597,7 +597,7 @@ const routes = [
         path: '/DashboardConfig',
         component: () => import(/* webpackChunkName: "Alarm" */ '../page/MES/Dashboard/DashboardConfig.vue'),
         meta: {
-          title: 'UI.看板配置', noRequireAuth: true, // 添加该字段，表示进入这个路由是不需要验证权限的
+          title: 'UI.看板配置', noRequireAuth: true, parentPath: '/Dashboard', // 添加该字段，表示进入这个路由是不需要验证权限的
         },
       },
     ]
@@ -615,7 +615,7 @@ const routes = [
       }, {
         path: '/SipSet',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipSet.vue'),
-        meta: { title: 'UI.标准检验规程详情', noRequireAuth: true },
+        meta: { title: 'UI.标准检验规程详情', noRequireAuth: true, parentPath: '/Sip' },
       }, {
         path: '/InspOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspOrder.vue'),
@@ -624,10 +624,14 @@ const routes = [
         path: '/IQCOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/IQCOrder.vue'),
         meta: { title: 'UI.IQC来料检验' },
-      }, {
+      },       {
         path: '/IPQCOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/IPQCOrder.vue'),
-        meta: { title: 'UI.IPQC过程检验' },
+        meta: { title: 'UI.首件检' },
+      }, {
+        path: '/IPQCPatrolOrder',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/IPQCPatrolOrder.vue'),
+        meta: { title: 'UI.巡检' },
       }, {
         path: '/FQCOrder',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/FQCOrder.vue'),
@@ -663,7 +667,7 @@ const routes = [
       }, {
         path: '/ControlPlanSet',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ControlPlanSet.vue'),
-        meta: { title: 'UI.控制计划详情', noRequireAuth: true },
+        meta: { title: 'UI.控制计划详情', noRequireAuth: true, parentPath: '/ControlPlan' },
       }, {
         path: '/Defect',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/Defect.vue'),

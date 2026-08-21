@@ -239,6 +239,18 @@ let ModuleFunctionJson = {
   "QCM.IPQCOrder.Audit": "QCM.IPQCOrder." + Audit,
   "QCM.IPQCOrder.View": "QCM.IPQCOrder." + View,
 
+  "QCM.IPQCFirstOrder.Add": "QCM.IPQCFirstOrder." + Add,
+  "QCM.IPQCFirstOrder.Edit": "QCM.IPQCFirstOrder." + Edit,
+  "QCM.IPQCFirstOrder.Delete": "QCM.IPQCFirstOrder." + Delete,
+  "QCM.IPQCFirstOrder.Audit": "QCM.IPQCFirstOrder." + Audit,
+  "QCM.IPQCFirstOrder.View": "QCM.IPQCFirstOrder." + View,
+
+  "QCM.IPQCPatrolOrder.Add": "QCM.IPQCPatrolOrder." + Add,
+  "QCM.IPQCPatrolOrder.Edit": "QCM.IPQCPatrolOrder." + Edit,
+  "QCM.IPQCPatrolOrder.Delete": "QCM.IPQCPatrolOrder." + Delete,
+  "QCM.IPQCPatrolOrder.Audit": "QCM.IPQCPatrolOrder." + Audit,
+  "QCM.IPQCPatrolOrder.View": "QCM.IPQCPatrolOrder." + View,
+
   "QCM.IQCOrder.Add": "QCM.IQCOrder." + Add,
   "QCM.IQCOrder.Edit": "QCM.IQCOrder." + Edit,
   "QCM.IQCOrder.Delete": "QCM.IQCOrder." + Delete,

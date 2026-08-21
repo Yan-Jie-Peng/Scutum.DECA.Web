@@ -351,7 +351,7 @@ export default {
     deleteRow(index, row) {
       const doc = this;
       doc.$confirmMsg(function () {
-        doc.$http.get("/api/QualityMgmt/DeleteSipById", { id: row.SipId }).then((res) => {
+        doc.$http.get("/api/QualityMgmt/ObsoleteSip", { id: row.SipId, UserId: doc.$store.state.UserId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t("UI.删除成功"));
             doc.getData();
