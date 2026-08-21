@@ -63,6 +63,13 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
 
   columns.push(
     col({
+      ColumnCode: 'InventoryCode',
+      labelKey: 'UI.产品编码',
+      ColumnSn: nextSn(),
+      ColumnWidth: 12,
+      IsVisible: true,
+    }),
+    col({
       ColumnCode: 'InventoryName',
       labelKey: 'UI.产品',
       ColumnSn: nextSn(),
@@ -133,7 +140,6 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
       formatType: 'date',
       FormatString: 'yyyy-MM-dd HH:mm',
     }),
-    col({ ColumnCode: 'InventoryCode', labelKey: 'UI.产品编码', ColumnSn: nextSn() }),
   )
 
   if (!sourceVisible) {

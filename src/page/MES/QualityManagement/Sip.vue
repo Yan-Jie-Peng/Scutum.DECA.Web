@@ -20,6 +20,7 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-button class="add-action-btn" @click="openPendingSipDialog">{{ $t('UI.查看缺少SIP的产品') }}</el-button>
         </template>
       </SearchToolbar>
 
@@ -83,12 +84,14 @@
       :has-db-config="hasDbConfig"
       @saved="onColumnSettingSaved"
     />
+    <PendingSipProductDialog ref="pendingSipDialog" />
   </div>
 </template>
 
 <script>
 import bus from '@/assets/js/bus'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import PendingSipProductDialog from '@/page/MES/QualityManagement/PendingSipProductDialog.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/sip'
 import {
   mergeColumns,
@@ -103,7 +106,7 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: "Sip",
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, PendingSipProductDialog },
   data() {
     return {
       UI_TABLE_CODE,
@@ -252,6 +255,9 @@ export default {
     },
     handleAdd() {
       bus.$emit('refreshPath', { path: "/SipSet", params: { name: this.$t('UI.新增') } })
+    },
+    openPendingSipDialog() {
+      this.$refs.pendingSipDialog && this.$refs.pendingSipDialog.open()
     },
     handleEdit(index, row) {
       bus.$emit('refreshPath', { path: "/SipSet", params: { id: row.SipId } })
