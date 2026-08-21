@@ -53,10 +53,24 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
 
   if (sourceVisible) {
     columns.push(col({
-      ColumnCode: 'SourceNo',
+      ColumnCode: 'SourceOrderNo',
       labelKey: 'UI.生产订单',
       ColumnSn: nextSn(),
       ColumnWidth: 13,
+      IsVisible: true,
+    }))
+    columns.push(col({
+      ColumnCode: 'MfgOrderNo',
+      labelKey: 'UI.订单号',
+      ColumnSn: nextSn(),
+      ColumnWidth: 13,
+      IsVisible: true,
+    }))
+    columns.push(col({
+      ColumnCode: 'AreaName',
+      labelKey: 'UI.区域',
+      ColumnSn: nextSn(),
+      ColumnWidth: 10,
       IsVisible: true,
     }))
   }
@@ -71,7 +85,7 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
     }),
     col({
       ColumnCode: 'InventoryName',
-      labelKey: 'UI.产品',
+      labelKey: 'UI.产品名称',
       ColumnSn: nextSn(),
       ColumnWidth: 12,
       IsVisible: true,
@@ -97,7 +111,7 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
       ColumnSn: nextSn(),
       ColumnWidth: 10,
       AlignMode: 2,
-      IsVisible: true,
+      IsVisible: false,
     }),
     col({
       ColumnCode: 'SipName',
@@ -143,7 +157,9 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
   )
 
   if (!sourceVisible) {
-    columns.push(col({ ColumnCode: 'SourceNo', labelKey: 'UI.生产订单', ColumnSn: nextSn() }))
+    columns.push(col({ ColumnCode: 'SourceOrderNo', labelKey: 'UI.生产订单', ColumnSn: nextSn() }))
+    columns.push(col({ ColumnCode: 'MfgOrderNo', labelKey: 'UI.订单号', ColumnSn: nextSn() }))
+    columns.push(col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: nextSn() }))
   }
 
   columns.push(col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: nextSn() }))

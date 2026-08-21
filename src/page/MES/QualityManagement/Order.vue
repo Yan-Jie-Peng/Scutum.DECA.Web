@@ -2,18 +2,28 @@
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="title" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="enableColumnSetting" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
-        <template #filters>
-          <div style="margin-right:10px;display:flex;align-items:center;">
-            <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.创建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
-            </el-checkbox-group>
+        <template #title>
+          <div v-if="InspOrderStatusList.length" class="view-switch" style="margin-left:12px;">
+            <div
+              v-for="item in InspOrderStatusList"
+              :key="item.RawValue"
+              :class="['view-switch__item', { 'is-active': isStatusFilterActive(item.RawValue) }]"
+              @click="toggleStatusFilter(item.RawValue)"
+            >{{ item.DisplayName }}</div>
           </div>
+        </template>
+        <template #filters>
           <div class="t-search-out1">
             <inventory-select v-model="searchData.InventoryId" v-model:keyword="searchData.InventoryCode" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.InspOrderNo" :placeholder="$t('UI.单据号')" clearable />
+          </div>
+          <div v-if="isFirstArticleMode" class="t-search-out1">
+            <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
+          </div>
+          <div v-if="isFirstArticleMode" class="t-search-out1">
+            <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.批次')" clearable />
           </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate"></el-date-picker>
@@ -24,12 +34,21 @@
         </template>
       </SearchToolbar>
 
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading">
+      <el-tabs v-if="AreaList.length > 0" v-model="activeAreaTab" class="area-tabs" @tab-change="onAreaTabChange">
+        <el-tab-pane
+          v-for="item in AreaList"
+          :key="item.AreaId"
+          :label="item.AreaName"
+          :name="String(item.AreaId)"
+        ></el-tab-pane>
+      </el-tabs>
+
+      <div class="table-main" :style="{ height: tableHeight + 'px' }">
+        <el-table :height="tableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading">
           <template v-if="enableColumnSetting">
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
-                <div v-if="col.cellType === 'inspOrderStatus'" :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getSipStatusText(row.InspOrderStatus) }}</div>
+                <div v-if="col.cellType === 'inspOrderStatus'" :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getInspOrderStatusText(row.InspOrderStatus) }}</div>
                 <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
               </template>
             </el-table-column>
@@ -39,15 +58,16 @@
             <el-table-column prop="InspOrderDate" :label="$t('UI.质检日期')" width="110" :formatter="DateTimeFormat"></el-table-column>
             <el-table-column prop="InspOrderStatus" :label="$t('UI.状态')" width="90">
               <template #default="{row}">
-                <div :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getSipStatusText(row.InspOrderStatus) }}</div>
+                <div :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getInspOrderStatusText(row.InspOrderStatus) }}</div>
               </template>
             </el-table-column>
-            <el-table-column v-if="showSourceField" prop="SourceNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="showSourceField" prop="SourceOrderNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isFirstArticleMode" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isFirstArticleMode" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="InventoryName" :label="$t('UI.产品')" min-width="120" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.产品批次')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
-            <el-table-column prop="QualifiedQty" :label="$t('UI.合格数量')" width="110"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
           </template>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
@@ -55,10 +75,16 @@
               <el-tooltip placement="left" effect="light">
                 <template #content>
                   <el-button text class="main-operation-button" @click="show($index, row)">{{ $t('UI.查看') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="CreateVisiable(row)" @click="handleCreate($index, row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.创建') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="InspectVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.检验') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="JudgeVisiable(row)" @click="handleJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.判定') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnJudgeVisiable(row)" @click="handleUnJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.取消判定') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                  <!-- 打印暂不实现
+                  <el-button text class="main-operation-button" v-show="PrintVisiable(row)" @click="handlePrint($index, row)" :disabled="DisabledBtn(suffix+'Print')">{{ $t('UI.打印') }}</el-button>
+                  -->
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -68,14 +94,10 @@
           </el-table-column>
         </el-table>
       </div>
-
-      <div class="pagination">
-        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
-      </div>
     </div>
 
     <!-- 新增 Step1 -->
-    <el-dialog class="dialog-mini" :title="$t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :title="isCreateFromWait ? $t('UI.创建') : $t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false">
       <el-form ref="step1Form" :model="addForm" label-width="110px" :rules="step1Rules">
         <el-form-item :label="$t('UI.单据号')" prop="InspOrderNo">
           <el-input v-model="addForm.InspOrderNo" disabled :placeholder="$t('UI.输入文本')"></el-input>
@@ -107,6 +129,9 @@
         <el-form-item :label="$t('UI.样本数量')" prop="Qty">
           <el-input-number v-model="addForm.Qty" :min="0" :controls="false" style="width:100%"></el-input-number>
         </el-form-item>
+        <el-form-item :label="$t('UI.备注')">
+          <el-input v-model="addForm.Memo" type="textarea" :rows="2" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
+        </el-form-item>
       </el-form>
       <template #footer>
         <span class="dialog-footer">
@@ -120,19 +145,22 @@
     <el-dialog class="dialog-mini" :title="$t('UI.质检明细')" v-model="step2Visible" :close-on-click-modal="false">
       <el-form label-width="110px">
         <el-form-item :label="$t('UI.选择项目')">
+          <div class="item-check-toolbar">
+            <el-checkbox v-model="selectAllItems" :disabled="!remainingSipItems.length">{{ $t('UI.全选') }}</el-checkbox>
+          </div>
           <el-checkbox-group v-model="selectedItemIds" class="item-check-group">
             <el-checkbox v-for="item in remainingSipItems" :key="item.SipInspItemId" :label="item.SipInspItemId" class="item-check">{{ item.InspItemName }}</el-checkbox>
           </el-checkbox-group>
-          <div v-if="!remainingSipItems.length" class="item-empty">{{ $t('UI.暂无数据') }}</div>
+          <div v-if="!remainingSipItems.length" class="item-empty">{{ allItemsStaged ? $t('UI.已选择全部项目') : $t('UI.暂无数据') }}</div>
         </el-form-item>
         <el-form-item :label="$t('UI.检测类型')">
-          <el-select v-model="batchInspectMode" :placeholder="$t('UI.请选择')" style="width:100%">
+          <el-select v-model="batchInspectMode" :placeholder="$t('UI.请选择')" style="width:100%" @change="onBatchInspectModeChange">
             <el-option :label="$t('UI.全检')" value="full"></el-option>
             <el-option :label="$t('UI.抽检')" value="sample"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item :label="$t('UI.检测数量')">
-          <el-input-number v-model="batchQty" :min="1" :controls="false" style="width:100%"></el-input-number>
+          <el-input-number v-model="batchQty" :min="0" :controls="false" style="width:100%"></el-input-number>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -145,21 +173,25 @@
     </el-dialog>
 
     <!-- 编辑 / 查看 -->
+    
     <el-dialog class="dialog-large" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
       <div class="edit-layout" v-loading="loadingEdit">
         <div class="edit-left">
           <el-form label-width="100px">
             <el-form-item :label="$t('UI.单据号')"><el-input :model-value="formData.InspOrderNo" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.单据日期')"><el-input :model-value="formData.InspOrderDate" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.选择工单')"><el-input :model-value="formData.WorkOrderNo || formData.SourceNo" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.订单号')"><el-input :model-value="formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
+            <el-form-item :label="$t('UI.选择工单')"><el-input :model-value="formData.WorkOrderNo || formData.SourceOrderNo || formData.SourceNo" disabled></el-input></el-form-item>
+            <el-form-item :label="$t('UI.订单号')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="formData.SipName" disabled></el-input></el-form-item>
+            <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.创建人')"><el-input :model-value="formData.CreatedByName || formData.GeneratedByName" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.创建时间')"><el-input :model-value="formatDateTime(formData.CreatedAt || formData.GeneratedAt)" disabled></el-input></el-form-item>
+            <el-form-item :label="$t('UI.备注')">
+              <el-input v-model="formData.Memo" type="textarea" :rows="2" maxlength="200" :disabled="!canEdit" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
           </el-form>
         </div>
         <div class="edit-right">
@@ -167,17 +199,34 @@
             <div v-for="section in group.typeBlocks" :key="'cnt-' + group.rowCount + '-' + section.key" class="type-block" :class="'type-' + section.key">
               <div v-for="(chunk, ci) in section.chunks" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci" class="type-chunk">
                 <div class="matrix-header-row">
-                  <span class="sn-spacer"></span>
-                  <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
-                    <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
-                      <div class="item-name">{{ col.InspItemName }}</div>
-                      <template v-if="section.key === 'numeric'">
-                        <div class="spec-line"><span class="spec-label">{{ $t('UI.单位') }}</span><span class="spec-val">{{ col.UnitSymbol || '-' }}</span></div>
-                        <div class="spec-line"><span class="spec-label">USL</span><span class="spec-val">{{ displayLimit(col.UslValue) }}</span></div>
-                        <div class="spec-line"><span class="spec-label">LSL</span><span class="spec-val">{{ displayLimit(col.LslValue) }}</span></div>
-                      </template>
+                  <template v-if="section.key === 'numeric'">
+                    <div class="meta-label-col">
+                      <div class="meta-label">{{ $t('UI.项目') }}</div>
+                      <div class="meta-label">{{ $t('UI.标准值') }}</div>
+                      <div class="meta-label">LSL</div>
+                      <div class="meta-label">USL</div>
+                      <div class="meta-label">{{ $t('UI.单位') }}</div>
+                      <div class="meta-label">{{ $t('UI.测量设备') }}</div>
                     </div>
-                  </div>
+                    <div class="col-grid" :style="chunkGridStyle(section.key)">
+                      <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
+                        <div class="meta-val meta-val-name">{{ col.InspItemName || '-' }}</div>
+                        <div class="meta-val">{{ displayLimit(col.NominalValue) }}</div>
+                        <div class="meta-val">{{ displayLimit(col.LslValue) }}</div>
+                        <div class="meta-val">{{ displayLimit(col.UslValue) }}</div>
+                        <div class="meta-val">{{ col.UnitSymbol || '-' }}</div>
+                        <div class="meta-val">{{ col.MeasurementDevice || '-' }}</div>
+                      </div>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <span class="sn-spacer"></span>
+                    <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
+                      <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
+                        <div class="item-name">{{ col.InspItemName }}</div>
+                      </div>
+                    </div>
+                  </template>
                 </div>
                 <div class="section-divider"></div>
                 <div v-for="sn in group.sns" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci + '-' + sn" class="matrix-data-row">
@@ -221,11 +270,20 @@
         </div>
       </div>
       <template #footer>
-        <span class="dialog-footer">
-          <el-button v-if="canEdit" @click="resetDetails">{{ $t('UI.重置') }}</el-button>
-          <el-button v-if="canEdit" type="warning" :loading="edit_loading" @click="saveDetails">{{ $t('UI.保存') }}</el-button>
-          <!-- <el-button v-if="canEdit" type="success" @click="onReleaseClick">{{ $t('UI.放行') }}</el-button> -->
-          <el-button class="dialog-footer-cancel" @click="editVisible = false">{{ $t('UI.取消') }}</el-button>
+        <span class="dialog-footer judge-footer">
+          <template v-if="isJudgeMode">
+            <span class="judge-result-label">{{ $t('UI.判定结果') }}</span>
+            <el-select v-model="judgeResult" :placeholder="$t('UI.请选择')" class="judge-result-select">
+              <el-option v-for="item in InspOrderResultOptions" :key="item.RawValue" :label="item.DisplayName" :value="Number(item.RawValue)"></el-option>
+            </el-select>
+            <el-button type="warning" :loading="judgeLoading" @click="submitJudge">{{ $t('UI.确定') }}</el-button>
+          </template>
+          <template v-else>
+            <el-button v-if="canEdit" @click="resetDetails">{{ $t('UI.重置') }}</el-button>
+            <el-button v-if="canEdit" type="warning" :loading="edit_loading" @click="saveDetails">{{ $t('UI.保存') }}</el-button>
+            <!-- <el-button v-if="canEdit" type="success" @click="onReleaseClick">{{ $t('UI.放行') }}</el-button> -->
+          </template>
+          <el-button class="dialog-footer-cancel" @click="closeEditDialog">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -255,7 +313,9 @@ export default {
     title: { type: String, required: true },
     suffix: { type: String, default: 'QCM.InspOrder.' },
     uiTableCode: { type: String, default: '' },
-    defaultColumns: { type: Array, default: () => [] }
+    defaultColumns: { type: Array, default: () => [] },
+    /** 限定检验类型（如 IPQC 首件检/巡检）；不传则不过滤 */
+    inspType: { type: [Number, String], default: null }
   },
   data() {
     return {
@@ -274,13 +334,20 @@ export default {
       step1Visible: false,
       step2Visible: false,
       searchData: {
-        QuickKeyword: '', InspOrderNo: '', InventoryId: '', InventoryCode: '', DataRange: null, PageIndex: 1, PageSize: 20
+        QuickKeyword: '', InspOrderNo: '', InventoryId: '', InventoryCode: '', MfgOrderNo: '', BatchNo: '', DataRange: null, PageIndex: 1, PageSize: 20
       },
       tableData: [],
       TotalCount: 0,
-      CheckListList: ['100', '200'],
-      SipStatusMap: { 100: 'UI.创建', 200: 'UI.审核' },
-      StatusClassMap: { 100: 'tag-status-green', 200: 'tag-status-blue' },
+      CheckListList: [],
+      InspOrderStatusList: [],
+      AreaList: [],
+      activeAreaTab: '',
+      StatusClassMap: {
+        0: 'tag-status-orange',
+        100: 'tag-status-green',
+        110: 'tag-status-purple',
+        200: 'tag-status-blue'
+      },
       SipList: [],
       SipTypeList: [],
       InspTypeList: [],
@@ -290,6 +357,14 @@ export default {
       batchQty: 1,
       batchInspectMode: 'full',
       addForm: {},
+      isCreateFromWait: false,
+      createOrderId: null,
+      judgeVisible: false,
+      isJudgeMode: false,
+      judgeLoading: false,
+      judgeResult: null,
+      judgeOrderId: null,
+      InspOrderResultList: [],
       formData: {},
       snapshotDetails: [],
       step1Rules: {
@@ -320,6 +395,18 @@ export default {
     },
     isIpqc() { return Number(this.controlPlanStage) === STAGE_IPQC },
     isFqc() { return Number(this.controlPlanStage) === STAGE_FQC },
+    fixedInspType() {
+      if (this.inspType === '' || this.inspType == null) return null
+      const n = Number(this.inspType)
+      return Number.isNaN(n) ? null : n
+    },
+    /** 后台已改为首件检专用查询接口 */
+    isFirstArticleMode() { return this.fixedInspType === 1000 },
+    /** 巡检列表接口后台尚未提供，暂不查询 */
+    isPatrolMode() { return this.fixedInspType === 1100 },
+    InspOrderResultOptions() {
+      return (this.InspOrderResultList || []).filter((x) => Number(x.RawValue) !== 0)
+    },
     inspTypeDisplay() {
       if (!this.sipDetail) return ''
       return [this.getEnumText(this.SipTypeList, this.sipDetail.SipType), this.getEnumText(this.InspTypeList, this.sipDetail.InspType)].filter(Boolean).join('-')
@@ -328,7 +415,26 @@ export default {
       return [this.getEnumText(this.SipTypeList, this.formData._SipType || this.formData.ControlPlanStage), this.getEnumText(this.InspTypeList, this.formData.InspType)].filter(Boolean).join('-')
     },
     productDisplay() {
-      return [this.formData.InventoryCode, this.formData.InventoryName].filter(Boolean).join(' ')
+      return this.formData.InventoryCode || ''
+    },
+    editSipDisplay() {
+      const name = this.formData.SipName || ''
+      const ver = this.formData.SipVersion || this.formData._SipVersion || ''
+      return ver ? `${name} (${ver})` : name
+    },
+    tableHeight() {
+      // 无底部分页，回收分页条高度
+      const base = (Number(this.$store.state.maxTableHeight) || 500) + 50
+      const offset = this.AreaList.length > 0 ? 54 : 0
+      return Math.max(base - offset, 200)
+    },
+    selectAllItems: {
+      get() {
+        return this.remainingSipItems.length > 0 && this.selectedItemIds.length === this.remainingSipItems.length
+      },
+      set(val) {
+        this.selectedItemIds = val ? this.remainingSipItems.map((item) => item.SipInspItemId) : []
+      }
     },
     stagedItemIdSet() {
       const set = new Set()
@@ -367,8 +473,10 @@ export default {
             ValueType: d.ValueType != null ? d.ValueType : d._ValueType,
             ValuePrecision: d._ValuePrecision || d.ValuePrecision || 0,
             UnitSymbol: d._UnitSymbol || d.UnitSymbol || '',
+            NominalValue: d._NominalValue != null ? d._NominalValue : d.NominalValue,
             LslValue: d._LslValue != null ? d._LslValue : d.LslValue,
             UslValue: d._UslValue != null ? d._UslValue : d.UslValue,
+            MeasurementDevice: d._MeasurementDevice || d.MeasurementDevice || '',
             InspItemSn: d.InspItemSn != null ? d.InspItemSn : (d._InspItemSn || 0),
             rows: []
           }
@@ -423,8 +531,12 @@ export default {
     }
   },
   async mounted() {
+    this.ensureDefaultDateRange()
     this.loadSipEnums()
+    this.loadAreaList()
     if (this.enableColumnSetting) await this.loadColumns()
+    await this.loadInspOrderStatusList()
+    this.loadInspOrderResultList()
     this.getData()
   },
   methods: {
@@ -459,9 +571,18 @@ export default {
       }
       await this.loadColumns()
     },
-    getSipStatusText(status) {
-      const key = this.SipStatusMap[status] || this.SipStatusMap[String(status)]
-      return key ? this.$t(key) : ''
+    getInspOrderStatusText(status) {
+      const item = (this.InspOrderStatusList || []).find((a) => a.RawValue == status)
+      return item ? item.DisplayName : ''
+    },
+    isStatusFilterActive(status) {
+      return String(this.CheckListList[0] || '') === String(status)
+    },
+    toggleStatusFilter(status) {
+      const key = String(status)
+      if (String(this.CheckListList[0] || '') === key) return
+      this.CheckListList = [key]
+      this.refreshSearch()
     },
     getStatusTagClass(status) {
       return this.StatusClassMap[status] || this.StatusClassMap[String(status)] || ''
@@ -470,10 +591,14 @@ export default {
       const val = row && row.InspOrderStatus != null ? row.InspOrderStatus : row
       return val == status || val == String(status)
     },
-    EditVisiable(row) { return this.isStatus(row, 100) },
-    CheckVisiable(row) { return this.isStatus(row, 100) },
+    CreateVisiable(row) { return this.isStatus(row, 0) },
+    InspectVisiable(row) { return this.isStatus(row, 100) },
+    JudgeVisiable(row) { return this.isStatus(row, 100) },
+    UnJudgeVisiable(row) { return this.isStatus(row, 110) },
+    CheckVisiable(row) { return this.isStatus(row, 110) },
     UnCheckVisiable(row) { return this.isStatus(row, 200) },
-    DeleteVisiable(row) { return this.isStatus(row, 100) },
+    DeleteVisiable(row) { return this.isStatus(row, 0) || this.isStatus(row, 100) },
+    PrintVisiable(row) { return this.isStatus(row, 200) },
     changeDate() { },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val)
@@ -514,7 +639,53 @@ export default {
         if (res.status === 200) this.InspTypeList = res.data || []
       })
     },
+    loadInspOrderResultList() {
+      this.$http.post('/api/QualityMgmt/GetInspOrderResultList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) this.InspOrderResultList = res.data || []
+      })
+    },
+    loadInspOrderStatusList() {
+      return this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) {
+          this.InspOrderStatusList = res.data || []
+          if (!this.CheckListList.length && this.InspOrderStatusList.length) {
+            this.CheckListList = [String(this.InspOrderStatusList[0].RawValue)]
+          }
+        }
+      })
+    },
+    ensureDefaultDateRange() {
+      if (this.searchData.DataRange && this.searchData.DataRange.length === 2) return
+      const end = this.$moment()
+      const start = this.$moment().subtract(30, 'days')
+      this.searchData.DataRange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
+    },
+    onAreaTabChange() {
+      this.refreshSearch()
+    },
+    loadAreaList() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'AreaCode', Operator: 'ASC' }],
+        pageCondition: { PageIndex: 1, PageSize: 500 }
+      }
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status === 200) {
+          this.AreaList = (res.data && res.data.Collection) || []
+          if (this.AreaList.length > 0) {
+            this.activeAreaTab = String(this.AreaList[0].AreaId)
+          } else {
+            this.activeAreaTab = ''
+          }
+        }
+      })
+    },
+    onBatchInspectModeChange(mode) {
+      if (mode === 'sample') this.batchQty = 0
+      else this.batchQty = this.addForm.Qty > 0 ? Number(this.addForm.Qty) : 1
+    },
     handleAdd() {
+      this.isCreateFromWait = false
+      this.createOrderId = null
       this.SipList = []
       this.sipDetail = null
       this.stagedBatches = []
@@ -526,6 +697,7 @@ export default {
         this.addForm = {
           BatchNo: '',
           Qty: 0,
+          Memo: '',
           InspOrderDate: this.$moment().format('YYYY-MM-DD')
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: 1040 }).then((res) => {
@@ -594,6 +766,13 @@ export default {
           { FieldName: 'SipType', FieldValues: [Number(this.controlPlanStage)], Operator: 'Equals' }
         ]
       }
+      if (this.fixedInspType != null) {
+        sortFilter.filterConditions.push({
+          FieldName: 'InspType',
+          FieldValues: [this.fixedInspType],
+          Operator: 'Equals'
+        })
+      }
       this.$http.post('/api/QualityMgmt/GetSipList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.SipList = res.data.Collection || []
@@ -639,6 +818,11 @@ export default {
         this.step2Visible = true
       })
     },
+    rollbackLastStage(stagedInThisSave) {
+      if (!stagedInThisSave || !this.stagedBatches.length) return
+      const last = this.stagedBatches.pop()
+      this.selectedItemIds = (last && last.itemIds) ? last.itemIds.slice() : []
+    },
     stageCurrentBatch() {
       if (!this.selectedItemIds.length) {
         this.$message.warning(this.$t('UI.请选择项目'))
@@ -657,8 +841,12 @@ export default {
       return true
     },
     finishAndSave() {
-      if (!this.allItemsStaged && !this.stageCurrentBatch()) return
-      this.saveSkeleton()
+      let stagedInThisSave = false
+      if (!this.allItemsStaged) {
+        if (!this.stageCurrentBatch()) return
+        stagedInThisSave = true
+      }
+      this.saveSkeleton(stagedInThisSave)
     },
     buildDetailSkeleton() {
       const itemMap = {}
@@ -674,7 +862,7 @@ export default {
       })
       return details
     },
-    saveSkeleton() {
+    saveSkeleton(stagedInThisSave = false) {
       if (!this.allItemsStaged) {
         this.$message.warning(this.$t('UI.请选择全部检验项目'))
         return
@@ -685,43 +873,66 @@ export default {
         return
       }
       const maxQty = Math.max(...this.stagedBatches.map((b) => b.qty), 0)
+      const inspType = this.fixedInspType != null
+        ? this.fixedInspType
+        : (this.sipDetail && this.sipDetail.InspType != null ? Number(this.sipDetail.InspType) : 0)
       const payload = {
         InspOrderDate: this.addForm.InspOrderDate,
         InspOrderNo: this.addForm.InspOrderNo,
         SourceType: this.isIpqc ? 'WorkOrder' : (this.isFqc ? 'ProdCpltOrder' : ''),
         SourceId: this.addForm.SourceId || 0,
         ControlPlanStage: Number(this.controlPlanStage),
+        InspType: inspType,
         InventoryId: this.addForm.InventoryId,
         BatchNo: this.addForm.BatchNo || '',
         SipId: this.addForm.SipId,
         Qty: maxQty,
         QualifiedQty: 0,
-        Memo: '',
+        Memo: this.addForm.Memo || '',
         CreatedBy: this.$store.state.UserId,
         GeneratedBy: this.$store.state.UserId,
         CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
         GeneratedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
         InspOrderDetail: details
       }
+      if (this.isCreateFromWait && this.createOrderId) {
+        payload.InspOrderId = this.createOrderId
+      }
       this.edit_loading = true
-      this.$http.post('/api/QualityMgmt/CreateInspOrder', JSON.stringify(payload)).then((res) => {
+      this.$http.post((this.isCreateFromWait && this.createOrderId) ? '/api/QualityMgmt/UpdateInspOrder' : '/api/QualityMgmt/CreateInspOrder', JSON.stringify(payload)).then((res) => {
         this.edit_loading = false
         if (res.status === 200) {
           this.$message.success(this.$t('UI.保存成功'))
           this.step2Visible = false
+          this.isCreateFromWait = false
+          this.createOrderId = null
           this.searchData.PageIndex = 1
           this.getData()
-        } else this.$message.error(this.resMessage(res))
-      }).catch(() => { this.edit_loading = false })
+        } else {
+          this.rollbackLastStage(stagedInThisSave)
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.edit_loading = false
+        this.rollbackLastStage(stagedInThisSave)
+      })
     },
     handleEdit(index, row) { this.openEdit(row.InspOrderId, true) },
     show(index, row) { this.openEdit(row.InspOrderId, false) },
-    openEdit(id, canEdit) {
-      this.canEdit = !!canEdit
-      this.dialogName = canEdit ? this.$t('UI.编辑') : this.$t('UI.查看')
+    closeEditDialog() {
+      this.editVisible = false
+      this.isJudgeMode = false
+      this.judgeResult = null
+      this.judgeOrderId = null
+    },
+    openEdit(id, canEdit, mode) {
+      this.isJudgeMode = mode === 'judge'
+      this.canEdit = !!canEdit && !this.isJudgeMode
+      this.dialogName = this.isJudgeMode ? this.$t('UI.判定') : (canEdit ? this.$t('UI.检验') : this.$t('UI.查看'))
+      this.judgeResult = null
       this.editVisible = true
       this.loadingEdit = true
-      this.$http.get('/api/QualityMgmt/GetInspOrderById', { id }).then((res) => {
+      this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id }).then((res) => {
         if (res.status !== 200) {
           this.loadingEdit = false
           this.$message.error(this.resMessage(res))
@@ -729,8 +940,10 @@ export default {
         }
         const data = res.data || {}
         if (!data.InspOrderDetail) data.InspOrderDetail = []
-        data.WorkOrderNo = data.SourceNo || ''
-        data.ErpMfgOrderNo = data.SourceNo || ''
+        data.WorkOrderNo = data.SourceOrderNo || data.SourceNo || ''
+        data.ErpMfgOrderNo = data.MfgOrderNo || data.SourceOrderNo || data.SourceNo || ''
+        data.MfgOrderNo = data.MfgOrderNo || ''
+        data.SourceOrderNo = data.SourceOrderNo || data.SourceNo || ''
         if (!data.SipId) {
           this.loadingEdit = false
           this.formData = data
@@ -744,6 +957,8 @@ export default {
             data._SipType = sip.SipType
             data.InspType = sip.InspType
             data.SipName = data.SipName || sip.SipName
+            data.SipVersion = data.SipVersion || sip.SipVersion
+            data._SipVersion = sip.SipVersion
             data.InspOrderDetail = this.enrichDetails(sip, data.InspOrderDetail)
           }
           this.formData = data
@@ -784,8 +999,12 @@ export default {
           _LslValue: item.LslValue,
           _UslValue: item.UslValue,
           _UnitSymbol: item.UnitSymbol || '',
+          _NominalValue: item.NominalValue,
+          _MeasurementDevice: item.MeasurementDevice || '',
           _InspItemSn: item.InspItemSn || 0,
           UnitSymbol: item.UnitSymbol || '',
+          NominalValue: item.NominalValue,
+          MeasurementDevice: item.MeasurementDevice || '',
           LslValue: item.LslValue,
           UslValue: item.UslValue,
           ValuePrecision: item.ValuePrecision || 0,
@@ -894,43 +1113,185 @@ export default {
       this.searchData.InventoryId = ''
       this.searchData.InventoryCode = ''
       this.searchData.InspOrderNo = ''
-      this.searchData.DataRange = null
+      this.searchData.MfgOrderNo = ''
+      this.searchData.BatchNo = ''
       this.refreshSearch()
     },
     resetSearch() {
       this.searchData.InventoryId = ''
       this.searchData.InventoryCode = ''
       this.searchData.InspOrderNo = ''
+      this.searchData.MfgOrderNo = ''
+      this.searchData.BatchNo = ''
       this.searchData.DataRange = null
+      this.ensureDefaultDateRange()
       this.refreshSearch()
     },
     getData() {
-      const sortFilter = {
-        sortConditions: [{ FieldName: 'InspOrderId', Operator: 'DESC' }],
-        pageCondition: { PageIndex: this.searchData.PageIndex, PageSize: this.searchData.PageSize }
+      if (this.isFirstArticleMode) {
+        this.getFirstArticleData()
+        return
       }
-      const filters = [
-        { FieldName: 'ControlPlanStage', FieldValues: [Number(this.controlPlanStage)], Operator: 'Equals' }
-      ]
-      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') return
-      if (this.searchData.InventoryId) filters.push({ FieldName: 'InventoryId', FieldValues: [this.searchData.InventoryId], Operator: 'Equals' })
-      else if (this.searchData.InventoryCode) filters.push({ FieldName: 'InventoryCode', FieldValues: [this.searchData.InventoryCode], Operator: 'Contains' })
-      if (this.searchData.InspOrderNo) filters.push({ FieldName: 'InspOrderNo', FieldValues: [this.searchData.InspOrderNo], Operator: 'Contains' })
-      if (this.searchData.DataRange && this.searchData.DataRange.length === 2) {
-        filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[0]], Operator: 'GreaterThanOrEqual' })
-        filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[1]], Operator: 'LessThanOrEqual' })
+      // 巡检：后台暂无列表接口，先注释查询避免报错
+      if (this.isPatrolMode) {
+        this.tableData = []
+        this.TotalCount = 0
+        return
       }
-      if (this.CheckListList.length > 0) filters.push({ FieldName: 'InspOrderStatus', FieldValues: this.CheckListList, Operator: 'Or' })
-      sortFilter.filterConditions = filters
+      // const sortFilter = {
+      //   sortConditions: [{ FieldName: 'CreatedAt', Operator: 'DESC' }],
+      //   pageCondition: { PageIndex: this.searchData.PageIndex, PageSize: this.searchData.PageSize }
+      // }
+      // const filters = [
+      //   { FieldName: 'ControlPlanStage', FieldValues: [Number(this.controlPlanStage)], Operator: 'Equals' }
+      // ]
+      // if (this.fixedInspType != null) {
+      //   filters.push({ FieldName: 'InspType', FieldValues: [this.fixedInspType], Operator: 'Equals' })
+      // }
+      // if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') return
+      // if (this.searchData.InventoryId) filters.push({ FieldName: 'InventoryId', FieldValues: [this.searchData.InventoryId], Operator: 'Equals' })
+      // else if (this.searchData.InventoryCode) filters.push({ FieldName: 'InventoryCode', FieldValues: [this.searchData.InventoryCode], Operator: 'Contains' })
+      // if (this.searchData.InspOrderNo) filters.push({ FieldName: 'InspOrderNo', FieldValues: [this.searchData.InspOrderNo], Operator: 'Contains' })
+      // if (this.searchData.DataRange && this.searchData.DataRange.length === 2) {
+      //   filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[0]], Operator: 'GreaterThanOrEqual' })
+      //   filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[1]], Operator: 'LessThanOrEqual' })
+      // }
+      // if (this.CheckListList.length > 0) filters.push({ FieldName: 'InspOrderStatus', FieldValues: this.CheckListList, Operator: 'Or' })
+      // sortFilter.filterConditions = filters
+      // this.loading = true
+      // this.$http.post('/api/QualityMgmt/GetInspOrderList', JSON.stringify(sortFilter)).then((res) => {
+      //   this.loading = false
+      //   if (res.status === 200) {
+      //     this.TotalCount = res.data.TotalCount
+      //     this.tableData = res.data.Collection || []
+      //   } else this.$message.error(this.resMessage(res))
+      // }).catch(() => { this.loading = false })
+      this.tableData = []
+      this.TotalCount = 0
+    },
+    getFirstArticleData() {
+      if (!this.CheckListList.length) {
+        this.tableData = []
+        this.TotalCount = 0
+        return
+      }
+      if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
+        this.tableData = []
+        this.TotalCount = 0
+        this.$message.warning(this.$t('UI.请选择日期'))
+        return
+      }
+      const params = {
+        startDate: this.searchData.DataRange[0],
+        endDate: this.searchData.DataRange[1],
+        orderStatus: Number(this.CheckListList[0]),
+        inspOrderNo: this.searchData.InspOrderNo || undefined,
+        mfgOrderNo: this.searchData.MfgOrderNo || undefined,
+        inventoryId: this.searchData.InventoryId || undefined,
+        batchNo: this.searchData.BatchNo || undefined
+      }
+      if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
+      const qs = Object.keys(params)
+        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+        .join('&')
       this.loading = true
-      this.$http.post('/api/QualityMgmt/GetInspOrderList', JSON.stringify(sortFilter)).then((res) => {
+      this.$http.post(`/api/QualityMgmt/GetFirstArticleInspOrderList?${qs}`, '{}').then((res) => {
         this.loading = false
         if (res.status === 200) {
-          this.TotalCount = res.data.TotalCount
-          this.tableData = res.data.Collection || []
+          let list = Array.isArray(res.data) ? res.data : (res.data.Collection || [])
+          // 接口无排序：前端按创建时间倒序，全量展示
+          list = list.slice().sort((a, b) => {
+            const ta = a.CreatedAt ? new Date(a.CreatedAt).getTime() : 0
+            const tb = b.CreatedAt ? new Date(b.CreatedAt).getTime() : 0
+            if (tb !== ta) return tb - ta
+            return (b.InspOrderId || 0) - (a.InspOrderId || 0)
+          })
+          if (this.searchData.MfgOrderNo) {
+            const kw = String(this.searchData.MfgOrderNo).toLowerCase()
+            list = list.filter((r) => String(r.MfgOrderNo || '').toLowerCase().includes(kw))
+          }
+          this.TotalCount = list.length
+          this.tableData = list
         } else this.$message.error(this.resMessage(res))
       }).catch(() => { this.loading = false })
     },
+    handleCreate(index, row) {
+      this.isCreateFromWait = true
+      this.createOrderId = row.InspOrderId
+      this.SipList = []
+      this.sipDetail = null
+      this.stagedBatches = []
+      this.selectedItemIds = []
+      this.batchQty = 1
+      this.batchInspectMode = 'full'
+      this.loading = true
+      this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id: row.InspOrderId }).then((res) => {
+        this.loading = false
+        if (res.status !== 200) {
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const data = res.data || {}
+        this.step1Visible = true
+        this.$nextTick(() => {
+          this.addForm = {
+            InspOrderId: data.InspOrderId,
+            InspOrderNo: data.InspOrderNo,
+            InspOrderDate: data.InspOrderDate ? this.$moment(data.InspOrderDate).format('YYYY-MM-DD') : this.$moment().format('YYYY-MM-DD'),
+            SourceId: data.SourceId || '',
+            WorkOrderNo: data.SourceOrderNo || data.WorkOrderNo || '',
+            ErpMfgOrderNo: data.MfgOrderNo || '',
+            InventoryId: data.InventoryId || '',
+            InventoryCode: data.InventoryCode || '',
+            InventoryName: data.InventoryName || '',
+            BatchNo: data.BatchNo || '',
+            SipId: data.SipId || null,
+            SipName: data.SipName || '',
+            Qty: data.Qty || 0,
+            Memo: data.Memo || ''
+          }
+          if (this.addForm.InventoryId) this.getSipList()
+          if (this.addForm.SipId) this.onSipChange(this.addForm.SipId)
+        })
+      }).catch(() => { this.loading = false })
+    },
+    handleJudge(index, row) {
+      this.judgeOrderId = row.InspOrderId
+      this.judgeResult = null
+      if (!(this.InspOrderResultList || []).length) this.loadInspOrderResultList()
+      this.openEdit(row.InspOrderId, false, 'judge')
+    },
+    submitJudge() {
+      if (this.judgeResult == null || Number(this.judgeResult) === 0) {
+        this.$message.warning(this.$t('UI.请选择判定结果'))
+        return
+      }
+      this.judgeLoading = true
+      this.$http.get('/api/QualityMgmt/JudgeInspOrder', {
+        id: this.judgeOrderId || (this.formData && this.formData.InspOrderId),
+        userId: this.$store.state.UserId,
+        result: Number(this.judgeResult)
+      }).then((res) => {
+        this.judgeLoading = false
+        if (res.status === 200) {
+          this.$message.success(this.$t('UI.判定成功'))
+          this.editVisible = false
+          this.isJudgeMode = false
+          this.getData()
+        } else this.$message.error(this.resMessage(res))
+      }).catch(() => { this.judgeLoading = false })
+    },
+    handleUnJudge(index, row) {
+      const doc = this
+      doc.$confirm(doc.$t('UI.确定取消判定吗？'), doc.$t('UI.提示'), { type: 'warning' }).then(() => {
+        doc.$http.get('/api/QualityMgmt/UnJudgeInspOrder', { id: row.InspOrderId, userId: doc.$store.state.UserId }).then((res) => {
+          if (res.status === 200) { doc.$message.success(doc.$t('UI.取消判定成功')); doc.getData() }
+          else doc.$message.error(doc.resMessage(res))
+        })
+      }).catch(() => {})
+    },
+    // handlePrint(index, row) { },
     check(index, row) {
       const doc = this
       doc.$confirmCheckMsg(function () {
@@ -958,13 +1319,20 @@ export default {
         })
       })
     },
-    handleSizeChange(val) { this.searchData.PageSize = val; this.searchData.PageIndex = 1; this.getData() },
-    handleCurrentChange(val) { this.searchData.PageIndex = val; this.getData() }
   }
 }
 </script>
 
 <style scoped>
+.area-tabs :deep(.el-tabs__header) {
+  margin-bottom: 0;
+}
+.area-tabs :deep(.el-tabs__nav-wrap::after) {
+  height: 1px;
+}
+.item-check-toolbar {
+  margin-bottom: 6px;
+}
 .item-check-group {
   display: flex;
   flex-direction: column;
@@ -1034,13 +1402,43 @@ export default {
   margin-top: 10px;
   align-items: center;
 }
+.meta-label-col,
 .sn-spacer {
   flex-shrink: 0;
-  width: 28px;
+  width: 72px;
+}
+.meta-label-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0;
+  padding-top: 0;
+}
+.meta-label,
+.meta-val {
+  min-height: 22px;
+  line-height: 22px;
+  font-size: 13px;
+  color: #606266;
+  box-sizing: border-box;
+}
+.meta-label {
+  text-align: right;
+  padding-right: 4px;
+  white-space: nowrap;
+}
+.meta-val {
+  text-align: center;
+  word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+.meta-val-name {
+  font-weight: 600;
+  color: #303133;
 }
 .sn-badge {
   flex-shrink: 0;
-  width: 28px;
+  width: 72px;
   height: 28px;
   line-height: 26px;
   text-align: center;
@@ -1064,36 +1462,18 @@ export default {
 .col-header {
   text-align: center;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 .item-name {
   font-size: 14px;
   font-weight: 600;
   color: #303133;
   line-height: 1.4;
-  margin-bottom: 4px;
   word-break: break-all;
 }
-.spec-line {
-  display: grid;
-  grid-template-columns: 2.8em minmax(2.5em, auto);
-  justify-content: center;
-  align-items: baseline;
-  column-gap: 12px;
-  font-size: 14px;
-  line-height: 1.5;
-  color: #606266;
-}
-.spec-label {
-  text-align: right;
-  color: #606266;
-}
-.spec-val {
-  text-align: left;
-  color: #606266;
-  font-variant-numeric: tabular-nums;
-}
 .section-divider {
-  margin: 10px 0 0 38px;
+  margin: 10px 0 0 82px;
   border-top: 1px solid #dcdfe6;
 }
 .col-cell {
@@ -1145,5 +1525,23 @@ export default {
   text-align: center;
   color: #909399;
   padding: 40px 0;
+}
+
+.judge-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+.judge-result-label {
+  color: #606266;
+  font-size: 14px;
+  margin-right: 4px;
+}
+.judge-result-select {
+  width: 200px;
+  margin-right: 8px;
 }
 </style>

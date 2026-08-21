@@ -1,8 +1,9 @@
 <template>
   <Order
     :control-plan-stage="2000"
-    :title="$t('UI.IPQC过程检验')"
-    suffix="QCM.IPQCOrder."
+    :insp-type="1000"
+    :title="$t('UI.首件检')"
+    suffix="QCM.IPQCFirstOrder."
     :ui-table-code="UI_TABLE_CODE"
     :default-columns="DEFAULT_COLUMNS"
   />

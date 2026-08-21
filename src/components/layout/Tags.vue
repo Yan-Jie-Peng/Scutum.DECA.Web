@@ -35,11 +35,22 @@ export default {
     isActive(path) {
       return path === this.$route.path
     },
+    resolveCloseTarget(delItem, index) {
+      // 详情页优先回到父列表标签（若仍打开）
+      const parentPath = delItem.parentPath
+        || (this.$route.path === delItem.path && this.$route.meta && this.$route.meta.parentPath)
+        || ''
+      if (parentPath) {
+        const parentTag = this.tagsList.find((t) => t.path === parentPath)
+        if (parentTag) return parentTag
+      }
+      return this.tagsList[index] ? this.tagsList[index] : this.tagsList[index - 1]
+    },
     closeTags(index) {
       const delItem = this.tagsList.splice(index, 1)[0]
-      const item = this.tagsList[index] ? this.tagsList[index] : this.tagsList[index - 1]
+      const item = this.resolveCloseTarget(delItem, index)
       if (item) {
-        delItem.path === this.$route.path && this.$router.push(item.path)
+        delItem.path === this.$route.path && this.$router.push(item.fullPath || item.path)
       } else {
         this.tagsList = [{
           fullPath: "/home",
@@ -122,6 +133,7 @@ export default {
             fullPath: route.fullPath,
             path: route.path,
             name: route.matched[1] ? route.matched[1].components.default.name : "",
+            parentPath: (route.meta && route.meta.parentPath) || '',
           })
           this.$nextTick(() => {
             this.tryTrimOldTag()
@@ -173,8 +185,13 @@ export default {
       for (let i = 0, len = this.tagsList.length; i < len; i++) {
         const item = this.tagsList[i]
         if (item.path === this.$route.path) {
-          if (prePath) {
-            this.$router.push(prePath)
+          const targetPath = prePath
+            || item.parentPath
+            || (this.$route.meta && this.$route.meta.parentPath)
+            || ''
+          const parentExists = targetPath && this.tagsList.some((t, idx) => idx !== i && t.path === targetPath)
+          if (parentExists) {
+            this.$router.push(targetPath)
           } else if (i < len - 1) {
             this.$router.push(this.tagsList[i + 1].path)
           } else if (i > 0) {
