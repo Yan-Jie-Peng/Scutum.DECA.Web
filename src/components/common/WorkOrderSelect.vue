@@ -11,9 +11,10 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable clearable :placeholder="$t('UI.区域')" @change="onAreaChange">
+            <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable :clearable="!areaDisabled" :disabled="areaDisabled" :placeholder="$t('UI.区域')" @change="onAreaChange">
               <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
             </el-select>
+            <el-input v-if="filterItems.indexOf('MfgOrderNo')>-1" v-model="searchData.MfgOrderNo" :placeholder="$t('UI.ERP工单号')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
             <el-select v-if="filterItems.indexOf('WorkOrderType')>-1" v-model="searchData.WorkOrderType" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in WorkOrderTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
@@ -67,7 +68,13 @@ export default {
       visiblePop: false,
       searchData: {
         PageIndex: 1,
-        PageSize: 20
+        PageSize: 20,
+        AreaId: '',
+        MfgOrderNo: '',
+        WorkOrderType: '',
+        WorkOrderNo: '',
+        ProductCode: '',
+        ProductName: '',
       },
       tableData: [],
       WorkOrderTypeList: [],
@@ -105,10 +112,25 @@ export default {
         return ["WorkOrderType", "WorkOrderNo", "ProductCode", 'ProductName']
       },
       type: Array
-    }
+    },
+    defaultAreaId: {
+      default: null,
+    },
+    areaDisabled: {
+      default: false,
+      type: Boolean,
+    },
 
   },
   watch: {
+    defaultAreaId: {
+      immediate: true,
+      handler(val) {
+        if (val !== '' && val != null) {
+          this.searchData.AreaId = val
+        }
+      },
+    },
     'modelValue': {
       deep: true,
       handler: function (newv, oldV) {
@@ -199,6 +221,13 @@ export default {
           Operator: "Contains"
         });
       }
+      if (this.searchData.MfgOrderNo) {
+        filter.push({
+          FieldName: "MfgOrderNo",
+          FieldValues: [this.searchData.MfgOrderNo],
+          Operator: "Contains"
+        });
+      }
       if (this.searchData.WorkOrderNo) {
         filter.push({
           FieldName: "WorkOrderNo",
@@ -244,6 +273,21 @@ export default {
       });
     },
 
+    resetSearch() {
+      const pageSize = this.searchData.PageSize || 20
+      this.searchData = {
+        PageIndex: 1,
+        PageSize: pageSize,
+        AreaId: this.defaultAreaId != null && this.defaultAreaId !== '' ? this.defaultAreaId : '',
+        MfgOrderNo: '',
+        WorkOrderType: '',
+        WorkOrderNo: '',
+        ProductCode: '',
+        ProductName: '',
+      }
+      this.tableData = []
+      this.TotalCount = 0
+    },
     //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
