@@ -188,6 +188,15 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
       formatType: 'date',
       FormatString: 'yyyy-MM-dd HH:mm',
     }),
+    col({
+      ColumnCode: 'InspResult',
+      labelKey: 'UI.检测结果',
+      ColumnSn: nextSn(),
+      ColumnWidth: 8,
+      AlignMode: 2,
+      IsVisible: true,
+      cellType: 'inspOrderResult',
+    }),
   )
 
   if (!sourceVisible) {

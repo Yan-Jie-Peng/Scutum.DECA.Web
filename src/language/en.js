@@ -2348,6 +2348,7 @@ const en = {
     "判定时间": "Judgment Time",
     "样本数量必须大于0": "Sample quantity must be greater than 0",
     "所选项目类型必须相同": "Selected items must be of the same item type",
+    "检测结果": "Inspection Result",
     "字符型": "Text",
     "SIP版本": "SIP Version",
     "抽样间隔": "Sampling Interval",

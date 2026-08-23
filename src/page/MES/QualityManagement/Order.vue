@@ -49,6 +49,7 @@
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
                 <div v-if="col.cellType === 'inspOrderStatus'" :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getInspOrderStatusText(row.InspOrderStatus) }}</div>
+                <span v-else-if="col.cellType === 'inspOrderResult'" :class="getInspOrderResultClass(row.InspResult)">{{ getInspOrderResultText(row.InspResult) }}</span>
                 <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
               </template>
             </el-table-column>
@@ -69,6 +70,11 @@
             <el-table-column prop="BatchNo" :label="$t('UI.样件编号')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="InspResult" :label="$t('UI.检测结果')" width="90" align="center">
+              <template #default="{row}">
+                <span :class="getInspOrderResultClass(row.InspResult)">{{ getInspOrderResultText(row.InspResult) }}</span>
+              </template>
+            </el-table-column>
           </template>
           <el-table-column :label="$t('UI.操作')" width="80" fixed="right" align="center" header-align="center">
             <template #default="{row,$index}">
@@ -97,7 +103,7 @@
     </div>
 
     <!-- 新增 Step1 -->
-    <el-dialog class="dialog-mini" :title="isCreateFromWait ? $t('UI.创建') : $t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini insp-order-step-dialog" :title="isCreateFromWait ? $t('UI.创建') : $t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false" top="5vh">
       <el-form ref="step1Form" :model="addForm" label-width="110px" :rules="step1Rules">
         <el-form-item :label="$t('UI.单据号')" prop="InspOrderNo">
           <el-input v-model="addForm.InspOrderNo" disabled :placeholder="$t('UI.输入文本')"></el-input>
@@ -160,14 +166,14 @@
     </el-dialog>
 
     <!-- 新增 Step2 -->
-    <el-dialog class="dialog-small" :title="$t('UI.质检明细')" v-model="step2Visible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small insp-order-step-dialog" :title="$t('UI.质检明细')" v-model="step2Visible" :close-on-click-modal="false" top="5vh">
       <el-form label-width="110px">
         <el-form-item :label="$t('UI.选择项目')">
           <el-table
             v-if="remainingSipItems.length"
             ref="itemSelectTable"
             :data="remainingSipItems"
-            max-height="220"
+            max-height="600"
             border
             size="small"
             class="item-select-table"
@@ -637,6 +643,16 @@ export default {
       const item = (this.InspOrderStatusList || []).find((a) => a.RawValue == status)
       return item ? item.DisplayName : ''
     },
+    getInspOrderResultText(result) {
+      const item = (this.InspOrderResultList || []).find((a) => a.RawValue == result)
+      return item ? item.DisplayName : ''
+    },
+    getInspOrderResultClass(result) {
+      const val = Number(result)
+      if (val === 1) return 'insp-result-ok'
+      if (val === -1) return 'insp-result-ng'
+      return ''
+    },
     isStatusFilterActive(status) {
       return String(this.CheckListList[0] || '') === String(status)
     },
@@ -712,7 +728,7 @@ export default {
       })
     },
     loadValueTypeList() {
-      this.$http.post('/api/SystemMgmt/GetValueTypeList', JSON.stringify({})).then((res) => {
+      this.$http.post('/api/QualityMgmt/GetInspValueTypeList').then((res) => {
         if (res.status === 200) this.ValueTypeList = res.data || []
       })
     },
@@ -1233,6 +1249,7 @@ export default {
           this.$message.success(this.$t('UI.保存成功'))
           this.formData.QualifiedQty = payload.QualifiedQty
           this.snapshotDetails = JSON.parse(JSON.stringify(this.formData.InspOrderDetail || []))
+          this.editVisible = false
           this.getData()
         } else this.$message.error(this.resMessage(res))
       }).catch(() => { this.edit_loading = false })
@@ -1467,6 +1484,12 @@ export default {
 }
 .item-select-table {
   width: 100%;
+}
+.insp-result-ok {
+  color: #67c23a;
+}
+.insp-result-ng {
+  color: #f56c6c;
 }
 .item-check-group {
   display: flex;
