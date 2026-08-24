@@ -5,6 +5,10 @@
         <template #title>
           <div v-if="InspOrderStatusList.length" class="view-switch" style="margin-left:12px;">
             <div
+              :class="['view-switch__item', { 'is-active': isStatusFilterActive(STATUS_FILTER_ALL) }]"
+              @click="toggleStatusFilter(STATUS_FILTER_ALL)"
+            >{{ $t('UI.全部') }}</div>
+            <div
               v-for="item in InspOrderStatusList"
               :key="item.RawValue"
               :class="['view-switch__item', { 'is-active': isStatusFilterActive(item.RawValue) }]"
@@ -349,6 +353,7 @@ const STAGE_IPQC = 2000
 const STAGE_FQC = 3000
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
+const STATUS_FILTER_ALL = 'all'
 
 export default {
   name: 'InspOrderPage',
@@ -383,7 +388,7 @@ export default {
       },
       tableData: [],
       TotalCount: 0,
-      CheckListList: [],
+      CheckListList: [STATUS_FILTER_ALL],
       InspOrderStatusList: [],
       AreaList: [],
       activeAreaTab: '',
@@ -440,6 +445,9 @@ export default {
     }
   },
   computed: {
+    STATUS_FILTER_ALL() {
+      return STATUS_FILTER_ALL
+    },
     enableColumnSetting() {
       return !!this.uiTableCode && (this.defaultColumns || []).length > 0
     },
@@ -656,6 +664,9 @@ export default {
     isStatusFilterActive(status) {
       return String(this.CheckListList[0] || '') === String(status)
     },
+    isStatusFilterAll() {
+      return this.isStatusFilterActive(STATUS_FILTER_ALL)
+    },
     toggleStatusFilter(status) {
       const key = String(status)
       if (String(this.CheckListList[0] || '') === key) return
@@ -786,8 +797,8 @@ export default {
       return this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({})).then((res) => {
         if (res.status === 200) {
           this.InspOrderStatusList = res.data || []
-          if (!this.CheckListList.length && this.InspOrderStatusList.length) {
-            this.CheckListList = [String(this.InspOrderStatusList[0].RawValue)]
+          if (!this.CheckListList.length) {
+            this.CheckListList = [STATUS_FILTER_ALL]
           }
         }
       })
@@ -1317,6 +1328,47 @@ export default {
       this.tableData = []
       this.TotalCount = 0
     },
+    buildFirstArticleQueryParams(orderStatus) {
+      const params = {
+        startDate: this.searchData.DataRange[0],
+        endDate: this.searchData.DataRange[1],
+        orderStatus: Number(orderStatus),
+        inspOrderNo: this.searchData.InspOrderNo || undefined,
+        mfgOrderNo: this.searchData.MfgOrderNo || undefined,
+        inventoryId: this.searchData.InventoryId || undefined,
+        batchNo: this.searchData.BatchNo || undefined
+      }
+      if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
+      return params
+    },
+    buildFirstArticleQueryString(params) {
+      return Object.keys(params)
+        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+        .join('&')
+    },
+    normalizeFirstArticleList(list) {
+      let normalized = (list || []).slice().sort((a, b) => {
+        const ta = a.CreatedAt ? new Date(a.CreatedAt).getTime() : 0
+        const tb = b.CreatedAt ? new Date(b.CreatedAt).getTime() : 0
+        if (tb !== ta) return tb - ta
+        return (b.InspOrderId || 0) - (a.InspOrderId || 0)
+      })
+      if (this.searchData.MfgOrderNo) {
+        const kw = String(this.searchData.MfgOrderNo).toLowerCase()
+        normalized = normalized.filter((r) => String(r.MfgOrderNo || '').toLowerCase().includes(kw))
+      }
+      return normalized
+    },
+    fetchFirstArticleList(orderStatus) {
+      const qs = this.buildFirstArticleQueryString(this.buildFirstArticleQueryParams(orderStatus))
+      return this.$http.post(`/api/QualityMgmt/GetFirstArticleInspOrderList?${qs}`, '{}').then((res) => {
+        if (res.status === 200) {
+          return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
+        }
+        return Promise.reject(res)
+      })
+    },
     getFirstArticleData() {
       if (!this.CheckListList.length) {
         this.tableData = []
@@ -1329,40 +1381,45 @@ export default {
         this.$message.warning(this.$t('UI.请选择日期'))
         return
       }
-      const params = {
-        startDate: this.searchData.DataRange[0],
-        endDate: this.searchData.DataRange[1],
-        orderStatus: Number(this.CheckListList[0]),
-        inspOrderNo: this.searchData.InspOrderNo || undefined,
-        mfgOrderNo: this.searchData.MfgOrderNo || undefined,
-        inventoryId: this.searchData.InventoryId || undefined,
-        batchNo: this.searchData.BatchNo || undefined
-      }
-      if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
-      const qs = Object.keys(params)
-        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
-        .join('&')
       this.loading = true
-      this.$http.post(`/api/QualityMgmt/GetFirstArticleInspOrderList?${qs}`, '{}').then((res) => {
-        this.loading = false
-        if (res.status === 200) {
-          let list = Array.isArray(res.data) ? res.data : (res.data.Collection || [])
-          // 接口无排序：前端按创建时间倒序，全量展示
-          list = list.slice().sort((a, b) => {
-            const ta = a.CreatedAt ? new Date(a.CreatedAt).getTime() : 0
-            const tb = b.CreatedAt ? new Date(b.CreatedAt).getTime() : 0
-            if (tb !== ta) return tb - ta
-            return (b.InspOrderId || 0) - (a.InspOrderId || 0)
+      if (this.isStatusFilterAll()) {
+        const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.RawValue))
+        if (!statuses.length) {
+          this.loading = false
+          this.tableData = []
+          this.TotalCount = 0
+          return
+        }
+        Promise.all(statuses.map((status) => this.fetchFirstArticleList(status)))
+          .then((groups) => {
+            const merged = []
+            const seen = new Set()
+            groups.flat().forEach((row) => {
+              const id = row.InspOrderId
+              if (id != null && seen.has(id)) return
+              if (id != null) seen.add(id)
+              merged.push(row)
+            })
+            const list = this.normalizeFirstArticleList(merged)
+            this.TotalCount = list.length
+            this.tableData = list
           })
-          if (this.searchData.MfgOrderNo) {
-            const kw = String(this.searchData.MfgOrderNo).toLowerCase()
-            list = list.filter((r) => String(r.MfgOrderNo || '').toLowerCase().includes(kw))
-          }
-          this.TotalCount = list.length
-          this.tableData = list
-        } else this.$message.error(this.resMessage(res))
-      }).catch(() => { this.loading = false })
+          .catch((res) => {
+            if (res) this.$message.error(this.resMessage(res))
+          })
+          .finally(() => { this.loading = false })
+        return
+      }
+      this.fetchFirstArticleList(this.CheckListList[0])
+        .then((list) => {
+          const normalized = this.normalizeFirstArticleList(list)
+          this.TotalCount = normalized.length
+          this.tableData = normalized
+        })
+        .catch((res) => {
+          if (res) this.$message.error(this.resMessage(res))
+        })
+        .finally(() => { this.loading = false })
     },
     handleCreate(index, row) {
       this.isCreateFromWait = true
