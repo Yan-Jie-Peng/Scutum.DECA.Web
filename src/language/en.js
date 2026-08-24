@@ -1397,7 +1397,7 @@ const en = {
     "等待中": "Waiting",
     "已下达": "Ready",
     "发行": "Released",
-    "备料": "Prepared",
+    "备料": "Material Prep",
     "发料": "Issued",
     "下达": "Dispatched",
     "进行": "Running",

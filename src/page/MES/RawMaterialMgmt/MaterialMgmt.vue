@@ -28,7 +28,33 @@
             <template #default="{ row }">
               <div class="expand-panel" v-if="expandState.mfgOrderId === row.MfgOrderId">
                 <el-tabs v-model="expandState.activeTab" @tab-change="onDetailTabChange">
-                  <el-tab-pane :label="$t('UI.叫料')" name="call" />
+                  <el-tab-pane :label="$t('UI.备料')" name="call">
+                    <div class="detail-toolbar">
+                      <el-button class="add-action-btn" @click="handleAddCall(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+                    </div>
+                    <el-table :data="detailData.call.list" border size="small" v-loading="detailData.call.loading" max-height="320">
+                      <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
+                      <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
+                      <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
+                      <el-table-column prop="RequestQty" :label="$t('UI.数量')" width="80" />
+                      <el-table-column prop="RequestByUserName" :label="$t('UI.操作人')" width="100" />
+                      <el-table-column prop="RequestAt" :label="$t('UI.操作时间')" width="180">
+                        <template #default="{row: item}">{{ formatDateTime(item.RequestAt) }}</template>
+                      </el-table-column>
+                      <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
+                      <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
+                        <template #default="{row: item, $index}">
+                          <div class="table-set-btn">
+                            <el-button text class="table-btn" @click="handleEditCall($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                            <el-button text class="table-del table-btn" @click="deleteCall($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                          </div>
+                        </template>
+                      </el-table-column>
+                    </el-table>
+                    <div class="pagination detail-pagination">
+                      <el-pagination small @size-change="(v) => onDetailSizeChange('call', v)" @current-change="(v) => onDetailPageChange('call', v)" :current-page="detailData.call.pageIndex" :page-sizes="[10, 20, 50]" :page-size="detailData.call.pageSize" layout="total, sizes, prev, pager, next" :total="detailData.call.total" />
+                    </div>
+                  </el-tab-pane>
                   <el-tab-pane :label="$t('UI.收料')" name="receive">
                     <div class="detail-toolbar">
                       <el-button class="add-action-btn" @click="handleAddReceive(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
@@ -159,6 +185,45 @@
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount" />
       </div>
     </div>
+
+    <!-- 备料 -->
+    <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="callDialogName" v-model="callVisible" :close-on-click-modal="false">
+      <el-form ref="callForm" :model="callFormData" label-width="100px" :rules="callRules">
+        <el-row>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.制造订单')">
+              <el-input :model-value="currentOrder.MfgOrderNo" disabled />
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.物料') + ':'" prop="InventoryId">
+              <inventory-select v-model="callFormData.InventoryId" :name="callFormData.InventoryName" :placeholder="$t('UI.请选择')"></inventory-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.批次号') + ':'" prop="BatchNo">
+              <el-input v-model="callFormData.BatchNo" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.数量') + ':'" prop="RequestQty">
+              <el-input-number :min="0" :controls="false" v-model="callFormData.RequestQty" :placeholder="$t('UI.输入数字')"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注') + ':'">
+              <el-input type="textarea" autosize v-model="callFormData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveCall" :loading="call_loading" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button @click="callVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
 
     <!-- 收料 -->
     <el-dialog class="dialog-mini" draggable :append-to-body="true" :title="receiveDialogName" v-model="receiveVisible" :close-on-click-modal="false">
@@ -335,27 +400,36 @@ export default {
       expandRowKeys: [],
       expandState: {
         mfgOrderId: null,
-        activeTab: 'receive',
+        activeTab: 'call',
       },
       detailData: {
+        call: { list: [], total: 0, pageIndex: 1, pageSize: 20, loading: false },
         receive: { list: [], total: 0, pageIndex: 1, pageSize: 20, loading: false },
         consume: { list: [], total: 0, pageIndex: 1, pageSize: 20, loading: false },
         return: { list: [], total: 0, pageIndex: 1, pageSize: 20, loading: false },
       },
       currentOrder: {},
       ConsumptionModeList: [],
+      callVisible: false,
       receiveVisible: false,
       consumeVisible: false,
       returnVisible: false,
+      call_loading: false,
       receive_loading: false,
       consume_loading: false,
       return_loading: false,
+      callDialogName: this.$t('UI.备料'),
       receiveDialogName: this.$t('UI.收料'),
       consumeDialogName: this.$t('UI.耗料'),
       returnDialogName: this.$t('UI.退料'),
+      callFormData: {},
       receiveFormData: {},
       consumeFormData: {},
       returnFormData: {},
+      callRules: {
+        InventoryId: [{ required: true, message: this.$t('UI.请选择物料'), trigger: 'change' }],
+        RequestQty: [{ required: true, message: this.$t('UI.请填写数量'), trigger: 'change' }],
+      },
       receiveRules: {
         InventoryId: [{ required: true, message: this.$t('UI.请选择物料'), trigger: 'change' }],
         BatchNo: [{ required: true, message: this.$t('UI.请输入批次号'), trigger: 'change' }],
@@ -554,17 +628,18 @@ export default {
       this.expandRowKeys = [row.MfgOrderId];
       this.expandState.mfgOrderId = row.MfgOrderId;
       this.expandState.activeTab = 'call';
+      this.loadDetailTab('call');
     },
     onDetailTabChange(tabName) {
-      if (tabName === 'call') return;
       this.loadDetailTab(tabName);
     },
     loadDetailTab(tabName) {
-      if (!this.expandState.mfgOrderId || tabName === 'call') return;
+      if (!this.expandState.mfgOrderId) return;
       const cfg = this.detailData[tabName];
       if (!cfg) return;
       cfg.loading = true;
       const apiMap = {
+        call: '/api/RawMaterialMgmt/GetMaterialRequirementList',
         receive: '/api/RawMaterialMgmt/GetMaterialReciveList',
         consume: '/api/RawMaterialMgmt/GetMaterialConsumptionList',
         return: '/api/RawMaterialMgmt/GetMaterialReturnList',
@@ -600,7 +675,7 @@ export default {
       this.loadDetailTab(tabName);
     },
     reloadCurrentDetailTab() {
-      if (this.expandState.activeTab && this.expandState.activeTab !== 'call') {
+      if (this.expandState.activeTab) {
         this.loadDetailTab(this.expandState.activeTab);
       }
     },
@@ -609,6 +684,69 @@ export default {
         MfgOrderId: row.MfgOrderId,
         MfgOrderNo: row.MfgOrderNo,
       };
+    },
+    handleAddCall(row) {
+      this.setCurrentOrder(row);
+      this.call_loading = false;
+      this.callDialogName = this.$t('UI.备料');
+      this.callVisible = true;
+      this.$nextTick(() => {
+        this.callFormData = {
+          MfgOrderId: row.MfgOrderId,
+          MfgOrderNo: row.MfgOrderNo,
+        };
+        this.$refs.callForm && this.$refs.callForm.resetFields();
+        this.callFormData.MfgOrderId = row.MfgOrderId;
+        this.callFormData.MfgOrderNo = row.MfgOrderNo;
+      });
+    },
+    handleEditCall(index, row) {
+      this.call_loading = false;
+      this.callDialogName = this.$t('UI.编辑');
+      this.currentOrder = { MfgOrderId: row.MfgOrderId, MfgOrderNo: row.MfgOrderNo };
+      this.$http.get('/api/RawMaterialMgmt/GetMaterialRequirementById', { id: row.Id }).then(res => {
+        if (res.status == 200) {
+          this.callFormData = res.data;
+          this.callVisible = true;
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
+    saveCall() {
+      this.$refs.callForm.validate(valid => {
+        if (!valid || this.call_loading) return;
+        this.call_loading = true;
+        this.callFormData.RequestByUserID = this.$store.state.UserId;
+        this.callFormData.RequestAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
+        const url = !this.callFormData.Id
+          ? '/api/RawMaterialMgmt/CreateMaterialRequirement'
+          : '/api/RawMaterialMgmt/UpdateMaterialRequirement';
+        this.$http.post(url, JSON.stringify(this.callFormData)).then(res => {
+          this.call_loading = false;
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.保存成功'));
+            this.callVisible = false;
+            this.reloadCurrentDetailTab();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        }).catch(() => {
+          this.call_loading = false;
+        });
+      });
+    },
+    deleteCall(index, row) {
+      this.$confirmMsg(() => {
+        this.$http.get('/api/RawMaterialMgmt/DeleteMaterialRequirementById', { id: row.Id }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.删除成功'));
+            this.reloadCurrentDetailTab();
+          } else {
+            this.$message.error(this.resMessage(res));
+          }
+        });
+      });
     },
     handleAddReceive(row) {
       this.setCurrentOrder(row);
