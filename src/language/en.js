@@ -2315,7 +2315,7 @@ const en = {
     "检验规程详情": "Inspection Spec Detail",
     "规程明细": "Spec Details",
     "启用过程控制": "Enable Process Control",
-    "是否风险": "Risk Item",
+    "是否必检": "Required Inspection",
     "非必检": "Optional",
     "图纸版本": "Drawing Version",
     "请填写上下限": "Please fill LSL and USL",

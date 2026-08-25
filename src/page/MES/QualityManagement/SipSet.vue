@@ -161,7 +161,7 @@
                   </el-col>
                   <el-col :span="5">
                     <div class="cp-item-field cp-item-field-switch">
-                      <span class="label">{{ $t('UI.是否风险') }}：</span>
+                      <span class="label">{{ $t('UI.是否必检') }}：</span>
                       <el-switch :disabled="!canEdit" v-model="item.IsKey"></el-switch>
                     </div>
                   </el-col>
@@ -484,7 +484,7 @@
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item :label="$t('UI.是否风险')">
+                <el-form-item :label="$t('UI.是否必检')">
                   <el-switch :disabled="!canEdit" v-model="itemFormData.IsKey"></el-switch>
                 </el-form-item>
               </el-col>
