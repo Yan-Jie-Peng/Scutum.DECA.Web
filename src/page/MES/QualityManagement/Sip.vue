@@ -15,7 +15,17 @@
             <inventory-select v-model="searchData.InventoryId" v-model:keyword="searchData.InventoryCode" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
           </div>
           <div class="t-search-out1">
-            <el-input v-model="searchData.SipName" :placeholder="$t('UI.SIP名称')" clearable />
+            <el-select v-model="searchData.SipType" :placeholder="$t('UI.SIP类型')" clearable filterable style="width:100%">
+              <el-option v-for="item in SipTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <el-select v-model="searchData.InspType" :placeholder="$t('UI.检验类型')" clearable filterable style="width:100%">
+              <el-option v-for="item in InspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+            </el-select>
+          </div>
+          <div class="t-search-out1">
+            <UserSelect v-model="searchData.DesignedBy" :name="searchData.DesignedByName" :placeholder="$t('UI.创建人')" @change="onDesignedByChange"></UserSelect>
           </div>
         </template>
         <template #actions>
@@ -123,7 +133,10 @@ export default {
         QuickKeyword: "",
         InventoryId: "",
         InventoryCode: "",
-        SipName: "",
+        SipType: "",
+        InspType: "",
+        DesignedBy: "",
+        DesignedByName: "",
         PageIndex: 1,
         PageSize: 20
       },
@@ -372,14 +385,29 @@ export default {
     handleQuickBlurSearch() {
       this.searchData.InventoryId = "";
       this.searchData.InventoryCode = "";
-      this.searchData.SipName = "";
+      this.searchData.SipType = "";
+      this.searchData.InspType = "";
+      this.searchData.DesignedBy = "";
+      this.searchData.DesignedByName = "";
       this.refreshSearch();
     },
     resetSearch() {
       this.searchData.InventoryId = "";
       this.searchData.InventoryCode = "";
-      this.searchData.SipName = "";
+      this.searchData.SipType = "";
+      this.searchData.InspType = "";
+      this.searchData.DesignedBy = "";
+      this.searchData.DesignedByName = "";
       this.refreshSearch();
+    },
+    onDesignedByChange(row) {
+      if (row && row.UserId) {
+        this.searchData.DesignedBy = row.UserId;
+        this.searchData.DesignedByName = row.UserName || "";
+      } else {
+        this.searchData.DesignedBy = "";
+        this.searchData.DesignedByName = "";
+      }
     },
     getData() {
       const sortFilter = {
@@ -406,11 +434,25 @@ export default {
           Operator: "Contains"
         });
       }
-      if (this.searchData.SipName) {
+      if (this.searchData.SipType) {
         filters.push({
-          FieldName: "SipName",
-          FieldValues: [this.searchData.SipName],
-          Operator: "Contains"
+          FieldName: "SipType",
+          FieldValues: [this.searchData.SipType],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.InspType) {
+        filters.push({
+          FieldName: "InspType",
+          FieldValues: [this.searchData.InspType],
+          Operator: "Equals"
+        });
+      }
+      if (this.searchData.DesignedBy) {
+        filters.push({
+          FieldName: "DesignedBy",
+          FieldValues: [this.searchData.DesignedBy],
+          Operator: "Equals"
         });
       }
       if (this.CheckListList.length > 0) {

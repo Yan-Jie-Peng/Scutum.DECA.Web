@@ -92,7 +92,7 @@ export function buildInspOrderColumns({ sourceVisible = false } = {}) {
     }),
     col({
       ColumnCode: 'BatchNo',
-      labelKey: 'UI.样件编号',
+      labelKey: 'UI.批次',
       ColumnSn: nextSn(),
       ColumnWidth: 10,
       IsVisible: true,
