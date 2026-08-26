@@ -4,6 +4,9 @@
       <SearchToolbar :title="$t('UI.原料管理')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
+            <inventory-select v-model="searchData.ProductId" v-model:keyword="searchData.ProductCode" :placeholder="$t('UI.产品')"></inventory-select>
+          </div>
+          <div class="t-search-out1">
             <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
           </div>
           <div class="t-search-out1">
@@ -31,34 +34,41 @@
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
                       <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
                       <el-table-column prop="RequestQty" :label="$t('UI.数量')" width="80" />
+                      <el-table-column prop="InventoryUnitName" :label="$t('UI.单位')" width="70" />
                       <el-table-column prop="RequestByUserName" :label="$t('UI.操作人')" width="100" />
                       <el-table-column prop="RequestAt" :label="$t('UI.操作时间')" width="180">
                         <template #default="{row: item}">{{ formatDateTime(item.RequestAt) }}</template>
                       </el-table-column>
                       <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
-                      <!-- <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
+                      <el-table-column :label="$t('UI.是否收料')" width="90" align="center">
+                        <template #default="{ row: item }">
+                          <el-tag :type="item.IsRecived ? 'success' : 'info'" disable-transitions>{{ item.IsRecived ? $t('UI.是') : $t('UI.否') }}</el-tag>
+                        </template>
+                      </el-table-column>
+                      <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
                           <div class="table-set-btn">
                             <el-button text class="table-btn" @click="handleEditCall($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                            <el-button text class="table-del table-btn" @click="deleteCall($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+                            <!-- <el-button text class="table-del table-btn" @click="deleteCall($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button> -->
                           </div>
                         </template>
-                      </el-table-column> -->
+                      </el-table-column>
                     </el-table>
                     <div class="pagination detail-pagination">
                       <el-pagination small @size-change="(v) => onDetailSizeChange('call', v)" @current-change="(v) => onDetailPageChange('call', v)" :current-page="detailData.call.pageIndex" :page-sizes="[10, 20, 50]" :page-size="detailData.call.pageSize" layout="total, sizes, prev, pager, next" :total="detailData.call.total" />
                     </div>
                   </el-tab-pane>
                   <el-tab-pane :label="$t('UI.收料')" name="receive">
-                    <div class="detail-toolbar">
+                    <!-- <div class="detail-toolbar">
                       <el-button class="add-action-btn" @click="handleAddReceive(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-                    </div>
+                    </div> -->
                     <el-table :data="detailData.receive.list" border size="small" v-loading="detailData.receive.loading" max-height="320">
 
                       <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
                       <el-table-column prop="BatchNo" :label="$t('UI.批次号')" show-overflow-tooltip />
                       <el-table-column prop="ReceivedQty" :label="$t('UI.数量')" width="80" />
+                      <el-table-column prop="InventoryUnitName" :label="$t('UI.单位')" width="70" />
                       <el-table-column prop="ReceivedByUserName" :label="$t('UI.操作人')" width="100" />
                       <el-table-column prop="ReceivedAt" :label="$t('UI.操作时间')" width="180">
                         <template #default="{row: item}">{{ formatDateTime(item.ReceivedAt) }}</template>
@@ -67,7 +77,7 @@
                       <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
                           <div class="table-set-btn">
-                            <el-button text class="table-btn" @click="handleEditReceive($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                            <!-- <el-button text class="table-btn" @click="handleEditReceive($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button> -->
                             <el-button text class="table-del table-btn" @click="deleteReceive($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                           </div>
                         </template>
@@ -191,22 +201,27 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.物料') + ':'" prop="InventoryId">
-              <inventory-select v-model="callFormData.InventoryId" :name="callFormData.InventoryName" :placeholder="$t('UI.请选择')"></inventory-select>
+              <inventory-select v-model="callFormData.InventoryId" :name="callFormData.InventoryName" :disabled="isCallEdit" :placeholder="$t('UI.请选择')"></inventory-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.批次号') + ':'" prop="BatchNo">
-              <el-input v-model="callFormData.BatchNo" :placeholder="$t('UI.输入文本')"></el-input>
+              <el-input v-model="callFormData.BatchNo" :disabled="isCallEdit" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.数量') + ':'" prop="RequestQty">
-              <el-input-number :min="0" :controls="false" v-model="callFormData.RequestQty" :placeholder="$t('UI.输入数字')"></el-input-number>
+              <el-input-number :min="0" :controls="false" :disabled="isCallEdit" v-model="callFormData.RequestQty" :placeholder="$t('UI.输入数字')"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
-              <el-input type="textarea" autosize v-model="callFormData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
+              <el-input type="textarea" autosize :disabled="isCallEdit" v-model="callFormData.Memo" :placeholder="$t('UI.输入备注')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col v-if="isCallEdit" :span="24">
+            <el-form-item :label="$t('UI.是否收料') + ':'">
+              <el-switch v-model="callFormData.IsRecived"></el-switch>
             </el-form-item>
           </el-col>
         </el-row>
@@ -385,6 +400,8 @@ export default {
       TotalCount: 0,
       searchData: {
         QuickKeyword: '',
+        ProductId: '',
+        ProductCode: '',
         MfgOrderNo: '',
         DataRangeList: [],
         PageIndex: 1,
@@ -445,6 +462,9 @@ export default {
     tableHeight() {
       const offset = this.AreaList.length > 0 ? 54 : 0;
       return this.$store.state.maxTableHeight - offset;
+    },
+    isCallEdit() {
+      return !!this.callFormData.Id;
     },
   },
   async mounted() {
@@ -556,6 +576,8 @@ export default {
       this.refreshSearch();
     },
     resetSearch() {
+      this.searchData.ProductId = '';
+      this.searchData.ProductCode = '';
       this.searchData.MfgOrderNo = '';
       this.searchData.DataRangeList = [];
       this.refreshSearch();
@@ -578,6 +600,11 @@ export default {
       } else {
         if (this.searchData.MfgOrderNo) {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [this.searchData.MfgOrderNo], Operator: 'Contains' });
+        }
+        if (this.searchData.ProductId) {
+          filters.push({ FieldName: 'ProductId', FieldValues: [this.searchData.ProductId], Operator: 'Equals' });
+        } else if (this.searchData.ProductCode) {
+          filters.push({ FieldName: 'ProductCode', FieldValues: [this.searchData.ProductCode], Operator: 'Contains' });
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format('YYYY-MM-DD')], Operator: 'IsGreaterThanOrEqaulTo' });
@@ -706,8 +733,10 @@ export default {
       this.$refs.callForm.validate(valid => {
         if (!valid || this.call_loading) return;
         this.call_loading = true;
-        this.callFormData.RequestByUserID = this.$store.state.UserId;
-        this.callFormData.RequestAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
+        if (!this.callFormData.Id) {
+          this.callFormData.RequestByUserID = this.$store.state.UserId;
+          this.callFormData.RequestAt = this.$moment().format('YYYY-MM-DD HH:mm:ss');
+        }
         const url = !this.callFormData.Id
           ? '/api/RawMaterialMgmt/CreateMaterialRequirement'
           : '/api/RawMaterialMgmt/UpdateMaterialRequirement';

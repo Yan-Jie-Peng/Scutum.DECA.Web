@@ -3208,6 +3208,7 @@ const en = {
     "原料管理": "Raw material management",
     "叫料": "Material call",
     "收料": "Receipt",
+    "是否收料": "Received",
     "收料记录": "Line Material Receipt",
     "物料耗料": "Production Consumption",
     "生产耗料": "Production Consumption",
