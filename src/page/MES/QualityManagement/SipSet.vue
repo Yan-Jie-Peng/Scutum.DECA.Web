@@ -109,7 +109,12 @@
                 ></el-input-number>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :span="6">
+              <el-form-item :label="$t('UI.图纸版本')">
+                <el-input v-model="formData.DrawingVersion" :disabled="!canEdit" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
+              </el-form-item>
+            </el-col>
+            <el-col :span="6">
               <el-form-item :label="$t('UI.备注')">
                 <el-input v-model="formData.Memo" :disabled="!canEdit" maxlength="500" :placeholder="$t('UI.输入备注')"></el-input>
               </el-form-item>
@@ -152,6 +157,12 @@
                     <div class="cp-item-field cp-item-field-switch">
                       <span class="label">{{ $t('UI.启用过程控制') }}：</span>
                       <el-switch :disabled="!canEdit" v-model="item.IsSpcItem"></el-switch>
+                    </div>
+                  </el-col>
+                  <el-col :span="5">
+                    <div class="cp-item-field cp-item-field-switch">
+                      <span class="label">{{ $t('UI.是否必检') }}：</span>
+                      <el-switch :disabled="!canEdit" v-model="item.IsKey"></el-switch>
                     </div>
                   </el-col>
                 </el-row>
@@ -466,6 +477,20 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-row :gutter="10">
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.启用过程控制')">
+                  <el-switch :disabled="!canEdit" v-model="itemFormData.IsSpcItem"></el-switch>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.是否必检')">
+                  <el-switch :disabled="!canEdit" v-model="itemFormData.IsKey"></el-switch>
+                </el-form-item>
+              </el-col>
+            </el-row>
+          </el-col>
+          <el-col :span="24">
             <el-form-item :label="$t('UI.备注')">
               <el-input :disabled="!canEdit" v-model="itemFormData.Memo" maxlength="500" :placeholder="$t('UI.输入备注')"></el-input>
             </el-form-item>
@@ -538,6 +563,7 @@ export default {
         AqlValue: 0,
         SamplingInterval: null,
         SipStatus: "100",
+        DrawingVersion: "",
         Memo: "",
         SipInspItem: []
       },
@@ -688,6 +714,7 @@ export default {
         AqlValue: 0,
         SamplingInterval: null,
         SipStatus: "100",
+        DrawingVersion: "",
         Memo: "",
         SipInspItem: []
       };
@@ -1043,7 +1070,8 @@ export default {
         AcceptPoint: null,
         RejectPoint: null,
         Memo: "",
-        IsSpcItem: false
+        IsSpcItem: false,
+        IsKey: true
       };
       if (valueType) {
         this.clearIrrelevantValueFields(this.itemFormData);
@@ -1096,13 +1124,12 @@ export default {
         delete payload.InspItemSn;
         if (!this.formData.SipInspItem) this.formData.SipInspItem = [];
         if (this.itemEditIndex >= 0) {
-          const old = this.formData.SipInspItem[this.itemEditIndex];
-          payload.IsSpcItem = old ? !!old.IsSpcItem : !!payload.IsSpcItem;
           this.formData.SipInspItem.splice(this.itemEditIndex, 1, this.ensureItemRowKey(payload));
         } else {
           delete payload.SipInspItemId;
           delete payload.InspItemId;
-          payload.IsSpcItem = false;
+          payload.IsSpcItem = !!payload.IsSpcItem;
+          payload.IsKey = payload.IsKey !== false && payload.IsKey !== 0 && payload.IsKey !== "0";
           this.formData.SipInspItem.push(this.ensureItemRowKey(payload));
         }
         this.syncSipItemSn();
@@ -1181,6 +1208,8 @@ export default {
         if (item.RejectPoint == null) item.RejectPoint = 0;
         if (item.IsSpcItem == null) item.IsSpcItem = false;
         else item.IsSpcItem = item.IsSpcItem === true || item.IsSpcItem === 1 || item.IsSpcItem === "1";
+        if (item.IsKey == null) item.IsKey = true;
+        else item.IsKey = item.IsKey === true || item.IsKey === 1 || item.IsKey === "1";
         this.ensureItemRowKey(item);
         if (this.isBooleanType(item.ValueType)) {
           if (item.ValueDefault === true || item.ValueDefault === 1) item.ValueDefault = "1";
@@ -1236,6 +1265,7 @@ export default {
         if (item.MeasurementDevice == null) item.MeasurementDevice = "";
         if (item.InspMethodDesc == null) item.InspMethodDesc = "";
         if (item.Memo == null) item.Memo = "";
+        item.IsKey = item.IsKey === true || item.IsKey === 1 || item.IsKey === "1";
       });
       return data;
     },

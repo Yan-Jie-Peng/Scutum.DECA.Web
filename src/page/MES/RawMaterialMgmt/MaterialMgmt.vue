@@ -3,12 +3,6 @@
     <div class="container">
       <SearchToolbar :title="$t('UI.原料管理')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
-          <div style="margin-right:10px;display:flex;align-items:center;">
-            <el-checkbox-group v-model="statusList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
-              <el-checkbox label="200" class="checkItem-status checkItem-status-yellow">{{ $t('UI.下达') }}</el-checkbox>
-              <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行') }}</el-checkbox>
-            </el-checkbox-group>
-          </div>
           <div class="t-search-out1">
             <el-input :placeholder="$t('UI.订单号')" v-model="searchData.MfgOrderNo" clearable />
           </div>
@@ -29,9 +23,9 @@
               <div class="expand-panel" v-if="expandState.mfgOrderId === row.MfgOrderId">
                 <el-tabs v-model="expandState.activeTab" @tab-change="onDetailTabChange">
                   <el-tab-pane :label="$t('UI.备料')" name="call">
-                    <div class="detail-toolbar">
+                    <!-- <div class="detail-toolbar">
                       <el-button class="add-action-btn" @click="handleAddCall(row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-                    </div>
+                    </div> -->
                     <el-table :data="detailData.call.list" border size="small" v-loading="detailData.call.loading" max-height="320">
                       <el-table-column prop="InventoryCode" :label="$t('UI.物料编码')" />
                       <el-table-column prop="InventoryName" :label="$t('UI.物料名称')" />
@@ -42,14 +36,14 @@
                         <template #default="{row: item}">{{ formatDateTime(item.RequestAt) }}</template>
                       </el-table-column>
                       <el-table-column prop="Memo" :label="$t('UI.备注')" show-overflow-tooltip />
-                      <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
+                      <!-- <el-table-column :label="$t('UI.操作')" width="120" align="center" fixed="right">
                         <template #default="{row: item, $index}">
                           <div class="table-set-btn">
                             <el-button text class="table-btn" @click="handleEditCall($index, item)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                             <el-button text class="table-del table-btn" @click="deleteCall($index, item)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                           </div>
                         </template>
-                      </el-table-column>
+                      </el-table-column> -->
                     </el-table>
                     <div class="pagination detail-pagination">
                       <el-pagination small @size-change="(v) => onDetailSizeChange('call', v)" @current-change="(v) => onDetailPageChange('call', v)" :current-page="detailData.call.pageIndex" :page-sizes="[10, 20, 50]" :page-size="detailData.call.pageSize" layout="total, sizes, prev, pager, next" :total="detailData.call.total" />
@@ -384,7 +378,6 @@ export default {
       hasDbConfig: false,
       suffix: 'WOM.MaterialMgmt.',
       activeAreaId: '',
-      statusList: ['200', '210'],
       ErpOrderStatusList: [],
       loading: false,
       AreaList: [],
@@ -541,7 +534,7 @@ export default {
     },
     onAreaTabChange() {
       this.$nextTick(() => {
-      this.collapseExpand();
+        this.collapseExpand();
         this.searchData.PageIndex = 1;
         this.getOrderList();
       });
@@ -565,7 +558,6 @@ export default {
     resetSearch() {
       this.searchData.MfgOrderNo = '';
       this.searchData.DataRangeList = [];
-      this.statusList = ['200', '210'];
       this.refreshSearch();
     },
     getOrderList() {
@@ -590,9 +582,6 @@ export default {
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format('YYYY-MM-DD')], Operator: 'IsGreaterThanOrEqaulTo' });
           filters.push({ FieldName: 'MfgOrderDate', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format('YYYY-MM-DD')], Operator: 'IsLessThan' });
-        }
-        if (this.statusList.length > 0) {
-          filters.push({ FieldName: 'MfgOrderStatus', FieldValues: this.statusList, Operator: 'Or' });
         }
       }
       sortFilter.filterConditions = filters;

@@ -27,7 +27,7 @@
             <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
           </div>
           <div v-if="isFirstArticleMode" class="t-search-out1">
-            <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.样件编号')" clearable />
+            <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.批次')" clearable />
           </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate"></el-date-picker>
@@ -71,7 +71,7 @@
             <el-table-column v-if="isFirstArticleMode" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="BatchNo" :label="$t('UI.样件编号')" min-width="100" show-overflow-tooltip></el-table-column>
+            <el-table-column prop="BatchNo" :label="$t('UI.批次')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InspResult" :label="$t('UI.检测结果')" width="90" align="center">
@@ -148,7 +148,7 @@
         <el-form-item :label="$t('UI.样本数量')" prop="Qty">
           <el-input-number v-model="addForm.Qty" :min="1" :controls="false" style="width:100%"></el-input-number>
         </el-form-item>
-        <el-form-item :label="$t('UI.样件编号')">
+        <el-form-item :label="$t('UI.批次')">
           <el-input v-model="addForm.BatchNo" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
         <el-form-item :label="$t('UI.送样员')">
@@ -184,7 +184,12 @@
             @selection-change="onItemSelectionChange"
           >
             <el-table-column type="selection" width="42" align="center" />
-            <el-table-column prop="InspItemName" :label="$t('UI.项目')" min-width="100" show-overflow-tooltip />
+            <el-table-column prop="InspItemName" :label="$t('UI.项目')" min-width="100" show-overflow-tooltip>
+              <template #default="{ row }">
+                <span>{{ row.InspItemName }}</span>
+                <span v-if="!isRiskItem(row)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+              </template>
+            </el-table-column>
             <el-table-column :label="$t('UI.值类型')" width="90" show-overflow-tooltip>
               <template #default="{ row }">{{ getValueTypeText(row.ValueType) }}</template>
             </el-table-column>
@@ -233,7 +238,7 @@
             <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
             <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.样件编号')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
+            <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
             <template v-for="field in detailPersonnelFields" :key="field.key">
               <el-form-item :label="$t(field.labelKey)"><el-input :model-value="field.name" disabled></el-input></el-form-item>
               <el-form-item :label="$t(field.timeLabelKey)"><el-input :model-value="formatDateTime(field.time)" disabled></el-input></el-form-item>
@@ -259,7 +264,10 @@
                     </div>
                     <div class="col-grid" :style="chunkGridStyle(section.key)">
                       <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
-                        <div class="meta-val meta-val-name">{{ col.InspItemName || '-' }}</div>
+                        <div class="meta-val meta-val-name">
+                          {{ col.InspItemName || '-' }}
+                          <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+                        </div>
                         <div class="meta-val">{{ displayLimit(col.NominalValue) }}</div>
                         <div class="meta-val">{{ displayLimit(col.LslValue) }}</div>
                         <div class="meta-val">{{ displayLimit(col.UslValue) }}</div>
@@ -272,7 +280,10 @@
                     <span class="sn-spacer"></span>
                     <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
                       <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
-                        <div class="item-name">{{ col.InspItemName }}</div>
+                        <div class="item-name">
+                          {{ col.InspItemName }}
+                          <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+                        </div>
                       </div>
                     </div>
                   </template>
@@ -552,6 +563,7 @@ export default {
             UslValue: d._UslValue != null ? d._UslValue : d.UslValue,
             MeasurementDevice: d._MeasurementDevice || d.MeasurementDevice || '',
             InspItemSn: d.InspItemSn != null ? d.InspItemSn : (d._InspItemSn || 0),
+            IsKey: d.IsKey != null ? d.IsKey : d._IsKey,
             rows: []
           }
         }
@@ -844,7 +856,7 @@ export default {
       this.step1Visible = true
       this.$nextTick(() => {
         this.addForm = {
-          BatchNo: '',
+          BatchNo: this.$moment().format('YYYYMMDD'),
           Qty: 1,
           Memo: '',
           InspOrderDate: this.$moment().format('YYYY-MM-DD'),
@@ -1160,13 +1172,15 @@ export default {
           _NominalValue: item.NominalValue,
           _MeasurementDevice: item.MeasurementDevice || '',
           _InspItemSn: item.InspItemSn || 0,
+          _IsKey: item.IsKey,
           UnitSymbol: item.UnitSymbol || '',
           NominalValue: item.NominalValue,
           MeasurementDevice: item.MeasurementDevice || '',
           LslValue: item.LslValue,
           UslValue: item.UslValue,
           ValuePrecision: item.ValuePrecision || 0,
-          InspItemSn: item.InspItemSn || 0
+          InspItemSn: item.InspItemSn || 0,
+          IsKey: row.IsKey != null ? row.IsKey : item.IsKey
         }
       })
     },
@@ -1215,7 +1229,22 @@ export default {
       else if (this.isBooleanType(cell.ValueType || cell._ValueType)) cell.InspItemValue = ''
     },
     resetDetails() {
-      this.formData.InspOrderDetail = JSON.parse(JSON.stringify(this.snapshotDetails || []))
+      (this.formData.InspOrderDetail || []).forEach((row) => {
+        const valueType = row.ValueType != null ? row.ValueType : row._ValueType
+        if (this.isNumericType(valueType)) {
+          row.InspItemValue = null
+        } else if (this.isBooleanType(valueType)) {
+          row.InspItemValue = ''
+        } else {
+          row.InspItemValue = ''
+        }
+        row.InspResult = 0
+      })
+    },
+    isRiskItem(item) {
+      if (!item) return true
+      const v = item.IsKey != null ? item.IsKey : item._IsKey
+      return v === true || v === 1 || v === '1'
     },
     prepareDetailsForSave() {
       return (this.formData.InspOrderDetail || []).map((row) => {
@@ -1647,6 +1676,7 @@ export default {
   word-break: break-all;
   font-variant-numeric: tabular-nums;
 }
+.optional-insp-tag { color: #f56c6c; font-weight: normal; }
 .meta-val-name {
   font-weight: 600;
   color: #303133;

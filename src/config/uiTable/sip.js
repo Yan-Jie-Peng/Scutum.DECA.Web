@@ -167,5 +167,6 @@ export const DEFAULT_COLUMNS = [
     formatType: 'date',
     FormatString: 'yyyy-MM-dd HH:mm',
   }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 22 }),
+  col({ ColumnCode: 'DrawingVersion', labelKey: 'UI.图纸版本', ColumnSn: 22 }),
+  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 23 }),
 ]
