@@ -128,55 +128,27 @@
               <div>
                 <div style="max-width: 1000px">
                   <el-form-item :label="$t('UI.业务类型')+':'" style="margin-bottom:10px;">
-                    <el-row>
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.自制件')" v-model="formData.IsSelf" class="bigcheck" :disabled="IsSelfDisabled" @change="changeCheckbox('IsSelf')"></el-checkbox>
-                      </el-col>
-                      <!-- <el-col :span="4">
-                  <el-checkbox :label="$t('UI.半成品')" v-model="formData.IsHalf" :disabled="IsHalfDisabled" @change="changeCheckbox('IsHalf')"></el-checkbox>
-                </el-col> -->
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.采购件')" v-model="formData.IsPurchase" class="bigcheck" :disabled="IsPurchaseDisabled" @change="changeCheckbox('IsPurchase')"></el-checkbox>
-                      </el-col>
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.销售件')" v-model="formData.IsSale"></el-checkbox>
-                      </el-col>
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.委外件')" v-model="formData.IsOutsourcing"></el-checkbox>
-                      </el-col>
-                    </el-row>
+                    <div class="checkbox-row">
+                      <el-checkbox :label="$t('UI.自制件')" v-model="formData.IsSelf" class="bigcheck" :disabled="IsSelfDisabled" @change="changeCheckbox('IsSelf')"></el-checkbox>
+                      <!-- <el-checkbox :label="$t('UI.半成品')" v-model="formData.IsHalf" :disabled="IsHalfDisabled" @change="changeCheckbox('IsHalf')"></el-checkbox> -->
+                      <el-checkbox :label="$t('UI.采购件')" v-model="formData.IsPurchase" class="bigcheck" :disabled="IsPurchaseDisabled" @change="changeCheckbox('IsPurchase')"></el-checkbox>
+                      <el-checkbox :label="$t('UI.销售件')" v-model="formData.IsSale"></el-checkbox>
+                      <el-checkbox :label="$t('UI.委外件')" v-model="formData.IsOutsourcing"></el-checkbox>
+                    </div>
                   </el-form-item>
                 </div>
                 <div style="max-width: 1000px">
                   <el-form-item :label="$t('UI.管理模式')+':'" style="margin-bottom:10px;">
-                    <el-row>
-
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.批次管理')" v-model="formData.HasBatch" :disabled="IsBatchDisabled" @change="changeCheckbox('HasBatch')"></el-checkbox>
-                      </el-col>
-                      <!-- <el-col :span="4">
-                        <el-checkbox :label="$t('UI.Gtin管理')" v-model="formData.HasGtin"></el-checkbox>
-                      </el-col> -->
-                      <!-- <el-col :span="4" v-if="formData.HasBatch">
-                        <el-checkbox :label="$t('UI.先进先出')" v-model="formData.IsFIFO" @change="changeCheckbox('IsFIFO')"></el-checkbox>
-                      </el-col> -->
-                      <!-- <el-col :span="4">
-                        <el-checkbox :label="$t('UI.有效期管理')" v-model="formData.HasExpDate"></el-checkbox>
-                      </el-col> -->
-                      <!-- <el-col :span="4">
-                        <el-checkbox :label="$t('UI.质量管理')" v-model="formData.IsInspection"></el-checkbox>
-                      </el-col> -->
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.保质期管理')" v-model="formData.HasShelfLife" @change="changeHasShelfLife"></el-checkbox>
-                      </el-col>
-                      <el-col :span="4">
-                        <el-checkbox :label="$t('UI.序列号管理')" v-model="formData.HasSN"></el-checkbox>
-                      </el-col>
-                      <!-- <el-col :span="4">
-                        <el-checkbox :label="$t('UI.包装管理')" v-model="formData.HasPackSpec" @change="ChangeHasPackSpec"></el-checkbox>
-                      </el-col> -->
-
-                    </el-row>
+                    <div class="checkbox-row">
+                      <el-checkbox :label="$t('UI.批次管理')" v-model="formData.HasBatch" :disabled="IsBatchDisabled" @change="changeCheckbox('HasBatch')"></el-checkbox>
+                      <!-- <el-checkbox :label="$t('UI.Gtin管理')" v-model="formData.HasGtin"></el-checkbox> -->
+                      <!-- <el-checkbox :label="$t('UI.先进先出')" v-model="formData.IsFIFO" @change="changeCheckbox('IsFIFO')" v-if="formData.HasBatch"></el-checkbox> -->
+                      <!-- <el-checkbox :label="$t('UI.有效期管理')" v-model="formData.HasExpDate"></el-checkbox> -->
+                      <!-- <el-checkbox :label="$t('UI.质量管理')" v-model="formData.IsInspection"></el-checkbox> -->
+                      <el-checkbox :label="$t('UI.保质期管理')" v-model="formData.HasShelfLife" @change="changeHasShelfLife"></el-checkbox>
+                      <el-checkbox :label="$t('UI.序列号管理')" v-model="formData.HasSN"></el-checkbox>
+                      <!-- <el-checkbox :label="$t('UI.包装管理')" v-model="formData.HasPackSpec" @change="ChangeHasPackSpec"></el-checkbox> -->
+                    </div>
                   </el-form-item>
                 </div>
                 <el-row>
@@ -1549,6 +1521,15 @@ export default {
 }
 >>> .el-input-number {
   width: 100%;
+}
+.checkbox-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.checkbox-row :deep(.el-checkbox) {
+  margin-right: 0;
 }
 </style>
 

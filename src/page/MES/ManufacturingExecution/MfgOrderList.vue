@@ -127,11 +127,11 @@
                 <el-button text class="main-operation-button" v-show="routingIdIsNull(row)" @click="autoCloneRouting(row)" :disabled="DisabledBtn(suffix+'Edit')">
                   {{ $t('UI.工艺拷贝') }}</el-button>
                 <template v-if="showWomActions">
-                  <el-button text class="main-operation-button" v-show="reworkVisiable(row)" @click="$emit('rework', row)" :disabled="DisabledBtn(suffix+'Add')">
+                  <el-button text class="main-operation-button" v-show="showReworkAction && reworkVisiable(row)" @click="$emit('rework', row)" :disabled="DisabledBtn(suffix+'Add')">
                     {{ $t('UI.返工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="$emit('report', row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{ $t('UI.完工报产') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
+                  <el-button text class="main-operation-button" v-show="showCpltAction && cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{ $t('UI.完工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="$emit('close', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{ $t('UI.关闭') }}</el-button>
@@ -201,6 +201,8 @@ export default {
     showProdCpltExpand: { type: Boolean, default: false },
     showUnscheduledTasks: { type: Boolean, default: false },
     showWomActions: { type: Boolean, default: false },
+    showReworkAction: { type: Boolean, default: true },
+    showCpltAction: { type: Boolean, default: true },
     highlightEmptyRouting: { type: Boolean, default: true },
     activeAreaId: { type: [String, Number], default: '' },
     areaTabOffset: { type: Number, default: 0 },

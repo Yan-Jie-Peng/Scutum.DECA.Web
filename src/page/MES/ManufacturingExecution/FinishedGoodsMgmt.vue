@@ -69,6 +69,8 @@
         <MfgOrderList
           :show-prod-cplt-expand="true"
           :show-wom-actions="true"
+          :show-rework-action="false"
+          :show-cplt-action="false"
           :highlight-empty-routing="false"
           :active-area-id="activeAreaId"
           :area-tab-offset="AreaList.length > 0 ? 54 : 0"
@@ -280,13 +282,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
-            <el-form-item :label="$t('UI.存储区')" prop="StorageZoneId">
-              <el-select v-model="completeFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
-                <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName" />
-              </el-select>
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
             <el-form-item :label="$t('UI.数量')" prop="Qty">
               <el-input-number :min="0" :controls="false" v-model="completeFormData.Qty" :placeholder="$t('UI.输入数字')" />
             </el-form-item>
@@ -389,21 +384,18 @@ export default {
         DataRangeList: [],
         AreaId: '',
       },
-      StorageZoneList: [],
       currentOrder: {},
       maxReviewedQty: 0,
       completeVisible: false,
       complete_loading: false,
       completeFormData: {
         ProdCpltOrderDate: today,
-        StorageZoneId: '',
-        StorageZoneName: '',
+        StorageZoneId: 0,
         Qty: undefined,
         Memo: '',
       },
       completeRules: {
         ProdCpltOrderDate: [{ required: true, message: this.$t('UI.请选择订单日期'), trigger: 'change' }],
-        StorageZoneId: [{ required: true, message: this.$t('UI.请选择'), trigger: 'change' }],
         Qty: [{ required: true, message: this.$t('UI.请填写数量'), trigger: 'change' }],
       },
       searchData: {
@@ -1272,23 +1264,6 @@ export default {
         this.$message.warning(this.$t('UI.请选择同步的数据'));
       }
     },
-    getStorageZoneList(areaId) {
-      if (!areaId) {
-        this.StorageZoneList = [];
-        return;
-      }
-      const sortFilter = {
-        filterConditions: [
-          { FieldName: 'AreaId', FieldValues: [areaId], Operator: 'Equals' },
-        ],
-      };
-      this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          const result = res.data;
-          this.StorageZoneList = result.Collection || result || [];
-        }
-      });
-    },
     fetchReviewedCpltQty(mfgOrderId) {
       const sortFilter = {
         sortConditions: [{ FieldName: 'WorkOrderDate', Operator: 'DESC' }],
@@ -1336,11 +1311,9 @@ export default {
       this.currentOrder = row;
       this.complete_loading = false;
       this.completeVisible = true;
-      this.getStorageZoneList(row.AreaId || this.activeAreaId);
       this.completeFormData = {
         ProdCpltOrderDate: today,
-        StorageZoneId: '',
-        StorageZoneName: '',
+        StorageZoneId: 0,
         Qty: undefined,
         Memo: '',
       };
