@@ -146,8 +146,8 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.检验数量')">
-              <el-input :model-value="fqcAddTotalQty" disabled></el-input>
+            <el-form-item :label="$t('UI.产品名称')">
+              <el-input :model-value="addForm.InventoryName" disabled :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -224,17 +224,10 @@
         <el-tab-pane :label="$t('UI.明细')" name="defect">
           <el-table :data="fqcDefectRows" border class="table" header-cell-class-name="table-header">
             <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
-            <el-table-column :label="$t('UI.缺陷分类')" min-width="160">
+            <el-table-column :label="$t('UI.缺陷档案')" min-width="240">
               <template #default="scope">
-                <el-select v-model="scope.row.DefectClass" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectClassChange(scope.row)">
-                  <el-option v-for="item in DefectClassList" :key="item.DictionaryCode" :value="item.DictionaryName + item.DictionaryCode" :label="item.DictionaryName + item.DictionaryCode"></el-option>
-                </el-select>
-              </template>
-            </el-table-column>
-            <el-table-column :label="$t('UI.缺陷档案')" min-width="200">
-              <template #default="scope">
-                <el-select v-model="scope.row.DefectId" filterable clearable :disabled="!scope.row.DefectClass" :placeholder="$t('UI.请选择')" style="width:100%">
-                  <el-option v-for="d in DefectList.filter(x => x.DefectClass === scope.row.DefectClass)" :key="d.DefectId" :value="d.DefectId" :label="d.DefectName"></el-option>
+                <el-select v-model="scope.row.DefectId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectChange(scope.row, $event)">
+                  <el-option v-for="d in DefectList" :key="d.DefectId" :value="d.DefectId" :label="formatDefectOption(d)"></el-option>
                 </el-select>
               </template>
             </el-table-column>
@@ -342,6 +335,12 @@
                 <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               </el-col>
               <el-col :span="12">
+                <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.产品名称')"><el-input :model-value="formData.InventoryName" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
                 <el-form-item :label="$t('UI.合格数量')">
                   <el-input-number v-if="canEdit" v-model="formData._qualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
                   <el-input v-else :model-value="formData.QualifiedQty" disabled></el-input>
@@ -352,12 +351,6 @@
                   <el-input-number v-if="canEdit" v-model="formData._unqualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
                   <el-input v-else :model-value="fqcEditUnqualifiedQty" disabled></el-input>
                 </el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item :label="$t('UI.检验数量')"><el-input :model-value="fqcEditTotalQty" disabled></el-input></el-form-item>
-              </el-col>
-              <el-col :span="12">
-                <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
               </el-col>
               <template v-for="field in detailPersonnelFields" :key="field.key">
                 <el-col :span="12">
@@ -391,20 +384,12 @@
             <el-tab-pane :label="$t('UI.明细')" name="defect">
               <el-table :data="fqcEditDefectRows" border class="table" header-cell-class-name="table-header">
                 <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
-                <el-table-column :label="$t('UI.缺陷分类')" min-width="160">
+                <el-table-column :label="$t('UI.缺陷档案')" min-width="240">
                   <template #default="scope">
-                    <el-select v-if="canEdit" v-model="scope.row.DefectClass" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectClassChange(scope.row)">
-                      <el-option v-for="item in DefectClassList" :key="item.DictionaryCode" :value="item.DictionaryName + item.DictionaryCode" :label="item.DictionaryName + item.DictionaryCode"></el-option>
+                    <el-select v-if="canEdit" v-model="scope.row.DefectId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectChange(scope.row, $event)">
+                      <el-option v-for="d in DefectList" :key="d.DefectId" :value="d.DefectId" :label="formatDefectOption(d)"></el-option>
                     </el-select>
-                    <span v-else>{{ scope.row.DefectClass }}</span>
-                  </template>
-                </el-table-column>
-                <el-table-column :label="$t('UI.缺陷档案')" min-width="200">
-                  <template #default="scope">
-                    <el-select v-if="canEdit" v-model="scope.row.DefectId" filterable clearable :disabled="!scope.row.DefectClass" :placeholder="$t('UI.请选择')" style="width:100%">
-                      <el-option v-for="d in DefectList.filter(x => x.DefectClass === scope.row.DefectClass)" :key="d.DefectId" :value="d.DefectId" :label="d.DefectName"></el-option>
-                    </el-select>
-                    <span v-else>{{ getDefectName(scope.row.DefectId) }}</span>
+                    <span v-else>{{ getDefectDisplayLabel(scope.row.DefectId) }}</span>
                   </template>
                 </el-table-column>
                 <el-table-column :label="$t('UI.数量')" width="140">
@@ -584,7 +569,6 @@ export default {
       prodCpltOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
       mfgOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
       DefectList: [],
-      DefectClassList: [],
       fqcDefectRows: [],
       fqcEditDefectRows: [],
       fqcMfgOrderRow: null,
@@ -1084,10 +1068,7 @@ export default {
       this.refreshSearch()
     },
     loadAreaList() {
-      const sortFilter = {
-        sortConditions: [{ FieldName: 'AreaCode', Operator: 'ASC' }],
-        pageCondition: { PageIndex: 1, PageSize: 500 }
-      }
+      const sortFilter = {}
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.AreaList = (res.data && res.data.Collection) || []
@@ -1142,18 +1123,18 @@ export default {
         }
       }).catch(() => { this.DefectList = [] })
     },
-    loadDefectClassList() {
-      return this.$http.get('/api/QualityMgmt/GetDefectClass').then((res) => {
-        if (res.status === 200) {
-          this.DefectClassList = res.data || []
-        }
-      }).catch(() => { this.DefectClassList = [] })
-    },
     loadFqcDefectMeta() {
-      return Promise.all([this.loadDefectList(), this.loadDefectClassList()])
+      return this.loadDefectList()
     },
-    onFqcDefectClassChange(row) {
-      if (row) row.DefectId = null
+    formatDefectOption(d) {
+      if (!d) return ''
+      return [d.DefectClass, d.DefectName].filter(Boolean).join(' / ')
+    },
+    onFqcDefectChange(row, defectId) {
+      if (!row) return
+      row.DefectId = defectId || null
+      const defect = (this.DefectList || []).find((d) => d.DefectId == defectId)
+      row.DefectClass = defect ? defect.DefectClass : null
     },
     enrichFqcDefectRows(rows) {
       return (rows || []).map((row) => {
@@ -1164,9 +1145,9 @@ export default {
         }
       })
     },
-    getDefectName(defectId) {
+    getDefectDisplayLabel(defectId) {
       const item = (this.DefectList || []).find((d) => d.DefectId == defectId)
-      return item ? item.DefectName : ''
+      return item ? this.formatDefectOption(item) : ''
     },
     addFqcDefectRow() {
       this.fqcDefectRows.push({ DefectClass: null, DefectId: null, Quantity: null })

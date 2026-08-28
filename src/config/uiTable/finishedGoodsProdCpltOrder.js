@@ -75,14 +75,14 @@ export const DEFAULT_COLUMNS = [
   }),
   col({
     ColumnCode: 'StorageZoneName',
-    labelKey: 'UI.存储区',
+    labelKey: 'UI.仓库',
     ColumnSn: 7,
     ColumnWidth: 10,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'StorageCellName',
-    labelKey: 'UI.存储单元格',
+    labelKey: 'UI.货位',
     ColumnSn: 8,
     ColumnWidth: 10,
     IsVisible: true,

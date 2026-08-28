@@ -33,11 +33,8 @@
           <template #default="{ row }">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" v-show="storageZoneVisiable(row)" @click="openStorageDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Edit')">
-                  {{ $t('UI.指定存储位置') }}
-                </el-button>
-                <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(row)" @click="checkProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
-                  {{ $t('UI.审核') }}
+                <el-button text class="main-operation-button" v-show="checkInVisiable(row)" @click="openCheckInDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                  {{ $t('UI.审核入库') }}
                 </el-button>
                 <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                   {{ $t('UI.撤审') }}
@@ -65,27 +62,31 @@
         :total="TotalCount"
       />
     </div>
-    <el-dialog class="dialog-mini" :title="$t('UI.指定存储位置')" v-model="storageVisible" :close-on-click-modal="false">
-      <el-form ref="storageForm" :model="storageFormData" label-width="100px" :rules="storageRules">
-        <el-form-item :label="$t('UI.存储区')" prop="StorageZoneId">
-          <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onStorageZoneChange">
+    <el-dialog class="dialog-mini" :title="$t('UI.审核入库')" v-model="checkInVisible" :close-on-click-modal="false">
+      <el-form ref="checkInForm" :model="storageFormData" label-width="100px" :rules="storageRules" v-loading="checkIn_loading">
+        <el-form-item :label="$t('UI.ERP工单号')"><el-input :model-value="currentProdCpltOrder.MfgOrderNo" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.产品编码')"><el-input :model-value="currentProdCpltOrder.ProductCode" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.产品名称')"><el-input :model-value="currentProdCpltOrder.ProductName" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.数量')"><el-input :model-value="currentProdCpltOrder.Qty" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.仓库')" prop="StorageZoneId">
+          <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择仓库')" style="width:100%" @change="onStorageZoneChange">
             <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.存储单元')" prop="StorageUnitId">
+        <el-form-item :label="$t('UI.库区')">
           <el-select v-model="storageFormData.StorageUnitId" filterable clearable :disabled="!storageFormData.StorageZoneId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onStorageUnitChange">
             <el-option v-for="item in StorageUnitList" :key="item.StorageUnitId" :value="item.StorageUnitId" :label="item.StorageUnitName"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.存储单元格')" prop="StorageCellId">
+        <el-form-item :label="$t('UI.货位')">
           <el-select v-model="storageFormData.StorageCellId" filterable clearable :disabled="!storageFormData.StorageUnitId" :placeholder="$t('UI.请选择')" style="width:100%">
             <el-option v-for="item in StorageCellList" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName"></el-option>
           </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button type="info" class="dialog-footer-sure" :loading="storage_loading" @click="saveStorageZone">{{ $t('UI.确定') }}</el-button>
-        <el-button class="dialog-footer-cancel" @click="storageVisible = false">{{ $t('UI.取消') }}</el-button>
+        <el-button type="info" class="dialog-footer-sure" :loading="checkIn_loading" @click="saveCheckIn">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="checkInVisible = false">{{ $t('UI.取消') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -132,22 +133,20 @@ export default {
         PageIndex: 1,
         PageSize: 20,
       },
-      storageVisible: false,
-      storage_loading: false,
+      checkInVisible: false,
+      checkIn_loading: false,
       storageFormData: {
         StorageZoneId: null,
         StorageUnitId: null,
         StorageCellId: null,
       },
       storageRules: {
-        StorageZoneId: [{ required: true, message: this.$t('UI.请选择'), trigger: 'change' }],
-        StorageUnitId: [{ required: true, message: this.$t('UI.请选择存储单元'), trigger: 'change' }],
-        StorageCellId: [{ required: true, message: this.$t('UI.请选择存储单元格'), trigger: 'change' }],
+        StorageZoneId: [{ required: true, message: this.$t('UI.请选择仓库'), trigger: 'change' }],
       },
       StorageZoneList: [],
       StorageUnitList: [],
       StorageCellList: [],
-      currentProdCpltOrder: null,
+      currentProdCpltOrder: {},
     }
   },
   computed: {
@@ -250,16 +249,13 @@ export default {
       this.$emit('page-change', { PageIndex: val, PageSize: this.localSearch.PageSize })
       this.InitData()
     },
-    checkProdCpltVisiable(row) {
+    checkInVisiable(row) {
       return !row.ReviewedBy
     },
     uncheckProdCpltVisiable(row) {
       return !!row.ReviewedBy
     },
     deleteProdCpltVisiable(row) {
-      return !row.ReviewedBy
-    },
-    storageZoneVisiable(row) {
       return !row.ReviewedBy
     },
     getStorageZoneList() {
@@ -305,13 +301,13 @@ export default {
       const unit = (units || []).find(u => (u.StorageCell || []).some(c => c.StorageCellId === cellId))
       return unit ? unit.StorageUnitId : null
     },
-    openStorageDialog(row) {
-      this.currentProdCpltOrder = row
-      this.storageVisible = true
+    openCheckInDialog(row) {
+      this.currentProdCpltOrder = row || {}
+      this.checkInVisible = true
       if (!this.StorageZoneList.length) this.getStorageZoneList()
-      this.storage_loading = true
+      this.checkIn_loading = true
       this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId }).then((res) => {
-        this.storage_loading = false
+        this.checkIn_loading = false
         if (res.status !== 200) {
           this.$message.error(this.resMessage(res))
           return
@@ -337,46 +333,40 @@ export default {
           })
         }
         this.$nextTick(() => {
-          this.$refs.storageForm && this.$refs.storageForm.clearValidate()
+          this.$refs.checkInForm && this.$refs.checkInForm.clearValidate()
         })
-      }).catch(() => { this.storage_loading = false })
+      }).catch(() => { this.checkIn_loading = false })
     },
-    saveStorageZone() {
-      this.$refs.storageForm.validate((valid) => {
-        if (!valid || this.storage_loading || !this.currentProdCpltOrder) return
-        this.storage_loading = true
+    saveCheckIn() {
+      this.$refs.checkInForm.validate((valid) => {
+        if (!valid || this.checkIn_loading || !this.currentProdCpltOrder.ProdCpltOrderId) return
+        this.checkIn_loading = true
         const payload = {
           ...this.currentProdCpltOrder,
           StorageZoneId: this.storageFormData.StorageZoneId,
-          StorageCellId: this.storageFormData.StorageCellId,
+          StorageCellId: this.storageFormData.StorageCellId || null,
         }
         this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((res) => {
-          this.storage_loading = false
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.保存成功'))
-            this.storageVisible = false
-            this.InitData()
-            this.$emit('changed')
-          } else {
+          if (res.status != 200) {
+            this.checkIn_loading = false
             this.$message.error(this.resMessage(res))
+            return
           }
-        }).catch(() => { this.storage_loading = false })
-      })
-    },
-    checkProdCpltOrder(row) {
-      this.$confirmCheckMsg(() => {
-        this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
-          id: row.ProdCpltOrderId,
-          userId: this.$store.state.UserId,
-        }).then(res => {
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.审核成功'))
-            this.InitData()
-            this.$emit('changed')
-          } else {
-            this.$message.error(this.resMessage(res))
-          }
-        })
+          this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
+            id: this.currentProdCpltOrder.ProdCpltOrderId,
+            userId: this.$store.state.UserId,
+          }).then((checkRes) => {
+            this.checkIn_loading = false
+            if (checkRes.status == 200) {
+              this.$message.success(this.$t('UI.审核成功'))
+              this.checkInVisible = false
+              this.InitData()
+              this.$emit('changed')
+            } else {
+              this.$message.error(this.resMessage(checkRes))
+            }
+          }).catch(() => { this.checkIn_loading = false })
+        }).catch(() => { this.checkIn_loading = false })
       })
     },
     uncheckProdCpltOrder(row) {

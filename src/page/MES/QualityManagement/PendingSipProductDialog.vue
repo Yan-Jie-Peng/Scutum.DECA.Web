@@ -176,17 +176,7 @@ export default {
       })
     },
     loadAreaList() {
-      const sortFilter = {
-        sortConditions: [{ FieldName: 'AreaCode', Operator: 'ASC' }],
-        pageCondition: { PageIndex: 1, PageSize: 9999 },
-        filterConditions: [
-          {
-            FieldName: 'SiteId',
-            FieldValues: [this.$store.state.defaultSiteId],
-            Operator: 'Equals'
-          }
-        ]
-      }
+      const sortFilter = {}
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.AreaList = res.data.Collection || []
