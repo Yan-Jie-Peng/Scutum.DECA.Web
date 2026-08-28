@@ -424,7 +424,7 @@
           </el-form>
         </div>
         <div v-if="!isFqc" class="edit-right">
-          <div v-for="group in countGroups" :key="'cnt-' + group.rowCount" class="count-box">
+          <div v-for="group in countGroups" :key="'cnt-' + group.rowCount + '-' + group.typeKey" class="count-box">
             <div v-for="section in group.typeBlocks" :key="'cnt-' + group.rowCount + '-' + section.key" class="type-block" :class="'type-' + section.key">
               <div v-for="(chunk, ci) in section.chunks" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci" class="type-chunk">
                 <div class="matrix-header-row">
@@ -822,37 +822,42 @@ export default {
         return chunks
       }
 
-      const byCount = {}
-      Object.values(byItem).forEach((col) => {
-        const key = col.rowCount
-        if (!byCount[key]) byCount[key] = []
-        byCount[key].push(col)
-      })
-
       const typeDefs = [
         { key: 'numeric', chunkSize: 8, match: (c) => this.isNumericType(c.ValueType) },
         { key: 'boolean', chunkSize: 8, match: (c) => this.isBooleanType(c.ValueType) },
         { key: 'string', chunkSize: 2, match: (c) => !this.isNumericType(c.ValueType) && !this.isBooleanType(c.ValueType) }
       ]
+      const typeOrder = { numeric: 0, boolean: 1, string: 2 }
 
-      return Object.keys(byCount)
-        .map(Number)
-        .sort((a, b) => b - a)
-        .map((rowCount) => {
-          const items = byCount[rowCount]
-          const typeBlocks = typeDefs
-            .map((tdef) => {
-              const matched = items.filter(tdef.match)
-              return { key: tdef.key, chunks: chunkItems(matched, tdef.chunkSize) }
-            })
-            .filter((b) => b.chunks.length)
-          return {
-            rowCount,
-            sns: Array.from({ length: rowCount }, (_, i) => i + 1),
-            typeBlocks
+      // 按「条数 + 值类型」分组：同一检测数量且同一值类型的项目放一组
+      const byCountAndType = {}
+      Object.values(byItem).forEach((col) => {
+        const tdef = typeDefs.find((t) => t.match(col))
+        if (!tdef) return
+        const key = `${col.rowCount}_${tdef.key}`
+        if (!byCountAndType[key]) {
+          byCountAndType[key] = {
+            rowCount: col.rowCount,
+            typeKey: tdef.key,
+            chunkSize: tdef.chunkSize,
+            items: []
           }
+        }
+        byCountAndType[key].items.push(col)
+      })
+
+      return Object.values(byCountAndType)
+        .sort((a, b) => {
+          if (b.rowCount !== a.rowCount) return b.rowCount - a.rowCount
+          return (typeOrder[a.typeKey] || 0) - (typeOrder[b.typeKey] || 0)
         })
-        .filter((g) => g.typeBlocks.length)
+        .map((g) => ({
+          rowCount: g.rowCount,
+          typeKey: g.typeKey,
+          sns: Array.from({ length: g.rowCount }, (_, i) => i + 1),
+          typeBlocks: [{ key: g.typeKey, chunks: chunkItems(g.items, g.chunkSize) }]
+        }))
+        .filter((g) => g.typeBlocks[0].chunks.length)
     }
   },
   async mounted() {
