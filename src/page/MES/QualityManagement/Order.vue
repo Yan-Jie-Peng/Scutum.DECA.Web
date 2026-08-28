@@ -23,10 +23,10 @@
           <div class="t-search-out1">
             <el-input v-model="searchData.InspOrderNo" :placeholder="$t('UI.单据号')" clearable />
           </div>
-          <div v-if="isFirstArticleMode" class="t-search-out1">
+          <div v-if="isFirstArticleMode || isFqc" class="t-search-out1">
             <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
           </div>
-          <div v-if="isFirstArticleMode" class="t-search-out1">
+          <div v-if="isFirstArticleMode || isFqc" class="t-search-out1">
             <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.批次')" clearable />
           </div>
           <div class="t-search-out1">
@@ -67,8 +67,8 @@
               </template>
             </el-table-column>
             <el-table-column v-if="showSourceField" prop="SourceOrderNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
-            <el-table-column v-if="isFirstArticleMode" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
-            <el-table-column v-if="isFirstArticleMode" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isFirstArticleMode || isFqc" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isFirstArticleMode || isFqc" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.批次')" min-width="100" show-overflow-tooltip></el-table-column>
@@ -107,8 +107,66 @@
     </div>
 
     <!-- 新增 Step1 -->
-    <el-dialog class="dialog-mini insp-order-step-dialog" :title="isCreateFromWait ? $t('UI.创建') : $t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false" top="5vh">
-      <el-form ref="step1Form" :model="addForm" label-width="110px" :rules="step1Rules">
+    <el-dialog :class="isFqc ? 'dialog-small insp-order-step-dialog' : 'dialog-mini insp-order-step-dialog'" :title="isCreateFromWait ? $t('UI.创建') : $t('UI.新增')" v-model="step1Visible" :close-on-click-modal="false" top="5vh">
+      <el-form ref="step1Form" :model="addForm" label-width="110px" :rules="isFqc ? fqcStep1Rules : step1Rules">
+        <el-row v-if="isFqc">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.单据号')" prop="InspOrderNo">
+              <el-input v-model="addForm.InspOrderNo" disabled :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.单据日期')" prop="InspOrderDate">
+              <el-date-picker v-model="addForm.InspOrderDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" style="width:100%"></el-date-picker>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.选择订单')" prop="SourceId">
+              <MfgOrderSelect
+                ref="mfgOrderSelect"
+                v-model="addForm.SourceId"
+                :name="addForm.ErpMfgOrderNo"
+                :width="1100"
+                :placeholder="$t('UI.请选择')"
+                :filter-items="mfgOrderFilterItems"
+                :default-area-id="lockWorkOrderArea ? Number(activeAreaTab) : null"
+                :area-disabled="lockWorkOrderArea"
+                @change="onMfgOrderChange"
+              ></MfgOrderSelect>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.产品')" prop="InventoryId">
+              <inventory-select v-model="addForm.InventoryId" :name="addForm.InventoryCode" :disabled="!!addForm.SourceId" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.批次')">
+              <el-input v-model="addForm.BatchNo" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.检验数量')">
+              <el-input :model-value="fqcAddTotalQty" disabled></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.合格数量')" prop="FqcQualifiedQty">
+              <el-input-number v-model="addForm.FqcQualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.不合格数量')" prop="FqcUnqualifiedQty">
+              <el-input-number v-model="addForm.FqcUnqualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注')">
+              <el-input v-model="addForm.Memo" type="textarea" :rows="2" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <template v-else>
         <el-form-item :label="$t('UI.单据号')" prop="InspOrderNo">
           <el-input v-model="addForm.InspOrderNo" disabled :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
@@ -137,33 +195,73 @@
         <el-form-item :label="$t('UI.产品')" prop="InventoryId">
           <inventory-select v-model="addForm.InventoryId" :name="addForm.InventoryCode" :disabled="!!addForm.SourceId" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.检验类型')">
-          <el-input :model-value="inspTypeDisplay" disabled></el-input>
-        </el-form-item>
-        <el-form-item :label="$t('UI.SIP规程')" prop="SipId">
-          <el-select v-model="addForm.SipId" filterable clearable :disabled="!addForm.InventoryId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onSipChange">
-            <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item :label="$t('UI.样本数量')" prop="Qty">
-          <el-input-number v-model="addForm.Qty" :min="1" :controls="false" style="width:100%"></el-input-number>
-        </el-form-item>
+          <el-form-item :label="$t('UI.检验类型')">
+            <el-input :model-value="inspTypeDisplay" disabled></el-input>
+          </el-form-item>
+          <el-form-item :label="$t('UI.SIP规程')" prop="SipId">
+            <el-select v-model="addForm.SipId" filterable clearable :disabled="!addForm.InventoryId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onSipChange">
+              <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
+            </el-select>
+          </el-form-item>
+          <el-form-item :label="$t('UI.样本数量')" prop="Qty">
+            <el-input-number v-model="addForm.Qty" :min="1" :controls="false" style="width:100%"></el-input-number>
+          </el-form-item>
         <el-form-item :label="$t('UI.批次')">
           <el-input v-model="addForm.BatchNo" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
-        <el-form-item :label="$t('UI.送样员')">
-          <UserSelect v-model="addForm.GeneratedBy" :name="addForm.GeneratedByName" :placeholder="$t('UI.请选择')" @change="onGeneratedByChange"></UserSelect>
-        </el-form-item>
-        <el-form-item :label="$t('UI.送样时间')">
-          <el-date-picker v-model="addForm.GeneratedAt" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" style="width:100%"></el-date-picker>
-        </el-form-item>
+          <el-form-item :label="$t('UI.送样员')">
+            <UserSelect v-model="addForm.GeneratedBy" :name="addForm.GeneratedByName" :placeholder="$t('UI.请选择')" @change="onGeneratedByChange"></UserSelect>
+          </el-form-item>
+          <el-form-item :label="$t('UI.送样时间')">
+            <el-date-picker v-model="addForm.GeneratedAt" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" style="width:100%"></el-date-picker>
+          </el-form-item>
         <el-form-item :label="$t('UI.备注')">
           <el-input v-model="addForm.Memo" type="textarea" :rows="2" maxlength="200" :placeholder="$t('UI.输入文本')"></el-input>
         </el-form-item>
+        </template>
       </el-form>
+      <el-tabs v-if="isFqc && fqcAddUnqualifiedQty > 0" v-model="fqcDefectTabActive">
+        <el-tab-pane :label="$t('UI.明细')" name="defect">
+          <el-table :data="fqcDefectRows" border class="table" header-cell-class-name="table-header">
+            <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
+            <el-table-column :label="$t('UI.缺陷分类')" min-width="160">
+              <template #default="scope">
+                <el-select v-model="scope.row.DefectClass" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectClassChange(scope.row)">
+                  <el-option v-for="item in DefectClassList" :key="item.DictionaryCode" :value="item.DictionaryName + item.DictionaryCode" :label="item.DictionaryName + item.DictionaryCode"></el-option>
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column :label="$t('UI.缺陷档案')" min-width="200">
+              <template #default="scope">
+                <el-select v-model="scope.row.DefectId" filterable clearable :disabled="!scope.row.DefectClass" :placeholder="$t('UI.请选择')" style="width:100%">
+                  <el-option v-for="d in DefectList.filter(x => x.DefectClass === scope.row.DefectClass)" :key="d.DefectId" :value="d.DefectId" :label="d.DefectName"></el-option>
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column :label="$t('UI.数量')" width="140">
+              <template #default="scope">
+                <el-input-number v-model="scope.row.Quantity" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+              </template>
+            </el-table-column>
+            <el-table-column align="center" width="60">
+              <template #header>
+                <el-tooltip :content="$t('UI.添加')" placement="right">
+                  <el-button circle icon="el-icon-plus" @click="addFqcDefectRow"></el-button>
+                </el-tooltip>
+              </template>
+              <template #default="scope">
+                <el-tooltip :content="$t('UI.删除')" placement="right">
+                  <el-button circle class="ItemBtn" icon="el-icon-delete" @click="removeFqcDefectRow(scope.$index)"></el-button>
+                </el-tooltip>
+              </template>
+            </el-table-column>
+          </el-table>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" class="dialog-footer-sure" @click="goStep2">{{ $t('UI.下一步') }}</el-button>
+          <el-button v-if="isFqc" type="info" class="dialog-footer-sure" :loading="fqcSaving" @click="saveFqcOrder">{{ $t('UI.确定') }}</el-button>
+          <el-button v-else type="info" class="dialog-footer-sure" @click="goStep2">{{ $t('UI.下一步') }}</el-button>
           <el-button class="dialog-footer-cancel" @click="step1Visible = false">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
@@ -226,19 +324,111 @@
 
     <!-- 编辑 / 查看 -->
     
-    <el-dialog class="dialog-large" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
-      <div class="edit-layout" v-loading="loadingEdit">
-        <div class="edit-left">
+    <el-dialog :class="isFqc ? 'dialog-small insp-order-step-dialog' : 'dialog-large'" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
+      <div class="edit-layout" :class="{ 'fqc-edit-layout': isFqc }" v-loading="loadingEdit">
+        <div class="edit-left" :class="{ 'edit-left-full': isFqc }">
           <el-form label-width="100px">
-            <el-form-item :label="$t('UI.单据号')"><el-input :model-value="formData.InspOrderNo" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.单据日期')"><el-input :model-value="formData.InspOrderDate" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.选择工单')"><el-input :model-value="formData.WorkOrderNo || formData.SourceOrderNo || formData.SourceNo" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.订单号')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
-            <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
+            <el-row v-if="isFqc">
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.单据号')"><el-input :model-value="formData.InspOrderNo" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.单据日期')"><el-input :model-value="formData.InspOrderDate" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.选择订单')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.合格数量')">
+                  <el-input-number v-if="canEdit" v-model="formData._qualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
+                  <el-input v-else :model-value="formData.QualifiedQty" disabled></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.不合格数量')">
+                  <el-input-number v-if="canEdit" v-model="formData._unqualifiedQty" :min="0" :controls="false" style="width:100%"></el-input-number>
+                  <el-input v-else :model-value="fqcEditUnqualifiedQty" disabled></el-input>
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.检验数量')"><el-input :model-value="fqcEditTotalQty" disabled></el-input></el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
+              </el-col>
+              <template v-for="field in detailPersonnelFields" :key="field.key">
+                <el-col :span="12">
+                  <el-form-item :label="$t(field.labelKey)"><el-input :model-value="field.name" disabled></el-input></el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item :label="$t(field.timeLabelKey)"><el-input :model-value="formatDateTime(field.time)" disabled></el-input></el-form-item>
+                </el-col>
+              </template>
+              <el-col :span="24">
+                <el-form-item :label="$t('UI.备注')">
+                  <el-input v-model="formData.Memo" type="textarea" :rows="2" maxlength="200" :disabled="!canEdit" :placeholder="$t('UI.输入文本')"></el-input>
+                </el-form-item>
+              </el-col>
+            </el-row>
+            <template v-else>
+              <el-form-item :label="$t('UI.单据号')"><el-input :model-value="formData.InspOrderNo" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.单据日期')"><el-input :model-value="formData.InspOrderDate" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.选择工单')">
+                <el-input :model-value="formData.WorkOrderNo || formData.SourceOrderNo || formData.SourceNo" disabled></el-input>
+              </el-form-item>
+              <el-form-item :label="$t('UI.订单号')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
+            </template>
+          </el-form>
+          <el-tabs v-if="isFqc && (canEdit ? (Number(formData._unqualifiedQty) || 0) > 0 : fqcEditUnqualifiedQty > 0)" v-model="fqcDefectTabActive">
+            <el-tab-pane :label="$t('UI.明细')" name="defect">
+              <el-table :data="fqcEditDefectRows" border class="table" header-cell-class-name="table-header">
+                <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
+                <el-table-column :label="$t('UI.缺陷分类')" min-width="160">
+                  <template #default="scope">
+                    <el-select v-if="canEdit" v-model="scope.row.DefectClass" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectClassChange(scope.row)">
+                      <el-option v-for="item in DefectClassList" :key="item.DictionaryCode" :value="item.DictionaryName + item.DictionaryCode" :label="item.DictionaryName + item.DictionaryCode"></el-option>
+                    </el-select>
+                    <span v-else>{{ scope.row.DefectClass }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.缺陷档案')" min-width="200">
+                  <template #default="scope">
+                    <el-select v-if="canEdit" v-model="scope.row.DefectId" filterable clearable :disabled="!scope.row.DefectClass" :placeholder="$t('UI.请选择')" style="width:100%">
+                      <el-option v-for="d in DefectList.filter(x => x.DefectClass === scope.row.DefectClass)" :key="d.DefectId" :value="d.DefectId" :label="d.DefectName"></el-option>
+                    </el-select>
+                    <span v-else>{{ getDefectName(scope.row.DefectId) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.数量')" width="140">
+                  <template #default="scope">
+                    <el-input-number v-if="canEdit" v-model="scope.row.Quantity" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+                    <span v-else>{{ scope.row.Quantity }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column v-if="canEdit" align="center" width="60">
+                  <template #header>
+                    <el-tooltip :content="$t('UI.添加')" placement="right">
+                      <el-button circle icon="el-icon-plus" @click="addFqcEditDefectRow"></el-button>
+                    </el-tooltip>
+                  </template>
+                  <template #default="scope">
+                    <el-tooltip :content="$t('UI.删除')" placement="right">
+                      <el-button circle class="ItemBtn" icon="el-icon-delete" @click="removeFqcEditDefectRow(scope.$index)"></el-button>
+                    </el-tooltip>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-tab-pane>
+          </el-tabs>
+          <el-form v-if="!isFqc" label-width="100px">
             <template v-for="field in detailPersonnelFields" :key="field.key">
               <el-form-item :label="$t(field.labelKey)"><el-input :model-value="field.name" disabled></el-input></el-form-item>
               <el-form-item :label="$t(field.timeLabelKey)"><el-input :model-value="formatDateTime(field.time)" disabled></el-input></el-form-item>
@@ -248,7 +438,7 @@
             </el-form-item>
           </el-form>
         </div>
-        <div class="edit-right">
+        <div v-if="!isFqc" class="edit-right">
           <div v-for="group in countGroups" :key="'cnt-' + group.rowCount" class="count-box">
             <div v-for="section in group.typeBlocks" :key="'cnt-' + group.rowCount + '-' + section.key" class="type-block" :class="'type-' + section.key">
               <div v-for="(chunk, ci) in section.chunks" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci" class="type-chunk">
@@ -339,7 +529,7 @@
             <el-button type="warning" :loading="judgeLoading" @click="submitJudge">{{ $t('UI.确定') }}</el-button>
           </template>
           <template v-else>
-            <el-button v-if="canEdit" @click="resetDetails">{{ $t('UI.重置') }}</el-button>
+            <el-button v-if="canEdit && !isFqc" @click="resetDetails">{{ $t('UI.重置') }}</el-button>
             <el-button v-if="canEdit" type="warning" :loading="edit_loading" @click="saveDetails">{{ $t('UI.保存') }}</el-button>
             <!-- <el-button v-if="canEdit" type="success" @click="onReleaseClick">{{ $t('UI.放行') }}</el-button> -->
           </template>
@@ -355,6 +545,7 @@
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import ProdCpltOrderSelect from '@/components/common/ProdCpltOrderSelect.vue'
+import MfgOrderSelect from '@/components/common/MfgOrderSelect.vue'
 import {
   mergeColumns, sortForTable, resolveDefaultColumns, alignToEl, freezeToEl, widthToMinPx, formatCellValue
 } from '@/utils/uiColumn'
@@ -362,13 +553,18 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 const STAGE_IPQC = 2000
 const STAGE_FQC = 3000
+const INSP_TYPE_FULL = 1300
+const SIP_STATUS_DESIGN = 100
+const SIP_STATUS_RELEASE = 300
+const INSP_LEVEL_GENERAL2 = 2000
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
 const STATUS_FILTER_ALL = 'all'
+const ORDER_TYPE_PROD_CPLT = 1011
 
 export default {
   name: 'InspOrderPage',
-  components: { UiColumnSettingDialog, ProdCpltOrderSelect },
+  components: { UiColumnSettingDialog, ProdCpltOrderSelect, MfgOrderSelect },
   props: {
     controlPlanStage: { type: [Number, String], required: true },
     title: { type: String, required: true },
@@ -386,6 +582,15 @@ export default {
       InventoryFilters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       workOrderFilterItems: ['AreaId', 'MfgOrderNo', 'WorkOrderType', 'WorkOrderNo', 'ProductCode', 'ProductName'],
       prodCpltOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
+      mfgOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
+      DefectList: [],
+      DefectClassList: [],
+      fqcDefectRows: [],
+      fqcEditDefectRows: [],
+      fqcMfgOrderRow: null,
+      fqcDefectTabActive: 'defect',
+      fqcSaving: false,
+      fqcSnapshot: null,
       loading: false,
       loadingEdit: false,
       edit_loading: false,
@@ -501,9 +706,9 @@ export default {
       const offset = this.AreaList.length > 0 ? 54 : 0
       return Math.max(base - offset, 200)
     },
-    /** 首件检且存在区域 Tab 时，工单选择区域与 Tab 保持一致 */
+    /** 首件检/FQC 且存在区域 Tab 时，工单/订单选择区域与 Tab 保持一致 */
     lockWorkOrderArea() {
-      return this.isFirstArticleMode && !!this.activeAreaTab
+      return (this.isFirstArticleMode || this.isFqc) && !!this.activeAreaTab
     },
     detailPersonnelFields() {
       const status = Number(this.formData.InspOrderStatus)
@@ -544,6 +749,56 @@ export default {
     },
     showSaveBtn() {
       return this.allItemsStaged || this.isSelectingAllRemaining
+    },
+    fqcStep1Rules() {
+      return {
+        InspOrderNo: [{ required: true, message: this.$t('UI.请输入单据号'), trigger: 'change' }],
+        InspOrderDate: [{ required: true, message: this.$t('UI.请填写质检日期'), trigger: 'change' }],
+        InventoryId: [{ required: true, message: this.$t('UI.请选择产品'), trigger: 'change' }],
+        SourceId: [{
+          required: true,
+          validator: (rule, value, callback) => {
+            if (value === '' || value == null || value === 0) callback(new Error(this.$t('UI.选择订单')))
+            else callback()
+          },
+          trigger: 'change'
+        }],
+        FqcQualifiedQty: [{
+          validator: (rule, value, callback) => {
+            const qualified = Number(value) || 0
+            const unqualified = Number(this.addForm.FqcUnqualifiedQty) || 0
+            if (qualified + unqualified <= 0) callback(new Error(this.$t('UI.请填写合格数量')))
+            else callback()
+          },
+          trigger: 'change'
+        }],
+        FqcUnqualifiedQty: [{
+          validator: (rule, value, callback) => {
+            const qualified = Number(this.addForm.FqcQualifiedQty) || 0
+            const unqualified = Number(value) || 0
+            if (qualified + unqualified <= 0) callback(new Error(this.$t('UI.请填写检测数量')))
+            else callback()
+          },
+          trigger: 'change'
+        }]
+      }
+    },
+    fqcAddTotalQty() {
+      return (Number(this.addForm.FqcQualifiedQty) || 0) + (Number(this.addForm.FqcUnqualifiedQty) || 0)
+    },
+    fqcAddUnqualifiedQty() {
+      return Number(this.addForm.FqcUnqualifiedQty) || 0
+    },
+    fqcEditTotalQty() {
+      if (this.canEdit) {
+        return (Number(this.formData._qualifiedQty) || 0) + (Number(this.formData._unqualifiedQty) || 0)
+      }
+      return Number(this.formData.Qty) || 0
+    },
+    fqcEditUnqualifiedQty() {
+      const qty = Number(this.formData.Qty) || 0
+      const qualified = Number(this.formData.QualifiedQty) || 0
+      return Math.max(qty - qualified, 0)
     },
     countGroups() {
       const details = this.formData.InspOrderDetail || []
@@ -692,7 +947,7 @@ export default {
       const val = row && row.InspOrderStatus != null ? row.InspOrderStatus : row
       return val == status || val == String(status)
     },
-    CreateVisiable(row) { return this.isStatus(row, 0) },
+    CreateVisiable(row) { return !this.isFqc && this.isStatus(row, 0) },
     InspectVisiable(row) { return this.isStatus(row, 100) },
     JudgeVisiable(row) { return this.isStatus(row, 100) },
     UnJudgeVisiable(row) { return this.isStatus(row, 110) },
@@ -808,7 +1063,11 @@ export default {
     loadInspOrderStatusList() {
       return this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({})).then((res) => {
         if (res.status === 200) {
-          this.InspOrderStatusList = res.data || []
+          let list = res.data || []
+          if (this.isFqc) {
+            list = list.filter((item) => Number(item.RawValue) !== 0)
+          }
+          this.InspOrderStatusList = list
           if (!this.CheckListList.length) {
             this.CheckListList = [STATUS_FILTER_ALL]
           }
@@ -853,11 +1112,16 @@ export default {
       this.selectedItemIds = []
       this.batchQty = 1
       this.batchInspectMode = 'full'
+      this.fqcMfgOrderRow = null
+      this.fqcDefectRows = []
+      if (this.isFqc) this.loadFqcDefectMeta()
       this.step1Visible = true
       this.$nextTick(() => {
         this.addForm = {
           BatchNo: this.$moment().format('YYYYMMDD'),
           Qty: 1,
+          FqcQualifiedQty: null,
+          FqcUnqualifiedQty: null,
           Memo: '',
           InspOrderDate: this.$moment().format('YYYY-MM-DD'),
           GeneratedBy: this.$store.state.UserId,
@@ -869,6 +1133,245 @@ export default {
         })
         this.$refs.step1Form && this.$refs.step1Form.resetFields()
         this.$refs.workOrderSelect && this.$refs.workOrderSelect.resetSearch()
+      })
+    },
+    loadDefectList() {
+      return this.$http.post('/api/QualityMgmt/GetDefectList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) {
+          this.DefectList = res.data.Collection || []
+        }
+      }).catch(() => { this.DefectList = [] })
+    },
+    loadDefectClassList() {
+      return this.$http.get('/api/QualityMgmt/GetDefectClass').then((res) => {
+        if (res.status === 200) {
+          this.DefectClassList = res.data || []
+        }
+      }).catch(() => { this.DefectClassList = [] })
+    },
+    loadFqcDefectMeta() {
+      return Promise.all([this.loadDefectList(), this.loadDefectClassList()])
+    },
+    onFqcDefectClassChange(row) {
+      if (row) row.DefectId = null
+    },
+    enrichFqcDefectRows(rows) {
+      return (rows || []).map((row) => {
+        const defect = (this.DefectList || []).find((d) => d.DefectId == row.DefectId)
+        return {
+          ...row,
+          DefectClass: row.DefectClass || (defect ? defect.DefectClass : null)
+        }
+      })
+    },
+    getDefectName(defectId) {
+      const item = (this.DefectList || []).find((d) => d.DefectId == defectId)
+      return item ? item.DefectName : ''
+    },
+    addFqcDefectRow() {
+      this.fqcDefectRows.push({ DefectClass: null, DefectId: null, Quantity: null })
+    },
+    removeFqcDefectRow(index) {
+      this.fqcDefectRows.splice(index, 1)
+    },
+    addFqcEditDefectRow() {
+      this.fqcEditDefectRows.push({ DefectClass: null, DefectId: null, Quantity: null })
+    },
+    removeFqcEditDefectRow(index) {
+      this.fqcEditDefectRows.splice(index, 1)
+    },
+    onMfgOrderChange(row) {
+      if (row && row.MfgOrderId) {
+        this.fqcMfgOrderRow = row
+        this.addForm.SourceId = row.MfgOrderId
+        this.addForm.ErpMfgOrderNo = row.MfgOrderNo || ''
+        this.addForm.InventoryId = row.ProductId || row.InventoryId || ''
+        this.addForm.InventoryCode = row.ProductCode || row.InventoryCode || ''
+        this.addForm.InventoryName = row.ProductName || row.InventoryName || ''
+      } else {
+        this.fqcMfgOrderRow = null
+        this.addForm.SourceId = ''
+        this.addForm.ErpMfgOrderNo = ''
+      }
+    },
+    validateFqcQtyAndDefects(qualified, unqualified, defectRows) {
+      const q = Number(qualified) || 0
+      const u = Number(unqualified) || 0
+      if (q + u <= 0) {
+        this.$message.warning(this.$t('UI.请填写检测数量'))
+        return false
+      }
+      if (u > 0) {
+        const rows = (defectRows || []).filter((d) => d.DefectId)
+        if (!rows.length) {
+          this.$message.warning(this.$t('UI.请选择缺陷档案'))
+          return false
+        }
+        const defectQty = rows.reduce((sum, d) => sum + (Number(d.Quantity) || 0), 0)
+        if (defectQty <= 0) {
+          this.$message.warning(this.$t('UI.请填写检测数量'))
+          return false
+        }
+        if (defectQty !== u) {
+          this.$message.warning(this.$t('UI.缺陷数量须等于不合格数量'))
+          return false
+        }
+      }
+      return true
+    },
+    buildFqcDefectPayload(rows) {
+      return (rows || [])
+        .filter((d) => d.DefectId)
+        .map((d) => ({
+          InspOrderDefectDetailId: d.InspOrderDefectDetailId || 0,
+          DefectId: d.DefectId,
+          Quantity: Number(d.Quantity) || 0
+        }))
+    },
+    async getFirstPublishedSamplingPlanNo() {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'SamplingPlanStatus', FieldValues: ['200'], Operator: 'Equals' }
+        ],
+        pageCondition: { PageIndex: 1, PageSize: 1 }
+      }
+      const res = await this.$http.post('/api/QualityMgmt/GetSamplingPlanList', JSON.stringify(sortFilter))
+      if (res.status === 200) {
+        const list = (res.data && res.data.Collection) || []
+        if (list.length) return list[0].SamplingPlanNo
+      }
+      throw new Error(this.$t('UI.暂无数据'))
+    },
+    async resolveFqcSip(inventoryId, inventoryCode) {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'InventoryId', FieldValues: [inventoryId], Operator: 'Equals' },
+          { FieldName: 'SipType', FieldValues: [STAGE_FQC], Operator: 'Equals' },
+          { FieldName: 'InspType', FieldValues: [INSP_TYPE_FULL], Operator: 'Equals' }
+        ],
+        sortConditions: [{ FieldName: 'SipId', Operator: 'DESC' }]
+      }
+      const res = await this.$http.post('/api/QualityMgmt/GetSipList', JSON.stringify(sortFilter))
+      if (res.status !== 200) throw new Error(this.resMessage(res))
+      const list = (res.data && res.data.Collection) || []
+      let sip = list.find((s) => Number(s.SipStatus) === SIP_STATUS_RELEASE)
+      if (sip) return sip.SipId
+      sip = list.find((s) => Number(s.SipStatus) === SIP_STATUS_DESIGN)
+      if (sip) {
+        const releaseRes = await this.$http.get('/api/QualityMgmt/ReleaseSip', { id: sip.SipId, userId: this.$store.state.UserId })
+        if (releaseRes.status !== 200) throw new Error(this.resMessage(releaseRes))
+        return sip.SipId
+      }
+      const planNo = await this.getFirstPublishedSamplingPlanNo()
+      const createPayload = {
+        SipType: STAGE_FQC,
+        InspType: INSP_TYPE_FULL,
+        InventoryId: inventoryId,
+        SipName: `${inventoryCode || this.$t('UI.产品')}-FQC`,
+        SipVersion: '1.0',
+        SamplingPlanNo: planNo,
+        InspLevel: INSP_LEVEL_GENERAL2,
+        DesignedBy: this.$store.state.UserId,
+        SampleSize: 0,
+        SipInspItem: []
+      }
+      const createRes = await this.$http.post('/api/QualityMgmt/CreateSip', JSON.stringify(createPayload))
+      if (createRes.status !== 200) throw new Error(this.resMessage(createRes))
+      const sipId = createRes.data
+      const releaseRes = await this.$http.get('/api/QualityMgmt/ReleaseSip', { id: sipId, userId: this.$store.state.UserId })
+      if (releaseRes.status !== 200) throw new Error(this.resMessage(releaseRes))
+      return sipId
+    },
+    async findProdCpltOrderIdByOrderNo(orderNo) {
+      const res = await this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify({
+        pageCondition: { PageIndex: 1, PageSize: 1 },
+        filterConditions: [{ FieldName: 'OrderNo', FieldValues: [orderNo], Operator: 'Equals' }]
+      }))
+      if (res.status !== 200) return null
+      const list = (res.data && res.data.Collection) || []
+      return list[0] ? list[0].ProdCpltOrderId : null
+    },
+    saveFqcOrder() {
+      this.$refs.step1Form.validate(async (valid) => {
+        if (!valid) return
+        const qualified = Number(this.addForm.FqcQualifiedQty) || 0
+        const unqualified = Number(this.addForm.FqcUnqualifiedQty) || 0
+        if (!this.validateFqcQtyAndDefects(qualified, unqualified, this.fqcDefectRows)) return
+        if (!this.fqcMfgOrderRow || !this.fqcMfgOrderRow.MfgOrderId) {
+          this.$message.warning(this.$t('UI.选择订单'))
+          return
+        }
+        this.fqcSaving = true
+        try {
+          const areaId = this.fqcMfgOrderRow.AreaId || (this.activeAreaTab ? Number(this.activeAreaTab) : 0)
+          if (!areaId) {
+            this.$message.warning(this.$t('UI.请选择区域'))
+            this.fqcSaving = false
+            return
+          }
+          const [sipId, orderNo] = await Promise.all([
+            this.resolveFqcSip(this.addForm.InventoryId, this.addForm.InventoryCode),
+            this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: ORDER_TYPE_PROD_CPLT }).then((res) => {
+              if (res.status !== 200) throw new Error(this.resMessage(res))
+              return res.data
+            })
+          ])
+          const prodCpltPayload = {
+            MfgOrderId: this.fqcMfgOrderRow.MfgOrderId,
+            ProductId: this.addForm.InventoryId,
+            AreaId: areaId,
+            StorageZoneId: null,
+            OrderNo: orderNo,
+            OrderDate: this.addForm.InspOrderDate || this.$moment().format('YYYY-MM-DD'),
+            Qty: qualified,
+            Memo: '',
+            CreatedBy: this.$store.state.UserId,
+            CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss')
+          }
+          const cpltRes = await this.$http.post('/api/OrderMgmt/CreateProdCpltOrder', JSON.stringify(prodCpltPayload))
+          if (cpltRes.status !== 200) {
+            this.$message.error(this.resMessage(cpltRes))
+            return
+          }
+          const prodCpltOrderId = await this.findProdCpltOrderIdByOrderNo(orderNo)
+          if (!prodCpltOrderId) {
+            this.$message.error(this.$t('UI.保存失败'))
+            return
+          }
+          const inspPayload = {
+            InspOrderDate: this.addForm.InspOrderDate,
+            InspOrderNo: this.addForm.InspOrderNo,
+            SourceType: 'ProdCpltOrder',
+            SourceId: prodCpltOrderId,
+            ControlPlanStage: STAGE_FQC,
+            InspType: INSP_TYPE_FULL,
+            InventoryId: this.addForm.InventoryId,
+            BatchNo: this.addForm.BatchNo || '',
+            SipId: sipId,
+            Qty: qualified + unqualified,
+            QualifiedQty: qualified,
+            Memo: this.addForm.Memo || '',
+            CreatedBy: this.$store.state.UserId,
+            CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
+            GeneratedBy: this.addForm.GeneratedBy || this.$store.state.UserId,
+            GeneratedAt: this.addForm.GeneratedAt || this.$moment().format('YYYY-MM-DD HH:mm:ss'),
+            InspOrderDetail: [],
+            InspOrderDefectDetail: this.buildFqcDefectPayload(this.fqcDefectRows)
+          }
+          const inspRes = await this.$http.post('/api/QualityMgmt/CreateInspOrder', JSON.stringify(inspPayload))
+          if (inspRes.status === 200) {
+            this.$message.success(this.$t('UI.保存成功'))
+            this.step1Visible = false
+            this.searchData.PageIndex = 1
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(inspRes))
+          }
+        } catch (e) {
+          this.$message.error((e && e.message) || this.$t('UI.保存失败'))
+        } finally {
+          this.fqcSaving = false
+        }
       })
     },
     onWorkOrderChange(row) {
@@ -1102,6 +1605,26 @@ export default {
       this.judgeResult = null
       this.editVisible = true
       this.loadingEdit = true
+      if (this.isFqc) {
+        this.loadFqcDefectMeta().finally(() => {
+          this.loadFqcEditById(id, canEdit, mode)
+        })
+        return
+      }
+      this.loadFirstArticleEditById(id, canEdit, mode)
+    },
+    loadFqcEditById(id, canEdit, mode) {
+      this.$http.get('/api/QualityMgmt/GetFinalInspOrderById', { id }).then((res) => {
+        if (res.status !== 200) {
+          this.loadingEdit = false
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        this.applyFqcFormData(res.data || {})
+        this.loadingEdit = false
+      }).catch(() => { this.loadingEdit = false })
+    },
+    loadFirstArticleEditById(id, canEdit, mode) {
       this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id }).then((res) => {
         if (res.status !== 200) {
           this.loadingEdit = false
@@ -1139,6 +1662,29 @@ export default {
           this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
         })
       }).catch(() => { this.loadingEdit = false })
+    },
+    applyFqcFormData(data) {
+      const qty = Number(data.Qty) || 0
+      const qualified = Number(data.QualifiedQty) || 0
+      data._qualifiedQty = qualified
+      data._unqualifiedQty = Math.max(qty - qualified, 0)
+      data.ErpMfgOrderNo = data.MfgOrderNo || ''
+      data.InspOrderDetail = []
+      this.formData = data
+      this.fqcEditDefectRows = this.enrichFqcDefectRows(JSON.parse(JSON.stringify(data.InspOrderDefectDetail || [])))
+      this.fqcSnapshot = {
+        _qualifiedQty: data._qualifiedQty,
+        _unqualifiedQty: data._unqualifiedQty,
+        Memo: data.Memo || '',
+        defects: JSON.parse(JSON.stringify(this.fqcEditDefectRows))
+      }
+    },
+    resetFqcDetails() {
+      if (!this.fqcSnapshot) return
+      this.formData._qualifiedQty = this.fqcSnapshot._qualifiedQty
+      this.formData._unqualifiedQty = this.fqcSnapshot._unqualifiedQty
+      this.formData.Memo = this.fqcSnapshot.Memo
+      this.fqcEditDefectRows = JSON.parse(JSON.stringify(this.fqcSnapshot.defects || []))
     },
     enrichDetails(sip, details) {
       const map = {}
@@ -1273,6 +1819,10 @@ export default {
     },
     saveDetails() {
       if (this.edit_loading) return
+      if (this.isFqc) {
+        this.saveFqcDetails()
+        return
+      }
       this.edit_loading = true
       const details = this.prepareDetailsForSave()
       const payload = {
@@ -1292,6 +1842,35 @@ export default {
           this.editVisible = false
           this.getData()
         } else this.$message.error(this.resMessage(res))
+      }).catch(() => { this.edit_loading = false })
+    },
+    saveFqcDetails() {
+      if (this.edit_loading) return
+      const qualified = Number(this.formData._qualifiedQty) || 0
+      const unqualified = Number(this.formData._unqualifiedQty) || 0
+      if (!this.validateFqcQtyAndDefects(qualified, unqualified, this.fqcEditDefectRows)) return
+      this.edit_loading = true
+      const payload = {
+        ...this.formData,
+        Qty: qualified + unqualified,
+        QualifiedQty: qualified,
+        InspOrderDetail: [],
+        InspOrderDefectDetail: this.buildFqcDefectPayload(this.fqcEditDefectRows),
+        CreatedBy: this.$store.state.UserId,
+        CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss')
+      }
+      Object.keys(payload).forEach((key) => {
+        if (key.startsWith('_')) delete payload[key]
+      })
+      this.$http.post('/api/QualityMgmt/UpdateInspOrder', JSON.stringify(payload)).then((res) => {
+        this.edit_loading = false
+        if (res.status === 200) {
+          this.$message.success(this.$t('UI.保存成功'))
+          this.editVisible = false
+          this.getData()
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
       }).catch(() => { this.edit_loading = false })
     },
     onReleaseClick() { },
@@ -1318,6 +1897,10 @@ export default {
     getData() {
       if (this.isFirstArticleMode) {
         this.getFirstArticleData()
+        return
+      }
+      if (this.isFqc) {
+        this.getFinalInspOrderData()
         return
       }
       // 巡检：后台暂无列表接口，先注释查询避免报错
@@ -1442,6 +2025,75 @@ export default {
       this.fetchFirstArticleList(this.CheckListList[0])
         .then((list) => {
           const normalized = this.normalizeFirstArticleList(list)
+          this.TotalCount = normalized.length
+          this.tableData = normalized
+        })
+        .catch((res) => {
+          if (res) this.$message.error(this.resMessage(res))
+        })
+        .finally(() => { this.loading = false })
+    },
+    buildFinalInspQueryParams(orderStatus) {
+      return this.buildFirstArticleQueryParams(orderStatus)
+    },
+    finalizeFinalInspList(list) {
+      return this.normalizeFirstArticleList(list)
+    },
+    fetchFinalInspList(orderStatus) {
+      const qs = this.buildFirstArticleQueryString(this.buildFinalInspQueryParams(orderStatus))
+      return this.$http.post(`/api/QualityMgmt/GetFinalInspOrderList?${qs}`, '{}').then((res) => {
+        if (res.status === 200) {
+          return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
+        }
+        return Promise.reject(res)
+      })
+    },
+    getFinalInspOrderData() {
+      if (!this.CheckListList.length) {
+        this.tableData = []
+        this.TotalCount = 0
+        return
+      }
+      if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
+        this.tableData = []
+        this.TotalCount = 0
+        this.$message.warning(this.$t('UI.请选择日期'))
+        return
+      }
+      this.loading = true
+      if (this.isStatusFilterAll()) {
+        const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.RawValue))
+        if (!statuses.length) {
+          this.loading = false
+          this.tableData = []
+          this.TotalCount = 0
+          return
+        }
+        Promise.all(statuses.map((status) => this.fetchFinalInspList(status)))
+          .then((groups) => {
+            const merged = []
+            const seen = new Set()
+            groups.flat().forEach((row) => {
+              const id = row.InspOrderId
+              if (id != null && seen.has(id)) return
+              if (id != null) seen.add(id)
+              merged.push(row)
+            })
+            return this.finalizeFinalInspList(merged)
+          })
+          .then((list) => {
+            this.TotalCount = list.length
+            this.tableData = list
+          })
+          .catch((res) => {
+            if (res) this.$message.error(this.resMessage(res))
+          })
+          .finally(() => { this.loading = false })
+        return
+      }
+      this.fetchFinalInspList(this.CheckListList[0])
+        .then((list) => this.finalizeFinalInspList(list))
+        .then((normalized) => {
           this.TotalCount = normalized.length
           this.tableData = normalized
         })
@@ -1591,6 +2243,17 @@ export default {
 }
 .item-check { margin-right: 0; height: auto; }
 .item-empty { color: #909399; font-size: 13px; padding: 8px 0; }
+.fqc-edit-layout {
+  min-height: auto;
+  max-height: calc(90vh - 160px);
+}
+.fqc-edit-layout .edit-left.edit-left-full {
+  width: 100%;
+  flex: 1;
+  max-width: 100%;
+  border-right: none;
+  padding-right: 0;
+}
 .edit-layout {
   display: flex;
   gap: 16px;

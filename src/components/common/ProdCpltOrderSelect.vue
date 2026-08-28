@@ -22,7 +22,7 @@
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
           <el-table-column :label="$t('UI.订单号')" prop="MfgOrderNo" width="165"></el-table-column>
-          <el-table-column :label="$t('UI.完工日期')" prop="ProdCpltOrderDate" :formatter="DateTimeFormat" width="110"></el-table-column>
+          <el-table-column :label="$t('UI.完工日期')" prop="OrderDate" :formatter="DateTimeFormat" width="110"></el-table-column>
           <el-table-column :label="$t('UI.产品编码')" prop="ProductCode" width="180"></el-table-column>
           <el-table-column :label="$t('UI.产品名称')" prop="ProductName" min-width="180"></el-table-column>
           <el-table-column :label="$t('UI.产品规格')" prop="ProductModelNo" min-width="160"></el-table-column>
@@ -176,7 +176,7 @@ export default {
         })
       }
       const sortFilter = {
-        sortConditions: [{ FieldName: "ProdCpltOrderDate", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "OrderDate", Operator: "DESC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize

@@ -45,7 +45,7 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
-    ColumnCode: 'ProdCpltOrderDate',
+    ColumnCode: 'OrderDate',
     labelKey: 'UI.完工日期',
     ColumnSn: 4,
     ColumnWidth: 9,
@@ -81,16 +81,23 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
+    ColumnCode: 'StorageCellName',
+    labelKey: 'UI.存储单元格',
+    ColumnSn: 8,
+    ColumnWidth: 10,
+    IsVisible: true,
+  }),
+  col({
     ColumnCode: 'CreatedByName',
     labelKey: 'UI.创建人',
-    ColumnSn: 8,
+    ColumnSn: 9,
     ColumnWidth: 8,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'CreatedAt',
     labelKey: 'UI.创建时间',
-    ColumnSn: 9,
+    ColumnSn: 10,
     ColumnWidth: 12,
     IsVisible: true,
     cellType: 'datetime',
@@ -100,14 +107,14 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'ReviewedByName',
     labelKey: 'UI.审核人',
-    ColumnSn: 10,
+    ColumnSn: 11,
     ColumnWidth: 8,
     IsVisible: true,
   }),
   col({
     ColumnCode: 'ReviewedAt',
     labelKey: 'UI.审核时间',
-    ColumnSn: 11,
+    ColumnSn: 12,
     ColumnWidth: 12,
     IsVisible: true,
     cellType: 'datetime',
@@ -117,13 +124,13 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'Memo',
     labelKey: 'UI.备注',
-    ColumnSn: 12,
+    ColumnSn: 13,
     ColumnWidth: 10,
     IsVisible: true,
   }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 13 }),
-  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 14 }),
-  col({ ColumnCode: 'StorageZoneCode', labelKey: 'UI.存储区编码', ColumnSn: 15 }),
+  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 14 }),
+  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 15 }),
+  col({ ColumnCode: 'StorageZoneCode', labelKey: 'UI.存储区编码', ColumnSn: 16 }),
 ]

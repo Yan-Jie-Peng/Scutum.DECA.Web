@@ -10,12 +10,11 @@
                 border
                 size="small"
                 max-height="280"
-                style="width: 1300px"
                 header-cell-class-name="table-header"
                 row-key="ProdCpltOrderId"
               >
 
-                <el-table-column prop="ProdCpltOrderDate" :label="$t('UI.完工日期')" :formatter="DateTimeFormat" width="110" />
+                <el-table-column prop="OrderDate" :label="$t('UI.完工日期')" :formatter="DateTimeFormat" width="110" />
                 <el-table-column :label="$t('UI.状态')" width="80">
                   <template #default="{ row: item }">
                     <div v-if="item.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
@@ -23,16 +22,19 @@
                   </template>
                 </el-table-column>
                 <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
-                <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')"  />
+                <el-table-column prop="StorageZoneName" :label="$t('UI.存储区')" width="140" show-overflow-tooltip />
+                <el-table-column prop="StorageCellName" :label="$t('UI.存储单元格')" width="120" show-overflow-tooltip />
                 <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" show-overflow-tooltip />
                 <el-table-column prop="CreatedAt" :label="$t('UI.创建时间')" :formatter="DateTimeFormatHM" width="150" />
                 <el-table-column prop="ReviewedByName" :label="$t('UI.审核人')" width="100" show-overflow-tooltip />
                 <el-table-column prop="ReviewedAt" :label="$t('UI.审核时间')" :formatter="DateTimeFormatHM" width="150" />
-                <el-table-column prop="Memo" :label="$t('UI.备注')"  />
                 <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center">
-                  <template #default="{ row: item, $index }">
+                  <template #default="{ row: item }">
                     <el-tooltip placement="left" effect="light">
                       <template #content>
+                        <el-button text class="main-operation-button" v-show="storageZoneVisiable(item)" @click="openStorageDialog(item, row.MfgOrderId)" :disabled="DisabledBtn(suffixWorkOrder+'Edit')">
+                          {{ $t('UI.指定存储位置') }}
+                        </el-button>
                         <el-button text class="main-operation-button" v-show="checkProdCpltVisiable(item)" @click="checkProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                           {{ $t('UI.审核') }}
                         </el-button>
@@ -150,6 +152,29 @@
       <el-pagination @size-change=" handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount">
       </el-pagination>
     </div>
+    <el-dialog class="dialog-mini" :title="$t('UI.指定存储位置')" v-model="storageVisible" :close-on-click-modal="false">
+      <el-form ref="storageForm" :model="storageFormData" label-width="100px" :rules="storageRules">
+        <el-form-item :label="$t('UI.存储区')" prop="StorageZoneId">
+          <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onStorageZoneChange">
+            <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="$t('UI.存储单元')" prop="StorageUnitId">
+          <el-select v-model="storageFormData.StorageUnitId" filterable clearable :disabled="!storageFormData.StorageZoneId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onStorageUnitChange">
+            <el-option v-for="item in StorageUnitList" :key="item.StorageUnitId" :value="item.StorageUnitId" :label="item.StorageUnitName"></el-option>
+          </el-select>
+        </el-form-item>
+        <el-form-item :label="$t('UI.存储单元格')" prop="StorageCellId">
+          <el-select v-model="storageFormData.StorageCellId" filterable clearable :disabled="!storageFormData.StorageUnitId" :placeholder="$t('UI.请选择')" style="width:100%">
+            <el-option v-for="item in StorageCellList" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName"></el-option>
+          </el-select>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button type="info" class="dialog-footer-sure" :loading="storage_loading" @click="saveStorageZone">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="storageVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -190,6 +215,23 @@ export default {
       expandCache: {},
       ErpOrderStatusList: [],
       fallbackColumns: [],
+      storageVisible: false,
+      storage_loading: false,
+      storageFormData: {
+        StorageZoneId: null,
+        StorageUnitId: null,
+        StorageCellId: null,
+      },
+      storageRules: {
+        StorageZoneId: [{ required: true, message: this.$t('UI.请选择'), trigger: 'change' }],
+        StorageUnitId: [{ required: true, message: this.$t('UI.请选择存储单元'), trigger: 'change' }],
+        StorageCellId: [{ required: true, message: this.$t('UI.请选择存储单元格'), trigger: 'change' }],
+      },
+      StorageZoneList: [],
+      StorageUnitList: [],
+      StorageCellList: [],
+      currentProdCpltOrder: null,
+      currentStorageMfgOrderId: null,
     }
   },
   props: {
@@ -355,7 +397,7 @@ export default {
             doc.$message.error(doc.resMessage(res));
           }
         });
-      }).catch(() => {});
+      }).catch(() => { });
     },
     EditVisiable(row) {
       if (row.MfgOrderStatus == '100') return true;
@@ -508,7 +550,7 @@ export default {
       if (!mfgOrderId) return
       this.setExpandCache(mfgOrderId, { loading: true })
       const sortFilter = {
-        sortConditions: [{ FieldName: 'ProdCpltOrderDate', Operator: 'DESC' }],
+        sortConditions: [{ FieldName: 'OrderDate', Operator: 'DESC' }],
         filterConditions: [
           { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
         ],
@@ -536,6 +578,112 @@ export default {
     },
     deleteProdCpltVisiable(row) {
       return !row.ReviewedBy
+    },
+    storageZoneVisiable(row) {
+      return !row.ReviewedBy
+    },
+    getStorageZoneList() {
+      this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then((res) => {
+        if (res.status == 200) {
+          this.StorageZoneList = (res.data && res.data.Collection) || res.data || []
+        }
+      })
+    },
+    getStorageUnitList(StorageZoneId) {
+      const sortFilter = {
+        filterConditions: [{ FieldName: 'StorageZoneId', FieldValues: [StorageZoneId], Operator: 'Equals' }],
+      }
+      return this.$http.post('/api/FactoryModel/GetStorageUnitList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status == 200) {
+          return (res.data && res.data.Collection) || []
+        }
+        this.$message.error(this.resMessage(res))
+        return []
+      })
+    },
+    onStorageZoneChange() {
+      this.storageFormData.StorageUnitId = null
+      this.storageFormData.StorageCellId = null
+      this.StorageUnitList = []
+      this.StorageCellList = []
+      if (this.storageFormData.StorageZoneId) {
+        this.getStorageUnitList(this.storageFormData.StorageZoneId).then(list => {
+          this.StorageUnitList = list
+        })
+      }
+    },
+    onStorageUnitChange() {
+      this.storageFormData.StorageCellId = null
+      this.StorageCellList = []
+      const unit = this.StorageUnitList.find(x => x.StorageUnitId === this.storageFormData.StorageUnitId)
+      if (unit) {
+        this.StorageCellList = unit.StorageCell || []
+      }
+    },
+    findStorageUnitIdByCellId(units, cellId) {
+      if (!cellId) return null
+      const unit = (units || []).find(u => (u.StorageCell || []).some(c => c.StorageCellId === cellId))
+      return unit ? unit.StorageUnitId : null
+    },
+    openStorageDialog(row, mfgOrderId) {
+      this.currentProdCpltOrder = row
+      this.currentStorageMfgOrderId = mfgOrderId
+      this.storageVisible = true
+      if (!this.StorageZoneList.length) this.getStorageZoneList()
+      this.storage_loading = true
+      this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId }).then((res) => {
+        this.storage_loading = false
+        if (res.status !== 200) {
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const data = res.data || {}
+        this.currentProdCpltOrder = data
+        this.storageFormData = {
+          StorageZoneId: data.StorageZoneId || null,
+          StorageUnitId: null,
+          StorageCellId: data.StorageCellId || null,
+        }
+        this.StorageUnitList = []
+        this.StorageCellList = []
+        if (data.StorageZoneId) {
+          this.getStorageUnitList(data.StorageZoneId).then(units => {
+            this.StorageUnitList = units
+            const unitId = this.findStorageUnitIdByCellId(units, data.StorageCellId)
+            if (unitId) {
+              this.storageFormData.StorageUnitId = unitId
+              const unit = units.find(x => x.StorageUnitId === unitId)
+              this.StorageCellList = (unit && unit.StorageCell) || []
+            }
+          })
+        }
+        this.$nextTick(() => {
+          this.$refs.storageForm && this.$refs.storageForm.clearValidate()
+        })
+      }).catch(() => { this.storage_loading = false })
+    },
+    saveStorageZone() {
+      this.$refs.storageForm.validate((valid) => {
+        if (!valid || this.storage_loading || !this.currentProdCpltOrder) return
+        this.storage_loading = true
+        const payload = {
+          ...this.currentProdCpltOrder,
+          StorageZoneId: this.storageFormData.StorageZoneId,
+          StorageCellId: this.storageFormData.StorageCellId,
+        }
+        this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((res) => {
+          this.storage_loading = false
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.保存成功'))
+            this.storageVisible = false
+            if (this.currentStorageMfgOrderId) {
+              this.loadProdCpltByMfgOrderId(this.currentStorageMfgOrderId)
+            }
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        }).catch(() => { this.storage_loading = false })
+      })
     },
     checkProdCpltOrder(row) {
       this.$confirmCheckMsg(() => {
@@ -583,6 +731,9 @@ export default {
     },
     afterProdCpltChanged() {
       this.InitData(true)
+      this.expandRowKeys.forEach(mfgOrderId => {
+        this.loadProdCpltByMfgOrderId(mfgOrderId)
+      })
     },
 
   },

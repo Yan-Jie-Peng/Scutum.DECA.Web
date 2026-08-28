@@ -11,6 +11,9 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
+            <el-select v-if="filterItems.indexOf('AreaId')>-1" v-model="searchData.AreaId" style="width:130px;margin-right:10px" filterable :clearable="!areaDisabled" :disabled="areaDisabled" :placeholder="$t('UI.区域')" @change="onAreaChange">
+              <el-option v-for="item in AreaList" :key="item.AreaId" :value="item.AreaId" :label="item.AreaName"></el-option>
+            </el-select>
             <el-select v-if="filterItems.indexOf('MfgOrderTypeId')>-1" v-model="searchData.MfgOrderTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in MfgOrderTypeList" :key="item.MfgOrderTypeId" :value="item.MfgOrderTypeId" :label="item.MfgOrderTypeName"></el-option>
             </el-select>
@@ -52,10 +55,16 @@ export default {
       visiblePop: false,
       searchData: {
         PageIndex: 1,
-        PageSize: 20
+        PageSize: 20,
+        AreaId: '',
+        MfgOrderTypeId: '',
+        MfgOrderNo: '',
+        ProductCode: '',
+        ProductName: '',
       },
       tableData: [],
       MfgOrderTypeList: [],
+      AreaList: [],
       TotalCount: 0,
       loading: false,
       searchName: ""
@@ -86,10 +95,25 @@ export default {
         return ["MfgOrderTypeId", "MfgOrderNo", "ProductCode", 'ProductName']
       },
       type: Array
-    }
+    },
+    defaultAreaId: {
+      default: null,
+    },
+    areaDisabled: {
+      default: false,
+      type: Boolean,
+    },
 
   },
   watch: {
+    defaultAreaId: {
+      immediate: true,
+      handler(val) {
+        if (val !== '' && val != null) {
+          this.searchData.AreaId = val
+        }
+      },
+    },
     'modelValue': {
       deep: true,
       handler: function (newv, oldV) {
@@ -139,7 +163,25 @@ export default {
       if (this.visiblePop) {
         this.getData()
         this.getMfgOrderType()
+        if (this.filterItems.indexOf('AreaId') > -1) {
+          this.getAreas()
+        }
       }
+    },
+    getAreas() {
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+      })).then((res) => {
+        if (res.status == 200) {
+          this.AreaList = res.data.Collection || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
+    onAreaChange() {
+      this.searchData.PageIndex = 1
+      this.getData()
     },
     //工单类型
     getMfgOrderType() {
@@ -180,6 +222,9 @@ export default {
       }
       if (this.searchData.MfgOrderTypeId) {
         filter.push({ FieldName: "MfgOrderTypeId", FieldValues: [this.searchData.MfgOrderTypeId], Operator: "Equals" });
+      }
+      if (this.searchData.AreaId) {
+        filter.push({ FieldName: "AreaId", FieldValues: [this.searchData.AreaId], Operator: "Equals" });
       }
       if (this.filters.length > 0) {//传入更多的查询条件
         this.filters.forEach(item => {
