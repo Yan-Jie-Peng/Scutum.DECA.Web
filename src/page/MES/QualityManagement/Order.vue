@@ -136,7 +136,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.产品')" prop="InventoryId">
+            <el-form-item :label="$t('UI.产品编码')" prop="InventoryId">
               <inventory-select v-model="addForm.InventoryId" :name="addForm.InventoryCode" :disabled="!!addForm.SourceId" :filters="InventoryFilters" :placeholder="$t('UI.请选择')" @change="onInventoryChange"></inventory-select>
             </el-form-item>
           </el-col>
@@ -221,10 +221,10 @@
         </template>
       </el-form>
       <el-tabs v-if="isFqc && fqcAddUnqualifiedQty > 0" v-model="fqcDefectTabActive">
-        <el-tab-pane :label="$t('UI.明细')" name="defect">
+        <el-tab-pane :label="$t('UI.不良原因及数量')" name="defect">
           <el-table :data="fqcDefectRows" border class="table" header-cell-class-name="table-header">
             <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
-            <el-table-column :label="$t('UI.缺陷档案')" min-width="240">
+            <el-table-column :label="$t('UI.不良原因')" min-width="240">
               <template #default="scope">
                 <el-select v-model="scope.row.DefectId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectChange(scope.row, $event)">
                   <el-option v-for="d in DefectList" :key="d.DefectId" :value="d.DefectId" :label="formatDefectOption(d)"></el-option>
@@ -332,7 +332,7 @@
                 <el-form-item :label="$t('UI.选择订单')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
+                <el-form-item :label="$t('UI.产品编码')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               </el-col>
               <el-col :span="12">
                 <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
@@ -381,10 +381,10 @@
             </template>
           </el-form>
           <el-tabs v-if="isFqc && (canEdit ? (Number(formData._unqualifiedQty) || 0) > 0 : fqcEditUnqualifiedQty > 0)" v-model="fqcDefectTabActive">
-            <el-tab-pane :label="$t('UI.明细')" name="defect">
+            <el-tab-pane :label="$t('UI.不良原因及数量')" name="defect">
               <el-table :data="fqcEditDefectRows" border class="table" header-cell-class-name="table-header">
                 <el-table-column type="index" :label="$t('UI.序号')" width="80" align="center"></el-table-column>
-                <el-table-column :label="$t('UI.缺陷档案')" min-width="240">
+                <el-table-column :label="$t('UI.不良原因')" min-width="240">
                   <template #default="scope">
                     <el-select v-if="canEdit" v-model="scope.row.DefectId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%" @change="onFqcDefectChange(scope.row, $event)">
                       <el-option v-for="d in DefectList" :key="d.DefectId" :value="d.DefectId" :label="formatDefectOption(d)"></el-option>
@@ -1182,12 +1182,13 @@ export default {
         this.$message.warning(this.$t('UI.请填写检测数量'))
         return false
       }
-      if (u > 0) {
-        const rows = (defectRows || []).filter((d) => d.DefectId)
-        if (!rows.length) {
-          this.$message.warning(this.$t('UI.请选择缺陷档案'))
-          return false
-        }
+      const allRows = defectRows || []
+      if (allRows.some((d) => !d.DefectId)) {
+        this.$message.warning(this.$t('UI.请选择不良原因'))
+        return false
+      }
+      const rows = allRows.filter((d) => d.DefectId)
+      if (rows.length) {
         const defectQty = rows.reduce((sum, d) => sum + (Number(d.Quantity) || 0), 0)
         if (defectQty <= 0) {
           this.$message.warning(this.$t('UI.请填写检测数量'))
@@ -2238,7 +2239,7 @@ export default {
 .edit-layout {
   display: flex;
   gap: 16px;
-  min-height: 480px;
+  /* min-height: 480px; */
   max-height: calc(90vh - 160px);
 }
 .edit-left {
