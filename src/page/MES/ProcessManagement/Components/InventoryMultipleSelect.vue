@@ -161,13 +161,13 @@ export default {
     initSelectionFromProps(list) {
       this.selectedObj = {}
       this.selectedData = []
-      ;(list || []).forEach((item) => {
-        const row = this.normalizePropItem(item)
-        if (row && row.InventoryId != null) {
-          this.selectedObj[row.InventoryId] = row
-          this.selectedData.push(row)
-        }
-      })
+        ; (list || []).forEach((item) => {
+          const row = this.normalizePropItem(item)
+          if (row && row.InventoryId != null) {
+            this.selectedObj[row.InventoryId] = row
+            this.selectedData.push(row)
+          }
+        })
       this.$nextTick(() => {
         this.handleRowSelection()
       })
@@ -286,13 +286,14 @@ export default {
       if (this.searchData.InventoryTypeId) {
         filter.push({ FieldName: "InventoryTypeId", FieldValues: [this.searchData.InventoryTypeId], Operator: "Equals" });
       }
-      filter.push({ FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" })
+      // filter.push({ FieldName: "IsSelf", FieldValues: [true], Operator: "Equals" })
       if (this.filters.length > 0) {
         this.filters.forEach(item => {
           filter.push(item)
         })
       }
       var listSortFilter = {
+        sortConditions: [{ FieldName: "InventoryCode", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -339,7 +340,7 @@ export default {
       this.$emit("update:modelValue", "");
       this.$emit("change", {})
     },
-    rowClick() {},
+    rowClick() { },
     saveEdit() {
       if (this.type == 'Output' && this.selectedData.length > 1) {
         this.$message.error(this.$t('UI.产出不能超过1个'))
@@ -389,11 +390,11 @@ export default {
           kept[item.InventoryId] = item
         }
       })
-      ;(selection || []).forEach(item => {
-        if (item && item.InventoryId != null) {
-          kept[item.InventoryId] = item
-        }
-      })
+        ; (selection || []).forEach(item => {
+          if (item && item.InventoryId != null) {
+            kept[item.InventoryId] = item
+          }
+        })
       this.selectedObj = kept
       this.selectedData = Object.values(kept)
       this.$emit("selectionChange", this.selectedData)
