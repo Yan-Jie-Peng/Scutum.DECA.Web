@@ -1493,13 +1493,40 @@ export default {
       const details = []
       this.stagedBatches.forEach((batch) => {
         ; (batch.itemIds || []).forEach((itemId) => {
-          if (!itemMap[itemId]) return
+          const sipItem = itemMap[itemId]
+          if (!sipItem) return
+          const { InspItemValue, InspResult } = this.resolveDefaultInspValue(sipItem)
           for (let sn = 1; sn <= batch.qty; sn++) {
-            details.push({ InspSn: sn, InventorySn: String(sn), SipInspItemId: itemId, InspItemValue: '', InspResult: 0 })
+            details.push({ InspSn: sn, InventorySn: String(sn), SipInspItemId: itemId, InspItemValue, InspResult })
           }
         })
       })
       return details
+    },
+    /** 建单骨架：按 SIP 项 ValueDefault 预填检验值/结果 */
+    resolveDefaultInspValue(sipItem) {
+      const def = sipItem.ValueDefault
+      const empty = def === '' || def == null
+      if (this.isBooleanType(sipItem.ValueType)) {
+        if (empty) return { InspItemValue: '', InspResult: 0 }
+        const ok = def === '1' || def === 1 || def === true || def === 'OK'
+        const ng = def === '0' || def === 0 || def === false || def === 'NG'
+        if (ok) return { InspItemValue: 'OK', InspResult: 1 }
+        if (ng) return { InspItemValue: 'NG', InspResult: -1 }
+        return { InspItemValue: '', InspResult: 0 }
+      }
+      if (this.isNumericType(sipItem.ValueType)) {
+        if (empty) return { InspItemValue: '', InspResult: 0 }
+        const val = typeof def === 'number' ? def : parseFloat(def)
+        if (Number.isNaN(val)) return { InspItemValue: '', InspResult: 0 }
+        let pass = true
+        if (this.hasNumericLimit(sipItem.LslValue) && val < this.toNumericLimit(sipItem.LslValue)) pass = false
+        if (this.hasNumericLimit(sipItem.UslValue) && val > this.toNumericLimit(sipItem.UslValue)) pass = false
+        return { InspItemValue: String(val), InspResult: pass ? 1 : -1 }
+      }
+      // 字符型：只预填值，结果仍需手选
+      if (empty) return { InspItemValue: '', InspResult: 0 }
+      return { InspItemValue: String(def), InspResult: 0 }
     },
     saveSkeleton(stagedInThisSave = false) {
       if (!this.allItemsStaged) {
