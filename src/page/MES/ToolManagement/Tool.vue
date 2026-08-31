@@ -685,7 +685,8 @@ export default {
       return this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then(res => {
         this.loadingStorageZone = false;
         if (res.status == 200) {
-          this.StorageZoneList = res.data.Collection || [];
+          // 工装类型绑库区：仅可选已启用货位管理的库区
+          this.StorageZoneList = (res.data.Collection || []).filter(z => z.HasStorageUnit)
           this.filterStorageZoneList();
         } else {
           this.$message.error(this.resMessage(res));
@@ -696,11 +697,12 @@ export default {
     },
     filterStorageZoneList() {
       const keyword = (this.storageZoneSearchName || '').trim().toLowerCase();
+      const base = this.StorageZoneList.filter(z => z.HasStorageUnit)
       if (!keyword) {
-        this.filteredStorageZoneList = this.StorageZoneList.slice();
+        this.filteredStorageZoneList = base.slice();
         return;
       }
-      this.filteredStorageZoneList = this.StorageZoneList.filter(item => {
+      this.filteredStorageZoneList = base.filter(item => {
         const name = (item.StorageZoneName || '').toLowerCase();
         const code = (item.StorageZoneCode || '').toLowerCase();
         return name.indexOf(keyword) > -1 || code.indexOf(keyword) > -1;
@@ -709,11 +711,12 @@ export default {
     initStorageZoneSelection(item) {
       this.storageZoneBindingMap = {};
       const zones = item && Array.isArray(item.StorageZones) ? item.StorageZones : [];
+      const allowedIds = new Set(this.StorageZoneList.map(z => z.StorageZoneId));
       this.selectedStorageZoneIds = zones
         .map(z => z.StorageZoneId)
-        .filter(id => id != null && id !== '');
+        .filter(id => id != null && id !== '' && allowedIds.has(id));
       zones.forEach(z => {
-        if (z.StorageZoneId != null && z.StorageZoneId !== '') {
+        if (z.StorageZoneId != null && z.StorageZoneId !== '' && allowedIds.has(z.StorageZoneId)) {
           this.storageZoneBindingMap[z.StorageZoneId] = z.ToolingStorageZoneId || 0;
         }
       });

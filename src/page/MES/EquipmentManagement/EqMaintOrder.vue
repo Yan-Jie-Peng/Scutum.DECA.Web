@@ -71,22 +71,22 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
+    <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form v-loading="loadingEdit" ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="8">
             <el-form-item :label="$t('UI.单据号') + ':'" prop="OrderNO">
-              <el-input v-model="formData.OrderNO" :disabled="!canEdit" />
+              <el-input v-model="formData.OrderNO" :disabled="!canEditHeader || !!formData.EqMaintOrderId" />
             </el-form-item>
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.单据日期') + ':'" prop="PlanDate">
-              <el-date-picker v-model="formData.PlanDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" :disabled="!canEdit" style="width:100%" />
+              <el-date-picker v-model="formData.PlanDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" :disabled="!canEditHeader" style="width:100%" />
             </el-form-item>
           </el-col>
           <el-col :span="8" >
             <el-form-item :label="$t('UI.设备分类') + ':'" prop="EqClassId">
-              <el-select v-model="formData.EqClassId" :disabled="!canEdit" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
+              <el-select v-model="formData.EqClassId" :disabled="!canEditHeader || !!formData.EqMaintOrderId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
                 <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
               </el-select>
             </el-form-item>
@@ -94,7 +94,7 @@
           <el-col :span="8">
             <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
               <EqSelect
-                v-if="canEdit"
+                v-if="canEditHeader && !formData.EqMaintOrderId"
                 v-model="formData.EqId"
                 :name="formData.EqName"
                 :filters="eqSelectFilters"
@@ -106,19 +106,24 @@
           </el-col>
           <el-col :span="8">
             <el-form-item :label="$t('UI.维保规格书') + ':'" prop="EqMaintSpecId">
-              <EqMaintSpecSelect
-                v-if="canEdit"
+              <el-select
+                v-if="canEditHeader && !formData.EqMaintOrderId"
                 v-model="formData.EqMaintSpecId"
-                :name="formData.EqMaintSpecName"
-                :eq-class-id="formData.EqClassId"
-                @change="onEqMaintSpecSelectChange"
-              />
-              <el-input v-else v-model="formData.EqMaintSpecName" disabled />
+                filterable
+                clearable
+                :disabled="!formData.EqClassId"
+                :placeholder="$t('UI.请选择')"
+                style="width:100%"
+                @change="onEqMaintSpecChange"
+              >
+                <el-option v-for="item in EqMaintSpecList" :key="item.EqMaintSpecId" :value="item.EqMaintSpecId" :label="formatEqMaintSpecOption(item)"></el-option>
+              </el-select>
+              <el-input v-else :model-value="eqMaintSpecDisplay" disabled />
             </el-form-item>
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
-              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :disabled="!canEdit" />
+              <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :disabled="!canEditHeader" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -133,7 +138,7 @@
             <el-table-column prop="ToolMaterialDesc" :label="$t('UI.工具物料描述')" min-width="120" show-overflow-tooltip />
             <el-table-column prop="IsDone" :label="$t('UI.保养结果')" width="200" align="center">
               <template #default="scope">
-                <el-radio-group v-model="scope.row.IsDone" size="small" :disabled="!canEdit">
+                <el-radio-group v-model="scope.row.IsDone" size="small" :disabled="!canEditResult">
                   <el-radio :label="true" ><span style="color:green">{{ $t('UI.已完成') }}</span></el-radio>
                   <el-radio :label="false"><span style="color:red">{{ $t('UI.未完成') }}</span></el-radio>
                 </el-radio-group>
@@ -141,7 +146,7 @@
             </el-table-column>
             <el-table-column prop="Remark" :label="$t('UI.备注')" min-width="120">
               <template #default="scope">
-                <el-input v-model="scope.row.Remark" :disabled="!canEdit" />
+                <el-input v-model="scope.row.Remark" :disabled="!canEditResult" />
               </template>
             </el-table-column>
           </el-table>
@@ -194,6 +199,7 @@ export default {
       hasDbConfig: false,
       suffix: 'EQP.EqMaintOrder.',
       eqClassList: [],
+      EqMaintSpecList: [],
       canEdit: false,
       loading: false,
       edit_loading: false,
@@ -221,9 +227,25 @@ export default {
     }
   },
   computed: {
+    orderStatus() {
+      return String(this.formData.EqMaintOrderStatus || '100')
+    },
+    canEditHeader() {
+      return this.canEdit && this.orderStatus === '100'
+    },
+    canEditResult() {
+      return this.canEdit && !!this.formData.EqMaintOrderId && (this.orderStatus === '100' || this.orderStatus === '200')
+    },
     eqSelectFilters() {
       if (!this.formData.EqClassId) return []
       return [{ FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' }]
+    },
+    eqMaintSpecDisplay() {
+      const item = (this.EqMaintSpecList || []).find(s => s.EqMaintSpecId == this.formData.EqMaintSpecId)
+      if (item) return this.formatEqMaintSpecOption(item)
+      const name = this.formData.EqMaintSpecName || ''
+      const ver = this.formData.EqMaintSpecVersion || ''
+      return ver ? `${name} (${ver})` : name
     },
   },
   async mounted() {
@@ -277,6 +299,32 @@ export default {
         this.$moment().add(15, 'days').format('YYYY-MM-DD'),
       ]
     },
+    formatEqMaintSpecOption(item) {
+      return [item.EqMaintSpecCode, item.EqMaintSpecName, item.EqMaintSpecVersion].filter(Boolean).join('-')
+    },
+    getEqMaintSpecList() {
+      if (!this.formData.EqClassId) {
+        this.EqMaintSpecList = []
+        return
+      }
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'EqMaintSpecStatus', FieldValues: ['300'], Operator: 'Equals' },
+          { FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' },
+        ],
+      }
+      this.$http.post(`${MM}/GetEqMaintSpecList`, JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          this.EqMaintSpecList = res.data.Collection || []
+          if (this.EqMaintSpecList.length === 1 && !this.formData.EqMaintSpecId) {
+            this.formData.EqMaintSpecId = this.EqMaintSpecList[0].EqMaintSpecId
+            this.onEqMaintSpecChange(this.formData.EqMaintSpecId)
+          }
+        } else {
+          this.EqMaintSpecList = []
+        }
+      }).catch(() => { this.EqMaintSpecList = [] })
+    },
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
@@ -290,7 +338,10 @@ export default {
       this.formData.EqName = ''
       this.formData.EqMaintSpecId = ''
       this.formData.EqMaintSpecName = ''
+      this.formData.EqMaintSpecVersion = ''
       this.formData.EqMaintOrderDetail = []
+      this.EqMaintSpecList = []
+      this.getEqMaintSpecList()
     },
     onEqSelectChange(row) {
       if (!row || !row.EqId) {
@@ -301,12 +352,19 @@ export default {
       this.formData.EqCode = row.EqCode
       this.formData.EqName = row.EqName
     },
-    onEqMaintSpecSelectChange(row) {
-      if (!row || !row.EqMaintSpecId) {
+    onEqMaintSpecChange(specId) {
+      if (!specId) {
+        this.formData.EqMaintSpecName = ''
+        this.formData.EqMaintSpecVersion = ''
         this.formData.EqMaintOrderDetail = []
         return
       }
-      this.selectEqMaintSpec(row.EqMaintSpecId)
+      const item = (this.EqMaintSpecList || []).find(s => s.EqMaintSpecId == specId)
+      if (item) {
+        this.formData.EqMaintSpecName = item.EqMaintSpecName
+        this.formData.EqMaintSpecVersion = item.EqMaintSpecVersion
+      }
+      this.selectEqMaintSpec(specId)
     },
     selectEqMaintSpec(specId) {
       if (!specId) {
@@ -317,6 +375,7 @@ export default {
         if (res.status == 200) {
           const spec = res.data
           this.formData.EqMaintSpecName = spec.EqMaintSpecName
+          this.formData.EqMaintSpecVersion = spec.EqMaintSpecVersion
           this.formData.EqMaintOrderDetail = (spec.EqMaintItem || []).map(item => ({
             EqMaintOrderDetailId: 0,
             EqMaintOrderId: 0,
@@ -326,7 +385,7 @@ export default {
             MaintStandard: item.MaintStandard,
             EstHours: item.EstHours,
             ToolMaterialDesc: item.ToolMaterialDesc,
-            IsDone: true,
+            IsDone: false,
             Remark: '',
           }))
         } else {
@@ -347,7 +406,8 @@ export default {
       })
     },
     EditVisiable(row) {
-      return row.EqMaintOrderStatus == '100' || row.EqMaintOrderStatus == 100 
+      const s = String(row.EqMaintOrderStatus)
+      return s === '100' || s === '200'
     },
     StartVisiable(row) {
       return row.EqMaintOrderStatus == '100' || row.EqMaintOrderStatus == 100
@@ -477,13 +537,14 @@ export default {
             if (!this.formData.EqName) this.formData.EqName = eq.EqName
           }
         }
-        console.log(this.formData)
         if (this.formData.EqMaintSpecId) {
           const specRes = await this.$http.get(`${MM}/GetEqMaintSpecById`, { id: this.formData.EqMaintSpecId })
           if (specRes.status == 200) {
+            this.formData.EqMaintSpecVersion = specRes.data.EqMaintSpecVersion
             this.mergeSpecFieldsToDetail(specRes.data.EqMaintItem)
           }
         }
+        this.getEqMaintSpecList()
       }).catch(() => { this.loadingEdit = false })
     },
     buildSavePayload() {
@@ -497,7 +558,7 @@ export default {
           EqMaintItemId: d.EqMaintItemId || 0,
           EqMaintItemSn: d.EqMaintItemSn,
           EqMaintItemName: d.EqMaintItemName,
-          IsDone: d.IsDone,
+          IsDone: !!d.IsDone,
           Remark: d.Remark || '',
         }))
       }
@@ -509,19 +570,38 @@ export default {
         if (this.edit_loading) return
         const isCreate = !this.formData.EqMaintOrderId
         if (isCreate) {
-          this.formData.EqMaintOrderStatus = 100
-          this.formData.CreatedBy = this.$store.state.UserId
-          this.formData.CreatedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
+          // Create 后台按规程重建明细，不落 IsDone；只传头信息
+          const payload = {
+            OrderNO: this.formData.OrderNO,
+            PlanDate: this.formData.PlanDate,
+            EqId: this.formData.EqId,
+            EqMaintSpecId: this.formData.EqMaintSpecId,
+            Memo: this.formData.Memo || '',
+            CreatedBy: this.$store.state.UserId,
+            CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
+            OperatorId: this.formData.OperatorId || 0,
+          }
+          this.edit_loading = true
+          this.$http.post(`${MM}/CreateEqMaintOrder`, JSON.stringify(payload)).then(res => {
+            this.edit_loading = false
+            if (res.status == 200) {
+              this.$message.success(this.$t('UI.保存成功'))
+              this.editVisible = false
+              this.searchData.PageIndex = 1
+              this.getData()
+            } else {
+              this.$message.error(this.resMessage(res))
+            }
+          }).catch(() => { this.edit_loading = false })
+          return
         }
         const payload = this.buildSavePayload()
-        const url = isCreate ? `${MM}/CreateEqMaintOrder` : `${MM}/UpdateEqMaintOrder`
         this.edit_loading = true
-        this.$http.post(url, JSON.stringify(payload)).then(res => {
+        this.$http.post(`${MM}/UpdateEqMaintOrder`, JSON.stringify(payload)).then(res => {
           this.edit_loading = false
           if (res.status == 200) {
             this.$message.success(this.$t('UI.保存成功'))
             this.editVisible = false
-            if (isCreate) this.searchData.PageIndex = 1
             this.getData()
           } else {
             this.$message.error(this.resMessage(res))
@@ -543,7 +623,7 @@ export default {
             this.$message.error(this.resMessage(res))
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     complete(index, row) {
       this.$confirm(this.$t('UI.确定完成保养吗？'), this.$t('UI.提示'), {
@@ -559,7 +639,7 @@ export default {
             this.$message.error(this.resMessage(res))
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     close(index, row) {
       this.$confirm(this.$t('UI.确定关闭保养吗？'), this.$t('UI.提示'), {
@@ -575,7 +655,7 @@ export default {
             this.$message.error(this.resMessage(res))
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     deleteRow(index, row) {
       this.$confirmMsg(() => {

@@ -70,15 +70,15 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
+    <el-dialog class="dialog-small" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form v-loading="loadingEdit" ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.维修单据号') + ':'" prop="EqRepairOrderNO">
               <el-input v-model="formData.EqRepairOrderNO" :disabled="!canEdit" />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.维修申请') + ':'" prop="EqRepairReqId">
               <EqRepairReqSelect
                 v-if="canEdit"
@@ -89,12 +89,12 @@
               <el-input v-else v-model="formData.EqRepairReqNO" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.设备') + ':'">
               <el-input :model-value="formData.EqName" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="8">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.维修人') + ':'" prop="AssignTo">
               <UserSelect
                 v-model="formData.AssignTo"
@@ -103,12 +103,12 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="16">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.根本原因') + ':'" prop="RootCause">
               <el-input type="input"  v-model="formData.RootCause" :disabled="!canEdit" />
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="12">
             <el-form-item :label="$t('UI.维修结果') + ':'" prop="Solution">
               <el-input type="input"  v-model="formData.Solution" :disabled="!canEdit" />
             </el-form-item>
@@ -254,11 +254,11 @@ export default {
       this.formData.EqCode = row.EqCode
       this.formData.EqName = row.EqName
       this.formData.EqFailureId = row.EqFailureId
-     
+
     },
     EditVisiable(row) {
       const s = String(row.EqRepairOrderStatus)
-      return s === '100' 
+      return s === '100'
     },
     StartVisiable(row) {
       return String(row.EqRepairOrderStatus) === '100'
@@ -368,7 +368,7 @@ export default {
           return
         }
         this.formData = res.data
-      
+
       }).catch(() => { this.loadingEdit = false })
     },
     buildSavePayload() {
@@ -376,7 +376,7 @@ export default {
       const payload = JSON.parse(JSON.stringify(this.formData))
       payload.OpUserId = userId
       payload.EqId = payload.EqId || 0
-      
+
       return payload
     },
     saveEdit() {
@@ -435,7 +435,7 @@ export default {
             this.$message.error(this.resMessage(res))
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     complete(index, row) {
       this.$confirm(this.$t('UI.确定完成维修吗？'), this.$t('UI.提示'), {
@@ -451,7 +451,7 @@ export default {
             this.$message.error(this.resMessage(res))
           }
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     closeOrder(index, row) {
       this.$confirmCloseMsg(() => {

@@ -11,7 +11,14 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-select v-if="filterItems.indexOf('ToolingTypeId')>-1" v-model="searchData.ToolingTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
+            <el-select
+              v-if="filterItems.indexOf('ToolingTypeId')>-1"
+              v-model="searchData.ToolingTypeId"
+              style="width:130px;margin-right:10px"
+              :clearable="!lockToolingType"
+              :disabled="lockToolingType"
+              :placeholder="$t('UI.类型')"
+            >
               <el-option v-for="item in ToolingTypeList" :key="item.ToolingTypeId" :value="item.ToolingTypeId" :label="item.ToolingTypeName"></el-option>
             </el-select>
             <el-input v-if="filterItems.indexOf('ToolingCode')>-1" v-model="searchData.ToolingCode" :placeholder="$t('UI.工具编码')" style="width: 130px;margin-right: 10px;" clearable @click.prevent></el-input>
@@ -83,8 +90,17 @@ export default {
     needSetupOnly: {
       type: Boolean,
       default: false
-    }
-
+    },
+    /** 仅显示启用「存储区管理」的工具类型，并默认选中且不可改 */
+    hasStorageOnly: {
+      type: Boolean,
+      default: false
+    },
+  },
+  computed: {
+    lockToolingType() {
+      return this.hasStorageOnly && this.ToolingTypeList.length > 0
+    },
   },
   watch: {
     'modelValue': {
@@ -109,7 +125,6 @@ export default {
     }
   },
   created() { },
-  computed: {},
   mounted() {
     let doc = this
     document.body.addEventListener('click', function () {
@@ -126,22 +141,27 @@ export default {
       }
       this.visiblePop = !this.visiblePop
       if (this.visiblePop) {
-        this.getData()
-        this.getToolingTypes()
+        this.getToolingTypes().then(() => this.getData())
       }
     },
     //存货类型
     getToolingTypes() {
-      this.$http.post("/api/ToolingMgmt/GetToolingTypeList", "{}").then(res => {
+      return this.$http.post("/api/ToolingMgmt/GetToolingTypeList", "{}").then(res => {
         if (res.status == 200) {
-          let result = res.data.Collection;
-          this.ToolingTypeList = this.needSetupOnly
-            ? result.filter(item => item.NeedSetup)
-            : result;
-
+          let result = res.data.Collection || [];
+          if (this.needSetupOnly) {
+            result = result.filter(item => item.NeedSetup)
+          }
+          if (this.hasStorageOnly) {
+            result = result.filter(item => item.HasStorage)
+          }
+          this.ToolingTypeList = result
+          if (this.hasStorageOnly && result.length > 0) {
+            // 默认选中（仅一条或取第一条），且不可改
+            this.searchData.ToolingTypeId = result[0].ToolingTypeId
+          }
         } else {
-          let str = this.resMessage(res);
-          this.$message.error(str);
+          this.$message.error(this.resMessage(res));
         }
       })
     },
@@ -183,13 +203,15 @@ export default {
         if (res.status == 200) {
           this.TotalCount = res.data.TotalCount;
           let collection = res.data.Collection;
-          if (this.needSetupOnly) {
+          if (this.needSetupOnly || this.hasStorageOnly) {
             const typeIds = this.ToolingTypeList.map(item => item.ToolingTypeId);
-            collection = collection.filter(row => typeIds.indexOf(row.ToolingTypeId) > -1);
+            if (typeIds.length) {
+              collection = collection.filter(row => typeIds.indexOf(row.ToolingTypeId) > -1);
+            }
           }
           this.tableData = collection;
         } else {
-          this.$message.error(doc.resMessage(res));
+          this.$message.error(this.resMessage(res));
         }
       });
     },

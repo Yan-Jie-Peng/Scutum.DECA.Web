@@ -19,7 +19,7 @@
             </el-select>
           </div>
           <div class="t-search-out1">
-            <tooling-select v-model="searchData.ToolingId" :filters="filters"></tooling-select>
+            <tooling-select v-model="searchData.ToolingId" :filters="filters" :has-storage-only="true"></tooling-select>
           </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" @change="changeDate">
@@ -80,7 +80,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.工具') + ':'" prop="ToolingId">
-              <tooling-select v-model="formData.ToolingId" :name="formData.ToolingName" :placeholder="$t('UI.请选择')"></tooling-select>
+              <tooling-select v-model="formData.ToolingId" :name="formData.ToolingName" :placeholder="$t('UI.请选择')" :has-storage-only="true"></tooling-select>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="24">
@@ -318,8 +318,8 @@ export default {
       sortFilter.filterConditions = filters;
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          var result = res.data.Collection;
-          doc.StorageZoneList = result
+          var result = res.data.Collection || [];
+          doc.StorageZoneList = result.filter(z => z.HasStorageUnit)
         } else {
           doc.$message.error(doc.resMessage(res));
         }

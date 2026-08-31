@@ -147,24 +147,79 @@
               </el-table-column>
               <el-table-column prop="ValuePrecision" :label="$t('UI.值精度')" width="90">
                 <template #default="scope">
-                  <el-input-number :precision="0" v-model="scope.row.ValuePrecision" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit">
-                  </el-input-number>
+                  <el-input-number
+                    v-if="isNumericType(scope.row.ValueType)"
+                    :precision="0"
+                    v-model="scope.row.ValuePrecision"
+                    :placeholder="$t('UI.输入数字')"
+                    :controls="false"
+                    :min="0"
+                    :disabled="!canEdit"
+                  ></el-input-number>
+                  <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
               <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="100">
                 <template #default="scope">
-                  <el-checkbox v-if="isBoolValueType(scope.row.ValueType)" true-label="1" false-label="0" v-model="scope.row.NominalValue" :disabled="!canEdit"></el-checkbox>
-                  <el-input v-else v-model="scope.row.NominalValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit || isEnumValueType(scope.row.ValueType)"></el-input>
+                  <el-input-number
+                    v-if="isNumericType(scope.row.ValueType)"
+                    v-model="scope.row.NominalValue"
+                    :precision="Number(scope.row.ValuePrecision) || 0"
+                    :controls="false"
+                    style="width:100%"
+                    :placeholder="$t('UI.输入数字')"
+                    :disabled="!canEdit"
+                    :value-on-clear="null"
+                  ></el-input-number>
+                  <el-input
+                    v-else-if="isStringType(scope.row.ValueType)"
+                    v-model="scope.row.NominalValue"
+                    maxlength="50"
+                    autocomplete="off"
+                    :placeholder="$t('UI.输入文本')"
+                    :disabled="!canEdit"
+                  ></el-input>
+                  <el-select
+                    v-else-if="isBooleanType(scope.row.ValueType)"
+                    v-model="scope.row.NominalValue"
+                    clearable
+                    :placeholder="$t('UI.请选择')"
+                    :disabled="!canEdit"
+                  >
+                    <el-option value="1" label="OK"></el-option>
+                    <el-option value="0" label="NG"></el-option>
+                  </el-select>
+                  <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
               <el-table-column prop="LslValue" :label="$t('UI.下限LSL')" min-width="100">
                 <template #default="scope">
-                  <el-input :disabled="!canEdit " v-model="scope.row.LslValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  <el-input-number
+                    v-if="isNumericType(scope.row.ValueType)"
+                    v-model="scope.row.LslValue"
+                    :precision="Number(scope.row.ValuePrecision) || 0"
+                    :controls="false"
+                    style="width:100%"
+                    :placeholder="$t('UI.输入数字')"
+                    :disabled="!canEdit"
+                    :value-on-clear="null"
+                  ></el-input-number>
+                  <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
               <el-table-column prop="UslValue" :label="$t('UI.上限USL')" min-width="100">
                 <template #default="scope">
-                  <el-input :disabled="!canEdit" v-model="scope.row.UslValue" maxlength="50" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                  <el-input-number
+                    v-if="isNumericType(scope.row.ValueType)"
+                    v-model="scope.row.UslValue"
+                    :precision="Number(scope.row.ValuePrecision) || 0"
+                    :controls="false"
+                    style="width:100%"
+                    :placeholder="$t('UI.输入数字')"
+                    :disabled="!canEdit"
+                    :value-on-clear="null"
+                  ></el-input-number>
+                  <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
               <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="140">
@@ -245,6 +300,9 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
 const SPEC_STATUS_LABEL = { 100: 'UI.设计', 200: 'UI.审核', 300: 'UI.发布', 500: 'UI.废止' }
+const VALUE_BOOLEAN = 1000
+const VALUE_NUMERIC = 2000
+const VALUE_STRING = 3000
 
 export default {
   name: "EquipmentInspectionSpecification",
@@ -360,19 +418,36 @@ export default {
       return this.$http.post(`${MM}/${action}?${qs}`)
     },
     buildInspSpecDto(form, items, userId) {
-      const mapItem = (item) => ({
-        EqInspItemId: item.EqInspItemId || 0,
-        EqInspItemSn: item.EqInspItemSn ?? 0,
-        EqInspItemName: item.EqInspItemName || '',
-        ValueType: typeof item.ValueType === 'number' ? item.ValueType : (item.ValueType ? Number(item.ValueType) : 0),
-        ValuePrecision: item.ValuePrecision || 0,
-        NominalValue: String(item.NominalValue ?? ''),
-        LslValue: String(item.LslValue ?? ''),
-        UslValue: String(item.UslValue ?? ''),
-        InspMethodDesc: item.InspMethodDesc || '',
-        IsRequired: !!item.IsRequired,
-        Memo: item.Memo || '',
-      })
+      const mapItem = (item) => {
+        const vt = typeof item.ValueType === 'number' ? item.ValueType : (item.ValueType ? Number(item.ValueType) : 0)
+        let valuePrecision = 0
+        let nominalValue = ''
+        let lslValue = ''
+        let uslValue = ''
+        if (this.isNumericType(vt)) {
+          valuePrecision = item.ValuePrecision || 0
+          nominalValue = item.NominalValue != null && item.NominalValue !== '' ? String(item.NominalValue) : ''
+          lslValue = item.LslValue != null && item.LslValue !== '' ? String(item.LslValue) : ''
+          uslValue = item.UslValue != null && item.UslValue !== '' ? String(item.UslValue) : ''
+        } else if (this.isStringType(vt)) {
+          nominalValue = String(item.NominalValue ?? '')
+        } else if (this.isBooleanType(vt)) {
+          nominalValue = item.NominalValue === '1' || item.NominalValue === '0' ? item.NominalValue : ''
+        }
+        return {
+          EqInspItemId: item.EqInspItemId || 0,
+          EqInspItemSn: item.EqInspItemSn ?? 0,
+          EqInspItemName: item.EqInspItemName || '',
+          ValueType: vt,
+          ValuePrecision: valuePrecision,
+          NominalValue: nominalValue,
+          LslValue: lslValue,
+          UslValue: uslValue,
+          InspMethodDesc: item.InspMethodDesc || '',
+          IsRequired: !!item.IsRequired,
+          Memo: item.Memo || '',
+        }
+      }
       return {
         EqInspSpecId: form.EqInspSpecId || 0,
         EqClassId: form.EqClassId || 0,
@@ -390,14 +465,38 @@ export default {
     },
     parseInspSpecDto(dto) {
       if (!dto) return { DetailItems: [] }
-      const items = (dto.EqInspItem || []).map(item => ({
-        ...item,
-        NominalValue: item.NominalValue ?? '',
-        LslValue: item.LslValue ?? '',
-        UslValue: item.UslValue ?? '',
-        InspMethodDesc: item.InspMethodDesc ?? '',
-        IsRequired: item.IsRequired !== false,
-      }))
+      const items = (dto.EqInspItem || []).map(item => {
+        const row = {
+          ...item,
+          NominalValue: item.NominalValue ?? '',
+          LslValue: item.LslValue ?? '',
+          UslValue: item.UslValue ?? '',
+          InspMethodDesc: item.InspMethodDesc ?? '',
+          IsRequired: item.IsRequired !== false,
+        }
+        if (this.isBooleanType(row.ValueType)) {
+          row.ValuePrecision = null
+          row.LslValue = null
+          row.UslValue = null
+          if (row.NominalValue === true || row.NominalValue === 1) row.NominalValue = '1'
+          else if (row.NominalValue === false || row.NominalValue === 0) row.NominalValue = '0'
+          else if (row.NominalValue === 'OK') row.NominalValue = '1'
+          else if (row.NominalValue === 'NG') row.NominalValue = '0'
+          else if (row.NominalValue !== '1' && row.NominalValue !== '0') row.NominalValue = ''
+        } else if (this.isNumericType(row.ValueType)) {
+          if (row.NominalValue === '') row.NominalValue = null
+          else if (row.NominalValue != null && row.NominalValue !== '') row.NominalValue = Number(row.NominalValue)
+          if (row.LslValue === '') row.LslValue = null
+          else if (row.LslValue != null && row.LslValue !== '') row.LslValue = Number(row.LslValue)
+          if (row.UslValue === '') row.UslValue = null
+          else if (row.UslValue != null && row.UslValue !== '') row.UslValue = Number(row.UslValue)
+        } else if (this.isStringType(row.ValueType)) {
+          row.ValuePrecision = null
+          row.LslValue = null
+          row.UslValue = null
+        }
+        return row
+      })
       return { ...dto, DetailItems: items }
     },
     loadEqSpecStatusList() {
@@ -444,7 +543,7 @@ export default {
       return o ? o.DisplayName : val
     },
     loadValueTypeList() {
-      this.$http.post('/api/SystemMgmt/GetValueTypeList', JSON.stringify({})).then(res => {
+      this.$http.post(`${MM}/GetInspValueTypeList`).then(res => {
         if (res.status == 200) {
           this.ValueTypeList = res.data || []
         } else {
@@ -452,35 +551,30 @@ export default {
         }
       })
     },
-    getValueTypeEnum(...labels) {
-      const names = labels.map(l => (String(l).startsWith('UI.') ? this.$t(l) : l))
-      const item = (this.ValueTypeList || []).find(a => names.includes(a.DisplayName))
-      return item ? item.EnumValue : null
+    isBooleanType(vt) {
+      return vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
     },
-    isValueTypeOf(vt, ...labels) {
-      const ev = this.getValueTypeEnum(...labels)
-      return ev != null && (vt == ev || vt == String(ev))
+    isNumericType(vt) {
+      return vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
     },
-    isBoolValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.布尔', '布尔')
-    },
-    isRangeValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.范围', '范围')
-    },
-    isEnumValueType(vt) {
-      return this.isValueTypeOf(vt, 'UI.枚举', '枚举')
+    isStringType(vt) {
+      return vt == VALUE_STRING || vt == String(VALUE_STRING)
     },
     onValueTypeChange(row) {
-      if (this.isBoolValueType(row.ValueType)) {
-        row.NominalValue = '1'
-      } else if (this.isRangeValueType(row.ValueType)) {
-        row.LslValue = ''
-        row.UslValue = ''
+      row.LslValue = null
+      row.UslValue = null
+      if (this.isBooleanType(row.ValueType)) {
+        row.ValuePrecision = null
+        row.NominalValue = ''
+      } else if (this.isNumericType(row.ValueType)) {
+        row.ValuePrecision = row.ValuePrecision || 0
+        row.NominalValue = null
+      } else if (this.isStringType(row.ValueType)) {
+        row.ValuePrecision = null
         row.NominalValue = ''
       } else {
+        row.ValuePrecision = null
         row.NominalValue = ''
-        row.LslValue = ''
-        row.UslValue = ''
       }
     },
     EditVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
@@ -602,6 +696,18 @@ export default {
         if (!row.ValueType && row.ValueType !== 0) {
           this.$message.warning(this.$t('UI.明细第') + rowNo + this.$t('UI.行') + this.$t('UI.请选择') + this.$t('UI.值类型'))
           return false
+        }
+        if (this.isNumericType(row.ValueType)) {
+          const hasLsl = row.LslValue !== '' && row.LslValue != null
+          const hasUsl = row.UslValue !== '' && row.UslValue != null
+          if (!hasLsl && !hasUsl) {
+            this.$message.warning(this.$t('UI.明细第') + rowNo + this.$t('UI.行，请至少填写下限或上限'))
+            return false
+          }
+          if (hasLsl && hasUsl && Number(row.LslValue) > Number(row.UslValue)) {
+            this.$message.warning(this.$t('UI.明细第') + rowNo + this.$t('UI.行，下限不能大于上限'))
+            return false
+          }
         }
       }
       return true

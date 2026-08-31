@@ -68,22 +68,22 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-medium" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
+    <el-dialog class="dialog-mini" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form v-loading="loadingEdit" ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.申请单号') + ':'" prop="EqRepairReqNO">
               <el-input v-model="formData.EqRepairReqNO"  :disabled="!canEdit"/>
             </el-form-item>
           </el-col>
-          <el-col :span="12" >
+          <el-col :span="24" >
             <el-form-item :label="$t('UI.设备分类') + ':'" prop="EqClassId">
               <el-select :disabled="!canEdit" v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
                 <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
               </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
               <EqSelect
                 v-if="canEdit"
@@ -96,7 +96,7 @@
               <el-input v-else :model-value="formData.EqName" disabled />
             </el-form-item>
           </el-col>
-          <el-col :span="12">
+          <el-col :span="24">
             <el-form-item :label="$t('UI.故障缺陷') + ':'" prop="EqFailureId">
               <EqFailureSelect
                 v-if="canEdit"
@@ -282,7 +282,7 @@ export default {
       }
       this.formData.EqFailureCode = row.EqFailureCode
       this.formData.EqFailureName = row.EqFailureName
-    
+
     },
     EditVisiable(row) {
       return row.EqRepairReqStatus == '100' || row.EqRepairReqStatus == 100
@@ -390,7 +390,7 @@ export default {
       this.editVisible = true
       this.loadingEdit = true
       this.$http.get(`${MM}/GetEqRepairReqById`, { id: row.EqRepairReqId }).then(async res => {
-      
+
         if (res.status != 200) {
           this.$message.error(this.resMessage(res))
           return
