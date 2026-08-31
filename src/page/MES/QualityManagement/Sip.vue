@@ -25,7 +25,7 @@
             </el-select>
           </div>
           <div class="t-search-out1">
-            <UserSelect v-model="searchData.DesignedBy" :name="searchData.DesignedByName" :placeholder="$t('UI.创建人')" @change="onDesignedByChange"></UserSelect>
+            <el-input v-model="searchData.DesignedByName" :placeholder="$t('UI.创建人')" clearable></el-input>
           </div>
         </template>
         <template #actions>
@@ -135,7 +135,6 @@ export default {
         InventoryCode: "",
         SipType: "",
         InspType: "",
-        DesignedBy: "",
         DesignedByName: "",
         PageIndex: 1,
         PageSize: 20
@@ -387,7 +386,6 @@ export default {
       this.searchData.InventoryCode = "";
       this.searchData.SipType = "";
       this.searchData.InspType = "";
-      this.searchData.DesignedBy = "";
       this.searchData.DesignedByName = "";
       this.refreshSearch();
     },
@@ -396,18 +394,8 @@ export default {
       this.searchData.InventoryCode = "";
       this.searchData.SipType = "";
       this.searchData.InspType = "";
-      this.searchData.DesignedBy = "";
       this.searchData.DesignedByName = "";
       this.refreshSearch();
-    },
-    onDesignedByChange(row) {
-      if (row && row.UserId) {
-        this.searchData.DesignedBy = row.UserId;
-        this.searchData.DesignedByName = row.UserName || "";
-      } else {
-        this.searchData.DesignedBy = "";
-        this.searchData.DesignedByName = "";
-      }
     },
     getData() {
       const sortFilter = {
@@ -448,11 +436,11 @@ export default {
           Operator: "Equals"
         });
       }
-      if (this.searchData.DesignedBy) {
+      if (this.searchData.DesignedByName) {
         filters.push({
-          FieldName: "DesignedBy",
-          FieldValues: [this.searchData.DesignedBy],
-          Operator: "Equals"
+          FieldName: "DesignedByName",
+          FieldValues: [this.searchData.DesignedByName],
+          Operator: "Contains"
         });
       }
       if (this.CheckListList.length > 0) {

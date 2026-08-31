@@ -296,14 +296,8 @@
           </el-table>
           <div v-if="!remainingSipItems.length" class="item-empty">{{ allItemsStaged ? $t('UI.已选择全部项目') : $t('UI.暂无数据') }}</div>
         </el-form-item>
-        <el-form-item :label="$t('UI.检测类型')">
-          <el-select v-model="batchInspectMode" :placeholder="$t('UI.请选择')" style="width:100%" @change="onBatchInspectModeChange">
-            <el-option :label="$t('UI.全检')" value="full"></el-option>
-            <el-option :label="$t('UI.抽检')" value="sample"></el-option>
-          </el-select>
-        </el-form-item>
         <el-form-item :label="$t('UI.检测数量')">
-          <el-input-number v-model="batchQty" :min="0" :controls="false" style="width:100%"></el-input-number>
+          <el-input-number v-model="batchQty" :min="1" :controls="false" style="width:100%"></el-input-number>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -605,7 +599,6 @@ export default {
       stagedBatches: [],
       selectedItemIds: [],
       batchQty: 1,
-      batchInspectMode: 'full',
       addForm: {},
       isCreateFromWait: false,
       createOrderId: null,
@@ -1040,15 +1033,6 @@ export default {
         this.addForm.GeneratedByName = ''
       }
     },
-    validateSelectedItemTypes() {
-      const selected = this.remainingSipItems.filter((item) => this.selectedItemIds.includes(item.SipInspItemId))
-      const types = new Set(selected.map((item) => item.InspItemType))
-      if (types.size > 1) {
-        this.$message.warning(this.$t('UI.所选项目类型必须相同'))
-        return false
-      }
-      return true
-    },
     loadInspOrderStatusList() {
       return this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({})).then((res) => {
         if (res.status === 200) {
@@ -1085,10 +1069,6 @@ export default {
         }
       })
     },
-    onBatchInspectModeChange(mode) {
-      if (mode === 'sample') this.batchQty = 0
-      else this.batchQty = this.addForm.Qty > 0 ? Number(this.addForm.Qty) : 1
-    },
     handleAdd() {
       this.isCreateFromWait = false
       this.createOrderId = null
@@ -1097,7 +1077,6 @@ export default {
       this.stagedBatches = []
       this.selectedItemIds = []
       this.batchQty = 1
-      this.batchInspectMode = 'full'
       this.fqcMfgOrderRow = null
       this.fqcDefectRows = []
       if (this.isFqc) this.loadFqcDefectMeta()
@@ -1470,7 +1449,6 @@ export default {
         this.stagedBatches = []
         this.selectedItemIds = []
         this.batchQty = this.addForm.Qty > 0 ? Number(this.addForm.Qty) : 1
-        this.batchInspectMode = 'full'
         this.step1Visible = false
         this.step2Visible = true
         this.clearItemTableSelection()
@@ -1487,17 +1465,16 @@ export default {
         this.$message.warning(this.$t('UI.请选择项目'))
         return false
       }
-      if (!this.validateSelectedItemTypes()) return false
       if (!this.batchQty || this.batchQty < 1) {
         this.$message.warning(this.$t('UI.请填写检测数量'))
         return false
       }
       this.stagedBatches.push({
         itemIds: this.selectedItemIds.slice(),
-        qty: Number(this.batchQty),
-        inspectMode: this.batchInspectMode
+        qty: Number(this.batchQty)
       })
       this.clearItemTableSelection()
+      this.batchQty = this.addForm.Qty > 0 ? Number(this.addForm.Qty) : 1
       return true
     },
     finishAndSave() {
@@ -2097,7 +2074,6 @@ export default {
       this.stagedBatches = []
       this.selectedItemIds = []
       this.batchQty = 1
-      this.batchInspectMode = 'full'
       this.loading = true
       this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id: row.InspOrderId }).then((res) => {
         this.loading = false
