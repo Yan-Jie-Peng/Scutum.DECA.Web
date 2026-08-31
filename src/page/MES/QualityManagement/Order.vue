@@ -421,43 +421,45 @@
           <div v-for="group in countGroups" :key="'cnt-' + group.rowCount + '-' + group.typeKey" class="count-box">
             <div v-for="section in group.typeBlocks" :key="'cnt-' + group.rowCount + '-' + section.key" class="type-block" :class="'type-' + section.key">
               <div v-for="(chunk, ci) in section.chunks" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci" class="type-chunk">
-                <div class="matrix-header-row">
-                  <template v-if="section.key === 'numeric'">
-                    <div class="meta-label-col">
-                      <div class="meta-label">{{ $t('UI.项目') }}</div>
-                      <div class="meta-label">{{ $t('UI.标准值') }}</div>
-                      <div class="meta-label">LSL</div>
-                      <div class="meta-label">USL</div>
-                      <div class="meta-label">{{ $t('UI.单位') }}</div>
-                      <div class="meta-label">{{ $t('UI.测量设备') }}</div>
-                    </div>
-                    <div class="col-grid" :style="chunkGridStyle(section.key)">
-                      <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
-                        <div class="meta-val meta-val-name">
-                          {{ col.InspItemName || '-' }}
-                          <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
-                        </div>
-                        <div class="meta-val">{{ displayLimit(col.NominalValue) }}</div>
-                        <div class="meta-val">{{ displayLimit(col.LslValue) }}</div>
-                        <div class="meta-val">{{ displayLimit(col.UslValue) }}</div>
-                        <div class="meta-val">{{ col.UnitSymbol || '-' }}</div>
-                        <div class="meta-val">{{ col.MeasurementDevice || '-' }}</div>
+                <div class="matrix-header-wrap">
+                  <div class="matrix-header-row">
+                    <template v-if="section.key === 'numeric'">
+                      <div class="meta-label-col">
+                        <div class="meta-label">{{ $t('UI.项目') }}</div>
+                        <div class="meta-label">{{ $t('UI.标准值') }}</div>
+                        <div class="meta-label">LSL</div>
+                        <div class="meta-label">USL</div>
+                        <div class="meta-label">{{ $t('UI.单位') }}</div>
+                        <div class="meta-label">{{ $t('UI.测量设备') }}</div>
                       </div>
-                    </div>
-                  </template>
-                  <template v-else>
-                    <span class="sn-spacer"></span>
-                    <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
-                      <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
-                        <div class="item-name">
-                          {{ col.InspItemName }}
-                          <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+                      <div class="col-grid" :style="chunkGridStyle(section.key)">
+                        <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
+                          <div class="meta-val meta-val-name">
+                            {{ col.InspItemName || '-' }}
+                            <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+                          </div>
+                          <div class="meta-val">{{ displayLimit(col.NominalValue) }}</div>
+                          <div class="meta-val">{{ displayLimit(col.LslValue) }}</div>
+                          <div class="meta-val">{{ displayLimit(col.UslValue) }}</div>
+                          <div class="meta-val">{{ col.UnitSymbol || '-' }}</div>
+                          <div class="meta-val">{{ col.MeasurementDevice || '-' }}</div>
                         </div>
                       </div>
-                    </div>
-                  </template>
+                    </template>
+                    <template v-else>
+                      <span class="sn-spacer"></span>
+                      <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
+                        <div v-for="col in chunk.columns" :key="'h-' + col.SipInspItemId" class="col-header">
+                          <div class="item-name">
+                            {{ col.InspItemName }}
+                            <span v-if="!isRiskItem(col)" class="optional-insp-tag">（{{ $t('UI.非必检') }}）</span>
+                          </div>
+                        </div>
+                      </div>
+                    </template>
+                  </div>
+                  <div class="section-divider"></div>
                 </div>
-                <div class="section-divider"></div>
                 <div v-for="sn in group.sns" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci + '-' + sn" class="matrix-data-row">
                   <span class="sn-badge">{{ sn }}</span>
                   <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
@@ -2220,8 +2222,8 @@ export default {
 .edit-layout {
   display: flex;
   gap: 16px;
-  /* min-height: 480px; */
   max-height: calc(90vh - 160px);
+  overflow: hidden;
 }
 .edit-left {
   width: 280px;
@@ -2233,7 +2235,9 @@ export default {
 .edit-right {
   flex: 1;
   min-width: 0;
-  overflow: auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
   font-size: 14px;
   color: #606266;
 }
@@ -2257,6 +2261,12 @@ export default {
 }
 .type-chunk:last-child {
   margin-bottom: 0;
+}
+.matrix-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
 }
 .type-block + .type-block {
   padding-top: 12px;
