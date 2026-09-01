@@ -1815,6 +1815,11 @@ export default {
           FieldValues: [this.$store.state.defaultSiteId],
           Operator: "Equals"
         });
+        filters.push({
+          FieldName: "HasWorkCenter",
+          FieldValues: [true],
+          Operator: "Equals"
+        });
         this.loadingTab1 = true
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {

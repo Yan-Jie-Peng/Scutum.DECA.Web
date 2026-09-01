@@ -265,7 +265,7 @@ export default {
       canEdit: false, //是否可编辑
       loading: false,
       edit_loading: false, //防止重复提交
-      edit_loading2:false,
+      edit_loading2: false,
       dialogName: this.$t('UI.制造订单'),
       importVisible: false, //数据导入
       activeAreaId: '',
@@ -325,7 +325,7 @@ export default {
       RoutingList: [],
       BomList: [],
       MfgOrderTypeList: [],
-      CheckList: ["100", "200", "210"],
+      CheckList: ["100", "200", "210", "300", "310"],
       filterMfgOrderTypeId: "",
       InventoryList: [],
       AreaList: [],
@@ -404,6 +404,11 @@ export default {
           FieldValues: [this.$store.state.defaultSiteId],
           Operator: "Equals"
         });
+        filters.push({
+          FieldName: "HasWorkCenter",
+          FieldValues: [true],
+          Operator: "Equals"
+        });
         this.loadingTab1 = true
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
@@ -460,7 +465,7 @@ export default {
       });
       filters.push({
         FieldName: "RoutingStatus",
-        FieldValues: [ "300"],
+        FieldValues: ["300"],
         Operator: "Equals"
       });
       sortFilter.filterConditions = filters
@@ -786,7 +791,7 @@ export default {
           ];
           for (var i = 0; i < result.length; i++) {
             var row = result[i];
-            var typeObj = doc.MfgOrderTypeList.find(function(a) {
+            var typeObj = doc.MfgOrderTypeList.find(function (a) {
               return a.MfgOrderTypeId == row.MfgOrderTypeId;
             });
             var MfgOrderTypeName = typeObj ? typeObj.MfgOrderTypeName : "";

@@ -907,6 +907,7 @@ export default {
         sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
       };
       var filters = [];
+      filters.push({ FieldName: "HasWorkCenter", FieldValues: [true], Operator: "Equals" });
       sortFilter.filterConditions = filters;
       return new Promise((resolve, reject) => {
         this.$http

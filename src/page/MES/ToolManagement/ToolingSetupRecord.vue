@@ -287,6 +287,7 @@ export default {
         const sortFilter = {
           sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
           filterConditions: [
+          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
             {
               FieldName: "SiteId",
               FieldValues: [this.$store.state.defaultSiteId],

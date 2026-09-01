@@ -198,11 +198,14 @@ export default {
     getAreaList() {
       const sortFilter = {
         sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
-        filterConditions: [{
-          FieldName: 'SiteId',
-          FieldValues: [this.$store.state.defaultSiteId],
-          Operator: 'Equals',
-        }],
+        filterConditions: [
+          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
+          {
+            FieldName: 'SiteId',
+            FieldValues: [this.$store.state.defaultSiteId],
+            Operator: 'Equals',
+          },
+        ],
       };
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {

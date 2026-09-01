@@ -176,7 +176,9 @@ export default {
       })
     },
     loadAreaList() {
-      const sortFilter = {}
+      const sortFilter = {
+        filterConditions: [{ FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }],
+      }
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.AreaList = res.data.Collection || []

@@ -3053,6 +3053,7 @@ export default {
         }
         var filters = [];
         filters.push({ FieldName: "SiteId", FieldValues: [this.$store.state.defaultSiteId], Operator: "Equals" });
+        filters.push({ FieldName: "HasWorkCenter", FieldValues: [true], Operator: "Equals" });
         sortFilter.filterConditions = filters;
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {

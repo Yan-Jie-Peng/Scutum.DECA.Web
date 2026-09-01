@@ -130,6 +130,7 @@ export default {
     },
     getAreas() {
       this.$http.post("/api/FactoryModel/GetAreaList", JSON.stringify({
+        filterConditions: [{ FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }],
         sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
       })).then(res => {
         if (res.status == 200) {

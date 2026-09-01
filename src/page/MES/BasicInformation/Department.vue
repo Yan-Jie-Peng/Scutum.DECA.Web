@@ -407,7 +407,9 @@ export default {
       this.loadingArea = true;
       const sortFilter = {
         sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
-        filterConditions: [],
+        filterConditions: [
+          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
+        ],
       };
       if (this.$store.state.defaultSiteId) {
         sortFilter.filterConditions.push({

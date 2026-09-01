@@ -7,13 +7,19 @@
             <div
               :class="['view-switch__item', { 'is-active': isStatusFilterActive(STATUS_FILTER_ALL) }]"
               @click="toggleStatusFilter(STATUS_FILTER_ALL)"
-            >{{ $t('UI.全部') }}</div>
+            >
+              {{ $t('UI.全部') }}
+              <span v-if="getStatusTabCount(STATUS_FILTER_ALL) > 0" class="insp-status-tab-badge">{{ getStatusTabCount(STATUS_FILTER_ALL) }}</span>
+            </div>
             <div
               v-for="item in InspOrderStatusList"
-              :key="item.RawValue"
-              :class="['view-switch__item', { 'is-active': isStatusFilterActive(item.RawValue) }]"
-              @click="toggleStatusFilter(item.RawValue)"
-            >{{ item.DisplayName }}</div>
+              :key="item.EnumValue"
+              :class="['view-switch__item', { 'is-active': isStatusFilterActive(item.EnumValue) }]"
+              @click="toggleStatusFilter(item.EnumValue)"
+            >
+              {{ item.DisplayName }}
+              <span v-if="getStatusTabCount(item.EnumValue) > 0" class="insp-status-tab-badge">{{ getStatusTabCount(item.EnumValue) }}</span>
+            </div>
           </div>
         </template>
         <template #filters>
@@ -53,7 +59,7 @@
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
                 <div v-if="col.cellType === 'inspOrderStatus'" :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getInspOrderStatusText(row.InspOrderStatus) }}</div>
-                <span v-else-if="col.cellType === 'inspOrderResult'" :class="getInspOrderResultClass(row.InspResult)">{{ getInspOrderResultText(row.InspResult) }}</span>
+                <div v-else-if="col.cellType === 'inspOrderResult' && getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
                 <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
               </template>
             </el-table-column>
@@ -72,11 +78,12 @@
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.批次')" min-width="100" show-overflow-tooltip></el-table-column>
-            <el-table-column prop="Qty" :label="$t('UI.检测数量')" width="100"></el-table-column>
+            <el-table-column prop="Qty" :label="$t('UI.数量')" width="100"></el-table-column>
+            <el-table-column prop="QualifiedQty" :label="$t('UI.合格数量')" width="100"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InspResult" :label="$t('UI.检测结果')" width="90" align="center">
               <template #default="{row}">
-                <span :class="getInspOrderResultClass(row.InspResult)">{{ getInspOrderResultText(row.InspResult) }}</span>
+                <div v-if="getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
               </template>
             </el-table-column>
           </template>
@@ -233,7 +240,7 @@
             </el-table-column>
             <el-table-column :label="$t('UI.数量')" width="140">
               <template #default="scope">
-                <el-input-number v-model="scope.row.Quantity" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+                <el-input-number v-model="scope.row.Quantity" :min="1" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
               </template>
             </el-table-column>
             <el-table-column align="center" width="60">
@@ -346,13 +353,27 @@
                   <el-input v-else :model-value="fqcEditUnqualifiedQty" disabled></el-input>
                 </el-form-item>
               </el-col>
-              <template v-for="field in detailPersonnelFields" :key="field.key">
+              <template v-if="canEdit">
                 <el-col :span="12">
-                  <el-form-item :label="$t(field.labelKey)"><el-input :model-value="field.name" disabled></el-input></el-form-item>
+                  <el-form-item :label="$t('UI.检验员')">
+                    <UserSelect v-model="formData.CreatedBy" :name="formData.CreatedByName" :placeholder="$t('UI.请选择')" @change="onCreatedByChange"></UserSelect>
+                  </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t(field.timeLabelKey)"><el-input :model-value="formatDateTime(field.time)" disabled></el-input></el-form-item>
+                  <el-form-item :label="$t('UI.检验时间')">
+                    <el-date-picker v-model="formData.CreatedAt" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :placeholder="$t('UI.输入日期')" style="width:100%"></el-date-picker>
+                  </el-form-item>
                 </el-col>
+              </template>
+              <template v-else>
+                <template v-for="field in detailPersonnelFields" :key="field.key">
+                  <el-col :span="12">
+                    <el-form-item :label="$t(field.labelKey)"><el-input :model-value="field.name" disabled></el-input></el-form-item>
+                  </el-col>
+                  <el-col :span="12">
+                    <el-form-item :label="$t(field.timeLabelKey)"><el-input :model-value="formatDateTime(field.time)" disabled></el-input></el-form-item>
+                  </el-col>
+                </template>
               </template>
               <el-col :span="24">
                 <el-form-item :label="$t('UI.备注')">
@@ -388,7 +409,7 @@
                 </el-table-column>
                 <el-table-column :label="$t('UI.数量')" width="140">
                   <template #default="scope">
-                    <el-input-number v-if="canEdit" v-model="scope.row.Quantity" :min="0" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+                    <el-input-number v-if="canEdit" v-model="scope.row.Quantity" :min="1" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
                     <span v-else>{{ scope.row.Quantity }}</span>
                   </template>
                 </el-table-column>
@@ -505,7 +526,7 @@
           <template v-if="isJudgeMode">
             <span class="judge-result-label">{{ $t('UI.判定结果') }}</span>
             <el-select v-model="judgeResult" :placeholder="$t('UI.请选择')" class="judge-result-select">
-              <el-option v-for="item in InspOrderResultOptions" :key="item.RawValue" :label="item.DisplayName" :value="Number(item.RawValue)"></el-option>
+              <el-option v-for="item in InspOrderResultOptions" :key="item.EnumValue" :label="item.DisplayName" :value="Number(item.EnumValue)"></el-option>
             </el-select>
             <el-button type="warning" :loading="judgeLoading" @click="submitJudge">{{ $t('UI.确定') }}</el-button>
           </template>
@@ -586,6 +607,7 @@ export default {
       TotalCount: 0,
       CheckListList: [STATUS_FILTER_ALL],
       InspOrderStatusList: [],
+      statusCountMap: {},
       AreaList: [],
       activeAreaTab: '',
       StatusClassMap: {
@@ -593,6 +615,14 @@ export default {
         100: 'tag-status-green',
         110: 'tag-status-purple',
         200: 'tag-status-blue'
+      },
+      // 对齐后台 InspOrderResult：待检/合格/不合格/批退/返工
+      ResultClassMap: {
+        0: 'tag-status-gray',
+        1: 'tag-status-green',
+        '-1': 'tag-status-orange',
+        2: 'tag-status-purple',
+        3: 'tag-status-yellow'
       },
       SipList: [],
       SipTypeList: [],
@@ -662,7 +692,7 @@ export default {
     /** 巡检列表接口后台尚未提供，暂不查询 */
     isPatrolMode() { return this.fixedInspType === 1100 },
     InspOrderResultOptions() {
-      return (this.InspOrderResultList || []).filter((x) => Number(x.RawValue) !== 0)
+      return (this.InspOrderResultList || []).filter((x) => Number(x.EnumValue) !== 0)
     },
     inspTypeDisplay() {
       if (!this.sipDetail) return ''
@@ -899,24 +929,37 @@ export default {
       await this.loadColumns()
     },
     getInspOrderStatusText(status) {
-      const item = (this.InspOrderStatusList || []).find((a) => a.RawValue == status)
+      const item = (this.InspOrderStatusList || []).find((a) => a.EnumValue == status)
       return item ? item.DisplayName : ''
     },
     getInspOrderResultText(result) {
-      const item = (this.InspOrderResultList || []).find((a) => a.RawValue == result)
+      const item = (this.InspOrderResultList || []).find((a) => a.EnumValue == result)
       return item ? item.DisplayName : ''
     },
     getInspOrderResultClass(result) {
-      const val = Number(result)
-      if (val === 1) return 'insp-result-ok'
-      if (val === -1) return 'insp-result-ng'
-      return ''
+      if (result === '' || result == null) return 'tag-status-gray'
+      const map = this.ResultClassMap || {}
+      return map[result] || map[String(result)] || map[Number(result)] || 'tag-status-gray'
     },
     isStatusFilterActive(status) {
       return String(this.CheckListList[0] || '') === String(status)
     },
     isStatusFilterAll() {
       return this.isStatusFilterActive(STATUS_FILTER_ALL)
+    },
+    getStatusTabCount(status) {
+      const key = String(status)
+      if (key === STATUS_FILTER_ALL) {
+        return Object.keys(this.statusCountMap || {}).reduce((sum, k) => sum + (Number(this.statusCountMap[k]) || 0), 0)
+      }
+      return Number(this.statusCountMap[key]) || 0
+    },
+    updateStatusCountMap(groups, statuses) {
+      const map = {}
+      ;(statuses || []).forEach((status, idx) => {
+        map[String(status)] = this.normalizeFirstArticleList(groups[idx] || []).length
+      })
+      this.statusCountMap = map
     },
     toggleStatusFilter(status) {
       const key = String(status)
@@ -1035,12 +1078,21 @@ export default {
         this.addForm.GeneratedByName = ''
       }
     },
+    onCreatedByChange(row) {
+      if (row && row.UserId) {
+        this.formData.CreatedBy = row.UserId
+        this.formData.CreatedByName = row.UserName || ''
+      } else {
+        this.formData.CreatedBy = ''
+        this.formData.CreatedByName = ''
+      }
+    },
     loadInspOrderStatusList() {
       return this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({})).then((res) => {
         if (res.status === 200) {
           let list = res.data || []
           if (this.isFqc) {
-            list = list.filter((item) => Number(item.RawValue) !== 0)
+            list = list.filter((item) => Number(item.EnumValue) !== 0)
           }
           this.InspOrderStatusList = list
           if (!this.CheckListList.length) {
@@ -1059,7 +1111,9 @@ export default {
       this.refreshSearch()
     },
     loadAreaList() {
-      const sortFilter = {}
+      const sortFilter = {
+        filterConditions: [{ FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }],
+      }
       this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
           this.AreaList = (res.data && res.data.Collection) || []
@@ -1173,15 +1227,14 @@ export default {
         this.$message.warning(this.$t('UI.请选择不良原因'))
         return false
       }
-      const rows = allRows.filter((d) => d.DefectId)
-      if (rows.length) {
-        const defectQty = rows.reduce((sum, d) => sum + (Number(d.Quantity) || 0), 0)
-        if (defectQty <= 0) {
-          this.$message.warning(this.$t('UI.请填写检测数量'))
+      for (let i = 0; i < allRows.length; i++) {
+        const qty = Number(allRows[i].Quantity)
+        if (!qty || qty <= 0) {
+          this.$message.warning(`${i + 1}${this.$t('UI.行，缺陷数量不能为空或为0')}`)
           return false
         }
-        if (defectQty !== u) {
-          this.$message.warning(this.$t('UI.缺陷数量须等于不合格数量'))
+        if (qty > u) {
+          this.$message.warning(`${i + 1}${this.$t('UI.行，缺陷数量不能大于不合格数量')}`)
           return false
         }
       }
@@ -1663,12 +1716,24 @@ export default {
       data._unqualifiedQty = Math.max(qty - qualified, 0)
       data.ErpMfgOrderNo = data.MfgOrderNo || ''
       data.InspOrderDetail = []
+      if (!data.CreatedBy) {
+        data.CreatedBy = this.$store.state.UserId
+        data.CreatedByName = this.$store.state.UserName || ''
+      }
+      if (!data.CreatedAt) {
+        data.CreatedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
+      } else {
+        data.CreatedAt = this.$moment(data.CreatedAt).format('YYYY-MM-DD HH:mm:ss')
+      }
       this.formData = data
       this.fqcEditDefectRows = this.enrichFqcDefectRows(JSON.parse(JSON.stringify(data.InspOrderDefectDetail || [])))
       this.fqcSnapshot = {
         _qualifiedQty: data._qualifiedQty,
         _unqualifiedQty: data._unqualifiedQty,
         Memo: data.Memo || '',
+        CreatedBy: data.CreatedBy,
+        CreatedByName: data.CreatedByName || '',
+        CreatedAt: data.CreatedAt,
         defects: JSON.parse(JSON.stringify(this.fqcEditDefectRows))
       }
     },
@@ -1677,6 +1742,9 @@ export default {
       this.formData._qualifiedQty = this.fqcSnapshot._qualifiedQty
       this.formData._unqualifiedQty = this.fqcSnapshot._unqualifiedQty
       this.formData.Memo = this.fqcSnapshot.Memo
+      this.formData.CreatedBy = this.fqcSnapshot.CreatedBy
+      this.formData.CreatedByName = this.fqcSnapshot.CreatedByName
+      this.formData.CreatedAt = this.fqcSnapshot.CreatedAt
       this.fqcEditDefectRows = JSON.parse(JSON.stringify(this.fqcSnapshot.defects || []))
     },
     enrichDetails(sip, details) {
@@ -1842,6 +1910,14 @@ export default {
       const qualified = Number(this.formData._qualifiedQty) || 0
       const unqualified = Number(this.formData._unqualifiedQty) || 0
       if (!this.validateFqcQtyAndDefects(qualified, unqualified, this.fqcEditDefectRows)) return
+      if (!this.formData.CreatedBy) {
+        this.$message.warning(this.$t('UI.请选择检验员'))
+        return
+      }
+      if (!this.formData.CreatedAt) {
+        this.$message.warning(this.$t('UI.请填写检验时间'))
+        return
+      }
       this.edit_loading = true
       const payload = {
         ...this.formData,
@@ -1849,8 +1925,8 @@ export default {
         QualifiedQty: qualified,
         InspOrderDetail: [],
         InspOrderDefectDetail: this.buildFqcDefectPayload(this.fqcEditDefectRows),
-        CreatedBy: this.$store.state.UserId,
-        CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss')
+        CreatedBy: this.formData.CreatedBy,
+        CreatedAt: this.formData.CreatedAt
       }
       Object.keys(payload).forEach((key) => {
         if (key.startsWith('_')) delete payload[key]
@@ -1954,10 +2030,13 @@ export default {
     },
     normalizeFirstArticleList(list) {
       let normalized = (list || []).slice().sort((a, b) => {
-        const ta = a.CreatedAt ? new Date(a.CreatedAt).getTime() : 0
-        const tb = b.CreatedAt ? new Date(b.CreatedAt).getTime() : 0
-        if (tb !== ta) return tb - ta
-        return (b.InspOrderId || 0) - (a.InspOrderId || 0)
+        const sa = Number(a.InspOrderStatus) || 0
+        const sb = Number(b.InspOrderStatus) || 0
+        if (sa !== sb) return sa - sb
+        const ta = a.GeneratedAt ? new Date(a.GeneratedAt).getTime() : 0
+        const tb = b.GeneratedAt ? new Date(b.GeneratedAt).getTime() : 0
+        if (ta !== tb) return ta - tb
+        return (a.InspOrderId || 0) - (b.InspOrderId || 0)
       })
       if (this.searchData.MfgOrderNo) {
         const kw = String(this.searchData.MfgOrderNo).toLowerCase()
@@ -1978,48 +2057,42 @@ export default {
       if (!this.CheckListList.length) {
         this.tableData = []
         this.TotalCount = 0
+        this.statusCountMap = {}
         return
       }
       if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
         this.tableData = []
         this.TotalCount = 0
+        this.statusCountMap = {}
         this.$message.warning(this.$t('UI.请选择日期'))
         return
       }
       this.loading = true
-      if (this.isStatusFilterAll()) {
-        const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.RawValue))
-        if (!statuses.length) {
-          this.loading = false
-          this.tableData = []
-          this.TotalCount = 0
-          return
-        }
-        Promise.all(statuses.map((status) => this.fetchFirstArticleList(status)))
-          .then((groups) => {
-            const merged = []
-            const seen = new Set()
-            groups.flat().forEach((row) => {
-              const id = row.InspOrderId
-              if (id != null && seen.has(id)) return
-              if (id != null) seen.add(id)
-              merged.push(row)
-            })
-            const list = this.normalizeFirstArticleList(merged)
-            this.TotalCount = list.length
-            this.tableData = list
-          })
-          .catch((res) => {
-            if (res) this.$message.error(this.resMessage(res))
-          })
-          .finally(() => { this.loading = false })
+      const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.EnumValue))
+      if (!statuses.length) {
+        this.loading = false
+        this.tableData = []
+        this.TotalCount = 0
+        this.statusCountMap = {}
         return
       }
-      this.fetchFirstArticleList(this.CheckListList[0])
-        .then((list) => {
-          const normalized = this.normalizeFirstArticleList(list)
-          this.TotalCount = normalized.length
-          this.tableData = normalized
+      Promise.all(statuses.map((status) => this.fetchFirstArticleList(status)))
+        .then((groups) => {
+          this.updateStatusCountMap(groups, statuses)
+          const merged = []
+          const seen = new Set()
+          const sourceGroups = this.isStatusFilterAll()
+            ? groups
+            : [groups[statuses.findIndex((s) => String(s) === String(this.CheckListList[0]))] || []]
+          sourceGroups.flat().forEach((row) => {
+            const id = row.InspOrderId
+            if (id != null && seen.has(id)) return
+            if (id != null) seen.add(id)
+            merged.push(row)
+          })
+          const list = this.normalizeFirstArticleList(merged)
+          this.TotalCount = list.length
+          this.tableData = list
         })
         .catch((res) => {
           if (res) this.$message.error(this.resMessage(res))
@@ -2045,50 +2118,44 @@ export default {
       if (!this.CheckListList.length) {
         this.tableData = []
         this.TotalCount = 0
+        this.statusCountMap = {}
         return
       }
       if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
         this.tableData = []
         this.TotalCount = 0
+        this.statusCountMap = {}
         this.$message.warning(this.$t('UI.请选择日期'))
         return
       }
       this.loading = true
-      if (this.isStatusFilterAll()) {
-        const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.RawValue))
-        if (!statuses.length) {
-          this.loading = false
-          this.tableData = []
-          this.TotalCount = 0
-          return
-        }
-        Promise.all(statuses.map((status) => this.fetchFinalInspList(status)))
-          .then((groups) => {
-            const merged = []
-            const seen = new Set()
-            groups.flat().forEach((row) => {
-              const id = row.InspOrderId
-              if (id != null && seen.has(id)) return
-              if (id != null) seen.add(id)
-              merged.push(row)
-            })
-            return this.finalizeFinalInspList(merged)
-          })
-          .then((list) => {
-            this.TotalCount = list.length
-            this.tableData = list
-          })
-          .catch((res) => {
-            if (res) this.$message.error(this.resMessage(res))
-          })
-          .finally(() => { this.loading = false })
+      const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.EnumValue))
+      if (!statuses.length) {
+        this.loading = false
+        this.tableData = []
+        this.TotalCount = 0
+        this.statusCountMap = {}
         return
       }
-      this.fetchFinalInspList(this.CheckListList[0])
-        .then((list) => this.finalizeFinalInspList(list))
-        .then((normalized) => {
-          this.TotalCount = normalized.length
-          this.tableData = normalized
+      Promise.all(statuses.map((status) => this.fetchFinalInspList(status)))
+        .then((groups) => {
+          this.updateStatusCountMap(groups, statuses)
+          const merged = []
+          const seen = new Set()
+          const sourceGroups = this.isStatusFilterAll()
+            ? groups
+            : [groups[statuses.findIndex((s) => String(s) === String(this.CheckListList[0]))] || []]
+          sourceGroups.flat().forEach((row) => {
+            const id = row.InspOrderId
+            if (id != null && seen.has(id)) return
+            if (id != null) seen.add(id)
+            merged.push(row)
+          })
+          return this.finalizeFinalInspList(merged)
+        })
+        .then((list) => {
+          this.TotalCount = list.length
+          this.tableData = list
         })
         .catch((res) => {
           if (res) this.$message.error(this.resMessage(res))
@@ -2206,6 +2273,24 @@ export default {
 </script>
 
 <style scoped>
+.view-switch__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.insp-status-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #f56c6c;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
 .area-tabs :deep(.el-tabs__header) {
   margin-bottom: 0;
 }

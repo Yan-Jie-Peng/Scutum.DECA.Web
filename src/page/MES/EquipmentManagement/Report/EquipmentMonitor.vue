@@ -361,11 +361,14 @@ export default {
     },
     getArea() {
       let sortFilter = {
-        FilterConditions: [{
-          FieldName: 'SiteId',
-          FieldValues: [this.$store.state.defaultSiteId],
-          Operator: 'equals'
-        }],
+        FilterConditions: [
+          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
+          {
+            FieldName: 'SiteId',
+            FieldValues: [this.$store.state.defaultSiteId],
+            Operator: 'equals'
+          }
+        ],
         SortConditions: [{
           FieldName: 'SortNo',
           Operator: 'ASC'
