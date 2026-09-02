@@ -372,7 +372,7 @@ export default {
       dialogName: this.$t('UI.成品管理'),
       importVisible: false, //数据导入
       activeAreaId: '',
-      mgmtView: 'order',
+      mgmtView: 'cplt',
       cpltCheckList: ['unreviewed', 'reviewed'],
       cpltSearch: {
         QuickKeyword: '',
@@ -590,7 +590,11 @@ export default {
               doc.activeAreaId = String(doc.AreaList[0].AreaId);
               doc.cpltSearch.AreaId = doc.activeAreaId;
               doc.$nextTick(() => {
-                doc.getData();
+                if (doc.mgmtView === 'cplt') {
+                  doc.refreshCpltList()
+                } else {
+                  doc.getData()
+                }
               });
             }
             resolve()

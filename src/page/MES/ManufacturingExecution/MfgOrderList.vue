@@ -160,12 +160,12 @@
             <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.库区')">
+        <el-form-item v-if="selectedStorageZoneHasUnit" :label="$t('UI.库区')">
           <el-select v-model="storageFormData.StorageUnitId" filterable clearable :disabled="!storageFormData.StorageZoneId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onStorageUnitChange">
             <el-option v-for="item in StorageUnitList" :key="item.StorageUnitId" :value="item.StorageUnitId" :label="item.StorageUnitName"></el-option>
           </el-select>
         </el-form-item>
-        <el-form-item :label="$t('UI.货位')">
+        <el-form-item v-if="selectedStorageZoneHasUnit" :label="$t('UI.货位')">
           <el-select v-model="storageFormData.StorageCellId" filterable clearable :disabled="!storageFormData.StorageUnitId" :placeholder="$t('UI.请选择')" style="width:100%">
             <el-option v-for="item in StorageCellList" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName"></el-option>
           </el-select>
@@ -265,6 +265,11 @@ export default {
         if (c.ColumnCode === 'UnscheduledTasks' && !this.showUnscheduledTasks) return false
         return true
       })
+    },
+    selectedStorageZoneHasUnit() {
+      if (!this.storageFormData.StorageZoneId) return false
+      const zone = this.StorageZoneList.find(z => z.StorageZoneId === this.storageFormData.StorageZoneId)
+      return !!(zone && zone.HasStorageUnit)
     },
   },
   mounted() {
@@ -579,10 +584,11 @@ export default {
       return !row.ReviewedBy
     },
     getStorageZoneList() {
-      this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then((res) => {
+      return this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then((res) => {
         if (res.status == 200) {
           this.StorageZoneList = (res.data && res.data.Collection) || res.data || []
         }
+        return this.StorageZoneList
       })
     },
     getStorageUnitList(StorageZoneId) {
@@ -602,11 +608,10 @@ export default {
       this.storageFormData.StorageCellId = null
       this.StorageUnitList = []
       this.StorageCellList = []
-      if (this.storageFormData.StorageZoneId) {
-        this.getStorageUnitList(this.storageFormData.StorageZoneId).then(list => {
-          this.StorageUnitList = list
-        })
-      }
+      if (!this.storageFormData.StorageZoneId || !this.selectedStorageZoneHasUnit) return
+      this.getStorageUnitList(this.storageFormData.StorageZoneId).then(list => {
+        this.StorageUnitList = list
+      })
     },
     onStorageUnitChange() {
       this.storageFormData.StorageCellId = null
@@ -621,13 +626,27 @@ export default {
       const unit = (units || []).find(u => (u.StorageCell || []).some(c => c.StorageCellId === cellId))
       return unit ? unit.StorageUnitId : null
     },
+    restoreStorageUnitSelection(data) {
+      if (!data.StorageZoneId || !this.selectedStorageZoneHasUnit) return
+      this.getStorageUnitList(data.StorageZoneId).then(units => {
+        this.StorageUnitList = units
+        const unitId = this.findStorageUnitIdByCellId(units, data.StorageCellId)
+        if (unitId) {
+          this.storageFormData.StorageUnitId = unitId
+          const unit = units.find(x => x.StorageUnitId === unitId)
+          this.StorageCellList = (unit && unit.StorageCell) || []
+        }
+      })
+    },
     openCheckInDialog(row, mfgOrderId) {
       this.currentProdCpltOrder = row || {}
       this.currentStorageMfgOrderId = mfgOrderId
       this.checkInVisible = true
-      if (!this.StorageZoneList.length) this.getStorageZoneList()
+      const zonePromise = this.StorageZoneList.length ? Promise.resolve() : this.getStorageZoneList()
       this.checkIn_loading = true
-      this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId }).then((res) => {
+      zonePromise.then(() => {
+        return this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId })
+      }).then((res) => {
         this.checkIn_loading = false
         if (res.status !== 200) {
           this.$message.error(this.resMessage(res))
@@ -642,16 +661,11 @@ export default {
         }
         this.StorageUnitList = []
         this.StorageCellList = []
-        if (data.StorageZoneId) {
-          this.getStorageUnitList(data.StorageZoneId).then(units => {
-            this.StorageUnitList = units
-            const unitId = this.findStorageUnitIdByCellId(units, data.StorageCellId)
-            if (unitId) {
-              this.storageFormData.StorageUnitId = unitId
-              const unit = units.find(x => x.StorageUnitId === unitId)
-              this.StorageCellList = (unit && unit.StorageCell) || []
-            }
-          })
+        if (this.selectedStorageZoneHasUnit) {
+          this.restoreStorageUnitSelection(data)
+        } else {
+          this.storageFormData.StorageUnitId = null
+          this.storageFormData.StorageCellId = null
         }
         this.$nextTick(() => {
           this.$refs.checkInForm && this.$refs.checkInForm.clearValidate()
