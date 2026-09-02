@@ -70,7 +70,7 @@
         <el-form-item :label="$t('UI.数量')"><el-input :model-value="currentProdCpltOrder.Qty" disabled></el-input></el-form-item>
         <el-form-item :label="$t('UI.仓库')" prop="StorageZoneId">
           <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择仓库')" style="width:100%" @change="onStorageZoneChange">
-            <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
+            <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="formatStorageZoneLabel(item)"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item v-if="selectedStorageZoneHasUnit" :label="$t('UI.库区')">
@@ -270,6 +270,10 @@ export default {
         }
         return this.StorageZoneList
       })
+    },
+    formatStorageZoneLabel(item) {
+      if (!item) return ''
+      return [item.StorageZoneCode, item.StorageZoneName].filter(Boolean).join(' - ')
     },
     getStorageUnitList(StorageZoneId) {
       const sortFilter = {
