@@ -224,7 +224,6 @@ export default {
       const sortFilter = {
         sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
         filterConditions: [
-          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
           {
             FieldName: 'SiteId',
             FieldValues: [this.$store.state.defaultSiteId],
@@ -579,7 +578,7 @@ export default {
         }))
       const payload = [...otherRights, ...areaRights]
       this.loadingAreaSave = true
-      this.$http.post('/api/SystemMgmt/SetDataPermission?RoleId='+ this.VisitorId, JSON.stringify(payload)).then(res => {
+      this.$http.post('/api/SystemMgmt/SetDataPermission?RoleId=' + this.VisitorId, JSON.stringify(payload)).then(res => {
         this.loadingAreaSave = false
         if (res.status == 200) {
           this.$message.success(this.$t('UI.保存成功'))

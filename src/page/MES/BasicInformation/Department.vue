@@ -408,7 +408,6 @@ export default {
       const sortFilter = {
         sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
         filterConditions: [
-          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
         ],
       };
       if (this.$store.state.defaultSiteId) {
@@ -526,7 +525,7 @@ export default {
       this.$refs["formData"].validate(valid => {
         if (valid) {
           let doc = this;
-          let formData=JSON.parse(JSON.stringify(doc.formData));
+          let formData = JSON.parse(JSON.stringify(doc.formData));
           if (
             formData.DeptId &&
             formData.ParentId == formData.DeptId
