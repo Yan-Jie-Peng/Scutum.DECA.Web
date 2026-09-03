@@ -41,9 +41,9 @@
                 <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                   {{ $t('UI.撤审') }}
                 </el-button>
-                <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
+                <!-- <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
                   {{ $t('UI.删除') }}
-                </el-button>
+                </el-button> -->
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
