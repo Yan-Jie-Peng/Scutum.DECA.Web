@@ -672,7 +672,7 @@ export default {
           this.storageFormData.StorageCellId = null
         }
         this.$nextTick(() => {
-          this.$refs.checkInForm && this.$refs.checkInForm.clearValidate()
+          this.$refs.checkInForm && this.$refs.checkInForm.resetFields()
         })
       }).catch(() => { this.checkIn_loading = false })
     },
@@ -680,29 +680,38 @@ export default {
       this.$refs.checkInForm.validate((valid) => {
         if (!valid || this.checkIn_loading || !this.currentProdCpltOrder.ProdCpltOrderId) return
         this.checkIn_loading = true
-        const payload = {
-          ...this.currentProdCpltOrder,
-          StorageZoneId: this.storageFormData.StorageZoneId,
-          StorageCellId: this.storageFormData.StorageCellId || null,
-        }
-        this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((res) => {
-          if (res.status != 200) {
+        this.$http.get('/api/OrderMgmt/VerifyFQCPassed', {
+          id: this.currentProdCpltOrder.ProdCpltOrderId,
+        }).then((verifyRes) => {
+          if (verifyRes.status != 200) {
             this.checkIn_loading = false
-            this.$message.error(this.resMessage(res))
+            this.$message.error(this.resMessage(verifyRes))
             return
           }
-          this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
-            id: this.currentProdCpltOrder.ProdCpltOrderId,
-            userId: this.$store.state.UserId,
-          }).then((checkRes) => {
-            this.checkIn_loading = false
-            if (checkRes.status == 200) {
-              this.$message.success(this.$t('UI.审核成功'))
-              this.checkInVisible = false
-              this.afterProdCpltChanged()
-            } else {
-              this.$message.error(this.resMessage(checkRes))
+          const payload = {
+            ...this.currentProdCpltOrder,
+            StorageZoneId: this.storageFormData.StorageZoneId,
+            StorageCellId: this.storageFormData.StorageCellId || null,
+          }
+          this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((res) => {
+            if (res.status != 200) {
+              this.checkIn_loading = false
+              this.$message.error(this.resMessage(res))
+              return
             }
+            this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
+              id: this.currentProdCpltOrder.ProdCpltOrderId,
+              userId: this.$store.state.UserId,
+            }).then((checkRes) => {
+              this.checkIn_loading = false
+              if (checkRes.status == 200) {
+                this.$message.success(this.$t('UI.审核成功'))
+                this.checkInVisible = false
+                this.afterProdCpltChanged()
+              } else {
+                this.$message.error(this.resMessage(checkRes))
+              }
+            }).catch(() => { this.checkIn_loading = false })
           }).catch(() => { this.checkIn_loading = false })
         }).catch(() => { this.checkIn_loading = false })
       })

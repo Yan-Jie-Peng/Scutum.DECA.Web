@@ -692,6 +692,18 @@ const routes = [
         path: '/StatisticalProcessAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
         meta: { title: 'UI.统计过程分析' },
+      }, {
+        path: '/SpcControlChart',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SpcControlChart.vue'),
+        meta: { title: 'UI.统计过程控制' },
+      }, {
+        path: '/ProcessCapability',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ProcessCapability.vue'),
+        meta: { title: 'UI.过程能力指数' },
+      }, {
+        path: '/FirstPassYield',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/FirstPassYield.vue'),
+        meta: { title: 'UI.一次合格率' },
       },
     ]
   },

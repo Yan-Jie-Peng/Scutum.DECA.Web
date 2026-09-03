@@ -1932,15 +1932,35 @@ export default {
         if (key.startsWith('_')) delete payload[key]
       })
       this.$http.post('/api/QualityMgmt/UpdateInspOrder', JSON.stringify(payload)).then((res) => {
-        this.edit_loading = false
-        if (res.status === 200) {
+        if (res.status !== 200) {
+          this.edit_loading = false
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        this.syncProdCpltOrderQty(qualified).then(() => {
+          this.edit_loading = false
           this.$message.success(this.$t('UI.保存成功'))
           this.editVisible = false
           this.getData()
-        } else {
-          this.$message.error(this.resMessage(res))
-        }
+        }).catch(() => {
+          this.edit_loading = false
+          this.$message.warning(this.$t('UI.质检单已保存，但完工单数量同步失败'))
+          this.editVisible = false
+          this.getData()
+        })
       }).catch(() => { this.edit_loading = false })
+    },
+    syncProdCpltOrderQty(qualified) {
+      const sourceId = Number(this.formData.SourceId) || 0
+      if (this.formData.SourceType !== 'ProdCpltOrder' || !sourceId) return Promise.resolve()
+      return this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: sourceId }).then((res) => {
+        if (res.status !== 200) throw new Error(this.resMessage(res))
+        const cplt = res.data || {}
+        const payload = { ...cplt, Qty: qualified }
+        return this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((r2) => {
+          if (r2.status !== 200) throw new Error(this.resMessage(r2))
+        })
+      })
     },
     onReleaseClick() { },
     refreshSearch() { this.searchData.PageIndex = 1; this.getData() },

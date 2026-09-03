@@ -423,7 +423,8 @@ export default {
           return a.ParentId == 0
         })
         .sort(function up(x, y) {
-          return x.NavItemSN - y.NavItemSN
+          if (x.NavItemSN !== y.NavItemSN) return x.NavItemSN - y.NavItemSN
+          return x.NavItemId - y.NavItemId
         })
       for (var i = 0; i < menu.length; i++) {
         var father = data
@@ -432,7 +433,8 @@ export default {
             return a.ParentId == menu[i].NavItemId
           })
           .sort(function up(x, y) {
-            return x.NavItemSN - y.NavItemSN
+            if (x.NavItemSN !== y.NavItemSN) return x.NavItemSN - y.NavItemSN
+            return x.NavItemId - y.NavItemId
           })
         menu[i]['submenu'] = father
         for (var j = 0; j < father.length; j++) {
@@ -442,7 +444,8 @@ export default {
               return a.ParentId == father[j].NavItemId
             })
             .sort(function up(x, y) {
-              return x.NavItemSN - y.NavItemSN
+              if (x.NavItemSN !== y.NavItemSN) return x.NavItemSN - y.NavItemSN
+              return x.NavItemId - y.NavItemId
             })
           father[j]['submenu'] = child
         }

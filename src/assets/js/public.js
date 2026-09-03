@@ -356,6 +356,7 @@ export function getLoginSuccessInfo() {
         sortFilter2.filterConditions.push({ FieldName: "SystemClient", FieldValues: ["Web"], Operator: "Equals" });
         sortFilter2.filterConditions.push({ FieldName: 'NavItemType', FieldValues: ['100', '200'], Operator: 'Or' })
         sortFilter2.filterConditions.push({ FieldName: 'IsVisible', FieldValues: [true], Operator: 'Equals' })
+        sortFilter2.sortConditions = [{ FieldName: "NavItemSN", Operator: "ASC" }];
         doc.$http.post(url, JSON.stringify(sortFilter2)).then(r1 => {
           if (r1.status == 200) {
             let result1 = doc.$store.state.UserCode.indexOf(doc.$store.state.accountCodeAdmin) > -1 ? r1.data.Collection : r1.data
