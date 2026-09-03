@@ -575,7 +575,7 @@ export default {
       })
     },
     checkInVisiable(row) {
-      return !row.ReviewedBy
+      return !row.ReviewedBy && Number(row.FqcOrderStatus) === 200 && Number(row.FqcOrderResult) === 1
     },
     uncheckProdCpltVisiable(row) {
       return !!row.ReviewedBy
@@ -630,17 +630,36 @@ export default {
       const unit = (units || []).find(u => (u.StorageCell || []).some(c => c.StorageCellId === cellId))
       return unit ? unit.StorageUnitId : null
     },
-    restoreStorageUnitSelection(data) {
-      if (!data.StorageZoneId || !this.selectedStorageZoneHasUnit) return
-      this.getStorageUnitList(data.StorageZoneId).then(units => {
+    restoreStorageUnitSelection(storageZoneId, storageCellId) {
+      if (!storageZoneId || !this.selectedStorageZoneHasUnit) return
+      this.getStorageUnitList(storageZoneId).then(units => {
         this.StorageUnitList = units
-        const unitId = this.findStorageUnitIdByCellId(units, data.StorageCellId)
+        const unitId = this.findStorageUnitIdByCellId(units, storageCellId)
         if (unitId) {
           this.storageFormData.StorageUnitId = unitId
           const unit = units.find(x => x.StorageUnitId === unitId)
           this.StorageCellList = (unit && unit.StorageCell) || []
         }
       })
+    },
+    getLatestInboundRecord(productId) {
+      if (!productId) return Promise.resolve(null)
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'ProdCpltOrderId', Operator: 'DESC' }],
+        pageCondition: { PageIndex: 1, PageSize: 1 },
+        filterConditions: [
+          { FieldName: 'ProductId', FieldValues: [productId], Operator: 'Equals' },
+          { FieldName: 'ReviewedBy', FieldValues: [null], Operator: 'DoesNotEqual' },
+        ],
+      }
+      return this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status == 200) {
+          const result = res.data || {}
+          const list = result.Collection || []
+          return list[0] || null
+        }
+        return null
+      }).catch(() => null)
     },
     openCheckInDialog(row, mfgOrderId) {
       this.currentProdCpltOrder = row || {}
@@ -651,29 +670,36 @@ export default {
       zonePromise.then(() => {
         return this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId })
       }).then((res) => {
-        this.checkIn_loading = false
         if (res.status !== 200) {
+          this.checkIn_loading = false
           this.$message.error(this.resMessage(res))
           return
         }
         const data = res.data || {}
         this.currentProdCpltOrder = data
-        this.storageFormData = {
-          StorageZoneId: data.StorageZoneId || null,
-          StorageUnitId: null,
-          StorageCellId: data.StorageCellId || null,
-        }
-        this.StorageUnitList = []
-        this.StorageCellList = []
-        if (this.selectedStorageZoneHasUnit) {
-          this.restoreStorageUnitSelection(data)
-        } else {
-          this.storageFormData.StorageUnitId = null
-          this.storageFormData.StorageCellId = null
-        }
-        this.$nextTick(() => {
-          this.$refs.checkInForm && this.$refs.checkInForm.resetFields()
-        })
+        this.getLatestInboundRecord(data.ProductId).then((latest) => {
+          const latestZoneId = latest && latest.StorageZoneId ? latest.StorageZoneId : null
+          const latestCellId = latest && latest.StorageCellId ? latest.StorageCellId : null
+          const defaultZoneId = latestZoneId || data.StorageZoneId || null
+          const defaultCellId = latestZoneId ? latestCellId : (data.StorageCellId || null)
+          this.storageFormData = {
+            StorageZoneId: defaultZoneId,
+            StorageUnitId: null,
+            StorageCellId: defaultCellId,
+          }
+          this.StorageUnitList = []
+          this.StorageCellList = []
+          if (this.selectedStorageZoneHasUnit) {
+            this.restoreStorageUnitSelection(defaultZoneId, this.storageFormData.StorageCellId)
+          } else {
+            this.storageFormData.StorageUnitId = null
+            this.storageFormData.StorageCellId = null
+          }
+          this.checkIn_loading = false
+          this.$nextTick(() => {
+            this.$refs.checkInForm && this.$refs.checkInForm.clearValidate()
+          })
+        }).catch(() => { this.checkIn_loading = false })
       }).catch(() => { this.checkIn_loading = false })
     },
     saveCheckIn() {

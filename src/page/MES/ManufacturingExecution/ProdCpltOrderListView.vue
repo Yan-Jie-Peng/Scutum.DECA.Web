@@ -26,6 +26,8 @@
               <div v-if="row.ReviewedBy" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
               <div v-else class="tag-status tag-status-orange">{{ $t('UI.未审核') }}</div>
             </template>
+            <div v-else-if="col.cellType === 'fqcStatus'" :class="['tag-status', getFqcStatusClass(row)]">{{ getFqcStatusText(row) }}</div>
+            <span v-else-if="col.ColumnCode === 'StorageZoneName'">{{ formatStorageZone(row) }}</span>
             <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
@@ -255,7 +257,7 @@ export default {
       this.InitData()
     },
     checkInVisiable(row) {
-      return !row.ReviewedBy
+      return !row.ReviewedBy && Number(row.FqcOrderStatus) === 200 && Number(row.FqcOrderResult) === 1
     },
     uncheckProdCpltVisiable(row) {
       return !!row.ReviewedBy
@@ -274,6 +276,25 @@ export default {
     formatStorageZoneLabel(item) {
       if (!item) return ''
       return [item.StorageZoneCode, item.StorageZoneName].filter(Boolean).join(' - ')
+    },
+    formatStorageZone(row) {
+      if (!row) return ''
+      return [row.StorageZoneCode, row.StorageZoneName].filter(Boolean).join(' - ')
+    },
+    getFqcStatusText(row) {
+      if (Number(row.FqcOrderStatus) !== 200) return this.$t('UI.检验中')
+      const result = Number(row.FqcOrderResult)
+      switch (result) {
+        case 1: return this.$t('UI.合格')
+        case -1: return this.$t('UI.不合格')
+        case 2: return this.$t('UI.批退')
+        case 3: return this.$t('UI.返工')
+        default: return ''
+      }
+    },
+    getFqcStatusClass(row) {
+      if (Number(row.FqcOrderStatus) !== 200) return 'tag-status-orange'
+      return Number(row.FqcOrderResult) === 1 ? 'tag-status-green' : 'tag-status-red'
     },
     getStorageUnitList(StorageZoneId) {
       const sortFilter = {
@@ -310,17 +331,36 @@ export default {
       const unit = (units || []).find(u => (u.StorageCell || []).some(c => c.StorageCellId === cellId))
       return unit ? unit.StorageUnitId : null
     },
-    restoreStorageUnitSelection(data) {
-      if (!data.StorageZoneId || !this.selectedStorageZoneHasUnit) return
-      this.getStorageUnitList(data.StorageZoneId).then(units => {
+    restoreStorageUnitSelection(storageZoneId, storageCellId) {
+      if (!storageZoneId || !this.selectedStorageZoneHasUnit) return
+      this.getStorageUnitList(storageZoneId).then(units => {
         this.StorageUnitList = units
-        const unitId = this.findStorageUnitIdByCellId(units, data.StorageCellId)
+        const unitId = this.findStorageUnitIdByCellId(units, storageCellId)
         if (unitId) {
           this.storageFormData.StorageUnitId = unitId
           const unit = units.find(x => x.StorageUnitId === unitId)
           this.StorageCellList = (unit && unit.StorageCell) || []
         }
       })
+    },
+    getLatestInboundRecord(productId) {
+      if (!productId) return Promise.resolve(null)
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'ProdCpltOrderId', Operator: 'DESC' }],
+        pageCondition: { PageIndex: 1, PageSize: 1 },
+        filterConditions: [
+          { FieldName: 'ProductId', FieldValues: [productId], Operator: 'Equals' },
+          { FieldName: 'ReviewedBy', FieldValues: [null], Operator: 'DoesNotEqual' },
+        ],
+      }
+      return this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status == 200) {
+          const result = res.data || {}
+          const list = result.Collection || []
+          return list[0] || null
+        }
+        return null
+      }).catch(() => null)
     },
     openCheckInDialog(row) {
       this.currentProdCpltOrder = row || {}
@@ -330,29 +370,36 @@ export default {
       zonePromise.then(() => {
         return this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId })
       }).then((res) => {
-        this.checkIn_loading = false
         if (res.status !== 200) {
+          this.checkIn_loading = false
           this.$message.error(this.resMessage(res))
           return
         }
         const data = res.data || {}
         this.currentProdCpltOrder = data
-        this.storageFormData = {
-          StorageZoneId: data.StorageZoneId || null,
-          StorageUnitId: null,
-          StorageCellId: data.StorageCellId || null,
-        }
-        this.StorageUnitList = []
-        this.StorageCellList = []
-        if (this.selectedStorageZoneHasUnit) {
-          this.restoreStorageUnitSelection(data)
-        } else {
-          this.storageFormData.StorageUnitId = null
-          this.storageFormData.StorageCellId = null
-        }
-        this.$nextTick(() => {
-          this.$refs.checkInForm && this.$refs.checkInForm.resetFields()
-        })
+        this.getLatestInboundRecord(data.ProductId).then((latest) => {
+          const latestZoneId = latest && latest.StorageZoneId ? latest.StorageZoneId : null
+          const latestCellId = latest && latest.StorageCellId ? latest.StorageCellId : null
+          const defaultZoneId = latestZoneId || data.StorageZoneId || null
+          const defaultCellId = latestZoneId ? latestCellId : (data.StorageCellId || null)
+          this.storageFormData = {
+            StorageZoneId: defaultZoneId,
+            StorageUnitId: null,
+            StorageCellId: defaultCellId,
+          }
+          this.StorageUnitList = []
+          this.StorageCellList = []
+          if (this.selectedStorageZoneHasUnit) {
+            this.restoreStorageUnitSelection(defaultZoneId, this.storageFormData.StorageCellId)
+          } else {
+            this.storageFormData.StorageUnitId = null
+            this.storageFormData.StorageCellId = null
+          }
+          this.checkIn_loading = false
+          this.$nextTick(() => {
+            this.$refs.checkInForm && this.$refs.checkInForm.clearValidate()
+          })
+        }).catch(() => { this.checkIn_loading = false })
       }).catch(() => { this.checkIn_loading = false })
     },
     saveCheckIn() {

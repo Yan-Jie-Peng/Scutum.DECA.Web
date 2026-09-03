@@ -8,7 +8,7 @@
               {{ $t('UI.订单视图') }}
             </div>
             <div @click="changeMgmtView('cplt')" :class="['view-switch__item', { 'is-active': mgmtView==='cplt' }]">
-              {{ $t('UI.报产视图') }}
+              {{ $t('UI.完工视图') }}
             </div>
           </div>
         </template>

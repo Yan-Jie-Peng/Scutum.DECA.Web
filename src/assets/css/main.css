@@ -109,6 +109,9 @@ body{
 .tag-status-teal,.checkItem-status-teal .el-checkbox__label {
   background: var(--color-status-teal);
 }
+.tag-status-red,.checkItem-status-red .el-checkbox__label {
+  background: var(--color-status-red);
+}
 .tag-status-mint,.checkItem-status-mint .el-checkbox__label {
   background: var(--color-status-mint);
 }

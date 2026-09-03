@@ -77,7 +77,7 @@ export const DEFAULT_COLUMNS = [
     ColumnCode: 'StorageZoneName',
     labelKey: 'UI.仓库',
     ColumnSn: 7,
-    ColumnWidth: 10,
+    ColumnWidth: 12,
     IsVisible: true,
   }),
   col({
@@ -133,4 +133,14 @@ export const DEFAULT_COLUMNS = [
   col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 14 }),
   col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 15 }),
   col({ ColumnCode: 'StorageZoneCode', labelKey: 'UI.存储区编码', ColumnSn: 16 }),
+  // —— FQC 状态（默认可见） ——
+  col({
+    ColumnCode: 'FqcOrderStatus',
+    labelKey: 'UI.FQC状态',
+    ColumnSn: 17,
+    ColumnWidth: 8,
+    AlignMode: 2,
+    IsVisible: true,
+    cellType: 'fqcStatus',
+  }),
 ]

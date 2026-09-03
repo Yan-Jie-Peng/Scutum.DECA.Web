@@ -59,7 +59,13 @@
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
                 <div v-if="col.cellType === 'inspOrderStatus'" :class="getStatusTagClass(row.InspOrderStatus)" class="tag-status">{{ getInspOrderStatusText(row.InspOrderStatus) }}</div>
-                <div v-else-if="col.cellType === 'inspOrderResult' && getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
+                <template v-else-if="col.cellType === 'inspOrderResult'">
+                  <template v-if="isFqc">
+                    <span v-if="isFqcBeforeJudge(row)" class="tag-status tag-status-gray">{{ getInspOrderResultText(0) }}</span>
+                    <div v-else :class="['tag-status', getFqcResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
+                  </template>
+                  <div v-else-if="getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
+                </template>
                 <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
               </template>
             </el-table-column>
@@ -692,7 +698,11 @@ export default {
     /** 巡检列表接口后台尚未提供，暂不查询 */
     isPatrolMode() { return this.fixedInspType === 1100 },
     InspOrderResultOptions() {
-      return (this.InspOrderResultList || []).filter((x) => Number(x.EnumValue) !== 0)
+      const list = (this.InspOrderResultList || []).filter((x) => Number(x.EnumValue) !== 0)
+      if (this.isFirstArticleMode) {
+        return list.filter((x) => Number(x.EnumValue) === 1 || Number(x.EnumValue) === -1)
+      }
+      return list
     },
     inspTypeDisplay() {
       if (!this.sipDetail) return ''
@@ -940,6 +950,12 @@ export default {
       if (result === '' || result == null) return 'tag-status-gray'
       const map = this.ResultClassMap || {}
       return map[result] || map[String(result)] || map[Number(result)] || 'tag-status-gray'
+    },
+    isFqcBeforeJudge(row) {
+      return Number(row.InspOrderStatus) < 110
+    },
+    getFqcResultClass(result) {
+      return Number(result) === 1 ? 'tag-status-green' : 'tag-status-red'
     },
     isStatusFilterActive(status) {
       return String(this.CheckListList[0] || '') === String(status)
@@ -1303,15 +1319,6 @@ export default {
       if (releaseRes.status !== 200) throw new Error(this.resMessage(releaseRes))
       return sipId
     },
-    async findProdCpltOrderIdByOrderNo(orderNo) {
-      const res = await this.$http.post('/api/OrderMgmt/GetProdCpltOrderList', JSON.stringify({
-        pageCondition: { PageIndex: 1, PageSize: 1 },
-        filterConditions: [{ FieldName: 'OrderNo', FieldValues: [orderNo], Operator: 'Equals' }]
-      }))
-      if (res.status !== 200) return null
-      const list = (res.data && res.data.Collection) || []
-      return list[0] ? list[0].ProdCpltOrderId : null
-    },
     saveFqcOrder() {
       this.$refs.step1Form.validate(async (valid) => {
         if (!valid) return
@@ -1354,7 +1361,7 @@ export default {
             this.$message.error(this.resMessage(cpltRes))
             return
           }
-          const prodCpltOrderId = await this.findProdCpltOrderIdByOrderNo(orderNo)
+          const prodCpltOrderId = cpltRes.data
           if (!prodCpltOrderId) {
             this.$message.error(this.$t('UI.保存失败'))
             return
@@ -1648,7 +1655,7 @@ export default {
       this.isJudgeMode = mode === 'judge'
       this.canEdit = !!canEdit && !this.isJudgeMode
       this.dialogName = this.isJudgeMode ? this.$t('UI.判定') : (canEdit ? this.$t('UI.检验') : this.$t('UI.查看'))
-      this.judgeResult = null
+      if (!this.isJudgeMode) this.judgeResult = null
       this.editVisible = true
       this.loadingEdit = true
       if (this.isFqc) {
@@ -2227,7 +2234,12 @@ export default {
     },
     handleJudge(index, row) {
       this.judgeOrderId = row.InspOrderId
-      this.judgeResult = null
+      const existing = row.InspResult
+      if (this.isFqc) {
+        this.judgeResult = (existing != null && existing !== '' && Number(existing) !== 0) ? Number(existing) : 1
+      } else {
+        this.judgeResult = null
+      }
       if (!(this.InspOrderResultList || []).length) this.loadInspOrderResultList()
       this.openEdit(row.InspOrderId, false, 'judge')
     },
