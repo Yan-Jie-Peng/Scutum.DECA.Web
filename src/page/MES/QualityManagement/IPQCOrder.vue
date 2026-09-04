@@ -11,7 +11,7 @@
 
 <script>
 import Order from "./Order.vue";
-import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/ipqcOrder'
+import { UI_TABLE_CODE, FIRST_ARTICLE_COLUMNS } from '@/config/uiTable/ipqcOrder'
 
 export default {
   name: "IPQCOrder",
@@ -19,7 +19,7 @@ export default {
   data() {
     return {
       UI_TABLE_CODE,
-      DEFAULT_COLUMNS,
+      DEFAULT_COLUMNS: FIRST_ARTICLE_COLUMNS,
     }
   },
 };

@@ -54,7 +54,7 @@
       </el-tabs>
 
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
-        <el-table :height="tableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading">
+        <el-table :height="tableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading" :row-class-name="getInspRowClassName">
           <template v-if="enableColumnSetting">
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
@@ -65,6 +65,11 @@
                     <div v-else :class="['tag-status', getFqcResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
                   </template>
                   <div v-else-if="getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
+                </template>
+                <template v-else-if="col.cellType === 'sipVersion'">
+                  <span v-if="isSipReleased(row)">{{ row.SipVersion || '-' }}</span>
+                  <span v-else-if="hasSip(row)" class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.发布') }}</span>
+                  <span v-else class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.创建SIP') }}</span>
                 </template>
                 <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
               </template>
@@ -87,6 +92,13 @@
             <el-table-column prop="Qty" :label="$t('UI.数量')" width="100"></el-table-column>
             <el-table-column prop="QualifiedQty" :label="$t('UI.合格数量')" width="100"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isFirstArticleMode" :label="$t('UI.SIP版本')" width="100" align="center" header-align="center">
+              <template #default="{ row }">
+                <span v-if="isSipReleased(row)">{{ row.SipVersion || '-' }}</span>
+                <span v-else-if="hasSip(row)" class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.发布') }}</span>
+                <span v-else class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.创建SIP') }}</span>
+              </template>
+            </el-table-column>
             <el-table-column prop="InspResult" :label="$t('UI.检测结果')" width="90" align="center">
               <template #default="{row}">
                 <div v-if="getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
@@ -490,7 +502,7 @@
                 <div v-for="sn in group.sns" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci + '-' + sn" class="matrix-data-row">
                   <span class="sn-badge">{{ sn }}</span>
                   <div class="col-grid" :class="{ 'col-grid-string': section.key === 'string' }" :style="chunkGridStyle(section.key)">
-                    <div v-for="col in chunk.columns" :key="'c-' + col.SipInspItemId + '-' + sn" class="col-cell">
+                    <div v-for="col in chunk.columns" :key="'c-' + col.SipInspItemId + '-' + sn" class="col-cell" :data-cell="col.SipInspItemId + '-' + sn" @keydown.capture="onCellKeydown($event)">
                       <template v-if="cellOf(col.SipInspItemId, sn)">
                         <el-input-number
                           v-if="section.key === 'numeric'"
@@ -498,7 +510,7 @@
                           :precision="col.ValuePrecision || 0"
                           :controls="false"
                           :disabled="!canEdit"
-                          class="cell-input"
+                          :class="['cell-input', { 'cell-input-ng': isNumericOutOfRange(col, sn) }]"
                           @change="onNumericChange(cellOf(col.SipInspItemId, sn), col)"
                         ></el-input-number>
                         <el-radio-group
@@ -554,6 +566,7 @@
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import ProdCpltOrderSelect from '@/components/common/ProdCpltOrderSelect.vue'
 import MfgOrderSelect from '@/components/common/MfgOrderSelect.vue'
+import bus from '@/assets/js/bus'
 import {
   mergeColumns, sortForTable, resolveDefaultColumns, alignToEl, freezeToEl, widthToMinPx, formatCellValue
 } from '@/utils/uiColumn'
@@ -905,6 +918,14 @@ export default {
     await this.loadInspOrderStatusList()
     this.loadInspOrderResultList()
     this.getData()
+    if (this.isFirstArticleMode) {
+      bus.$on('refreshSip', this.onSipChangedFromSipPage)
+    }
+  },
+  beforeUnmount() {
+    if (this.isFirstArticleMode) {
+      bus.$off('refreshSip', this.onSipChangedFromSipPage)
+    }
   },
   methods: {
     alignToEl, freezeToEl, widthToMinPx,
@@ -957,6 +978,70 @@ export default {
     getFqcResultClass(result) {
       return Number(result) === 1 ? 'tag-status-green' : 'tag-status-red'
     },
+    hasSip(row) {
+      return !!(row && row.SipId)
+    },
+    isSipReleased(row) {
+      return this.hasSip(row) && Number(row.SipStatus) === SIP_STATUS_RELEASE
+    },
+    getInspRowClassName({ row }) {
+      if (!this.isFirstArticleMode) return ''
+      if (!this.hasSip(row)) return 'row-sip-missing'
+      if (!this.isSipReleased(row)) return 'row-sip-unpublished'
+      return ''
+    },
+    onSipVersionAction(row) {
+      if (!row) return
+      if (!this.hasSip(row)) {
+        this.createSipFromFirstArticle(row)
+        return
+      }
+      if (!this.isSipReleased(row)) {
+        this.releaseSipFromFirstArticle(row)
+      }
+    },
+    createSipFromFirstArticle(row) {
+      if (this.DisabledBtn('QCM.Sip.Add')) {
+        this.$message.warning(this.$t('UI.尚未开通创建SIP权限'))
+        return
+      }
+      bus.$emit('refreshPath', {
+        path: '/SipSet',
+        params: {
+          name: this.$t('UI.新增'),
+          inventoryId: row.InventoryId,
+          inventoryCode: row.InventoryCode || '',
+          inventoryName: row.InventoryName || '',
+          sipType: STAGE_IPQC,
+          inspType: 1000
+        }
+      })
+    },
+    releaseSipFromFirstArticle(row) {
+      if (this.DisabledBtn('QCM.Sip.Audit')) {
+        this.$message.warning(this.$t('UI.尚未开通发布SIP权限'))
+        return
+      }
+      if (!row.SipId) return
+      const doc = this
+      doc.$confirm(doc.$t('UI.确定要发布吗？'), doc.$t('UI.提示'), {
+        confirmButtonText: doc.$t('UI.确定'),
+        cancelButtonText: doc.$t('UI.取消'),
+        type: 'warning'
+      }).then(() => {
+        doc.$http.get('/api/QualityMgmt/ReleaseSip', { id: row.SipId, userId: doc.$store.state.UserId }).then((res) => {
+          if (res.status === 200) {
+            doc.$message.success(doc.$t('UI.发布成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
+    onSipChangedFromSipPage() {
+      this.getData()
+    },
     isStatusFilterActive(status) {
       return String(this.CheckListList[0] || '') === String(status)
     },
@@ -972,9 +1057,9 @@ export default {
     },
     updateStatusCountMap(groups, statuses) {
       const map = {}
-      ;(statuses || []).forEach((status, idx) => {
-        map[String(status)] = this.normalizeFirstArticleList(groups[idx] || []).length
-      })
+        ; (statuses || []).forEach((status, idx) => {
+          map[String(status)] = this.normalizeFirstArticleList(groups[idx] || []).length
+        })
       this.statusCountMap = map
     },
     toggleStatusFilter(status) {
@@ -1801,6 +1886,104 @@ export default {
     cellOf(sipInspItemId, sn) {
       return (this.formData.InspOrderDetail || []).find((d) => d.SipInspItemId == sipInspItemId && Number(d.InspSn) === Number(sn))
     },
+    /** 定位检测项所属分组及扁平列索引，供方向键导航使用 */
+    getCellNav(itemId) {
+      for (const g of this.countGroups) {
+        const flatColumns = []
+        for (const block of (g.typeBlocks || [])) {
+          for (const chunk of (block.chunks || [])) {
+            for (const col of (chunk.columns || [])) flatColumns.push(col)
+          }
+        }
+        const flatIndex = flatColumns.findIndex((c) => c.SipInspItemId == itemId)
+        if (flatIndex >= 0) {
+          return { group: g, flatColumns, flatIndex }
+        }
+      }
+      return null
+    },
+    onCellKeydown(e) {
+      if (!this.canEdit) return
+      const key = e.key
+      const isNav = key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight'
+      const isEnter = key === 'Enter'
+      const isSpace = key === ' '
+      if (!isNav && !isEnter && !isSpace) return
+      const cellEl = e.target && e.target.closest ? e.target.closest('[data-cell]') : null
+      if (!cellEl) return
+      const parts = String(cellEl.getAttribute('data-cell')).split('-')
+      const itemId = Number(parts[0])
+      const sn = Number(parts[1])
+      const cell = this.cellOf(itemId, sn)
+      const valueType = cell ? (cell.ValueType != null ? cell.ValueType : cell._ValueType) : null
+
+      // 空格：布尔单元格用于切换 NG/OK；文本框内空格正常输入，不拦截
+      if (isSpace) {
+        if (!this.isBooleanType(valueType)) return
+        e.preventDefault()
+        e.stopPropagation()
+        this.toggleCellResult(itemId, sn)
+        return
+      }
+      // 回车：布尔/字符单元格用于切换合格/不合格（NG/OK）；数字框回车保持原生
+      if (isEnter) {
+        if (this.isNumericType(valueType)) return
+        e.preventDefault()
+        e.stopPropagation()
+        this.toggleCellResult(itemId, sn)
+        return
+      }
+
+      // 方向键：单元格导航，并阻止内部组件的默认处理
+      e.preventDefault()
+      e.stopPropagation()
+      const nav = this.getCellNav(itemId)
+      if (!nav) return
+      const { group, flatColumns, flatIndex } = nav
+      let targetItemId = itemId
+      let targetSn = sn
+      if (key === 'ArrowUp' || key === 'ArrowDown') {
+        const nextSn = sn + (key === 'ArrowUp' ? -1 : 1)
+        if (nextSn < 1 || nextSn > group.rowCount) return
+        targetSn = nextSn
+      } else {
+        const nextIndex = flatIndex + (key === 'ArrowLeft' ? -1 : 1)
+        if (nextIndex < 0 || nextIndex >= flatColumns.length) return
+        targetItemId = flatColumns[nextIndex].SipInspItemId
+      }
+      this.focusCell(targetItemId, targetSn)
+    },
+    /** 回车/空格在布尔、字符单元格上循环切换：合格 → 不合格 → 未选 */
+    toggleCellResult(itemId, sn) {
+      const cell = this.cellOf(itemId, sn)
+      if (!cell) return
+      const valueType = cell.ValueType != null ? cell.ValueType : cell._ValueType
+      if (this.isNumericType(valueType)) return
+      const cur = this.toInt(cell.InspResult)
+      let next
+      if (cur === 1) next = -1
+      else if (cur === -1) next = 0
+      else next = 1
+      cell.InspResult = next
+      this.onBooleanChange(cell)
+    },
+    clearCellFocus() {
+      const prev = document.querySelector('.cell-focused')
+      if (prev) prev.classList.remove('cell-focused')
+    },
+    focusCell(itemId, sn) {
+      const el = document.querySelector(`[data-cell="${itemId}-${sn}"]`)
+      if (!el) return
+      // 优先聚焦文本框/数字框；纯布尔单元格则聚焦其 radio
+      let input = el.querySelector('input[type="text"], input[type="number"], input[type="search"]')
+      if (!input) input = el.querySelector('input[type="radio"]')
+      if (!input) return
+      input.focus()
+      const t = input.type
+      if (t === 'text' || t === 'number' || t === 'search') {
+        try { input.select && input.select() } catch (_err) { /* noop */ }
+      }
+    },
     chunkGridStyle(typeKey) {
       if (typeKey === 'string') return { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }
       return { gridTemplateColumns: 'repeat(8, minmax(0, 1fr))' }
@@ -1816,6 +1999,17 @@ export default {
       if (this.hasNumericLimit(col.LslValue) && val < this.toNumericLimit(col.LslValue)) pass = false
       if (this.hasNumericLimit(col.UslValue) && val > this.toNumericLimit(col.UslValue)) pass = false
       cell.InspResult = pass ? 1 : -1
+    },
+    /** 数值超出规格上下限时返回 true，用于颜色标识 */
+    isNumericOutOfRange(col, sn) {
+      if (!col) return false
+      const cell = this.cellOf(col.SipInspItemId, sn)
+      if (!cell) return false
+      const val = parseFloat(cell.InspItemValue)
+      if (cell.InspItemValue === '' || cell.InspItemValue == null || Number.isNaN(val)) return false
+      if (this.hasNumericLimit(col.LslValue) && val < this.toNumericLimit(col.LslValue)) return true
+      if (this.hasNumericLimit(col.UslValue) && val > this.toNumericLimit(col.UslValue)) return true
+      return false
     },
     isResultPicked(cell) {
       if (!cell) return false
@@ -2057,12 +2251,12 @@ export default {
     },
     normalizeFirstArticleList(list) {
       let normalized = (list || []).slice().sort((a, b) => {
-        const sa = Number(a.InspOrderStatus) || 0
-        const sb = Number(b.InspOrderStatus) || 0
-        if (sa !== sb) return sa - sb
+        // const sa = Number(a.InspOrderStatus) || 0
+        // const sb = Number(b.InspOrderStatus) || 0
+        // if (sa !== sb) return sa - sb
         const ta = a.GeneratedAt ? new Date(a.GeneratedAt).getTime() : 0
         const tb = b.GeneratedAt ? new Date(b.GeneratedAt).getTime() : 0
-        if (ta !== tb) return ta - tb
+        if (ta !== tb) return tb - ta
         return (a.InspOrderId || 0) - (b.InspOrderId || 0)
       })
       if (this.searchData.MfgOrderNo) {
@@ -2323,6 +2517,21 @@ export default {
   font-size: 11px;
   line-height: 1;
 }
+.sip-action-link {
+  color: #409eff;
+  text-decoration: underline;
+  cursor: pointer;
+}
+:deep(.el-table .row-sip-unpublished > td.el-table__cell) {
+  background-color: #ffcd86 !important;
+}
+:deep(.el-table .row-sip-missing > td.el-table__cell) {
+  background-color: #f56c6c !important;
+  /* color: #fff; */
+}
+:deep(.el-table .row-sip-missing .sip-action-link) {
+  color: #fff;
+}
 .area-tabs :deep(.el-tabs__header) {
   margin-bottom: 0;
 }
@@ -2515,6 +2724,14 @@ export default {
 }
 .cell-input {
   width: 100%;
+}
+.cell-input.cell-input-ng :deep(.el-input__wrapper) {
+  box-shadow: 0 0 0 1px #f56c6c inset;
+  background-color: #fef0f0;
+}
+.cell-input.cell-input-ng :deep(.el-input__inner) {
+  color: #f56c6c !important;
+  -webkit-text-fill-color: #f56c6c !important;
 }
 .bool-group {
   display: flex;

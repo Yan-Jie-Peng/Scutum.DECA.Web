@@ -30,12 +30,14 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-button class="add-action-btn" @click="batchRelease" :loading="batchRelease_loading" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.批量发布') }}</el-button>
           <el-button class="add-action-btn" @click="openPendingSipDialog">{{ $t('UI.查看缺少SIP的产品') }}</el-button>
         </template>
       </SearchToolbar>
 
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" @selection-change="handleSelectionChange" row-key="SipId">
+          <el-table-column type="selection" width="50" fixed="left" :selectable="ReleaseVisiable" reserve-selection/>
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"
@@ -141,6 +143,8 @@ export default {
       },
       tableData: [],
       TotalCount: 0,
+      selectedRows: [],
+      batchRelease_loading: false,
       CheckListList: ["100", "300"],
       SipTypeList: [],
       InspTypeList: [],
@@ -325,6 +329,49 @@ export default {
           }
         });
       }).catch(() => { });
+    },
+    handleSelectionChange(rows) {
+      this.selectedRows = rows || []
+    },
+    batchRelease() {
+      const rows = this.selectedRows || []
+      if (!rows.length) {
+        this.$message.warning(this.$t('UI.请选择要发布的SIP'))
+        return
+      }
+      const ids = rows.map((r) => r.SipId)
+      const doc = this
+      doc.$confirm(doc.$t('UI.确定要发布吗？') + '（' + ids.length + '）', doc.$t('UI.提示'), {
+        confirmButtonText: doc.$t('UI.确定'),
+        cancelButtonText: doc.$t('UI.取消'),
+        type: 'warning'
+      }).then(() => {
+        doc.batchRelease_loading = true
+        const tasks = ids.map((id) => doc.$http.get('/api/QualityMgmt/ReleaseSip', { id, userId: doc.$store.state.UserId }))
+        Promise.allSettled(tasks).then((results) => {
+          doc.batchRelease_loading = false
+          let ok = 0
+          let fail = 0
+          const failMsgs = []
+          results.forEach((r, i) => {
+            if (r.status === 'fulfilled' && r.value && r.value.status === 200) {
+              ok++
+            } else {
+              fail++
+              const res = r.status === 'fulfilled' ? r.value : null
+              failMsgs.push((res && res.data && (res.data.exMsg || res.data.ExMsg)) || (rows[i] && rows[i].SipNo) || ids[i])
+            }
+          })
+          if (fail === 0) {
+            doc.$message.success(doc.$t('UI.发布成功'))
+          } else {
+            doc.$message.warning(doc.$t('UI.发布成功') + ' ' + ok + ' ' + doc.$t('UI.失败') + ' ' + fail)
+            if (failMsgs.length) console.warn('批量发布失败项：', failMsgs)
+          }
+          doc.$refs.multipleTable && doc.$refs.multipleTable.clearSelection()
+          doc.getData()
+        })
+      }).catch(() => { })
     },
     unrelease(index, row) {
       const doc = this;
