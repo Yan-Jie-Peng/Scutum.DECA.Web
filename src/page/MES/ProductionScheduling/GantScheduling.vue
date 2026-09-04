@@ -154,7 +154,7 @@
                       width: todayColumnRange.width + 'px'
                     }"></div>
 
-                    <div v-for="task in getTasksByLine(line.id)" :key="task.id" class="task-block" :class="{ 'is-active': hoveredTask && hoveredTask.id === task.id, 'is-readonly': task.draggable === false||sidebarMode != 'manual' }" :style="getTaskStyle(task)" :draggable="task.draggable !== false&&sidebarMode === 'manual'" @dragstart="onDragStart($event, task, 'gantt')" @dragend="onDragEnd" @click.stop="toggleTooltip($event, task)">
+                    <div v-for="task in getTasksByLine(line.id)" :key="task.id" class="task-block" :class="{ 'is-active': hoveredTask && hoveredTask.id === task.id, 'is-readonly': task.draggable === false||sidebarMode != 'manual', 'is-snap': resizeSnapActive && resizeState.task && resizeState.task.id === task.id }" :style="getTaskStyle(task)" :draggable="task.draggable !== false&&sidebarMode === 'manual'" @dragstart="onDragStart($event, task, 'gantt')" @dragend="onDragEnd" @click.stop="toggleTooltip($event, task)">
   
                       <div class="task-segments">
                         <div class="segment-setup" :style="{ width: getSegmentWidth(task, 'setup') + '%', background: getTaskColor(task) }"></div>
@@ -172,7 +172,7 @@
                       <div v-if="enableTaskResize && task.draggable !== false&&sidebarMode === 'manual'" class="task-handle right-handle" @mousedown.stop.prevent="onResizeStart($event, task, 'right')" @click.stop="() => {}">⋮</div>
                     </div>
   
-                    <div v-if="hoverLineId === line.id && dragIndicator" class="drag-indicator" :style="dragIndicator"></div>
+                    <div v-show="hoverLineId === line.id && dragIndicatorVisible" class="drag-indicator" :style="dragIndicatorStyle"></div>
                   </div>
                 </div>
               </template>
@@ -739,6 +739,12 @@ export default {
       enableTaskResize: true, // 全局控制是否允许任务条拉伸
       showAllLines: true, // 全局控制是否过滤掉没有任务的空产线
       snapToDay: false, // 是否开启按天吸附（大颗粒度排产）
+      enableNeighborSnap: true, // 邻块边界吸附（拖拽/拉伸贴齐前后任务）
+      snapNeighborThresholdPx: 14, // 时视图邻块吸附像素阈值
+      snapNeighborThresholdPxDay: 6, // 日视图阈值更小，避免过粘
+      resizeSnapActive: false, // 拉伸吸附成功时的视觉反馈
+      _neighborCacheKey: null,
+      _neighborCacheList: null,
 
       // ===== 核心业务：状态字典 =====
       // blockOverlap：决定该状态的订单是否作为物理障碍物（阻止其他订单重叠）
@@ -801,11 +807,14 @@ export default {
       planTimeManuallyEdited: false, // 用户手动改过日期后，改数量不再自动重算结束时间
 
       // ==================== 拖拽与交互引擎变量 ====================
-      dragState: { item: null, source: null, mouseOffsetX: 0, parentOrder: null, exactStart: null, exactEnd: null, originalTasks: null },
+      dragState: { item: null, source: null, mouseOffsetX: 0, parentOrder: null, exactStart: null, exactEnd: null, originalTasks: null, snapRejected: false, snapped: false },
       isWorkOrder: false,
       hoverLineId: null, // 当前悬浮的产线 ID
+      _pendingHoverLineId: null,
       dragWorkCenterMismatch: false, // 拖拽目标生产中心与工序适用中心不匹配
-      dragIndicator: null, // 占位虚线框的定位信息
+      _pendingDragWorkCenterMismatch: false,
+      dragIndicatorVisible: false,
+      dragIndicatorStyle: { left: '0px', width: '0px', background: 'rgba(90, 129, 230, 0.15)', border: '2px dashed #5a81e6' },
       lastDragOverTime: 0, // 防抖控制
 
       actionTooltip: { show: false, leftText: '', rightText: '', leftPx: 0, rightPx: 0, topPx: 0, isOverlap: false, centerPx: 0 },
@@ -1897,6 +1906,218 @@ export default {
       });
     },
 
+    // ===== 邻块吸附 =====
+    getSnapGapMs() {
+      // 与排产弹窗 HH:mm 精度对齐，贴齐邻块时错开 1 分钟，避免截秒后重叠
+      return 60 * 1000;
+    },
+    invalidateNeighborCache() {
+      this._neighborCacheKey = null;
+      this._neighborCacheList = null;
+    },
+    getNeighborSnapThresholdMs() {
+      if (!this.timeColumns.length || !this.colWidth) return 5 * 60 * 1000;
+      const col = this.timeColumns[0];
+      const colDuration = col.endTs - col.startTs;
+      if (colDuration <= 0) return 5 * 60 * 1000;
+      const px = this.currentScale === this.$t('UI.日')
+        ? this.snapNeighborThresholdPxDay
+        : this.snapNeighborThresholdPx;
+      let ms = (px / this.colWidth) * colDuration;
+      if (this.currentScale === this.$t('UI.日')) {
+        ms = Math.min(ms, 2 * 60 * 60 * 1000);
+      }
+      return ms;
+    },
+    getLineNeighborEdges(lineId, excludeTaskId = null) {
+      const key = `${lineId}__${excludeTaskId == null ? '' : excludeTaskId}`;
+      if (this._neighborCacheKey === key && this._neighborCacheList) {
+        return this._neighborCacheList;
+      }
+      const list = this.scheduledTasks || [];
+      const edges = [];
+      for (let i = 0; i < list.length; i++) {
+        const task = list[i];
+        if (excludeTaskId != null && task.id === excludeTaskId) continue;
+        if (task.lineId !== lineId) continue;
+        const statusConfig = this.taskStatuses[task.status];
+        if (!statusConfig || !statusConfig.blockOverlap) continue;
+        const startTs = +new Date(task.startTime);
+        const endTs = +new Date(task.endTime);
+        if (!Number.isFinite(startTs) || !Number.isFinite(endTs) || endTs <= startTs) continue;
+        edges.push({ id: task.id, startTs, endTs });
+      }
+      this._neighborCacheKey = key;
+      this._neighborCacheList = edges;
+      return edges;
+    },
+    rangeOverlapsNeighbors(neighbors, startTs, endTs) {
+      for (let i = 0; i < neighbors.length; i++) {
+        const n = neighbors[i];
+        if (startTs < n.endTs && endTs > n.startTs) return true;
+      }
+      return false;
+    },
+    isSnapRangeInBounds(startTs, endTs, bounds) {
+      if (!bounds) return true;
+      if (bounds.chartStartTs != null && startTs < bounds.chartStartTs) return false;
+      if (bounds.minStartTs != null && startTs < bounds.minStartTs) return false;
+      if (bounds.clampEnd && bounds.chartEndTs != null && endTs > bounds.chartEndTs) return false;
+      return true;
+    },
+    snapEdgeToNeighbors(lineId, edgeTs, excludeTaskId, fixedOtherTs, side) {
+      if (!this.enableNeighborSnap) return { edgeTs, snapped: false };
+      const threshold = this.getNeighborSnapThresholdMs();
+      const gap = this.getSnapGapMs();
+      const neighbors = this.getLineNeighborEdges(lineId, excludeTaskId);
+      let bestTs = edgeTs;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < neighbors.length; i++) {
+        const n = neighbors[i];
+        const candidate = side === 'end'
+          ? { raw: n.startTs, adjusted: n.startTs - gap }
+          : { raw: n.endTs, adjusted: n.endTs + gap };
+        const dist = Math.abs(edgeTs - candidate.raw);
+        if (dist > threshold || dist >= bestDist) continue;
+
+        let startTs; let endTs;
+        if (side === 'end') {
+          if (candidate.adjusted <= fixedOtherTs) continue;
+          startTs = fixedOtherTs;
+          endTs = candidate.adjusted;
+        } else {
+          if (candidate.adjusted >= fixedOtherTs) continue;
+          startTs = candidate.adjusted;
+          endTs = fixedOtherTs;
+        }
+        if (this.rangeOverlapsNeighbors(neighbors, startTs, endTs)) continue;
+
+        bestDist = dist;
+        bestTs = candidate.adjusted;
+      }
+      return bestDist <= threshold
+        ? { edgeTs: bestTs, snapped: true }
+        : { edgeTs, snapped: false };
+    },
+    applyNeighborSnapForMove(lineId, startTs, endTs, excludeTaskId, isFromSidebar = false, bounds = null) {
+      const empty = { startTs, endTs, snapped: false, indicatorTs: null, snapSide: null, snapRejected: false };
+      if (!this.enableNeighborSnap) return empty;
+      const duration = endTs - startTs;
+      if (duration <= 0) return empty;
+
+      const threshold = this.getNeighborSnapThresholdMs();
+      const gap = this.getSnapGapMs();
+      const neighbors = this.getLineNeighborEdges(lineId, excludeTaskId);
+      let best = null;
+      let rejectedPreview = null;
+
+      const tryCandidate = (score, nextStart, nextEnd, indicatorTs, snapSide) => {
+        if (score > threshold) return;
+        const invalid =
+          nextEnd <= nextStart ||
+          !this.isSnapRangeInBounds(nextStart, nextEnd, bounds) ||
+          this.rangeOverlapsNeighbors(neighbors, nextStart, nextEnd);
+
+        if (invalid) {
+          if (isFromSidebar && (snapSide === 'before' || snapSide === 'after')) {
+            if (!rejectedPreview || score < rejectedPreview.score) {
+              rejectedPreview = {
+                score,
+                startTs: nextStart,
+                endTs: nextEnd,
+                indicatorTs,
+                snapSide,
+              };
+            }
+          }
+          return;
+        }
+        if (!best || score < best.score) {
+          best = { score, startTs: nextStart, endTs: nextEnd, indicatorTs, snapSide };
+        }
+      };
+
+      for (let i = 0; i < neighbors.length; i++) {
+        const n = neighbors[i];
+        if (isFromSidebar) {
+          tryCandidate(Math.abs(startTs - n.startTs), n.startTs - gap - duration, n.startTs - gap, n.startTs, 'before');
+          tryCandidate(Math.abs(startTs - n.endTs), n.endTs + gap, n.endTs + gap + duration, n.endTs, 'after');
+        } else {
+          tryCandidate(Math.abs(startTs - n.endTs), n.endTs + gap, n.endTs + gap + duration, n.endTs, 'after');
+          tryCandidate(Math.abs(endTs - n.startTs), n.startTs - gap - duration, n.startTs - gap, n.startTs, 'before');
+        }
+      }
+
+      if (best) {
+        return {
+          startTs: best.startTs,
+          endTs: best.endTs,
+          snapped: true,
+          indicatorTs: best.indicatorTs,
+          snapSide: best.snapSide,
+          snapRejected: false,
+        };
+      }
+      if (rejectedPreview) {
+        return {
+          startTs: rejectedPreview.startTs,
+          endTs: rejectedPreview.endTs,
+          snapped: true,
+          indicatorTs: rejectedPreview.indicatorTs,
+          snapSide: rejectedPreview.snapSide,
+          snapRejected: true,
+        };
+      }
+      return empty;
+    },
+
+    updateDragIndicatorStyle(leftPx, widthPx, isFromSidebar, hide, snapped = false, mismatch = false) {
+      if (hide) {
+        this.dragIndicatorVisible = false;
+        return;
+      }
+      const style = this.dragIndicatorStyle;
+      style.left = `${leftPx}px`;
+      if (isFromSidebar) {
+        style.width = snapped && !mismatch ? '4px' : '2px';
+        style.background = mismatch ? '#f56c6c' : (snapped ? '#13ce66' : '#5a81e6');
+        style.border = 'none';
+      } else {
+        style.width = `${Math.max(widthPx, 16)}px`;
+        style.background = snapped && !mismatch ? 'rgba(19, 206, 102, 0.18)' : 'rgba(90, 129, 230, 0.15)';
+        style.border = snapped && !mismatch ? '2px dashed #13ce66' : '2px dashed #5a81e6';
+      }
+      this.dragIndicatorVisible = true;
+    },
+
+    updateActionTooltip(fields) {
+      const tip = this.actionTooltip;
+      tip.show = fields.show;
+      tip.leftText = fields.leftText;
+      tip.rightText = fields.rightText;
+      tip.leftPx = fields.leftPx;
+      tip.rightPx = fields.rightPx;
+      tip.topPx = fields.topPx;
+      tip.isOverlap = fields.isOverlap;
+      tip.centerPx = fields.centerPx;
+    },
+
+    resolveDragWorkCenterMismatch(lineId) {
+      const isFromSidebarDrag = this.dragState.source === 'sidebar';
+      if (isFromSidebarDrag && this.dragState.item) {
+        return !this.isWorkCenterAllowed(this.dragState.item, lineId);
+      }
+      if (this.dragState.source === 'gantt' && this.dragState.item) {
+        const od = this.dragState.item.originalData || {};
+        const cacheKey = `${od.RoutingId}_${od.OperationId}`;
+        if (Object.prototype.hasOwnProperty.call(this.routingCenterCache, cacheKey)) {
+          return !this.isWorkCenterInAsgmt(this.routingCenterCache[cacheKey], lineId);
+        }
+      }
+      return false;
+    },
+
     toggleRegion(regionData) {
       const originalRegion = this.productionRegions.find(r => r.id === regionData.id);
       if (originalRegion) originalRegion.expanded = !originalRegion.expanded;
@@ -2077,6 +2298,8 @@ export default {
       }
       if (item.draggable === false || this.resizeState.isResizing) return e.preventDefault();
 
+      this.invalidateNeighborCache();
+
       let mouseOffsetX = 0;
       if (source === 'gantt') mouseOffsetX = e.clientX - e.currentTarget.getBoundingClientRect().left;
 
@@ -2084,13 +2307,19 @@ export default {
       const isFromSidebar = source === 'sidebar';
       const chartStartMoment = this.$moment(this.DataRangeList[0]).startOf('day');
       const chartEndMoment = this.$moment(this.DataRangeList[1]).endOf('day');
+      const ganttRect = this.$refs.ganttArea ? this.$refs.ganttArea.getBoundingClientRect() : null;
 
       let durationMs = 0;
 
       if (isFromSidebar) {
-        // 待排工单 / 待排订单：统一按准备+生产+后处理计算时长
-        let totalTime = item.LaborTotalTime + item.SetupTime + item.StandardTotalTime + item.TeardownTime;
-        durationMs = totalTime * 1000;
+        // 与 onDrop 一致：按剩余可排数量计算预览时长，避免吸附与落点不一致
+        const remainQty = this.getRemainingQty(item, parentOrder);
+        const labor = Number(item.LaborTime) || 0;
+        const standard = Number(item.StandardTime) || 0;
+        const setup = Number(item.SetupTime) || 0;
+        const teardown = Number(item.TeardownTime) || 0;
+        const totalSeconds = remainQty * labor + remainQty * standard + setup + teardown;
+        durationMs = Math.max(0, totalSeconds) * 1000;
       } else {
         durationMs = this.$moment(item.endTime).diff(this.$moment(item.startTime), 'milliseconds');
       }
@@ -2108,7 +2337,10 @@ export default {
         durationMs,
         chartStartTs: chartStartMoment.valueOf(),
         chartEndTs: chartEndMoment.valueOf(),
-        ganttRectLeft: this.$refs.ganttArea ? this.$refs.ganttArea.getBoundingClientRect().left : 0
+        ganttRectLeft: ganttRect ? ganttRect.left : 0,
+        ganttRectRight: ganttRect ? ganttRect.right : 0,
+        snapRejected: false,
+        snapped: false,
       };
 
       e.dataTransfer.effectAllowed = 'move';
@@ -2118,47 +2350,35 @@ export default {
     onDragOver(e, lineId) {
       // template里已经有 .prevent 这里无需再次 preventDefault()
       e.dataTransfer.dropEffect = 'move';
-      this.hoverLineId = lineId;
-      const isFromSidebarDrag = this.dragState.source === 'sidebar';
-      if (isFromSidebarDrag && this.dragState.item) {
-        this.dragWorkCenterMismatch = !this.isWorkCenterAllowed(this.dragState.item, lineId);
-      } else if (this.dragState.source === 'gantt' && this.dragState.item) {
-        const od = this.dragState.item.originalData || {};
-        const cacheKey = `${od.RoutingId}_${od.OperationId}`;
-        if (Object.prototype.hasOwnProperty.call(this.routingCenterCache, cacheKey)) {
-          this.dragWorkCenterMismatch = !this.isWorkCenterInAsgmt(this.routingCenterCache[cacheKey], lineId);
-        } else {
-          this.dragWorkCenterMismatch = false;
-        }
-      } else {
-        this.dragWorkCenterMismatch = false;
-      }
+      // 行高亮延后到 RAF，避免每条 dragover 都重绘 class
+      this._pendingHoverLineId = lineId;
+      this._pendingDragWorkCenterMismatch = this.resolveDragWorkCenterMismatch(lineId);
 
       // ★ 性能优化 2：使用 requestAnimationFrame 进行渲染节流 (保证 60fps)
-      // 避免拖拽移动过快时，积压大量的无用计算阻塞主线程
       if (this._isDraggingFrame) return;
       this._isDraggingFrame = true;
 
-      // 从同步事件中解构必须的坐标（防止异步闭包丢失Event上下文）
       const clientX = e.clientX;
-      const targetTop = e.currentTarget.getBoundingClientRect().top; // 获取当前行高度坐标
+      const targetTop = e.currentTarget.getBoundingClientRect().top;
 
       requestAnimationFrame(() => {
-        this._isDraggingFrame = false; // 释放锁，允许下一帧计算
+        this._isDraggingFrame = false;
         this.lastDragOverTime = Date.now();
+
+        if (this._pendingHoverLineId !== this.hoverLineId) {
+          this.hoverLineId = this._pendingHoverLineId;
+        }
+        this.dragWorkCenterMismatch = this._pendingDragWorkCenterMismatch;
 
         if (this.dragState.source === 'gantt') this.checkAutoScroll(clientX);
         if (!this.dragState.item || !this.timeColumns.length) return;
 
-        // ★ 性能优化 3：杜绝使用 querySelector 查内部轨道的 DOM。
-        // 通过外层容器缓存基准点 + scrollLeft，以纯数学方式光速算出 offsetX！
         const ganttArea = this.$refs.ganttArea;
         const trackLeft = this.dragState.ganttRectLeft + this.lineNameWidth - (ganttArea ? ganttArea.scrollLeft : 0);
         let offsetX = Math.max(0, clientX - trackLeft - this.dragState.mouseOffsetX);
 
-        // 获取基础信息
         let hypotheticalStart = this.pxToTime(offsetX);
-        let startTs = hypotheticalStart.valueOf(); // 转为时间戳（数字）进行运算极快
+        let startTs = hypotheticalStart.valueOf();
         const nowTs = Date.now();
 
         const { chartStartTs, chartEndTs, isFromSidebar, durationMs } = this.dragState;
@@ -2190,7 +2410,6 @@ export default {
           startTs = this.$moment().startOf('minute').valueOf();
         }
 
-        // 计算结束时间戳
         let endTs = startTs + durationMs;
 
         // 5. 右边界触顶反推
@@ -2204,50 +2423,70 @@ export default {
           }
         }
 
-        // 将最终计算出的数字时间戳转回 Moment 给绘图使用
+        // 6. 邻块吸附
+        const snapLineId = this.hoverLineId || lineId;
+        const excludeId = isFromSidebar ? null : (this.dragState.item && this.dragState.item.id);
+        const minStartTs = (isFromSidebar || this.limitCurrentTime)
+          ? this.$moment().startOf('minute').valueOf()
+          : null;
+        const snapped = this.applyNeighborSnapForMove(
+          snapLineId, startTs, endTs, excludeId, isFromSidebar,
+          { chartStartTs, chartEndTs, minStartTs, clampEnd: !isFromSidebar }
+        );
+        this.dragState.snapRejected = !!snapped.snapRejected;
+        this.dragState.snapped = !!snapped.snapped;
+        startTs = snapped.startTs;
+        endTs = snapped.endTs;
+
         hypotheticalStart = this.$moment(startTs);
         let hypotheticalEnd = this.$moment(endTs);
 
-        const leftPx = this.timeToPx(hypotheticalStart);
-        const widthPx = this.timeToPx(hypotheticalEnd) - leftPx;
+        const indicatorTs = (isFromSidebar && snapped.snapped && snapped.indicatorTs != null)
+          ? snapped.indicatorTs
+          : startTs;
+        const leftPx = this.timeToPx(indicatorTs);
+        const blockLeftPx = this.timeToPx(startTs);
+        const widthPx = this.timeToPx(endTs) - blockLeftPx;
+        const snappedVisual = !!snapped.snapped && !this.dragWorkCenterMismatch;
 
-        // 构建落点标记（侧边栏拖入：蓝色竖线；甘特图内拖拽：虚线框）
-        if (isFromSidebar) {
-          this.dragIndicator = {
-            left: `${leftPx}px`,
-            width: '2px',
-            background: this.dragWorkCenterMismatch ? '#f56c6c' : '#5a81e6',
-            border: 'none',
-          };
-        } else {
-          this.dragIndicator = { left: `${leftPx}px`, width: `${Math.max(widthPx, 16)}px`, background: 'rgba(90, 129, 230, 0.15)', border: '2px dashed #5a81e6' };
-        }
+        this.updateDragIndicatorStyle(
+          isFromSidebar ? leftPx : blockLeftPx,
+          widthPx,
+          isFromSidebar,
+          false,
+          snappedVisual,
+          this.dragWorkCenterMismatch
+        );
 
         this.dragState.exactStart = hypotheticalStart;
         this.dragState.exactEnd = hypotheticalEnd;
 
-        const rawLeftTip = trackLeft + leftPx;
+        const tipLeftPx = isFromSidebar ? leftPx : blockLeftPx;
+        const rawLeftTip = trackLeft + tipLeftPx;
         const maxW = document.documentElement.clientWidth;
         const margin = 85;
 
         if (isFromSidebar) {
-          // 侧边栏拖入：在蓝色竖线上方显示当前落点时间
-          this.actionTooltip = {
+          let tipLeftText = hypotheticalStart.format('YYYY-MM-DD HH:mm:ss');
+          if (snapped.snapped && snapped.snapSide === 'before') {
+            tipLeftText = hypotheticalEnd.format('YYYY-MM-DD HH:mm:ss');
+          }
+          this.updateActionTooltip({
             show: true,
-            leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
+            leftText: tipLeftText,
             rightText: '',
             leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
             rightPx: 0,
             topPx: targetTop - 5,
             isOverlap: false,
             centerPx: 0
-          };
+          });
         } else {
-          const rawRightTip = trackLeft + leftPx + widthPx;
+          const rawRightTip = trackLeft + blockLeftPx + widthPx;
           const isEndOut = endTs > chartEndTs;
           const hideRightText = isEndOut;
 
-          this.actionTooltip = {
+          this.updateActionTooltip({
             show: true,
             leftText: hypotheticalStart.format('YYYY-MM-DD HH:mm:ss'),
             rightText: hideRightText ? '' : hypotheticalEnd.format('YYYY-MM-DD HH:mm:ss'),
@@ -2255,8 +2494,8 @@ export default {
             rightPx: Math.max(margin, Math.min(maxW - margin, rawRightTip)),
             topPx: targetTop - 5,
             isOverlap: !hideRightText && widthPx < 160,
-            centerPx: Math.max(margin, Math.min(maxW - margin, trackLeft + leftPx + widthPx / 2))
-          };
+            centerPx: Math.max(margin, Math.min(maxW - margin, trackLeft + blockLeftPx + widthPx / 2))
+          });
         }
       });
     },
@@ -2277,8 +2516,10 @@ export default {
         return;
       }
 
-      if ((isFromSidebar || this.limitCurrentTime) && newStartMoment.isBefore(this.$moment().format("YYYY-MM-DD"))) {
+      // 侧栏拖入不拦「早于当前」：贴前吸附起点可能早于今天，交给弹窗改数量/时间后再确认
+      if (!isFromSidebar && this.limitCurrentTime && newStartMoment.isBefore(this.$moment(), 'day')) {
         this.$message.warning(this.$t("UI.开始日期不得小于当前时间"));
+        this.onDragEnd();
         return;
       }
 
@@ -2625,6 +2866,8 @@ export default {
 
       // ★ 强制解除原数组的引用，重新生成一个新数组赋予 scheduledTasks，100% 触发 Vue 的视图更新
       this.scheduledTasks = [...this.scheduledTasks, newTask];
+      this.invalidateNeighborCache();
+      this.invalidateNeighborCache();
 
       //  this.$message.success("排产已暂存");
 
@@ -2662,6 +2905,7 @@ export default {
       }).then(() => {
         // 1. 从甘特图的视图数据中彻底剔除这条记录
         this.scheduledTasks = this.scheduledTasks.filter(t => t.id !== task.id);
+        this.invalidateNeighborCache();
 
         // 2. 从待保存字典(缓存)中移除它，使用解构保证 Vue 深度响应式能捕捉到
         const newMap = { ...this.changedWorkOrdersMap };
@@ -2679,11 +2923,13 @@ export default {
     // ==================== 拉伸尺寸系统 (Resize) ====================
     onResizeStart(e, task, direction) {
       if (this.sidebarMode !== 'manual') {
-        event.preventDefault();
-        event.stopPropagation();
+        e.preventDefault();
+        e.stopPropagation();
         return;
       }
       if (task.draggable === false) return;
+      this.invalidateNeighborCache();
+      this.resizeSnapActive = false;
       const trackRect = e.currentTarget.closest('.line-track').getBoundingClientRect();
       this.resizeState = {
         isResizing: true, direction, task, startX: e.clientX,
@@ -2722,7 +2968,7 @@ export default {
         newEndPx = Math.max(0, Math.min(newEndPx, trackWidth));
         newEnd = this.pxToTime(newEndPx);
 
-        if (this.snapToDay && this.currentScale !== '时') {
+        if (this.snapToDay && this.currentScale !== this.$t('UI.时')) {
           if (newEnd.hour() >= 12) newEnd.add(1, 'day');
           newEnd.startOf('day');
           newEnd.hour(this.resizeState.originalEndTime.hour())
@@ -2733,6 +2979,17 @@ export default {
         // 强压右侧拉伸不破顶线
         if (newEnd.isAfter(chartEndMoment)) newEnd = chartEndMoment.clone();
         if (newEnd.isSameOrBefore(newStart)) newEnd = newStart.clone().add(1, 'minutes'); // 防反拉
+
+        const snapEnd = this.snapEdgeToNeighbors(
+          this.resizeState.task.lineId,
+          newEnd.valueOf(),
+          this.resizeState.task.id,
+          newStart.valueOf(),
+          'end'
+        );
+        newEnd = moment(snapEnd.edgeTs);
+        if (newEnd.isSameOrBefore(newStart)) newEnd = newStart.clone().add(1, 'minutes');
+        this.resizeSnapActive = !!snapEnd.snapped;
 
         this.resizeState.task.endTime = newEnd.format('YYYY-MM-DD HH:mm:ss');
       } else { // 向左拉伸开始时间
@@ -2754,6 +3011,18 @@ export default {
         if (this.limitCurrentTime && newStart.isBefore(nowMoment)) newStart = nowMoment.clone().startOf('minute');
         if (newStart.isSameOrAfter(newEnd)) newStart = newEnd.clone().subtract(1, 'minutes');
 
+        const snapStart = this.snapEdgeToNeighbors(
+          this.resizeState.task.lineId,
+          newStart.valueOf(),
+          this.resizeState.task.id,
+          newEnd.valueOf(),
+          'start'
+        );
+        newStart = moment(snapStart.edgeTs);
+        if (this.limitCurrentTime && newStart.isBefore(nowMoment)) newStart = nowMoment.clone().startOf('minute');
+        if (newStart.isSameOrAfter(newEnd)) newStart = newEnd.clone().subtract(1, 'minutes');
+        this.resizeSnapActive = !!snapStart.snapped;
+
         this.resizeState.task.startTime = newStart.format('YYYY-MM-DD HH:mm:ss');
       }
 
@@ -2766,17 +3035,16 @@ export default {
       const maxW = document.documentElement.clientWidth;
       const margin = 80;
 
-      this.actionTooltip = {
+      this.updateActionTooltip({
         show: true,
         leftText: newStart.format('YYYY-MM-DD HH:mm:ss'),
         rightText: newEnd.format('YYYY-MM-DD HH:mm:ss'),
         leftPx: Math.max(margin, Math.min(maxW - margin, rawLeftTip)),
         rightPx: Math.max(margin, Math.min(maxW - margin, rawRightTip)),
         topPx: this.resizeState.trackTop - 5,
-        // ★ 增加重叠判断：拉伸太短时触发居中合并显示
         isOverlap: widthPx < 160,
         centerPx: Math.max(margin, Math.min(maxW - margin, currentTrackLeft + leftPx + widthPx / 2))
-      };
+      });
     },
 
     onResizeEnd() {
@@ -2861,6 +3129,8 @@ export default {
         setTimeout(() => { this.resizeState.isResizing = false; }, 100);
         window.removeEventListener('mousemove', this.onResizeMove);
         window.removeEventListener('mouseup', this.onResizeEnd);
+        this.resizeSnapActive = false;
+        this.invalidateNeighborCache();
       }
     },
 
@@ -2868,11 +3138,12 @@ export default {
     checkAutoScroll(clientX) {
       const container = this.$refs.ganttArea;
       if (!container) return;
-      const rect = container.getBoundingClientRect();
+      const left = this.dragState.ganttRectLeft != null ? this.dragState.ganttRectLeft : container.getBoundingClientRect().left;
+      const right = this.dragState.ganttRectRight != null ? this.dragState.ganttRectRight : container.getBoundingClientRect().right;
 
       // 如果鼠标落入两端的 30px 内，触发自动滚屏
-      if (clientX < rect.left + this.lineNameWidth + this.scrollEdgeZone) this.scrollDirection = -1;
-      else if (clientX > rect.right - this.scrollEdgeZone) this.scrollDirection = 1;
+      if (clientX < left + this.lineNameWidth + this.scrollEdgeZone) this.scrollDirection = -1;
+      else if (clientX > right - this.scrollEdgeZone) this.scrollDirection = 1;
       else return this.stopAutoScroll();
 
       this.startAutoScroll();
@@ -2951,11 +3222,13 @@ export default {
     onDragEnd() {
       this.stopAutoScroll();
       this.actionTooltip.show = false;
-      this.dragState = { item: null, source: null, mouseOffsetX: 0, parentOrder: null, exactStart: null, exactEnd: null, originalTasks: null };
-      this.dragIndicator = null;
-      // ★ 新增：拖拽结束后清空悬浮行记录，取消浅蓝色高亮
+      this.dragState = { item: null, source: null, mouseOffsetX: 0, parentOrder: null, exactStart: null, exactEnd: null, originalTasks: null, snapRejected: false, snapped: false };
+      this.dragIndicatorVisible = false;
       this.hoverLineId = null;
+      this._pendingHoverLineId = null;
       this.dragWorkCenterMismatch = false;
+      this._pendingDragWorkCenterMismatch = false;
+      this.invalidateNeighborCache();
     },
 
     // 其他接口类方法 (根据原逻辑保留)
@@ -3021,6 +3294,7 @@ export default {
           });
           // 可以在此赋值 scheduledTasks = arr0，并通过 generateTimeColumns(true) 触发自动扩围
           this.scheduledTasks = arr0
+          this.invalidateNeighborCache();
           this.changedWorkOrdersMap = {};
           this.generateTimeColumns(true)
         } else {
@@ -3761,6 +4035,7 @@ export default {
       if (changedCount > 0) {
         //  this.$message.success(`重排成功，已暂存`);
         this.scheduledTasks = [...this.scheduledTasks];
+        this.invalidateNeighborCache();
         this.generateTimeColumns(false);
       } else {
         this.$message.info(this.$t('UI.当前工单无需重排'));
@@ -4373,6 +4648,10 @@ export default {
     border: 2px solid #333;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
     z-index: 12;
+  }
+  .task-block.is-snap {
+    box-shadow: 0 0 0 2px #13ce66, 0 2px 6px rgba(19, 206, 102, 0.35);
+    z-index: 13;
   }
   .task-block.is-readonly {
     cursor: pointer;
