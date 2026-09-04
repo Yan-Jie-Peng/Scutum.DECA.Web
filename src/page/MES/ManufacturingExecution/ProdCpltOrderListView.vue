@@ -31,7 +31,7 @@
             <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.操作')" fixed="right" width="80" header-align="center" align="center">
+        <el-table-column :label="$t('UI.操作')" fixed="right" width="100" header-align="center" align="center">
           <template #default="{ row }">
             <el-tooltip placement="left" effect="light">
               <template #content>
@@ -40,6 +40,9 @@
                 </el-button>
                 <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                   {{ $t('UI.撤审') }}
+                </el-button>
+                <el-button text class="main-operation-button" v-show="printProdCpltVisiable(row)" @click="openPrintDialog(row)">
+                  {{ $t('UI.打印') }}
                 </el-button>
                 <!-- <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
                   {{ $t('UI.删除') }}
@@ -64,6 +67,7 @@
         :total="TotalCount"
       />
     </div>
+    <ProdCpltOrderPrintDialog v-model="printVisible" :prod-cplt-order-id="printOrderId" />
     <el-dialog class="dialog-mini" :title="$t('UI.审核入库')" v-model="checkInVisible" :close-on-click-modal="false">
       <el-form ref="checkInForm" :model="storageFormData" label-width="100px" :rules="storageRules" v-loading="checkIn_loading">
         <el-form-item :label="$t('UI.ERP工单号')"><el-input :model-value="currentProdCpltOrder.MfgOrderNo" disabled></el-input></el-form-item>
@@ -104,9 +108,11 @@ import {
   widthToMinPx,
   formatCellValue,
 } from '@/utils/uiColumn'
+import ProdCpltOrderPrintDialog from '@/components/common/ProdCpltOrderPrintDialog.vue'
 
 export default {
   name: 'ProdCpltOrderListView',
+  components: { ProdCpltOrderPrintDialog },
   props: {
     searchData: {
       type: Object,
@@ -149,6 +155,8 @@ export default {
       StorageUnitList: [],
       StorageCellList: [],
       currentProdCpltOrder: {},
+      printVisible: false,
+      printOrderId: 0,
     }
   },
   computed: {
@@ -261,6 +269,17 @@ export default {
     },
     uncheckProdCpltVisiable(row) {
       return !!row.ReviewedBy
+    },
+    printProdCpltVisiable(row) {
+      return !!row.ReviewedBy
+    },
+    openPrintDialog(row) {
+      this.printOrderId = row && row.ProdCpltOrderId ? row.ProdCpltOrderId : 0
+      if (!this.printOrderId) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      this.printVisible = true
     },
     deleteProdCpltVisiable(row) {
       return !row.ReviewedBy
