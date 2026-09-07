@@ -1,45 +1,130 @@
 <template>
   <el-dialog
-    class="dialog-small"
+    class="dialog-small prod-cplt-print-dialog"
     :title="$t('UI.打印')"
     v-model="innerVisible"
     :close-on-click-modal="false"
     :append-to-body="true"
-    width="720px"
+    width="1080px"
     @closed="onClosed"
   >
-    <el-form label-width="100px" v-loading="loading">
-      <el-form-item :label="$t('UI.打印模板')">
-        <el-select
-          v-model="printTemplateId"
-          filterable
-          clearable
-          :placeholder="$t('UI.请选择打印模板')"
-          style="width: 100%"
-          :disabled="!templateList.length"
-          @change="onTemplateChange"
-        >
-          <el-option
-            v-for="item in templateList"
-            :key="item.PrintTemplateId"
-            :value="item.PrintTemplateId"
-            :label="item.PrintTemplateName"
-          />
-        </el-select>
-      </el-form-item>
-      <el-form-item :label="$t('UI.打印预览')">
-        <div class="pdf-preview-wrap">
-          <iframe
-            v-if="pdfUrl"
-            ref="pdfFrame"
-            class="pdf-preview-frame"
-            :src="pdfUrl"
-            title="label-preview"
-          />
-          <div v-else class="pdf-preview-empty">{{ previewHint }}</div>
+    <div v-loading="loading" class="print-preview-wrap">
+      <div v-if="printModel" class="print-preview-frame">
+        <div ref="printSheet" class="prod-cplt-print-sheet">
+          <div class="sheet-top">
+            <img class="sheet-logo" :src="logoDeca" alt="DECA" />
+            <div class="sheet-title-block">
+              <div class="sheet-company">進聯電子科技(上海)有限公司</div>
+              <div class="sheet-form-title">完工入庫單據列印</div>
+            </div>
+            <div class="rohs-box">RoHS</div>
+          </div>
+
+          <div class="sheet-meta">
+            <div class="meta-line meta-rule">
+              <span class="meta-item meta-grow">製表日期：{{ printModel.printDateTime }}</span>
+              <span class="meta-item">製表者：{{ printModel.preparedBy }}</span>
+              <span class="meta-item meta-page">頁次：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ printModel.pageInfo }}</span>
+            </div>
+            <div class="meta-line">
+              <span class="meta-item">入庫單號：{{ printModel.stockInNo }}</span>
+            </div>
+            <div class="meta-line">
+              <span class="meta-item meta-grow">入庫日期：{{ printModel.stockInDate }}</span>
+              <span class="meta-item meta-grow">項目編號：{{ printModel.projectNo }}</span>
+            </div>
+            <div class="meta-line meta-rule">
+              <span class="meta-item meta-grow">部　　門：{{ printModel.dept }} </span>
+              <span class="meta-item meta-grow">備　　註：{{ printModel.memo }}</span>
+            </div>
+          </div>
+
+          <!-- 無豎線；表頭兩行後、內容上方：分段短線 -->
+          <table class="sheet-table">
+            <colgroup>
+              <col class="c-seq" />
+              <col class="c-mo" />
+              <col class="c-part" />
+              <col class="c-qc" />
+              <col class="c-qty" />
+              <col class="c-unit" />
+              <col class="c-wh" />
+            </colgroup>
+            <thead>
+              <tr class="th-main">
+                <th>項次</th>
+                <th>工單單號</th>
+                <th>料件編號</th>
+                <th>QC單號</th>
+                <th>入庫量</th>
+                <th>單位</th>
+                <th>(倉/儲/批)</th>
+              </tr>
+              <tr class="th-sub">
+                <th></th>
+                <th></th>
+                <th colspan="2">品名/規格</th>
+                <th>理由碼</th>
+                <th></th>
+                <th></th>
+              </tr>
+              <tr class="th-rule">
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+                <th><span class="seg"></span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="data-top">
+                <td class="ta-r"><span class="ta-r-inner">{{ printModel.lineNo }}</span></td>
+                <td>{{ printModel.mfgOrderNo }}</td>
+                <td class="part-code">{{ printModel.productCode }}</td>
+                <td>{{ printModel.qcNo }}</td>
+                <td class="ta-r"><span class="ta-r-inner">{{ printModel.qty }}</span></td>
+                <td>{{ printModel.unit }}</td>
+                <td>{{ printModel.warehouseCellLot }}</td>
+              </tr>
+              <tr class="data-spec">
+                <td></td>
+                <td></td>
+                <td colspan="2" class="part-spec">{{ printModel.productName }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+              <tr class="data-spec">
+                <td></td>
+                <td></td>
+                <td colspan="2" class="part-spec">{{ printModel.productModelNo }}</td>
+                <td></td>
+                <td></td>
+                <td></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sheet-body-area">
+            <div class="sheet-body-space"></div>
+            <div ref="printQr" class="sheet-qr"></div>
+          </div>
+
+          <div class="sheet-bottom-bar">
+            <span>(asfr621) / asfr620_0_DECA</span>
+            <span>(結束)</span>
+          </div>
+          <div class="sheet-signs">
+            <span class="sign-item">生管：______________________________</span>
+            <span class="sign-item">倉管：______________________________</span>
+            <span class="sign-item">QC：______________________________</span>
+          </div>
+          <div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div>
         </div>
-      </el-form-item>
-    </el-form>
+      </div>
+      <div v-else-if="!loading" class="print-preview-empty">{{ $t('UI.暂无数据') }}</div>
+    </div>
     <template #footer>
       <el-button
         type="info"
@@ -54,198 +139,432 @@
 </template>
 
 <script>
+import QRCode from 'qrcodejs2'
+import logoDeca from '@/assets/img/logo-deca.png'
+
 const ORDER_TYPE_PROD_CPLT = 1011
+const QR_SIZE = 110
+
+/** 打印专用（24×14cm）；强制纸张尺寸，避免被拉成 A4 导致签字间距过大 */
+const PRINT_CSS = `
+@page {
+  size: 240mm 140mm;
+  margin: 0;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 240mm;
+  height: 140mm;
+  overflow: hidden;
+  background: #fff;
+}
+.prod-cplt-print-sheet {
+  width: 100%;
+  height: 100%;
+  padding: 30px 30px 50px;
+  color: #000;
+  font-size: 10px;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "MingLiU", "PMingLiU", "Microsoft YaHei", sans-serif;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-logo {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.sheet-title-block {
+  flex: 1;
+  text-align: center;
+}
+.sheet-company {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.sheet-form-title {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.rohs-box {
+  border: 1px solid #1e4fd6;
+  color: #1e4fd6;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 2px 2px 4px;
+  line-height: 1;
+}
+.sheet-meta {
+  margin-top: 4px;
+  font-size: 10px;
+}
+.meta-line {
+  display: flex;
+  gap: 16px;
+}
+.meta-rule {
+  border-bottom: 1px solid #000;
+}
+.meta-item { white-space: nowrap; }
+.meta-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-page { margin-left: auto; }
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10px;
+}
+.sheet-table col.c-seq { width: 4%; }
+.sheet-table col.c-mo { width: 15%; }
+.sheet-table col.c-part { width: 24%; }
+.sheet-table col.c-qc { width: 15%; }
+.sheet-table col.c-qty { width: 9%; }
+.sheet-table col.c-unit { width: 5%; }
+.sheet-table col.c-wh { width: 16%; }
+.sheet-table th,
+.sheet-table td {
+  border: none;
+  padding: 1px 0;
+  vertical-align: top;
+  font-weight: 400;
+  word-break: break-all;
+  text-align: left;
+  font-size: 10px;
+}
+.sheet-table td.ta-r {
+  text-align: left;
+}
+.ta-r-inner {
+  display: block;
+  width: calc(100% - 5px);
+  text-align: right;
+  box-sizing: border-box;
+}
+.sheet-table thead tr.th-main th {
+  padding-bottom: 0;
+}
+.sheet-table thead tr.th-sub th {
+  padding-top: 0;
+  font-weight: 400;
+}
+.sheet-table thead tr.th-rule th {
+  padding: 0;
+  height: 0;
+  line-height: 0;
+  font-size: 0;
+}
+.seg {
+  display: block;
+  width: calc(100% - 5px);
+  border-bottom: 1px solid #000;
+  height: 0;
+}
+th:last-child .seg { width: 100%; }
+.sheet-table tr.data-top td { padding-top: 3px; padding-bottom: 1px; }
+.part-code { font-weight: 700; }
+.part-spec { line-height: 1.4; }
+.reason { text-align: left; min-height: 1em; }
+.sheet-body-area {
+  flex: 1;
+  position: relative;
+  min-height: 48px;
+  border-bottom: 1px solid #000;
+}
+.sheet-body-space {
+  min-height: 48px;
+  height: 100%;
+}
+.sheet-qr {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: ${QR_SIZE}px;
+  height: ${QR_SIZE}px;
+}
+.sheet-qr img,
+.sheet-qr canvas {
+  width: ${QR_SIZE}px !important;
+  height: ${QR_SIZE}px !important;
+  display: block;
+}
+.sheet-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  font-size: 10px;
+}
+.sheet-signs {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 30px 50px 8px;
+  gap: 28px;
+  font-size: 10px;
+}
+.sign-item {
+  flex: 1;
+  white-space: nowrap;
+}
+.sheet-copies {
+  text-align: center;
+  font-size: 13px;
+}
+`
 
 export default {
   name: 'ProdCpltOrderPrintDialog',
   props: {
-    modelValue: {
-      type: Boolean,
-      default: false,
-    },
-    prodCpltOrderId: {
-      type: Number,
-      default: 0,
-    },
+    modelValue: { type: Boolean, default: false },
+    prodCpltOrderId: { type: Number, default: 0 },
+    orderRow: { type: Object, default: null },
   },
   emits: ['update:modelValue'],
   data() {
     return {
+      logoDeca,
       loading: false,
       printing: false,
-      templateList: [],
-      printTemplateId: null,
-      pdfUrl: '',
-      pdfReady: false,
+      printModel: null,
+      historyTemplateId: null,
     }
   },
   computed: {
     innerVisible: {
-      get() {
-        return this.modelValue
-      },
-      set(val) {
-        this.$emit('update:modelValue', val)
-      },
+      get() { return this.modelValue },
+      set(val) { this.$emit('update:modelValue', val) },
     },
     canPrint() {
-      return !!this.printTemplateId && this.pdfReady && !this.loading && !this.printing
+      return !!this.printModel && !this.loading && !this.printing
     },
-    previewHint() {
-      if (!this.templateList.length) {
-        return this.$t('UI.暂无完工入库单打印模板')
-      }
-      if (!this.printTemplateId) {
-        return this.$t('UI.请选择打印模板')
-      }
-      return this.$t('UI.正在加载预览')
+    qrContent() {
+      if (!this.printModel) return ''
+      const code = this.printModel.productCode || ''
+      const mo = this.printModel.mfgOrderNo || ''
+      const qty = this.printModel.qty || ''
+      return `${code},${mo},${qty}`
     },
   },
   watch: {
     modelValue(val) {
-      if (val) {
-        this.openDialog()
-      }
+      if (val) this.openDialog()
+    },
+    printModel(val) {
+      if (val) this.$nextTick(() => this.renderQr())
     },
   },
   methods: {
     openDialog() {
-      this.resetPreview()
-      this.printTemplateId = null
-      this.templateList = []
-      this.loadTemplates()
-    },
-    resetPreview() {
-      this.pdfReady = false
-      if (this.pdfUrl) {
-        URL.revokeObjectURL(this.pdfUrl)
-        this.pdfUrl = ''
-      }
+      this.printModel = null
+      this.historyTemplateId = null
+      this.loadOrder()
+      this.loadHistoryTemplateId()
     },
     onClosed() {
-      this.resetPreview()
-      this.printTemplateId = null
-      this.templateList = []
+      this.printModel = null
+      this.historyTemplateId = null
       this.loading = false
       this.printing = false
     },
-    loadTemplates() {
+    renderQr() {
+      const el = this.$refs.printQr
+      if (!el) return
+      el.innerHTML = ''
+      if (!this.qrContent) return
+      // eslint-disable-next-line no-new
+      new QRCode(el, {
+        text: this.qrContent,
+        width: QR_SIZE,
+        height: QR_SIZE,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M,
+      })
+      // 打印用 outerHTML 时 canvas 像素不会带上，统一落成 img
+      const canvas = el.querySelector('canvas')
+      const img = el.querySelector('img')
+      if (canvas) {
+        const dataUrl = canvas.toDataURL('image/png')
+        if (img) {
+          img.src = dataUrl
+          img.style.display = 'block'
+        }
+        canvas.style.display = 'none'
+      }
+    },
+    pickField(dto, row, key) {
+      const fromDto = dto && dto[key]
+      if (fromDto !== undefined && fromDto !== null && fromDto !== '') return fromDto
+      const fromRow = row && row[key]
+      if (fromRow !== undefined && fromRow !== null && fromRow !== '') return fromRow
+      return fromDto != null ? fromDto : (fromRow != null ? fromRow : '')
+    },
+    pad2(n) {
+      return String(n).padStart(2, '0')
+    },
+    formatPrintDateTime(val) {
+      const d = val ? new Date(val) : new Date()
+      if (Number.isNaN(d.getTime())) return ''
+      const yy = String(d.getFullYear()).slice(-2)
+      return `${yy}/${this.pad2(d.getMonth() + 1)}/${this.pad2(d.getDate())} ${this.pad2(d.getHours())}:${this.pad2(d.getMinutes())}:${this.pad2(d.getSeconds())}`
+    },
+    formatDate(val) {
+      if (!val) return ''
+      const d = new Date(val)
+      if (Number.isNaN(d.getTime())) {
+        return String(val).slice(0, 10).replace(/-/g, '/')
+      }
+      return `${d.getFullYear()}/${this.pad2(d.getMonth() + 1)}/${this.pad2(d.getDate())}`
+    },
+    formatQty(val) {
+      if (val === '' || val == null) return ''
+      const n = Number(val)
+      if (Number.isNaN(n)) return String(val)
+      return n.toFixed(3)
+    },
+    mapPrintModel(dto) {
+      const row = this.orderRow || {}
+      const deptCode = this.pickField(dto, row, 'DeptCode')
+      const deptName = this.pickField(dto, row, 'DeptName')
+      const dept = [deptCode, deptName].filter(Boolean).join(' ')
+      const zone = this.pickField(dto, row, 'StorageZoneCode') || ''
+      const cell = this.pickField(dto, row, 'StorageCellName') || ''
+      const mfgOrderNo = this.pickField(dto, row, 'MfgOrderNo') || ''
+      const warehouseCellLot = `(${zone}//${mfgOrderNo})`
+      const stockInDateSrc = this.pickField(dto, row, 'OrderDate')
+      return {
+        printDateTime: this.formatPrintDateTime(new Date()),
+        stockInNo: this.pickField(dto, row, 'ErpStockInOrderNo') || '',
+        stockInDate: this.formatDate(stockInDateSrc),
+        dept,
+        projectNo: '',
+        memo: this.pickField(dto, row, 'Memo') || '',
+        preparedBy: this.$store.state.UserName || '',
+        pageInfo: '1/1',
+        lineNo: '1',
+        mfgOrderNo,
+        productCode: this.pickField(dto, row, 'ProductCode') || '',
+        productName: this.pickField(dto, row, 'ProductName') || '',
+        productModelNo: this.pickField(dto, row, 'ProductModelNo') || '',
+        qcNo: this.pickField(dto, row, 'ErpInspOrderNo') || '',
+        qty: this.formatQty(this.pickField(dto, row, 'Qty')),
+        reasonCode: '',
+        unit: 'PCS',
+        warehouseCellLot,
+      }
+    },
+    loadOrder() {
+      if (!this.prodCpltOrderId) {
+        this.$message.error(this.$t('UI.打印失败'))
+        return
+      }
       this.loading = true
+      this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: this.prodCpltOrderId }).then((res) => {
+        this.loading = false
+        if (res.status != 200 || !res.data) {
+          if (this.orderRow) {
+            this.printModel = this.mapPrintModel({})
+            return
+          }
+          this.$message.error(this.resMessage(res) || this.$t('UI.打印失败'))
+          return
+        }
+        this.printModel = this.mapPrintModel(res.data)
+      }).catch(() => {
+        this.loading = false
+        if (this.orderRow) {
+          this.printModel = this.mapPrintModel({})
+          return
+        }
+        this.$message.error(this.$t('UI.打印失败'))
+      })
+    },
+    loadHistoryTemplateId() {
       const query = {
         sortConditions: [{ FieldName: 'PrintTemplateName', Operator: 'ASC' }],
-        pageCondition: { PageIndex: 1, PageSize: 200 },
+        pageCondition: { PageIndex: 1, PageSize: 1 },
         filterConditions: [
           { FieldName: 'DataSourceName', FieldValues: ['ProdCpltOrder'], Operator: 'Equals' },
         ],
       }
       this.$http.post('/api/Reporting/GetPrintTemplateList', JSON.stringify(query)).then((res) => {
-        this.loading = false
-        if (res.status != 200) {
-          this.$message.error(this.resMessage(res))
-          return
+        if (res.status == 200 && res.data && res.data.Collection && res.data.Collection.length) {
+          this.historyTemplateId = res.data.Collection[0].PrintTemplateId
         }
-        const collection = (res.data && res.data.Collection) || []
-        this.templateList = collection
-        if (!collection.length) {
-          this.$message.warning(this.$t('UI.暂无完工入库单打印模板'))
-          return
-        }
-        if (collection.length === 1) {
-          this.printTemplateId = collection[0].PrintTemplateId
-          this.renderPdf()
-        }
-      }).catch(() => {
-        this.loading = false
-      })
-    },
-    onTemplateChange() {
-      if (!this.printTemplateId) {
-        this.resetPreview()
-        return
-      }
-      this.renderPdf()
-    },
-    renderPdf() {
-      if (!this.printTemplateId || !this.prodCpltOrderId) {
-        return
-      }
-      this.loading = true
-      this.pdfReady = false
-      const payload = {
-        PrintTemplateId: this.printTemplateId,
-        OrderType: ORDER_TYPE_PROD_CPLT,
-        OrderId: this.prodCpltOrderId,
-        LabelCount: 1,
-        CurrentUserName: this.$store.state.UserName || '',
-      }
-      this.$http.post('/api/Reporting/RenderLabel', JSON.stringify(payload)).then((res) => {
-        this.loading = false
-        if (res.status != 200) {
-          this.resetPreview()
-          this.$message.error(this.resMessage(res))
-          return
-        }
-        const base64 = res.data || ''
-        if (!base64) {
-          this.resetPreview()
-          this.$message.error(this.$t('UI.标签预览生成失败'))
-          return
-        }
-        try {
-          const binary = atob(base64)
-          const bytes = new Uint8Array(binary.length)
-          for (let i = 0; i < binary.length; i++) {
-            bytes[i] = binary.charCodeAt(i)
-          }
-          const blob = new Blob([bytes], { type: 'application/pdf' })
-          if (this.pdfUrl) {
-            URL.revokeObjectURL(this.pdfUrl)
-          }
-          this.pdfUrl = URL.createObjectURL(blob)
-          this.pdfReady = true
-        } catch (e) {
-          this.resetPreview()
-          this.$message.error(this.$t('UI.标签预览生成失败'))
-        }
-      }).catch(() => {
-        this.loading = false
-        this.resetPreview()
-      })
+      }).catch(() => { })
     },
     doPrint() {
-      if (!this.canPrint) {
-        return
-      }
-      const frame = this.$refs.pdfFrame
-      if (!frame || !frame.contentWindow) {
+      if (!this.canPrint) return
+      const sheet = this.$refs.printSheet
+      if (!sheet) {
         this.$message.error(this.$t('UI.打印失败'))
         return
+      }
+      const iframe = document.createElement('iframe')
+      iframe.setAttribute('style', 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;')
+      document.body.appendChild(iframe)
+      const doc = iframe.contentDocument || iframe.contentWindow.document
+      doc.open()
+      doc.write(
+        `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PRINT_CSS}</style></head><body>${sheet.outerHTML}</body></html>`
+      )
+      doc.close()
+      const win = iframe.contentWindow
+      const cleanup = () => {
+        setTimeout(() => {
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
+        }, 1000)
       }
       try {
-        frame.contentWindow.focus()
-        frame.contentWindow.print()
+        win.focus()
+        // 打印对话框关闭后（含点「取消」）都会走到这里；勿在取消时提示「已发起打印」
+        win.onafterprint = () => {
+          cleanup()
+        }
+        win.print()
       } catch (e) {
+        cleanup()
         this.$message.error(this.$t('UI.打印失败'))
         return
       }
+      // 仅静默写历史；浏览器无法可靠区分「打印」与「取消」，故不在此处成功 toast
       this.createPrintHistory()
     },
     createPrintHistory() {
+      if (!this.historyTemplateId) {
+        return
+      }
       this.printing = true
       const payload = {
-        PrintTemplateId: this.printTemplateId,
+        PrintTemplateId: this.historyTemplateId,
         OrderType: ORDER_TYPE_PROD_CPLT,
         OrderId: this.prodCpltOrderId,
         PageCount: 1,
-        DynamicFields: null,
+        DynamicFields: '完工入庫單據',
       }
       this.$http.post('/api/Reporting/CreatePrintHistory', JSON.stringify(payload)).then((res) => {
         this.printing = false
         if (res.status != 200) {
           this.$message.warning(this.resMessage(res) || this.$t('UI.打印历史记录失败'))
-          return
         }
-        this.$message.success(this.$t('UI.已发起打印'))
       }).catch(() => {
         this.printing = false
         this.$message.warning(this.$t('UI.打印历史记录失败'))
@@ -256,25 +575,194 @@ export default {
 </script>
 
 <style scoped>
-.pdf-preview-wrap {
+.print-preview-wrap {
+  background: #d0d0d0;
+  padding: 10px;
+  max-height: 78vh;
+  overflow: auto;
+}
+.print-preview-frame {
   width: 100%;
-  height: 420px;
-  border: 1px solid #dcdfe6;
-  background: #f5f7fa;
+  aspect-ratio: 24 / 14;
+  min-height: 480px;
+  max-height: 70vh;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
   overflow: hidden;
 }
-.pdf-preview-frame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #fff;
-}
-.pdf-preview-empty {
-  height: 100%;
+.print-preview-empty {
+  min-height: 200px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #909399;
-  font-size: 14px;
+}
+.prod-cplt-print-sheet {
+  width: 100%;
+  height: 100%;
+  padding: 30px 30px 50px;
+  color: #000;
+  font-size: 10px;
+  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "MingLiU", "PMingLiU", "Microsoft YaHei", sans-serif;
+  line-height: 1.35;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-logo {
+  height: 20px;
+  width: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.sheet-title-block {
+  flex: 1;
+  text-align: center;
+}
+.sheet-company {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.sheet-form-title {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+.rohs-box {
+  border: 1px solid #1e4fd6;
+  color: #1e4fd6;
+  font-weight: 700;
+  font-size: 18px;
+  padding: 2px 2px 4px;
+  line-height: 1;
+}
+.sheet-meta {
+  margin-top: 4px;
+  font-size: 10px;
+}
+.meta-line {
+  display: flex;
+  gap: 16px;
+}
+.meta-rule {
+  border-bottom: 1px solid #000;
+}
+.meta-item { white-space: nowrap; }
+.meta-grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta-page { margin-left: auto; }
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 10px;
+}
+.sheet-table col.c-seq { width: 4%; }
+.sheet-table col.c-mo { width: 15%; }
+.sheet-table col.c-part { width: 24%; }
+.sheet-table col.c-qc { width: 15%; }
+.sheet-table col.c-qty { width: 9%; }
+.sheet-table col.c-unit { width: 5%; }
+.sheet-table col.c-wh { width: 16%; }
+.sheet-table th,
+.sheet-table td {
+  border: none;
+  padding: 1px 0;
+  vertical-align: top;
+  font-weight: 400;
+  word-break: break-all;
+  text-align: left;
+  font-size: 10px;
+}
+.sheet-table td.ta-r {
+  text-align: left;
+}
+.ta-r-inner {
+  display: block;
+  width: calc(100% - 5px);
+  text-align: right;
+  box-sizing: border-box;
+}
+.sheet-table thead tr.th-main th {
+  padding-bottom: 0;
+}
+.sheet-table thead tr.th-sub th {
+  padding-top: 0;
+  font-weight: 400;
+}
+.sheet-table thead tr.th-rule th {
+  padding: 0;
+  height: 0;
+  line-height: 0;
+  font-size: 0;
+}
+.seg {
+  display: block;
+  width: calc(100% - 5px);
+  border-bottom: 1px solid #000;
+  height: 0;
+}
+th:last-child .seg { width: 100%; }
+.sheet-table tr.data-top td { padding-top: 3px; padding-bottom: 1px; }
+.part-code { font-weight: 700; }
+.part-spec { line-height: 1.4; }
+.reason { text-align: left; min-height: 1em; }
+.sheet-body-area {
+  flex: 1;
+  position: relative;
+  min-height: 48px;
+  border-bottom: 1px solid #000;
+}
+.sheet-body-space {
+  min-height: 48px;
+  height: 100%;
+}
+.sheet-qr {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 110px;
+  height: 110px;
+}
+.sheet-qr :deep(img),
+.sheet-qr :deep(canvas) {
+  width: 110px !important;
+  height: 110px !important;
+  display: block;
+}
+.sheet-bottom-bar {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 4px;
+  font-size: 10px;
+}
+.sheet-signs {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 30px 50px 8px;
+  gap: 28px;
+  font-size: 10px;
+}
+.sign-item {
+  flex: 1;
+  white-space: nowrap;
+}
+.sheet-copies {
+  text-align: center;
+  font-size: 13px;
 }
 </style>

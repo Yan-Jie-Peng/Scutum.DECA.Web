@@ -67,7 +67,11 @@
         :total="TotalCount"
       />
     </div>
-    <ProdCpltOrderPrintDialog v-model="printVisible" :prod-cplt-order-id="printOrderId" />
+    <ProdCpltOrderPrintDialog
+      v-model="printVisible"
+      :prod-cplt-order-id="printOrderId"
+      :order-row="printOrderRow"
+    />
     <el-dialog class="dialog-mini" :title="$t('UI.审核入库')" v-model="checkInVisible" :close-on-click-modal="false">
       <el-form ref="checkInForm" :model="storageFormData" label-width="100px" :rules="storageRules" v-loading="checkIn_loading">
         <el-form-item :label="$t('UI.ERP工单号')"><el-input :model-value="currentProdCpltOrder.MfgOrderNo" disabled></el-input></el-form-item>
@@ -156,6 +160,7 @@ export default {
       StorageCellList: [],
       currentProdCpltOrder: {},
       printVisible: false,
+      printOrderRow: null,
       printOrderId: 0,
     }
   },
@@ -275,6 +280,7 @@ export default {
     },
     openPrintDialog(row) {
       this.printOrderId = row && row.ProdCpltOrderId ? row.ProdCpltOrderId : 0
+      this.printOrderRow = row || null
       if (!this.printOrderId) {
         this.$message.warning(this.$t('UI.暂无数据'))
         return
