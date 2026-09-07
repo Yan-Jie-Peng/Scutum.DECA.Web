@@ -679,15 +679,7 @@ const routes = [
       }, {
         path: '/YieldAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/YieldAnalysis.vue'),
-        meta: { title: 'UI.良率分析' },
-      }, {
-        path: '/StatisticalProcessAnalysis',
-        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
-        meta: { title: 'UI.统计过程分析' },
-      }, {
-        path: '/YieldAnalysis',
-        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/YieldAnalysis.vue'),
-        meta: { title: 'UI.良率分析' },
+        meta: { title: 'UI.产品良率分析' },
       }, {
         path: '/StatisticalProcessAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
@@ -704,6 +696,10 @@ const routes = [
         path: '/FirstPassYield',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/FirstPassYield.vue'),
         meta: { title: 'UI.一次合格率' },
+      }, {
+        path: '/ProductIssueStatistics',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/ProductIssueStatistics.vue'),
+        meta: { title: 'UI.产品问题统计' },
       },
     ]
   },

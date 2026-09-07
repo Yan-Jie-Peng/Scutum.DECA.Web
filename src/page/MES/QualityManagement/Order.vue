@@ -1240,7 +1240,8 @@ export default {
       this.step1Visible = true
       this.$nextTick(() => {
         this.addForm = {
-          BatchNo: this.$moment().format('YYYYMMDD'),
+          // FQC：批次默认在选订单后用 ERP 工单号；其它阶段仍用当日日期
+          BatchNo: this.isFqc ? '' : this.$moment().format('YYYYMMDD'),
           Qty: 1,
           FqcQualifiedQty: null,
           FqcUnqualifiedQty: null,
@@ -1307,6 +1308,7 @@ export default {
         this.fqcMfgOrderRow = row
         this.addForm.SourceId = row.MfgOrderId
         this.addForm.ErpMfgOrderNo = row.MfgOrderNo || ''
+        this.addForm.BatchNo = row.MfgOrderNo || ''
         this.addForm.InventoryId = row.ProductId || row.InventoryId || ''
         this.addForm.InventoryCode = row.ProductCode || row.InventoryCode || ''
         this.addForm.InventoryName = row.ProductName || row.InventoryName || ''
@@ -1314,6 +1316,7 @@ export default {
         this.fqcMfgOrderRow = null
         this.addForm.SourceId = ''
         this.addForm.ErpMfgOrderNo = ''
+        this.addForm.BatchNo = ''
       }
     },
     validateFqcQtyAndDefects(qualified, unqualified, defectRows) {

@@ -112,7 +112,7 @@
           </div>
 
           <div class="sheet-bottom-bar">
-            <span>(asfr621) / asfr620_0_DECA</span>
+            <span></span>
             <span>(結束)</span>
           </div>
           <div class="sheet-signs">
@@ -576,8 +576,8 @@ export default {
 
 <style scoped>
 .print-preview-wrap {
-  background: #d0d0d0;
-  padding: 10px;
+  /* background: #d0d0d0;
+  padding: 10px; */
   max-height: 78vh;
   overflow: auto;
 }
