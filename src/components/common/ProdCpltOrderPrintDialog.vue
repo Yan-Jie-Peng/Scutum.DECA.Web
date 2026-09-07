@@ -214,6 +214,7 @@ html, body {
   line-height: 1;
   flex: 0 0 auto;
   white-space: nowrap;
+  margin-right: 10px;
 }
 .sheet-meta {
   margin-top: 4px;
@@ -235,7 +236,7 @@ html, body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.meta-page { margin-left: auto; }
+.meta-page { margin-left: auto; padding-right:10px}
 .sheet-table {
   width: 100%;
   border-collapse: collapse;
@@ -328,6 +329,7 @@ th:last-child .seg { width: 100%; }
   justify-content: space-between;
   padding-top: 3px;
   font-size: 12px;
+  padding-right: 10px;
 }
 .sheet-signs {
   display: flex;
@@ -665,6 +667,7 @@ export default {
   line-height: 1;
   flex: 0 0 auto;
   white-space: nowrap;
+  margin-right: 10px;
 }
 .sheet-meta {
   margin-top: 4px;
@@ -686,7 +689,7 @@ export default {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.meta-page { margin-left: auto; }
+.meta-page { margin-left: auto; padding-right: 10px;}
 .sheet-table {
   width: 100%;
   border-collapse: collapse;
@@ -778,6 +781,7 @@ th:last-child .seg { width: 100%; }
   justify-content: space-between;
   padding-top: 3px;
   font-size: 12px;
+  padding-right: 10px;
 }
 .sheet-signs {
   display: flex;
