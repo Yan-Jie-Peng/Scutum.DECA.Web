@@ -1,11 +1,12 @@
 <template>
   <el-dialog
-    class="dialog-small prod-cplt-print-dialog"
+    class="prod-cplt-print-dialog"
     :title="$t('UI.打印')"
     v-model="innerVisible"
     :close-on-click-modal="false"
     :append-to-body="true"
-    width="1080px"
+    width="1000px"
+    top="10vh"
     @closed="onClosed"
   >
     <div v-loading="loading" class="print-preview-wrap">
@@ -27,14 +28,15 @@
               <span class="meta-item meta-page">頁次：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ printModel.pageInfo }}</span>
             </div>
             <div class="meta-line">
-              <span class="meta-item">入庫單號：{{ printModel.stockInNo }}</span>
+              <span class="meta-item meta-grow">入庫單號：{{ printModel.stockInNo }}</span>
+              <span class="meta-item meta-grow"></span>
             </div>
             <div class="meta-line">
               <span class="meta-item meta-grow">入庫日期：{{ printModel.stockInDate }}</span>
               <span class="meta-item meta-grow">項目編號：{{ printModel.projectNo }}</span>
             </div>
             <div class="meta-line meta-rule">
-              <span class="meta-item meta-grow">部　　門：{{ printModel.dept }} </span>
+              <span class="meta-item meta-grow">部　　門：{{ printModel.dept }}</span>
               <span class="meta-item meta-grow">備　　註：{{ printModel.memo }}</span>
             </div>
           </div>
@@ -92,11 +94,11 @@
                 <td></td>
                 <td></td>
                 <td colspan="2" class="part-spec">{{ printModel.productName }}</td>
-                <td></td>
+                <td class="reason">{{ printModel.reasonCode }}</td>
                 <td></td>
                 <td></td>
               </tr>
-              <tr class="data-spec">
+              <tr v-if="printModel.productModelNo" class="data-spec">
                 <td></td>
                 <td></td>
                 <td colspan="2" class="part-spec">{{ printModel.productModelNo }}</td>
@@ -111,16 +113,18 @@
             <div ref="printQr" class="sheet-qr"></div>
           </div>
 
-          <div class="sheet-bottom-bar">
-            <span></span>
-            <span>(結束)</span>
+          <div class="sheet-footer">
+            <div class="sheet-bottom-bar">
+              <span></span>
+              <span>(結束)</span>
+            </div>
+            <div class="sheet-signs">
+              <span class="sign-item">生管：______________________</span>
+              <span class="sign-item">倉管：______________________</span>
+              <span class="sign-item">QC：______________________</span>
+            </div>
+            <div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div>
           </div>
-          <div class="sheet-signs">
-            <span class="sign-item">生管：______________________________</span>
-            <span class="sign-item">倉管：______________________________</span>
-            <span class="sign-item">QC：______________________________</span>
-          </div>
-          <div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div>
         </div>
       </div>
       <div v-else-if="!loading" class="print-preview-empty">{{ $t('UI.暂无数据') }}</div>
@@ -143,77 +147,83 @@ import QRCode from 'qrcodejs2'
 import logoDeca from '@/assets/img/logo-deca.png'
 
 const ORDER_TYPE_PROD_CPLT = 1011
-const QR_SIZE = 110
+const QR_SIZE = 100
 
-/** 打印专用（24×14cm）；强制纸张尺寸，避免被拉成 A4 导致签字间距过大 */
+/** 打印专用（21.5×14cm）；版式与弹框预览保持同一套 px 样式 */
 const PRINT_CSS = `
 @page {
-  size: 240mm 140mm;
+  size: 215mm 140mm;
   margin: 0;
 }
 * { box-sizing: border-box; }
 html, body {
   margin: 0 !important;
   padding: 0 !important;
-  width: 240mm;
+  width: 215mm;
   height: 140mm;
   overflow: hidden;
   background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 .prod-cplt-print-sheet {
   width: 100%;
-  height: 100%;
-  padding: 30px 30px 50px;
+  height: 140mm;
+  max-height: 140mm;
+  /* 底部：60px 边距 + 签字区高度，避免压住二维码 */
+  padding: 40px 30px 200px;
   color: #000;
-  font-size: 10px;
-  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "MingLiU", "PMingLiU", "Microsoft YaHei", sans-serif;
-  line-height: 1.35;
+  font-size: 13px;
+  font-family: "MingLiU", "PMingLiU", "新細明體", "Noto Sans TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
+  line-height: 1.3;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   overflow: hidden;
+  position: relative;
 }
 .sheet-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex: 0 0 auto;
 }
 .sheet-logo {
-  height: 20px;
+  height: 24px;
   width: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 .sheet-title-block {
   flex: 1;
   text-align: center;
 }
 .sheet-company {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 16px;
   letter-spacing: 1px;
 }
 .sheet-form-title {
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 2px;
+  font-size: 14px;
+  margin-top: 10px;
 }
 .rohs-box {
-  border: 1px solid #1e4fd6;
+  border: 2px solid #1e4fd6;
   color: #1e4fd6;
-  font-weight: 700;
-  font-size: 18px;
-  padding: 2px 2px 4px;
+  font-size: 24px;
+  padding: 2px 6px;
   line-height: 1;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .sheet-meta {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 13px;
+  flex: 0 0 auto;
 }
 .meta-line {
   display: flex;
   gap: 16px;
+  line-height: 1.4;
 }
 .meta-rule {
   border-bottom: 1px solid #000;
@@ -230,15 +240,16 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 10px;
+  font-size: 13px;
+  flex: 0 0 auto;
 }
 .sheet-table col.c-seq { width: 4%; }
 .sheet-table col.c-mo { width: 15%; }
 .sheet-table col.c-part { width: 24%; }
-.sheet-table col.c-qc { width: 15%; }
-.sheet-table col.c-qty { width: 9%; }
-.sheet-table col.c-unit { width: 5%; }
-.sheet-table col.c-wh { width: 16%; }
+.sheet-table col.c-qc { width: 14%; }
+.sheet-table col.c-qty { width: 10%; }
+.sheet-table col.c-unit { width: 4%; }
+.sheet-table col.c-wh { width: 17%; }
 .sheet-table th,
 .sheet-table td {
   border: none;
@@ -247,7 +258,8 @@ html, body {
   font-weight: 400;
   word-break: break-all;
   text-align: left;
-  font-size: 10px;
+  font-size: 13px;
+  color: #000;
 }
 .sheet-table td.ta-r {
   text-align: left;
@@ -263,7 +275,6 @@ html, body {
 }
 .sheet-table thead tr.th-sub th {
   padding-top: 0;
-  font-weight: 400;
 }
 .sheet-table thead tr.th-rule th {
   padding: 0;
@@ -278,25 +289,23 @@ html, body {
   height: 0;
 }
 th:last-child .seg { width: 100%; }
-.sheet-table tr.data-top td { padding-top: 3px; padding-bottom: 1px; }
-.part-code { font-weight: 700; }
-.part-spec { line-height: 1.4; }
+.sheet-table tr.data-top td { padding-top: 4px; padding-bottom: 1px; }
+.part-spec { line-height: 1.35; }
 .reason { text-align: left; min-height: 1em; }
 .sheet-body-area {
-  flex: 1;
+  flex: 1 1 auto;
   position: relative;
-  min-height: 48px;
-  border-bottom: 1px solid #000;
+  min-height: 130px;
+  margin-top: 2px;
+  overflow: visible;
 }
 .sheet-body-space {
-  min-height: 48px;
   height: 100%;
 }
 .sheet-qr {
   position: absolute;
   right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: 12px;
   width: ${QR_SIZE}px;
   height: ${QR_SIZE}px;
 }
@@ -306,19 +315,27 @@ th:last-child .seg { width: 100%; }
   height: ${QR_SIZE}px !important;
   display: block;
 }
+.sheet-footer {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 60px;
+  border-top: 1px solid #000;
+  background: #fff;
+}
 .sheet-bottom-bar {
   display: flex;
   justify-content: space-between;
-  padding-top: 4px;
-  font-size: 10px;
+  padding-top: 3px;
+  font-size: 12px;
 }
 .sheet-signs {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 30px 50px 8px;
-  gap: 28px;
-  font-size: 10px;
+  margin: 18px 50px 6px;
+  gap: 20px;
+  font-size: 13px;
 }
 .sign-item {
   flex: 1;
@@ -326,7 +343,7 @@ th:last-child .seg { width: 100%; }
 }
 .sheet-copies {
   text-align: center;
-  font-size: 13px;
+  font-size: 16px;
 }
 `
 
@@ -359,7 +376,7 @@ export default {
       if (!this.printModel) return ''
       const code = this.printModel.productCode || ''
       const mo = this.printModel.mfgOrderNo || ''
-      const qty = this.printModel.qty || ''
+      const qty = this.printModel.qtyRaw || ''
       return `${code},${mo},${qty}`
     },
   },
@@ -438,7 +455,10 @@ export default {
       if (val === '' || val == null) return ''
       const n = Number(val)
       if (Number.isNaN(n)) return String(val)
-      return n.toFixed(3)
+      const fixed = n.toFixed(3)
+      const parts = fixed.split('.')
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      return parts.join('.')
     },
     mapPrintModel(dto) {
       const row = this.orderRow || {}
@@ -450,6 +470,8 @@ export default {
       const mfgOrderNo = this.pickField(dto, row, 'MfgOrderNo') || ''
       const warehouseCellLot = `(${zone}//${mfgOrderNo})`
       const stockInDateSrc = this.pickField(dto, row, 'OrderDate')
+      const qtyVal = this.pickField(dto, row, 'Qty')
+      const qtyNum = Number(qtyVal)
       return {
         printDateTime: this.formatPrintDateTime(new Date()),
         stockInNo: this.pickField(dto, row, 'ErpStockInOrderNo') || '',
@@ -465,7 +487,8 @@ export default {
         productName: this.pickField(dto, row, 'ProductName') || '',
         productModelNo: this.pickField(dto, row, 'ProductModelNo') || '',
         qcNo: this.pickField(dto, row, 'ErpInspOrderNo') || '',
-        qty: this.formatQty(this.pickField(dto, row, 'Qty')),
+        qty: this.formatQty(qtyVal),
+        qtyRaw: Number.isNaN(qtyNum) ? String(qtyVal || '') : qtyNum.toFixed(3),
         reasonCode: '',
         unit: 'PCS',
         warehouseCellLot,
@@ -576,19 +599,17 @@ export default {
 
 <style scoped>
 .print-preview-wrap {
-  /* background: #d0d0d0;
-  padding: 10px; */
-  max-height: 78vh;
+  max-height: 86vh;
   overflow: auto;
 }
 .print-preview-frame {
-  width: 100%;
-  aspect-ratio: 24 / 14;
-  min-height: 480px;
+  width: min(100%, calc(80vh * 21.5 / 14));
+  aspect-ratio: 21.5 / 14;
+  min-height: 560px;
   max-height: 70vh;
   margin: 0 auto;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  /* box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2); */
   overflow: hidden;
 }
 .print-preview-empty {
@@ -601,56 +622,59 @@ export default {
 .prod-cplt-print-sheet {
   width: 100%;
   height: 100%;
-  padding: 30px 30px 50px;
+  padding: 40px 30px 200px;
   color: #000;
-  font-size: 10px;
-  font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "MingLiU", "PMingLiU", "Microsoft YaHei", sans-serif;
-  line-height: 1.35;
+  font-size: 13px;
+  font-family: "MingLiU", "PMingLiU", "新細明體", "Noto Sans TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
+  line-height: 1.3;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
 }
 .sheet-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex: 0 0 auto;
 }
 .sheet-logo {
-  height: 20px;
+  height: 24px;
   width: auto;
   object-fit: contain;
-  mix-blend-mode: multiply;
 }
 .sheet-title-block {
   flex: 1;
   text-align: center;
 }
 .sheet-company {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 16px;
   letter-spacing: 1px;
 }
 .sheet-form-title {
-  font-size: 11px;
-  font-weight: 700;
-  margin-top: 2px;
+  font-size: 14px;
+  margin-top: 10px;
 }
 .rohs-box {
-  border: 1px solid #1e4fd6;
+  border: 2px solid #1e4fd6;
   color: #1e4fd6;
-  font-weight: 700;
-  font-size: 18px;
-  padding: 2px 2px 4px;
+  font-size: 24px;
+  padding: 2px 6px;
   line-height: 1;
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .sheet-meta {
   margin-top: 4px;
-  font-size: 10px;
+  font-size: 13px;
+  flex: 0 0 auto;
 }
 .meta-line {
   display: flex;
   gap: 16px;
+  line-height: 1.4;
 }
 .meta-rule {
   border-bottom: 1px solid #000;
@@ -667,15 +691,16 @@ export default {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 10px;
+  font-size: 13px;
+  flex: 0 0 auto;
 }
 .sheet-table col.c-seq { width: 4%; }
 .sheet-table col.c-mo { width: 15%; }
 .sheet-table col.c-part { width: 24%; }
-.sheet-table col.c-qc { width: 15%; }
-.sheet-table col.c-qty { width: 9%; }
-.sheet-table col.c-unit { width: 5%; }
-.sheet-table col.c-wh { width: 16%; }
+.sheet-table col.c-qc { width: 14%; }
+.sheet-table col.c-qty { width: 10%; }
+.sheet-table col.c-unit { width: 4%; }
+.sheet-table col.c-wh { width: 17%; }
 .sheet-table th,
 .sheet-table td {
   border: none;
@@ -684,7 +709,7 @@ export default {
   font-weight: 400;
   word-break: break-all;
   text-align: left;
-  font-size: 10px;
+  font-size: 13px;
 }
 .sheet-table td.ta-r {
   text-align: left;
@@ -700,7 +725,6 @@ export default {
 }
 .sheet-table thead tr.th-sub th {
   padding-top: 0;
-  font-weight: 400;
 }
 .sheet-table thead tr.th-rule th {
   padding: 0;
@@ -715,47 +739,53 @@ export default {
   height: 0;
 }
 th:last-child .seg { width: 100%; }
-.sheet-table tr.data-top td { padding-top: 3px; padding-bottom: 1px; }
-.part-code { font-weight: 700; }
-.part-spec { line-height: 1.4; }
+.sheet-table tr.data-top td { padding-top: 4px; padding-bottom: 1px; }
+.part-spec { line-height: 1.35; }
 .reason { text-align: left; min-height: 1em; }
 .sheet-body-area {
-  flex: 1;
+  flex: 1 1 auto;
   position: relative;
-  min-height: 48px;
-  border-bottom: 1px solid #000;
+  min-height: 130px;
+  margin-top: 2px;
+  overflow: visible;
 }
 .sheet-body-space {
-  min-height: 48px;
   height: 100%;
 }
 .sheet-qr {
   position: absolute;
   right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 110px;
-  height: 110px;
+  bottom: 12px;
+  width: 100px;
+  height: 100px;
 }
 .sheet-qr :deep(img),
 .sheet-qr :deep(canvas) {
-  width: 110px !important;
-  height: 110px !important;
+  width: 100px !important;
+  height: 100px !important;
   display: block;
+}
+.sheet-footer {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  bottom: 60px;
+  border-top: 1px solid #000;
+  background: #fff;
 }
 .sheet-bottom-bar {
   display: flex;
   justify-content: space-between;
-  padding-top: 4px;
-  font-size: 10px;
+  padding-top: 3px;
+  font-size: 12px;
 }
 .sheet-signs {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 30px 50px 8px;
-  gap: 28px;
-  font-size: 10px;
+  margin: 18px 50px 6px;
+  gap: 20px;
+  font-size: 13px;
 }
 .sign-item {
   flex: 1;
@@ -763,6 +793,21 @@ th:last-child .seg { width: 100%; }
 }
 .sheet-copies {
   text-align: center;
-  font-size: 13px;
+  font-size: 16px;
+}
+</style>
+
+<style>
+/* append-to-body 时需非 scoped，避免 dialog-small 一类全局宽度限制 */
+.prod-cplt-print-dialog.el-dialog {
+  width: 1000px !important;
+  max-width: 96vw;
+  margin-top: 10vh !important;
+}
+.prod-cplt-print-dialog .el-dialog__body {
+  max-height: 88vh;
+  overflow: auto;
+  padding-top: 8px;
+  padding-bottom: 8px;
 }
 </style>
