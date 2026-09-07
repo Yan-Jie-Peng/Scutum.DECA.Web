@@ -173,7 +173,7 @@ html, body {
   /* 底部：60px 边距 + 签字区高度，避免压住二维码 */
   padding: 40px 30px 200px;
   color: #000;
-  font-size: 13px;
+  font-size: 12px;
   font-family: "MingLiU", "PMingLiU", "新細明體", "Noto Sans TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
   line-height: 1.3;
   display: flex;
@@ -207,7 +207,7 @@ html, body {
   margin-top: 10px;
 }
 .rohs-box {
-  border: 2px solid #1e4fd6;
+  border: 1px solid #1e4fd6;
   color: #1e4fd6;
   font-size: 24px;
   padding: 2px 6px;
@@ -217,7 +217,7 @@ html, body {
 }
 .sheet-meta {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 12px;
   flex: 0 0 auto;
 }
 .meta-line {
@@ -240,16 +240,16 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: 12px;
   flex: 0 0 auto;
 }
 .sheet-table col.c-seq { width: 4%; }
 .sheet-table col.c-mo { width: 15%; }
-.sheet-table col.c-part { width: 24%; }
+.sheet-table col.c-part { width: 22%; }
 .sheet-table col.c-qc { width: 14%; }
 .sheet-table col.c-qty { width: 10%; }
 .sheet-table col.c-unit { width: 4%; }
-.sheet-table col.c-wh { width: 17%; }
+.sheet-table col.c-wh { width: 19%; }
 .sheet-table th,
 .sheet-table td {
   border: none;
@@ -258,7 +258,7 @@ html, body {
   font-weight: 400;
   word-break: break-all;
   text-align: left;
-  font-size: 13px;
+  font-size: 12px;
   color: #000;
 }
 .sheet-table td.ta-r {
@@ -304,7 +304,7 @@ th:last-child .seg { width: 100%; }
 }
 .sheet-qr {
   position: absolute;
-  right: 0;
+  right: 10px;
   bottom: 12px;
   width: ${QR_SIZE}px;
   height: ${QR_SIZE}px;
@@ -335,7 +335,7 @@ th:last-child .seg { width: 100%; }
   align-items: baseline;
   margin: 18px 50px 6px;
   gap: 20px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .sign-item {
   flex: 1;
@@ -624,7 +624,7 @@ export default {
   height: 100%;
   padding: 40px 30px 200px;
   color: #000;
-  font-size: 13px;
+  font-size: 12px;
   font-family: "MingLiU", "PMingLiU", "新細明體", "Noto Sans TC", "Microsoft JhengHei", "Microsoft YaHei", sans-serif;
   line-height: 1.3;
   display: flex;
@@ -658,7 +658,7 @@ export default {
   margin-top: 10px;
 }
 .rohs-box {
-  border: 2px solid #1e4fd6;
+  border: 1px solid #1e4fd6;
   color: #1e4fd6;
   font-size: 24px;
   padding: 2px 6px;
@@ -668,7 +668,7 @@ export default {
 }
 .sheet-meta {
   margin-top: 4px;
-  font-size: 13px;
+  font-size: 12px;
   flex: 0 0 auto;
 }
 .meta-line {
@@ -691,16 +691,16 @@ export default {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: 12px;
   flex: 0 0 auto;
 }
 .sheet-table col.c-seq { width: 4%; }
 .sheet-table col.c-mo { width: 15%; }
-.sheet-table col.c-part { width: 24%; }
+.sheet-table col.c-part { width: 22%; }
 .sheet-table col.c-qc { width: 14%; }
 .sheet-table col.c-qty { width: 10%; }
 .sheet-table col.c-unit { width: 4%; }
-.sheet-table col.c-wh { width: 17%; }
+.sheet-table col.c-wh { width: 19%; }
 .sheet-table th,
 .sheet-table td {
   border: none;
@@ -709,7 +709,7 @@ export default {
   font-weight: 400;
   word-break: break-all;
   text-align: left;
-  font-size: 13px;
+  font-size: 12px;
 }
 .sheet-table td.ta-r {
   text-align: left;
@@ -754,7 +754,7 @@ th:last-child .seg { width: 100%; }
 }
 .sheet-qr {
   position: absolute;
-  right: 0;
+  right: 10px;
   bottom: 12px;
   width: 100px;
   height: 100px;
@@ -785,7 +785,7 @@ th:last-child .seg { width: 100%; }
   align-items: baseline;
   margin: 18px 50px 6px;
   gap: 20px;
-  font-size: 13px;
+  font-size: 12px;
 }
 .sign-item {
   flex: 1;
