@@ -1,26 +1,23 @@
 <template>
   <div v-dialogDrag>
     <div class="container chart-container product-issue-page">
-      <div class="page-toolbar">
-        <div class="page-title">{{ $t('UI.产品问题统计') }}</div>
-        <div class="page-filters">
+      <SearchToolbar
+        :title="$t('UI.产品问题统计')"
+        :showQuick="false"
+        :showQuery="false"
+        @refresh="refreshSearch"
+      >
+        <template #actions>
           <el-date-picker
-            v-model="searchData.StartDate"
-            type="date"
+            style="width: 280px"
+            v-model="searchData.DataRangeList"
+            type="daterange"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            :placeholder="$t('UI.开始日期')"
+            :range-separator="$t('UI.至')"
+            :start-placeholder="$t('UI.开始日期')"
+            :end-placeholder="$t('UI.结束日期')"
             :clearable="false"
-            style="width: 150px"
-          />
-          <el-date-picker
-            v-model="searchData.EndDate"
-            type="date"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            :placeholder="$t('UI.结束日期')"
-            :clearable="false"
-            style="width: 150px"
           />
           <el-select
             v-model="searchData.WorkCenterId"
@@ -63,34 +60,44 @@
               :label="item.InventoryName"
             />
           </el-select>
-          <el-button type="primary" @click="refreshSearch">{{ $t('UI.查询') }}</el-button>
-        </div>
-      </div>
+          <el-button class="search-toolbar-query-btn" type="primary" plain @click="refreshSearch">
+            {{ $t('UI.查询') }}
+          </el-button>
+        </template>
+      </SearchToolbar>
 
       <div v-loading="loading" class="page-body">
-        <div class="chart-wrap">
-          <div id="issue-pareto-chart" class="pareto-chart"></div>
+        <div v-if="loadError" class="state-panel">
+          <el-empty :description="loadError">
+            <el-button type="primary" @click="refreshSearch">{{ $t('UI.查询') }}</el-button>
+          </el-empty>
         </div>
-        <div class="table-wrap">
-          <el-table
-            :data="tableData"
-            border
-            stripe
-            height="100%"
-            header-cell-class-name="issue-table-header"
-            :header-cell-style="headerCellStyle"
-            :row-style="rowStyle"
-          >
-            <el-table-column prop="Date" :label="$t('UI.日期')" align="center" min-width="110" />
-            <el-table-column prop="WorkCenterName" :label="$t('UI.车间')" align="center" min-width="100" />
-            <el-table-column prop="StageName" :label="$t('UI.阶段')" align="center" min-width="90" />
-            <el-table-column prop="ProductName" :label="$t('UI.产品')" align="center" min-width="110" />
-            <el-table-column prop="DefectReason" :label="$t('UI.不良原因')" align="center" min-width="120" />
-            <el-table-column prop="Qty" :label="$t('UI.数量')" align="center" min-width="80" />
-            <el-table-column prop="Inspector" :label="$t('UI.检测员')" align="center" min-width="90" />
-            <el-table-column prop="InspTime" :label="$t('UI.检测时间')" align="center" min-width="150" />
-          </el-table>
+        <div v-else-if="!loading && isEmpty" class="state-panel">
+          <el-empty :description="$t('UI.暂无数据')" />
         </div>
+        <template v-else>
+          <div class="chart-wrap">
+            <div id="issue-pareto-chart" class="pareto-chart"></div>
+          </div>
+          <div class="table-wrap">
+            <el-table
+              :data="tableData"
+              border
+              stripe
+              height="100%"
+              header-cell-class-name="table-header"
+            >
+              <el-table-column prop="Date" :label="$t('UI.日期')" align="center" min-width="110" />
+              <el-table-column prop="WorkCenterName" :label="$t('UI.车间')" align="center" min-width="100" />
+              <el-table-column prop="StageName" :label="$t('UI.阶段')" align="center" min-width="90" />
+              <el-table-column prop="ProductName" :label="$t('UI.产品')" align="center" min-width="110" />
+              <el-table-column prop="DefectReason" :label="$t('UI.不良原因')" align="center" min-width="120" />
+              <el-table-column prop="Qty" :label="$t('UI.数量')" align="center" min-width="80" />
+              <el-table-column prop="Inspector" :label="$t('UI.检测员')" align="center" min-width="90" />
+              <el-table-column prop="InspTime" :label="$t('UI.检测时间')" align="center" min-width="150" />
+            </el-table>
+          </div>
+        </template>
       </div>
     </div>
   </div>
@@ -106,9 +113,12 @@ export default {
   data() {
     return {
       loading: false,
+      loadError: '',
       searchData: {
-        StartDate: this.$moment().add(-29, 'days').format('YYYY-MM-DD'),
-        EndDate: this.$moment().format('YYYY-MM-DD'),
+        DataRangeList: [
+          this.$moment().add(-29, 'days').format('YYYY-MM-DD'),
+          this.$moment().format('YYYY-MM-DD'),
+        ],
         WorkCenterId: null,
         Stage: null,
         InventoryId: null,
@@ -123,6 +133,7 @@ export default {
         { InventoryId: 2, InventoryName: '产品B' },
       ],
       tableData: [],
+      paretoData: [],
       chart: null,
       _onResize: null,
     }
@@ -135,6 +146,9 @@ export default {
         { value: 'fqc', label: this.$t('UI.FQC') },
       ]
     },
+    isEmpty() {
+      return (!this.paretoData || !this.paretoData.length) && (!this.tableData || !this.tableData.length)
+    },
   },
   mounted() {
     this.getData()
@@ -145,39 +159,55 @@ export default {
   },
   beforeUnmount() {
     window.removeEventListener('resize', this._onResize)
-    if (this.chart) {
-      this.chart.dispose()
-      this.chart = null
-    }
+    this.disposeChart()
   },
   methods: {
-    headerCellStyle() {
-      return {
-        background: '#2f5f9e',
-        color: '#fff',
-        fontWeight: 600,
-        borderColor: '#fff',
-      }
-    },
-    rowStyle({ rowIndex }) {
-      return {
-        background: rowIndex % 2 === 0 ? '#eaf3fb' : '#ffffff',
+    disposeChart() {
+      if (this.chart) {
+        this.chart.dispose()
+        this.chart = null
       }
     },
     refreshSearch() {
       this.getData()
     },
-    getData() {
-      // TODO: 后端接口待接，当前使用模拟数据。
+    async getData() {
+      // TODO: 后端接口待接；结构按 loading / 空数据 / 报错 统一。
       this.loading = true
-      const mock = this.buildMockData()
-      this.tableData = mock.rows
-      this.$nextTick(() => {
-        this.renderPareto(mock.pareto)
+      this.loadError = ''
+      try {
+        const mock = await this.fetchIssueData()
+        this.paretoData = mock.pareto || []
+        this.tableData = mock.rows || []
+        await this.$nextTick()
+        if (this.isEmpty) {
+          this.disposeChart()
+          return
+        }
+        this.renderPareto(this.paretoData)
+        this.$nextTick(() => {
+          if (this.chart) this.chart.resize()
+        })
+      } catch (e) {
+        this.paretoData = []
+        this.tableData = []
+        this.disposeChart()
+        this.loadError = (e && e.message) || this.$t('UI.加载失败')
+      } finally {
         this.loading = false
+      }
+    },
+    /** 预留真实接口：替换此方法即可 */
+    fetchIssueData() {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(this.buildMockData())
+        }, 200)
       })
     },
     buildMockData() {
+      const range = this.searchData.DataRangeList || []
+      const end = this.$moment(range[1] || undefined)
       const issues = [
         { name: this.$t('UI.问题') + '1', qty: 32 },
         { name: this.$t('UI.问题') + '2', qty: 21 },
@@ -202,14 +232,14 @@ export default {
       const rows = []
       for (let i = 0; i < 8; i++) {
         const issue = issues[i % issues.length]
-        const day = this.$moment(this.searchData.EndDate).subtract(i, 'days')
+        const day = end.clone().subtract(i, 'days')
         rows.push({
           Date: day.format('YYYY-MM-DD'),
           WorkCenterName: (wc && wc.WorkCenterName) || this.WorkCenterList[i % 3].WorkCenterName,
           StageName: (stage && stage.label) || this.StageList[i % 3].label,
           ProductName: (product && product.InventoryName) || this.InventoryList[i % 2].InventoryName,
           DefectReason: issue.name,
-          Qty: issue.qty - (i % 5),
+          Qty: Math.max(1, issue.qty - (i % 5)),
           Inspector: ['张三', '李四', '王五'][i % 3],
           InspTime: day.format('YYYY-MM-DD') + ' ' + String(8 + (i % 8)).padStart(2, '0') + ':30:00',
         })
@@ -219,8 +249,19 @@ export default {
     renderPareto(pareto) {
       const el = document.getElementById('issue-pareto-chart')
       if (!el) return
-      if (this.chart) this.chart.dispose()
+      this.disposeChart()
       this.chart = echarts.init(el)
+      if (!pareto || !pareto.length) {
+        this.chart.setOption({
+          title: {
+            text: this.$t('UI.暂无数据'),
+            left: 'center',
+            top: 'middle',
+            textStyle: { color: '#909399', fontSize: 13, fontWeight: 'normal' },
+          },
+        })
+        return
+      }
       const names = pareto.map((p) => p.name)
       const qtys = pareto.map((p) => p.qty)
       const rates = pareto.map((p) => p.rate)
@@ -243,7 +284,6 @@ export default {
         yAxis: [
           {
             type: 'value',
-            name: '',
             min: 0,
             splitNumber: 4,
             axisLabel: { color: '#606266' },
@@ -300,54 +340,44 @@ export default {
   flex-direction: column;
   height: 100%;
   background: #fff;
-  padding: 12px 16px;
   box-sizing: border-box;
 }
-.page-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.page-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #1f2d3d;
-}
-.page-filters {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+.product-issue-page :deep(.search-toolbar-actions) {
   gap: 8px;
+  margin-left: 0;
+}
+.product-issue-page :deep(.search-toolbar-actions .el-button),
+.product-issue-page :deep(.search-toolbar-actions .search-toolbar-query-btn) {
+  margin-left: 0 !important;
 }
 .page-body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+  margin-top: 8px;
+}
+.state-panel {
+  flex: 1;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .chart-wrap {
-  flex: 0 0 48%;
-  min-height: 280px;
-  border: 1px solid #e5e8ed;
-  border-radius: 2px;
+  flex: 0 0 42%;
+  min-height: 260px;
+  background: #fff;
 }
 .pareto-chart {
   width: 100%;
   height: 100%;
-  min-height: 280px;
+  min-height: 260px;
 }
 .table-wrap {
   flex: 1;
-  min-height: 200px;
-}
-.table-wrap :deep(.el-table) {
-  --el-table-border-color: #fff;
-}
-.table-wrap :deep(.el-table__body tr:hover > td) {
-  background-color: #d9ebf8 !important;
+  min-height: 180px;
+  overflow: hidden;
 }
 </style>
