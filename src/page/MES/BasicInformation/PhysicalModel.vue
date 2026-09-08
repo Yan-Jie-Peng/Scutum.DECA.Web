@@ -265,6 +265,18 @@
               <el-input v-model="formData.StorageZoneName" :placeholder="$t('UI.输入文本')"></el-input>
             </el-form-item>
           </el-col>
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.存储类型') + ':'" prop="StorageType">
+              <el-select v-model="formData.StorageType" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+                <el-option
+                  v-for="(item, index) in StorageTypeList"
+                  :key="index"
+                  :value="item.EnumValue"
+                  :label="item.DisplayName"
+                ></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.是否有存储单元') + ':'" prop="HasStorageUnit">
               <el-switch v-model="formData.HasStorageUnit">
@@ -385,6 +397,9 @@ export default {
         StorageZoneName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
+        StorageType: [
+          { required: true, message: this.$t('UI.请选择存储类型'), trigger: "change" }
+        ],
       },
       editVisible: false,
       TotalCount: 0,
@@ -400,13 +415,15 @@ export default {
       WorkCenterList: [],
       StorageZoneList: [],
       WorkUnitList: [],
-      WorkCenterTypeList: []
+      WorkCenterTypeList: [],
+      StorageTypeList: []
     };
   },
   created() { },
   components: { Enterprise, Site, Area, WorkCenter, StorageZone, WorkUnit, StorageUnit, EqUnit },
   mounted() {
     this.getWorkCenterType()
+    this.getStorageTypeList()
     this.getData();
   },
   methods: {
@@ -686,6 +703,18 @@ export default {
         })
         .catch(e => {
         });
+    },
+    getStorageTypeList() {
+      this.$http
+        .post('/api/FactoryModel/GetStorageTypeList', JSON.stringify({}))
+        .then((res) => {
+          if (res.status == 200) {
+            this.StorageTypeList = Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {})
     },
     deleteRow(type, node) {
       var doc = this;

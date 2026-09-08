@@ -584,9 +584,15 @@ export default {
       return !row.ReviewedBy
     },
     getStorageZoneList() {
-      return this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({})).then((res) => {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'StorageType', FieldValues: [1], Operator: 'Equals' },
+        ],
+      }
+      return this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify(sortFilter)).then((res) => {
         if (res.status == 200) {
-          this.StorageZoneList = (res.data && res.data.Collection) || res.data || []
+          const list = (res.data && res.data.Collection) || res.data || []
+          this.StorageZoneList = (list || []).filter((z) => Number(z.StorageType) === 1)
         }
         return this.StorageZoneList
       })

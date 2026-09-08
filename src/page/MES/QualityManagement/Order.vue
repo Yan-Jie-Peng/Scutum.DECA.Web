@@ -1304,7 +1304,7 @@ export default {
     },
     formatDefectOption(d) {
       if (!d) return ''
-      return [d.DefectClass, d.DefectName].filter(Boolean).join(' / ')
+      return [d.DefectClass, d.DefectCode, d.DefectName].filter(Boolean).join(' / ')
     },
     onFqcDefectChange(row, defectId) {
       if (!row) return

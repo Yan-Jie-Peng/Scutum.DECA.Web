@@ -439,6 +439,8 @@ const en = {
     "存储区": "Storage zone",
     "存储区编码": "Storage Zone Code",
     "是否有存储单元": "Has storage unit?",
+    "存储类型": "Storage Type",
+    "请选择存储类型": "Select storage type",
     "工厂模型": "Plant Model",
     "添加工厂": "Add Plant",
     "添加企业": "Add Corporation",

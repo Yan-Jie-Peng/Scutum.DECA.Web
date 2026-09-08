@@ -38,9 +38,17 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
+    ColumnCode: 'StorageType',
+    labelKey: 'UI.存储类型',
+    ColumnSn: 3,
+    ColumnWidth: 12,
+    IsVisible: true,
+    cellType: 'storageType',
+  }),
+  col({
     ColumnCode: 'HasStorageUnit',
     labelKey: 'UI.是否有存储单元',
-    ColumnSn: 3,
+    ColumnSn: 4,
     ColumnWidth: 12,
     AlignMode: 2,
     IsVisible: true,
@@ -49,7 +57,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'AreaName',
     labelKey: 'UI.区域',
-    ColumnSn: 4,
+    ColumnSn: 5,
     ColumnWidth: 14,
     IsVisible: true,
   }),
@@ -58,9 +66,9 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'IsDisable',
     labelKey: 'UI.禁用',
-    ColumnSn: 5,
+    ColumnSn: 6,
     AlignMode: 2,
     cellType: 'boolTag',
   }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 6 }),
+  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 7 }),
 ]

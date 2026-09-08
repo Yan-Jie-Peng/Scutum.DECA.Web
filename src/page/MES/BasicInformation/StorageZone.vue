@@ -32,6 +32,7 @@
                 :type="row[col.ColumnCode] ? 'success' : 'danger'"
                 disable-transitions
               >{{ row[col.ColumnCode] ? $t('UI.是') : $t('UI.否') }}</el-tag>
+              <span v-else-if="col.cellType === 'storageType'">{{ getStorageTypeLabel(row) }}</span>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
@@ -72,6 +73,20 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.名称') + ':'" prop="StorageZoneName">
               <el-input v-model="formData.StorageZoneName" :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.存储类型') + ':'" prop="StorageType">
+              <el-select v-model="formData.StorageType" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+                <el-option
+                  v-for="(item, index) in StorageTypeList"
+                  :key="index"
+                  :value="item.EnumValue"
+                  :label="item.DisplayName"
+                ></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -157,9 +172,13 @@ export default {
         StorageZoneName: [
           { required: true, message: this.$t('UI.请输入名称'), trigger: "change" }
         ],
+        StorageType: [
+          { required: true, message: this.$t('UI.请选择存储类型'), trigger: "change" }
+        ],
       },
       tableData: [],
       AreaList: [],
+      StorageTypeList: [],
       TotalCount: 0,
     }
   },
@@ -169,6 +188,7 @@ export default {
   async mounted() {
     await this.loadColumns()
     this.getAreaList()
+    this.getStorageTypeList()
     this.getData()
   },
   methods: {
@@ -177,6 +197,24 @@ export default {
     widthToMinPx,
     formatCell(val, col) {
       return formatCellValue(val, col, this.$moment)
+    },
+    getStorageTypeLabel(row) {
+      if (!row) return ''
+      if (row.StorageTypeName) return row.StorageTypeName
+      const item = (this.StorageTypeList || []).find((a) => a.EnumValue == row.StorageType)
+      return item ? item.DisplayName : (row.StorageType != null ? String(row.StorageType) : '')
+    },
+    getStorageTypeList() {
+      this.$http
+        .post('/api/FactoryModel/GetStorageTypeList', JSON.stringify({}))
+        .then((res) => {
+          if (res.status == 200) {
+            this.StorageTypeList = Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {})
     },
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
@@ -380,6 +418,7 @@ export default {
         this.formData = {
           AreaId: this.FilterId,
           HasStorageUnit: false,
+          StorageType: null,
           Memo: ""
         };
         this.$refs.formData.resetFields();

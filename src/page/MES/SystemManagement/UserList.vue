@@ -27,6 +27,7 @@
             {{ row.UserCode }} {{ row.UserName }}
           </template>
         </el-table-column>
+        <el-table-column prop="DeptName" :label="$t('UI.部门')" width="110px"></el-table-column>
         <!-- <el-table-column prop="MobilePhone" :label="$t('UI.手机')"></el-table-column> -->
         <el-table-column prop="IsEnable" :label="$t('UI.状态')" width="80">
           <template #default="{row}">
@@ -36,7 +37,7 @@
             <el-tag v-else type="danger">{{ $t("UI.停用") }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.操作')" width="90" align="center">
+        <el-table-column :label="$t('UI.操作')" width="70" align="center">
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
@@ -128,6 +129,13 @@
           <el-col :span="12">
             <el-form-item :label="$t('UI.固话') + ':'" prop="Telephone">
               <el-input v-model="formData.Telephone" clearable :disabled="dialogName == $t('UI.查看')"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.部门') + ':'" prop="DeptId">
+              <el-select v-model="formData.DeptId" :disabled="dialogName == $t('UI.查看')">
+                <el-option v-for="item in deptList" :key="item.DeptId" :label="item.DeptName" :value="item.DeptId"></el-option>
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -259,7 +267,8 @@ export default {
         UserRoles: []
       },
       hasSearch: false,
-      memberInfo: ""
+      memberInfo: "",
+      deptList: []
     };
   },
   props: ["type", "$store.state.maxTableHeight", "clickItem", "VisitorType"],
@@ -268,8 +277,18 @@ export default {
     this.getData();
     this.getRoleList();
     this.getRoleListPagination();
+    this.getDeptList();
   },
   methods: {
+    getDeptList() {
+      this.$http.post("/api/MasterData/GetDepartmentList", "{}").then(res => {
+        if (res.status == 200) {
+          this.deptList = res.data.Collection;
+        } else {
+          this.$message.error(this.resMessage(res));
+        }
+      });
+    },
     rowStyle(row, rowIndex) {
       if (this.clickItem.UserId == row.row.UserId && this.VisitorType == "User") {
         return 'background:rgb(122 116 172 / 30%)!important'
