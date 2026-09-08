@@ -171,9 +171,16 @@
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item :label="$t('UI.产品名称')">
-              <el-input :model-value="addForm.InventoryName" disabled :placeholder="$t('UI.输入文本')"></el-input>
+            <el-form-item :label="$t('UI.ERP剩余量')">
+              <el-input
+                :model-value="erpRemainDisplay"
+                disabled
+                :class="{ 'erp-qty-error': erpQtyFailed }"
+              ></el-input>
             </el-form-item>
+            <!-- <el-form-item :label="$t('UI.产品名称')">
+              <el-input :model-value="addForm.InventoryName" disabled :placeholder="$t('UI.输入文本')"></el-input>
+            </el-form-item> -->
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('UI.合格数量')" prop="FqcQualifiedQty">
@@ -610,6 +617,8 @@ export default {
       fqcMfgOrderRow: null,
       fqcDefectTabActive: 'defect',
       fqcSaving: false,
+      erpQtyLoading: false,
+      erpQtyFailed: false,
       fqcSnapshot: null,
       loading: false,
       loadingEdit: false,
@@ -799,8 +808,20 @@ export default {
           validator: (rule, value, callback) => {
             const qualified = Number(value) || 0
             const unqualified = Number(this.addForm.FqcUnqualifiedQty) || 0
-            if (qualified + unqualified <= 0) callback(new Error(this.$t('UI.请填写合格数量')))
-            else callback()
+            if (qualified + unqualified <= 0) {
+              callback(new Error(this.$t('UI.请填写合格数量')))
+              return
+            }
+            // 剩余量获取失败时跳过上限校验
+            if (this.erpQtyFailed || !this.hasValidErpRemainQty) {
+              callback()
+              return
+            }
+            if (qualified > Number(this.addForm.ErpQty)) {
+              callback(new Error(this.$t('UI.合格数量不能大于ERP剩余量')))
+              return
+            }
+            callback()
           },
           trigger: 'change'
         }],
@@ -817,6 +838,16 @@ export default {
     },
     fqcAddTotalQty() {
       return (Number(this.addForm.FqcQualifiedQty) || 0) + (Number(this.addForm.FqcUnqualifiedQty) || 0)
+    },
+    erpRemainDisplay() {
+      if (this.erpQtyLoading) return this.$t('UI.加载中')
+      if (this.erpQtyFailed) return this.$t('UI.数据获取失败')
+      if (this.addForm.ErpQty === '' || this.addForm.ErpQty == null) return ''
+      return this.addForm.ErpQty
+    },
+    hasValidErpRemainQty() {
+      const remain = this.addForm.ErpQty
+      return remain !== '' && remain != null && !Number.isNaN(Number(remain))
     },
     fqcAddUnqualifiedQty() {
       return Number(this.addForm.FqcUnqualifiedQty) || 0
@@ -1236,6 +1267,8 @@ export default {
       this.batchQty = 1
       this.fqcMfgOrderRow = null
       this.fqcDefectRows = []
+      this.erpQtyFailed = false
+      this.erpQtyLoading = false
       if (this.isFqc) this.loadFqcDefectMeta()
       this.step1Visible = true
       this.$nextTick(() => {
@@ -1243,6 +1276,7 @@ export default {
           // FQC：批次默认在选订单后用 ERP 工单号；其它阶段仍用当日日期
           BatchNo: this.isFqc ? '' : this.$moment().format('YYYYMMDD'),
           Qty: 1,
+          ErpQty: null,
           FqcQualifiedQty: null,
           FqcUnqualifiedQty: null,
           Memo: '',
@@ -1312,12 +1346,73 @@ export default {
         this.addForm.InventoryId = row.ProductId || row.InventoryId || ''
         this.addForm.InventoryCode = row.ProductCode || row.InventoryCode || ''
         this.addForm.InventoryName = row.ProductName || row.InventoryName || ''
+        this.loadErpRemainQty(row.MfgOrderNo || '')
       } else {
         this.fqcMfgOrderRow = null
         this.addForm.SourceId = ''
         this.addForm.ErpMfgOrderNo = ''
         this.addForm.BatchNo = ''
+        this.addForm.ErpQty = null
+        this.erpQtyFailed = false
       }
+    },
+    /**
+     * 按 ERP 工单号拉取剩余量。
+     */
+    loadErpRemainQty(erpMfgOrderNo) {
+      const orderNo = (erpMfgOrderNo || '').trim()
+      this.addForm.ErpQty = null
+      this.erpQtyFailed = false
+      if (!orderNo) return
+      this.erpQtyLoading = true
+      this.$http
+        .post('/api/QualityMgmt/GetErpAvailableQty?mfgOrderNo=' + orderNo)
+        .then((res) => {
+          if (res.status === 200) {
+            const qty = this.parseErpRemainQty(res.data)
+            if (qty == null) {
+              this.addForm.ErpQty = null
+              this.erpQtyFailed = true
+            } else {
+              this.addForm.ErpQty = qty
+              this.erpQtyFailed = false
+            }
+          } else {
+            this.addForm.ErpQty = null
+            this.erpQtyFailed = true
+          }
+        })
+        .catch(() => {
+          this.addForm.ErpQty = null
+          this.erpQtyFailed = true
+        })
+        .finally(() => {
+          this.erpQtyLoading = false
+          // 仅在已填写合格数量时再校验上限，避免选订单后立刻报红
+          const q = this.addForm.FqcQualifiedQty
+          if (q !== '' && q != null) {
+            this.$refs.step1Form && this.$refs.step1Form.validateField('FqcQualifiedQty')
+          }
+        })
+    },
+    parseErpRemainQty(data) {
+      if (data == null || data === '') return null
+      if (typeof data === 'number' && !Number.isNaN(data)) return data
+      if (typeof data === 'string' && data !== '' && !Number.isNaN(Number(data))) return Number(data)
+      if (typeof data === 'object') {
+        const v = data.RemainQty ?? data.ErpRemainQty ?? data.ErpQty ?? data.RemainingQty ?? data.Qty ?? data.AvailableQty
+        if (v != null && v !== '' && !Number.isNaN(Number(v))) return Number(v)
+      }
+      return null
+    },
+    /** 合格数量不可超过 ERP 剩余量；获取失败时跳过校验 */
+    validateQualifiedAgainstErpRemain(qualified) {
+      if (this.erpQtyFailed || !this.hasValidErpRemainQty) return true
+      if (Number(qualified) > Number(this.addForm.ErpQty)) {
+        this.$message.warning(this.$t('UI.合格数量不能大于ERP剩余量'))
+        return false
+      }
+      return true
     },
     validateFqcQtyAndDefects(qualified, unqualified, defectRows) {
       const q = Number(qualified) || 0
@@ -1413,6 +1508,11 @@ export default {
         const qualified = Number(this.addForm.FqcQualifiedQty) || 0
         const unqualified = Number(this.addForm.FqcUnqualifiedQty) || 0
         if (!this.validateFqcQtyAndDefects(qualified, unqualified, this.fqcDefectRows)) return
+        if (this.erpQtyLoading) {
+          this.$message.warning(this.$t('UI.加载中'))
+          return
+        }
+        if (!this.validateQualifiedAgainstErpRemain(qualified)) return
         if (!this.fqcMfgOrderRow || !this.fqcMfgOrderRow.MfgOrderId) {
           this.$message.warning(this.$t('UI.选择订单'))
           return
@@ -2502,6 +2602,12 @@ export default {
 </script>
 
 <style scoped>
+.erp-qty-error :deep(.el-input__inner),
+.erp-qty-error :deep(.el-input__wrapper input),
+.erp-qty-error :deep(input) {
+  color: #f56c6c !important;
+  -webkit-text-fill-color: #f56c6c !important;
+}
 .view-switch__item {
   display: inline-flex;
   align-items: center;
