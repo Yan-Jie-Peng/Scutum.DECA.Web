@@ -15,6 +15,9 @@
             <inventory-select v-model="searchData.InventoryId" v-model:keyword="searchData.InventoryCode" :filters="InventoryFilters" :placeholder="$t('UI.产品')"></inventory-select>
           </div>
           <div class="t-search-out1">
+            <el-input v-model="searchData.SipName" :placeholder="$t('UI.SIP名称')" clearable></el-input>
+          </div>
+          <div class="t-search-out1">
             <el-select v-model="searchData.SipType" :placeholder="$t('UI.SIP类型')" clearable filterable style="width:100%">
               <el-option v-for="item in SipTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
@@ -135,6 +138,7 @@ export default {
         QuickKeyword: "",
         InventoryId: "",
         InventoryCode: "",
+        SipName: "",
         SipType: "",
         InspType: "",
         DesignedByName: "",
@@ -432,6 +436,7 @@ export default {
       this.searchData.InventoryId = "";
       this.searchData.InventoryCode = "";
       this.searchData.SipType = "";
+      this.searchData.SipName = "";
       this.searchData.InspType = "";
       this.searchData.DesignedByName = "";
       this.refreshSearch();
@@ -440,6 +445,7 @@ export default {
       this.searchData.InventoryId = "";
       this.searchData.InventoryCode = "";
       this.searchData.SipType = "";
+      this.searchData.SipName = "";
       this.searchData.InspType = "";
       this.searchData.DesignedByName = "";
       this.refreshSearch();
@@ -466,6 +472,13 @@ export default {
         filters.push({
           FieldName: "InventoryCode",
           FieldValues: [this.searchData.InventoryCode],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.SipName) {
+        filters.push({
+          FieldName: "SipName",
+          FieldValues: [this.searchData.SipName],
           Operator: "Contains"
         });
       }

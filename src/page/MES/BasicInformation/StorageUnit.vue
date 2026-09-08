@@ -11,9 +11,7 @@
           <el-tabs
             v-model="activeTabId"
             class="storage-unit-tabs"
-            closable
             @tab-change="handleTabChange"
-            @tab-remove="handleTabRemove"
           >
             <el-tab-pane
               v-for="item in tableData"
@@ -101,7 +99,13 @@
                     <template v-if="!isHeBing">
                       <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol">
                         <div class="cell-item">
-                          <el-input class="cell0" v-model="StorageCellNames[indexRow+'-'+indexCol]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                          <el-input
+                            class="cell0"
+                            :class="{ 'cell-filled': isNameFilled(StorageCellNames[indexRow+'-'+indexCol]) }"
+                            v-model="StorageCellNames[indexRow+'-'+indexCol]"
+                            :placeholder="$t('UI.单元格名称')"
+                            :disabled="DisabledBtn(suffix+'Edit')"
+                          ></el-input>
                         </div>
                       </div>
                     </template>
@@ -112,7 +116,13 @@
                   </div>
                   <template v-if="!isHeBing">
                     <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)">
-                      <el-input class="cell0" v-model="MergeCellNames[item.minY+'-'+item.minX+'-'+item.maxY+'-'+item.maxX]" :placeholder="$t('UI.单元格名称')" :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                      <el-input
+                        class="cell0"
+                        :class="{ 'cell-filled': isNameFilled(MergeCellNames[item.minY+'-'+item.minX+'-'+item.maxY+'-'+item.maxX]) }"
+                        v-model="MergeCellNames[item.minY+'-'+item.minX+'-'+item.maxY+'-'+item.maxX]"
+                        :placeholder="$t('UI.单元格名称')"
+                        :disabled="DisabledBtn(suffix+'Edit')"
+                      ></el-input>
                     </div>
                   </template>
                   <template v-else>
@@ -124,8 +134,23 @@
             </div>
           </div>
 
-          <div class="detail-footer" v-if="!DisabledBtn(suffix+'Edit')">
-            <el-button class="saveBtn" @click="saveEdit" :loading="edit_loading">{{ $t('UI.保存') }}</el-button>
+          <div class="detail-footer" v-if="!DisabledBtn(suffix+'Edit') || !DisabledBtn(suffix+'Delete')">
+            <el-button
+              v-if="!DisabledBtn(suffix+'Edit')"
+              class="resetBtn"
+              @click="resetCellData"
+            >{{ $t('UI.重置') }}</el-button>
+            <el-button
+              v-if="!DisabledBtn(suffix+'Delete')"
+              class="delBtn"
+              @click="handleDeleteCurrent"
+            >{{ $t('UI.删除') }}</el-button>
+            <el-button
+              v-if="!DisabledBtn(suffix+'Edit')"
+              class="saveBtn"
+              @click="saveEdit"
+              :loading="edit_loading"
+            >{{ $t('UI.保存') }}</el-button>
           </div>
         </div>
 
@@ -236,21 +261,19 @@ export default {
       );
     },
     buildStorageCells() {
-      const cells = [];
-      const storageUnitId = this.formData.StorageUnitId ? this.formData.StorageUnitId : 0;
+      const cells = []
+      const storageUnitId = this.formData.StorageUnitId ? this.formData.StorageUnitId : 0
       if (!this.StorageRowCount || !this.StorageColCount) {
-        return { error: this.$t('UI.请填写行数') };
+        return { error: this.$t('UI.请填写行数') }
       }
       for (let k = 0; k < this.MergeCell.length; k++) {
-        const item = this.MergeCell[k];
-        const mergeKey = item.minY + '-' + item.minX + '-' + item.maxY + '-' + item.maxX;
-        const name = this.MergeCellNames[mergeKey];
+        const item = this.MergeCell[k]
+        const mergeKey = item.minY + '-' + item.minX + '-' + item.maxY + '-' + item.maxX
+        const name = (this.MergeCellNames[mergeKey] || '').trim()
         if (!name) {
-          return {
-            error: this.$t('UI.第') + (item.minY + 1) + this.$t('UI.行，第') + (item.minX + 1) + this.$t('UI.列，请填写单元格名称')
-          };
+          continue
         }
-        const objCell = this.findDetailCell(item.minY, item.minX, item.maxY, item.maxX);
+        const objCell = this.findDetailCell(item.minY, item.minX, item.maxY, item.maxX)
         cells.push({
           StorageCellId: objCell ? objCell.StorageCellId : 0,
           StorageUnitId: storageUnitId,
@@ -259,19 +282,17 @@ export default {
           StorageLeftIndex: item.minX,
           StorageBottomIndex: item.maxY,
           StorageRightIndex: item.maxX,
-        });
+        })
       }
       for (let i = 0; i < this.StorageRowCount; i++) {
         for (let j = 0; j < this.StorageColCount; j++) {
-          const covered = this.MergeCell.some(a => a.minX <= j && a.minY <= i && a.maxX >= j && a.maxY >= i);
+          const covered = this.MergeCell.some(a => a.minX <= j && a.minY <= i && a.maxX >= j && a.maxY >= i)
           if (!covered) {
-            const name = this.StorageCellNames[i + '-' + j];
+            const name = (this.StorageCellNames[i + '-' + j] || '').trim()
             if (!name) {
-              return {
-                error: this.$t('UI.第') + (i + 1) + this.$t('UI.行，第') + (j + 1) + this.$t('UI.列，请填写单元格名称')
-              };
+              continue
             }
-            const objCell = this.findDetailCell(i, j, i, j);
+            const objCell = this.findDetailCell(i, j, i, j)
             cells.push({
               StorageCellId: objCell ? objCell.StorageCellId : 0,
               StorageUnitId: storageUnitId,
@@ -280,11 +301,11 @@ export default {
               StorageLeftIndex: j,
               StorageBottomIndex: i,
               StorageRightIndex: j,
-            });
+            })
           }
         }
       }
-      return { cells };
+      return { cells }
     },
     mapFormToDto(formData, cells) {
       return {
@@ -338,38 +359,8 @@ export default {
       });
       this.StorageCellNames = cellNames;
     },
-    getDefaultCellName(row, col) {
-      return this.convertToExcelColumn(col + 1) + (row + 1);
-    },
-    fillDefaultCellNames() {
-      if (!this.StorageRowCount || !this.StorageColCount) {
-        return;
-      }
-      const cellNames = { ...this.StorageCellNames };
-      for (let i = 0; i < this.StorageRowCount; i++) {
-        for (let j = 0; j < this.StorageColCount; j++) {
-          const covered = this.MergeCell.some(a => a.minX <= j && a.minY <= i && a.maxX >= j && a.maxY >= i);
-          if (!covered) {
-            const key = i + '-' + j;
-            if (!cellNames[key]) {
-              cellNames[key] = this.getDefaultCellName(i, j);
-            }
-          }
-        }
-      }
-      this.StorageCellNames = cellNames;
-      const mergeNames = { ...this.MergeCellNames };
-      this.MergeCell.forEach(item => {
-        const key = item.minY + '-' + item.minX + '-' + item.maxY + '-' + item.maxX;
-        if (!mergeNames[key]) {
-          mergeNames[key] = this.getDefaultCellName(item.minY, item.minX);
-        }
-      });
-      this.MergeCellNames = mergeNames;
-    },
     syncGridSize() {
       this.trimGridToSize();
-      this.fillDefaultCellNames();
     },
     getIsChecked(indexCol, indexRow) {
       if (this.currentClickBlockObj.minX == undefined) {
@@ -438,7 +429,6 @@ export default {
       }
       this.currentClickBlock = [];
       this.currentClickBlockObj = {};
-      this.fillDefaultCellNames();
     },
     doReset() {
       this.currentClickBlock = [];
@@ -461,8 +451,19 @@ export default {
       this.isHeBing = false;
       this.getById(name);
     },
-    handleTabRemove(tabName) {
-      if (tabName === NEW_TAB_NAME) {
+    isNameFilled(name) {
+      return !!(name && String(name).trim());
+    },
+    resetCellData() {
+      this.StorageCellNames = {};
+      this.MergeCellNames = {};
+      this.MergeCell = [];
+      this.isHeBing = false;
+      this.currentClickBlock = [];
+      this.currentClickBlockObj = {};
+    },
+    handleDeleteCurrent() {
+      if (this.activeTabId === NEW_TAB_NAME || this.isNewTab) {
         this.isNewTab = false;
         if (this.tableData.length > 0) {
           this.activeTabId = String(this.tableData[0].StorageUnitId);
@@ -473,13 +474,13 @@ export default {
         }
         return;
       }
-      const row = this.tableData.find(a => String(a.StorageUnitId) === tabName);
+      const row = this.tableData.find(a => String(a.StorageUnitId) === this.activeTabId);
       if (!row) {
         return;
       }
-      this.confirmDelete(row, tabName);
+      this.confirmDelete(row);
     },
-    confirmDelete(row, tabName) {
+    confirmDelete(row) {
       const doc = this;
       doc.$confirm(doc.$t("UI.此操作将永久删除该记录，是否继续?"), doc.$t("UI.提示"), {
         confirmButtonText: doc.$t("UI.继续"),
@@ -495,14 +496,9 @@ export default {
             doc.getData();
           } else {
             doc.$message.error(doc.resMessage(res));
-            doc.activeTabId = tabName;
-            doc.handleTabChange(tabName);
           }
         });
-      }).catch(() => {
-        doc.activeTabId = tabName;
-        doc.handleTabChange(tabName);
-      });
+      }).catch(() => { });
     },
     loadNewTab() {
       this.isNewTab = true;
@@ -745,6 +741,8 @@ export default {
   flex-shrink: 0;
   display: flex;
   justify-content: center;
+  align-items: center;
+  gap: 12px;
   margin-top: auto;
   padding: 10px 0 12px;
   border-top: 1px solid #eaeaea;
@@ -763,19 +761,33 @@ export default {
 .pagination {
   flex-shrink: 0;
 }
-.saveBtn {
+.saveBtn,
+.delBtn,
+.resetBtn {
   min-width: 120px;
   width: auto;
   padding: 0 32px;
   height: 30px;
   text-align: center;
   line-height: 30px;
-  background-color: #dc3040;
   border-radius: 15px;
-  color: #fff;
   font-size: 15px;
   cursor: pointer;
+}
+.saveBtn {
+  background-color: #dc3040;
+  color: #fff;
   border: none;
+}
+.delBtn {
+  background-color: #fff;
+  color: #dc3040;
+  border: 1px solid #dc3040;
+}
+.resetBtn {
+  background-color: #fff;
+  color: #606266;
+  border: 1px solid #dcdfe6;
 }
 .row-col-out {
   flex: 1;
@@ -832,6 +844,14 @@ export default {
 :deep(.cell0.el-input) {
   --el-input-border-color: #333;
   height: 100%;
+}
+:deep(.cell0.cell-filled.el-input) {
+  --el-input-border-color: #67c23a;
+  --el-input-hover-border-color: #67c23a;
+  --el-input-focus-border-color: #67c23a;
+}
+:deep(.cell0.cell-filled .el-input__wrapper) {
+  box-shadow: 0 0 0 1px #67c23a inset;
 }
 .choosed-block {
   position: absolute;

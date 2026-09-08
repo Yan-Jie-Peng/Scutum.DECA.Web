@@ -454,6 +454,7 @@ const en = {
     "行数": "Rows",
     "列数": "Cols",
     "存储单元": "Storage unit",
+    "删除单元": "Delete unit",
     "列名称": "Col Name",
     "行名称": "Row Name",
     "单元格名称": "Cell Name",

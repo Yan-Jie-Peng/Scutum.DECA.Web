@@ -235,6 +235,9 @@
               <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
             </el-select>
           </el-form-item>
+          <el-form-item v-if="isFirstArticleMode" :label="$t('UI.工单数量')">
+            <el-input :model-value="addForm.WorkOrderQty" disabled></el-input>
+          </el-form-item>
           <el-form-item :label="$t('UI.样本数量')" prop="Qty">
             <el-input-number v-model="addForm.Qty" :min="1" :controls="false" style="width:100%"></el-input-number>
           </el-form-item>
@@ -416,6 +419,7 @@
               <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
+              <el-form-item v-if="isFirstArticleMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
             </template>
@@ -1276,6 +1280,7 @@ export default {
           // FQC：批次默认在选订单后用 ERP 工单号；其它阶段仍用当日日期
           BatchNo: this.isFqc ? '' : this.$moment().format('YYYYMMDD'),
           Qty: 1,
+          WorkOrderQty: null,
           ErpQty: null,
           FqcQualifiedQty: null,
           FqcUnqualifiedQty: null,
@@ -1595,6 +1600,7 @@ export default {
         this.addForm.SourceId = row.WorkOrderId
         this.addForm.WorkOrderNo = row.WorkOrderNo || ''
         this.addForm.ErpMfgOrderNo = row.MfgOrderNo || ''
+        this.addForm.WorkOrderQty = row.Qty != null ? row.Qty : null
         this.addForm.InventoryId = row.ProductId || row.InventoryId || ''
         this.addForm.InventoryCode = row.ProductCode || row.InventoryCode || ''
         this.addForm.InventoryName = row.ProductName || row.InventoryName || ''
@@ -1606,6 +1612,7 @@ export default {
         this.addForm.SourceId = ''
         this.addForm.WorkOrderNo = ''
         this.addForm.ErpMfgOrderNo = ''
+        this.addForm.WorkOrderQty = null
       }
     },
     onProdCpltOrderChange(row) {
@@ -1878,6 +1885,18 @@ export default {
         data.ErpMfgOrderNo = data.MfgOrderNo || data.SourceOrderNo || data.SourceNo || ''
         data.MfgOrderNo = data.MfgOrderNo || ''
         data.SourceOrderNo = data.SourceOrderNo || data.SourceNo || ''
+        data.WorkOrderQty = data.WorkOrderQty != null ? data.WorkOrderQty : null
+        const fillWorkOrderQty = () => {
+          if (data.WorkOrderQty != null || !data.SourceId || !this.isFirstArticleMode) {
+            return Promise.resolve()
+          }
+          return this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: data.SourceId }).then((woRes) => {
+            if (woRes.status === 200 && woRes.data) {
+              data.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
+            }
+          }).catch(() => {})
+        }
+        fillWorkOrderQty().then(() => {
         if (!data.SipId) {
           this.loadingEdit = false
           this.formData = data
@@ -1901,6 +1920,7 @@ export default {
           this.loadingEdit = false
           this.formData = data
           this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+        })
         })
       }).catch(() => { this.loadingEdit = false })
     },
