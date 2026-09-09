@@ -2648,6 +2648,8 @@ const en = {
     "上下模管理": "Mold change mgmt",
     "维保管理": "Maintenance Management",
     "工具档案": "Tool archive",
+    "模具档案": "Mold archive",
+    "其他工具": "Other tools",
     "工具区位": "Tool storage zone",
     "工具去向": "Tool whereabouts",
     "工具入库": "Tool Stock In",

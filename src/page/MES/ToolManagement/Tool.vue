@@ -1,12 +1,19 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.工具档案')" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
-      <el-tabs v-model="activeName" @tab-click="clickTab" type="card">
+      <SearchToolbar :title="pageTitle" :show-quick="false" :show-query="false" :show-refresh="false"></SearchToolbar>
+      <el-tabs
+        v-model="activeName"
+        @tab-click="clickTab"
+        type="card"
+        :class="{ 'hide-tool-tabs': mode === 'mold' }"
+      >
         <el-tab-pane :label="item.ToolingTypeName" :name="item.ToolingTypeId+''" v-for="item in ToolingTypeList" :key="item.ToolingTypeId">
           <template #label>
             {{ item.ToolingTypeName }}
+            <!-- 类型开关改到「工具类型」页；齿轮保留注释便于回滚
             <span v-show="item.ToolingTypeId+''==activeName" class="scutum-renyuanguanli scutumfont tab-set" @click="showDialogType(item)"></span>
+            -->
           </template>
           <div v-if="tabClicks.indexOf(item.ToolingTypeId+'')>-1">
             <SearchToolbar title="" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
@@ -33,8 +40,8 @@
                 </el-dropdown>
               </template>
             </SearchToolbar>
-            <div class="table-main" :style="{ height: $store.state.maxTableHeight - 56 - 28 + 'px' }">
-              <el-table :height="$store.state.maxTableHeight - 56 - 28" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
+            <div class="table-main" :style="{ height: listTableHeight + 'px' }">
+              <el-table :height="listTableHeight" :data="tableData" border ref="multipleTableMain" header-cell-class-name="table-header" v-loading="loading">
                 <el-table-column
                   v-for="col in columns"
                   :key="col.ColumnCode"
@@ -263,7 +270,7 @@
 <script>
 import dialogImport from "../../../components/common/dialogImport.vue";
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
-import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/tool'
+import { UI_TABLE_CODE as TOOL_UI_TABLE_CODE, DEFAULT_COLUMNS as TOOL_DEFAULT_COLUMNS, MOLD_UI_TABLE_CODE, MOLD_DEFAULT_COLUMNS } from '@/config/uiTable/tool'
 import {
   mergeColumns,
   sortForTable,
@@ -277,10 +284,18 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: 'Tool',
+  props: {
+    /** all | mold | other — 由路由传入；默认 all 兼容原 /Tool */
+    mode: {
+      type: String,
+      default: 'all',
+      validator: (v) => ['all', 'mold', 'other'].includes(v),
+    },
+  },
   data() {
     return {
-      UI_TABLE_CODE,
-      DEFAULT_COLUMNS,
+      UI_TABLE_CODE: this.mode === 'mold' ? MOLD_UI_TABLE_CODE : TOOL_UI_TABLE_CODE,
+      DEFAULT_COLUMNS: this.mode === 'mold' ? MOLD_DEFAULT_COLUMNS : TOOL_DEFAULT_COLUMNS,
       allColumns: [],
       columns: [],
       hasDbConfig: false,
@@ -385,6 +400,16 @@ export default {
   components: { dialogImport, UiColumnSettingDialog },
   created() { },
   computed: {
+    pageTitle() {
+      if (this.mode === 'mold') return this.$t('UI.模具档案')
+      if (this.mode === 'other') return this.$t('UI.其他工具')
+      return this.$t('UI.工具档案')
+    },
+    listTableHeight() {
+      const base = Number(this.$store.state.maxTableHeight) || 500
+      // 模具档案隐藏 Tab，少扣 Tab 栏高度
+      return this.mode === 'mold' ? Math.max(base - 28, 200) : Math.max(base - 56 - 28, 200)
+    },
     isInjectionMoldType() {
       const type = this.ToolingTypeList.find(t => t.ToolingTypeId === this.formData.ToolingTypeId);
       return type && type.ToolingTypeCode === 'InjectionMold';
@@ -392,9 +417,9 @@ export default {
   },
   async mounted() {
     await this.loadColumns();
+    await this.loadInjectionMoldTypeList();
     this.getToolingTypeList();
     this.getStorageZoneList();
-    this.getInjectionMoldTypeList();
   },
   methods: {
     alignToEl,
@@ -404,7 +429,7 @@ export default {
       return formatCellValue(val, col, this.$moment)
     },
     applyColumnConfig(dbCols) {
-      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
+      const defaults = resolveDefaultColumns(this.DEFAULT_COLUMNS, this.$t.bind(this))
       this.allColumns = mergeColumns(defaults, dbCols || [])
       this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
     },
@@ -412,9 +437,9 @@ export default {
       this.applyColumnConfig([])
       this.hasDbConfig = false
       try {
-        const res = await getUiTableColumns(UI_TABLE_CODE)
+        const res = await getUiTableColumns(this.UI_TABLE_CODE)
         if (res && res.status === 200) {
-          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
+          const { columns, canReset } = parseUiSettingResponse(res, this.UI_TABLE_CODE)
           this.hasDbConfig = canReset
           this.applyColumnConfig(columns)
         }
@@ -431,8 +456,35 @@ export default {
       }
       await this.loadColumns()
     },
-    getInjectionMoldTypeList() {
-      this.$http.post("/api/ToolingMgmt/GetInjectionMoldTypeList").then(res => {
+    formatCavityQty(val, byProduct) {
+      if (byProduct || val === -1 || val === '-1') return '-'
+      if (val === null || val === undefined || val === '') return ''
+      return val
+    },
+    flattenToolingRow(row) {
+      if (!row) return row
+      const mold = row.InjectionMold || {}
+      const byProduct = !!mold.IsCavityMgtByProduct
+      return {
+        ...row,
+        Depth: mold.Depth,
+        Width: mold.Width,
+        Height: mold.Height,
+        Weight: mold.Weight,
+        InjectionMoldType: mold.InjectionMoldType,
+        InjectionMoldTypeName: this.getInjectionMoldTypeName(mold.InjectionMoldType),
+        IsCavityMgtByProduct: byProduct,
+        IsCavityMgtByProductText: byProduct ? this.$t('UI.是') : this.$t('UI.否'),
+        StandardWorkTimes: mold.StandardWorkTimes,
+        CurrentWorkTimes: mold.CurrentWorkTimes,
+        CavityQty: mold.CavityQty,
+        UsefulCavityQty: mold.UsefulCavityQty,
+        CavityQtyDisplay: this.formatCavityQty(mold.CavityQty, byProduct),
+        UsefulCavityQtyDisplay: this.formatCavityQty(mold.UsefulCavityQty, byProduct),
+      }
+    },
+    loadInjectionMoldTypeList() {
+      return this.$http.post("/api/ToolingMgmt/GetInjectionMoldTypeList").then(res => {
         if (res.status == 200) {
           let result = res.data;
           if (typeof result === 'string') {
@@ -440,7 +492,10 @@ export default {
           }
           this.InjectionMoldTypeList = Array.isArray(result) ? result : [];
         }
-      });
+      }).catch(() => {});
+    },
+    getInjectionMoldTypeList() {
+      this.loadInjectionMoldTypeList();
     },
     getInjectionMoldTypeName(value) {
       const item = this.InjectionMoldTypeList.find(a => a.EnumValue == value);
@@ -650,7 +705,14 @@ export default {
       sortFilter.filterConditions = filters
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          doc.ToolingTypeList = res.data.Collection;
+          const all = res.data.Collection || [];
+          if (doc.mode === 'mold') {
+            doc.ToolingTypeList = all.filter(t => t.ToolingTypeCode === 'InjectionMold');
+          } else if (doc.mode === 'other') {
+            doc.ToolingTypeList = all.filter(t => t.ToolingTypeCode !== 'InjectionMold');
+          } else {
+            doc.ToolingTypeList = all;
+          }
           if (doc.ToolingTypeList.length > 0) {
             doc.activeName = doc.ToolingTypeList[0].ToolingTypeId + ""
             this.clickTab()
@@ -862,7 +924,10 @@ export default {
           if (res.status == 200) {
             let result = res.data;
             this.TotalCount = result.TotalCount;
-            this.tableData = result.Collection;
+            const list = result.Collection || [];
+            this.tableData = this.mode === 'mold'
+              ? list.map((row) => this.flattenToolingRow(row))
+              : list;
           } else {
             let str = this.resMessage(res);
             this.$message.error(str);
@@ -1098,5 +1163,8 @@ export default {
   white-space: nowrap;
   text-align: center;
   padding-left: 2px;
+}
+.hide-tool-tabs :deep(.el-tabs__header) {
+  display: none;
 }
 </style>

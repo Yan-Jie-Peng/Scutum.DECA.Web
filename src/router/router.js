@@ -339,6 +339,21 @@ const routes = [
       meta: { title: 'UI.工具档案' },
     },
     {
+      path: '/MoldTool',
+      component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/MoldTool.vue'),
+      meta: { title: 'UI.模具档案' },
+    },
+    {
+      path: '/OtherTool',
+      component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/OtherTool.vue'),
+      meta: { title: 'UI.其他工具' },
+    },
+    {
+      path: '/ToolingType',
+      component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingType.vue'),
+      meta: { title: 'UI.工具类型' },
+    },
+    {
       path: '/ToolingStockInRecord',
       component: () => import(/* webpackChunkName: "ToolManagement" */ '../page/MES/ToolManagement/ToolingStockInRecord.vue'),
       meta: { title: 'UI.工具入库' },

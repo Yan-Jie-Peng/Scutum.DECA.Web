@@ -29,10 +29,10 @@
           <div class="t-search-out1">
             <el-input v-model="searchData.InspOrderNo" :placeholder="$t('UI.单据号')" clearable />
           </div>
-          <div v-if="isFirstArticleMode || isFqc" class="t-search-out1">
+          <div v-if="isIpqcWorkOrderMode || isFqc" class="t-search-out1">
             <el-input v-model="searchData.MfgOrderNo" :placeholder="$t('UI.订单号')" clearable />
           </div>
-          <div v-if="isFirstArticleMode || isFqc" class="t-search-out1">
+          <div v-if="isIpqcWorkOrderMode || isFqc" class="t-search-out1">
             <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.批次')" clearable />
           </div>
           <div class="t-search-out1">
@@ -84,15 +84,15 @@
               </template>
             </el-table-column>
             <el-table-column v-if="showSourceField" prop="SourceOrderNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
-            <el-table-column v-if="isFirstArticleMode || isFqc" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
-            <el-table-column v-if="isFirstArticleMode || isFqc" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isIpqcWorkOrderMode || isFqc" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isIpqcWorkOrderMode || isFqc" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.批次')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="Qty" :label="$t('UI.数量')" width="100"></el-table-column>
             <el-table-column prop="QualifiedQty" :label="$t('UI.合格数量')" width="100"></el-table-column>
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
-            <el-table-column v-if="isFirstArticleMode" :label="$t('UI.SIP版本')" width="100" align="center" header-align="center">
+            <el-table-column v-if="isIpqcWorkOrderMode" :label="$t('UI.SIP版本')" width="100" align="center" header-align="center">
               <template #default="{ row }">
                 <span v-if="isSipReleased(row)">{{ row.SipVersion || '-' }}</span>
                 <span v-else-if="hasSip(row)" class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.发布') }}</span>
@@ -235,7 +235,7 @@
               <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
             </el-select>
           </el-form-item>
-          <el-form-item v-if="isFirstArticleMode" :label="$t('UI.工单数量')">
+          <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')">
             <el-input :model-value="addForm.WorkOrderQty" disabled></el-input>
           </el-form-item>
           <el-form-item :label="$t('UI.样本数量')" prop="Qty">
@@ -419,7 +419,7 @@
               <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
-              <el-form-item v-if="isFirstArticleMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
+              <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
             </template>
@@ -721,11 +721,13 @@ export default {
     },
     /** 后台已改为首件检专用查询接口 */
     isFirstArticleMode() { return this.fixedInspType === 1000 },
-    /** 巡检列表接口后台尚未提供，暂不查询 */
+    /** 巡检：与首件检同一套工单检验逻辑 */
     isPatrolMode() { return this.fixedInspType === 1100 },
+    /** 首件检 / 巡检（均选工单、同一套列表与检验流程） */
+    isIpqcWorkOrderMode() { return this.isFirstArticleMode || this.isPatrolMode },
     InspOrderResultOptions() {
       const list = (this.InspOrderResultList || []).filter((x) => Number(x.EnumValue) !== 0)
-      if (this.isFirstArticleMode) {
+      if (this.isIpqcWorkOrderMode) {
         return list.filter((x) => Number(x.EnumValue) === 1 || Number(x.EnumValue) === -1)
       }
       return list
@@ -753,7 +755,7 @@ export default {
     },
     /** 首件检/FQC 且存在区域 Tab 时，工单/订单选择区域与 Tab 保持一致 */
     lockWorkOrderArea() {
-      return (this.isFirstArticleMode || this.isFqc) && !!this.activeAreaTab
+      return (this.isIpqcWorkOrderMode || this.isFqc) && !!this.activeAreaTab
     },
     detailPersonnelFields() {
       const status = Number(this.formData.InspOrderStatus)
@@ -953,12 +955,12 @@ export default {
     await this.loadInspOrderStatusList()
     this.loadInspOrderResultList()
     this.getData()
-    if (this.isFirstArticleMode) {
+    if (this.isIpqcWorkOrderMode) {
       bus.$on('refreshSip', this.onSipChangedFromSipPage)
     }
   },
   beforeUnmount() {
-    if (this.isFirstArticleMode) {
+    if (this.isIpqcWorkOrderMode) {
       bus.$off('refreshSip', this.onSipChangedFromSipPage)
     }
   },
@@ -1020,7 +1022,7 @@ export default {
       return this.hasSip(row) && Number(row.SipStatus) === SIP_STATUS_RELEASE
     },
     getInspRowClassName({ row }) {
-      if (!this.isFirstArticleMode) return ''
+      if (!this.isIpqcWorkOrderMode) return ''
       if (!this.hasSip(row)) return 'row-sip-missing'
       if (!this.isSipReleased(row)) return 'row-sip-unpublished'
       return ''
@@ -1028,14 +1030,14 @@ export default {
     onSipVersionAction(row) {
       if (!row) return
       if (!this.hasSip(row)) {
-        this.createSipFromFirstArticle(row)
+        this.createSipFromIpqcOrder(row)
         return
       }
       if (!this.isSipReleased(row)) {
-        this.releaseSipFromFirstArticle(row)
+        this.releaseSipFromIpqcOrder(row)
       }
     },
-    createSipFromFirstArticle(row) {
+    createSipFromIpqcOrder(row) {
       if (this.DisabledBtn('QCM.Sip.Add')) {
         this.$message.warning(this.$t('UI.尚未开通创建SIP权限'))
         return
@@ -1048,11 +1050,11 @@ export default {
           inventoryCode: row.InventoryCode || '',
           inventoryName: row.InventoryName || '',
           sipType: STAGE_IPQC,
-          inspType: 1000
+          inspType: this.fixedInspType != null ? this.fixedInspType : 1000
         }
       })
     },
-    releaseSipFromFirstArticle(row) {
+    releaseSipFromIpqcOrder(row) {
       if (this.DisabledBtn('QCM.Sip.Audit')) {
         this.$message.warning(this.$t('UI.尚未开通发布SIP权限'))
         return
@@ -1093,7 +1095,7 @@ export default {
     updateStatusCountMap(groups, statuses) {
       const map = {}
         ; (statuses || []).forEach((status, idx) => {
-          map[String(status)] = this.normalizeFirstArticleList(groups[idx] || []).length
+          map[String(status)] = this.normalizeIpqcWorkOrderList(groups[idx] || []).length
         })
       this.statusCountMap = map
     },
@@ -1859,7 +1861,7 @@ export default {
         })
         return
       }
-      this.loadFirstArticleEditById(id, canEdit, mode)
+      this.loadIpqcWorkOrderEditById(id, canEdit, mode)
     },
     loadFqcEditById(id, canEdit, mode) {
       this.$http.get('/api/QualityMgmt/GetFinalInspOrderById', { id }).then((res) => {
@@ -1872,8 +1874,8 @@ export default {
         this.loadingEdit = false
       }).catch(() => { this.loadingEdit = false })
     },
-    loadFirstArticleEditById(id, canEdit, mode) {
-      this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id }).then((res) => {
+    loadIpqcWorkOrderEditById(id, canEdit, mode) {
+      this.$http.get(this.ipqcWorkOrderDetailApi(), { id }).then((res) => {
         if (res.status !== 200) {
           this.loadingEdit = false
           this.$message.error(this.resMessage(res))
@@ -1885,9 +1887,10 @@ export default {
         data.ErpMfgOrderNo = data.MfgOrderNo || data.SourceOrderNo || data.SourceNo || ''
         data.MfgOrderNo = data.MfgOrderNo || ''
         data.SourceOrderNo = data.SourceOrderNo || data.SourceNo || ''
-        data.WorkOrderQty = data.WorkOrderQty != null ? data.WorkOrderQty : null
+        data.WorkOrderQty = data.WorkOrderQty != null && data.WorkOrderQty !== '' ? data.WorkOrderQty : null
         const fillWorkOrderQty = () => {
-          if (data.WorkOrderQty != null || !data.SourceId || !this.isFirstArticleMode) {
+          // 后端 decimal 默认 0，不能当作已有工单数量；有 SourceId 时一律再查工单
+          if (!this.isIpqcWorkOrderMode || !data.SourceId) {
             return Promise.resolve()
           }
           return this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: data.SourceId }).then((woRes) => {
@@ -2308,52 +2311,30 @@ export default {
       this.refreshSearch()
     },
     getData() {
-      if (this.isFirstArticleMode) {
-        this.getFirstArticleData()
+      if (this.isIpqcWorkOrderMode) {
+        this.getIpqcWorkOrderData()
         return
       }
       if (this.isFqc) {
         this.getFinalInspOrderData()
         return
       }
-      // 巡检：后台暂无列表接口，先注释查询避免报错
-      if (this.isPatrolMode) {
-        this.tableData = []
-        this.TotalCount = 0
-        return
-      }
-      // const sortFilter = {
-      //   sortConditions: [{ FieldName: 'CreatedAt', Operator: 'DESC' }],
-      //   pageCondition: { PageIndex: this.searchData.PageIndex, PageSize: this.searchData.PageSize }
-      // }
-      // const filters = [
-      //   { FieldName: 'ControlPlanStage', FieldValues: [Number(this.controlPlanStage)], Operator: 'Equals' }
-      // ]
-      // if (this.fixedInspType != null) {
-      //   filters.push({ FieldName: 'InspType', FieldValues: [this.fixedInspType], Operator: 'Equals' })
-      // }
-      // if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') return
-      // if (this.searchData.InventoryId) filters.push({ FieldName: 'InventoryId', FieldValues: [this.searchData.InventoryId], Operator: 'Equals' })
-      // else if (this.searchData.InventoryCode) filters.push({ FieldName: 'InventoryCode', FieldValues: [this.searchData.InventoryCode], Operator: 'Contains' })
-      // if (this.searchData.InspOrderNo) filters.push({ FieldName: 'InspOrderNo', FieldValues: [this.searchData.InspOrderNo], Operator: 'Contains' })
-      // if (this.searchData.DataRange && this.searchData.DataRange.length === 2) {
-      //   filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[0]], Operator: 'GreaterThanOrEqual' })
-      //   filters.push({ FieldName: 'InspOrderDate', FieldValues: [this.searchData.DataRange[1]], Operator: 'LessThanOrEqual' })
-      // }
-      // if (this.CheckListList.length > 0) filters.push({ FieldName: 'InspOrderStatus', FieldValues: this.CheckListList, Operator: 'Or' })
-      // sortFilter.filterConditions = filters
-      // this.loading = true
-      // this.$http.post('/api/QualityMgmt/GetInspOrderList', JSON.stringify(sortFilter)).then((res) => {
-      //   this.loading = false
-      //   if (res.status === 200) {
-      //     this.TotalCount = res.data.TotalCount
-      //     this.tableData = res.data.Collection || []
-      //   } else this.$message.error(this.resMessage(res))
-      // }).catch(() => { this.loading = false })
       this.tableData = []
       this.TotalCount = 0
     },
-    buildFirstArticleQueryParams(orderStatus) {
+    /** 首件检 / 巡检详情接口 */
+    ipqcWorkOrderDetailApi() {
+      return this.isPatrolMode
+        ? '/api/QualityMgmt/GetPatrolInspOrderById'
+        : '/api/QualityMgmt/GetFirstArticleInspOrderById'
+    },
+    /** 首件检 / 巡检列表接口 */
+    ipqcWorkOrderListApi() {
+      return this.isPatrolMode
+        ? '/api/QualityMgmt/GetPatrolInspOrderList'
+        : '/api/QualityMgmt/GetFirstArticleInspOrderList'
+    },
+    buildIpqcWorkOrderQueryParams(orderStatus) {
       const params = {
         startDate: this.searchData.DataRange[0],
         endDate: this.searchData.DataRange[1],
@@ -2366,17 +2347,14 @@ export default {
       if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
       return params
     },
-    buildFirstArticleQueryString(params) {
+    buildIpqcWorkOrderQueryString(params) {
       return Object.keys(params)
         .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
         .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
         .join('&')
     },
-    normalizeFirstArticleList(list) {
+    normalizeIpqcWorkOrderList(list) {
       let normalized = (list || []).slice().sort((a, b) => {
-        // const sa = Number(a.InspOrderStatus) || 0
-        // const sb = Number(b.InspOrderStatus) || 0
-        // if (sa !== sb) return sa - sb
         const ta = a.GeneratedAt ? new Date(a.GeneratedAt).getTime() : 0
         const tb = b.GeneratedAt ? new Date(b.GeneratedAt).getTime() : 0
         if (ta !== tb) return tb - ta
@@ -2388,16 +2366,16 @@ export default {
       }
       return normalized
     },
-    fetchFirstArticleList(orderStatus) {
-      const qs = this.buildFirstArticleQueryString(this.buildFirstArticleQueryParams(orderStatus))
-      return this.$http.post(`/api/QualityMgmt/GetFirstArticleInspOrderList?${qs}`, '{}').then((res) => {
+    fetchIpqcWorkOrderList(orderStatus) {
+      const qs = this.buildIpqcWorkOrderQueryString(this.buildIpqcWorkOrderQueryParams(orderStatus))
+      return this.$http.post(`${this.ipqcWorkOrderListApi()}?${qs}`, '{}').then((res) => {
         if (res.status === 200) {
           return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
         }
         return Promise.reject(res)
       })
     },
-    getFirstArticleData() {
+    getIpqcWorkOrderData() {
       if (!this.CheckListList.length) {
         this.tableData = []
         this.TotalCount = 0
@@ -2420,7 +2398,7 @@ export default {
         this.statusCountMap = {}
         return
       }
-      Promise.all(statuses.map((status) => this.fetchFirstArticleList(status)))
+      Promise.all(statuses.map((status) => this.fetchIpqcWorkOrderList(status)))
         .then((groups) => {
           this.updateStatusCountMap(groups, statuses)
           const merged = []
@@ -2434,7 +2412,7 @@ export default {
             if (id != null) seen.add(id)
             merged.push(row)
           })
-          const list = this.normalizeFirstArticleList(merged)
+          const list = this.normalizeIpqcWorkOrderList(merged)
           this.TotalCount = list.length
           this.tableData = list
         })
@@ -2444,13 +2422,13 @@ export default {
         .finally(() => { this.loading = false })
     },
     buildFinalInspQueryParams(orderStatus) {
-      return this.buildFirstArticleQueryParams(orderStatus)
+      return this.buildIpqcWorkOrderQueryParams(orderStatus)
     },
     finalizeFinalInspList(list) {
-      return this.normalizeFirstArticleList(list)
+      return this.normalizeIpqcWorkOrderList(list)
     },
     fetchFinalInspList(orderStatus) {
-      const qs = this.buildFirstArticleQueryString(this.buildFinalInspQueryParams(orderStatus))
+      const qs = this.buildIpqcWorkOrderQueryString(this.buildFinalInspQueryParams(orderStatus))
       return this.$http.post(`/api/QualityMgmt/GetFinalInspOrderList?${qs}`, '{}').then((res) => {
         if (res.status === 200) {
           return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
@@ -2515,7 +2493,7 @@ export default {
       this.selectedItemIds = []
       this.batchQty = 1
       this.loading = true
-      this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id: row.InspOrderId }).then((res) => {
+      this.$http.get(this.ipqcWorkOrderDetailApi(), { id: row.InspOrderId }).then((res) => {
         this.loading = false
         if (res.status !== 200) {
           this.$message.error(this.resMessage(res))
@@ -2531,6 +2509,7 @@ export default {
             SourceId: data.SourceId || '',
             WorkOrderNo: data.SourceOrderNo || data.WorkOrderNo || '',
             ErpMfgOrderNo: data.MfgOrderNo || '',
+            WorkOrderQty: data.WorkOrderQty != null && Number(data.WorkOrderQty) !== 0 ? data.WorkOrderQty : null,
             InventoryId: data.InventoryId || '',
             InventoryCode: data.InventoryCode || '',
             InventoryName: data.InventoryName || '',
@@ -2546,6 +2525,13 @@ export default {
           this.$refs.workOrderSelect && this.$refs.workOrderSelect.resetSearch()
           if (this.addForm.InventoryId) this.getSipList()
           if (this.addForm.SipId) this.onSipChange(this.addForm.SipId)
+          if (this.isIpqcWorkOrderMode && this.addForm.SourceId && (this.addForm.WorkOrderQty == null || Number(this.addForm.WorkOrderQty) === 0)) {
+            this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: this.addForm.SourceId }).then((woRes) => {
+              if (woRes.status === 200 && woRes.data) {
+                this.addForm.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
+              }
+            }).catch(() => {})
+          }
         })
       }).catch(() => { this.loading = false })
     },

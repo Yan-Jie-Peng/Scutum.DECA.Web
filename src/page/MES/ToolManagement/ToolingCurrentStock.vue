@@ -1,11 +1,16 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.工具去向')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
+      <SearchToolbar :title="$t('UI.工具现存量')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div class="t-search-out1">
+            <el-select v-model="searchData.AreaId" :placeholder="$t('UI.区域')" clearable filterable @change="changeArea">
+              <el-option v-for="item in AreaList" :key="item.AreaId" :label="item.AreaName" :value="item.AreaId" />
+            </el-select>
+          </div>
+          <div class="t-search-out1">
             <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable @change="changeSStorageZone">
-              <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
+              <el-option v-for="item in filteredStorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
             </el-select>
           </div>
           <div class="t-search-out1">
@@ -81,18 +86,19 @@ export default {
       columns: [],
       hasDbConfig: false,
       suffix: 'TLM.ToolingCurrentStock.',
-      activeName: "first",
-      canEdit: false, //是否可编辑
+      activeName: 'first',
+      canEdit: false,
       loading: false,
-      edit_loading: false, //防止重复提交
+      edit_loading: false,
       dialogName: this.$t('UI.现存量'),
-      importVisible: false, //数据导入
+      importVisible: false,
       searchData: {
-        QuickKeyword: "",
-        StorageZoneId: "",
-        StorageUnitId: "",
-        StorageCellId: "",
-        ToolingId: "",
+        QuickKeyword: '',
+        AreaId: '',
+        StorageZoneId: '',
+        StorageUnitId: '',
+        StorageCellId: '',
+        ToolingId: '',
         PageIndex: 1,
         PageSize: 20,
       },
@@ -105,17 +111,25 @@ export default {
       dialogMOVisible: false,
       moLoading: false,
       ToolingList: [],
+      filters: [],
+      AreaList: [],
       StorageZoneList: [],
       SStorageUnitList: [],
       SStorageCellList: [],
     }
   },
   created() { },
-  computed: {},
+  computed: {
+    filteredStorageZoneList() {
+      if (!this.searchData.AreaId) return this.StorageZoneList
+      return this.StorageZoneList.filter((z) => z.AreaId == this.searchData.AreaId)
+    },
+  },
   watch: {
   },
   async mounted() {
     await this.loadColumns()
+    this.getAreaList()
     this.getData()
     this.getToolingList()
     this.getStorageZoneList()
@@ -155,9 +169,25 @@ export default {
       }
       await this.loadColumns()
     },
+    getAreaList() {
+      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) {
+          this.AreaList = (res.data && res.data.Collection) || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
+    changeArea() {
+      this.searchData.StorageZoneId = ''
+      this.searchData.StorageUnitId = ''
+      this.searchData.StorageCellId = ''
+      this.SStorageUnitList = []
+      this.SStorageCellList = []
+    },
     changeSStorageZone() {
-      this.searchData.StorageUnitId = ""
-      this.searchData.StorageCellId = ""
+      this.searchData.StorageUnitId = ''
+      this.searchData.StorageCellId = ''
       this.SStorageCellList = []
       if (this.searchData.StorageZoneId) {
         this.getStorageUnitList(this.searchData.StorageZoneId).then(res => {
@@ -168,7 +198,7 @@ export default {
       }
     },
     changeSStorageUnit() {
-      this.searchData.StorageCellId = ""
+      this.searchData.StorageCellId = ''
       this.SStorageCellList = []
       let arr = this.SStorageUnitList.filter(a => { return a.StorageUnitId == this.searchData.StorageUnitId })
       if (arr.length > 0) {
@@ -177,10 +207,10 @@ export default {
     },
     getStorageUnitList(StorageZoneId) {
       var doc = this;
-      var url = "/api/FactoryModel/GetStorageUnitList";
+      var url = '/api/FactoryModel/GetStorageUnitList';
       var sortFilter = {};
       var filters = [];
-      filters.push({ FieldName: "StorageZoneId", FieldValues: [StorageZoneId], Operator: "Equals" })
+      filters.push({ FieldName: 'StorageZoneId', FieldValues: [StorageZoneId], Operator: 'Equals' })
       sortFilter.filterConditions = filters;
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
@@ -196,7 +226,7 @@ export default {
     },
     getStorageZoneList() {
       var doc = this;
-      var url = "/api/FactoryModel/GetStorageZoneList";
+      var url = '/api/FactoryModel/GetStorageZoneList';
       var sortFilter = {};
       var filters = [];
       sortFilter.filterConditions = filters;
@@ -211,7 +241,7 @@ export default {
     },
     getToolingList() {
       var doc = this;
-      var url = "/api/ToolingMgmt/GetToolingList";
+      var url = '/api/ToolingMgmt/GetToolingList';
       var sortFilter = {};
       var filters = [];
       sortFilter.filterConditions = filters;
@@ -224,94 +254,109 @@ export default {
         }
       });
     },
-    //修改列表的查询时间
     changeDate() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
-    //搜索
     refreshSearch() {
       this.searchData.PageIndex = 1;
       this.getData();
     },
     handleFilterApply() {
-      this.searchData.QuickKeyword = "";
+      this.searchData.QuickKeyword = '';
       this.refreshSearch();
     },
     handleQuickBlurSearch() {
-      this.searchData.StorageZoneId = "";
-      this.searchData.StorageUnitId = "";
-      this.searchData.StorageCellId = "";
-      this.searchData.ToolingId = "";
+      this.searchData.AreaId = '';
+      this.searchData.StorageZoneId = '';
+      this.searchData.StorageUnitId = '';
+      this.searchData.StorageCellId = '';
+      this.searchData.ToolingId = '';
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
       this.refreshSearch();
     },
     resetSearch() {
-      this.searchData.StorageZoneId = "";
-      this.searchData.StorageUnitId = "";
-      this.searchData.StorageCellId = "";
-      this.searchData.ToolingId = "";
+      this.searchData.AreaId = '';
+      this.searchData.StorageZoneId = '';
+      this.searchData.StorageUnitId = '';
+      this.searchData.StorageCellId = '';
+      this.searchData.ToolingId = '';
       this.SStorageUnitList = [];
       this.SStorageCellList = [];
       this.refreshSearch();
     },
-    //查询所有状态下的列表数据
+    handleSizeChange(val) {
+      this.searchData.PageSize = val
+      this.searchData.PageIndex = 1
+      this.getData()
+    },
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val
+      this.getData()
+    },
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "ToolingCurrentStockId", Operator: "ASC" }],
+        sortConditions: [{ FieldName: 'ToolingCurrentStockId', Operator: 'ASC' }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
       };
       var filters = [];
-      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') {
       } else {
+        if (this.searchData.AreaId && this.searchData.AreaId != '') {
+          filters.push({
+            FieldName: 'AreaId',
+            FieldValues: [this.searchData.AreaId],
+            Operator: 'Equals'
+          });
+        }
         if (
           this.searchData.StorageZoneId &&
-          this.searchData.StorageZoneId != ""
+          this.searchData.StorageZoneId != ''
         ) {
           filters.push({
-            FieldName: "StorageZoneId",
+            FieldName: 'StorageZoneId',
             FieldValues: [this.searchData.StorageZoneId],
-            Operator: "Equals"
+            Operator: 'Equals'
           });
         }
         if (
           this.searchData.StorageUnitId &&
-          this.searchData.StorageUnitId != ""
+          this.searchData.StorageUnitId != ''
         ) {
           filters.push({
-            FieldName: "StorageUnitId",
+            FieldName: 'StorageUnitId',
             FieldValues: [this.searchData.StorageUnitId],
-            Operator: "Equals"
+            Operator: 'Equals'
           });
         }
         if (
           this.searchData.StorageCellId &&
-          this.searchData.StorageCellId != ""
+          this.searchData.StorageCellId != ''
         ) {
           filters.push({
-            FieldName: "StorageCellId",
+            FieldName: 'StorageCellId',
             FieldValues: [this.searchData.StorageCellId],
-            Operator: "Equals"
+            Operator: 'Equals'
           });
         }
         if (
           this.searchData.ToolingId &&
-          this.searchData.ToolingId != ""
+          this.searchData.ToolingId != ''
         ) {
           filters.push({
-            FieldName: "ToolingId",
+            FieldName: 'ToolingId',
             FieldValues: [this.searchData.ToolingId],
-            Operator: "Equals"
+            Operator: 'Equals'
           });
         }
         sortFilter.filterConditions = filters;
         this.loading = true;
         this.$http
-          .post("/api/ToolingMgmt/GetToolingCurrentStock", JSON.stringify(sortFilter))
+          .post('/api/ToolingMgmt/GetToolingCurrentStock', JSON.stringify(sortFilter))
           .then(res => {
             this.loading = false;
             if (res.status == 200) {
