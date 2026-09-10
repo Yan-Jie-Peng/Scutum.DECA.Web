@@ -22,6 +22,7 @@
                   </template>
                 </el-table-column>
                 <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" />
+                <el-table-column prop="BatchNo" :label="$t('UI.批次')" width="120" show-overflow-tooltip />
                 <el-table-column prop="StorageZoneName" :label="$t('UI.仓库')" width="140" show-overflow-tooltip />
                 <el-table-column prop="StorageCellName" :label="$t('UI.货位')" width="120" show-overflow-tooltip />
                 <el-table-column prop="CreatedByName" :label="$t('UI.创建人')" width="100" show-overflow-tooltip />
