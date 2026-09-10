@@ -1547,6 +1547,7 @@ export default {
             OrderNo: orderNo,
             OrderDate: this.addForm.InspOrderDate || this.$moment().format('YYYY-MM-DD'),
             Qty: qualified,
+            BatchNo: this.addForm.BatchNo || '',
             Memo: '',
             CreatedBy: this.$store.state.UserId,
             CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss')

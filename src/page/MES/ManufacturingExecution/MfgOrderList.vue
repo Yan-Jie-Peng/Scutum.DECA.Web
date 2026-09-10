@@ -155,6 +155,9 @@
         <el-form-item :label="$t('UI.产品编码')"><el-input :model-value="currentProdCpltOrder.ProductCode" disabled></el-input></el-form-item>
         <el-form-item :label="$t('UI.产品名称')"><el-input :model-value="currentProdCpltOrder.ProductName" disabled></el-input></el-form-item>
         <el-form-item :label="$t('UI.数量')"><el-input :model-value="currentProdCpltOrder.Qty" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.批次')" prop="BatchNo">
+          <el-input v-model="storageFormData.BatchNo" maxlength="50" clearable :placeholder="$t('UI.输入文本')"></el-input>
+        </el-form-item>
         <el-form-item :label="$t('UI.仓库')" prop="StorageZoneId">
           <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择仓库')" style="width:100%" @change="onStorageZoneChange">
             <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="formatStorageZoneLabel(item)"></el-option>
@@ -176,6 +179,25 @@
         <el-button class="dialog-footer-cancel" @click="checkInVisible = false">{{ $t('UI.取消') }}</el-button>
       </template>
     </el-dialog>
+    <ProdCpltOrderPrintDialog
+      v-model="printVisible"
+      :prod-cplt-order-id="printOrderId"
+      :order-row="printOrderRow"
+    />
+    <el-dialog
+      class="dialog-mini"
+      :title="$t('UI.提示')"
+      v-model="checkSuccessVisible"
+      :close-on-click-modal="false"
+      width="480px"
+    >
+      <div>{{ $t('UI.审核入库成功') }}【{{ checkSuccessErpNo || '' }}】</div>
+      <template #footer>
+        <el-button @click="copyCheckSuccessErpNo">{{ $t('UI.复制ERP入库单号') }}</el-button>
+        <el-button type="info" class="dialog-footer-sure" @click="confirmCheckSuccessPrint">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="checkSuccessVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -189,9 +211,11 @@ import {
   widthToMinPx,
   formatCellValue,
 } from '@/utils/uiColumn'
+import ProdCpltOrderPrintDialog from '@/components/common/ProdCpltOrderPrintDialog.vue'
 
 export default {
   name: '',
+  components: { ProdCpltOrderPrintDialog },
   data() {
     return {
       suffix: 'APS.MfgOrder.',
@@ -219,6 +243,7 @@ export default {
       checkInVisible: false,
       checkIn_loading: false,
       storageFormData: {
+        BatchNo: '',
         StorageZoneId: null,
         StorageUnitId: null,
         StorageCellId: null,
@@ -231,6 +256,12 @@ export default {
       StorageCellList: [],
       currentProdCpltOrder: {},
       currentStorageMfgOrderId: null,
+      printVisible: false,
+      printOrderId: 0,
+      printOrderRow: null,
+      checkSuccessVisible: false,
+      checkSuccessErpNo: '',
+      checkSuccessPrintRow: null,
     }
   },
   props: {
@@ -277,7 +308,6 @@ export default {
   },
   watch: {
   },
-  components: {},
   methods: {
     alignToEl,
     freezeToEl,
@@ -689,6 +719,7 @@ export default {
           const defaultZoneId = latestZoneId || data.StorageZoneId || null
           const defaultCellId = latestZoneId ? latestCellId : (data.StorageCellId || null)
           this.storageFormData = {
+            BatchNo: data.BatchNo || '',
             StorageZoneId: defaultZoneId,
             StorageUnitId: null,
             StorageCellId: defaultCellId,
@@ -722,6 +753,7 @@ export default {
           }
           const payload = {
             ...this.currentProdCpltOrder,
+            BatchNo: this.storageFormData.BatchNo || '',
             StorageZoneId: this.storageFormData.StorageZoneId,
             StorageCellId: this.storageFormData.StorageCellId || null,
           }
@@ -731,15 +763,21 @@ export default {
               this.$message.error(this.resMessage(res))
               return
             }
-            this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
-              id: this.currentProdCpltOrder.ProdCpltOrderId,
-              userId: this.$store.state.UserId,
-            }).then((checkRes) => {
+            this.$http.post(
+              `/api/OrderMgmt/CheckProdCpltOrder?userId=${this.$store.state.UserId}`,
+              JSON.stringify([this.currentProdCpltOrder.ProdCpltOrderId])
+            ).then((checkRes) => {
               this.checkIn_loading = false
               if (checkRes.status == 200) {
-                this.$message.success(this.$t('UI.审核成功'))
+                const erpNo = typeof checkRes.data === 'string' ? checkRes.data : (checkRes.data || '')
                 this.checkInVisible = false
                 this.afterProdCpltChanged()
+                this.checkSuccessErpNo = erpNo
+                this.checkSuccessPrintRow = {
+                  ...this.currentProdCpltOrder,
+                  ErpStockInOrderNo: erpNo,
+                }
+                this.checkSuccessVisible = true
               } else {
                 this.$message.error(this.resMessage(checkRes))
               }
@@ -747,6 +785,40 @@ export default {
           }).catch(() => { this.checkIn_loading = false })
         }).catch(() => { this.checkIn_loading = false })
       })
+    },
+    copyCheckSuccessErpNo() {
+      const text = this.checkSuccessErpNo || ''
+      if (!text) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message.success(this.$t('UI.复制成功'))
+        }).catch(() => {
+          this.$message.error(this.$t('UI.复制失败'))
+        })
+        return
+      }
+      const input = document.createElement('input')
+      input.value = text
+      document.body.appendChild(input)
+      input.select()
+      try {
+        document.execCommand('copy')
+        this.$message.success(this.$t('UI.复制成功'))
+      } catch (e) {
+        this.$message.error(this.$t('UI.复制失败'))
+      }
+      document.body.removeChild(input)
+    },
+    confirmCheckSuccessPrint() {
+      const row = this.checkSuccessPrintRow
+      this.checkSuccessVisible = false
+      if (!row || !row.ProdCpltOrderId) return
+      this.printOrderId = row.ProdCpltOrderId
+      this.printOrderRow = row
+      this.printVisible = true
     },
     uncheckProdCpltOrder(row) {
       this.$confirmUnCheckMsg(() => {

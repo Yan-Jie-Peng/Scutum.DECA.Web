@@ -122,22 +122,36 @@ export const DEFAULT_COLUMNS = [
     FormatString: 'yyyy-MM-dd HH:mm',
   }),
   col({
+    ColumnCode: 'ErpStockInOrderNo',
+    labelKey: 'UI.ERP入库单号',
+    ColumnSn: 13,
+    ColumnWidth: 14,
+    IsVisible: true,
+  }),
+  col({
+    ColumnCode: 'ErpInspOrderNo',
+    labelKey: 'UI.ERP-FQC单号',
+    ColumnSn: 14,
+    ColumnWidth: 14,
+    IsVisible: true,
+  }),
+  col({
     ColumnCode: 'Memo',
     labelKey: 'UI.备注',
-    ColumnSn: 13,
+    ColumnSn: 15,
     ColumnWidth: 10,
-    IsVisible: true,
+    IsVisible: false,
   }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 14 }),
-  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 15 }),
-  col({ ColumnCode: 'StorageZoneCode', labelKey: 'UI.存储区编码', ColumnSn: 16 }),
+  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 16 }),
+  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 17 }),
+  col({ ColumnCode: 'StorageZoneCode', labelKey: 'UI.存储区编码', ColumnSn: 18 }),
   // —— FQC 状态（默认可见） ——
   col({
     ColumnCode: 'FqcOrderStatus',
     labelKey: 'UI.FQC状态',
-    ColumnSn: 17,
+    ColumnSn: 19,
     ColumnWidth: 8,
     AlignMode: 2,
     IsVisible: true,

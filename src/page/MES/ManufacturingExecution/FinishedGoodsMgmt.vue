@@ -53,6 +53,12 @@
               <el-input :placeholder="$t('UI.订单号')" v-model="cpltSearch.MfgOrderNo" clearable />
             </div>
             <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.ERP入库单号')" v-model="cpltSearch.ErpStockInOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
+              <el-input :placeholder="$t('UI.ERP-FQC单号')" v-model="cpltSearch.ErpInspOrderNo" clearable />
+            </div>
+            <div class="t-search-out1">
               <el-date-picker style="width:300px" v-model="cpltSearch.DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始时间')" :end-placeholder="$t('UI.结束时间')" />
             </div>
           </template>
@@ -381,6 +387,8 @@ export default {
         ProductId: '',
         ProductCode: '',
         MfgOrderNo: '',
+        ErpStockInOrderNo: '',
+        ErpInspOrderNo: '',
         DataRangeList: [],
         AreaId: '',
       },
@@ -465,9 +473,10 @@ export default {
   created() { },
   computed: {
     cpltTableMaxHeight() {
+      const toolbarOffset = 40
       return this.AreaList.length > 0
-        ? this.$store.state.maxTableHeight - 54
-        : this.$store.state.maxTableHeight
+        ? this.$store.state.maxTableHeight - 54 - toolbarOffset
+        : this.$store.state.maxTableHeight - toolbarOffset
     },
     activeQuickKeyword: {
       get() {
@@ -854,6 +863,8 @@ export default {
         this.cpltSearch.ProductId = ""
         this.cpltSearch.ProductCode = ""
         this.cpltSearch.MfgOrderNo = ""
+        this.cpltSearch.ErpStockInOrderNo = ""
+        this.cpltSearch.ErpInspOrderNo = ""
         this.cpltSearch.DataRangeList = []
         this.cpltSearch.AreaId = this.activeAreaId || ""
         this.cpltCheckList = []
@@ -878,6 +889,8 @@ export default {
           ProductId: "",
           ProductCode: "",
           MfgOrderNo: "",
+          ErpStockInOrderNo: "",
+          ErpInspOrderNo: "",
           DataRangeList: [],
           AreaId: this.activeAreaId || "",
         }

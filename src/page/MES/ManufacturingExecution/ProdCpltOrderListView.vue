@@ -1,5 +1,13 @@
 <template>
   <div>
+    <div class="batch-toolbar">
+      <el-button
+        class="add-action-btn"
+        :disabled="DisabledBtn(suffixWorkOrder+'Audit')"
+        @click="openBatchCheckIn"
+      >{{ $t('UI.批量审核入库') }}</el-button>
+      <el-button class="add-action-btn" @click="openBatchPrint">{{ $t('UI.批量打印') }}</el-button>
+    </div>
     <div class="table-main" :style="{ height: listTableHeight + 'px' }">
       <el-table
         class="el-table"
@@ -10,7 +18,9 @@
         header-cell-class-name="table-header"
         v-loading="loading"
         row-key="ProdCpltOrderId"
+        @selection-change="onSelectionChange"
       >
+        <el-table-column type="selection" width="45" align="center" fixed="left" />
         <el-table-column
           v-for="col in displayColumns"
           :key="col.ColumnCode"
@@ -44,9 +54,6 @@
                 <el-button text class="main-operation-button" v-show="printProdCpltVisiable(row)" @click="openPrintDialog(row)">
                   {{ $t('UI.打印') }}
                 </el-button>
-                <!-- <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(row)" @click="deleteProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
-                  {{ $t('UI.删除') }}
-                </el-button> -->
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -71,6 +78,7 @@
       v-model="printVisible"
       :prod-cplt-order-id="printOrderId"
       :order-row="printOrderRow"
+      :order-rows="printOrderRows"
     />
     <el-dialog class="dialog-mini" :title="$t('UI.审核入库')" v-model="checkInVisible" :close-on-click-modal="false">
       <el-form ref="checkInForm" :model="storageFormData" label-width="100px" :rules="storageRules" v-loading="checkIn_loading">
@@ -78,6 +86,9 @@
         <el-form-item :label="$t('UI.产品编码')"><el-input :model-value="currentProdCpltOrder.ProductCode" disabled></el-input></el-form-item>
         <el-form-item :label="$t('UI.产品名称')"><el-input :model-value="currentProdCpltOrder.ProductName" disabled></el-input></el-form-item>
         <el-form-item :label="$t('UI.数量')"><el-input :model-value="currentProdCpltOrder.Qty" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.批次')" prop="BatchNo">
+          <el-input v-model="storageFormData.BatchNo" maxlength="50" clearable :placeholder="$t('UI.输入文本')"></el-input>
+        </el-form-item>
         <el-form-item :label="$t('UI.仓库')" prop="StorageZoneId">
           <el-select v-model="storageFormData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择仓库')" style="width:100%" @change="onStorageZoneChange">
             <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="formatStorageZoneLabel(item)"></el-option>
@@ -97,6 +108,81 @@
       <template #footer>
         <el-button type="info" class="dialog-footer-sure" :loading="checkIn_loading" @click="saveCheckIn">{{ $t('UI.确定') }}</el-button>
         <el-button class="dialog-footer-cancel" @click="checkInVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      class="dialog-large"
+      :title="$t('UI.批量审核入库')"
+      v-model="batchCheckVisible"
+      :close-on-click-modal="false"
+      width="1100px"
+    >
+      <el-table :data="batchCheckRows" border v-loading="batchCheck_loading" max-height="480" row-key="ProdCpltOrderId">
+        <el-table-column prop="MfgOrderNo" :label="$t('UI.ERP工单号')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="ProductName" :label="$t('UI.产品名称')" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="Qty" :label="$t('UI.数量')" width="80" align="right" />
+        <el-table-column :label="$t('UI.批次')" min-width="120">
+          <template #default="{ row }">
+            <el-input v-model="row.BatchNo" maxlength="50" clearable :placeholder="$t('UI.输入文本')" />
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.仓库')" min-width="160">
+          <template #default="{ row }">
+            <el-select v-model="row.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择仓库')" style="width:100%" @change="onBatchZoneChange(row)">
+              <el-option v-for="item in StorageZoneList" :key="item.StorageZoneId" :value="item.StorageZoneId" :label="formatStorageZoneLabel(item)" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.库区')" min-width="120">
+          <template #default="{ row }">
+            <el-select
+              v-model="row.StorageUnitId"
+              filterable
+              clearable
+              :disabled="!rowHasUnit(row)"
+              :placeholder="$t('UI.请选择')"
+              style="width:100%"
+              @change="onBatchUnitChange(row)"
+            >
+              <el-option v-for="item in (row.StorageUnitList || [])" :key="item.StorageUnitId" :value="item.StorageUnitId" :label="item.StorageUnitName" />
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.货位')" min-width="120">
+          <template #default="{ row }">
+            <el-select
+              v-model="row.StorageCellId"
+              filterable
+              clearable
+              :disabled="!rowHasUnit(row) || !row.StorageUnitId"
+              :placeholder="$t('UI.请选择')"
+              style="width:100%"
+            >
+              <el-option v-for="item in (row.StorageCellList || [])" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName" />
+            </el-select>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button type="info" class="dialog-footer-sure" :loading="batchCheck_loading" @click="saveBatchCheckIn">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="batchCheckVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog
+      class="dialog-mini"
+      :title="$t('UI.提示')"
+      v-model="checkSuccessVisible"
+      :close-on-click-modal="false"
+      width="480px"
+    >
+      <div>{{ $t('UI.审核入库成功') }}【{{ checkSuccessErpNo || '' }}】</div>
+      <template #footer>
+        <el-button @click="copyCheckSuccessErpNo">{{ $t('UI.复制ERP入库单号') }}</el-button>
+        <el-button type="info" class="dialog-footer-sure" @click="confirmCheckSuccessPrint">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="checkSuccessVisible = false">{{ $t('UI.取消') }}</el-button>
       </template>
     </el-dialog>
   </div>
@@ -145,9 +231,11 @@ export default {
         PageIndex: 1,
         PageSize: 20,
       },
+      selectedRows: [],
       checkInVisible: false,
       checkIn_loading: false,
       storageFormData: {
+        BatchNo: '',
         StorageZoneId: null,
         StorageUnitId: null,
         StorageCellId: null,
@@ -159,9 +247,16 @@ export default {
       StorageUnitList: [],
       StorageCellList: [],
       currentProdCpltOrder: {},
+      batchCheckVisible: false,
+      batchCheck_loading: false,
+      batchCheckRows: [],
       printVisible: false,
       printOrderRow: null,
       printOrderId: 0,
+      printOrderRows: null,
+      checkSuccessVisible: false,
+      checkSuccessErpNo: '',
+      checkSuccessPrintRows: [],
     }
   },
   computed: {
@@ -191,6 +286,9 @@ export default {
     formatCell(val, col) {
       return formatCellValue(val, col, this.$moment)
     },
+    onSelectionChange(rows) {
+      this.selectedRows = rows || []
+    },
     getData() {
       const sd = this.searchData || {}
       if (sd.PageIndex) this.localSearch.PageIndex = sd.PageIndex
@@ -214,6 +312,12 @@ export default {
         if (sd.MfgOrderNo) {
           filters.push({ FieldName: 'MfgOrderNo', FieldValues: [sd.MfgOrderNo], Operator: 'Contains' })
         }
+        if (sd.ErpStockInOrderNo) {
+          filters.push({ FieldName: 'ErpStockInOrderNo', FieldValues: [sd.ErpStockInOrderNo], Operator: 'Contains' })
+        }
+        if (sd.ErpInspOrderNo) {
+          filters.push({ FieldName: 'ErpInspOrderNo', FieldValues: [sd.ErpInspOrderNo], Operator: 'Contains' })
+        }
         if (sd.DataRangeList && sd.DataRangeList.length > 0) {
           filters.push({
             FieldName: 'OrderDate',
@@ -227,7 +331,6 @@ export default {
           })
         }
       }
-      // 状态：按有无审核人区分
       if (this.statusList && this.statusList.length === 1) {
         if (this.statusList.includes('unreviewed')) {
           filters.push({ FieldName: 'ReviewedBy', FieldValues: [null], Operator: 'Equals' })
@@ -251,6 +354,10 @@ export default {
           const result = res.data || {}
           this.TotalCount = result.TotalCount || 0
           this.dataList = result.Collection || []
+          this.selectedRows = []
+          this.$nextTick(() => {
+            this.$refs.multipleTable && this.$refs.multipleTable.clearSelection()
+          })
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -281,10 +388,36 @@ export default {
     openPrintDialog(row) {
       this.printOrderId = row && row.ProdCpltOrderId ? row.ProdCpltOrderId : 0
       this.printOrderRow = row || null
+      this.printOrderRows = null
       if (!this.printOrderId) {
         this.$message.warning(this.$t('UI.暂无数据'))
         return
       }
+      this.printVisible = true
+    },
+    openBatchPrint() {
+      if (!this.selectedRows.length) {
+        this.$message.warning(this.$t('UI.请至少选择一条记录'))
+        return
+      }
+      const reviewed = this.selectedRows.filter((r) => !!r.ReviewedBy)
+      if (reviewed.length !== this.selectedRows.length) {
+        this.$message.warning(this.$t('UI.请选择已审核的单据'))
+        return
+      }
+      const nos = reviewed.map((r) => (r.ErpStockInOrderNo || '').trim()).filter(Boolean)
+      if (nos.length !== reviewed.length) {
+        this.$message.warning(this.$t('UI.所选单据入库单号不一致'))
+        return
+      }
+      const first = nos[0]
+      if (nos.some((n) => n !== first)) {
+        this.$message.warning(this.$t('UI.所选单据入库单号不一致'))
+        return
+      }
+      this.printOrderId = 0
+      this.printOrderRow = null
+      this.printOrderRows = reviewed.slice()
       this.printVisible = true
     },
     deleteProdCpltVisiable(row) {
@@ -374,6 +507,46 @@ export default {
         }
       })
     },
+    rowHasUnit(row) {
+      if (!row || !row.StorageZoneId) return false
+      const zone = this.StorageZoneList.find(z => z.StorageZoneId === row.StorageZoneId)
+      return !!(zone && zone.HasStorageUnit)
+    },
+    onBatchZoneChange(row) {
+      row.StorageUnitId = null
+      row.StorageCellId = null
+      row.StorageUnitList = []
+      row.StorageCellList = []
+      if (!row.StorageZoneId || !this.rowHasUnit(row)) return
+      this.getStorageUnitList(row.StorageZoneId).then((list) => {
+        row.StorageUnitList = list
+      })
+    },
+    onBatchUnitChange(row) {
+      row.StorageCellId = null
+      row.StorageCellList = []
+      const unit = (row.StorageUnitList || []).find(x => x.StorageUnitId === row.StorageUnitId)
+      if (unit) {
+        row.StorageCellList = unit.StorageCell || []
+      }
+    },
+    restoreBatchRowStorage(row, storageZoneId, storageCellId) {
+      if (!storageZoneId || !this.rowHasUnit(row)) {
+        row.StorageUnitId = null
+        row.StorageCellId = null
+        return Promise.resolve()
+      }
+      return this.getStorageUnitList(storageZoneId).then((units) => {
+        row.StorageUnitList = units
+        const unitId = this.findStorageUnitIdByCellId(units, storageCellId)
+        if (unitId) {
+          row.StorageUnitId = unitId
+          const unit = units.find(x => x.StorageUnitId === unitId)
+          row.StorageCellList = (unit && unit.StorageCell) || []
+          row.StorageCellId = storageCellId
+        }
+      })
+    },
     getLatestInboundRecord(productId) {
       if (!productId) return Promise.resolve(null)
       const sortFilter = {
@@ -392,6 +565,56 @@ export default {
         }
         return null
       }).catch(() => null)
+    },
+    postCheckProdCpltOrder(ids) {
+      return this.$http.post(
+        `/api/OrderMgmt/CheckProdCpltOrder?userId=${this.$store.state.UserId}`,
+        JSON.stringify(ids)
+      )
+    },
+    openCheckSuccessDialog(erpNo, printRows) {
+      this.checkSuccessErpNo = erpNo || ''
+      this.checkSuccessPrintRows = printRows || []
+      this.checkSuccessVisible = true
+    },
+    copyCheckSuccessErpNo() {
+      const text = this.checkSuccessErpNo || ''
+      if (!text) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          this.$message.success(this.$t('UI.复制成功'))
+        }).catch(() => {
+          this.$message.error(this.$t('UI.复制失败'))
+        })
+        return
+      }
+      const input = document.createElement('input')
+      input.value = text
+      document.body.appendChild(input)
+      input.select()
+      try {
+        document.execCommand('copy')
+        this.$message.success(this.$t('UI.复制成功'))
+      } catch (e) {
+        this.$message.error(this.$t('UI.复制失败'))
+      }
+      document.body.removeChild(input)
+    },
+    confirmCheckSuccessPrint() {
+      const rows = this.checkSuccessPrintRows || []
+      this.checkSuccessVisible = false
+      if (!rows.length) return
+      if (rows.length === 1) {
+        this.openPrintDialog(rows[0])
+        return
+      }
+      this.printOrderId = 0
+      this.printOrderRow = null
+      this.printOrderRows = rows.slice()
+      this.printVisible = true
     },
     openCheckInDialog(row) {
       this.currentProdCpltOrder = row || {}
@@ -414,6 +637,7 @@ export default {
           const defaultZoneId = latestZoneId || data.StorageZoneId || null
           const defaultCellId = latestZoneId ? latestCellId : (data.StorageCellId || null)
           this.storageFormData = {
+            BatchNo: data.BatchNo || '',
             StorageZoneId: defaultZoneId,
             StorageUnitId: null,
             StorageCellId: defaultCellId,
@@ -447,6 +671,7 @@ export default {
           }
           const payload = {
             ...this.currentProdCpltOrder,
+            BatchNo: this.storageFormData.BatchNo || '',
             StorageZoneId: this.storageFormData.StorageZoneId,
             StorageCellId: this.storageFormData.StorageCellId || null,
           }
@@ -456,22 +681,123 @@ export default {
               this.$message.error(this.resMessage(res))
               return
             }
-            this.$http.get('/api/OrderMgmt/CheckProdCpltOrder', {
-              id: this.currentProdCpltOrder.ProdCpltOrderId,
-              userId: this.$store.state.UserId,
-            }).then((checkRes) => {
+            this.postCheckProdCpltOrder([this.currentProdCpltOrder.ProdCpltOrderId]).then((checkRes) => {
               this.checkIn_loading = false
               if (checkRes.status == 200) {
-                this.$message.success(this.$t('UI.审核成功'))
+                const erpNo = typeof checkRes.data === 'string' ? checkRes.data : (checkRes.data || '')
                 this.checkInVisible = false
                 this.InitData()
                 this.$emit('changed')
+                this.openCheckSuccessDialog(erpNo, [{
+                  ...this.currentProdCpltOrder,
+                  ErpStockInOrderNo: erpNo,
+                }])
               } else {
                 this.$message.error(this.resMessage(checkRes))
               }
             }).catch(() => { this.checkIn_loading = false })
           }).catch(() => { this.checkIn_loading = false })
         }).catch(() => { this.checkIn_loading = false })
+      })
+    },
+    openBatchCheckIn() {
+      if (!this.selectedRows.length) {
+        this.$message.warning(this.$t('UI.请至少选择一条记录'))
+        return
+      }
+      const eligible = this.selectedRows.filter((r) => this.checkInVisiable(r))
+      if (!eligible.length || eligible.length !== this.selectedRows.length) {
+        this.$message.warning(this.$t('UI.请选择未审核且FQC合格的单据'))
+        return
+      }
+      this.batchCheck_loading = true
+      this.batchCheckVisible = true
+      const zonePromise = this.StorageZoneList.length ? Promise.resolve() : this.getStorageZoneList()
+      zonePromise.then(() => {
+        return Promise.all(eligible.map((row) => {
+          return this.$http.get('/api/OrderMgmt/GetProdCpltOrderById', { id: row.ProdCpltOrderId }).then((res) => {
+            if (res.status != 200 || !res.data) {
+              throw new Error(this.resMessage(res) || 'load failed')
+            }
+            return res.data
+          }).then((data) => {
+            return this.getLatestInboundRecord(data.ProductId).then((latest) => {
+              const latestZoneId = latest && latest.StorageZoneId ? latest.StorageZoneId : null
+              const latestCellId = latest && latest.StorageCellId ? latest.StorageCellId : null
+              const defaultZoneId = latestZoneId || data.StorageZoneId || null
+              const defaultCellId = latestZoneId ? latestCellId : (data.StorageCellId || null)
+              const item = {
+                ...data,
+                BatchNo: data.BatchNo || '',
+                StorageZoneId: defaultZoneId,
+                StorageUnitId: null,
+                StorageCellId: defaultCellId,
+                StorageUnitList: [],
+                StorageCellList: [],
+              }
+              return this.restoreBatchRowStorage(item, defaultZoneId, defaultCellId).then(() => item)
+            })
+          })
+        }))
+      }).then((rows) => {
+        this.batchCheckRows = rows
+        this.batchCheck_loading = false
+      }).catch((err) => {
+        this.batchCheck_loading = false
+        this.batchCheckVisible = false
+        this.$message.error((err && err.message) || this.$t('UI.操作失败'))
+      })
+    },
+    saveBatchCheckIn() {
+      if (this.batchCheck_loading || !this.batchCheckRows.length) return
+      const missing = this.batchCheckRows.find((r) => !r.StorageZoneId)
+      if (missing) {
+        this.$message.warning(this.$t('UI.请选择仓库'))
+        return
+      }
+      this.batchCheck_loading = true
+      const run = async () => {
+        for (const row of this.batchCheckRows) {
+          const verifyRes = await this.$http.get('/api/OrderMgmt/VerifyFQCPassed', { id: row.ProdCpltOrderId })
+          if (verifyRes.status != 200) {
+            this.$message.error(this.$t('UI.中途报错，请重试'))
+            return
+          }
+          const payload = {
+            ...row,
+            BatchNo: row.BatchNo || '',
+            StorageZoneId: row.StorageZoneId,
+            StorageCellId: row.StorageCellId || null,
+          }
+          delete payload.StorageUnitList
+          delete payload.StorageCellList
+          delete payload.StorageUnitId
+          const updateRes = await this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload))
+          if (updateRes.status != 200) {
+            this.$message.error(this.$t('UI.中途报错，请重试'))
+            return
+          }
+        }
+        const ids = this.batchCheckRows.map((r) => r.ProdCpltOrderId)
+        const checkRes = await this.postCheckProdCpltOrder(ids)
+        if (checkRes.status != 200) {
+          this.$message.error(this.resMessage(checkRes))
+          return
+        }
+        const erpNo = typeof checkRes.data === 'string' ? checkRes.data : (checkRes.data || '')
+        const printRows = this.batchCheckRows.map((r) => ({
+          ...r,
+          ErpStockInOrderNo: erpNo,
+        }))
+        this.batchCheckVisible = false
+        this.InitData()
+        this.$emit('changed')
+        this.openCheckSuccessDialog(erpNo, printRows)
+      }
+      run().catch(() => {
+        this.$message.error(this.$t('UI.中途报错，请重试'))
+      }).finally(() => {
+        this.batchCheck_loading = false
       })
     },
     uncheckProdCpltOrder(row) {
@@ -508,3 +834,12 @@ export default {
   },
 }
 </script>
+
+<style scoped>
+.batch-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+</style>
+
