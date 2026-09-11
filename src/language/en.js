@@ -3336,7 +3336,7 @@ const en = {
     "目标节点": "To Node",
     "物料流转": "Material Flow",
     "缺少订单信息": "Missing order information",
-    "成品管理": "Finished Goods Management",
+    "成品管理": "Completion Warehousing",
     "物料明细": "Material Details",
     "关联工单": "Related Work Orders",
     "在制品数量": "WIP Qty",
