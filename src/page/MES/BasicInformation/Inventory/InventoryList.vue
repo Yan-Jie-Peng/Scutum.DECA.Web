@@ -169,7 +169,13 @@ export default {
     this.InitInventory();
     this.InitBatchMode()
   },
-  watch: {},
+  watch: {
+    InventoryClassId(val, oldVal) {
+      if (val === oldVal || !val) return
+      this.searchData.PageIndex = 1
+      this.InitInventory()
+    },
+  },
   methods: {
     alignToEl,
     freezeToEl,
@@ -509,7 +515,8 @@ export default {
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
-        }
+        },
+        sortConditions: [{ FieldName: "InventoryCode", Operator: "ASC" }],
       };
       var filter = [];
       if (doc.searchData.QuickKeyword && doc.searchData.QuickKeyword !== "") {
@@ -581,7 +588,9 @@ export default {
     exportExcel() {
       var doc = this;
       var url = "/api/MasterData/GetInventoryList";
-      var sortFilter = {};
+      var sortFilter = {
+        sortConditions: [{ FieldName: "InventoryCode", Operator: "ASC" }],
+      };
       var filter = [];
       if (doc.searchData.QuickKeyword && doc.searchData.QuickKeyword !== "") {
 

@@ -3122,6 +3122,7 @@ const en = {
     "审核成功": "Reviewed",
     "审核入库成功": "Check-in approved",
     "批量审核入库": "Batch Check-in",
+    "当前批量入库明细中存在不同产品，是否继续？": "The batch check-in details contain different products. Continue?",
     "批量打印": "Batch Print",
     "ERP入库单号": "ERP Stock-In No.",
     "ERP-FQC单号": "ERP FQC No.",

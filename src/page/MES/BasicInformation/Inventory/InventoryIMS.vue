@@ -29,8 +29,13 @@
             </template>
           </el-tree>
         </div>
-        <div class="right-panel" v-if="!hasChildren">
-          <InventoryList v-if="InventoryClassId" :InventoryClassId="InventoryClassId" :ref="'Inventory'+InventoryClassId" :InventoryClassList="classItems"></InventoryList>
+        <div class="right-panel" v-show="InventoryClassId && !hasChildren">
+          <InventoryList
+            v-if="listMounted"
+            ref="inventoryList"
+            :InventoryClassId="InventoryClassId"
+            :InventoryClassList="classItems"
+          />
         </div>
       </div>
     </div>
@@ -131,16 +136,16 @@ export default {
       InventoryClassId: "",
       currentNodeKey: "",
       hasChildren: false,
+      listMounted: false,
     }
   },
   created() {
     bus.$on('update-inventoryclass', msg => {
       this.InitInventoryClass()
     })
-    bus.$on('update-inventory', InventoryClassId => {
-      if (this.$refs['Inventory' + InventoryClassId]) {
-        this.$refs['Inventory' + InventoryClassId].firstInit()
-
+    bus.$on('update-inventory', () => {
+      if (this.$refs.inventoryList) {
+        this.$refs.inventoryList.firstInit()
       }
     })
   },
@@ -153,12 +158,12 @@ export default {
       node.expanded = !node.expanded;
     },
     clickNode(data, node) {
-      this.InventoryClassId = ""
-      this.$nextTick(() => {
-        this.currentNodeKey = node.data.InventoryClassId
-        this.InventoryClassId = node.data.InventoryClassId
-        this.hasChildren = node.data.hasChildren;
-      })
+      this.currentNodeKey = node.data.InventoryClassId
+      this.InventoryClassId = node.data.InventoryClassId
+      this.hasChildren = !!node.data.hasChildren
+      if (!this.hasChildren) {
+        this.listMounted = true
+      }
     },
     handleEdit(node) {
       this.editVisible = true;
@@ -272,8 +277,13 @@ export default {
             // this.tabList = [n]
             // this.activeName = n
             if (doc.currentNodeKey == "") {
-              this.currentNodeKey = doc.classItems[0].InventoryClassId
-              this.InventoryClassId = doc.classItems[0].InventoryClassId
+              const first = doc.classItems[0]
+              this.currentNodeKey = first.InventoryClassId
+              this.InventoryClassId = first.InventoryClassId
+              this.hasChildren = !!first.hasChildren
+              if (!this.hasChildren) {
+                this.listMounted = true
+              }
             }
             this.$nextTick(() => {
               this.$refs.tree.setCurrentKey(this.currentNodeKey); //一定要加这个选中了否则样式没有出来

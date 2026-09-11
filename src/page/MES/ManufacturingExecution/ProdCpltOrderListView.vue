@@ -748,6 +748,13 @@ export default {
         this.$message.error((err && err.message) || this.$t('UI.操作失败'))
       })
     },
+    hasMixedProductsInBatch() {
+      const keys = new Set(
+        this.batchCheckRows.map((r) => String(r.ProductId || r.ProductCode || ''))
+      )
+      keys.delete('')
+      return keys.size > 1
+    },
     saveBatchCheckIn() {
       if (this.batchCheck_loading || !this.batchCheckRows.length) return
       const missing = this.batchCheckRows.find((r) => !r.StorageZoneId)
@@ -755,50 +762,61 @@ export default {
         this.$message.warning(this.$t('UI.请选择仓库'))
         return
       }
-      this.batchCheck_loading = true
-      const run = async () => {
-        for (const row of this.batchCheckRows) {
-          const verifyRes = await this.$http.get('/api/OrderMgmt/VerifyFQCPassed', { id: row.ProdCpltOrderId })
-          if (verifyRes.status != 200) {
-            this.$message.error(this.$t('UI.中途报错，请重试'))
+      const doSave = () => {
+        this.batchCheck_loading = true
+        const run = async () => {
+          for (const row of this.batchCheckRows) {
+            const verifyRes = await this.$http.get('/api/OrderMgmt/VerifyFQCPassed', { id: row.ProdCpltOrderId })
+            if (verifyRes.status != 200) {
+              this.$message.error(this.$t('UI.中途报错，请重试'))
+              return
+            }
+            const payload = {
+              ...row,
+              BatchNo: row.BatchNo || '',
+              StorageZoneId: row.StorageZoneId,
+              StorageCellId: row.StorageCellId || null,
+            }
+            delete payload.StorageUnitList
+            delete payload.StorageCellList
+            delete payload.StorageUnitId
+            const updateRes = await this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload))
+            if (updateRes.status != 200) {
+              this.$message.error(this.$t('UI.中途报错，请重试'))
+              return
+            }
+          }
+          const ids = this.batchCheckRows.map((r) => r.ProdCpltOrderId)
+          const checkRes = await this.postCheckProdCpltOrder(ids)
+          if (checkRes.status != 200) {
+            this.$message.error(this.resMessage(checkRes))
             return
           }
-          const payload = {
-            ...row,
-            BatchNo: row.BatchNo || '',
-            StorageZoneId: row.StorageZoneId,
-            StorageCellId: row.StorageCellId || null,
-          }
-          delete payload.StorageUnitList
-          delete payload.StorageCellList
-          delete payload.StorageUnitId
-          const updateRes = await this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload))
-          if (updateRes.status != 200) {
-            this.$message.error(this.$t('UI.中途报错，请重试'))
-            return
-          }
+          const erpNo = typeof checkRes.data === 'string' ? checkRes.data : (checkRes.data || '')
+          const printRows = this.batchCheckRows.map((r) => ({
+            ...r,
+            ErpStockInOrderNo: erpNo,
+          }))
+          this.batchCheckVisible = false
+          this.InitData()
+          this.$emit('changed')
+          this.openCheckSuccessDialog(erpNo, printRows)
         }
-        const ids = this.batchCheckRows.map((r) => r.ProdCpltOrderId)
-        const checkRes = await this.postCheckProdCpltOrder(ids)
-        if (checkRes.status != 200) {
-          this.$message.error(this.resMessage(checkRes))
-          return
-        }
-        const erpNo = typeof checkRes.data === 'string' ? checkRes.data : (checkRes.data || '')
-        const printRows = this.batchCheckRows.map((r) => ({
-          ...r,
-          ErpStockInOrderNo: erpNo,
-        }))
-        this.batchCheckVisible = false
-        this.InitData()
-        this.$emit('changed')
-        this.openCheckSuccessDialog(erpNo, printRows)
+        run().catch(() => {
+          this.$message.error(this.$t('UI.中途报错，请重试'))
+        }).finally(() => {
+          this.batchCheck_loading = false
+        })
       }
-      run().catch(() => {
-        this.$message.error(this.$t('UI.中途报错，请重试'))
-      }).finally(() => {
-        this.batchCheck_loading = false
-      })
+      if (this.hasMixedProductsInBatch()) {
+        this.$confirm(
+          this.$t('UI.当前批量入库明细中存在不同产品，是否继续？'),
+          this.$t('UI.提示'),
+          { type: 'warning' }
+        ).then(doSave).catch(() => {})
+        return
+      }
+      doSave()
     },
     uncheckProdCpltOrder(row) {
       this.$confirmUnCheckMsg(() => {
@@ -842,4 +860,4 @@ export default {
   margin-bottom: 8px;
 }
 </style>
-
+
