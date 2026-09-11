@@ -19,132 +19,132 @@
           :placeholder="$t('UI.输入文本')"
         />
       </div>
-      <div v-if="printModel" class="print-preview-frame">
-        <div ref="printSheet" class="prod-cplt-print-sheet">
-          <!-- 图2：Logo | 公司名+标题 | RoHS + 二维码 -->
-          <div class="sheet-top">
-            <img class="sheet-logo" :src="logoDeca" alt="DECA" />
-            <div class="sheet-title-block">
-              <div class="sheet-company">進聯電子科技(上海)有限公司</div>
-              <div class="sheet-form-title">完工入庫單據列印</div>
+      <div v-if="printModel" ref="printRoot" class="print-preview-frame is-preview">
+          <div class="prod-cplt-print-sheet is-preview">
+            <div class="sheet-top">
+              <img class="sheet-logo" :src="logoDeca" alt="DECA" />
+              <div class="sheet-title-block">
+                <div class="sheet-company">進聯電子科技(上海)有限公司</div>
+                <div class="sheet-form-title">完工入庫單據列印</div>
+              </div>
+              <div class="sheet-top-right">
+                <div class="rohs-box">RoHS</div>
+                <div class="sheet-qr">
+                  <img v-if="qrDataUrl" :src="qrDataUrl" alt="QR" />
+                </div>
+              </div>
             </div>
-            <div class="sheet-top-right">
-              <div class="rohs-box">RoHS</div>
-              <div ref="printQr" class="sheet-qr"></div>
-            </div>
-          </div>
 
-          <div class="sheet-meta">
-            <div class="meta-line meta-rule">
-              <span class="meta-item meta-grow">製表日期：{{ printModel.printDateTime }}</span>
-              <span class="meta-item">製表者：{{ printModel.preparedBy }}</span>
-              <span class="meta-item meta-page">頁次：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ printModel.pageInfo }}</span>
+            <div class="sheet-meta">
+              <div class="meta-line meta-rule">
+                <span class="meta-item meta-grow">製表日期：{{ printModel.printDateTime }}</span>
+                <span class="meta-item">製表者：{{ printModel.preparedBy }}</span>
+                <span class="meta-item meta-page">頁次：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{{ printModel.pageInfo }}</span>
+              </div>
+              <div class="meta-line">
+                <span class="meta-item meta-grow">入庫單號：{{ printModel.stockInNo }}</span>
+                <span class="meta-item meta-grow"></span>
+              </div>
+              <div class="meta-line">
+                <span class="meta-item meta-grow">入庫日期：{{ printModel.stockInDate }}</span>
+                <span class="meta-item meta-grow">項目編號：{{ printModel.projectNo }}</span>
+              </div>
+              <div class="meta-line meta-rule">
+                <span class="meta-item meta-grow">部　　門：{{ printModel.dept }}</span>
+                <span class="meta-item meta-grow">備　　註：</span>
+              </div>
             </div>
-            <div class="meta-line">
-              <span class="meta-item meta-grow">入庫單號：{{ printModel.stockInNo }}</span>
-              <span class="meta-item meta-grow"></span>
-            </div>
-            <div class="meta-line">
-              <span class="meta-item meta-grow">入庫日期：{{ printModel.stockInDate }}</span>
-              <span class="meta-item meta-grow">項目編號：{{ printModel.projectNo }}</span>
-            </div>
-            <div class="meta-line meta-rule">
-              <span class="meta-item meta-grow">部　　門：{{ printModel.dept }}</span>
-              <span class="meta-item meta-grow">備　　註：</span>
-            </div>
-          </div>
 
-          <!-- 無豎線；表頭兩行後、內容上方：分段短線 -->
-          <table class="sheet-table">
-            <colgroup>
-              <col class="c-seq" />
-              <col class="c-mo" />
-              <col class="c-part" />
-              <col class="c-qc" />
-              <col class="c-qty" />
-              <col class="c-unit" />
-              <col class="c-wh" />
-            </colgroup>
-            <thead>
-              <tr class="th-main">
-                <th>項次</th>
-                <th>工單單號</th>
-                <th>料件編號</th>
-                <th>QC單號</th>
-                <th>入庫量</th>
-                <th>單位</th>
-                <th>(倉/儲/批)</th>
-              </tr>
-              <tr class="th-sub">
-                <th></th>
-                <th></th>
-                <th colspan="2">品名/規格</th>
-                <th>理由碼</th>
-                <th></th>
-                <th></th>
-              </tr>
-              <tr class="th-rule">
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-                <th><span class="seg"></span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <template v-for="(line, idx) in printModel.lines" :key="idx">
-                <tr class="data-top">
-                  <td class="ta-r"><span class="ta-r-inner">{{ line.lineNo }}</span></td>
-                  <td>{{ line.mfgOrderNo }}</td>
-                  <td class="part-code">{{ line.productCode }}</td>
-                  <td>{{ line.qcNo }}</td>
-                  <td class="ta-r"><span class="ta-r-inner">{{ line.qty }}</span></td>
-                  <td>{{ line.unit }}</td>
-                  <td>{{ line.warehouseCellLot }}</td>
+            <table class="sheet-table">
+              <colgroup>
+                <col class="c-seq" />
+                <col class="c-mo" />
+                <col class="c-part" />
+                <col class="c-qc" />
+                <col class="c-qty" />
+                <col class="c-unit" />
+                <col class="c-wh" />
+              </colgroup>
+              <thead>
+                <tr class="th-main">
+                  <th>項次</th>
+                  <th>工單單號</th>
+                  <th>料件編號</th>
+                  <th>QC單號</th>
+                  <th>入庫量</th>
+                  <th>單位</th>
+                  <th>(倉/儲/批)</th>
                 </tr>
-                <tr class="data-spec">
-                  <td></td>
-                  <td></td>
-                  <td colspan="2" class="part-spec">{{ line.productName }}</td>
-                  <td class="reason">{{ line.reasonCode }}</td>
-                  <td></td>
-                  <td></td>
+                <tr class="th-sub">
+                  <th></th>
+                  <th></th>
+                  <th colspan="2">品名/規格</th>
+                  <th>理由碼</th>
+                  <th></th>
+                  <th></th>
                 </tr>
-                <tr v-if="line.productModelNo" class="data-spec">
-                  <td></td>
-                  <td></td>
-                  <td colspan="2" class="part-spec">{{ line.productModelNo }}</td>
-                  <td></td>
-                  <td></td>
-                  <td></td>
+                <tr class="th-rule">
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
+                  <th><span class="seg"></span></th>
                 </tr>
-              </template>
-              <tr v-if="displayMemo" class="data-memo">
-                <td></td>
-                <td colspan="6">備註說明：{{ displayMemo }}</td>
-              </tr>
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                <template v-for="(line, idx) in printModel.lines" :key="'pv-' + idx">
+                  <tr class="data-top">
+                    <td class="ta-r"><span class="ta-r-inner">{{ line.lineNo }}</span></td>
+                    <td>{{ line.mfgOrderNo }}</td>
+                    <td class="part-code">{{ line.productCode }}</td>
+                    <td>{{ line.qcNo }}</td>
+                    <td class="ta-r"><span class="ta-r-inner">{{ line.qty }}</span></td>
+                    <td>{{ line.unit }}</td>
+                    <td>{{ line.warehouseCellLot }}</td>
+                  </tr>
+                  <tr class="data-spec">
+                    <td></td>
+                    <td></td>
+                    <td colspan="2" class="part-spec">{{ line.productName }}</td>
+                    <td class="reason">{{ line.reasonCode }}</td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr v-if="line.productModelNo" class="data-spec">
+                    <td></td>
+                    <td></td>
+                    <td colspan="2" class="part-spec">{{ line.productModelNo }}</td>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                </template>
+                <tr v-if="displayMemo" class="data-memo">
+                  <td></td>
+                  <td colspan="6">備註說明：{{ displayMemo }}</td>
+                </tr>
+              </tbody>
+            </table>
 
-          <div class="sheet-body-area">
-            <div class="sheet-body-space"></div>
-          </div>
+            <div class="sheet-body-area">
+              <div class="sheet-body-space"></div>
+            </div>
 
-          <div class="sheet-footer">
-            <div class="sheet-bottom-bar">
-              <span></span>
-              <span>(結束)</span>
+            <div class="sheet-footer">
+              <div class="sheet-bottom-bar">
+                <span></span>
+                <span>(結束)</span>
+              </div>
+              <div class="sheet-signs">
+                <span class="sign-item">生管：______________________</span>
+                <span class="sign-item">倉管：______________________</span>
+                <span class="sign-item">QC：______________________</span>
+              </div>
+              <div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div>
             </div>
-            <div class="sheet-signs">
-              <span class="sign-item">生管：______________________</span>
-              <span class="sign-item">倉管：______________________</span>
-              <span class="sign-item">QC：______________________</span>
-            </div>
-            <div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div>
           </div>
-        </div>
       </div>
       <div v-else-if="!loading" class="print-preview-empty">{{ $t('UI.暂无数据') }}</div>
     </div>
@@ -168,25 +168,15 @@ import logoDeca from '@/assets/img/logo-deca.png'
 const ORDER_TYPE_PROD_CPLT = 1011
 const QR_SIZE = 60
 
-/** 打印专用（21.5×14cm）；版式与弹框预览保持同一套 px 样式 */
-const PRINT_CSS = `
-@page {
-  size: 215mm 140mm;
-  margin: 0;
-}
+/** 临时：单条打印造多行测分页；测完改 false */
+const DEMO_MULTI_PAGE_IN_SINGLE_PRINT = false
+const DEMO_MULTI_PAGE_LINE_COUNT = 18
+
+/** 单页版式 CSS（预览/打印/量高共用） */
+const SHEET_CSS = `
 * { box-sizing: border-box; }
-html, body {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 215mm;
-  height: 140mm;
-  overflow: hidden;
-  background: #fff;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-}
 .prod-cplt-print-sheet {
-  width: 100%;
+  width: 215mm;
   height: 140mm;
   max-height: 140mm;
   padding: 40px 30px 200px;
@@ -199,6 +189,7 @@ html, body {
   box-sizing: border-box;
   overflow: hidden;
   position: relative;
+  background: #fff;
 }
 .sheet-top {
   display: flex;
@@ -212,18 +203,9 @@ html, body {
   width: auto;
   object-fit: contain;
 }
-.sheet-title-block {
-  flex: 1;
-  text-align: center;
-}
-.sheet-company {
-  font-size: 16px;
-  letter-spacing: 1px;
-}
-.sheet-form-title {
-  font-size: 14px;
-  margin-top: 10px;
-}
+.sheet-title-block { flex: 1; text-align: center; }
+.sheet-company { font-size: 16px; letter-spacing: 1px; }
+.sheet-form-title { font-size: 14px; margin-top: 10px; }
 .sheet-top-right {
   display: flex;
   align-items: flex-start;
@@ -244,25 +226,14 @@ html, body {
   height: ${QR_SIZE}px;
   flex: 0 0 auto;
 }
-.sheet-qr img,
-.sheet-qr canvas {
+.sheet-qr img {
   width: ${QR_SIZE}px !important;
   height: ${QR_SIZE}px !important;
   display: block;
 }
-.sheet-meta {
-  margin-top: 4px;
-  font-size: 12px;
-  flex: 0 0 auto;
-}
-.meta-line {
-  display: flex;
-  gap: 16px;
-  line-height: 1.4;
-}
-.meta-rule {
-  border-bottom: 1px solid #000;
-}
+.sheet-meta { margin-top: 4px; font-size: 12px; flex: 0 0 auto; }
+.meta-line { display: flex; gap: 16px; line-height: 1.4; }
+.meta-rule { border-bottom: 1px solid #000; }
 .meta-item { white-space: nowrap; }
 .meta-grow {
   flex: 1;
@@ -296,21 +267,15 @@ html, body {
   font-size: 12px;
   color: #000;
 }
-.sheet-table td.ta-r {
-  text-align: left;
-}
+.sheet-table td.ta-r { text-align: left; }
 .ta-r-inner {
   display: block;
   width: calc(100% - 5px);
   text-align: right;
   box-sizing: border-box;
 }
-.sheet-table thead tr.th-main th {
-  padding-bottom: 0;
-}
-.sheet-table thead tr.th-sub th {
-  padding-top: 0;
-}
+.sheet-table thead tr.th-main th { padding-bottom: 0; }
+.sheet-table thead tr.th-sub th { padding-top: 0; }
 .sheet-table thead tr.th-rule th {
   padding: 0;
   height: 0;
@@ -335,9 +300,7 @@ th:last-child .seg { width: 100%; }
   margin-top: 2px;
   overflow: visible;
 }
-.sheet-body-space {
-  height: 100%;
-}
+.sheet-body-space { height: 100%; }
 .sheet-footer {
   position: absolute;
   left: 30px;
@@ -361,14 +324,33 @@ th:last-child .seg { width: 100%; }
   gap: 20px;
   font-size: 12px;
 }
-.sign-item {
-  flex: 1;
-  white-space: nowrap;
+.sign-item { flex: 1; white-space: nowrap; }
+.sheet-copies { text-align: center; font-size: 16px; }
+`
+
+const PRINT_CSS = `
+@page {
+  size: 215mm 140mm;
+  margin: 0;
 }
-.sheet-copies {
-  text-align: center;
-  font-size: 16px;
+* { box-sizing: border-box; }
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
+.print-root { width: 215mm; }
+.prod-cplt-print-sheet {
+  page-break-after: always;
+  break-after: page;
+}
+.prod-cplt-print-sheet:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+${SHEET_CSS}
 `
 
 export default {
@@ -387,6 +369,7 @@ export default {
       printing: false,
       printModel: null,
       printMemo: '',
+      qrDataUrl: '',
       historyTemplateId: null,
       resolvedOrderIds: [],
     }
@@ -405,10 +388,7 @@ export default {
     qrContent() {
       if (!this.printModel || !this.printModel.lines || !this.printModel.lines.length) return ''
       const line = this.printModel.lines[0]
-      const code = line.productCode || ''
-      const mo = line.mfgOrderNo || ''
-      const qty = line.qtyRaw || ''
-      return `${code},${mo},${qty}`
+      return `${line.productCode || ''},${line.mfgOrderNo || ''},${line.qtyRaw || ''}`
     },
   },
   watch: {
@@ -418,8 +398,7 @@ export default {
     printModel(val) {
       if (val) {
         this.$nextTick(() => {
-          this.renderQr()
-          setTimeout(() => this.renderQr(), 80)
+          this.buildQrDataUrl()
         })
       }
     },
@@ -428,6 +407,7 @@ export default {
     openDialog() {
       this.printModel = null
       this.printMemo = ''
+      this.qrDataUrl = ''
       this.historyTemplateId = null
       this.resolvedOrderIds = []
       this.loadOrders()
@@ -436,36 +416,210 @@ export default {
     onClosed() {
       this.printModel = null
       this.printMemo = ''
+      this.qrDataUrl = ''
       this.historyTemplateId = null
       this.resolvedOrderIds = []
       this.loading = false
       this.printing = false
     },
-    renderQr() {
-      const el = this.$refs.printQr
-      if (!el) return
-      el.innerHTML = ''
-      if (!this.qrContent) return
-      // eslint-disable-next-line no-new
-      new QRCode(el, {
-        text: this.qrContent,
-        width: QR_SIZE,
-        height: QR_SIZE,
-        colorDark: '#000000',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M,
-      })
-      // 打印用 outerHTML 时 canvas 像素不会带上，统一落成 img
-      const canvas = el.querySelector('canvas')
-      const img = el.querySelector('img')
-      if (canvas) {
-        const dataUrl = canvas.toDataURL('image/png')
-        if (img) {
-          img.src = dataUrl
-          img.style.display = 'block'
-        }
-        canvas.style.display = 'none'
+    escapeHtml(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    },
+    buildLineBlockHtml(line) {
+      const modelRow = line.productModelNo
+        ? `<tr class="data-spec"><td></td><td></td><td colspan="2" class="part-spec">${this.escapeHtml(line.productModelNo)}</td><td></td><td></td><td></td></tr>`
+        : ''
+      return [
+        '<tbody class="line-block">',
+        '<tr class="data-top">',
+        `<td class="ta-r"><span class="ta-r-inner">${this.escapeHtml(line.lineNo)}</span></td>`,
+        `<td>${this.escapeHtml(line.mfgOrderNo)}</td>`,
+        `<td class="part-code">${this.escapeHtml(line.productCode)}</td>`,
+        `<td>${this.escapeHtml(line.qcNo)}</td>`,
+        `<td class="ta-r"><span class="ta-r-inner">${this.escapeHtml(line.qty)}</span></td>`,
+        `<td>${this.escapeHtml(line.unit)}</td>`,
+        `<td>${this.escapeHtml(line.warehouseCellLot)}</td>`,
+        '</tr>',
+        '<tr class="data-spec">',
+        '<td></td><td></td>',
+        `<td colspan="2" class="part-spec">${this.escapeHtml(line.productName)}</td>`,
+        `<td class="reason">${this.escapeHtml(line.reasonCode)}</td>`,
+        '<td></td><td></td>',
+        '</tr>',
+        modelRow,
+        '</tbody>',
+      ].join('')
+    },
+    buildMemoBlockHtml(memo) {
+      return `<tbody class="memo-block"><tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(memo)}</td></tr></tbody>`
+    },
+    /** 用与打印相同的整页 DOM 试排：明细下沿不能越过签字区上沿 */
+    pageContentFits(host) {
+      const table = host.querySelector('.sheet-table')
+      const footer = host.querySelector('.sheet-footer')
+      if (!table || !footer) return true
+      return table.offsetTop + table.offsetHeight <= footer.offsetTop - 1
+    },
+    renderTrialPage(host, lines, showMemo, showDocMeta) {
+      const page = {
+        lines: lines || [],
+        showMemo: !!showMemo,
+        showDocMeta: !!showDocMeta,
+        pageInfo: '1/1',
       }
+      host.innerHTML = `<style>${SHEET_CSS}</style>${this.buildPageSheetHtml(page, this.printModel, this.qrDataUrl || '')}`
+    },
+    computePages() {
+      const lines = (this.printModel && this.printModel.lines) || []
+      const memo = this.displayMemo
+      const host = document.createElement('div')
+      host.setAttribute('style', 'position:fixed;left:-12000px;top:0;width:215mm;visibility:hidden;pointer-events:none;')
+      document.body.appendChild(host)
+
+      const fits = (candidate, showMemo, showDocMeta) => {
+        this.renderTrialPage(host, candidate, showMemo, showDocMeta)
+        return this.pageContentFits(host)
+      }
+
+      const pagesRaw = []
+      let bucket = []
+      let isFirstPage = true
+
+      lines.forEach((line) => {
+        const next = bucket.concat([line])
+        if (bucket.length && !fits(next, false, isFirstPage)) {
+          pagesRaw.push({ lines: bucket, showMemo: false, showDocMeta: isFirstPage })
+          bucket = [line]
+          isFirstPage = false
+          return
+        }
+        bucket = next
+      })
+      if (bucket.length) {
+        pagesRaw.push({ lines: bucket, showMemo: false, showDocMeta: pagesRaw.length === 0 })
+      }
+      if (!pagesRaw.length) pagesRaw.push({ lines: [], showMemo: false, showDocMeta: true })
+
+      if (memo) {
+        const last = pagesRaw[pagesRaw.length - 1]
+        if (fits(last.lines, true, last.showDocMeta)) last.showMemo = true
+        else pagesRaw.push({ lines: [], showMemo: true, showDocMeta: false })
+      }
+
+      document.body.removeChild(host)
+
+      const total = pagesRaw.length
+      return pagesRaw.map((p, i) => ({
+        ...p,
+        pageInfo: `${i + 1}/${total}`,
+      }))
+    },
+    buildPageSheetHtml(page, model, qrDataUrl) {
+      const linesHtml = (page.lines || []).map((line) => {
+        const modelRow = line.productModelNo
+          ? `<tr class="data-spec"><td></td><td></td><td colspan="2" class="part-spec">${this.escapeHtml(line.productModelNo)}</td><td></td><td></td><td></td></tr>`
+          : ''
+        return [
+          '<tr class="data-top">',
+          `<td class="ta-r"><span class="ta-r-inner">${this.escapeHtml(line.lineNo)}</span></td>`,
+          `<td>${this.escapeHtml(line.mfgOrderNo)}</td>`,
+          `<td class="part-code">${this.escapeHtml(line.productCode)}</td>`,
+          `<td>${this.escapeHtml(line.qcNo)}</td>`,
+          `<td class="ta-r"><span class="ta-r-inner">${this.escapeHtml(line.qty)}</span></td>`,
+          `<td>${this.escapeHtml(line.unit)}</td>`,
+          `<td>${this.escapeHtml(line.warehouseCellLot)}</td>`,
+          '</tr>',
+          '<tr class="data-spec"><td></td><td></td>',
+          `<td colspan="2" class="part-spec">${this.escapeHtml(line.productName)}</td>`,
+          `<td class="reason">${this.escapeHtml(line.reasonCode)}</td>`,
+          '<td></td><td></td></tr>',
+          modelRow,
+        ].join('')
+      }).join('')
+      const memoHtml = page.showMemo && this.displayMemo
+        ? `<tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(this.displayMemo)}</td></tr>`
+        : ''
+      const qrImg = qrDataUrl ? `<img src="${qrDataUrl}" alt="QR" />` : ''
+      // 续页重复表头只到：Logo/公司标题/RoHS/二维码 + 製表日期/製表者/頁次
+      // 入庫信息、栏目标题仅首页
+      const docMetaHtml = page.showDocMeta
+        ? [
+          `<div class="meta-line"><span class="meta-item meta-grow">入庫單號：${this.escapeHtml(model.stockInNo)}</span><span class="meta-item meta-grow"></span></div>`,
+          `<div class="meta-line"><span class="meta-item meta-grow">入庫日期：${this.escapeHtml(model.stockInDate)}</span>`,
+          `<span class="meta-item meta-grow">項目編號：${this.escapeHtml(model.projectNo)}</span></div>`,
+          `<div class="meta-line meta-rule"><span class="meta-item meta-grow">部　　門：${this.escapeHtml(model.dept)}</span>`,
+          '<span class="meta-item meta-grow">備　　註：</span></div>',
+        ].join('')
+        : ''
+      const colHeadHtml = page.showDocMeta
+        ? [
+          '<thead>',
+          '<tr class="th-main"><th>項次</th><th>工單單號</th><th>料件編號</th><th>QC單號</th><th>入庫量</th><th>單位</th><th>(倉/儲/批)</th></tr>',
+          '<tr class="th-sub"><th></th><th></th><th colspan="2">品名/規格</th><th>理由碼</th><th></th><th></th></tr>',
+          '<tr class="th-rule"><th><span class="seg"></span></th><th><span class="seg"></span></th><th><span class="seg"></span></th>',
+          '<th><span class="seg"></span></th><th><span class="seg"></span></th><th><span class="seg"></span></th><th><span class="seg"></span></th></tr>',
+          '</thead>',
+        ].join('')
+        : ''
+      return [
+        '<div class="prod-cplt-print-sheet">',
+        '<div class="sheet-top">',
+        `<img class="sheet-logo" src="${logoDeca}" alt="DECA" />`,
+        '<div class="sheet-title-block"><div class="sheet-company">進聯電子科技(上海)有限公司</div>',
+        '<div class="sheet-form-title">完工入庫單據列印</div></div>',
+        `<div class="sheet-top-right"><div class="rohs-box">RoHS</div><div class="sheet-qr">${qrImg}</div></div>`,
+        '</div>',
+        '<div class="sheet-meta">',
+        `<div class="meta-line meta-rule"><span class="meta-item meta-grow">製表日期：${this.escapeHtml(model.printDateTime)}</span>`,
+        `<span class="meta-item">製表者：${this.escapeHtml(model.preparedBy)}</span>`,
+        `<span class="meta-item meta-page">頁次：&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${this.escapeHtml(page.pageInfo)}</span></div>`,
+        docMetaHtml,
+        '</div>',
+        '<table class="sheet-table"><colgroup>',
+        '<col class="c-seq" /><col class="c-mo" /><col class="c-part" /><col class="c-qc" />',
+        '<col class="c-qty" /><col class="c-unit" /><col class="c-wh" /></colgroup>',
+        colHeadHtml,
+        '<tbody>',
+        linesHtml,
+        memoHtml,
+        '</tbody></table>',
+        '<div class="sheet-body-area"><div class="sheet-body-space"></div></div>',
+        '<div class="sheet-footer"><div class="sheet-bottom-bar"><span></span><span>(結束)</span></div>',
+        '<div class="sheet-signs"><span class="sign-item">生管：______________________</span>',
+        '<span class="sign-item">倉管：______________________</span>',
+        '<span class="sign-item">QC：______________________</span></div>',
+        '<div class="sheet-copies">【 白聯: 品管、綠聯: 產線、藍聯: 倉庫 】</div></div>',
+        '</div>',
+      ].join('')
+    },
+    buildQrDataUrl() {
+      this.qrDataUrl = ''
+      if (!this.qrContent) return
+      const box = document.createElement('div')
+      box.style.cssText = 'position:fixed;left:-9999px;top:0;'
+      document.body.appendChild(box)
+      try {
+        // eslint-disable-next-line no-new
+        new QRCode(box, {
+          text: this.qrContent,
+          width: QR_SIZE,
+          height: QR_SIZE,
+          colorDark: '#000000',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M,
+        })
+        const canvas = box.querySelector('canvas')
+        const img = box.querySelector('img')
+        if (canvas) this.qrDataUrl = canvas.toDataURL('image/png')
+        else if (img && img.src) this.qrDataUrl = img.src
+      } catch (e) {
+        this.qrDataUrl = ''
+      }
+      document.body.removeChild(box)
     },
     pickField(dto, row, key) {
       const fromDto = dto && dto[key]
@@ -526,7 +680,41 @@ export default {
       const deptName = this.pickField(firstDto, firstRow, 'DeptName')
       const dept = [deptCode, deptName].filter(Boolean).join(' ')
       const stockInDateSrc = this.pickField(firstDto, firstRow, 'OrderDate')
-      const lines = (dtos || []).map((dto, i) => this.mapLine(dto || {}, (rows && rows[i]) || {}, i + 1))
+      let lines = (dtos || []).map((dto, i) => this.mapLine(dto || {}, (rows && rows[i]) || {}, i + 1))
+
+      if (
+        DEMO_MULTI_PAGE_IN_SINGLE_PRINT
+        && (!this.orderRows || this.orderRows.length <= 1)
+        && lines.length === 1
+      ) {
+        const base = lines[0]
+        const namePatterns = [
+          (n) => `短品名-${n}`,
+          (n) => `${base.productName || '品名'}（演示${n}）`,
+          (n) => `TA7-M8A 端子腳已攻未鍍 無屑攻牙M4*0.7（演示${n}）`,
+          (n) => `加長說明：MTV端子腳末端舌頭加寬雙溝凸點0.2mm 適用組裝測試樣品（演示${n}）`,
+        ]
+        const modelPatterns = [
+          () => '',
+          (n) => `規格 DEMO-${n}`,
+          () => '',
+          (n) => `規格 LONG-${n} / REV-A`,
+        ]
+        lines = Array.from({ length: DEMO_MULTI_PAGE_LINE_COUNT }, (_, i) => {
+          const n = i + 1
+          const kind = i % namePatterns.length
+          return {
+            ...base,
+            lineNo: String(n),
+            mfgOrderNo: `${(base.mfgOrderNo || 'MO').split('-').slice(0, 2).join('-') || 'MO'}-${String(n).padStart(2, '0')}`,
+            productCode: `PN-${String(n).padStart(2, '0')}`,
+            productName: namePatterns[kind](n),
+            productModelNo: modelPatterns[kind](n),
+            qcNo: `QC-${String(n).padStart(2, '0')}`,
+          }
+        })
+      }
+
       return {
         printDateTime: this.formatPrintDateTime(new Date()),
         stockInNo: this.pickField(firstDto, firstRow, 'ErpStockInOrderNo') || '',
@@ -607,20 +795,33 @@ export default {
     },
     doPrint() {
       if (!this.canPrint) return
-      const sheet = this.$refs.printSheet
-      if (!sheet) {
-        this.$message.error(this.$t('UI.打印失败'))
-        return
+      this.buildQrDataUrl()
+      let pages = []
+      try {
+        pages = this.computePages()
+      } catch (e) {
+        pages = [{
+          lines: this.printModel.lines || [],
+          showMemo: !!this.displayMemo,
+          pageInfo: '1/1',
+        }]
       }
-      this.renderQr()
+      const html = [
+        '<!DOCTYPE html><html><head><meta charset="utf-8">',
+        `<style>${PRINT_CSS}</style></head><body>`,
+        `<div class="print-root">${pages.map((p) => this.buildPageSheetHtml(p, this.printModel, this.qrDataUrl)).join('')}</div>`,
+        '</body></html>',
+      ].join('')
+
       const iframe = document.createElement('iframe')
-      iframe.setAttribute('style', 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;')
+      iframe.setAttribute(
+        'style',
+        'position:fixed;left:-10000px;top:0;width:215mm;height:140mm;border:0;visibility:hidden;'
+      )
       document.body.appendChild(iframe)
       const doc = iframe.contentDocument || iframe.contentWindow.document
       doc.open()
-      doc.write(
-        `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${PRINT_CSS}</style></head><body>${sheet.outerHTML}</body></html>`
-      )
+      doc.write(html)
       doc.close()
       const win = iframe.contentWindow
       const cleanup = () => {
@@ -632,23 +833,33 @@ export default {
         win.focus()
         win.onafterprint = () => {
           cleanup()
+          this.innerVisible = false
         }
-        win.print()
+        setTimeout(() => {
+          try {
+            win.print()
+          } catch (e) {
+            cleanup()
+            this.$message.error(this.$t('UI.打印失败'))
+          }
+        }, 150)
       } catch (e) {
         cleanup()
         this.$message.error(this.$t('UI.打印失败'))
         return
       }
+      this._lastPrintPageCount = pages.length || 1
       this.createPrintHistory()
     },
     createPrintHistory() {
       if (!this.historyTemplateId || !this.resolvedOrderIds.length) return
       this.printing = true
+      const pageCount = this._lastPrintPageCount || 1
       const payloads = this.resolvedOrderIds.map((orderId) => ({
         PrintTemplateId: this.historyTemplateId,
         OrderType: ORDER_TYPE_PROD_CPLT,
         OrderId: orderId,
-        PageCount: 1,
+        PageCount: pageCount,
         DynamicFields: '完工入庫單據',
       }))
       Promise.all(payloads.map((payload) => this.$http.post('/api/Reporting/CreatePrintHistory', JSON.stringify(payload)))).then((results) => {
@@ -688,7 +899,14 @@ export default {
   max-height: 70vh;
   margin: 0 auto;
   background: #fff;
-  overflow: hidden;
+  overflow: auto;
+  box-shadow: 0 0 0 1px #ebeef5;
+}
+.print-preview-frame.is-preview {
+  aspect-ratio: auto;
+  height: auto;
+  max-height: 65vh;
+  min-height: 560px;
 }
 .print-preview-empty {
   min-height: 200px;
@@ -711,6 +929,13 @@ export default {
   position: relative;
   overflow: hidden;
 }
+.prod-cplt-print-sheet.is-preview {
+  height: auto;
+  min-height: 560px;
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 140px;
+}
 .sheet-top {
   display: flex;
   align-items: center;
@@ -723,18 +948,9 @@ export default {
   width: auto;
   object-fit: contain;
 }
-.sheet-title-block {
-  flex: 1;
-  text-align: center;
-}
-.sheet-company {
-  font-size: 16px;
-  letter-spacing: 1px;
-}
-.sheet-form-title {
-  font-size: 14px;
-  margin-top: 10px;
-}
+.sheet-title-block { flex: 1; text-align: center; }
+.sheet-company { font-size: 16px; letter-spacing: 1px; }
+.sheet-form-title { font-size: 14px; margin-top: 10px; }
 .sheet-top-right {
   display: flex;
   align-items: flex-start;
@@ -747,8 +963,7 @@ export default {
   height: 60px;
   margin-right: 4px;
 }
-.sheet-qr :deep(img),
-.sheet-qr :deep(canvas) {
+.sheet-qr img {
   width: 60px !important;
   height: 60px !important;
   display: block;
@@ -772,9 +987,7 @@ export default {
   gap: 16px;
   line-height: 1.4;
 }
-.meta-rule {
-  border-bottom: 1px solid #000;
-}
+.meta-rule { border-bottom: 1px solid #000; }
 .meta-item { white-space: nowrap; }
 .meta-grow {
   flex: 1;
@@ -807,21 +1020,15 @@ export default {
   text-align: left;
   font-size: 12px;
 }
-.sheet-table td.ta-r {
-  text-align: left;
-}
+.sheet-table td.ta-r { text-align: left; }
 .ta-r-inner {
   display: block;
   width: calc(100% - 5px);
   text-align: right;
   box-sizing: border-box;
 }
-.sheet-table thead tr.th-main th {
-  padding-bottom: 0;
-}
-.sheet-table thead tr.th-sub th {
-  padding-top: 0;
-}
+.sheet-table thead tr.th-main th { padding-bottom: 0; }
+.sheet-table thead tr.th-sub th { padding-top: 0; }
 .sheet-table thead tr.th-rule th {
   padding: 0;
   height: 0;
@@ -846,9 +1053,7 @@ th:last-child .seg { width: 100%; }
   margin-top: 2px;
   overflow: visible;
 }
-.sheet-body-space {
-  height: 100%;
-}
+.sheet-body-space { height: 100%; }
 .sheet-footer {
   position: absolute;
   left: 30px;
