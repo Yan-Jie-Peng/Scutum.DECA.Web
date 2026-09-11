@@ -1242,7 +1242,7 @@ export default {
     ensureDefaultDateRange() {
       if (this.searchData.DataRange && this.searchData.DataRange.length === 2) return
       const end = this.$moment()
-      const start = this.$moment().subtract(30, 'days')
+      const start = this.$moment()
       this.searchData.DataRange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
     },
     onAreaTabChange() {
@@ -1898,33 +1898,33 @@ export default {
             if (woRes.status === 200 && woRes.data) {
               data.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
             }
-          }).catch(() => {})
+          }).catch(() => { })
         }
         fillWorkOrderQty().then(() => {
-        if (!data.SipId) {
-          this.loadingEdit = false
-          this.formData = data
-          this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
-          return
-        }
-        this.$http.get('/api/QualityMgmt/GetSipById', { id: data.SipId }).then((sipRes) => {
-          this.loadingEdit = false
-          if (sipRes.status === 200) {
-            const sip = sipRes.data
-            data._SipType = sip.SipType
-            data.InspType = sip.InspType
-            data.SipName = data.SipName || sip.SipName
-            data.SipVersion = data.SipVersion || sip.SipVersion
-            data._SipVersion = sip.SipVersion
-            data.InspOrderDetail = this.enrichDetails(sip, data.InspOrderDetail)
+          if (!data.SipId) {
+            this.loadingEdit = false
+            this.formData = data
+            this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+            return
           }
-          this.formData = data
-          this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
-        }).catch(() => {
-          this.loadingEdit = false
-          this.formData = data
-          this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
-        })
+          this.$http.get('/api/QualityMgmt/GetSipById', { id: data.SipId }).then((sipRes) => {
+            this.loadingEdit = false
+            if (sipRes.status === 200) {
+              const sip = sipRes.data
+              data._SipType = sip.SipType
+              data.InspType = sip.InspType
+              data.SipName = data.SipName || sip.SipName
+              data.SipVersion = data.SipVersion || sip.SipVersion
+              data._SipVersion = sip.SipVersion
+              data.InspOrderDetail = this.enrichDetails(sip, data.InspOrderDetail)
+            }
+            this.formData = data
+            this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+          }).catch(() => {
+            this.loadingEdit = false
+            this.formData = data
+            this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+          })
         })
       }).catch(() => { this.loadingEdit = false })
     },
@@ -2531,7 +2531,7 @@ export default {
               if (woRes.status === 200 && woRes.data) {
                 this.addForm.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
               }
-            }).catch(() => {})
+            }).catch(() => { })
           }
         })
       }).catch(() => { this.loading = false })

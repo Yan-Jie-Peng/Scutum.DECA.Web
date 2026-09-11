@@ -389,7 +389,7 @@ export default {
         MfgOrderNo: '',
         ErpStockInOrderNo: '',
         ErpInspOrderNo: '',
-        DataRangeList: [],
+        DataRangeList: [today, today],
         AreaId: '',
       },
       currentOrder: {},
@@ -882,6 +882,7 @@ export default {
     //重置
     resetSearch() {
       if (this.mgmtView === 'cplt') {
+        const cpltToday = moment().format('YYYY-MM-DD')
         this.cpltSearch = {
           QuickKeyword: "",
           PageIndex: 1,
@@ -891,7 +892,7 @@ export default {
           MfgOrderNo: "",
           ErpStockInOrderNo: "",
           ErpInspOrderNo: "",
-          DataRangeList: [],
+          DataRangeList: [cpltToday, cpltToday],
           AreaId: this.activeAreaId || "",
         }
         this.cpltCheckList = ['unreviewed', 'reviewed']
