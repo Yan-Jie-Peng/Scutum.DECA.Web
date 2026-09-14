@@ -67,7 +67,7 @@
                   <div v-else-if="getInspOrderResultText(row.InspResult)" :class="['tag-status', getInspOrderResultClass(row.InspResult)]">{{ getInspOrderResultText(row.InspResult) }}</div>
                 </template>
                 <template v-else-if="col.cellType === 'sipVersion'">
-                  <span v-if="isSipReleased(row)">{{ row.SipVersion || '-' }}</span>
+                  <span v-if="shouldShowSipVersion(row)">{{ row.SipVersion || '-' }}</span>
                   <span v-else-if="hasSip(row)" class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.发布') }}</span>
                   <span v-else class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.创建SIP') }}</span>
                 </template>
@@ -94,7 +94,7 @@
             <el-table-column prop="SipName" :label="$t('UI.SIP名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column v-if="isIpqcWorkOrderMode" :label="$t('UI.SIP版本')" width="100" align="center" header-align="center">
               <template #default="{ row }">
-                <span v-if="isSipReleased(row)">{{ row.SipVersion || '-' }}</span>
+                <span v-if="shouldShowSipVersion(row)">{{ row.SipVersion || '-' }}</span>
                 <span v-else-if="hasSip(row)" class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.发布') }}</span>
                 <span v-else class="sip-action-link" @click="onSipVersionAction(row)">{{ $t('UI.创建SIP') }}</span>
               </template>
@@ -588,11 +588,16 @@ const STAGE_FQC = 3000
 const INSP_TYPE_FULL = 1300
 const SIP_STATUS_DESIGN = 100
 const SIP_STATUS_RELEASE = 300
+const SIP_STATUS_OBSOLETE = 500
 const INSP_LEVEL_GENERAL2 = 2000
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
 const STATUS_FILTER_ALL = 'all'
 const ORDER_TYPE_PROD_CPLT = 1011
+/** 首件检 / 巡检单据号规则 */
+const ORDER_TYPE_IPQC_INSP = 1040
+/** FQC 单据号规则 */
+const ORDER_TYPE_FQC_INSP = 1048
 
 export default {
   name: 'InspOrderPage',
@@ -1021,10 +1026,16 @@ export default {
     isSipReleased(row) {
       return this.hasSip(row) && Number(row.SipStatus) === SIP_STATUS_RELEASE
     },
+    /** 已发布或已废止：直接显示版本号 */
+    shouldShowSipVersion(row) {
+      if (!this.hasSip(row)) return false
+      const status = Number(row.SipStatus)
+      return status === SIP_STATUS_RELEASE || status === SIP_STATUS_OBSOLETE
+    },
     getInspRowClassName({ row }) {
       if (!this.isIpqcWorkOrderMode) return ''
       if (!this.hasSip(row)) return 'row-sip-missing'
-      if (!this.isSipReleased(row)) return 'row-sip-unpublished'
+      if (!this.shouldShowSipVersion(row)) return 'row-sip-unpublished'
       return ''
     },
     onSipVersionAction(row) {
@@ -1033,7 +1044,7 @@ export default {
         this.createSipFromIpqcOrder(row)
         return
       }
-      if (!this.isSipReleased(row)) {
+      if (!this.isSipReleased(row) && Number(row.SipStatus) !== SIP_STATUS_OBSOLETE) {
         this.releaseSipFromIpqcOrder(row)
       }
     },
@@ -1293,7 +1304,9 @@ export default {
           GeneratedByName: this.$store.state.UserName || '',
           GeneratedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
         }
-        this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: 1040 }).then((res) => {
+        this.$http.get('/api/SystemMgmt/GetOrderNo', {
+          orderType: this.isFqc ? ORDER_TYPE_FQC_INSP : ORDER_TYPE_IPQC_INSP
+        }).then((res) => {
           if (res.status === 200) this.addForm.InspOrderNo = res.data
         })
         this.$refs.step1Form && this.$refs.step1Form.resetFields()

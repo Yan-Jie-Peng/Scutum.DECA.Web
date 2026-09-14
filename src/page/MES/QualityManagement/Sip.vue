@@ -17,11 +17,11 @@
           <div class="t-search-out1">
             <el-input v-model="searchData.SipName" :placeholder="$t('UI.SIP名称')" clearable></el-input>
           </div>
-          <div class="t-search-out1">
+          <!-- <div class="t-search-out1">
             <el-select v-model="searchData.SipType" :placeholder="$t('UI.SIP类型')" clearable filterable style="width:100%">
               <el-option v-for="item in SipTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
             </el-select>
-          </div>
+          </div> -->
           <div class="t-search-out1">
             <el-select v-model="searchData.InspType" :placeholder="$t('UI.检验类型')" clearable filterable style="width:100%">
               <el-option v-for="item in InspTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
@@ -482,13 +482,13 @@ export default {
           Operator: "Contains"
         });
       }
-      if (this.searchData.SipType) {
-        filters.push({
-          FieldName: "SipType",
-          FieldValues: [this.searchData.SipType],
-          Operator: "Equals"
-        });
-      }
+      // if (this.searchData.SipType) {
+      filters.push({
+        FieldName: "SipType",
+        FieldValues: ["2000"],
+        Operator: "Equals"
+      });
+      // }
       if (this.searchData.InspType) {
         filters.push({
           FieldName: "InspType",

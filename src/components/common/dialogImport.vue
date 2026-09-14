@@ -41,8 +41,12 @@ export default {
     },
     loading: {
       default: false
+    },
+    /** true 时按二维数组返回（含表头行），便于自定义表头行解析 */
+    asArray: {
+      type: Boolean,
+      default: false
     }
-
   },
   watch: {
     visible(val, oldVal) {
@@ -127,9 +131,9 @@ export default {
             if (workbook.Sheets.hasOwnProperty(sheet)) {
               var fromTo = workbook.Sheets[sheet]['!ref'];
               var datas = workbook.Sheets[sheet];
-              const sheet2JSONOpts = {
-                defval: ''//给defval赋值为空的字符串
-              };
+              const sheet2JSONOpts = doc.asArray
+                ? { header: 1, defval: '' }
+                : { defval: '' };
               // 如果有不规范数据可以在这里进行处理datas
               doc.excelData = doc.excelData.concat(doc.XLSX.utils.sheet_to_json(datas, sheet2JSONOpts));
               break; // 只读了第一张表

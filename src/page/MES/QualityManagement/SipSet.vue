@@ -125,7 +125,10 @@
         <div class="sip-detail-section">
           <div class="sip-detail-header">
             <span class="sip-detail-title">{{ $t('UI.规程明细') }}</span>
-            <el-button v-if="canEdit" class="add-action-btn" @click="openAddItemDialog">{{ $t('UI.添加') }}</el-button>
+            <div v-if="canEdit" class="sip-detail-actions">
+              <el-button class="add-action-btn" @click="openImportItems">{{ $t('UI.导入') }}</el-button>
+              <el-button class="add-action-btn" @click="openAddItemDialog">{{ $t('UI.添加') }}</el-button>
+            </div>
           </div>
           <div class="cp-item-list">
             <div v-if="!(formData.SipInspItem || []).length" class="cp-item-empty">{{ $t('UI.暂无数据') }}</div>
@@ -504,12 +507,15 @@
         </span>
       </template>
     </el-dialog>
+
+    <dialogImport ref="sipItemImport" v-model:visible="importVisible" :as-array="true" @submitImport="submitImportItems"></dialogImport>
   </div>
 </template>
 
 <script>
 import bus from '@/assets/js/bus'
 import draggable from 'vuedraggable'
+import dialogImport from '@/components/common/dialogImport.vue'
 import InventoryMultipleSelect from '@/page/MES/ProcessManagement/Components/InventoryMultipleSelect.vue'
 
 const SAMPLING_NONE = 0;
@@ -530,7 +536,7 @@ let sipItemKeySeq = 1;
 
 export default {
   name: "SipSet",
-  components: { InventoryMultipleSelect, draggable },
+  components: { InventoryMultipleSelect, draggable, dialogImport },
   data() {
     return {
       suffix: "QCM.Sip.",
@@ -548,6 +554,7 @@ export default {
       copyInventoryList: [],
       loading: false,
       edit_loading: false,
+      importVisible: false,
       formData: {
         InventoryId: "",
         InventoryCode: "",
@@ -1084,6 +1091,145 @@ export default {
         });
       });
     },
+    openImportItems() {
+      this.importVisible = true;
+    },
+    cellText(val) {
+      if (val == null || val === "") return "";
+      return String(val).trim();
+    },
+    decimalPlacesOf(numStr) {
+      const s = String(numStr);
+      const i = s.indexOf(".");
+      return i < 0 ? 0 : Math.min(10, s.length - i - 1);
+    },
+    parseLimitCell(raw, rowNo, isUsl) {
+      const text = this.cellText(raw);
+      if (!text || text === "-") return { ok: true, value: null };
+      if (!this.$isStrictNumber(text)) {
+        const msgKey = isUsl ? "UI.行，上限USL只能填数字类型" : "UI.行，下限LSL只能填数字类型";
+        return { ok: false, message: this.$t("UI.第") + rowNo + this.$t(msgKey) };
+      }
+      return { ok: true, value: Number(text) };
+    },
+    parseSipInspItemExcel(aoa) {
+      if (!Array.isArray(aoa) || aoa.length < 2) {
+        return { ok: false, message: this.$t("UI.Excel格式不正确请检查表头") };
+      }
+      let headerRowIdx = -1;
+      for (let i = 0; i < Math.min(aoa.length, 5); i++) {
+        const cells = (aoa[i] || []).map((c) => this.cellText(c));
+        if (cells.includes("项目编号") && cells.includes("标准值")) {
+          headerRowIdx = i;
+          break;
+        }
+      }
+      if (headerRowIdx < 0) {
+        return { ok: false, message: this.$t("UI.Excel格式不正确请检查表头") };
+      }
+      const header = (aoa[headerRowIdx] || []).map((c) => this.cellText(c));
+      const col = {
+        name: header.indexOf("项目编号"),
+        nominal: header.indexOf("标准值"),
+        device: header.indexOf("使用量具"),
+        usl: header.indexOf("上限"),
+        lsl: header.indexOf("下限")
+      };
+      if (col.name < 0 || col.nominal < 0 || col.usl < 0 || col.lsl < 0) {
+        return { ok: false, message: this.$t("UI.Excel格式不正确请检查表头") };
+      }
+      const sizeType = (this.InspItemTypeList || []).find((item) => item.DisplayName === "尺寸");
+      if (!sizeType || sizeType.EnumValue == null) {
+        return { ok: false, message: this.$t("UI.未找到尺寸项目类型") };
+      }
+      const items = [];
+      let skipped = 0;
+      for (let r = headerRowIdx + 1; r < aoa.length; r++) {
+        const row = aoa[r] || [];
+        const excelRowNo = r + 1;
+        const itemName = this.cellText(row[col.name]);
+        const stdRaw = this.cellText(row[col.nominal]);
+        const device = col.device >= 0 ? this.cellText(row[col.device]) : "";
+        if (!itemName && !stdRaw && !device) continue;
+        if (stdRaw === "参考左图") {
+          skipped += 1;
+          continue;
+        }
+        if (!itemName) continue;
+        const nominalStr = stdRaw.replace(/[Φφ]/g, "").trim();
+        if (!nominalStr || !this.$isStrictNumber(nominalStr)) {
+          return { ok: false, message: this.$t("UI.第") + excelRowNo + this.$t("UI.行标准值无效") };
+        }
+        const uslRes = this.parseLimitCell(row[col.usl], excelRowNo, true);
+        if (!uslRes.ok) return { ok: false, message: uslRes.message };
+        const lslRes = this.parseLimitCell(row[col.lsl], excelRowNo, false);
+        if (!lslRes.ok) return { ok: false, message: lslRes.message };
+        if (uslRes.value == null && lslRes.value == null) {
+          return { ok: false, message: this.$t("UI.第") + excelRowNo + this.$t("UI.行") + "，" + this.$t("UI.请至少填写下限或上限") };
+        }
+        if (uslRes.value != null && lslRes.value != null && lslRes.value > uslRes.value) {
+          return { ok: false, message: this.$t("UI.第") + excelRowNo + this.$t("UI.行") + "，" + this.$t("UI.下限不能大于上限") };
+        }
+        const precision = Math.max(
+          this.decimalPlacesOf(nominalStr),
+          uslRes.value == null ? 0 : this.decimalPlacesOf(this.cellText(row[col.usl])),
+          lslRes.value == null ? 0 : this.decimalPlacesOf(this.cellText(row[col.lsl]))
+        );
+        items.push({
+          _rowKey: `sip-item-${sipItemKeySeq++}`,
+          InspItemType: sizeType.EnumValue,
+          InspItemName: itemName,
+          ValueType: VALUE_NUMERIC,
+          ValuePrecision: precision,
+          ValueDefault: null,
+          NominalValue: Number(nominalStr),
+          LslValue: lslRes.value,
+          UslValue: uslRes.value,
+          UnitSymbol: "",
+          Specification: "",
+          MeasurementDevice: device,
+          InspMethodDesc: "",
+          AqlValue: 0,
+          AcceptPoint: 0,
+          RejectPoint: 0,
+          Memo: "",
+          IsSpcItem: false,
+          IsKey: true
+        });
+      }
+      if (!items.length) {
+        return { ok: false, message: this.$t("UI.没有可导入的明细行") };
+      }
+      return { ok: true, items, skipped };
+    },
+    applyImportedItems(items) {
+      this.formData.SipInspItem = items.map((item) => this.ensureItemRowKey(item));
+      this.syncSipItemSn();
+      this.importVisible = false;
+      this.$message.success(this.$t("UI.导入成功") + "（" + items.length + "）");
+    },
+    submitImportItems(excelData) {
+      if (!excelData || !excelData.length) {
+        this.$message.warning(this.$t("UI.请选择Excel文件"));
+        return;
+      }
+      const parsed = this.parseSipInspItemExcel(excelData);
+      if (!parsed.ok) {
+        this.$message.warning(parsed.message);
+        this.$refs.sipItemImport && this.$refs.sipItemImport.clearFiles();
+        return;
+      }
+      const apply = () => this.applyImportedItems(parsed.items);
+      if ((this.formData.SipInspItem || []).length) {
+        this.$confirm(this.$t("UI.确认覆盖规程明细"), this.$t("UI.提示"), {
+          confirmButtonText: this.$t("UI.继续"),
+          cancelButtonText: this.$t("UI.取消"),
+          type: "warning"
+        }).then(apply).catch(() => {});
+        return;
+      }
+      apply();
+    },
     openEditItemDialog(item, index) {
       this.itemEditIndex = index;
       this.itemDialogTitle = this.canEdit ? this.$t("UI.编辑明细") : this.$t("UI.查看");
@@ -1560,6 +1706,11 @@ export default {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 10px;
+}
+.sip-detail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .sip-detail-title {
   font-size: 15px;

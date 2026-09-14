@@ -251,6 +251,21 @@
             </el-form-item>
           </el-col>
         </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.备注') + ':'" prop="Memo">
+              <el-input
+                type="textarea"
+                :rows="2"
+                v-model="formData.Memo"
+                :placeholder="$t('UI.输入备注')"
+                :readonly="!canEdit"
+                maxlength="500"
+              />
+            </el-form-item>
+          </el-col>
+        </el-row>
       </el-form>
 
       <template #footer>
@@ -548,6 +563,7 @@ export default {
           WarringValue: 0,
           CriticalValue: 0,
           NormalizeRule: "",
+          Memo: "",
           CreatedBy: this.$store.state.UserId
         };
         if (this.$refs.formData) {
@@ -573,6 +589,7 @@ export default {
           IndicatorVersion: (this.formData.IndicatorVersion || "").trim(),
           IndicatorCaliber: this.formData.IndicatorCaliber || "",
           NormalizeRule: this.formData.NormalizeRule || "",
+          Memo: this.formData.Memo || "",
           TargetValue: this.formData.TargetValue == null ? 0 : this.formData.TargetValue,
           WarringValue: this.formData.WarringValue == null ? 0 : this.formData.WarringValue,
           CriticalValue: this.formData.CriticalValue == null ? 0 : this.formData.CriticalValue,
