@@ -1242,7 +1242,8 @@ export default {
     ensureDefaultDateRange() {
       if (this.searchData.DataRange && this.searchData.DataRange.length === 2) return
       const end = this.$moment()
-      const start = this.$moment()
+      // 首件检/巡检：默认近 7 天（含当天）；FQC：默认当天
+      const start = this.isIpqcWorkOrderMode ? this.$moment().add(-6, 'days') : this.$moment()
       this.searchData.DataRange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
     },
     onAreaTabChange() {
