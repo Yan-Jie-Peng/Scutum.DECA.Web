@@ -46,20 +46,14 @@
               :label="item.label"
             />
           </el-select>
-          <el-select
-            v-model="searchData.InventoryId"
-            :placeholder="$t('UI.产品')"
-            clearable
-            filterable
-            style="width: 140px"
-          >
-            <el-option
-              v-for="item in InventoryList"
-              :key="item.InventoryId"
-              :value="item.InventoryId"
-              :label="item.InventoryName"
+          <div class="t-search-out1 issue-inventory-select">
+            <inventory-select
+              v-model="searchData.InventoryId"
+              v-model:keyword="searchData.InventoryCode"
+              :filters="InventoryFilters"
+              :placeholder="$t('UI.产品')"
             />
-          </el-select>
+          </div>
           <el-button class="search-toolbar-query-btn" type="primary" plain @click="refreshSearch">
             {{ $t('UI.查询') }}
           </el-button>
@@ -76,26 +70,28 @@
           <el-empty :description="$t('UI.暂无数据')" />
         </div>
         <template v-else>
-          <div class="chart-wrap">
+          <div class="chart-card">
             <div id="issue-pareto-chart" class="pareto-chart"></div>
           </div>
-          <div class="table-wrap">
-            <el-table
-              :data="tableData"
-              border
-              stripe
-              height="100%"
-              header-cell-class-name="table-header"
-            >
-              <el-table-column prop="Date" :label="$t('UI.日期')" align="center" min-width="110" />
-              <el-table-column prop="WorkCenterName" :label="$t('UI.车间')" align="center" min-width="100" />
-              <el-table-column prop="StageName" :label="$t('UI.阶段')" align="center" min-width="90" />
-              <el-table-column prop="ProductName" :label="$t('UI.产品')" align="center" min-width="110" />
-              <el-table-column prop="DefectReason" :label="$t('UI.不良原因')" align="center" min-width="120" />
-              <el-table-column prop="Qty" :label="$t('UI.数量')" align="center" min-width="80" />
-              <el-table-column prop="Inspector" :label="$t('UI.检测员')" align="center" min-width="90" />
-              <el-table-column prop="InspTime" :label="$t('UI.检测时间')" align="center" min-width="150" />
-            </el-table>
+          <div class="table-card">
+            <div class="table-wrap">
+              <el-table
+                :data="tableData"
+                border
+                stripe
+                height="100%"
+                header-cell-class-name="table-header"
+              >
+                <el-table-column prop="Date" :label="$t('UI.日期')" align="center" min-width="110" />
+                <el-table-column prop="WorkCenterName" :label="$t('UI.车间')" align="center" min-width="100" show-overflow-tooltip />
+                <el-table-column prop="StageName" :label="$t('UI.阶段')" align="center" min-width="90" />
+                <el-table-column prop="ProductName" :label="$t('UI.产品')" align="center" min-width="120" show-overflow-tooltip />
+                <el-table-column prop="DefectReason" :label="$t('UI.不良原因')" align="center" min-width="140" show-overflow-tooltip />
+                <el-table-column prop="Qty" :label="$t('UI.数量')" align="center" min-width="80" />
+                <el-table-column prop="Inspector" :label="$t('UI.检测员')" align="center" min-width="90" show-overflow-tooltip />
+                <el-table-column prop="InspTime" :label="$t('UI.检测时间')" align="center" min-width="160" />
+              </el-table>
+            </div>
           </div>
         </template>
       </div>
@@ -106,7 +102,17 @@
 <script>
 let echarts = require('echarts')
 
-const BAR_COLORS = ['#9b8cff', '#8b3a4a', '#f5e6a3', '#9fe7ef', '#5c4b8a']
+const CHART_BAR = '#409eff'
+const CHART_LINE = '#f5a623'
+const INSP_TYPE_FIRST = 1000
+const INSP_TYPE_PATROL = 1100
+const INSP_TYPE_FULL = 1300
+const STAGE_IPQC = 2000
+const STAGE_FQC = 3000
+/** 帕累托最多展示前 N 项原因，其余归入「其他」 */
+const PARETO_TOP_N = 12
+/** 接口无数据时用模拟 Collection，字段对齐后台返回 */
+const USE_MOCK_WHEN_EMPTY = false
 
 export default {
   name: 'ProductIssueStatistics',
@@ -114,6 +120,7 @@ export default {
     return {
       loading: false,
       loadError: '',
+      InventoryFilters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       searchData: {
         DataRangeList: [
           this.$moment().add(-29, 'days').format('YYYY-MM-DD'),
@@ -122,28 +129,21 @@ export default {
         WorkCenterId: null,
         Stage: null,
         InventoryId: null,
+        InventoryCode: '',
       },
-      WorkCenterList: [
-        { WorkCenterId: 1, WorkCenterName: '装配车间' },
-        { WorkCenterId: 2, WorkCenterName: '测试车间' },
-        { WorkCenterId: 3, WorkCenterName: '包装车间' },
-      ],
-      InventoryList: [
-        { InventoryId: 1, InventoryName: '产品A' },
-        { InventoryId: 2, InventoryName: '产品B' },
-      ],
+      WorkCenterList: [],
       tableData: [],
       paretoData: [],
       chart: null,
-      _onResize: null,
+      onResizeHandler: null,
     }
   },
   computed: {
     StageList() {
       return [
-        { value: 'first', label: this.$t('UI.首件检') },
-        { value: 'patrol', label: this.$t('UI.巡检') },
-        { value: 'fqc', label: this.$t('UI.FQC') },
+        { value: 'first', label: this.$t('UI.首件检'), inspType: INSP_TYPE_FIRST, controlPlanStage: STAGE_IPQC },
+        { value: 'patrol', label: this.$t('UI.巡检'), inspType: INSP_TYPE_PATROL, controlPlanStage: STAGE_IPQC },
+        { value: 'fqc', label: this.$t('UI.FQC'), inspType: INSP_TYPE_FULL, controlPlanStage: STAGE_FQC },
       ]
     },
     isEmpty() {
@@ -151,14 +151,15 @@ export default {
     },
   },
   mounted() {
+    this.loadWorkCenters()
     this.getData()
-    this._onResize = () => {
+    this.onResizeHandler = () => {
       if (this.chart) this.chart.resize()
     }
-    window.addEventListener('resize', this._onResize)
+    window.addEventListener('resize', this.onResizeHandler)
   },
   beforeUnmount() {
-    window.removeEventListener('resize', this._onResize)
+    window.removeEventListener('resize', this.onResizeHandler)
     this.disposeChart()
   },
   methods: {
@@ -171,14 +172,266 @@ export default {
     refreshSearch() {
       this.getData()
     },
+    loadWorkCenters() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'WorkCenterCode', Operator: 'ASC' }],
+        filterConditions: [],
+      }
+      this.$http
+        .post('/api/FactoryModel/GetWorkCenterList', JSON.stringify(sortFilter))
+        .then((res) => {
+          if (res.status === 200) {
+            this.WorkCenterList = (res.data && res.data.Collection) || []
+          }
+        })
+        .catch(() => {
+          this.WorkCenterList = []
+        })
+    },
+    pick(row, ...keys) {
+      if (!row) return null
+      for (let i = 0; i < keys.length; i++) {
+        const v = row[keys[i]]
+        if (v != null && v !== '') return v
+      }
+      return null
+    },
+    resolveStageMeta(row) {
+      const inspType = Number(this.pick(row, 'InspType'))
+      const stage = Number(this.pick(row, 'ControlPlanStage', 'SipType'))
+      const found = this.StageList.find(
+        (s) => s.inspType === inspType || (s.value === 'fqc' && stage === STAGE_FQC)
+      )
+      if (found) return found
+      if (inspType === INSP_TYPE_FIRST) return this.StageList[0]
+      if (inspType === INSP_TYPE_PATROL) return this.StageList[1]
+      if (inspType === INSP_TYPE_FULL || stage === STAGE_FQC) return this.StageList[2]
+      return null
+    },
+    formatDefectReason(row) {
+      const name = this.pick(row, 'DefectName', 'DefectReason', 'InspDefectName')
+      const code = this.pick(row, 'DefectCode')
+      const cls = this.pick(row, 'DefectClass')
+      const parts = [cls, code, name].filter(Boolean)
+      if (parts.length) return parts.join(' / ')
+      const id = this.pick(row, 'DefectId')
+      return id != null ? String(id) : '-'
+    },
+    formatDefectShortName(row) {
+      return this.pick(row, 'DefectName', 'DefectReason', 'InspDefectName')
+        || this.pick(row, 'DefectCode')
+        || this.formatDefectReason(row)
+    },
+    formatProductName(row) {
+      const name = this.pick(row, 'InventoryName', 'ProductName', 'ProductCode')
+      const code = this.pick(row, 'InventoryCode', 'ProductCode')
+      if (name && code && name !== code) return `${code} ${name}`
+      return name || code || '-'
+    },
+    normalizeRow(raw) {
+      const dateVal = this.pick(raw, 'InspOrderDate', 'OrderDate', 'Date', 'GeneratedAt', 'CreatedAt')
+      const inspTimeVal = this.pick(raw, 'GeneratedAt', 'InspTime', 'CreatedAt', 'InspOrderDate')
+      const stageMeta = this.resolveStageMeta(raw)
+      const qty = Number(this.pick(raw, 'Quantity', 'Qty', 'InspDefectQty', 'DefectQty'))
+      const shortName = this.formatDefectShortName(raw)
+      return {
+        Date: dateVal ? this.$moment(dateVal).format('YYYY-MM-DD') : '-',
+        WorkCenterName:
+          this.pick(raw, 'WorkCenterName', 'AreaName', 'WorkCenterCode') || '-',
+        StageName: (stageMeta && stageMeta.label) || this.pick(raw, 'InspTypeName', 'StageName') || '-',
+        ProductName: this.formatProductName(raw),
+        DefectReason: this.formatDefectReason(raw),
+        DefectShortName: shortName,
+        Qty: Number.isFinite(qty) ? qty : 0,
+        Inspector: this.pick(raw, 'GeneratedByName', 'Inspector', 'CreatedByName', 'UserName') || '-',
+        InspTime: inspTimeVal ? this.$moment(inspTimeVal).format('YYYY-MM-DD HH:mm:ss') : '-',
+        _defectKey:
+          this.pick(raw, 'DefectId', 'DefectCode', 'DefectName', 'DefectReason') || shortName,
+      }
+    },
+    buildPareto(rows) {
+      const map = new Map()
+        ; (rows || []).forEach((row) => {
+          const key = row._defectKey || row.DefectShortName || row.DefectReason || '-'
+          const qty = Number(row.Qty) || 0
+          if (!map.has(key)) {
+            map.set(key, { name: row.DefectShortName || row.DefectReason || key, qty: 0 })
+          }
+          map.get(key).qty += qty
+        })
+      let list = Array.from(map.values()).sort((a, b) => b.qty - a.qty)
+      if (list.length > PARETO_TOP_N) {
+        const top = list.slice(0, PARETO_TOP_N)
+        const otherQty = list.slice(PARETO_TOP_N).reduce((s, i) => s + i.qty, 0)
+        if (otherQty > 0) top.push({ name: this.$t('UI.其他'), qty: otherQty })
+        list = top
+      }
+      const total = list.reduce((s, i) => s + i.qty, 0) || 1
+      let acc = 0
+      return list.map((item) => {
+        acc += item.qty
+        return {
+          name: item.name,
+          qty: item.qty,
+          rate: Number(((acc / total) * 100).toFixed(1)),
+        }
+      })
+    },
+    buildFilterConditions() {
+      const filters = []
+      const range = this.searchData.DataRangeList || []
+      if (range[0] && range[1]) {
+        filters.push({
+          FieldName: 'InspOrderDate',
+          FieldValues: [this.$moment(range[0]).format('YYYY-MM-DD')],
+          Operator: 'IsGreaterThanOrEqaulTo',
+        })
+        filters.push({
+          FieldName: 'InspOrderDate',
+          FieldValues: [this.$moment(range[1]).add(1, 'day').format('YYYY-MM-DD')],
+          Operator: 'IsLessThan',
+        })
+      }
+      if (this.searchData.WorkCenterId) {
+        filters.push({
+          FieldName: 'WorkCenterId',
+          FieldValues: [this.searchData.WorkCenterId],
+          Operator: 'Equals',
+        })
+      }
+      if (this.searchData.InventoryId) {
+        filters.push({
+          FieldName: 'InventoryId',
+          FieldValues: [this.searchData.InventoryId],
+          Operator: 'Equals',
+        })
+      }
+      if (this.searchData.Stage) {
+        const stage = this.StageList.find((s) => s.value === this.searchData.Stage)
+        if (stage) {
+          filters.push({
+            FieldName: 'InspType',
+            FieldValues: [stage.inspType],
+            Operator: 'Equals',
+          })
+        }
+      }
+      return filters
+    },
+    /** 模拟后台 GetInspOrderDefectDetails 的 Collection 结构 */
+    buildMockCollection() {
+      const range = this.searchData.DataRangeList || []
+      const end = this.$moment(range[1] || undefined)
+      const wcList = this.WorkCenterList.length
+        ? this.WorkCenterList
+        : [
+          { WorkCenterId: 1, WorkCenterName: '装配车间' },
+          { WorkCenterId: 2, WorkCenterName: '测试车间' },
+          { WorkCenterId: 3, WorkCenterName: '包装车间' },
+        ]
+      const defects = [
+        { DefectId: 101, DefectCode: 'D01', DefectName: '外观不良', DefectClass: 'A', weight: 28 },
+        { DefectId: 102, DefectCode: 'D02', DefectName: '尺寸超差', DefectClass: 'A', weight: 22 },
+        { DefectId: 103, DefectCode: 'D03', DefectName: '功能失效', DefectClass: 'B', weight: 18 },
+        { DefectId: 104, DefectCode: 'D04', DefectName: '装配缺失', DefectClass: 'B', weight: 15 },
+        { DefectId: 105, DefectCode: 'D05', DefectName: '标签错误', DefectClass: 'C', weight: 12 },
+        { DefectId: 106, DefectCode: 'D06', DefectName: '色差超标', DefectClass: 'A', weight: 10 },
+        { DefectId: 107, DefectCode: 'D07', DefectName: '毛刺飞边', DefectClass: 'B', weight: 9 },
+        { DefectId: 108, DefectCode: 'D08', DefectName: '焊点虚焊', DefectClass: 'A', weight: 8 },
+        { DefectId: 109, DefectCode: 'D09', DefectName: '螺丝松动', DefectClass: 'C', weight: 6 },
+        { DefectId: 110, DefectCode: 'D10', DefectName: '包装破损', DefectClass: 'C', weight: 5 },
+        { DefectId: 111, DefectCode: 'D11', DefectName: '异物混入', DefectClass: 'B', weight: 4 },
+        { DefectId: 112, DefectCode: 'D12', DefectName: '文档缺失', DefectClass: 'C', weight: 3 },
+      ]
+      const products = [
+        { InventoryId: 11, InventoryCode: 'P-A100', InventoryName: '产品A' },
+        { InventoryId: 12, InventoryCode: 'P-B200', InventoryName: '产品B' },
+        { InventoryId: 13, InventoryCode: 'P-C300', InventoryName: '产品C' },
+      ]
+      const stages = [
+        { InspType: INSP_TYPE_FIRST, ControlPlanStage: STAGE_IPQC },
+        { InspType: INSP_TYPE_PATROL, ControlPlanStage: STAGE_IPQC },
+        { InspType: INSP_TYPE_FULL, ControlPlanStage: STAGE_FQC },
+      ]
+      const inspectors = ['张三', '李四', '王五', '赵六']
+      const list = []
+      for (let i = 0; i < 36; i++) {
+        const day = end.clone().subtract(i % 20, 'days')
+        const defect = defects[i % defects.length]
+        const product = products[i % products.length]
+        const stage = stages[i % stages.length]
+        const wc = wcList[i % wcList.length]
+        if (this.searchData.WorkCenterId && wc.WorkCenterId !== this.searchData.WorkCenterId) continue
+        if (this.searchData.InventoryId && product.InventoryId !== this.searchData.InventoryId) continue
+        if (this.searchData.Stage) {
+          const sel = this.StageList.find((s) => s.value === this.searchData.Stage)
+          if (sel && sel.inspType !== stage.InspType) continue
+        }
+        list.push({
+          InspOrderDefectDetailId: 1000 + i,
+          InspOrderId: 2000 + i,
+          InspOrderNo: 'IQC' + day.format('YYYYMMDD') + String(i).padStart(3, '0'),
+          InspOrderDate: day.format('YYYY-MM-DD'),
+          WorkCenterId: wc.WorkCenterId,
+          WorkCenterName: wc.WorkCenterName,
+          InventoryId: product.InventoryId,
+          InventoryCode: product.InventoryCode,
+          InventoryName: product.InventoryName,
+          InspType: stage.InspType,
+          ControlPlanStage: stage.ControlPlanStage,
+          DefectId: defect.DefectId,
+          DefectCode: defect.DefectCode,
+          DefectName: defect.DefectName,
+          DefectClass: defect.DefectClass,
+          Quantity: Math.max(1, Math.round(defect.weight / 3) + (i % 3)),
+          GeneratedByName: inspectors[i % inspectors.length],
+          GeneratedAt: day.format('YYYY-MM-DD') + ' ' + String(8 + (i % 9)).padStart(2, '0') + ':30:00',
+        })
+      }
+      return list
+    },
+    parseCollection(resData) {
+      if (Array.isArray(resData)) return resData
+      if (!resData) return []
+      return resData.Collection || resData.Items || resData.List || []
+    },
+    fetchIssueData() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'InspOrderDate', Operator: 'DESC' }],
+        pageCondition: { PageIndex: 1, PageSize: 9999 },
+        filterConditions: this.buildFilterConditions(),
+      }
+      return this.$http
+        .post('/api/QualityMgmt/GetInspOrderDefectDetails', JSON.stringify(sortFilter))
+        .then((res) => {
+          if (res.status !== 200) {
+            throw new Error(this.resMessage(res) || this.$t('UI.加载失败'))
+          }
+          let rawList = this.parseCollection(res.data)
+          if ((!rawList || !rawList.length) && USE_MOCK_WHEN_EMPTY) {
+            rawList = this.buildMockCollection()
+          }
+          const rows = (rawList || []).map((item) => this.normalizeRow(item))
+          return {
+            rows,
+            pareto: this.buildPareto(rows),
+          }
+        })
+        .catch((err) => {
+          if (USE_MOCK_WHEN_EMPTY) {
+            const rows = this.buildMockCollection().map((item) => this.normalizeRow(item))
+            return { rows, pareto: this.buildPareto(rows) }
+          }
+          throw err
+        })
+    },
     async getData() {
-      // TODO: 后端接口待接；结构按 loading / 空数据 / 报错 统一。
       this.loading = true
       this.loadError = ''
       try {
-        const mock = await this.fetchIssueData()
-        this.paretoData = mock.pareto || []
-        this.tableData = mock.rows || []
+        const result = await this.fetchIssueData()
+        this.paretoData = result.pareto || []
+        this.tableData = result.rows || []
         await this.$nextTick()
         if (this.isEmpty) {
           this.disposeChart()
@@ -196,55 +449,6 @@ export default {
       } finally {
         this.loading = false
       }
-    },
-    /** 预留真实接口：替换此方法即可 */
-    fetchIssueData() {
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          resolve(this.buildMockData())
-        }, 200)
-      })
-    },
-    buildMockData() {
-      const range = this.searchData.DataRangeList || []
-      const end = this.$moment(range[1] || undefined)
-      const issues = [
-        { name: this.$t('UI.问题') + '1', qty: 32 },
-        { name: this.$t('UI.问题') + '2', qty: 21 },
-        { name: this.$t('UI.问题') + '3', qty: 18 },
-        { name: this.$t('UI.问题') + '4', qty: 10 },
-        { name: this.$t('UI.问题') + '5', qty: 8 },
-      ]
-      const total = issues.reduce((s, i) => s + i.qty, 0)
-      let acc = 0
-      const pareto = issues.map((item) => {
-        acc += item.qty
-        return {
-          name: item.name,
-          qty: item.qty,
-          rate: Number(((acc / total) * 100).toFixed(2)),
-        }
-      })
-
-      const wc = this.WorkCenterList.find((w) => w.WorkCenterId === this.searchData.WorkCenterId)
-      const stage = this.StageList.find((s) => s.value === this.searchData.Stage)
-      const product = this.InventoryList.find((p) => p.InventoryId === this.searchData.InventoryId)
-      const rows = []
-      for (let i = 0; i < 8; i++) {
-        const issue = issues[i % issues.length]
-        const day = end.clone().subtract(i, 'days')
-        rows.push({
-          Date: day.format('YYYY-MM-DD'),
-          WorkCenterName: (wc && wc.WorkCenterName) || this.WorkCenterList[i % 3].WorkCenterName,
-          StageName: (stage && stage.label) || this.StageList[i % 3].label,
-          ProductName: (product && product.InventoryName) || this.InventoryList[i % 2].InventoryName,
-          DefectReason: issue.name,
-          Qty: Math.max(1, issue.qty - (i % 5)),
-          Inspector: ['张三', '李四', '王五'][i % 3],
-          InspTime: day.format('YYYY-MM-DD') + ' ' + String(8 + (i % 8)).padStart(2, '0') + ':30:00',
-        })
-      }
-      return { pareto, rows }
     },
     renderPareto(pareto) {
       const el = document.getElementById('issue-pareto-chart')
@@ -265,37 +469,71 @@ export default {
       const names = pareto.map((p) => p.name)
       const qtys = pareto.map((p) => p.qty)
       const rates = pareto.map((p) => p.rate)
+      const barMax = Math.max(...qtys, 1)
       this.chart.setOption({
+        color: [CHART_BAR, CHART_LINE],
         tooltip: {
           trigger: 'axis',
-          axisPointer: { type: 'cross' },
+          axisPointer: { type: 'shadow' },
+          backgroundColor: 'rgba(255,255,255,0.96)',
+          borderColor: '#e4e7ed',
+          borderWidth: 1,
+          textStyle: { color: '#303133', fontSize: 12 },
+          formatter: (params) => {
+            if (!params || !params.length) return ''
+            const name = params[0].axisValueLabel || params[0].name
+            const lines = [`<div style="font-weight:600;margin-bottom:4px">${name}</div>`]
+            params.forEach((p) => {
+              const val = p.seriesType === 'line' ? `${p.value}%` : p.value
+              lines.push(`${p.marker}${p.seriesName}：<b>${val}</b>`)
+            })
+            return lines.join('<br/>')
+          },
         },
         legend: {
-          top: 8,
+          top: 6,
+          left: 'center',
+          itemWidth: 12,
+          itemHeight: 8,
+          textStyle: { color: '#606266', fontSize: 12 },
           data: [this.$t('UI.频次'), this.$t('UI.累计率')],
         },
-        grid: { left: 50, right: 56, top: 48, bottom: 36 },
+        grid: { left: 48, right: 52, top: 42, bottom: names.length > 8 ? 52 : 36 },
         xAxis: {
           type: 'category',
           data: names,
-          axisTick: { alignWithLabel: true },
-          axisLabel: { color: '#606266' },
+          axisTick: { show: false },
+          axisLine: { lineStyle: { color: '#dcdfe6' } },
+          axisLabel: {
+            color: '#606266',
+            fontSize: 11,
+            interval: 0,
+            rotate: names.length > 8 ? 28 : 0,
+            formatter: (v) => (v && v.length > 6 ? `${v.slice(0, 6)}…` : v),
+          },
         },
         yAxis: [
           {
             type: 'value',
             min: 0,
+            max: Math.ceil(barMax * 1.15),
             splitNumber: 4,
-            axisLabel: { color: '#606266' },
-            splitLine: { lineStyle: { color: '#ebeef5' } },
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { color: '#909399', fontSize: 11 },
+            splitLine: { lineStyle: { color: '#eef1f6', type: 'dashed' } },
           },
           {
             type: 'value',
             min: 0,
             max: 100,
+            splitNumber: 5,
+            axisLine: { show: false },
+            axisTick: { show: false },
             axisLabel: {
-              color: '#606266',
-              formatter: (v) => (v === 100 ? '100%' : (v / 100).toFixed(1)),
+              color: '#909399',
+              fontSize: 11,
+              formatter: (v) => `${v}%`,
             },
             splitLine: { show: false },
           },
@@ -304,28 +542,53 @@ export default {
           {
             name: this.$t('UI.频次'),
             type: 'bar',
-            barWidth: '42%',
-            data: qtys.map((v, i) => ({
-              value: v,
-              itemStyle: { color: BAR_COLORS[i % BAR_COLORS.length] },
-            })),
+            barMaxWidth: 36,
+            barWidth: '48%',
+            z: 1,
+            itemStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: '#5cadff' },
+                { offset: 1, color: CHART_BAR },
+              ]),
+              borderRadius: [4, 4, 0, 0],
+            },
+            emphasis: {
+              itemStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: '#79bbff' },
+                  { offset: 1, color: '#337ecc' },
+                ]),
+              },
+            },
+            data: qtys,
           },
           {
             name: this.$t('UI.累计率'),
             type: 'line',
             yAxisIndex: 1,
-            smooth: false,
-            symbol: 'diamond',
-            symbolSize: 10,
+            smooth: true,
+            symbol: 'circle',
+            symbolSize: 7,
+            z: 3,
             data: rates,
             label: {
               show: true,
+              position: 'top',
+              distance: 8,
               formatter: '{c}%',
               color: '#303133',
               fontSize: 11,
+              fontWeight: 600,
+              backgroundColor: 'rgba(255,255,255,0.9)',
+              padding: [2, 4],
+              borderRadius: 3,
             },
-            lineStyle: { width: 2, color: '#409eff' },
-            itemStyle: { color: '#409eff' },
+            lineStyle: { width: 2.5, color: CHART_LINE },
+            itemStyle: {
+              color: '#fff',
+              borderColor: CHART_LINE,
+              borderWidth: 2,
+            },
           },
         ],
       })
@@ -345,18 +608,37 @@ export default {
 .product-issue-page :deep(.search-toolbar-actions) {
   gap: 8px;
   margin-left: 0;
+  align-items: center;
 }
 .product-issue-page :deep(.search-toolbar-actions .el-button),
 .product-issue-page :deep(.search-toolbar-actions .search-toolbar-query-btn) {
   margin-left: 0 !important;
+}
+.product-issue-page :deep(.search-toolbar-actions .el-select),
+.product-issue-page :deep(.search-toolbar-actions .el-date-editor) {
+  height: 28px;
+}
+.product-issue-page :deep(.search-toolbar-actions .el-select .el-input__wrapper),
+.product-issue-page :deep(.search-toolbar-actions .el-date-editor .el-input__wrapper) {
+  min-height: 28px;
+  height: 28px;
+}
+.issue-inventory-select {
+  width: 180px;
+  margin-right: 0;
+  float: none;
+}
+.issue-inventory-select :deep(.search-out) {
+  height: 28px;
 }
 .page-body {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   margin-top: 8px;
+  background: #fff;
 }
 .state-panel {
   flex: 1;
@@ -364,20 +646,35 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-.chart-wrap {
-  flex: 0 0 42%;
-  min-height: 260px;
   background: #fff;
+}
+.chart-card,
+.table-card {
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.chart-card {
+  flex: 0 0 44%;
+  min-height: 280px;
+}
+.table-card {
+  flex: 1;
+  min-height: 200px;
 }
 .pareto-chart {
   width: 100%;
-  height: 100%;
+  flex: 1;
   min-height: 260px;
 }
 .table-wrap {
   flex: 1;
-  min-height: 180px;
+  min-height: 160px;
   overflow: hidden;
+}
+.table-card :deep(.table-header) {
+  color: #4b5563;
+  font-weight: 600;
 }
 </style>

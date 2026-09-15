@@ -364,6 +364,8 @@ let ModuleFunctionJson = {
   "PRF.IndicatorDef.Delete": "PRF.IndicatorDef." + Delete,
   "PRF.IndicatorDef.View": "PRF.IndicatorDef." + View,
 
+  "PRF.IndicatorCube.View": "PRF.IndicatorCube." + View,
+
   "SYS.Authority.Add": "SYS.Authority." + Add,
   "SYS.Authority.Edit": "SYS.Authority." + Edit,
   "SYS.Authority.Delete": "SYS.Authority." + Delete,

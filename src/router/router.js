@@ -192,6 +192,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/IndicatorDef.vue'),
         meta: { title: 'UI.指标定义' },
       },
+      {
+        path: '/IndicatorCube',
+        component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/IndicatorCube.vue'),
+        meta: { title: 'UI.指标矩阵' },
+      },
     ]
   },
   //工艺管理
