@@ -10,15 +10,6 @@
     @closed="onClosed"
   >
     <div v-loading="loading" class="print-preview-wrap">
-      <div v-if="printModel" class="print-memo-bar">
-        <span class="print-memo-label">備註說明：</span>
-        <el-input
-          v-model="printMemo"
-          maxlength="200"
-          clearable
-          :placeholder="$t('UI.输入文本')"
-        />
-      </div>
       <div v-if="printModel" ref="printRoot" class="print-preview-frame is-preview">
           <div class="prod-cplt-print-sheet is-preview">
             <div class="sheet-top">
@@ -120,11 +111,11 @@
                     <td></td>
                     <td></td>
                   </tr>
+                  <tr v-if="line.memo" class="data-memo">
+                    <td></td>
+                    <td colspan="6">備註說明：{{ line.memo }}</td>
+                  </tr>
                 </template>
-                <tr v-if="displayMemo" class="data-memo">
-                  <td></td>
-                  <td colspan="6">備註說明：{{ displayMemo }}</td>
-                </tr>
               </tbody>
             </table>
 
@@ -292,7 +283,6 @@ th:last-child .seg { width: 100%; }
 .sheet-table tr.data-top td { padding-top: 4px; padding-bottom: 1px; }
 .part-spec { line-height: 1.35; }
 .reason { text-align: left; min-height: 1em; }
-.data-memo td { padding-top: 8px; }
 .sheet-body-area {
   flex: 1 1 auto;
   position: relative;
@@ -368,7 +358,6 @@ export default {
       loading: false,
       printing: false,
       printModel: null,
-      printMemo: '',
       qrDataUrl: '',
       historyTemplateId: null,
       resolvedOrderIds: [],
@@ -381,9 +370,6 @@ export default {
     },
     canPrint() {
       return !!this.printModel && !this.loading && !this.printing
-    },
-    displayMemo() {
-      return (this.printMemo || '').trim()
     },
     qrContent() {
       if (!this.printModel || !this.printModel.lines || !this.printModel.lines.length) return ''
@@ -406,7 +392,6 @@ export default {
   methods: {
     openDialog() {
       this.printModel = null
-      this.printMemo = ''
       this.qrDataUrl = ''
       this.historyTemplateId = null
       this.resolvedOrderIds = []
@@ -415,7 +400,6 @@ export default {
     },
     onClosed() {
       this.printModel = null
-      this.printMemo = ''
       this.qrDataUrl = ''
       this.historyTemplateId = null
       this.resolvedOrderIds = []
@@ -432,6 +416,9 @@ export default {
     buildLineBlockHtml(line) {
       const modelRow = line.productModelNo
         ? `<tr class="data-spec"><td></td><td></td><td colspan="2" class="part-spec">${this.escapeHtml(line.productModelNo)}</td><td></td><td></td><td></td></tr>`
+        : ''
+      const memoRow = line.memo
+        ? `<tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(line.memo)}</td></tr>`
         : ''
       return [
         '<tbody class="line-block">',
@@ -451,10 +438,12 @@ export default {
         '<td></td><td></td>',
         '</tr>',
         modelRow,
+        memoRow,
         '</tbody>',
       ].join('')
     },
     buildMemoBlockHtml(memo) {
+      if (!memo) return ''
       return `<tbody class="memo-block"><tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(memo)}</td></tr></tbody>`
     },
     /** 用与打印相同的整页 DOM 试排：明细下沿不能越过签字区上沿 */
@@ -464,10 +453,9 @@ export default {
       if (!table || !footer) return true
       return table.offsetTop + table.offsetHeight <= footer.offsetTop - 1
     },
-    renderTrialPage(host, lines, showMemo, showDocMeta) {
+    renderTrialPage(host, lines, showDocMeta) {
       const page = {
         lines: lines || [],
-        showMemo: !!showMemo,
         showDocMeta: !!showDocMeta,
         pageInfo: '1/1',
       }
@@ -475,13 +463,12 @@ export default {
     },
     computePages() {
       const lines = (this.printModel && this.printModel.lines) || []
-      const memo = this.displayMemo
       const host = document.createElement('div')
       host.setAttribute('style', 'position:fixed;left:-12000px;top:0;width:215mm;visibility:hidden;pointer-events:none;')
       document.body.appendChild(host)
 
-      const fits = (candidate, showMemo, showDocMeta) => {
-        this.renderTrialPage(host, candidate, showMemo, showDocMeta)
+      const fits = (candidate, showDocMeta) => {
+        this.renderTrialPage(host, candidate, showDocMeta)
         return this.pageContentFits(host)
       }
 
@@ -491,8 +478,8 @@ export default {
 
       lines.forEach((line) => {
         const next = bucket.concat([line])
-        if (bucket.length && !fits(next, false, isFirstPage)) {
-          pagesRaw.push({ lines: bucket, showMemo: false, showDocMeta: isFirstPage })
+        if (bucket.length && !fits(next, isFirstPage)) {
+          pagesRaw.push({ lines: bucket, showDocMeta: isFirstPage })
           bucket = [line]
           isFirstPage = false
           return
@@ -500,15 +487,9 @@ export default {
         bucket = next
       })
       if (bucket.length) {
-        pagesRaw.push({ lines: bucket, showMemo: false, showDocMeta: pagesRaw.length === 0 })
+        pagesRaw.push({ lines: bucket, showDocMeta: pagesRaw.length === 0 })
       }
-      if (!pagesRaw.length) pagesRaw.push({ lines: [], showMemo: false, showDocMeta: true })
-
-      if (memo) {
-        const last = pagesRaw[pagesRaw.length - 1]
-        if (fits(last.lines, true, last.showDocMeta)) last.showMemo = true
-        else pagesRaw.push({ lines: [], showMemo: true, showDocMeta: false })
-      }
+      if (!pagesRaw.length) pagesRaw.push({ lines: [], showDocMeta: true })
 
       document.body.removeChild(host)
 
@@ -522,6 +503,9 @@ export default {
       const linesHtml = (page.lines || []).map((line) => {
         const modelRow = line.productModelNo
           ? `<tr class="data-spec"><td></td><td></td><td colspan="2" class="part-spec">${this.escapeHtml(line.productModelNo)}</td><td></td><td></td><td></td></tr>`
+          : ''
+        const memoRow = line.memo
+          ? `<tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(line.memo)}</td></tr>`
           : ''
         return [
           '<tr class="data-top">',
@@ -538,11 +522,9 @@ export default {
           `<td class="reason">${this.escapeHtml(line.reasonCode)}</td>`,
           '<td></td><td></td></tr>',
           modelRow,
+          memoRow,
         ].join('')
       }).join('')
-      const memoHtml = page.showMemo && this.displayMemo
-        ? `<tr class="data-memo"><td></td><td colspan="6">備註說明：${this.escapeHtml(this.displayMemo)}</td></tr>`
-        : ''
       const qrImg = qrDataUrl ? `<img src="${qrDataUrl}" alt="QR" />` : ''
       // 续页重复表头只到：Logo/公司标题/RoHS/二维码 + 製表日期/製表者/頁次
       // 入庫信息、栏目标题仅首页
@@ -585,7 +567,6 @@ export default {
         colHeadHtml,
         '<tbody>',
         linesHtml,
-        memoHtml,
         '</tbody></table>',
         '<div class="sheet-body-area"><div class="sheet-body-space"></div></div>',
         '<div class="sheet-footer"><div class="sheet-bottom-bar"><span></span><span>(結束)</span></div>',
@@ -671,6 +652,7 @@ export default {
         reasonCode: '',
         unit: 'PCS',
         warehouseCellLot: `(${zone}//${batchNo})`,
+        memo: (this.pickField(dto, row, 'Memo') || '').trim(),
       }
     },
     mapPrintModel(dtos, rows) {
@@ -721,7 +703,6 @@ export default {
         stockInDate: this.formatDate(stockInDateSrc),
         dept,
         projectNo: '',
-        memo: this.pickField(firstDto, firstRow, 'Memo') || '',
         preparedBy: this.$store.state.UserName || '',
         pageInfo: '1/1',
         lines,
@@ -802,8 +783,8 @@ export default {
       } catch (e) {
         pages = [{
           lines: this.printModel.lines || [],
-          showMemo: !!this.displayMemo,
           pageInfo: '1/1',
+          showDocMeta: true,
         }]
       }
       const html = [
@@ -880,17 +861,6 @@ export default {
 .print-preview-wrap {
   max-height: 86vh;
   overflow: auto;
-}
-.print-memo-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-.print-memo-label {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  color: #606266;
 }
 .print-preview-frame {
   width: min(100%, calc(80vh * 21.5 / 14));
@@ -1045,7 +1015,6 @@ th:last-child .seg { width: 100%; }
 .sheet-table tr.data-top td { padding-top: 4px; padding-bottom: 1px; }
 .part-spec { line-height: 1.35; }
 .reason { text-align: left; min-height: 1em; }
-.data-memo td { padding-top: 8px; }
 .sheet-body-area {
   flex: 1 1 auto;
   position: relative;

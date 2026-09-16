@@ -314,10 +314,10 @@ export default {
           this.indicatorList = []
         })
     },
-    postFactoryList(url, sortField) {
+    postFactoryList(url, sortField, filterConditions = []) {
       const sortFilter = {
         sortConditions: [{ FieldName: sortField, Operator: 'ASC' }],
-        filterConditions: []
+        filterConditions: filterConditions || []
       }
       return this.$http.post(url, JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) return res.data.Collection || []
@@ -339,7 +339,9 @@ export default {
           this.$message.error(this.resMessage(res))
           return []
         }).catch(() => []),
-        this.postFactoryList('/api/FactoryModel/GetAreaList', 'SortNo'),
+        this.postFactoryList('/api/FactoryModel/GetAreaList', 'SortNo', [
+          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }
+        ]),
         this.postFactoryList('/api/FactoryModel/GetWorkCenterList', 'WorkCenterCode'),
         this.postFactoryList('/api/FactoryModel/GetWorkUnitList', 'WorkUnitCode')
       ]).then(([sites, areas, workCenters, workUnits]) => {

@@ -3133,6 +3133,7 @@ const en = {
     "当前批量入库明细中存在不同产品，是否继续？": "The batch check-in details contain different products. Continue?",
     "批量打印": "Batch Print",
     "ERP入库单号": "ERP Stock-In No.",
+    "ERP入库账号": "ERP Stock-In Account",
     "ERP-FQC单号": "ERP FQC No.",
     "中途报错，请重试": "Error mid-way, please retry",
     "复制ERP入库单号": "Copy ERP Stock-In No.",

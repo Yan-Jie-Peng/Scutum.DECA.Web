@@ -20,17 +20,17 @@
             :clearable="false"
           />
           <el-select
-            v-model="searchData.WorkCenterId"
+            v-model="searchData.AreaId"
             :placeholder="$t('UI.车间')"
             clearable
             filterable
-            style="width: 140px"
+            style="width: 160px"
           >
             <el-option
-              v-for="item in WorkCenterList"
-              :key="item.WorkCenterId"
-              :value="item.WorkCenterId"
-              :label="item.WorkCenterName"
+              v-for="item in AreaList"
+              :key="item.AreaId"
+              :value="item.AreaId"
+              :label="item.AreaName"
             />
           </el-select>
           <el-select
@@ -83,9 +83,10 @@
                 header-cell-class-name="table-header"
               >
                 <el-table-column prop="Date" :label="$t('UI.日期')" align="center" min-width="110" />
-                <el-table-column prop="WorkCenterName" :label="$t('UI.车间')" align="center" min-width="100" show-overflow-tooltip />
+                <el-table-column prop="AreaName" :label="$t('UI.车间')" align="center" min-width="120" show-overflow-tooltip />
                 <el-table-column prop="StageName" :label="$t('UI.阶段')" align="center" min-width="90" />
-                <el-table-column prop="ProductName" :label="$t('UI.产品')" align="center" min-width="120" show-overflow-tooltip />
+                <el-table-column prop="ProductCode" :label="$t('UI.产品编码')" align="center" min-width="130" show-overflow-tooltip />
+                <el-table-column prop="ProductName" :label="$t('UI.产品名称')" align="center" min-width="140" show-overflow-tooltip />
                 <el-table-column prop="DefectReason" :label="$t('UI.不良原因')" align="center" min-width="140" show-overflow-tooltip />
                 <el-table-column prop="Qty" :label="$t('UI.数量')" align="center" min-width="80" />
                 <el-table-column prop="Inspector" :label="$t('UI.检测员')" align="center" min-width="90" show-overflow-tooltip />
@@ -126,12 +127,12 @@ export default {
           this.$moment().add(-29, 'days').format('YYYY-MM-DD'),
           this.$moment().format('YYYY-MM-DD'),
         ],
-        WorkCenterId: null,
+        AreaId: null,
         Stage: null,
         InventoryId: null,
         InventoryCode: '',
       },
-      WorkCenterList: [],
+      AreaList: [],
       tableData: [],
       paretoData: [],
       chart: null,
@@ -151,7 +152,7 @@ export default {
     },
   },
   mounted() {
-    this.loadWorkCenters()
+    this.loadAreas()
     this.getData()
     this.onResizeHandler = () => {
       if (this.chart) this.chart.resize()
@@ -172,20 +173,20 @@ export default {
     refreshSearch() {
       this.getData()
     },
-    loadWorkCenters() {
+    loadAreas() {
       const sortFilter = {
-        sortConditions: [{ FieldName: 'WorkCenterCode', Operator: 'ASC' }],
-        filterConditions: [],
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+        filterConditions: [{ FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }],
       }
       this.$http
-        .post('/api/FactoryModel/GetWorkCenterList', JSON.stringify(sortFilter))
+        .post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter))
         .then((res) => {
           if (res.status === 200) {
-            this.WorkCenterList = (res.data && res.data.Collection) || []
+            this.AreaList = (res.data && res.data.Collection) || []
           }
         })
         .catch(() => {
-          this.WorkCenterList = []
+          this.AreaList = []
         })
     },
     pick(row, ...keys) {
@@ -222,28 +223,22 @@ export default {
         || this.pick(row, 'DefectCode')
         || this.formatDefectReason(row)
     },
-    formatProductName(row) {
-      const name = this.pick(row, 'InventoryName', 'ProductName', 'ProductCode')
-      const code = this.pick(row, 'InventoryCode', 'ProductCode')
-      if (name && code && name !== code) return `${code} ${name}`
-      return name || code || '-'
-    },
     normalizeRow(raw) {
-      const dateVal = this.pick(raw, 'InspOrderDate', 'OrderDate', 'Date', 'GeneratedAt', 'CreatedAt')
-      const inspTimeVal = this.pick(raw, 'GeneratedAt', 'InspTime', 'CreatedAt', 'InspOrderDate')
+      const dateVal = this.pick(raw, 'InspOrderDate', 'OrderDate', 'Date', 'CreateAt', 'CreatedAt')
+      const inspTimeVal = this.pick(raw, 'CreateAt', 'CreatedAt', 'InspTime', 'InspOrderDate')
       const stageMeta = this.resolveStageMeta(raw)
       const qty = Number(this.pick(raw, 'Quantity', 'Qty', 'InspDefectQty', 'DefectQty'))
       const shortName = this.formatDefectShortName(raw)
       return {
         Date: dateVal ? this.$moment(dateVal).format('YYYY-MM-DD') : '-',
-        WorkCenterName:
-          this.pick(raw, 'WorkCenterName', 'AreaName', 'WorkCenterCode') || '-',
+        AreaName: this.pick(raw, 'AreaName', 'AreaCode') || '-',
         StageName: (stageMeta && stageMeta.label) || this.pick(raw, 'InspTypeName', 'StageName') || '-',
-        ProductName: this.formatProductName(raw),
+        ProductCode: this.pick(raw, 'InventoryCode', 'ProductCode') || '-',
+        ProductName: this.pick(raw, 'InventoryName', 'ProductName') || '-',
         DefectReason: this.formatDefectReason(raw),
         DefectShortName: shortName,
         Qty: Number.isFinite(qty) ? qty : 0,
-        Inspector: this.pick(raw, 'GeneratedByName', 'Inspector', 'CreatedByName', 'UserName') || '-',
+        Inspector: this.pick(raw, 'CreateByName', 'CreatedByName') || '-',
         InspTime: inspTimeVal ? this.$moment(inspTimeVal).format('YYYY-MM-DD HH:mm:ss') : '-',
         _defectKey:
           this.pick(raw, 'DefectId', 'DefectCode', 'DefectName', 'DefectReason') || shortName,
@@ -292,10 +287,10 @@ export default {
           Operator: 'IsLessThan',
         })
       }
-      if (this.searchData.WorkCenterId) {
+      if (this.searchData.AreaId) {
         filters.push({
-          FieldName: 'WorkCenterId',
-          FieldValues: [this.searchData.WorkCenterId],
+          FieldName: 'AreaId',
+          FieldValues: [this.searchData.AreaId],
           Operator: 'Equals',
         })
       }
@@ -322,12 +317,12 @@ export default {
     buildMockCollection() {
       const range = this.searchData.DataRangeList || []
       const end = this.$moment(range[1] || undefined)
-      const wcList = this.WorkCenterList.length
-        ? this.WorkCenterList
+      const areaList = this.AreaList.length
+        ? this.AreaList
         : [
-          { WorkCenterId: 1, WorkCenterName: '装配车间' },
-          { WorkCenterId: 2, WorkCenterName: '测试车间' },
-          { WorkCenterId: 3, WorkCenterName: '包装车间' },
+          { AreaId: 1, AreaName: '冲压(Metal Stamping)' },
+          { AreaId: 2, AreaName: '装配车间' },
+          { AreaId: 3, AreaName: '包装车间' },
         ]
       const defects = [
         { DefectId: 101, DefectCode: 'D01', DefectName: '外观不良', DefectClass: 'A', weight: 28 },
@@ -360,8 +355,8 @@ export default {
         const defect = defects[i % defects.length]
         const product = products[i % products.length]
         const stage = stages[i % stages.length]
-        const wc = wcList[i % wcList.length]
-        if (this.searchData.WorkCenterId && wc.WorkCenterId !== this.searchData.WorkCenterId) continue
+        const area = areaList[i % areaList.length]
+        if (this.searchData.AreaId && area.AreaId !== this.searchData.AreaId) continue
         if (this.searchData.InventoryId && product.InventoryId !== this.searchData.InventoryId) continue
         if (this.searchData.Stage) {
           const sel = this.StageList.find((s) => s.value === this.searchData.Stage)
@@ -372,8 +367,8 @@ export default {
           InspOrderId: 2000 + i,
           InspOrderNo: 'IQC' + day.format('YYYYMMDD') + String(i).padStart(3, '0'),
           InspOrderDate: day.format('YYYY-MM-DD'),
-          WorkCenterId: wc.WorkCenterId,
-          WorkCenterName: wc.WorkCenterName,
+          AreaId: area.AreaId,
+          AreaName: area.AreaName,
           InventoryId: product.InventoryId,
           InventoryCode: product.InventoryCode,
           InventoryName: product.InventoryName,
@@ -384,8 +379,8 @@ export default {
           DefectName: defect.DefectName,
           DefectClass: defect.DefectClass,
           Quantity: Math.max(1, Math.round(defect.weight / 3) + (i % 3)),
-          GeneratedByName: inspectors[i % inspectors.length],
-          GeneratedAt: day.format('YYYY-MM-DD') + ' ' + String(8 + (i % 9)).padStart(2, '0') + ':30:00',
+          CreateByName: inspectors[i % inspectors.length],
+          CreateAt: day.format('YYYY-MM-DD') + ' ' + String(8 + (i % 9)).padStart(2, '0') + ':30:00',
         })
       }
       return list
@@ -470,6 +465,9 @@ export default {
       const qtys = pareto.map((p) => p.qty)
       const rates = pareto.map((p) => p.rate)
       const barMax = Math.max(...qtys, 1)
+      const barCount = Math.max(names.length, 1)
+      const barMaxWidth = Math.round(Math.max(28, Math.min(96, 680 / barCount)))
+      const barWidth = barCount <= 4 ? '72%' : barCount <= 8 ? '58%' : '46%'
       this.chart.setOption({
         color: [CHART_BAR, CHART_LINE],
         tooltip: {
@@ -498,7 +496,7 @@ export default {
           textStyle: { color: '#606266', fontSize: 12 },
           data: [this.$t('UI.频次'), this.$t('UI.累计率')],
         },
-        grid: { left: 48, right: 52, top: 42, bottom: names.length > 8 ? 52 : 36 },
+        grid: { left: 48, right: 52, top: 48, bottom: names.length > 8 ? 52 : 36 },
         xAxis: {
           type: 'category',
           data: names,
@@ -516,7 +514,7 @@ export default {
           {
             type: 'value',
             min: 0,
-            max: Math.ceil(barMax * 1.15),
+            max: Math.ceil(barMax * 1.28) || 1,
             splitNumber: 4,
             axisLine: { show: false },
             axisTick: { show: false },
@@ -542,9 +540,18 @@ export default {
           {
             name: this.$t('UI.频次'),
             type: 'bar',
-            barMaxWidth: 36,
-            barWidth: '48%',
+            barMaxWidth,
+            barWidth,
             z: 1,
+            label: {
+              show: true,
+              position: 'top',
+              distance: 4,
+              formatter: '{c}',
+              color: '#303133',
+              fontSize: 11,
+              fontWeight: 600,
+            },
             itemStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 { offset: 0, color: '#5cadff' },
@@ -574,7 +581,7 @@ export default {
             label: {
               show: true,
               position: 'top',
-              distance: 8,
+              distance: 18,
               formatter: '{c}%',
               color: '#303133',
               fontSize: 11,

@@ -40,5 +40,6 @@ export const DEFAULT_COLUMNS = [
 
   // —— 默认可配置、不显示 ——
   col({ ColumnCode: 'ParentName', labelKey: 'UI.上级部门', ColumnSn: 3 }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 4 }),
+  col({ ColumnCode: 'ErpInnerUser', labelKey: 'UI.ERP入库账号', ColumnSn: 4 }),
+  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 5 }),
 ]

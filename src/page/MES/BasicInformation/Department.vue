@@ -70,6 +70,11 @@
             </el-form-item>
           </el-col>
           <el-col :span="24">
+            <el-form-item :label="$t('UI.ERP入库账号') + ':'" prop="ErpInnerUser">
+              <el-input v-model="formData.ErpInnerUser" :placeholder="$t('UI.输入文本')" :readonly="!canEdit"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" autosize v-model="formData.Memo" :readonly="!canEdit"></el-input>
             </el-form-item>
@@ -346,6 +351,7 @@ export default {
         ParentId: "",
         DeptCode: "",
         DeptName: "",
+        ErpInnerUser: "",
         Memo: ""
       };
       this.$nextTick(function () {
@@ -589,6 +595,7 @@ export default {
 
       this.$nextTick(function () {
         this.formData = {
+          ErpInnerUser: "",
           Memo: ""
         };
         this.$refs.formData.resetFields();

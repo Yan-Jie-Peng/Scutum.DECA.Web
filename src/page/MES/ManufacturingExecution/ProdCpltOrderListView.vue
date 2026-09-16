@@ -1,13 +1,5 @@
 <template>
   <div>
-    <div class="batch-toolbar">
-      <el-button
-        class="add-action-btn"
-        :disabled="DisabledBtn(suffixWorkOrder+'Audit')"
-        @click="openBatchCheckIn"
-      >{{ $t('UI.批量审核入库') }}</el-button>
-      <el-button class="add-action-btn" @click="openBatchPrint">{{ $t('UI.批量打印') }}</el-button>
-    </div>
     <div class="table-main" :style="{ height: listTableHeight + 'px' }">
       <el-table
         class="el-table"
@@ -104,6 +96,16 @@
             <el-option v-for="item in StorageCellList" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName"></el-option>
           </el-select>
         </el-form-item>
+        <el-form-item :label="$t('UI.备注')">
+          <el-input
+            type="textarea"
+            :rows="2"
+            v-model="storageFormData.Memo"
+            maxlength="200"
+            clearable
+            :placeholder="$t('UI.输入文本')"
+          />
+        </el-form-item>
       </el-form>
       <template #footer>
         <el-button type="info" class="dialog-footer-sure" :loading="checkIn_loading" @click="saveCheckIn">{{ $t('UI.确定') }}</el-button>
@@ -162,6 +164,11 @@
             >
               <el-option v-for="item in (row.StorageCellList || [])" :key="item.StorageCellId" :value="item.StorageCellId" :label="item.StorageCellName" />
             </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.备注')" min-width="140">
+          <template #default="{ row }">
+            <el-input v-model="row.Memo" maxlength="200" clearable :placeholder="$t('UI.输入文本')" />
           </template>
         </el-table-column>
       </el-table>
@@ -239,6 +246,7 @@ export default {
         StorageZoneId: null,
         StorageUnitId: null,
         StorageCellId: null,
+        Memo: '',
       },
       storageRules: {
         StorageZoneId: [{ required: true, message: this.$t('UI.请选择仓库'), trigger: 'change' }],
@@ -641,6 +649,7 @@ export default {
             StorageZoneId: defaultZoneId,
             StorageUnitId: null,
             StorageCellId: defaultCellId,
+            Memo: data.Memo || '',
           }
           this.StorageUnitList = []
           this.StorageCellList = []
@@ -674,6 +683,7 @@ export default {
             BatchNo: this.storageFormData.BatchNo || '',
             StorageZoneId: this.storageFormData.StorageZoneId,
             StorageCellId: this.storageFormData.StorageCellId || null,
+            Memo: this.storageFormData.Memo || '',
           }
           this.$http.post('/api/OrderMgmt/UpdateProdCpltOrder', JSON.stringify(payload)).then((res) => {
             if (res.status != 200) {
@@ -691,6 +701,7 @@ export default {
                 this.openCheckSuccessDialog(erpNo, [{
                   ...this.currentProdCpltOrder,
                   ErpStockInOrderNo: erpNo,
+                  Memo: this.storageFormData.Memo || '',
                 }])
               } else {
                 this.$message.error(this.resMessage(checkRes))
@@ -729,6 +740,7 @@ export default {
               const item = {
                 ...data,
                 BatchNo: data.BatchNo || '',
+                Memo: data.Memo || '',
                 StorageZoneId: defaultZoneId,
                 StorageUnitId: null,
                 StorageCellId: defaultCellId,
@@ -776,6 +788,7 @@ export default {
               BatchNo: row.BatchNo || '',
               StorageZoneId: row.StorageZoneId,
               StorageCellId: row.StorageCellId || null,
+              Memo: row.Memo || '',
             }
             delete payload.StorageUnitList
             delete payload.StorageCellList
@@ -854,10 +867,5 @@ export default {
 </script>
 
 <style scoped>
-.batch-toolbar {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
 </style>
 
