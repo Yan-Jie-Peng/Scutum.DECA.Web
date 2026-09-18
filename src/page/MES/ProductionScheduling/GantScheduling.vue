@@ -80,7 +80,23 @@
             </div>
             <div class="t-refresh-out" @click="refreshData">{{ $t('UI.查询') }}</div>
           </el-row>
-  
+          
+          <el-select
+            v-else-if="showType=='list'"
+            v-model="selectedAreaId"
+            :placeholder="$t('UI.区域 / 生产中心')"
+            clearable
+            filterable
+            style="width: 300px;margin-right:10px;"
+            @change="onAreaChange"
+          >
+            <el-option
+              v-for="region in productionRegions"
+              :key="region.id"
+              :label="region.name"
+              :value="region.id"
+            />
+          </el-select>
         </template>
       </SearchToolbar>
       <!-- </div>
@@ -1070,52 +1086,61 @@ export default {
     changeType(type) {
       this.showType = type
       if (type == "list") {
-        let data0 = []
-        if (this.showAllLines) {
-          data0 = this.productionRegions
-        } else {
-          data0 = this.productionRegions.map(region => {
-            const activeLines = region.children.filter(line => this.scheduledTasks.some(task => task.lineId === line.id));
-            return { ...region, children: activeLines };
-          }).filter(region => region.children.length > 0);
-        }
-        let AreaObj = []
-        let WorkCenterObj = []
-        let AreaWorkCenterObj = {}
-        data0.forEach(item0 => {
-          AreaObj[item0.id] = item0.name
-          item0.children.forEach(item1 => {
-            WorkCenterObj[item1.id] = item1.name
-            AreaWorkCenterObj[item1.id] = item0.name //根据workcenter的id查找属于哪个area
-          })
-        })
-        let arr = []
-        this.scheduledTasks.forEach(item => {
-          let obj = JSON.parse(JSON.stringify(item.originalData))
-          obj.PlanStartAt = item.startTime
-          obj.PlanEndAt = item.endTime
-          obj.WorkCenterId = item.lineId
-          obj.WorkCenterName = WorkCenterObj[item.lineId]
-          obj.AreaName = AreaWorkCenterObj[item.lineId]
-          arr.push(obj)
-        })
-        arr.sort((a, b) => {
-          // 1. 根据 AreaName 正序排 (字符串比较)
-          if (a.AreaName !== b.AreaName) {
-            return a.AreaName.localeCompare(b.AreaName);
-          }
-
-          // 2. 如果 AreaName 相同，根据 WorkCenterName 正序排
-          if (a.WorkCenterName !== b.WorkCenterName) {
-            return a.WorkCenterName.localeCompare(b.WorkCenterName);
-          }
-
-          // 3. 如果前两者都相同，根据 PlanStartAt 正序排
-          // 直接将日期字符串或对象转为时间戳进行减法运算
-          return new Date(a.PlanStartAt) - new Date(b.PlanStartAt);
-        });
-        this.tableData = arr
+        this.buildListTableData()
       }
+    },
+    buildListTableData() {
+      let data0 = []
+      if (this.showAllLines) {
+        data0 = this.productionRegions
+      } else {
+        data0 = this.productionRegions.map(region => {
+          const activeLines = region.children.filter(line => this.scheduledTasks.some(task => task.lineId === line.id));
+          return { ...region, children: activeLines };
+        }).filter(region => region.children.length > 0);
+      }
+      if (this.selectedAreaId) {
+        data0 = data0.filter(region => region.id === this.selectedAreaId)
+      }
+      let AreaObj = []
+      let WorkCenterObj = []
+      let AreaWorkCenterObj = {}
+      const allowedLineIds = new Set()
+      data0.forEach(item0 => {
+        AreaObj[item0.id] = item0.name
+        item0.children.forEach(item1 => {
+          WorkCenterObj[item1.id] = item1.name
+          AreaWorkCenterObj[item1.id] = item0.name //根据workcenter的id查找属于哪个area
+          allowedLineIds.add(item1.id)
+        })
+      })
+      let arr = []
+      this.scheduledTasks.forEach(item => {
+        if (this.selectedAreaId && !allowedLineIds.has(item.lineId)) return
+        let obj = JSON.parse(JSON.stringify(item.originalData))
+        obj.PlanStartAt = item.startTime
+        obj.PlanEndAt = item.endTime
+        obj.WorkCenterId = item.lineId
+        obj.WorkCenterName = WorkCenterObj[item.lineId]
+        obj.AreaName = AreaWorkCenterObj[item.lineId]
+        arr.push(obj)
+      })
+      arr.sort((a, b) => {
+        // 1. 根据 AreaName 正序排 (字符串比较)
+        if (a.AreaName !== b.AreaName) {
+          return a.AreaName.localeCompare(b.AreaName);
+        }
+
+        // 2. 如果 AreaName 相同，根据 WorkCenterName 正序排
+        if (a.WorkCenterName !== b.WorkCenterName) {
+          return a.WorkCenterName.localeCompare(b.WorkCenterName);
+        }
+
+        // 3. 如果前两者都相同，根据 PlanStartAt 正序排
+        // 直接将日期字符串或对象转为时间戳进行减法运算
+        return new Date(a.PlanStartAt) - new Date(b.PlanStartAt);
+      });
+      this.tableData = arr
     },
     getScheduledQtyForProcess(mfgId, opId, opSn, onlyNewInsert = false) {
       let qty = 0;
@@ -2135,6 +2160,9 @@ export default {
       // 已搜索过则按当前区域重拉；未搜索过则等用户点搜索后再请求
       if (this.sidebarMode === 'manual' && this.hasSearchedPendingTask) {
         this.loadPendingTasks()
+      }
+      if (this.showType === 'list') {
+        this.buildListTableData()
       }
     },
 

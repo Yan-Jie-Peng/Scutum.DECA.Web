@@ -136,7 +136,8 @@
             <el-table-column prop="MaintStandard" :label="$t('UI.维护标准')" min-width="120" show-overflow-tooltip />
             <el-table-column prop="EstHours" :label="$t('UI.预估时间')" width="90" />
             <el-table-column prop="ToolMaterialDesc" :label="$t('UI.工具物料描述')" min-width="120" show-overflow-tooltip />
-            <el-table-column prop="IsDone" :label="$t('UI.保养结果')" width="200" align="center">
+            <!-- 新建时结果不落库，仅展示规程参数 -->
+            <el-table-column v-if="showResultColumns" prop="IsDone" :label="$t('UI.保养结果')" width="200" align="center">
               <template #default="scope">
                 <el-radio-group v-model="scope.row.IsDone" size="small" :disabled="!canEditResult">
                   <el-radio :label="true" ><span style="color:green">{{ $t('UI.已完成') }}</span></el-radio>
@@ -144,7 +145,7 @@
                 </el-radio-group>
               </template>
             </el-table-column>
-            <el-table-column prop="Remark" :label="$t('UI.备注')" min-width="120">
+            <el-table-column v-if="showResultColumns" prop="Remark" :label="$t('UI.备注')" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.Remark" :disabled="!canEditResult" />
               </template>
@@ -235,6 +236,10 @@ export default {
     },
     canEditResult() {
       return this.canEdit && !!this.formData.EqMaintOrderId && (this.orderStatus === '100' || this.orderStatus === '200')
+    },
+    /** 新建时结果列不展示，只展示规程参数 */
+    showResultColumns() {
+      return !!this.formData.EqMaintOrderId
     },
     eqSelectFilters() {
       if (!this.formData.EqClassId) return []

@@ -135,7 +135,7 @@
             <el-table-column prop="EqInspItemName" :label="$t('UI.检验项目')" min-width="120" />
             <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="90">
               <template #default="scope">
-                <span v-if="isBooleanType(scope.row.ValueType)">{{ scope.row.NominalValue === '1' ? 'OK' : scope.row.NominalValue === '0' ? 'NG' : '-' }}</span>
+                <span v-if="isBooleanType(scope.row.ValueType)">{{ scope.row.NominalValue === '1' || scope.row.NominalValue === 1 ? 'OK' : scope.row.NominalValue === '0' || scope.row.NominalValue === 0 ? 'NG' : (scope.row.NominalValue ?? '-') }}</span>
                 <span v-else>{{ scope.row.NominalValue ?? '-' }}</span>
               </template>
             </el-table-column>
@@ -150,7 +150,8 @@
               </template>
             </el-table-column>
             <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="140" show-overflow-tooltip />
-            <el-table-column prop="EqInspValue" :label="$t('UI.点检结果值')" min-width="120">
+            <!-- 新建时结果不落库，仅展示规程参数 -->
+            <el-table-column v-if="showResultColumns" prop="EqInspValue" :label="$t('UI.点检结果值')" min-width="120">
               <template #default="scope">
                 <el-input-number
                   v-if="isNumericType(scope.row.ValueType)"
@@ -170,7 +171,7 @@
                 <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" />
               </template>
             </el-table-column>
-            <el-table-column prop="EqInspResult" :label="$t('UI.点检结果')" width="170">
+            <el-table-column v-if="showResultColumns" prop="EqInspResult" :label="$t('UI.点检结果')" width="170">
               <template #default="scope">
                 <el-radio-group
                   v-if="isBooleanType(scope.row.ValueType)"
@@ -193,7 +194,7 @@
                 </el-radio-group>
               </template>
             </el-table-column>
-            <el-table-column prop="Remark" :label="$t('UI.备注')" min-width="120">
+            <el-table-column v-if="showResultColumns" prop="Remark" :label="$t('UI.备注')" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.Remark" :disabled="!canEditResult" />
               </template>
@@ -288,6 +289,10 @@ export default {
     /** Create 不落结果：仅已有单据且新建/执行态可填 */
     canEditResult() {
       return this.canEdit && !!this.formData.EqInspOrderId && (this.orderStatus === '100' || this.orderStatus === '200')
+    },
+    /** 新建时结果列不展示，只展示规程参数 */
+    showResultColumns() {
+      return !!this.formData.EqInspOrderId
     },
     eqSelectFilters() {
       if (!this.formData.EqClassId) return []
