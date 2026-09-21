@@ -1,6 +1,6 @@
 <template>
-  <div class="import-routing-page">
-    <div class="toolbar">
+  <div class="import-routing-page" :class="{ 'is-embedded': embedded }">
+    <div v-if="!embedded" class="toolbar">
       <div class="toolbar-right">
         <el-button type="primary" @click="importExcel">
           {{ $t('UI.导入') }}
@@ -129,6 +129,13 @@ const EXCEPTION_COLUMNS = [
 export default {
   name: 'importRouting',
   components: { dialogImport },
+  props: {
+    embedded: {
+      type: Boolean,
+      default: false,
+    },
+  },
+  emits: ['imported'],
   data() {
     return {
       columns: COLUMNS,
@@ -138,7 +145,7 @@ export default {
       importElapsedSeconds: 0,
       importStartAt: 0,
       importTimer: null,
-      tableHeight: window.innerHeight - 80,
+      tableHeight: 400,
       exportVisible: false,
       exporting: false,
       exportAreaId: null,
@@ -157,6 +164,7 @@ export default {
     },
   },
   mounted() {
+    this.setTableHeight()
     window.addEventListener('resize', this.setTableHeight)
     this.loadAreaList()
   },
@@ -166,7 +174,12 @@ export default {
   },
   methods: {
     setTableHeight() {
-      this.tableHeight = window.innerHeight - 80
+      if (this.embedded) {
+        const maxH = (this.$store.state && this.$store.state.maxTableHeight) || 480
+        this.tableHeight = Math.max(280, maxH + 50)
+      } else {
+        this.tableHeight = window.innerHeight - 80
+      }
     },
     importExcel() {
       this.importVisible = true
@@ -262,6 +275,7 @@ export default {
         if (res.status === 200) {
           const items = (res.data && res.data.Items) || []
           this.tableData = rows.map((row, index) => this.mapToTableRow(row, items[index]))
+          this.$emit('imported', this.tableData)
         } else {
           this.$message.error(this.resMessage(res))
           this.$refs.uploadExcel.clearFiles()
@@ -394,6 +408,11 @@ export default {
   height: 100vh;
   box-sizing: border-box;
   background: #fff;
+}
+.import-routing-page.is-embedded {
+  height: auto;
+  min-height: 0;
+  padding: 0px 0 0;
 }
 .toolbar {
   display: flex;

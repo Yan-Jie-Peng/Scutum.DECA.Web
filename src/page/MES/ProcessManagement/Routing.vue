@@ -1,8 +1,21 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
-      <SearchToolbar :title="$t('UI.工艺路线')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
-        <template #filters>
+      <SearchToolbar
+        :title="pageView === 'list' ? $t('UI.工艺路线') : $t('UI.批量导入工艺路线')"
+        v-model:quickValue="searchData.QuickKeyword"
+        :showQuick="false"
+        :showQuery="pageView === 'list'"
+        :showRefresh="pageView === 'list'"
+        :showColumnSetting="pageView === 'list'"
+        @apply="handleFilterApply"
+        @reset="resetSearch"
+        @quick-blur="handleQuickBlurSearch"
+        @quick-apply="refreshSearch"
+        @refresh="refreshSearch"
+        @column-setting="openColumnSetting"
+      >
+        <template #filters v-if="pageView === 'list'">
           <div style='margin-right:10px;display: flex;align-items: center;'>
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:30px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem checkItem100">{{ $t('UI.新建') }}</el-checkbox>
@@ -25,11 +38,38 @@
           </div>
         </template>
         <template #actions>
-          <el-button class="add-action-btn" @click="handleAdd()" :disabled="DisabledBtn(suffix+'Add')">
-            {{ $t("UI.添加") }}
-          </el-button>
+          <template v-if="pageView === 'list'">
+            <el-button class="add-action-btn" @click="handleAdd()" :disabled="DisabledBtn(suffix+'Add')">
+              {{ $t("UI.添加") }}
+            </el-button>
+            <el-button class="add-action-btn" @click="changePageView('import')" :disabled="DisabledBtn(suffix+'Add')">
+              {{ $t("UI.批量导入工艺路线") }}
+            </el-button>
+          </template>
+          <template v-else>
+            <el-button class="add-action-btn" @click="changePageView('list')">
+              {{ $t('UI.返回') }}
+            </el-button>
+            <el-button class="add-action-btn" @click="callImportMethod('importExcel')">
+              {{ $t('UI.导入') }}
+            </el-button>
+            <el-button class="add-action-btn" @click="callImportMethod('openExportException')">
+              {{ $t('UI.导出异常清单') }}
+            </el-button>
+            <el-button class="add-action-btn" @click="callImportMethod('downloadTemplate')">
+              {{ $t('UI.下载模板') }}
+            </el-button>
+            <el-button
+              v-if="importHasFailed"
+              class="add-action-btn"
+              @click="callImportMethod('exportFailed')"
+            >
+              {{ $t('UI.导出失败的记录') }}
+            </el-button>
+          </template>
         </template>
       </SearchToolbar>
+      <div v-show="pageView === 'list'">
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
         <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column
@@ -89,6 +129,13 @@
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
       </div>
+      </div>
+      <import-routing
+        v-if="pageView === 'import'"
+        ref="importRouting"
+        embedded
+        @imported="onRoutingImported"
+      />
     </div>
 
     <!-- 编辑弹出框 -->
@@ -168,6 +215,7 @@
 <script>
 import bus from '@/assets/js/bus'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import importRouting from './importRouting.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/routing'
 import {
   mergeColumns,
@@ -182,11 +230,13 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: "Routing",
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, importRouting },
   data() {
     return {
       UI_TABLE_CODE,
       DEFAULT_COLUMNS,
+      pageView: 'list',
+      importHasFailed: false,
       allColumns: [],
       columns: [],
       hasDbConfig: false,
@@ -265,6 +315,24 @@ export default {
     widthToMinPx,
     formatCell(val, col) {
       return formatCellValue(val, col, this.$moment)
+    },
+    changePageView(type) {
+      if (type === 'import' && this.DisabledBtn(this.suffix + 'Add')) return
+      if (this.pageView === type) return
+      this.pageView = type
+      if (type === 'list') {
+        this.importHasFailed = false
+        this.getData()
+      }
+    },
+    callImportMethod(name) {
+      const comp = this.$refs.importRouting
+      if (comp && typeof comp[name] === 'function') {
+        comp[name]()
+      }
+    },
+    onRoutingImported(rows) {
+      this.importHasFailed = Array.isArray(rows) && rows.some((row) => row && row.Success !== true)
     },
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))

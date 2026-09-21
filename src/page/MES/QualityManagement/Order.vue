@@ -154,6 +154,7 @@
                 :width="1100"
                 :placeholder="$t('UI.请选择')"
                 :filter-items="mfgOrderFilterItems"
+                :filters="fqcMfgOrderFilters"
                 :default-area-id="lockWorkOrderArea ? Number(activeAreaTab) : null"
                 :area-disabled="lockWorkOrderArea"
                 @change="onMfgOrderChange"
@@ -620,6 +621,7 @@ export default {
       workOrderFilterItems: ['AreaId', 'MfgOrderNo', 'WorkOrderType', 'WorkOrderNo', 'ProductCode', 'ProductName'],
       prodCpltOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
       mfgOrderFilterItems: ['AreaId', 'MfgOrderNo', 'ProductCode', 'ProductName'],
+      fqcMfgOrderFilters: [{ FieldName: 'MfgOrderStatus', FieldValues: [400], Operator: 'DoesNotEqual' }],
       DefectList: [],
       fqcDefectRows: [],
       fqcEditDefectRows: [],

@@ -267,8 +267,19 @@
     </el-dialog>
     <!-- 完工报产 -->
 
-    <el-dialog class="dialog-small" :append-to-body="false" :title="$t('UI.报工')" v-model="visibleCpltOrder" :close-on-click-modal="false">
-      <el-form ref="formDataCpltOrder" :model="formDataCpltOrder" label-width="100px" :rules="ruleFormCpltOrder">
+    <el-dialog
+      class="dialog-small"
+      :append-to-body="false"
+      :title="$t('UI.报工')"
+      v-model="visibleCpltOrder"
+      :close-on-click-modal="false"
+    >
+      <el-form
+        ref="formDataCpltOrder"
+        :model="formDataCpltOrder"
+        label-width="100px"
+        :rules="ruleFormCpltOrder"
+      >
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item :label="$t('UI.工单号') + ':'" prop="WorkOrderNo">
@@ -315,6 +326,25 @@
             <el-form-item :label="$t('UI.不合格数') + ':'" prop="BadQty">
               <el-input-number v-model="formDataCpltOrder.BadQty" :min="0">
               </el-input-number>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.报工人') + ':'" prop="CreatedBy">
+              <el-select
+                v-model="formDataCpltOrder.CreatedBy"
+                filterable
+                clearable
+                :placeholder="$t('UI.请选择')"
+                style="width:100%"
+                :loading="cpltReporterLoading"
+              >
+                <el-option
+                  v-for="item in cpltReporterList"
+                  :key="item.UserId"
+                  :value="item.UserId"
+                  :label="formatReporterLabel(item)"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="24">
@@ -604,11 +634,13 @@ export default {
       indexInventory: "",
       visibleCpltOrder: false,
       formDataCpltOrder: {},
+      cpltReporterList: [],
+      cpltReporterLoading: false,
       ruleFormCpltOrder: {
         WorkOrderNo: [
           { required: true, message: this.$t('UI.请选择工单'), trigger: "change" }
         ],
-        OpDateTime: [
+        WorkCpltOrderDate: [
           { required: true, message: this.$t('UI.请填写报工时间'), trigger: "change" }
         ],
         Qty: [
@@ -616,6 +648,9 @@ export default {
         ],
         BadQty: [
           { required: true, message: this.$t('UI.请填写不合格数'), trigger: "change" }
+        ],
+        CreatedBy: [
+          { required: true, message: this.$t('UI.请选择报工人'), trigger: "change" }
         ],
       },
       splitFormData: {},
@@ -675,12 +710,12 @@ export default {
       }
     } else if (this.embedMode) {
       await this.$nextTick()
-        const listRef = this.$refs["list0"];
-        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
+      const listRef = this.$refs["list0"];
+      listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs.list0 && this.$refs.list0.getData();
     } else if (!this.formOnly) {
-        const listRef = this.$refs["list0"];
-        listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
+      const listRef = this.$refs["list0"];
+      listRef.searchData = JSON.parse(JSON.stringify(this.searchData));
       this.$refs['list0'].getData();
     }
 
@@ -1092,11 +1127,10 @@ export default {
       // });
     },
     CpltOrder(row) {
+      this.cpltReporterList = []
       this.visibleCpltOrder = true
-      this.$nextTick(function () {
-        this.$refs.formDataCpltOrder.resetFields();
-      });
-      this.formDataCpltOrder = {
+      const currentUserId = this.$store.state.UserId
+      const initData = {
         WorkCpltOrderDate: this.$moment().format("YYYY-MM-DD"),
         WorkOrderNo: row.WorkOrderNo,
         WorkOrderId: row.WorkOrderId,
@@ -1106,31 +1140,99 @@ export default {
         ProductModelNo: row.ProductModelNo,
         WorkCenterId: row.WorkCenterId,
         WorkCenterName: row.WorkCenterName,
+        DeptId: row.DeptId || null,
+        CreatedBy: null,
+        Qty: undefined,
+        BadQty: undefined,
         Memo: ""
       }
+      this.formDataCpltOrder = { ...initData }
+      this.$nextTick(() => {
+        const form = this.$refs.formDataCpltOrder
+        if (form && form.resetFields) form.resetFields()
+        Object.assign(this.formDataCpltOrder, initData)
+        if (form && form.clearValidate) form.clearValidate()
+        this.resolveWorkOrderDeptId(row.WorkOrderId, row.DeptId).then((deptId) => {
+          this.formDataCpltOrder.DeptId = deptId
+          this.loadCpltReporterList(deptId, currentUserId)
+        })
+      })
+    },
+    formatReporterLabel(item) {
+      if (!item) return ''
+      return item.UserName || ''
+    },
+    resolveWorkOrderDeptId(workOrderId, knownDeptId) {
+      if (knownDeptId) return Promise.resolve(knownDeptId)
+      if (!workOrderId) return Promise.resolve(null)
+      return this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: workOrderId }).then((res) => {
+        if (res.status == 200 && res.data) {
+          return res.data.DeptId || null
+        }
+        return null
+      }).catch(() => null)
+    },
+    loadCpltReporterList(deptId, preferredUserId) {
+      this.cpltReporterList = []
+      if (!deptId) {
+        this.$message.warning(this.$t('UI.该工单未设置部门'))
+        this.$nextTick(() => {
+          this.$refs.formDataCpltOrder && this.$refs.formDataCpltOrder.clearValidate()
+        })
+        return
+      }
+      this.cpltReporterLoading = true
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'IsDelete', FieldValues: [false], Operator: 'Equals' },
+          { FieldName: 'IsEnable', FieldValues: [true], Operator: 'Equals' },
+          { FieldName: 'DeptId', FieldValues: [deptId], Operator: 'Equals' },
+        ],
+      }
+      this.$http.post('/api/SystemMgmt/GetUserList', JSON.stringify(sortFilter)).then((res) => {
+        this.cpltReporterLoading = false
+        if (res.status !== 200) {
+          this.$message.error(this.resMessage(res))
+          this.$nextTick(() => {
+            this.$refs.formDataCpltOrder && this.$refs.formDataCpltOrder.clearValidate()
+          })
+          return
+        }
+        const list = (res.data && res.data.Collection) || []
+        this.cpltReporterList = list
+        const preferred = preferredUserId || this.$store.state.UserId
+        const matched = list.find((u) => String(u.UserId) === String(preferred))
+        if (matched) {
+          this.formDataCpltOrder.CreatedBy = matched.UserId
+        } else if (list.length === 1) {
+          this.formDataCpltOrder.CreatedBy = list[0].UserId
+        } else {
+          this.formDataCpltOrder.CreatedBy = null
+        }
+        // load 完成后再清校验；此处不能 resetFields，否则会清掉刚赋的 CreatedBy
+        this.$nextTick(() => {
+          this.$refs.formDataCpltOrder && this.$refs.formDataCpltOrder.clearValidate()
+        })
+      }).catch(() => {
+        this.cpltReporterLoading = false
+        this.cpltReporterList = []
+        this.$nextTick(() => {
+          this.$refs.formDataCpltOrder && this.$refs.formDataCpltOrder.clearValidate()
+        })
+      })
     },
     saveEditCpltOrder() {
       this.$refs["formDataCpltOrder"].validate(valid => {
         if (valid) {
           let doc = this;
-          this.formDataCpltOrder.CreatedBy = this.$store.state.UserId
+          if (!this.formDataCpltOrder.CreatedBy) {
+            this.$message.warning(this.$t('UI.请选择报工人'))
+            return
+          }
           this.formDataCpltOrder.CreatedAt = this.$moment().format("YYYY-MM-DD HH:mm:ss")
 
           let url1 = "/api/OrderMgmt/CreateWorkCpltOrder"
           this.edit_loading = true
-          // if (this.formData.QualifiedQty > (this.formData.RemianQuantity)) {
-          //   this.$confirm(this.$t('UI.报产数量已超过工单数量，是否仍继续提交？'), this.$t("UI.提示"), {
-          //     confirmButtonText: this.$t("UI.继续"),
-          //     cancelButtonText: this.$t("UI.取消"),
-          //     type: 'warning'
-          //   }).then(() => {
-          //     this.saveData(url1, doc.formData)
-          //   }).catch(() => {
-          //     this.edit_loading = false
-          //   });
-          // } else {
-          //   this.saveData(url1, doc.formData)
-          // }
           this.$http.post(url1, JSON.stringify(this.formDataCpltOrder)).then(res => {
             if (res.status == 200) {
               this.edit_loading = false

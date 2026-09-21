@@ -46,6 +46,9 @@
                 <el-button text class="main-operation-button" v-show="printProdCpltVisiable(row)" @click="openPrintDialog(row)">
                   {{ $t('UI.打印') }}
                 </el-button>
+                <el-button text class="main-operation-button" v-show="defectRegisterVisible(row)" @click="openDefectDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                  {{ $t('UI.不良品登记') }}
+                </el-button>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -110,6 +113,49 @@
       <template #footer>
         <el-button type="info" class="dialog-footer-sure" :loading="checkIn_loading" @click="saveCheckIn">{{ $t('UI.确定') }}</el-button>
         <el-button class="dialog-footer-cancel" @click="checkInVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
+
+    <el-dialog class="dialog-small" :title="$t('UI.不良品登记')" v-model="defectVisible" :close-on-click-modal="false">
+      <el-form label-width="100px" v-loading="defect_loading">
+        <el-form-item :label="$t('UI.ERP工单号')"><el-input :model-value="defectOrder.MfgOrderNo" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.产品编码')"><el-input :model-value="defectOrder.ProductCode" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.产品名称')"><el-input :model-value="defectOrder.ProductName" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.合格数量')"><el-input :model-value="defectQualifiedQty" disabled></el-input></el-form-item>
+        <el-form-item :label="$t('UI.不合格数量')">
+          <el-input-number v-model="defectUnQualifiedQty" :min="0" :controls="false" style="width:100%" :placeholder="$t('UI.输入数字')"></el-input-number>
+        </el-form-item>
+      </el-form>
+      <el-table :data="defectRows" border class="table" header-cell-class-name="table-header" max-height="320">
+        <el-table-column type="index" :label="$t('UI.序号')" width="70" align="center"></el-table-column>
+        <el-table-column :label="$t('UI.不良原因')" min-width="240">
+          <template #default="scope">
+            <el-select v-model="scope.row.DefectId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+              <el-option v-for="d in DefectList" :key="d.DefectId" :value="d.DefectId" :label="formatDefectOption(d)"></el-option>
+            </el-select>
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('UI.数量')" width="140">
+          <template #default="scope">
+            <el-input-number v-model="scope.row.Quantity" :min="1" :controls="false" :placeholder="$t('UI.输入数字')" style="width:100%"></el-input-number>
+          </template>
+        </el-table-column>
+        <el-table-column align="center" width="60">
+          <template #header>
+            <el-tooltip :content="$t('UI.添加')" placement="right">
+              <el-button circle icon="el-icon-plus" @click="addDefectRow"></el-button>
+            </el-tooltip>
+          </template>
+          <template #default="scope">
+            <el-tooltip :content="$t('UI.删除')" placement="right">
+              <el-button circle class="ItemBtn" icon="el-icon-delete" @click="removeDefectRow(scope.$index)"></el-button>
+            </el-tooltip>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button type="info" class="dialog-footer-sure" :loading="defect_loading" @click="saveDefects">{{ $t('UI.确定') }}</el-button>
+        <el-button class="dialog-footer-cancel" @click="defectVisible = false">{{ $t('UI.取消') }}</el-button>
       </template>
     </el-dialog>
 
@@ -265,6 +311,14 @@ export default {
       checkSuccessVisible: false,
       checkSuccessErpNo: '',
       checkSuccessPrintRows: [],
+      // 不良品登记
+      defectVisible: false,
+      defect_loading: false,
+      defectOrder: {},
+      defectQualifiedQty: 0,
+      defectUnQualifiedQty: 0,
+      defectRows: [],
+      DefectList: [],
     }
   },
   computed: {
@@ -392,6 +446,10 @@ export default {
     },
     printProdCpltVisiable(row) {
       return !!row.ReviewedBy
+    },
+    /** 不良品登记：FQC 单已生成即可登记（权限与审核入库一致） */
+    defectRegisterVisible(row) {
+      return !!row.FqcOrderId
     },
     openPrintDialog(row) {
       this.printOrderId = row && row.ProdCpltOrderId ? row.ProdCpltOrderId : 0
@@ -623,6 +681,99 @@ export default {
       this.printOrderRow = null
       this.printOrderRows = rows.slice()
       this.printVisible = true
+    },
+    /** 不良原因档案（与 FQC 填不良品一致） */
+    loadDefectList() {
+      return this.$http.post('/api/QualityMgmt/GetDefectList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) {
+          this.DefectList = res.data.Collection || []
+        }
+      }).catch(() => { this.DefectList = [] })
+    },
+    formatDefectOption(d) {
+      if (!d) return ''
+      return [d.DefectClass, d.DefectCode, d.DefectName].filter(Boolean).join(' / ')
+    },
+    openDefectDialog(row) {
+      if (!row || !row.FqcOrderId) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      this.defectOrder = row
+      this.defectQualifiedQty = Number(row.Qty) || 0
+      this.defectUnQualifiedQty = Number(row.FqcUnQualifiedQty) || 0
+      this.defectRows = []
+      this.defectVisible = true
+      this.defect_loading = true
+      this.loadDefectList().then(() => {
+        return this.$http.get('/api/QualityMgmt/GetFinalInspOrderById', { id: row.FqcOrderId })
+      }).then((res) => {
+        this.defect_loading = false
+        if (res.status !== 200 || !res.data) return
+        const data = res.data
+        this.defectQualifiedQty = Number(data.QualifiedQty) || 0
+        this.defectUnQualifiedQty = Math.max((Number(data.Qty) || 0) - this.defectQualifiedQty, 0)
+        this.defectRows = (data.InspOrderDefectDetail || []).map((d) => ({
+          InspOrderDefectDetailId: d.InspOrderDefectDetailId || 0,
+          DefectId: d.DefectId,
+          Quantity: Number(d.Quantity) || 0,
+        }))
+        if (!this.defectRows.length && this.defectUnQualifiedQty > 0) {
+          this.addDefectRow()
+        }
+      }).catch(() => { this.defect_loading = false })
+    },
+    addDefectRow() {
+      this.defectRows.push({ InspOrderDefectDetailId: 0, DefectId: null, Quantity: null })
+    },
+    removeDefectRow(index) {
+      this.defectRows.splice(index, 1)
+    },
+    /** 与 FQC 填不良品一致的校验：必选不良原因、每行数量 >0 且不大于不合格数量 */
+    validateDefects(unqualified, defectRows) {
+      const rows = defectRows || []
+      for (let i = 0; i < rows.length; i++) {
+        if (!rows[i].DefectId) {
+          this.$message.warning(this.$t('UI.请选择不良原因'))
+          return false
+        }
+        const qty = Number(rows[i].Quantity)
+        if (!qty || qty <= 0) {
+          this.$message.warning(`${i + 1}${this.$t('UI.行，缺陷数量不能为空或为0')}`)
+          return false
+        }
+        if (qty > unqualified) {
+          this.$message.warning(`${i + 1}${this.$t('UI.行，缺陷数量不能大于不合格数量')}`)
+          return false
+        }
+      }
+      return true
+    },
+    saveDefects() {
+      if (this.defect_loading || !this.defectOrder.FqcOrderId) return
+      const unqualified = Number(this.defectUnQualifiedQty) || 0
+      if (!this.validateDefects(unqualified, this.defectRows)) return
+      const payload = this.defectRows
+        .filter((r) => r.DefectId)
+        .map((r) => ({
+          InspOrderDefectDetailId: 0,
+          InspOrderId: this.defectOrder.FqcOrderId,
+          DefectId: r.DefectId,
+          Quantity: Number(r.Quantity) || 0,
+        }))
+      this.defect_loading = true
+      const url = `/api/QualityMgmt/SaveInspOrderDefect?inspOrderId=${this.defectOrder.FqcOrderId}&UnQualifiedQty=${unqualified}`
+      this.$http.post(url, JSON.stringify(payload)).then((res) => {
+        this.defect_loading = false
+        if (res.status === 200) {
+          this.$message.success(this.$t('UI.保存成功'))
+          this.defectVisible = false
+          this.InitData()
+          this.$emit('changed')
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => { this.defect_loading = false })
     },
     openCheckInDialog(row) {
       this.currentProdCpltOrder = row || {}

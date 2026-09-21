@@ -275,7 +275,7 @@ export default {
     },
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "RoleId", Operator: "DESC" }],
+        sortConditions: [{ FieldName: "RoleName", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize

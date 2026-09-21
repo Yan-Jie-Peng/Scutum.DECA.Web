@@ -524,7 +524,7 @@ export default {
               self.$message.success(self.$t("UI.删除成功"));
               self.getData();
             } else if (e1.status != 200) {
-              let str = self.resMessage(e1.message);
+              let str = self.resMessage(e1);
               self.$message.error(str);
             }
           })
@@ -573,7 +573,7 @@ export default {
                 this.$message.success(this.$t("UI.保存成功"));
                 this.passwordVisible = false;
               } else if (e1.status != 200) {
-                let str = self.resMessage(e1.message);
+                let str = self.resMessage(e1);
                 this.$message.error(str);
               }
             })
@@ -617,7 +617,7 @@ export default {
                 this.$message.success(msg);
                 this.$emit("reloadData")
               } else if (e1.status != 200) {
-                let str = self.resMessage(e1.message);
+                let str = self.resMessage(e1);
                 this.$message.error(str);
               }
             })
@@ -756,7 +756,7 @@ export default {
             //       doc.getData();
             //       doc.fun3(); //更新member
             //     } else {
-            //       doc.$message.error(doc.resMessage(res2.message));
+            //       doc.$message.error(doc.resMessage(res2));
             //     }
             //   });
             // } else if (this.hasSearch) {
@@ -793,12 +793,12 @@ export default {
                 doc.editVisible = false;
                 doc.getData();
               } else {
-                doc.$message.error(doc.resMessage(res2.message));
+                doc.$message.error(doc.resMessage(res2));
               }
             });
             //     } else {
             //       this.edit_loading = false;
-            //       doc.$message.error(doc.resMessage(res1.message));
+            //       doc.$message.error(doc.resMessage(res1));
             //     }
             //   });
             // } else {
@@ -821,7 +821,7 @@ export default {
             //           doc.editVisible = false;
             //           doc.getData();
             //         } else {
-            //           doc.$message.error(doc.resMessage(res2.message));
+            //           doc.$message.error(doc.resMessage(res2));
             //         }
             //       });
             //     } else {
@@ -858,12 +858,12 @@ export default {
             //               doc.editVisible = false;
             //               doc.getData();
             //             } else {
-            //               doc.$message.error(doc.resMessage(res2.message));
+            //               doc.$message.error(doc.resMessage(res2));
             //             }
             //           });
             //         } else {
             //           doc.edit_loading = false;
-            //           doc.$message.error(doc.resMessage(res1.message));
+            //           doc.$message.error(doc.resMessage(res1));
             //         }
             //       });
             //     }
@@ -882,12 +882,12 @@ export default {
                 doc.editVisible = false;
                 doc.getData();
               } else {
-                doc.$message.error(doc.resMessage(res2.message));
+                doc.$message.error(doc.resMessage(res2));
               }
             });
             //   } else {
             //     this.edit_loading = false;
-            //     doc.$message.error(doc.resMessage(res1.message));
+            //     doc.$message.error(doc.resMessage(res1));
             //   }
             // });
           }
