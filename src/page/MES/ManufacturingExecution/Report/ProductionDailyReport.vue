@@ -472,7 +472,6 @@ export default {
       const date = reportDate || this.searchData.ReportDate
       const sortFilter = {
         sortConditions: [{ FieldName: 'Id', Operator: 'DESC' }],
-        pageCondition: { PageIndex: 1, PageSize: 9999 },
         filterConditions: [
           { FieldName: 'AreaId', FieldValues: [this.activeAreaId], Operator: 'Equals' },
           {
@@ -508,7 +507,6 @@ export default {
       if (!startTime || !endTime) return Promise.resolve(null)
       const sortFilter = {
         sortConditions: [{ FieldName: 'OpDateTime', Operator: 'DESC' }],
-        pageCondition: { PageIndex: 1, PageSize: 9999 },
         filterConditions: [
           { FieldName: 'AreaId', FieldValues: [this.activeAreaId], Operator: 'Equals' },
           {
@@ -623,7 +621,6 @@ export default {
       if (!rangeStart || !rangeEnd) return Promise.resolve(null)
       const sortFilter = {
         sortConditions: [{ FieldName: 'BeginAt', Operator: 'DESC' }],
-        pageCondition: { PageIndex: 1, PageSize: 9999 },
         filterConditions: [
           { FieldName: 'AreaId', FieldValues: [this.activeAreaId], Operator: 'Equals' },
           { FieldName: 'IsScheduled', FieldValues: ['false'], Operator: 'Equals' },

@@ -148,7 +148,7 @@
                 <el-row :gutter="12">
                   <el-col :span="5">
                     <div class="cp-item-field">
-                      <span class="label">{{ $t('UI.项目类型') }}：</span>{{ getEnumText(InspItemTypeList, item.InspItemType) || '-' }}
+                      <span class="label">{{ $t('UI.项目类型') }}：</span>{{ getInspItemTypeText(item.InspItemType) || '-' }}
                     </div>
                   </el-col>
                   <el-col :span="5">
@@ -278,7 +278,7 @@
           <el-col :span="12">
             <el-form-item :label="$t('UI.项目类型')" prop="InspItemType">
               <el-select :disabled="!canEdit" v-model="itemFormData.InspItemType" filterable clearable :placeholder="$t('UI.请选择')">
-                <el-option v-for="item in InspItemTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                <el-option v-for="item in InspItemTypeList" :key="item.InspItemTypeId" :value="item.InspItemTypeId" :label="item.InspItemTypeName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -831,6 +831,27 @@ export default {
       const o = (list || []).find((a) => a.EnumValue == val);
       return o ? o.DisplayName : (val == null || val === "" ? "" : val);
     },
+    getInspItemTypeText(val) {
+      const o = (this.InspItemTypeList || []).find((a) => a.InspItemTypeId == val);
+      return o ? o.InspItemTypeName : (val == null || val === "" ? "" : val);
+    },
+    parseInspItemTypeList(data) {
+      if (Array.isArray(data)) return data
+      if (data && Array.isArray(data.Collection)) return data.Collection
+      return []
+    },
+    loadInspItemTypeList() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
+      }
+      this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status === 200) {
+          this.InspItemTypeList = this.parseInspItemTypeList(res.data)
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
     formatValueTypeDisplay(item) {
       const name = this.getEnumText(this.ValueTypeList, item.ValueType);
       if (!name) return "-";
@@ -908,7 +929,6 @@ export default {
         { url: "/api/QualityMgmt/GetInspTypeList", key: "InspTypeList" },
         { url: "/api/QualityMgmt/GetSamplingTypeList", key: "SamplingTypeList" },
         { url: "/api/QualityMgmt/GetInspLevelList", key: "InspLevelList", field: "InspLevel" },
-        { url: "/api/QualityMgmt/getInspItemTypeList", key: "InspItemTypeList" }
       ];
       enumApis.forEach((item) => {
         this.$http.post(item.url, JSON.stringify({})).then((res) => {
@@ -926,6 +946,7 @@ export default {
           }
         });
       });
+      this.loadInspItemTypeList();
       this.$http.post("/api/QualityMgmt/GetInspValueTypeList").then((res) => {
         if (res.status === 200) {
           this.ValueTypeList = res.data;
@@ -939,7 +960,6 @@ export default {
         filterConditions: [
           { FieldName: "SamplingPlanStatus", FieldValues: ["200"], Operator: "Equals" }
         ],
-        pageCondition: { PageIndex: 1, PageSize: 9999 }
       };
       this.$http.post("/api/QualityMgmt/GetSamplingPlanList", JSON.stringify(sortFilter)).then((res) => {
         if (res.status === 200) {
@@ -1056,7 +1076,7 @@ export default {
       this.itemDialogTitle = this.$t("UI.添加明细");
       this.itemDialogKey += 1;
       this.skipValueTypeChange = true;
-      const itemType = (this.InspItemTypeList || []).length === 1 ? this.InspItemTypeList[0].EnumValue : null;
+      const itemType = (this.InspItemTypeList || []).length === 1 ? this.InspItemTypeList[0].InspItemTypeId : null;
       const valueType = (this.ValueTypeList || []).length === 1 ? this.ValueTypeList[0].EnumValue : null;
       const aqlSingle = this.canSelectItemAql && (this.itemAqlOptions || []).length === 1 ? this.itemAqlOptions[0] : null;
       this.itemFormData = {
@@ -1138,8 +1158,8 @@ export default {
       if (col.name < 0 || col.nominal < 0 || col.usl < 0 || col.lsl < 0) {
         return { ok: false, message: this.$t("UI.Excel格式不正确请检查表头") };
       }
-      const sizeType = (this.InspItemTypeList || []).find((item) => item.DisplayName === "尺寸");
-      if (!sizeType || sizeType.EnumValue == null) {
+      const sizeType = (this.InspItemTypeList || []).find((item) => item.InspItemTypeName === "尺寸");
+      if (!sizeType || sizeType.InspItemTypeId == null) {
         return { ok: false, message: this.$t("UI.未找到尺寸项目类型") };
       }
       const items = [];
@@ -1177,7 +1197,7 @@ export default {
         );
         items.push({
           _rowKey: `sip-item-${sipItemKeySeq++}`,
-          InspItemType: sizeType.EnumValue,
+          InspItemType: sizeType.InspItemTypeId,
           InspItemName: itemName,
           ValueType: VALUE_NUMERIC,
           ValuePrecision: precision,

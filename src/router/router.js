@@ -197,6 +197,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/IndicatorCube.vue'),
         meta: { title: 'UI.指标矩阵' },
       },
+      {
+        path: '/EqRuntimeStats',
+        component: () => import(/* webpackChunkName: "PerfAnalysis" */ '../page/MES/PerfAnalysis/EqRuntimeStats.vue'),
+        meta: { title: 'UI.设备运行时长统计' },
+      },
     ]
   },
   //工艺管理
@@ -577,29 +582,23 @@ const routes = [
     ],
   },
 
-  //报告
-  // {
-  //   path: '',
-  //   name: "MES/Reporting",
-  //   component: SystemLayout,
-  //   children: [
-  //     {
-  //       path: '/ReportList',
-  //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportList.vue'),
-  //       meta: { title: 'UI.报告模板' },
-  //     },
-  //     {
-  //       path: '/ReportSet',
-  //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportSet.vue'),
-  //       meta: { title: 'UI.报告模板配置', noRequireAuth: true },
-  //     },
-  //     {
-  //       path: '/ReportPolicy',
-  //       component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/ReportPolicy.vue'),
-  //       meta: { title: 'UI.报告策略' },
-  //     },
-  //   ]
-  // },
+  {
+    path: '',
+    name: "MES/Reporting",
+    component: SystemLayout,
+    children: [
+      {
+        path: '/PrintTemplate',
+        component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/PrintTemplate.vue'),
+        meta: { title: 'UI.打印模板' },
+      },
+      {
+        path: '/PrintHistory',
+        component: () => import(/* webpackChunkName: "Reporting" */ '../page/MES/Reporting/PrintHistory.vue'),
+        meta: { title: 'UI.打印历史' },
+      },
+    ]
+  },
   //授权
   //报告
   //大屏看板
@@ -672,6 +671,10 @@ const routes = [
         path: '/InspItem',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspItem.vue'),
         meta: { title: 'UI.检验项目' },
+      }, {
+        path: '/InspItemType',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/InspItemType.vue'),
+        meta: { title: 'UI.项目类型' },
       }, {
         path: '/AqlStandard',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/AqlStandard.vue'),

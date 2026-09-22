@@ -393,7 +393,6 @@ export default {
     fetchIssueData() {
       const sortFilter = {
         sortConditions: [{ FieldName: 'InspOrderDate', Operator: 'DESC' }],
-        pageCondition: { PageIndex: 1, PageSize: 9999 },
         filterConditions: this.buildFilterConditions(),
       }
       return this.$http

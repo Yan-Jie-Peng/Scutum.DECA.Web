@@ -41,6 +41,17 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-button
+            v-if="isFirstArticleMode"
+            :disabled="DisabledBtn(suffix+'Edit')"
+            @click="openWhiteSetting"
+          >{{ $t('UI.免检设置') }}</el-button>
+          <el-button
+            v-if="isIpqcWorkOrderMode"
+            :loading="batchCheckLoading"
+            :disabled="DisabledBtn(suffix+'Audit')"
+            @click="batchCheck"
+          >{{ $t('UI.批量审核') }}</el-button>
         </template>
       </SearchToolbar>
 
@@ -54,7 +65,24 @@
       </el-tabs>
 
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
-        <el-table :height="tableHeight" :data="tableData" border header-cell-class-name="table-header" v-loading="loading" :row-class-name="getInspRowClassName">
+        <el-table
+          ref="multipleTable"
+          :height="tableHeight"
+          :data="tableData"
+          border
+          header-cell-class-name="table-header"
+          v-loading="loading"
+          :row-class-name="getInspRowClassName"
+          :row-key="isIpqcWorkOrderMode ? 'InspOrderId' : undefined"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column
+            v-if="isIpqcWorkOrderMode"
+            type="selection"
+            width="45"
+            align="center"
+            :selectable="(row) => CheckVisiable(row)"
+          />
           <template v-if="enableColumnSetting">
             <el-table-column v-for="col in columns" :key="col.ColumnCode" :prop="col.ColumnCode" :label="col.ColumnDisplayName" :min-width="widthToMinPx(col.ColumnWidth)" :align="alignToEl(col.AlignMode)" header-align="center" :fixed="freezeToEl(col.FreezeMode) || undefined">
               <template #default="{ row }">
@@ -86,6 +114,7 @@
             <el-table-column v-if="showSourceField" prop="SourceOrderNo" :label="$t('UI.生产订单')" min-width="130" show-overflow-tooltip></el-table-column>
             <el-table-column v-if="isIpqcWorkOrderMode || isFqc" prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="130" show-overflow-tooltip></el-table-column>
             <el-table-column v-if="isIpqcWorkOrderMode || isFqc" prop="AreaName" :label="$t('UI.区域')" min-width="100" show-overflow-tooltip></el-table-column>
+            <el-table-column v-if="isIpqcWorkOrderMode" prop="MachineNo" :label="$t('UI.机台号')" min-width="100" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
             <el-table-column prop="BatchNo" :label="$t('UI.批次')" min-width="100" show-overflow-tooltip></el-table-column>
@@ -111,6 +140,7 @@
                 <template #content>
                   <el-button text class="main-operation-button" @click="show($index, row)">{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CreateVisiable(row)" @click="handleCreate($index, row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.创建') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="JudgeUnqualifiedVisiable(row)" @click="handleJudgeUnqualified($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.判定不合格') }}</el-button>
                   <el-button text class="main-operation-button" v-show="InspectVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.检验') }}</el-button>
                   <el-button text class="main-operation-button" v-show="JudgeVisiable(row)" @click="handleJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.判定') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnJudgeVisiable(row)" @click="handleUnJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.取消判定') }}</el-button>
@@ -235,6 +265,9 @@
             <el-select v-model="addForm.SipId" filterable clearable :disabled="!addForm.InventoryId" :placeholder="$t('UI.请选择')" style="width:100%" @change="onSipChange">
               <el-option v-for="item in SipList" :key="item.SipId" :value="item.SipId" :label="formatSipOption(item)"></el-option>
             </el-select>
+          </el-form-item>
+          <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')">
+            <el-input v-model="addForm.MachineNo" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
           </el-form-item>
           <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')">
             <el-input :model-value="addForm.WorkOrderQty" disabled></el-input>
@@ -420,6 +453,7 @@
               <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
+              <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')"><el-input :model-value="formData.MachineNo" disabled></el-input></el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.批次')"><el-input :model-value="formData.BatchNo" disabled></el-input></el-form-item>
@@ -571,11 +605,13 @@
     </el-dialog>
 
     <UiColumnSettingDialog v-if="enableColumnSetting" ref="colSetting" :ui-table-code="uiTableCode" :default-columns="defaultColumns" :has-db-config="hasDbConfig" @saved="onColumnSettingSaved" />
+    <InspWhiteSettingDialog v-if="isFirstArticleMode" ref="whiteSetting" :suffix="suffix" />
   </div>
 </template>
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import InspWhiteSettingDialog from '@/components/common/InspWhiteSettingDialog.vue'
 import ProdCpltOrderSelect from '@/components/common/ProdCpltOrderSelect.vue'
 import MfgOrderSelect from '@/components/common/MfgOrderSelect.vue'
 import bus from '@/assets/js/bus'
@@ -602,7 +638,7 @@ const ORDER_TYPE_FQC_INSP = 1048
 
 export default {
   name: 'InspOrderPage',
-  components: { UiColumnSettingDialog, ProdCpltOrderSelect, MfgOrderSelect },
+  components: { UiColumnSettingDialog, InspWhiteSettingDialog, ProdCpltOrderSelect, MfgOrderSelect },
   props: {
     controlPlanStage: { type: [Number, String], required: true },
     title: { type: String, required: true },
@@ -643,6 +679,8 @@ export default {
         QuickKeyword: '', InspOrderNo: '', InventoryId: '', InventoryCode: '', MfgOrderNo: '', BatchNo: '', DataRange: null, PageIndex: 1, PageSize: 20
       },
       tableData: [],
+      multipleSelection: [],
+      batchCheckLoading: false,
       TotalCount: 0,
       CheckListList: [STATUS_FILTER_ALL],
       InspOrderStatusList: [],
@@ -995,6 +1033,9 @@ export default {
     openColumnSetting() {
       this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
     },
+    openWhiteSetting() {
+      this.$refs.whiteSetting && this.$refs.whiteSetting.open()
+    },
     async onColumnSettingSaved(payload) {
       if (payload && payload.useDefault) {
         this.hasDbConfig = false
@@ -1036,8 +1077,8 @@ export default {
     },
     getInspRowClassName({ row }) {
       if (!this.isIpqcWorkOrderMode) return ''
-      if (!this.hasSip(row)) return 'row-sip-missing'
-      if (!this.shouldShowSipVersion(row)) return 'row-sip-unpublished'
+      if (!this.hasSip(row) && this.isStatus(row, 0)) return 'row-sip-missing'
+      if (!this.shouldShowSipVersion(row) && this.hasSip(row)) return 'row-sip-unpublished'
       return ''
     },
     onSipVersionAction(row) {
@@ -1126,6 +1167,7 @@ export default {
       return val == status || val == String(status)
     },
     CreateVisiable(row) { return !this.isFqc && this.isStatus(row, 0) },
+    JudgeUnqualifiedVisiable(row) { return this.isFirstArticleMode && this.isStatus(row, 0) },
     InspectVisiable(row) { return this.isStatus(row, 100) },
     JudgeVisiable(row) { return this.isStatus(row, 100) },
     UnJudgeVisiable(row) { return this.isStatus(row, 110) },
@@ -1179,8 +1221,14 @@ export default {
       })
     },
     loadInspItemTypeList() {
-      this.$http.post('/api/QualityMgmt/GetInspItemTypeList').then((res) => {
-        if (res.status === 200) this.InspItemTypeList = res.data || []
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
+      }
+      this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify(sortFilter)).then((res) => {
+        if (res.status === 200) {
+          const data = res.data
+          this.InspItemTypeList = Array.isArray(data) ? data : ((data && data.Collection) || [])
+        }
       })
     },
     loadValueTypeList() {
@@ -1297,6 +1345,7 @@ export default {
           BatchNo: this.isFqc ? '' : this.$moment().format('YYYYMMDD'),
           Qty: 1,
           WorkOrderQty: null,
+          MachineNo: '',
           ErpQty: null,
           FqcQualifiedQty: null,
           FqcUnqualifiedQty: null,
@@ -1620,6 +1669,7 @@ export default {
         this.addForm.WorkOrderNo = row.WorkOrderNo || ''
         this.addForm.ErpMfgOrderNo = row.MfgOrderNo || ''
         this.addForm.WorkOrderQty = row.Qty != null ? row.Qty : null
+        this.addForm.MachineNo = row.WorkCenterCode || row.MachineNo || ''
         this.addForm.InventoryId = row.ProductId || row.InventoryId || ''
         this.addForm.InventoryCode = row.ProductCode || row.InventoryCode || ''
         this.addForm.InventoryName = row.ProductName || row.InventoryName || ''
@@ -1632,6 +1682,7 @@ export default {
         this.addForm.WorkOrderNo = ''
         this.addForm.ErpMfgOrderNo = ''
         this.addForm.WorkOrderQty = null
+        this.addForm.MachineNo = ''
       }
     },
     onProdCpltOrderChange(row) {
@@ -1834,6 +1885,9 @@ export default {
         CreatedAt: this.$moment().format('YYYY-MM-DD HH:mm:ss'),
         GeneratedAt: this.addForm.GeneratedAt || this.$moment().format('YYYY-MM-DD HH:mm:ss'),
         InspOrderDetail: details
+      }
+      if (this.isIpqcWorkOrderMode) {
+        payload.MachineNo = this.addForm.MachineNo || ''
       }
       if (this.isCreateFromWait && this.createOrderId) {
         payload.InspOrderId = this.createOrderId
@@ -2329,6 +2383,7 @@ export default {
     },
     getData() {
       if (this.isIpqcWorkOrderMode) {
+        this.multipleSelection = []
         this.getIpqcWorkOrderData()
         return
       }
@@ -2527,6 +2582,7 @@ export default {
             WorkOrderNo: data.SourceOrderNo || data.WorkOrderNo || '',
             ErpMfgOrderNo: data.MfgOrderNo || '',
             WorkOrderQty: data.WorkOrderQty != null && Number(data.WorkOrderQty) !== 0 ? data.WorkOrderQty : null,
+            MachineNo: data.MachineNo || '',
             InventoryId: data.InventoryId || '',
             InventoryCode: data.InventoryCode || '',
             InventoryName: data.InventoryName || '',
@@ -2542,10 +2598,17 @@ export default {
           this.$refs.workOrderSelect && this.$refs.workOrderSelect.resetSearch()
           if (this.addForm.InventoryId) this.getSipList()
           if (this.addForm.SipId) this.onSipChange(this.addForm.SipId)
-          if (this.isIpqcWorkOrderMode && this.addForm.SourceId && (this.addForm.WorkOrderQty == null || Number(this.addForm.WorkOrderQty) === 0)) {
+          if (this.isIpqcWorkOrderMode && this.addForm.SourceId && (
+            this.addForm.WorkOrderQty == null || Number(this.addForm.WorkOrderQty) === 0 || !this.addForm.MachineNo
+          )) {
             this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: this.addForm.SourceId }).then((woRes) => {
               if (woRes.status === 200 && woRes.data) {
-                this.addForm.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
+                if (this.addForm.WorkOrderQty == null || Number(this.addForm.WorkOrderQty) === 0) {
+                  this.addForm.WorkOrderQty = woRes.data.Qty != null ? woRes.data.Qty : null
+                }
+                if (!this.addForm.MachineNo) {
+                  this.addForm.MachineNo = woRes.data.WorkCenterCode || ''
+                }
               }
             }).catch(() => { })
           }
@@ -2562,6 +2625,23 @@ export default {
       }
       if (!(this.InspOrderResultList || []).length) this.loadInspOrderResultList()
       this.openEdit(row.InspOrderId, false, 'judge')
+    },
+    handleJudgeUnqualified(index, row) {
+      const doc = this
+      doc.$confirmWithMemoMsg(doc.$t('UI.确定判定不合格吗？'), (memo) => {
+        doc.$http.get('/api/QualityMgmt/JudgeUnQualified', {
+          id: row.InspOrderId,
+          userId: doc.$store.state.UserId,
+          memo: memo || '',
+        }).then((res) => {
+          if (res.status === 200) {
+            doc.$message.success(doc.$t('UI.判定成功'))
+            doc.getData()
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
     },
     submitJudge() {
       if (this.judgeResult == null || Number(this.judgeResult) === 0) {
@@ -2601,6 +2681,63 @@ export default {
           else doc.$message.error(doc.resMessage(res))
         })
       })
+    },
+    handleSelectionChange(val) {
+      this.multipleSelection = val || []
+    },
+    clearTableSelection() {
+      this.multipleSelection = []
+      if (this.$refs.multipleTable) {
+        this.$refs.multipleTable.clearSelection()
+      }
+    },
+    batchCheck() {
+      if (!this.isIpqcWorkOrderMode) return Promise.resolve()
+      const targets = (this.multipleSelection || []).filter((r) => this.CheckVisiable(r))
+      if (!targets.length) {
+        this.$message.warning(this.$t('UI.请选择需要审核的订单'))
+        return Promise.resolve()
+      }
+      return this.$confirm(
+        this.$t('UI.确定批量审核吗？'),
+        this.$t('UI.提示'),
+        {
+          confirmButtonText: this.$t('UI.继续'),
+          cancelButtonText: this.$t('UI.取消'),
+          type: 'warning',
+        }
+      ).then(async () => {
+        this.batchCheckLoading = true
+        let ok = 0
+        let fail = 0
+        try {
+          for (const row of targets) {
+            try {
+              const res = await this.$http.get('/api/QualityMgmt/ReviewInspOrder', {
+                id: row.InspOrderId,
+                userId: this.$store.state.UserId,
+              })
+              if (res.status === 200) {
+                ok++
+              } else {
+                fail++
+                this.$message.error(this.resMessage(res))
+              }
+            } catch (e) {
+              fail++
+            }
+          }
+          if (ok) {
+            this.$message.success(this.$t('UI.审核成功') + '：' + ok + (fail ? '，失败：' + fail : ''))
+          } else if (fail) {
+            this.$message.error(this.$t('UI.操作失败'))
+          }
+          this.clearTableSelection()
+          this.getData()
+        } finally {
+          this.batchCheckLoading = false
+        }
+      }).catch(() => { })
     },
     uncheck(index, row) {
       const doc = this
@@ -2659,7 +2796,6 @@ export default {
 }
 :deep(.el-table .row-sip-missing > td.el-table__cell) {
   background-color: #f56c6c !important;
-  /* color: #fff; */
 }
 :deep(.el-table .row-sip-missing .sip-action-link) {
   color: #fff;

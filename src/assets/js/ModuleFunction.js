@@ -222,6 +222,11 @@ let ModuleFunctionJson = {
   "QCM.Defect.Delete": "QCM.Defect." + Delete,
   "QCM.Defect.View": "QCM.Defect." + View,
 
+  "QCM.InspItemType.Add": "QCM.InspItemType." + Add,
+  "QCM.InspItemType.Edit": "QCM.InspItemType." + Edit,
+  "QCM.InspItemType.Delete": "QCM.InspItemType." + Delete,
+  "QCM.InspItemType.View": "QCM.InspItemType." + View,
+
   "QCM.FirstPassYield.Add": "QCM.FirstPassYield." + Add,
   "QCM.FirstPassYield.Edit": "QCM.FirstPassYield." + Edit,
   "QCM.FirstPassYield.Delete": "QCM.FirstPassYield." + Delete,
@@ -376,10 +381,12 @@ let ModuleFunctionJson = {
   "SYS.OrderNO.Delete": "SYS.OrderNO." + Delete,
   "SYS.OrderNO.View": "SYS.OrderNO." + View,
 
-  "SYS.PrintReport.Add": "SYS.PrintReport." + Add,
-  "SYS.PrintReport.Edit": "SYS.PrintReport." + Edit,
-  "SYS.PrintReport.Delete": "SYS.PrintReport." + Delete,
-  "SYS.PrintReport.View": "SYS.PrintReport." + View,
+  "REP.PrintTemplate.Add": "REP.PrintTemplate." + Add,
+  "REP.PrintTemplate.Edit": "REP.PrintTemplate." + Edit,
+  "REP.PrintTemplate.Delete": "REP.PrintTemplate." + Delete,
+  "REP.PrintTemplate.View": "REP.PrintTemplate." + View,
+
+  "REP.PrintHistory.View": "REP.PrintHistory." + View,
 
   "SYS.Subtitle.Add": "SYS.Subtitle." + Add,
   "SYS.Subtitle.Edit": "SYS.Subtitle." + Edit,

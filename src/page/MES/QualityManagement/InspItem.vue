@@ -64,7 +64,7 @@
           <el-col :span="12">
             <el-form-item :label="$t('UI.项目类型')" prop="InspItemType">
               <el-select v-model="formData.InspItemType" :placeholder="$t('UI.请选择项目类型')">
-                <el-option v-for="item in InspItemTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                <el-option v-for="item in InspItemTypeList" :key="item.InspItemTypeId" :value="item.InspItemTypeId" :label="item.InspItemTypeName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -234,9 +234,9 @@ export default {
       this.inspDefectVisible = true;
     },
     getInspItemType(row) {
-      let arr = this.InspItemTypeList.filter(a => { return a.EnumValue == row.InspItemType })
+      let arr = this.InspItemTypeList.filter(a => { return a.InspItemTypeId == row.InspItemType })
       if (arr.length > 0) {
-        return arr[0].DisplayName
+        return arr[0].InspItemTypeName
       }
     },
     getValueType(row) {
@@ -246,9 +246,13 @@ export default {
       }
     },
     getInspItemTypeList() {
-      this.$http.post("/api/QualityMgmt/GetInspItemTypeList").then(res => {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
+      }
+      this.$http.post("/api/QualityMgmt/GetInspItemTypeList", JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
-          this.InspItemTypeList = res.data;
+          const data = res.data
+          this.InspItemTypeList = Array.isArray(data) ? data : ((data && data.Collection) || [])
         } else {
           this.$message.error(this.resMessage(res));
         }

@@ -11,16 +11,15 @@
 
 <script>
 import Order from "./Order.vue";
-import { UI_TABLE_CODE, FIRST_ARTICLE_COLUMNS } from '@/config/uiTable/ipqcOrder'
+import { PATROL_UI_TABLE_CODE, PATROL_COLUMNS } from '@/config/uiTable/ipqcOrder'
 
 export default {
   name: "IPQCPatrolOrder",
   components: { Order },
   data() {
     return {
-      UI_TABLE_CODE,
-      // 与首件检同一套列（含 SIP 版本）
-      DEFAULT_COLUMNS: FIRST_ARTICLE_COLUMNS,
+      UI_TABLE_CODE: PATROL_UI_TABLE_CODE,
+      DEFAULT_COLUMNS: PATROL_COLUMNS,
     }
   },
 };
