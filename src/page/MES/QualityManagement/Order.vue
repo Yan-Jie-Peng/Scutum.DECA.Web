@@ -2414,6 +2414,7 @@ export default {
         inspOrderNo: this.searchData.InspOrderNo || undefined,
         mfgOrderNo: this.searchData.MfgOrderNo || undefined,
         inventoryId: this.searchData.InventoryId || undefined,
+        inventoryCode: this.searchData.InventoryCode || undefined,
         batchNo: this.searchData.BatchNo || undefined
       }
       if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
