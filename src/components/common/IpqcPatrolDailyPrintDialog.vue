@@ -1,0 +1,1800 @@
+<template>
+  <el-dialog
+    class="ipqc-patrol-daily-print-dialog"
+    :title="$t('UI.导出')"
+    v-model="innerVisible"
+    :close-on-click-modal="false"
+    :append-to-body="true"
+    width="1180px"
+    top="4vh"
+    @closed="onClosed"
+  >
+    <div class="toolbar">
+      <span class="toolbar-label">{{ $t('UI.模板') }}</span>
+      <div class="t-search-out1 toolbar-item toolbar-template">
+        <el-select v-model="templateId" filterable @change="onTemplateChange">
+          <el-option
+            v-for="t in templates"
+            :key="t.id"
+            :label="t.name"
+            :value="t.id"
+          />
+        </el-select>
+      </div>
+      <div class="t-search-out1 toolbar-item toolbar-inventory">
+        <inventory-select
+          v-model="queryForm.inventoryId"
+          v-model:keyword="queryForm.inventoryCode"
+          :filters="inventoryFilters"
+          :placeholder="$t('UI.产品')"
+          :select-only="true"
+        />
+      </div>
+      <div class="t-search-out1 toolbar-item toolbar-machine">
+        <el-input
+          v-model="queryForm.machineNo"
+          :placeholder="$t('UI.机台号')"
+          clearable
+        />
+      </div>
+      <div class="t-search-out1 toolbar-item toolbar-shift">
+        <el-select
+          v-model="queryForm.workShiftId"
+          :placeholder="$t('UI.班次')"
+          clearable
+        >
+          <el-option
+            v-for="s in shiftOptions"
+            :key="s.WorkShiftId || s.Id"
+            :label="s.WorkShiftName || s.ShiftName || s.Name"
+            :value="s.WorkShiftId || s.Id"
+          />
+        </el-select>
+      </div>
+      <div class="t-search-out1 toolbar-item toolbar-date">
+        <el-date-picker
+          v-model="queryForm.reportDate"
+          type="date"
+          value-format="YYYY-MM-DD"
+          :placeholder="$t('UI.日期')"
+          style="width: 140px"
+        />
+      </div>
+      <el-button type="primary" class="toolbar-preview-btn" @click="onPreview">{{ $t('UI.预览') }}</el-button>
+      <template v-if="isDemo">
+        <span class="toolbar-label">演示页数</span>
+        <el-select v-model="demoPageMode" style="width: 120px" @change="onDemoPageModeChange">
+          <el-option label="1页数据" value="one" />
+          <el-option label="2页数据" value="two" />
+        </el-select>
+        <el-tag type="warning" size="small" effect="plain">演示数据</el-tag>
+      </template>
+    </div>
+    <div v-loading="loading" class="print-preview-wrap">
+      <div v-if="pages.length" class="print-preview-frame">
+        <div
+          v-for="(page, pIdx) in pages"
+          :key="'page-' + pIdx"
+          class="ipqc-patrol-sheet is-preview"
+        >
+          <div class="sheet-company">{{ page.companyName }}</div>
+          <div class="sheet-title">{{ page.reportTitle }}</div>
+
+          <!-- 无边框头栏 -->
+          <div class="sheet-meta-line">
+            <span>机台号：{{ page.machineNo }}</span>
+            <span>生产日期：{{ page.prodDateLabel }}</span>
+          </div>
+
+          <table class="sheet-table">
+            <colgroup>
+              <col class="col-station" />
+              <col class="col-point" />
+              <col
+                v-for="slot in page.timeSlots"
+                :key="'cg-' + slot.key"
+                class="col-slot"
+              />
+            </colgroup>
+            <tbody>
+              <!-- 派单行：派单占工站同宽列；右侧内嵌表分格 -->
+              <tr class="meta-order-tr">
+                <td class="meta-lbl left-lbl col-station">派单</td>
+                <td :colspan="page.colTotal - 1" class="meta-order-wrap">
+                  <table class="meta-inner">
+                    <colgroup>
+                      <col class="mi-dispatch" />
+                      <col class="mi-prod-lbl" />
+                      <col class="mi-code" />
+                      <col class="mi-prod-lbl" />
+                      <col class="mi-prod-lbl" />
+                      <col class="mi-lbl-qty" />
+                      <col class="mi-qty" />
+                      <col class="mi-lbl-qty" />
+                      <col class="mi-qty" />
+                    </colgroup>
+                    <tr>
+                      <td class="meta-val"><span class="dispatch-text" v-html="page.dispatchHtml"></span></td>
+                      <td class="meta-lbl meta-prod-lbl">产品名称</td>
+                      <td class="meta-val meta-code">{{ page.productName }}</td>
+                      <td class="meta-lbl">生产数量</td>
+                      <td class="meta-val">{{ page.qtyText }}</td>
+                      <td class="meta-lbl">不良数</td>
+                      <td class="meta-val">{{ page.defectQty }}</td>
+                      <td class="meta-lbl">不良率</td>
+                      <td class="meta-val">{{ page.defectRate }}</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+
+              <!-- 表头：工站二字横排；数据工站名仍竖排 -->
+              <tr class="th-tr">
+                <th :rowspan="page.headerRowspan" class="col-station th-station-h left-lbl">工站</th>
+                <th :rowspan="page.headerRowspan" class="col-point">检验重点</th>
+                <th :colspan="page.qualityColspan">品质不良记录</th>
+              </tr>
+              <tr class="th-tr">
+                <th
+                  v-for="slot in page.timeSlots"
+                  :key="'h-' + slot.key"
+                  class="col-slot"
+                >{{ slot.label }}</th>
+              </tr>
+
+              <tr
+                v-for="(row, rIdx) in page.rows"
+                :key="'r-' + pIdx + '-' + rIdx"
+                class="data-tr"
+                :class="{ 'is-empty': row.isEmpty, 'is-pad': row.isPad, 'is-stretch': row.isStretch }"
+              >
+                <td
+                  v-if="row.showStation"
+                  class="col-station station-v left-lbl"
+                  :rowspan="row.stationRowspan"
+                >{{ row.stationName }}</td>
+                <td class="col-point">{{ row.itemName }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'c-' + rIdx + '-' + slot.key"
+                  class="col-slot"
+                >{{ row.cells[slot.key] || '' }}</td>
+              </tr>
+
+              <!-- 异常/改善 -->
+              <tr class="foot-tr foot-abnormal">
+                <td colspan="2" class="cell-center">作业异常人员</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'ab-' + slot.key"
+                  class="col-slot"
+                ></td>
+              </tr>
+              <tr class="foot-tr foot-improve">
+                <td colspan="2" class="cell-center">改善措施及处置方式</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'im-' + slot.key"
+                  class="col-slot"
+                ></td>
+              </tr>
+
+              <!-- 材料：确认与说明同宽左列，标签可换行；右侧异常记录+空格 -->
+              <tr class="foot-tr foot-material">
+                <td class="cell-center mat-side left-lbl">材料确认</td>
+                <td :colspan="page.matContentSpan" class="mat-content ta-l">
+                  <div
+                    v-for="(m, mi) in page.materials"
+                    :key="'m-' + mi"
+                    class="mat-line"
+                  >{{ m.InventoryCode }} {{ m.InventoryName }}</div>
+                </td>
+                <td class="cell-center mat-side">材料异常记录</td>
+                <td :colspan="page.matEmptySpan" class="mat-empty"></td>
+              </tr>
+
+              <!-- 说明：标签横排 -->
+              <tr
+                v-for="(line, i) in page.instructions"
+                :key="'ins-' + i"
+                class="foot-tr foot-notes"
+              >
+                <td
+                  v-if="i === 0"
+                  class="cell-center notes-side left-lbl"
+                  :rowspan="page.instructions.length"
+                >说明</td>
+                <td :colspan="page.colTotal - 1" class="ta-l notes-body">{{ i + 1 }}.{{ line }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="sheet-sign-line">
+            <span class="sign-left">主管：</span>
+            <span class="sign-right">检验员：{{ page.inspectorName }}</span>
+          </div>
+          <div class="sheet-doc-line">
+            <span>单据编号：{{ page.docNo }}　版次：{{ page.version }}</span>
+          </div>
+        </div>
+      </div>
+      <div v-else-if="!loading" class="print-preview-empty">{{ $t('UI.暂无数据') }}</div>
+    </div>
+    <template #footer>
+      <el-button
+        type="info"
+        class="dialog-footer-sure"
+        :loading="printing"
+        :disabled="!canPrint"
+        @click="doPrint"
+      >{{ $t('UI.打印') }}</el-button>
+      <el-button class="dialog-footer-cancel" @click="innerVisible = false">{{ $t('UI.取消') }}</el-button>
+    </template>
+  </el-dialog>
+</template>
+
+<script>
+import {
+  IPQC_PATROL_DAILY_TEMPLATES,
+  getIpqcPatrolDailyTemplate,
+  USE_DEMO_DATA,
+} from '@/config/print/ipqcPatrolDailyTemplates'
+
+/** 每页检验行软上限（含工站补空） */
+const ROWS_PER_PAGE = 32
+/** 检验区目标行数：不足则底部补与数据行同高的空行 */
+const MIN_FILL_ROWS = 28
+const VALUE_BOOLEAN = 1000
+const VALUE_NUMERIC = 2000
+
+/** 同时段明细：全合格 OK；有不合格则条数；无判定或全未出结果为空 */
+function cellFromResults(results) {
+  if (!results || !results.length) return ''
+  const failCount = results.filter((r) => Number(r) === -1).length
+  if (failCount > 0) return String(failCount)
+  const allPass = results.every((r) => Number(r) === 1)
+  return allPass ? 'OK' : ''
+}
+
+const SHEET_CSS = `
+* { box-sizing: border-box; }
+body { margin: 0; padding: 0; background: #fff; }
+.ipqc-patrol-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  height: 297mm;
+  padding: 5mm 7mm 4mm;
+  color: #000;
+  font-size: 12px;
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  line-height: 1.3;
+  background: #fff;
+  page-break-after: always;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.ipqc-patrol-sheet:last-child { page-break-after: auto; }
+.sheet-company { text-align: center; font-size: 16px; font-weight: bold; flex: 0 0 auto; }
+.sheet-title { text-align: center; font-size: 15px; font-weight: bold; margin: 2px 0 3px; flex: 0 0 auto; }
+.sheet-meta-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  flex: 1 1 auto;
+  height: 100%;
+}
+.sheet-table th, .sheet-table td {
+  border: 1px solid #000;
+  padding: 1px 3px;
+  vertical-align: middle;
+}
+.sheet-table th { text-align: center; font-weight: normal; background: transparent; }
+.col-station, .left-lbl { width: 34px; text-align: center; }
+.col-point { width: 155px; word-break: break-all; }
+.col-slot { text-align: center; font-size: 12px; }
+.meta-order-tr > td.col-station {
+  height: 28px !important;
+  max-height: 28px;
+  padding: 1px 2px !important;
+  vertical-align: middle;
+}
+.meta-order-tr td.meta-order-wrap {
+  padding: 0 !important;
+  height: 28px !important;
+  max-height: 28px;
+  vertical-align: middle;
+}
+.meta-inner {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  height: 28px;
+}
+.meta-inner td {
+  border: 1px solid #000;
+  border-top: none;
+  border-bottom: none;
+  height: 28px !important;
+  max-height: 28px;
+  padding: 1px 3px !important;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.meta-inner td:first-child { border-left: none; }
+.meta-inner td:last-child { border-right: none; }
+.meta-inner .mi-dispatch { width: 16%; }
+.meta-inner .mi-prod-lbl { width: 10%; }
+.meta-inner .mi-code { width: 30%; }
+.meta-inner .mi-lbl-qty { width: 7%; }
+.meta-inner .mi-qty { width: 8%; }
+.meta-lbl {
+  text-align: center;
+  white-space: nowrap;
+  padding: 1px 2px;
+  font-size: 12px;
+}
+.meta-prod-lbl {
+  white-space: nowrap;
+  letter-spacing: 0;
+  overflow: visible;
+}
+.meta-val {
+  text-align: left;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.meta-code {
+  word-break: break-all;
+}
+/* 表头「工站」二字横排 */
+.th-station-h {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+  padding: 2px 1px;
+}
+/* 数据行工站名竖排 */
+.station-v {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  text-align: center;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow: hidden;
+}
+.dispatch-text {
+  white-space: pre-line;
+  line-height: 1.15;
+  font-size: 12px;
+  display: block;
+  max-height: 26px;
+  overflow: hidden;
+}
+.ta-l { text-align: left; }
+.cell-center { text-align: center; vertical-align: middle; }
+.th-tr th { height: 18px; font-size: 12px; }
+.data-tr:not(.is-empty):not(.is-stretch) td { height: 20px; }
+.data-tr.is-pad td { height: 20px; }
+.data-tr.is-empty:not(.is-stretch) td { height: 20px; }
+.data-tr.is-stretch td { height: auto; min-height: 20px; }
+.foot-abnormal td { height: 22px !important; font-size: 12px; }
+.foot-improve td { height: 60px !important; font-size: 12px; }
+.foot-material td { height: 48px !important; vertical-align: top; }
+.mat-side {
+  vertical-align: middle !important;
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.mat-content {
+  vertical-align: top;
+  font-size: 12px;
+  white-space: normal;
+  word-break: break-all;
+}
+.mat-empty { min-width: 36px; }
+.mat-line { line-height: 1.3; }
+.notes-side {
+  width: 34px;
+  vertical-align: middle !important;
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.notes-body {
+  vertical-align: middle;
+  font-size: 12px;
+  padding: 1px 4px !important;
+  height: 22px !important;
+  max-height: 22px;
+  white-space: normal;
+  word-break: break-all;
+}
+.foot-notes td { height: 22px !important; max-height: 22px; }
+.sheet-sign-line {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 40px 0 20px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.sheet-doc-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+@media print {
+  @page { size: A4 portrait; margin: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+`
+
+export default {
+  name: 'IpqcPatrolDailyPrintDialog',
+  data() {
+    return {
+      innerVisible: false,
+      loading: false,
+      printing: false,
+      templates: IPQC_PATROL_DAILY_TEMPLATES,
+      templateId: IPQC_PATROL_DAILY_TEMPLATES[0] ? IPQC_PATROL_DAILY_TEMPLATES[0].id : '',
+      printModel: null,
+      pages: [],
+      isDemo: false,
+      /** 演示：one=一页数据，two=两页数据 */
+      demoPageMode: 'one',
+      queryForm: {
+        inventoryId: '',
+        inventoryCode: '',
+        machineNo: '',
+        workShiftId: null,
+        reportDate: '',
+      },
+      shiftOptions: [],
+      inventoryFilters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
+    }
+  },
+  computed: {
+    canPrint() {
+      return !!this.printModel && this.pages.length > 0 && !this.loading && !this.printing
+    },
+  },
+  methods: {
+    open() {
+      this.innerVisible = true
+      this.printModel = null
+      this.pages = []
+      this.isDemo = false
+      if (!this.templateId && this.templates.length) {
+        this.templateId = this.templates[0].id
+      }
+      this.$nextTick(() => {
+        this.loadShiftOptions()
+      })
+    },
+    loadShiftOptions() {
+      return this.$http.post('/api/MasterData/GetWorkShiftList', JSON.stringify({})).then((res) => {
+        this.shiftOptions = res.status === 200
+          ? (res.data.Collection || res.data || [])
+          : []
+        if (!this.shiftOptions.length) {
+          this.$message.warning(this.$t('UI.请先配置班次'))
+        }
+      }).catch(() => {
+        this.shiftOptions = []
+        this.$message.warning(this.$t('UI.请先配置班次'))
+      })
+    },
+    onPreview() {
+      const f = this.queryForm
+      if (!this.templateId || !(f.inventoryId || f.inventoryCode) || !String(f.machineNo || '').trim()
+        || f.workShiftId == null || f.workShiftId === '' || !f.reportDate) {
+        this.$message.warning(this.$t('UI.请完善导出条件'))
+        return
+      }
+      if (USE_DEMO_DATA) this.loadDemo()
+      else this.loadAndBuild()
+    },
+    /** 演示：业务数据本地造，班次走真实接口 */
+    loadDemo() {
+      this.isDemo = true
+      this.loading = true
+      const reportDate = this.queryForm.reportDate || this.$moment().format('YYYY-MM-DD')
+      this.$http.post('/api/MasterData/GetWorkShiftList', JSON.stringify({})).then((shiftRes) => {
+        const shifts = shiftRes.status === 200
+          ? (shiftRes.data.Collection || shiftRes.data || [])
+          : []
+        const shift = this.resolveSelectedShift(shifts)
+        if (!shift) {
+          this.loading = false
+          this.$message.warning(this.$t('UI.请先配置班次'))
+          return
+        }
+        const timeSlots = this.buildTimeSlots(reportDate, shift)
+        if (!timeSlots.length) {
+          this.loading = false
+          this.$message.warning(this.$t('UI.请先配置班次'))
+          return
+        }
+        this.printModel = this.buildDemoPrintModel(reportDate, timeSlots, [shift], this.demoPageMode)
+        this.applyTemplateToModel()
+        this.pages = this.buildPages(this.printModel)
+        this.loading = false
+        this.$message.info('当前为演示数据（班次已用真实配置），看完请将 USE_DEMO_DATA 改回 false')
+      }).catch(() => {
+        this.loading = false
+        this.$message.warning(this.$t('UI.请先配置班次'))
+      })
+    },
+    onDemoPageModeChange() {
+      if (!this.isDemo || !this.printModel) return
+      const slots = this.printModel.timeSlots || []
+      const shifts = this.printModel.rawShifts || []
+      if (!slots.length) return
+      this.printModel = this.buildDemoPrintModel(
+        this.printModel.reportDate,
+        slots,
+        shifts,
+        this.demoPageMode
+      )
+      this.applyTemplateToModel()
+      this.pages = this.buildPages(this.printModel)
+    },
+    buildDemoPrintModel(reportDate, timeSlots, rawShifts, pageMode) {
+      const fillSlots = (valsByIndex) => {
+        const cells = {}
+        timeSlots.forEach((s, i) => {
+          if (valsByIndex[i] != null && valsByIndex[i] !== '') cells[s.key] = valsByIndex[i]
+        })
+        return cells
+      }
+      const okN = (v) => timeSlots.map(() => v)
+      const row = (stationName, itemName, v) => ({
+        stationName,
+        itemName,
+        cells: fillSlots(okN(v)),
+      })
+      // 一页演示（约 18 项，加补空后仍一页内）
+      let itemRows = [
+        row('清线确认', '机台有无上一批遗留材料', '无'),
+        row('清线确认', '机台送料盘及角落', '无'),
+        row('清线确认', '不良盒内是否有物料', '无'),
+        row('气压转速', '标准0.5-0.6MPa=5KG-6KG', 'ok'),
+        row('气压转速', '机器转速是否调至高档', 'ok'),
+        row('气压转速', '扭力是否符合SOP', 'ok'),
+        row('点检表确认', '作业员是否有自检设备', '有'),
+        row('点检表确认', '结果是否填入点检表', '有'),
+        row('点检表确认', '作业员是否点检批头', '有'),
+        row('扭力检查', '3Kgf.cm锁紧不可转动', 'ok'),
+        row('扭力检查', '10Kgf.cm锁紧可转动', 'ok'),
+        row('装脚', '端子脚有无歪斜/断脚', '无'),
+        row('装脚', '端子脚高度是否一致', 'ok'),
+        row('装脚', '端子脚有无歪斜或过压', '无'),
+        row('装脚', '压脚时不可压伤本体', 'ok'),
+        row('锁螺丝', '目视螺丝变色/毛刺', '无'),
+        row('锁螺丝', '锁付时不可伤本体', 'ok'),
+        row('锁螺丝', '垫片需到位且不可脱落', 'ok'),
+      ]
+      // 两页演示：追加足量项目，确保分页
+      if (pageMode === 'two') {
+        itemRows = itemRows.concat([
+          row('装针', '针脚有无弯曲', '无'),
+          row('装针', '针长是否一致', 'ok'),
+          row('装针', '针座有无松动', '无'),
+          row('装针', '针位是否对齐', 'ok'),
+          row('外观检验', '壳体有无划伤', '无'),
+          row('外观检验', '壳体有无毛刺', '无'),
+          row('外观检验', '色差是否合格', 'ok'),
+          row('外观检验', '丝印是否清晰', 'ok'),
+          row('外观检验', '标签是否贴正', 'ok'),
+          row('尺寸检查', '总长是否在公差内', 'ok'),
+          row('尺寸检查', '宽度是否在公差内', 'ok'),
+          row('尺寸检查', '高度是否在公差内', 'ok'),
+          row('尺寸检查', '孔距是否在公差内', 'ok'),
+          row('功能测试', '通断测试是否合格', 'ok'),
+          row('功能测试', '绝缘测试是否合格', 'ok'),
+          row('功能测试', '耐压测试是否合格', 'ok'),
+          row('功能测试', '接触电阻是否合格', 'ok'),
+          row('清洁确认', '工作台面是否清洁', '有'),
+          row('清洁确认', '治具是否清洁', '有'),
+          row('清洁确认', '物料区是否整齐', '有'),
+          row('清洁确认', '地面有无杂物', '无'),
+          row('包装确认', '包装数量是否正确', 'ok'),
+          row('包装确认', '防静电袋是否完好', 'ok'),
+          row('包装确认', '外箱标签是否正确', 'ok'),
+          row('包装确认', '装箱单是否齐全', '有'),
+        ])
+      }
+      const m = this.$moment(reportDate)
+      return {
+        companyName: '',
+        reportTitle: '',
+        docNo: '',
+        version: '',
+        instructions: [],
+        machineNo: pageMode === 'two' ? '36#' : '35#',
+        prodDateLabel: `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`,
+        dispatchLines: ['HMA-20072300063', 'HMA700828071'],
+        dispatchHtml: 'HMA-20072300063<br/>HMA700828071',
+        productName: pageMode === 'two' ? 'AT21 EV38-36' : 'AT21 EV38-35',
+        qtyText: '60/40',
+        defectQty: pageMode === 'two' ? 3 : 2,
+        defectRate: pageMode === 'two' ? '3%' : '2%',
+        timeSlots,
+        itemRows,
+        materials: [
+          { InventoryCode: 'BT01-21ANS', InventoryName: '壳体' },
+          { InventoryCode: 'CT03-21M', InventoryName: '螺钉 脚' },
+          { InventoryCode: 'PN-8801', InventoryName: '端子' },
+        ],
+        reportDate,
+        rawShifts: rawShifts || [],
+      }
+    },
+    onClosed() {
+      this.printModel = null
+      this.pages = []
+      this.isDemo = false
+      this.loading = false
+      this.printing = false
+      this.queryForm = {
+        inventoryId: '',
+        inventoryCode: '',
+        machineNo: '',
+        workShiftId: null,
+        reportDate: '',
+      }
+      this.shiftOptions = []
+    },
+    onTemplateChange() {
+      if (!this.printModel) return
+      const shift = (this.printModel.rawShifts || [])[0] || this.resolveSelectedShift()
+      if (this.printModel.reportDate && shift) {
+        const slots = this.buildTimeSlots(this.printModel.reportDate, shift)
+        if (slots.length) {
+          if (this.isDemo) {
+            this.printModel = this.buildDemoPrintModel(
+              this.printModel.reportDate,
+              slots,
+              this.printModel.rawShifts,
+              this.demoPageMode
+            )
+          } else if (this.printModel._source) {
+            this.printModel = this.mapPrintModel({
+              ...this.printModel._source,
+              timeSlots: slots,
+              rawShifts: this.printModel.rawShifts,
+            })
+          } else {
+            this.printModel.timeSlots = slots
+          }
+        }
+      }
+      this.applyTemplateToModel()
+      this.pages = this.buildPages(this.printModel)
+    },
+    applyTemplateToModel() {
+      const tpl = getIpqcPatrolDailyTemplate(this.templateId)
+      if (!tpl || !this.printModel) return
+      this.printModel.companyName = tpl.companyName
+      this.printModel.reportTitle = tpl.reportTitle
+      this.printModel.docNo = tpl.docNo
+      this.printModel.version = tpl.version
+      this.printModel.instructions = (tpl.instructions || []).slice()
+    },
+    escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    },
+    normalizeTime(val) {
+      if (val == null || val === '') return '00:00:00'
+      const s = String(val).trim()
+      const parts = s.split(':')
+      if (parts.length === 1) return `${parts[0].padStart(2, '0')}:00:00`
+      if (parts.length === 2) return `${parts[0].padStart(2, '0')}:${parts[1].padStart(2, '0')}:00`
+      return parts.slice(0, 3).map((p) => String(p).padStart(2, '0')).join(':')
+    },
+    resolveSelectedShift(shiftList) {
+      const list = Array.isArray(shiftList) && shiftList.length
+        ? shiftList
+        : (this.shiftOptions || [])
+      const id = this.queryForm && this.queryForm.workShiftId
+      if (id == null || id === '') return null
+      return list.find((s) => String(s.WorkShiftId != null ? s.WorkShiftId : s.Id) === String(id)) || null
+    },
+    buildShiftWindow(reportDate, shift) {
+      if (!reportDate || !shift) return null
+      const startTime = this.normalizeTime(shift.StartTime)
+      const endTime = this.normalizeTime(shift.EndTime)
+      const isCrossDay = Number(shift.IsCrossDay) === 1
+      const start = this.$moment(`${reportDate} ${startTime}`, 'YYYY-MM-DD HH:mm:ss')
+      let end = this.$moment(`${reportDate} ${endTime}`, 'YYYY-MM-DD HH:mm:ss')
+      if (isCrossDay || !end.isAfter(start)) end = end.clone().add(1, 'day')
+      if (!start.isValid() || !end.isValid()) return null
+      return {
+        startMs: start.valueOf(),
+        endMs: end.valueOf(),
+        startText: start.format('YYYY-MM-DD HH:mm:ss'),
+        endText: end.format('YYYY-MM-DD HH:mm:ss'),
+      }
+    },
+    buildTimeSlots(reportDate, shift) {
+      const window = this.buildShiftWindow(reportDate, shift)
+      if (!window) return []
+      const start = this.$moment(window.startMs)
+      const end = this.$moment(window.endMs)
+      const slots = []
+      let cursor = start.clone()
+      let i = 0
+      while (cursor.isBefore(end)) {
+        let slotEnd = cursor.clone().add(2, 'hours')
+        if (slotEnd.isAfter(end)) slotEnd = end.clone()
+        const startMs = cursor.valueOf()
+        const endMs = slotEnd.valueOf()
+        slots.push({
+          key: `s_${i}_${startMs}`,
+          label: `${cursor.format('HH:mm')}-${slotEnd.format('HH:mm')}`,
+          startMs,
+          endMs,
+          ranges: [{ startMs, endMs }],
+        })
+        if (!slotEnd.isAfter(cursor)) break
+        cursor = slotEnd
+        i += 1
+      }
+      return slots
+    },
+    findSlotKey(slots, generatedAt) {
+      if (!generatedAt || !slots.length) return null
+      const t = this.$moment(generatedAt).valueOf()
+      if (Number.isNaN(t)) return null
+      for (let i = 0; i < slots.length; i++) {
+        const slot = slots[i]
+        const ranges = slot.ranges && slot.ranges.length
+          ? slot.ranges
+          : [{ startMs: slot.startMs, endMs: slot.endMs }]
+        const isLastSlot = i === slots.length - 1
+        for (let r = 0; r < ranges.length; r++) {
+          const rg = ranges[r]
+          const isLast = isLastSlot && r === ranges.length - 1
+          if (t >= rg.startMs && (t < rg.endMs || (isLast && t <= rg.endMs))) {
+            return slot.key
+          }
+        }
+      }
+      return null
+    },
+    clearPrintPreview() {
+      this.printModel = null
+      this.pages = []
+    },
+    failPrintPreview(message, asError) {
+      this.clearPrintPreview()
+      this.loading = false
+      if (asError) this.$message.error(message)
+      else this.$message.warning(message)
+    },
+    loadAndBuild() {
+      const machineNo = String(this.queryForm.machineNo || '').trim()
+      const inventoryCode = String(this.queryForm.inventoryCode || '').trim()
+      const reportDate = this.queryForm.reportDate
+      const shift = this.resolveSelectedShift()
+      const shiftWindow = this.buildShiftWindow(reportDate, shift)
+      if (!machineNo || !inventoryCode || !reportDate) {
+        this.failPrintPreview(this.$t('UI.暂无数据'))
+        return
+      }
+      if (!shift || !shiftWindow) {
+        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        return
+      }
+
+      const timeSlots = this.buildTimeSlots(reportDate, shift)
+      if (!timeSlots.length) {
+        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        return
+      }
+
+      this.loading = true
+      // 列表接口无机台参数：按产品+日期拉回后前端再筛 MachineNo
+      // 日期口径用 InspOrderDate；跨天班次仍把 endDate 扩到窗结束日，避免后端若按创建时间裁切时漏单
+      const endDate = this.$moment(shiftWindow.endMs).format('YYYY-MM-DD')
+      const listParams = {
+        startDate: reportDate,
+        endDate,
+        orderStatus: 200,
+        inventoryCode,
+      }
+      const qs = Object.keys(listParams)
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
+        .join('&')
+
+      Promise.all([
+        this.$http.post(`/api/QualityMgmt/GetPatrolInspOrderList?${qs}`, '{}'),
+        this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify({
+          sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
+        })),
+      ]).then(([listRes, typeRes]) => {
+        if (listRes.status !== 200) {
+          this.failPrintPreview(this.resMessage(listRes), true)
+          return
+        }
+        const rawList = Array.isArray(listRes.data) ? listRes.data : ((listRes.data && listRes.data.Collection) || [])
+        const orders = rawList.filter((o) => {
+          if (String(o.MachineNo || '').trim() !== machineNo) return false
+          if (String(o.InventoryCode || '') !== inventoryCode) return false
+          if (!o.InspOrderDate) return false
+          return this.$moment(o.InspOrderDate).format('YYYY-MM-DD') === reportDate
+        })
+        if (!orders.length) {
+          this.failPrintPreview(this.$t('UI.暂无数据'))
+          return
+        }
+
+        const typeList = typeRes.status === 200
+          ? (Array.isArray(typeRes.data) ? typeRes.data : ((typeRes.data && typeRes.data.Collection) || []))
+          : []
+        const typeNameMap = {}
+        typeList.forEach((t) => {
+          typeNameMap[t.InspItemTypeId] = t.InspItemTypeName
+        })
+
+        const sipCache = {}
+        const detailPromises = orders.map((o) => this.loadOrderWithSip(o.InspOrderId, sipCache))
+        Promise.all(detailPromises).then((details) => {
+          const enrichedOrders = orders.map((o, idx) => ({
+            ...o,
+            ...(details[idx] || {}),
+          }))
+          this.resolveMfgOrderIds(enrichedOrders).then((withMfg) => {
+            this.loadMaterials(withMfg).then((materials) => {
+              this.printModel = this.mapPrintModel({
+                machineNo,
+                inventoryCode,
+                reportDate,
+                orders: withMfg,
+                timeSlots,
+                typeNameMap,
+                materials,
+                rawShifts: [shift],
+              })
+              this.printModel._source = {
+                machineNo,
+                inventoryCode,
+                reportDate,
+                orders: withMfg,
+                typeNameMap,
+                materials,
+              }
+              this.applyTemplateToModel()
+              this.pages = this.buildPages(this.printModel)
+              this.loading = false
+            }).catch(() => {
+              this.failPrintPreview(this.$t('UI.打印失败'), true)
+            })
+          }).catch(() => {
+            this.failPrintPreview(this.$t('UI.打印失败'), true)
+          })
+        }).catch(() => {
+          this.failPrintPreview(this.$t('UI.打印失败'), true)
+        })
+      }).catch(() => {
+        this.failPrintPreview(this.$t('UI.暂无数据'), true)
+      })
+    },
+    loadOrderWithSip(inspOrderId, sipCache) {
+      const cache = sipCache || {}
+      return this.$http.get('/api/QualityMgmt/GetPatrolInspOrderById', { id: inspOrderId }).then((res) => {
+        if (res.status !== 200 || !res.data) return { InspOrderDetail: [] }
+        const data = res.data
+        const details = data.InspOrderDetail || []
+        if (!data.SipId) {
+          return { ...data, InspOrderDetail: details }
+        }
+        const sipId = data.SipId
+        if (!cache[sipId]) {
+          cache[sipId] = this.$http.get('/api/QualityMgmt/GetSipById', { id: sipId }).then((sipRes) => {
+            return sipRes.status === 200 ? sipRes.data : null
+          }).catch(() => null)
+        }
+        return cache[sipId].then((sip) => {
+          const map = {}
+          ; ((sip && sip.SipInspItem) || []).forEach((item) => {
+            map[item.SipInspItemId] = item
+          })
+          const merged = details.map((d) => {
+            const item = map[d.SipInspItemId] || {}
+            return {
+              ...d,
+              InspItemName: d.InspItemName || item.InspItemName || '',
+              InspItemType: d.InspItemType != null ? d.InspItemType : item.InspItemType,
+              InspItemSn: d.InspItemSn != null ? d.InspItemSn : (item.InspItemSn || 0),
+              ValueType: d.ValueType != null ? d.ValueType : item.ValueType,
+            }
+          })
+          return {
+            ...data,
+            InspOrderDetail: merged,
+            MfgOrderId: data.MfgOrderId,
+            SourceId: data.SourceId,
+            MfgOrderNo: data.MfgOrderNo || '',
+          }
+        })
+      }).catch(() => ({ InspOrderDetail: [] }))
+    },
+    // 后端 decimal 默认 0，不能当作已有工单数量（与 Order.vue loadIpqcWorkOrderEditById 一致）
+    hasRealWorkOrderQty(qty) {
+      return qty != null && qty !== '' && Number(qty) !== 0
+    },
+    resolveMfgOrderIds(orders) {
+      const woCache = {}
+      const tasks = orders.map((o) => {
+        const hasQty = this.hasRealWorkOrderQty(o.WorkOrderQty)
+        if (o.MfgOrderId && hasQty) return Promise.resolve(o)
+        if (!o.SourceId) return Promise.resolve(o)
+        const sourceId = o.SourceId
+        if (!woCache[sourceId]) {
+          woCache[sourceId] = this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: sourceId }).then((woRes) => {
+            return (woRes.status === 200 && woRes.data) ? woRes.data : null
+          }).catch(() => null)
+        }
+        return woCache[sourceId].then((wo) => {
+          if (!wo) return o
+          return {
+            ...o,
+            MfgOrderId: wo.MfgOrderId || o.MfgOrderId,
+            MfgOrderNo: o.MfgOrderNo || wo.MfgOrderNo || '',
+            WorkOrderQty: hasQty
+              ? o.WorkOrderQty
+              : (wo.Qty != null ? wo.Qty : null),
+          }
+        })
+      })
+      return Promise.all(tasks)
+    },
+    loadMaterials(orders) {
+      const ids = []
+      const seen = {}
+      orders.forEach((o) => {
+        const id = o.MfgOrderId
+        if (!id || seen[id]) return
+        seen[id] = true
+        ids.push(id)
+      })
+      if (!ids.length) {
+        this.$message.warning(this.$t('UI.未解析到生产订单材料确认为空'))
+        return Promise.resolve([])
+      }
+      let anyFailed = false
+      const reqs = ids.map((mfgOrderId) => {
+        const sortFilter = {
+          sortConditions: [{ FieldName: 'Id', Operator: 'ASC' }],
+          filterConditions: [
+            { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
+          ],
+        }
+        return this.$http.post('/api/RawMaterialMgmt/GetMaterialRequirementList', JSON.stringify(sortFilter))
+          .then((res) => {
+            if (res.status !== 200) {
+              anyFailed = true
+              return []
+            }
+            const data = res.data
+            return Array.isArray(data) ? data : ((data && data.Collection) || [])
+          })
+          .catch(() => {
+            anyFailed = true
+            return []
+          })
+      })
+      return Promise.all(reqs).then((lists) => {
+        const map = {}
+        const result = []
+        lists.flat().forEach((m) => {
+          const code = m.InventoryCode || ''
+          const name = m.InventoryName || ''
+          const key = `${code}||${name}`
+          if (!code && !name) return
+          if (map[key]) return
+          map[key] = true
+          result.push({ InventoryCode: code, InventoryName: name })
+        })
+        if (anyFailed) {
+          this.$message.warning(this.$t('UI.材料数据可能不完整或为空'))
+        }
+        return result
+      })
+    },
+    mapPrintModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }) {
+      const sorted = orders.slice().sort((a, b) => {
+        const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
+        const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
+        return ta - tb
+      })
+
+      // 派单 / 生产数量：按 MfgOrderNo 首次出现；数量取已解析工单 Qty，同号不累加（不用检验样本 Qty）
+      const mfgEntries = []
+      const mfgIndex = {}
+      sorted.forEach((o) => {
+        const no = o.MfgOrderNo || o.ErpMfgOrderNo || ''
+        if (!no) return
+        if (mfgIndex[no] != null) return
+        mfgIndex[no] = mfgEntries.length
+        const rawQty = this.hasRealWorkOrderQty(o.WorkOrderQty) ? o.WorkOrderQty : o.OrderQty
+        mfgEntries.push({
+          mfgOrderNo: no,
+          qty: this.hasRealWorkOrderQty(rawQty) ? Number(rawQty) : '',
+        })
+      })
+      const dispatchLines = mfgEntries.map((e) => e.mfgOrderNo)
+      const qtyText = mfgEntries.map((e) => e.qty).join('/')
+
+      let sumQty = 0
+      let sumDefect = 0
+      sorted.forEach((o) => {
+        const q = Number(o.Qty) || 0
+        const qualified = Number(o.QualifiedQty) || 0
+        sumQty += q
+        sumDefect += Math.max(q - qualified, 0)
+      })
+      const defectRate = sumQty > 0
+        ? `${((sumDefect / sumQty) * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+        : '0%'
+
+      const m = this.$moment(reportDate)
+      const prodDateLabel = m.isValid()
+        ? `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`
+        : reportDate
+
+      const itemMap = {}
+      sorted.forEach((o) => {
+        const slotKey = this.findSlotKey(timeSlots, o.GeneratedAt)
+          ; (o.InspOrderDetail || []).forEach((d) => {
+            const vt = d.ValueType
+            const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+            const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
+            if (!isBool && !isNum) return
+            const typeId = d.InspItemType
+            const name = d.InspItemName || ''
+            const key = `${typeId}||${name}`
+            if (!itemMap[key]) {
+              itemMap[key] = {
+                key,
+                typeId,
+                stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+                itemName: name,
+                inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+                slotResults: {},
+              }
+            }
+            if (!slotKey) return
+            if (!itemMap[key].slotResults[slotKey]) itemMap[key].slotResults[slotKey] = []
+            itemMap[key].slotResults[slotKey].push(d.InspResult)
+          })
+      })
+
+      const itemRows = Object.values(itemMap)
+        .sort((a, b) => {
+          const sa = a.stationName.localeCompare(b.stationName, 'zh')
+          if (sa !== 0) return sa
+          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
+        })
+        .map((row) => {
+          const cells = {}
+          timeSlots.forEach((s) => {
+            const results = (row.slotResults && row.slotResults[s.key]) || []
+            cells[s.key] = cellFromResults(results)
+          })
+          return {
+            stationName: row.stationName,
+            itemName: row.itemName,
+            cells,
+          }
+        })
+
+      const first = sorted[0] || {}
+      const last = sorted[sorted.length - 1] || {}
+      return {
+        companyName: '',
+        reportTitle: '',
+        docNo: '',
+        version: '',
+        instructions: [],
+        machineNo,
+        prodDateLabel,
+        dispatchLines,
+        dispatchHtml: dispatchLines.map((x) => this.escapeHtml(x)).join('<br/>'),
+        productName: first.InventoryCode || inventoryCode || '',
+        qtyText,
+        inspectorName: last.ReviewedByName || '',
+        defectQty: sumDefect,
+        defectRate,
+        timeSlots,
+        itemRows,
+        materials: materials || [],
+        reportDate,
+        rawShifts: rawShifts || [],
+      }
+    },
+    calcTableSpans(slotCount) {
+      const n = Math.max(Number(slotCount) || 0, 1)
+      const qualityColspan = n
+      const colTotal = 2 + qualityColspan
+      // 材料确认 1 列（与说明同宽）；异常记录 1 列；右侧空格
+      let matEmptySpan = Math.max(1, Math.min(2, Math.floor(n / 3) || 1))
+      if (colTotal - 2 - matEmptySpan < 1) matEmptySpan = Math.max(1, colTotal - 3)
+      const matContentSpan = Math.max(1, colTotal - 2 - matEmptySpan)
+      return {
+        colTotal,
+        qualityColspan,
+        matContentSpan,
+        matEmptySpan,
+      }
+    },
+    /** 工站竖排不换行：按字数抬高 rowspan，右边不够则补空行 */
+    padRowsByStationHeight(itemRows) {
+      const groups = []
+      let cur = null
+        ; (itemRows || []).forEach((row) => {
+          if (!cur || cur.stationName !== row.stationName) {
+            cur = { stationName: row.stationName, rows: [] }
+            groups.push(cur)
+          }
+          cur.rows.push(row)
+        })
+      const out = []
+      groups.forEach((g) => {
+        const nameLen = Array.from(String(g.stationName || '')).length
+        const need = Math.max(g.rows.length, nameLen || 1)
+        g.rows.forEach((r) => out.push(r))
+        for (let i = g.rows.length; i < need; i++) {
+          out.push({
+            stationName: g.stationName,
+            itemName: '',
+            cells: {},
+            isPad: true,
+          })
+        }
+      })
+      return out
+    },
+    buildPages(model, options = {}) {
+      if (!model) return []
+      const paginate = options.paginate === true
+      const timeSlots = model.timeSlots || []
+      const spans = this.calcTableSpans(timeSlots.length)
+      const paddedAll = this.padRowsByStationHeight(model.itemRows || [])
+      const headerRowspan = 2
+      const pages = []
+      const makePage = (slice) => {
+        const rows = this.withStationRowspan(slice)
+        return {
+          companyName: model.companyName,
+          reportTitle: model.reportTitle,
+          docNo: model.docNo,
+          version: model.version,
+          instructions: model.instructions || [],
+          machineNo: model.machineNo,
+          prodDateLabel: model.prodDateLabel,
+          dispatchHtml: model.dispatchHtml,
+          productName: model.productName,
+          qtyText: model.qtyText,
+          inspectorName: model.inspectorName || '',
+          defectQty: model.defectQty,
+          defectRate: model.defectRate,
+          timeSlots,
+          materials: model.materials,
+          rows,
+          headerRowspan,
+          ...spans,
+        }
+      }
+      const fillEmpty = (slice) => {
+        while (slice.length < MIN_FILL_ROWS) {
+          slice.push({ stationName: '', itemName: '', cells: {}, isEmpty: true })
+        }
+        if (!slice.some((r) => r.isEmpty)) {
+          slice.push({ stationName: '', itemName: '', cells: {}, isEmpty: true })
+        }
+        slice.forEach((r) => { if (r.isEmpty) r.isStretch = false })
+        for (let k = slice.length - 1; k >= 0; k--) {
+          if (slice[k].isEmpty) {
+            slice[k].isStretch = true
+            break
+          }
+        }
+        return slice
+      }
+      // 预览：整份连续一页（与完工入库一致）；打印才按行数分页
+      if (!paginate || paddedAll.length <= ROWS_PER_PAGE) {
+        pages.push(makePage(fillEmpty(paddedAll.slice())))
+        return pages
+      }
+      let i = 0
+      while (i < paddedAll.length) {
+        let end = Math.min(i + ROWS_PER_PAGE, paddedAll.length)
+        if (end < paddedAll.length) {
+          const nameAt = paddedAll[end].stationName
+          let groupStart = end
+          while (
+            groupStart > i
+            && !paddedAll[groupStart - 1].isEmpty
+            && paddedAll[groupStart - 1].stationName === nameAt
+          ) {
+            groupStart -= 1
+          }
+          if (groupStart > i) {
+            end = groupStart
+          } else {
+            let groupEnd = end
+            while (
+              groupEnd < paddedAll.length
+              && !paddedAll[groupEnd].isEmpty
+              && paddedAll[groupEnd].stationName === nameAt
+            ) {
+              groupEnd += 1
+            }
+            end = groupEnd
+          }
+        }
+        // 剩余很少则并入本页，避免出现「只剩一行扭力」的末页
+        if (paddedAll.length - end > 0 && paddedAll.length - end <= 4) {
+          end = paddedAll.length
+        }
+        if (end <= i) end = Math.min(i + 1, paddedAll.length)
+        const slice = fillEmpty(paddedAll.slice(i, end))
+        pages.push(makePage(slice))
+        i = end
+      }
+      if (!pages.length) {
+        pages.push(makePage(fillEmpty([])))
+      }
+      return pages
+    },
+    withStationRowspan(rows) {
+      const result = rows.map((r) => ({
+        ...r,
+        showStation: true,
+        stationRowspan: 1,
+      }))
+      let i = 0
+      while (i < result.length) {
+        const name = result[i].stationName
+        if (result[i].isEmpty || !name) {
+          result[i].showStation = true
+          result[i].stationRowspan = 1
+          i += 1
+          continue
+        }
+        let j = i + 1
+        while (j < result.length && !result[j].isEmpty && result[j].stationName === name) j += 1
+        result[i].showStation = true
+        result[i].stationRowspan = j - i
+        for (let k = i + 1; k < j; k++) {
+          result[k].showStation = false
+          result[k].stationRowspan = 1
+        }
+        i = j
+      }
+      return result
+    },
+    buildPageHtml(page) {
+      const slots = page.timeSlots || []
+      const singleHeaders = slots.map((x) =>
+        `<th class="col-slot">${this.escapeHtml(x.label)}</th>`
+      ).join('')
+      const slotCells = (row) => slots.map((x) => {
+        const text = row ? this.escapeHtml(row.cells[x.key] || '') : ''
+        return `<td class="col-slot">${text}</td>`
+      }).join('')
+      const bodyRows = page.rows.map((row) => {
+        const stationTd = row.showStation
+          ? `<td class="col-station station-v left-lbl" rowspan="${row.stationRowspan}">${this.escapeHtml(row.stationName)}</td>`
+          : ''
+        const emptyCls = `${row.isEmpty ? ' is-empty' : ''}${row.isPad ? ' is-pad' : ''}${row.isStretch ? ' is-stretch' : ''}`
+        return `<tr class="data-tr${emptyCls}">${stationTd}<td class="col-point">${this.escapeHtml(row.itemName)}</td>${slotCells(row)}</tr>`
+      }).join('')
+      const emptySlotCells = slotCells(null)
+      const materials = (page.materials || []).map((m) =>
+        `<div class="mat-line">${this.escapeHtml(m.InventoryCode)} ${this.escapeHtml(m.InventoryName)}</div>`
+      ).join('')
+      const ins = page.instructions || []
+      const noteRows = ins.map((line, i) => {
+        const side = i === 0
+          ? `<td class="cell-center notes-side left-lbl" rowspan="${ins.length}">说明</td>`
+          : ''
+        return `<tr class="foot-tr foot-notes">${side}<td colspan="${page.colTotal - 1}" class="ta-l notes-body">${i + 1}.${this.escapeHtml(line)}</td></tr>`
+      }).join('')
+      const cols = slots.map(() => '<col class="col-slot" />').join('')
+      const metaRow = [
+        '<tr class="meta-order-tr">',
+        '<td class="meta-lbl left-lbl col-station">派单</td>',
+        `<td colspan="${page.colTotal - 1}" class="meta-order-wrap">`,
+        '<table class="meta-inner"><colgroup>',
+        '<col class="mi-dispatch" />',
+        '<col class="mi-prod-lbl" /><col class="mi-code" />',
+        '<col class="mi-prod-lbl" /><col class="mi-prod-lbl" />',
+        '<col class="mi-lbl-qty" /><col class="mi-qty" />',
+        '<col class="mi-lbl-qty" /><col class="mi-qty" />',
+        '</colgroup><tr>',
+        `<td class="meta-val"><span class="dispatch-text">${page.dispatchHtml}</span></td>`,
+        `<td class="meta-lbl meta-prod-lbl">产品名称</td><td class="meta-val meta-code">${this.escapeHtml(page.productName)}</td>`,
+        `<td class="meta-lbl">生产数量</td><td class="meta-val">${this.escapeHtml(page.qtyText)}</td>`,
+        `<td class="meta-lbl">不良数</td><td class="meta-val">${this.escapeHtml(page.defectQty)}</td>`,
+        `<td class="meta-lbl">不良率</td><td class="meta-val">${this.escapeHtml(page.defectRate)}</td>`,
+        '</tr></table></td></tr>',
+      ].join('')
+      const headerRows = [
+        `<tr class="th-tr"><th rowspan="${page.headerRowspan}" class="col-station th-station-h left-lbl">工站</th>`,
+        `<th rowspan="${page.headerRowspan}" class="col-point">检验重点</th>`,
+        `<th colspan="${page.qualityColspan}">品质不良记录</th></tr>`,
+        `<tr class="th-tr">${singleHeaders}</tr>`,
+      ].join('')
+      return [
+        '<div class="ipqc-patrol-sheet">',
+        `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
+        `<div class="sheet-title">${this.escapeHtml(page.reportTitle)}</div>`,
+        '<div class="sheet-meta-line">',
+        `<span>机台号：${this.escapeHtml(page.machineNo)}</span>`,
+        `<span>生产日期：${this.escapeHtml(page.prodDateLabel)}</span>`,
+        '</div>',
+        '<table class="sheet-table"><colgroup>',
+        '<col class="col-station" /><col class="col-point" />',
+        cols,
+        '</colgroup><tbody>',
+        metaRow,
+        headerRows,
+        bodyRows,
+        `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">作业异常人员</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">改善措施及处置方式</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-material"><td class="cell-center mat-side left-lbl">材料确认</td>`,
+        `<td colspan="${page.matContentSpan}" class="mat-content ta-l">${materials}</td>`,
+        '<td class="cell-center mat-side">材料异常记录</td>',
+        `<td colspan="${page.matEmptySpan}" class="mat-empty"></td></tr>`,
+        noteRows,
+        '</tbody></table>',
+        `<div class="sheet-sign-line"><span class="sign-left">主管：</span><span class="sign-right">检验员：${this.escapeHtml(page.inspectorName || '')}</span></div>`,
+        `<div class="sheet-doc-line"><span>单据编号：${this.escapeHtml(page.docNo)}　版次：${this.escapeHtml(page.version)}</span></div>`,
+        '</div>',
+      ].join('')
+    },
+    doPrint() {
+      if (!this.canPrint) return
+      this.printing = true
+      // 打印时再分页；预览保持整份连续（与完工入库一致）
+      const printPages = this.buildPages(this.printModel, { paginate: true })
+      const html = [
+        '<!DOCTYPE html><html><head><meta charset="utf-8">',
+        `<style>${SHEET_CSS}</style></head><body>`,
+        printPages.map((p) => this.buildPageHtml(p)).join(''),
+        '</body></html>',
+      ].join('')
+      const iframe = document.createElement('iframe')
+      iframe.setAttribute(
+        'style',
+        'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
+      )
+      document.body.appendChild(iframe)
+      const doc = iframe.contentDocument || iframe.contentWindow.document
+      doc.open()
+      doc.write(html)
+      doc.close()
+      const win = iframe.contentWindow
+      const cleanup = () => {
+        this.printing = false
+        setTimeout(() => {
+          if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
+        }, 800)
+      }
+      try {
+        win.focus()
+        win.onafterprint = () => {
+          cleanup()
+          this.innerVisible = false
+        }
+        setTimeout(() => {
+          try {
+            win.print()
+          } catch (e) {
+            cleanup()
+            this.$message.error(this.$t('UI.打印失败'))
+          }
+        }, 150)
+      } catch (e) {
+        cleanup()
+        this.$message.error(this.$t('UI.打印失败'))
+      }
+    },
+    resMessage(res) {
+      if (!res) return this.$t('UI.暂无数据')
+      if (typeof res.data === 'string' && res.data) return res.data
+      if (res.data && res.data.Message) return res.data.Message
+      return this.$t('UI.暂无数据')
+    },
+  },
+}
+</script>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  overflow-x: auto;
+  min-height: 28px;
+}
+.toolbar-label {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  line-height: 28px;
+  height: 28px;
+}
+.toolbar .t-search-out1 {
+  float: none;
+  margin-right: 0;
+  min-width: 0;
+  height: 28px;
+}
+.toolbar-template {
+  width: 220px;
+  flex: 0 0 220px;
+}
+.toolbar-inventory {
+  width: 180px;
+  flex: 0 0 180px;
+}
+.toolbar-machine {
+  width: 110px;
+  flex: 0 0 110px;
+}
+.toolbar-shift {
+  width: 120px;
+  flex: 0 0 120px;
+}
+.toolbar-date {
+  width: 140px;
+  flex: 0 0 140px;
+}
+.toolbar-template :deep(.el-select),
+.toolbar-shift :deep(.el-select),
+.toolbar-machine :deep(.el-input) {
+  width: 100%;
+}
+/* 与 main.css / search.less 一致：筛选控件 28px；日期用 el-date-editor 定高 */
+.toolbar :deep(.el-select__wrapper),
+.toolbar :deep(.el-input__wrapper) {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
+.toolbar :deep(.el-date-editor.el-input),
+.toolbar :deep(.el-date-editor.el-input__wrapper),
+.toolbar :deep(.el-date-editor .el-input__wrapper) {
+  height: 28px !important;
+  min-height: 28px !important;
+  width: 140px !important;
+}
+.toolbar :deep(.el-input__inner) {
+  height: 26px !important;
+  line-height: 26px !important;
+}
+.toolbar-preview-btn {
+  height: 28px;
+  padding: 0 12px;
+  margin: 0;
+  line-height: 26px;
+  flex: 0 0 auto;
+}
+.print-preview-wrap {
+  flex: 1 1 auto;
+  min-height: 200px;
+  max-height: 72vh;
+  overflow: auto;
+  background: #e8e8e8;
+  padding: 12px;
+}
+.print-preview-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+/* 预览：高度随内容撑开，避免 overflow:hidden 裁切；打印仍用 SHEET_CSS 固定 A4 */
+.ipqc-patrol-sheet.is-preview {
+  width: 210mm;
+  min-height: 297mm;
+  height: auto;
+  max-height: none;
+  padding: 5mm 7mm 4mm;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  color: #000;
+  font-size: 12px;
+  font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
+  line-height: 1.3;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: visible;
+}
+.ipqc-patrol-sheet.is-preview .sheet-table {
+  flex: 0 0 auto;
+  height: auto;
+}
+.sheet-company {
+  text-align: center;
+  font-size: 16px;
+  font-weight: bold;
+  flex: 0 0 auto;
+}
+.sheet-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: bold;
+  margin: 2px 0 3px;
+  flex: 0 0 auto;
+}
+.sheet-meta-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  flex: 1 1 auto;
+  height: 100%;
+}
+.sheet-table th,
+.sheet-table td {
+  border: 1px solid #000;
+  padding: 1px 3px;
+  vertical-align: middle;
+}
+.sheet-table th {
+  text-align: center;
+  font-weight: normal;
+  background: transparent;
+}
+.col-station,
+.left-lbl {
+  width: 34px;
+  text-align: center;
+}
+.col-point {
+  width: 155px;
+  word-break: break-all;
+}
+.col-slot {
+  text-align: center;
+  font-size: 12px;
+}
+.meta-order-tr > td.col-station {
+  height: 28px !important;
+  max-height: 28px;
+  padding: 1px 2px !important;
+  vertical-align: middle;
+}
+.meta-order-tr td.meta-order-wrap {
+  padding: 0 !important;
+  height: 28px !important;
+  max-height: 28px;
+  vertical-align: middle;
+}
+.meta-inner {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  height: 28px;
+}
+.meta-inner td {
+  border: 1px solid #000;
+  border-top: none;
+  border-bottom: none;
+  height: 28px !important;
+  max-height: 28px;
+  padding: 1px 3px !important;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.meta-inner td:first-child { border-left: none; }
+.meta-inner td:last-child { border-right: none; }
+.meta-inner .mi-dispatch { width: 16%; }
+.meta-inner .mi-prod-lbl { width: 10%; }
+.meta-inner .mi-code { width: 30%; }
+.meta-inner .mi-lbl-qty { width: 7%; }
+.meta-inner .mi-qty { width: 8%; }
+.meta-lbl {
+  text-align: center;
+  white-space: nowrap;
+  padding: 1px 2px;
+  font-size: 12px;
+}
+.meta-prod-lbl {
+  white-space: nowrap;
+  letter-spacing: 0;
+  overflow: visible;
+}
+.meta-val {
+  text-align: left;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.meta-code {
+  word-break: break-all;
+}
+.th-station-h {
+  writing-mode: horizontal-tb;
+  text-orientation: mixed;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+  padding: 2px 1px;
+}
+.station-v {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 2px;
+  text-align: center;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow: hidden;
+}
+.dispatch-text {
+  white-space: pre-line;
+  line-height: 1.15;
+  font-size: 12px;
+  display: block;
+  max-height: 26px;
+  overflow: hidden;
+}
+.ta-l {
+  text-align: left;
+}
+.cell-center {
+  text-align: center;
+  vertical-align: middle;
+}
+.th-tr th {
+  height: 18px;
+  font-size: 12px;
+}
+.data-tr:not(.is-empty):not(.is-stretch) td {
+  height: 20px;
+}
+.data-tr.is-pad td {
+  height: 20px;
+}
+.data-tr.is-empty:not(.is-stretch) td {
+  height: 20px;
+}
+.data-tr.is-stretch td {
+  height: auto;
+  min-height: 20px;
+}
+.foot-abnormal td {
+  height: 22px !important;
+  font-size: 12px;
+}
+.foot-improve td {
+  height: 60px !important;
+  font-size: 12px;
+}
+.foot-material td {
+  height: 48px !important;
+  vertical-align: top;
+}
+.mat-side {
+  vertical-align: middle !important;
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.mat-content {
+  vertical-align: top;
+  font-size: 12px;
+  white-space: normal;
+  word-break: break-all;
+}
+.mat-line {
+  line-height: 1.3;
+}
+.mat-empty {
+  min-width: 36px;
+}
+.notes-side {
+  width: 34px;
+  vertical-align: middle !important;
+  white-space: normal;
+  word-break: break-all;
+  line-height: 1.2;
+  font-size: 12px;
+}
+.notes-body {
+  vertical-align: middle;
+  font-size: 12px;
+  padding: 1px 4px !important;
+  height: 22px !important;
+  max-height: 22px;
+  white-space: normal;
+  word-break: break-all;
+}
+.foot-notes td {
+  height: 22px !important;
+  max-height: 22px;
+}
+.sheet-sign-line {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 0 40px 0 20px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.sheet-doc-line {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 3px;
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+.print-preview-empty {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+</style>
+
+<style>
+.ipqc-patrol-daily-print-dialog.el-dialog {
+  width: 1180px !important;
+  max-width: 96vw;
+  margin-top: 4vh !important;
+  display: flex;
+  flex-direction: column;
+  max-height: 92vh;
+}
+.ipqc-patrol-daily-print-dialog .el-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.ipqc-patrol-daily-print-dialog .el-dialog__footer {
+  flex: 0 0 auto;
+}
+</style>

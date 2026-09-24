@@ -8,7 +8,8 @@
             v-model="searchName"
             :placeholder="$t(placeholder)"
             :disabled="disabled"
-            @click.stop
+            :readonly="selectOnly"
+            @click.stop="onTriggerClick"
             @input="onManualInput"
             @paste="onPasteTrim"
           />
@@ -90,8 +91,12 @@ export default {
         return ["InventoryTypeId", "InventoryCode", 'InventoryName']
       },
       type: Array
-    }
-
+    },
+    /** true：只能弹窗点选，禁止输入框手输/模糊关键字 */
+    selectOnly: {
+      type: Boolean,
+      default: false,
+    },
   },
   watch: {
     'modelValue': {
@@ -148,6 +153,11 @@ export default {
       if (this.visiblePop) {
         this.getData()
         this.getInventoryTypes()
+      }
+    },
+    onTriggerClick() {
+      if (this.selectOnly) {
+        this.showPop()
       }
     },
     //存货类型
@@ -223,6 +233,7 @@ export default {
       this.getData();
     },
     onManualInput() {
+      if (this.selectOnly) return
       this.visiblePop = false
       const keyword = (this.searchName || "").trim()
       this._fromSelf = !!this.modelValue
@@ -239,6 +250,10 @@ export default {
       this.$emit("change", {})
     },
     onPasteTrim(e) {
+      if (this.selectOnly) {
+        e.preventDefault()
+        return
+      }
       const el = e.target
       if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return
       const text = (e.clipboardData || window.clipboardData).getData('text') || ''

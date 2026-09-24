@@ -41,6 +41,12 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <!-- <el-button
+            v-if="isPatrolMode"
+            class="add-action-btn"
+            :disabled="DisabledBtn(suffix+'Print')"
+            @click="handleExport"
+          >{{ $t('UI.导出') }}</el-button> -->
           <el-button
             v-if="isFirstArticleMode"
             :disabled="DisabledBtn(suffix+'Edit')"
@@ -147,9 +153,7 @@
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <!-- 打印暂不实现
-                  <el-button text class="main-operation-button" v-show="PrintVisiable(row)" @click="handlePrint($index, row)" :disabled="DisabledBtn(suffix+'Print')">{{ $t('UI.打印') }}</el-button>
-                  -->
+                  <!-- <el-button text class="main-operation-button" v-show="FirstArticleExportVisiable(row)" @click="handleFirstArticleExport($index, row)" :disabled="DisabledBtn(suffix+'Print')">{{ $t('UI.导出') }}</el-button> -->
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -606,12 +610,16 @@
 
     <UiColumnSettingDialog v-if="enableColumnSetting" ref="colSetting" :ui-table-code="uiTableCode" :default-columns="defaultColumns" :has-db-config="hasDbConfig" @saved="onColumnSettingSaved" />
     <InspWhiteSettingDialog v-if="isFirstArticleMode" ref="whiteSetting" :suffix="suffix" />
+    <IpqcPatrolDailyPrintDialog v-if="isPatrolMode" ref="patrolDailyPrint" />
+    <IpqcFirstArticlePrintDialog v-if="isFirstArticleMode" ref="firstArticlePrint" />
   </div>
 </template>
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import InspWhiteSettingDialog from '@/components/common/InspWhiteSettingDialog.vue'
+import IpqcPatrolDailyPrintDialog from '@/components/common/IpqcPatrolDailyPrintDialog.vue'
+import IpqcFirstArticlePrintDialog from '@/components/common/IpqcFirstArticlePrintDialog.vue'
 import ProdCpltOrderSelect from '@/components/common/ProdCpltOrderSelect.vue'
 import MfgOrderSelect from '@/components/common/MfgOrderSelect.vue'
 import bus from '@/assets/js/bus'
@@ -638,7 +646,14 @@ const ORDER_TYPE_FQC_INSP = 1048
 
 export default {
   name: 'InspOrderPage',
-  components: { UiColumnSettingDialog, InspWhiteSettingDialog, ProdCpltOrderSelect, MfgOrderSelect },
+  components: {
+    UiColumnSettingDialog,
+    InspWhiteSettingDialog,
+    IpqcPatrolDailyPrintDialog,
+    IpqcFirstArticlePrintDialog,
+    ProdCpltOrderSelect,
+    MfgOrderSelect,
+  },
   props: {
     controlPlanStage: { type: [Number, String], required: true },
     title: { type: String, required: true },
@@ -1175,6 +1190,9 @@ export default {
     UnCheckVisiable(row) { return this.isStatus(row, 200) },
     DeleteVisiable(row) { return this.isStatus(row, 0) || this.isStatus(row, 100) },
     PrintVisiable(row) { return this.isStatus(row, 200) },
+    FirstArticleExportVisiable(row) {
+      return this.isFirstArticleMode && this.isStatus(row, 200)
+    },
     changeDate() { },
     getEnumText(list, val) {
       const o = (list || []).find((a) => a.EnumValue == val)
@@ -2673,7 +2691,14 @@ export default {
         })
       }).catch(() => { })
     },
-    // handlePrint(index, row) { },
+    handleExport() {
+      if (!this.isPatrolMode) return
+      if (this.$refs.patrolDailyPrint) this.$refs.patrolDailyPrint.open()
+    },
+    handleFirstArticleExport(index, row) {
+      if (!this.isFirstArticleMode || !row) return
+      if (this.$refs.firstArticlePrint) this.$refs.firstArticlePrint.open(row)
+    },
     check(index, row) {
       const doc = this
       doc.$confirmCheckMsg(function () {

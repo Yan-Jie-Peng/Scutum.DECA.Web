@@ -105,6 +105,21 @@ let echarts = require('echarts')
 
 const CHART_BAR = '#409eff'
 const CHART_LINE = '#f5a623'
+/** 帕累托柱体色板（按项循环） */
+const CHART_BAR_PALETTE = [
+  '#409eff',
+  '#67c23a',
+  '#e6a23c',
+  '#f56c6c',
+  '#909399',
+  '#3f9eff',
+  '#9b59b6',
+  '#1abc9c',
+  '#e67e22',
+  '#3498db',
+  '#2ecc71',
+  '#e74c3c',
+]
 const INSP_TYPE_FIRST = 1000
 const INSP_TYPE_PATROL = 1100
 const INSP_TYPE_FULL = 1300
@@ -467,6 +482,16 @@ export default {
       const barCount = Math.max(names.length, 1)
       const barMaxWidth = Math.round(Math.max(28, Math.min(96, 680 / barCount)))
       const barWidth = barCount <= 4 ? '72%' : barCount <= 8 ? '58%' : '46%'
+      const barData = qtys.map((qty, idx) => {
+        const color = CHART_BAR_PALETTE[idx % CHART_BAR_PALETTE.length]
+        return {
+          value: qty,
+          itemStyle: {
+            color,
+            borderRadius: [4, 4, 0, 0],
+          },
+        }
+      })
       this.chart.setOption({
         color: [CHART_BAR, CHART_LINE],
         tooltip: {
@@ -495,7 +520,7 @@ export default {
           textStyle: { color: '#606266', fontSize: 12 },
           data: [this.$t('UI.频次'), this.$t('UI.累计率')],
         },
-        grid: { left: 48, right: 52, top: 48, bottom: names.length > 8 ? 52 : 36 },
+        grid: { left: 48, right: 52, top: 62, bottom: names.length > 8 ? 52 : 36 },
         xAxis: {
           type: 'category',
           data: names,
@@ -551,28 +576,13 @@ export default {
               fontSize: 11,
               fontWeight: 600,
             },
-            itemStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: '#5cadff' },
-                { offset: 1, color: CHART_BAR },
-              ]),
-              borderRadius: [4, 4, 0, 0],
-            },
-            emphasis: {
-              itemStyle: {
-                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                  { offset: 0, color: '#79bbff' },
-                  { offset: 1, color: '#337ecc' },
-                ]),
-              },
-            },
-            data: qtys,
+            data: barData,
           },
           {
             name: this.$t('UI.累计率'),
             type: 'line',
             yAxisIndex: 1,
-            smooth: true,
+            smooth: false,
             symbol: 'circle',
             symbolSize: 7,
             z: 3,

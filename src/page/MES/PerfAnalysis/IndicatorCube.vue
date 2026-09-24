@@ -197,7 +197,7 @@ export default {
       treeRenderKey: 0,
       currentNodeKey: '',
       selectedSpace: null,
-      timeGranularity: TIME_YEAR,
+      timeGranularity: TIME_WORKSHIFT,
       tableData: [],
       totalCount: 0,
       pageIndex: 1,
