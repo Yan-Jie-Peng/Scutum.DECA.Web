@@ -250,11 +250,12 @@ export default {
       this.$emit("change", {})
     },
     onPasteTrim(e) {
-      if (this.selectOnly) {
+      const el = e.target
+      // selectOnly 只禁止触发框手输/粘贴；弹层内筛选输入框仍允许粘贴
+      if (this.selectOnly && el && el.classList && el.classList.contains('search-name')) {
         e.preventDefault()
         return
       }
-      const el = e.target
       if (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return
       const text = (e.clipboardData || window.clipboardData).getData('text') || ''
       const trimmed = text.trim()

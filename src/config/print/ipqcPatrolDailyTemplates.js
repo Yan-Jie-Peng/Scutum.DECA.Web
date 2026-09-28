@@ -21,7 +21,7 @@ function buildInstructions(line1, tail = DEFAULT_INSTRUCTIONS_TAIL) {
 export const IPQC_PATROL_DAILY_TEMPLATES = [
   {
     id: 'ipqc-black-auto',
-    name: 'IPQC黑端自动机检验日报表',
+    name: 'QR-0803-34 版次C版 黑端',
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC黑端自动机检验日报表',
     docNo: 'QR-0803-34',
@@ -33,7 +33,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
   },
   {
     id: 'ipqc-green-auto',
-    name: 'IPQC绿端自动机检验日报表',
+    name: 'QR-0803-34 版次B版 绿端',
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC绿端自动机检验日报表',
     docNo: 'QR-0803-34',

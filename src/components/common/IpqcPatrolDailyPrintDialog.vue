@@ -97,8 +97,8 @@
               />
             </colgroup>
             <tbody>
-              <!-- 派单行：派单占工站同宽列；右侧内嵌表分格 -->
-              <tr class="meta-order-tr">
+              <!-- 派单行：派单占工站同宽列；右侧内嵌表分格；高度只随工单行数，不被表格撑高 -->
+              <tr class="meta-order-tr" :style="{ height: dispatchRowHeight(page) + 'px' }">
                 <td class="meta-lbl left-lbl col-station">派单</td>
                 <td :colspan="page.colTotal - 1" class="meta-order-wrap">
                   <table class="meta-inner">
@@ -113,17 +113,19 @@
                       <col class="mi-lbl-qty" />
                       <col class="mi-qty" />
                     </colgroup>
-                    <tr>
-                      <td class="meta-val"><span class="dispatch-text" v-html="page.dispatchHtml"></span></td>
-                      <td class="meta-lbl meta-prod-lbl">产品名称</td>
-                      <td class="meta-val meta-code">{{ page.productName }}</td>
-                      <td class="meta-lbl">生产数量</td>
-                      <td class="meta-val">{{ page.qtyText }}</td>
-                      <td class="meta-lbl">不良数</td>
-                      <td class="meta-val">{{ page.defectQty }}</td>
-                      <td class="meta-lbl">不良率</td>
-                      <td class="meta-val">{{ page.defectRate }}</td>
-                    </tr>
+                    <tbody>
+                      <tr>
+                        <td class="meta-val"><span class="dispatch-text" v-html="page.dispatchHtml"></span></td>
+                        <td class="meta-lbl meta-prod-lbl">产品名称</td>
+                        <td class="meta-val meta-code">{{ page.productName }}</td>
+                        <td class="meta-lbl">生产数量</td>
+                        <td class="meta-val">{{ page.qtyText }}</td>
+                        <td class="meta-lbl">不良数</td>
+                        <td class="meta-val">{{ page.defectQty }}</td>
+                        <td class="meta-lbl">不良率</td>
+                        <td class="meta-val">{{ page.defectRate }}</td>
+                      </tr>
+                    </tbody>
                   </table>
                 </td>
               </tr>
@@ -240,12 +242,42 @@ import {
   USE_DEMO_DATA,
 } from '@/config/print/ipqcPatrolDailyTemplates'
 
-/** 每页检验行软上限（含工站补空） */
-const ROWS_PER_PAGE = 32
-/** 检验区目标行数：不足则底部补与数据行同高的空行 */
-const MIN_FILL_ROWS = 28
+/**
+ * 单页内容区高度（与首检一致：@page 上下各 8mm → A4 297 − 16 = 281mm）
+ * 空行按剩余高度动态计算；派单多工单换行会抬高派单行，必须计入预算。
+ */
+const PX_PER_MM = 96 / 25.4
+const SHEET_CONTENT_HEIGHT_PX = 281 * PX_PER_MM
+const ROW_HEIGHT_PX = 22
+/** 派单号每行约占高度（工单号不折行，仅 <br> 换行） */
+const DISPATCH_LINE_PX = 12
+/** 表外：公司名 + 标题 + 机台日期 + 签名 + 单据号 */
+const OUTSIDE_TABLE_PX = 110
+/** 表内固定（不含派单行）：表头两行44 + 异常22 + 改善60 + 材料48 */
+const TABLE_FIXED_EXCEPT_DISPATCH_PX = 44 + 22 + 60 + 48
+/** 防裁切安全余量（含末行 stretch 零头） */
+const FILL_SAFETY_PX = 24
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
+
+function dispatchBlockPx(dispatchLineCount) {
+  const n = Math.max(Number(dispatchLineCount) || 1, 1)
+  return Math.max(ROW_HEIGHT_PX, n * DISPATCH_LINE_PX + 4)
+}
+
+/** 本页最多可放多少检验行（含工站补空，不含空行） */
+function maxDataRowsPerPage(instructionCount, dispatchLineCount = 1) {
+  const notesPx = ROW_HEIGHT_PX * Math.max(Number(instructionCount) || 0, 0)
+  const tableFixed = dispatchBlockPx(dispatchLineCount) + TABLE_FIXED_EXCEPT_DISPATCH_PX
+  const budget = SHEET_CONTENT_HEIGHT_PX - OUTSIDE_TABLE_PX - tableFixed - notesPx - FILL_SAFETY_PX
+  return Math.max(1, Math.floor(budget / ROW_HEIGHT_PX))
+}
+
+/** 按剩余高度计算应补空行数（可多条） */
+function calcEmptyRowCount(dataRowCount, instructionCount, dispatchLineCount = 1) {
+  const maxRows = maxDataRowsPerPage(instructionCount, dispatchLineCount)
+  return Math.max(0, maxRows - Math.max(Number(dataRowCount) || 0, 0))
+}
 
 /** 同时段明细：全合格 OK；有不合格则条数；无判定或全未出结果为空 */
 function cellFromResults(results) {
@@ -260,24 +292,26 @@ const SHEET_CSS = `
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0; background: #fff; }
 .ipqc-patrol-sheet {
+  /* 边距与首检对齐：预览/屏显用 padding 6mm 7mm；打印改用 @page 8mm 7mm */
   width: 210mm;
   min-height: 297mm;
-  height: 297mm;
-  padding: 5mm 7mm 4mm;
+  margin: 0;
+  padding: 6mm 7mm;
   color: #000;
   font-size: 12px;
   font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
   line-height: 1.3;
   background: #fff;
   page-break-after: always;
+  page-break-inside: avoid;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   overflow: hidden;
 }
 .ipqc-patrol-sheet:last-child { page-break-after: auto; }
-.sheet-company { text-align: center; font-size: 16px; font-weight: bold; flex: 0 0 auto; }
-.sheet-title { text-align: center; font-size: 15px; font-weight: bold; margin: 2px 0 3px; flex: 0 0 auto; }
+.sheet-company { text-align: center; font-size: 18px; flex: 0 0 auto; }
+.sheet-title { text-align: center; font-size: 15px; margin: 2px 0 3px; flex: 0 0 auto; }
 .sheet-meta-line {
   display: flex;
   justify-content: space-between;
@@ -286,54 +320,58 @@ body { margin: 0; padding: 0; background: #fff; }
   font-size: 12px;
 }
 .sheet-table {
+  /*
+   * 禁止 flex/height 把表格撑满：否则 Chrome 打印会把剩余高度摊到派单行，
+   * 造成「两个工单号」那一行被拉成异常高。撑满一页只靠 fillEmpty 补空行。
+   */
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  flex: 1 1 auto;
-  height: 100%;
+  flex: 0 0 auto;
+  height: auto;
 }
 .sheet-table th, .sheet-table td {
   border: 1px solid #000;
   padding: 1px 3px;
   vertical-align: middle;
+  box-sizing: border-box;
 }
 .sheet-table th { text-align: center; font-weight: normal; background: transparent; }
 .col-station, .left-lbl { width: 34px; text-align: center; }
 .col-point { width: 155px; word-break: break-all; }
 .col-slot { text-align: center; font-size: 12px; }
 .meta-order-tr > td.col-station {
-  height: 28px !important;
-  max-height: 28px;
   padding: 1px 2px !important;
   vertical-align: middle;
+  height: auto;
 }
 .meta-order-tr td.meta-order-wrap {
   padding: 0 !important;
-  height: 28px !important;
-  max-height: 28px;
   vertical-align: middle;
+  height: auto;
 }
 .meta-inner {
   width: 100%;
+  height: auto;
   border-collapse: collapse;
   table-layout: fixed;
-  height: 28px;
 }
 .meta-inner td {
   border: 1px solid #000;
   border-top: none;
   border-bottom: none;
-  height: 28px !important;
-  max-height: 28px;
-  padding: 1px 3px !important;
+  height: 22px;
+  padding: 1px 2px !important;
   vertical-align: middle;
   font-size: 12px;
+  line-height: 1.2;
+  box-sizing: border-box;
 }
 .meta-inner td:first-child { border-left: none; }
 .meta-inner td:last-child { border-right: none; }
-.meta-inner .mi-dispatch { width: 16%; }
-.meta-inner .mi-prod-lbl { width: 10%; }
-.meta-inner .mi-code { width: 30%; }
+.meta-inner .mi-dispatch { width: 22%; }
+.meta-inner .mi-prod-lbl { width: 9%; }
+.meta-inner .mi-code { width: 26%; }
 .meta-inner .mi-lbl-qty { width: 7%; }
 .meta-inner .mi-qty { width: 8%; }
 .meta-lbl {
@@ -376,20 +414,21 @@ body { margin: 0; padding: 0; background: #fff; }
   overflow: hidden;
 }
 .dispatch-text {
-  white-space: pre-line;
-  line-height: 1.15;
-  font-size: 12px;
+  white-space: pre;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  line-height: 1.25;
+  font-size: 11px;
   display: block;
-  max-height: 26px;
   overflow: hidden;
 }
 .ta-l { text-align: left; }
 .cell-center { text-align: center; vertical-align: middle; }
-.th-tr th { height: 18px; font-size: 12px; }
-.data-tr:not(.is-empty):not(.is-stretch) td { height: 20px; }
-.data-tr.is-pad td { height: 20px; }
-.data-tr.is-empty:not(.is-stretch) td { height: 20px; }
-.data-tr.is-stretch td { height: auto; min-height: 20px; }
+.th-tr th { height: 22px !important; font-size: 12px; box-sizing: border-box;}
+.data-tr td { height: 22px !important; box-sizing: border-box; }
+.data-tr.is-pad td { height: 22px !important; }
+.data-tr.is-empty td { height: 22px !important; }
+.data-tr.is-stretch td { height: 22px !important; }
 .foot-abnormal td { height: 22px !important; font-size: 12px; }
 .foot-improve td { height: 60px !important; font-size: 12px; }
 .foot-material td { height: 48px !important; vertical-align: top; }
@@ -442,8 +481,17 @@ body { margin: 0; padding: 0; background: #fff; }
   font-size: 12px;
 }
 @media print {
-  @page { size: A4 portrait; margin: 0; }
-  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* 与首检一致：纸边距走 @page，sheet 自身不再叠 padding */
+  @page { size: A4 portrait; margin: 8mm 7mm; }
+  body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .ipqc-patrol-sheet {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
 }
 `
 
@@ -566,13 +614,14 @@ export default {
         })
         return cells
       }
-      const okN = (v) => timeSlots.map(() => v)
+      // 只填前 2 个时段，其余留空，便于看出空格子
+      const partial = (v) => timeSlots.map((_, i) => (i < 2 ? v : ''))
       const row = (stationName, itemName, v) => ({
         stationName,
         itemName,
-        cells: fillSlots(okN(v)),
+        cells: fillSlots(partial(v)),
       })
-      // 一页演示（约 18 项，加补空后仍一页内）
+      // 一页演示（约 12 项，打印时由 fillEmpty 补空行）
       let itemRows = [
         row('清线确认', '机台有无上一批遗留材料', '无'),
         row('清线确认', '机台送料盘及角落', '无'),
@@ -586,41 +635,27 @@ export default {
         row('扭力检查', '3Kgf.cm锁紧不可转动', 'ok'),
         row('扭力检查', '10Kgf.cm锁紧可转动', 'ok'),
         row('装脚', '端子脚有无歪斜/断脚', '无'),
-        row('装脚', '端子脚高度是否一致', 'ok'),
-        row('装脚', '端子脚有无歪斜或过压', '无'),
-        row('装脚', '压脚时不可压伤本体', 'ok'),
-        row('锁螺丝', '目视螺丝变色/毛刺', '无'),
-        row('锁螺丝', '锁付时不可伤本体', 'ok'),
-        row('锁螺丝', '垫片需到位且不可脱落', 'ok'),
       ]
-      // 两页演示：追加足量项目，确保分页
+      // 两页演示：追加项目，但仍留空时段 + 末页由 fillEmpty 补空行
       if (pageMode === 'two') {
         itemRows = itemRows.concat([
+          row('装脚', '端子脚高度是否一致', 'ok'),
+          row('装脚', '端子脚有无歪斜或过压', '无'),
+          row('锁螺丝', '目视螺丝变色/毛刺', '无'),
+          row('锁螺丝', '锁付时不可伤本体', 'ok'),
           row('装针', '针脚有无弯曲', '无'),
           row('装针', '针长是否一致', 'ok'),
-          row('装针', '针座有无松动', '无'),
-          row('装针', '针位是否对齐', 'ok'),
           row('外观检验', '壳体有无划伤', '无'),
           row('外观检验', '壳体有无毛刺', '无'),
           row('外观检验', '色差是否合格', 'ok'),
-          row('外观检验', '丝印是否清晰', 'ok'),
-          row('外观检验', '标签是否贴正', 'ok'),
           row('尺寸检查', '总长是否在公差内', 'ok'),
           row('尺寸检查', '宽度是否在公差内', 'ok'),
-          row('尺寸检查', '高度是否在公差内', 'ok'),
-          row('尺寸检查', '孔距是否在公差内', 'ok'),
           row('功能测试', '通断测试是否合格', 'ok'),
           row('功能测试', '绝缘测试是否合格', 'ok'),
-          row('功能测试', '耐压测试是否合格', 'ok'),
-          row('功能测试', '接触电阻是否合格', 'ok'),
           row('清洁确认', '工作台面是否清洁', '有'),
           row('清洁确认', '治具是否清洁', '有'),
-          row('清洁确认', '物料区是否整齐', '有'),
-          row('清洁确认', '地面有无杂物', '无'),
           row('包装确认', '包装数量是否正确', 'ok'),
-          row('包装确认', '防静电袋是否完好', 'ok'),
           row('包装确认', '外箱标签是否正确', 'ok'),
-          row('包装确认', '装箱单是否齐全', '有'),
         ])
       }
       const m = this.$moment(reportDate)
@@ -706,6 +741,13 @@ export default {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
+    },
+    /** 派单行高度：只随工单换行数，避免被表格剩余高度撑开 */
+    dispatchRowHeight(page) {
+      const n = page && page.dispatchLineCount
+        ? page.dispatchLineCount
+        : String((page && page.dispatchHtml) || '').split(/<br\s*\/?>/i).filter(Boolean).length
+      return dispatchBlockPx(n)
     },
     normalizeTime(val) {
       if (val == null || val === '') return '00:00:00'
@@ -920,9 +962,9 @@ export default {
         }
         return cache[sipId].then((sip) => {
           const map = {}
-          ; ((sip && sip.SipInspItem) || []).forEach((item) => {
-            map[item.SipInspItemId] = item
-          })
+            ; ((sip && sip.SipInspItem) || []).forEach((item) => {
+              map[item.SipInspItemId] = item
+            })
           const merged = details.map((d) => {
             const item = map[d.SipInspItemId] || {}
             return {
@@ -1181,10 +1223,18 @@ export default {
     },
     buildPages(model, options = {}) {
       if (!model) return []
+      // 预览默认不分页（整份连续）；打印传 paginate:true
       const paginate = options.paginate === true
       const timeSlots = model.timeSlots || []
       const spans = this.calcTableSpans(timeSlots.length)
       const paddedAll = this.padRowsByStationHeight(model.itemRows || [])
+      const instructionCount = (model.instructions || []).length
+      const dispatchLineCount = Math.max(
+        (model.dispatchLines && model.dispatchLines.length) || 0,
+        String(model.dispatchHtml || '').split(/<br\s*\/?>/i).filter(Boolean).length,
+        1
+      )
+      const rowsPerPage = maxDataRowsPerPage(instructionCount, dispatchLineCount)
       const headerRowspan = 2
       const pages = []
       const makePage = (slice) => {
@@ -1198,6 +1248,7 @@ export default {
           machineNo: model.machineNo,
           prodDateLabel: model.prodDateLabel,
           dispatchHtml: model.dispatchHtml,
+          dispatchLineCount,
           productName: model.productName,
           qtyText: model.qtyText,
           inspectorName: model.inspectorName || '',
@@ -1211,11 +1262,12 @@ export default {
         }
       }
       const fillEmpty = (slice) => {
-        while (slice.length < MIN_FILL_ROWS) {
+        const dataCount = slice.filter((r) => !r.isEmpty).length
+        const needEmpty = calcEmptyRowCount(dataCount, instructionCount, dispatchLineCount)
+        let emptyCount = slice.filter((r) => r.isEmpty).length
+        while (emptyCount < needEmpty) {
           slice.push({ stationName: '', itemName: '', cells: {}, isEmpty: true })
-        }
-        if (!slice.some((r) => r.isEmpty)) {
-          slice.push({ stationName: '', itemName: '', cells: {}, isEmpty: true })
+          emptyCount += 1
         }
         slice.forEach((r) => { if (r.isEmpty) r.isStretch = false })
         for (let k = slice.length - 1; k >= 0; k--) {
@@ -1226,14 +1278,14 @@ export default {
         }
         return slice
       }
-      // 预览：整份连续一页（与完工入库一致）；打印才按行数分页
-      if (!paginate || paddedAll.length <= ROWS_PER_PAGE) {
+      // 预览：整份连续一页；打印才按行数分页
+      if (!paginate || paddedAll.length <= rowsPerPage) {
         pages.push(makePage(fillEmpty(paddedAll.slice())))
         return pages
       }
       let i = 0
       while (i < paddedAll.length) {
-        let end = Math.min(i + ROWS_PER_PAGE, paddedAll.length)
+        let end = Math.min(i + rowsPerPage, paddedAll.length)
         if (end < paddedAll.length) {
           const nameAt = paddedAll[end].stationName
           let groupStart = end
@@ -1327,8 +1379,9 @@ export default {
         return `<tr class="foot-tr foot-notes">${side}<td colspan="${page.colTotal - 1}" class="ta-l notes-body">${i + 1}.${this.escapeHtml(line)}</td></tr>`
       }).join('')
       const cols = slots.map(() => '<col class="col-slot" />').join('')
+      const metaH = dispatchBlockPx(page.dispatchLineCount || 1)
       const metaRow = [
-        '<tr class="meta-order-tr">',
+        `<tr class="meta-order-tr" style="height:${metaH}px">`,
         '<td class="meta-lbl left-lbl col-station">派单</td>',
         `<td colspan="${page.colTotal - 1}" class="meta-order-wrap">`,
         '<table class="meta-inner"><colgroup>',
@@ -1337,13 +1390,13 @@ export default {
         '<col class="mi-prod-lbl" /><col class="mi-prod-lbl" />',
         '<col class="mi-lbl-qty" /><col class="mi-qty" />',
         '<col class="mi-lbl-qty" /><col class="mi-qty" />',
-        '</colgroup><tr>',
+        '</colgroup><tbody><tr>',
         `<td class="meta-val"><span class="dispatch-text">${page.dispatchHtml}</span></td>`,
         `<td class="meta-lbl meta-prod-lbl">产品名称</td><td class="meta-val meta-code">${this.escapeHtml(page.productName)}</td>`,
         `<td class="meta-lbl">生产数量</td><td class="meta-val">${this.escapeHtml(page.qtyText)}</td>`,
         `<td class="meta-lbl">不良数</td><td class="meta-val">${this.escapeHtml(page.defectQty)}</td>`,
         `<td class="meta-lbl">不良率</td><td class="meta-val">${this.escapeHtml(page.defectRate)}</td>`,
-        '</tr></table></td></tr>',
+        '</tr></tbody></table></td></tr>',
       ].join('')
       const headerRows = [
         `<tr class="th-tr"><th rowspan="${page.headerRowspan}" class="col-station th-station-h left-lbl">工站</th>`,
@@ -1391,6 +1444,7 @@ export default {
         '</body></html>',
       ].join('')
       const iframe = document.createElement('iframe')
+      // 按 A4 尺寸挂载，配合固定 297mm 单页撑满
       iframe.setAttribute(
         'style',
         'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
@@ -1405,7 +1459,7 @@ export default {
         this.printing = false
         setTimeout(() => {
           if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
-        }, 800)
+        }, 500)
       }
       try {
         win.focus()
@@ -1420,7 +1474,7 @@ export default {
             cleanup()
             this.$message.error(this.$t('UI.打印失败'))
           }
-        }, 150)
+        }, 300)
       } catch (e) {
         cleanup()
         this.$message.error(this.$t('UI.打印失败'))
@@ -1525,13 +1579,13 @@ export default {
   gap: 16px;
   width: 100%;
 }
-/* 预览：高度随内容撑开，避免 overflow:hidden 裁切；打印仍用 SHEET_CSS 固定 A4 */
+/* 预览：高度随内容撑开；边距与首检预览一致 6mm 7mm；打印用 @page 8mm 7mm */
 .ipqc-patrol-sheet.is-preview {
   width: 210mm;
-  min-height: 297mm;
   height: auto;
-  max-height: none;
-  padding: 5mm 7mm 4mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 6mm 7mm;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
   color: #000;
@@ -1546,17 +1600,16 @@ export default {
 .ipqc-patrol-sheet.is-preview .sheet-table {
   flex: 0 0 auto;
   height: auto;
+  min-height: 0;
 }
 .sheet-company {
   text-align: center;
-  font-size: 16px;
-  font-weight: bold;
+  font-size: 18px;
   flex: 0 0 auto;
 }
 .sheet-title {
   text-align: center;
   font-size: 15px;
-  font-weight: bold;
   margin: 2px 0 3px;
   flex: 0 0 auto;
 }
@@ -1571,14 +1624,15 @@ export default {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  flex: 1 1 auto;
-  height: 100%;
+  flex: 0 0 auto;
+  height: auto;
 }
 .sheet-table th,
 .sheet-table td {
   border: 1px solid #000;
   padding: 1px 3px;
   vertical-align: middle;
+  box-sizing: border-box;
 }
 .sheet-table th {
   text-align: center;
@@ -1599,38 +1653,37 @@ export default {
   font-size: 12px;
 }
 .meta-order-tr > td.col-station {
-  height: 28px !important;
-  max-height: 28px;
   padding: 1px 2px !important;
   vertical-align: middle;
+  height: auto;
 }
 .meta-order-tr td.meta-order-wrap {
   padding: 0 !important;
-  height: 28px !important;
-  max-height: 28px;
   vertical-align: middle;
+  height: auto;
 }
 .meta-inner {
   width: 100%;
+  height: auto;
   border-collapse: collapse;
   table-layout: fixed;
-  height: 28px;
 }
 .meta-inner td {
   border: 1px solid #000;
   border-top: none;
   border-bottom: none;
-  height: 28px !important;
-  max-height: 28px;
-  padding: 1px 3px !important;
+  padding: 1px 2px !important;
   vertical-align: middle;
   font-size: 12px;
+  line-height: 1.2;
+  height: 22px;
+  box-sizing: border-box;
 }
 .meta-inner td:first-child { border-left: none; }
 .meta-inner td:last-child { border-right: none; }
-.meta-inner .mi-dispatch { width: 16%; }
-.meta-inner .mi-prod-lbl { width: 10%; }
-.meta-inner .mi-code { width: 30%; }
+.meta-inner .mi-dispatch { width: 22%; }
+.meta-inner .mi-prod-lbl { width: 9%; }
+.meta-inner .mi-code { width: 26%; }
 .meta-inner .mi-lbl-qty { width: 7%; }
 .meta-inner .mi-qty { width: 8%; }
 .meta-lbl {
@@ -1671,11 +1724,12 @@ export default {
   overflow: hidden;
 }
 .dispatch-text {
-  white-space: pre-line;
-  line-height: 1.15;
-  font-size: 12px;
+  white-space: pre;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  line-height: 1.25;
+  font-size: 11px;
   display: block;
-  max-height: 26px;
   overflow: hidden;
 }
 .ta-l {
@@ -1686,21 +1740,22 @@ export default {
   vertical-align: middle;
 }
 .th-tr th {
-  height: 18px;
+  height: 22px !important;
   font-size: 12px;
+  box-sizing: border-box;
 }
-.data-tr:not(.is-empty):not(.is-stretch) td {
-  height: 20px;
+.data-tr td {
+  height: 22px !important;
+  box-sizing: border-box;
 }
 .data-tr.is-pad td {
-  height: 20px;
+  height: 22px !important;
 }
-.data-tr.is-empty:not(.is-stretch) td {
-  height: 20px;
+.data-tr.is-empty td {
+  height: 22px !important;
 }
 .data-tr.is-stretch td {
-  height: auto;
-  min-height: 20px;
+  height: 22px !important;
 }
 .foot-abnormal td {
   height: 22px !important;

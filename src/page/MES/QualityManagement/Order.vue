@@ -41,12 +41,12 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <!-- <el-button
+          <el-button
             v-if="isPatrolMode"
             class="add-action-btn"
-            :disabled="DisabledBtn(suffix+'Print')"
+            :disabled="DisabledBtn(suffix+'View')"
             @click="handleExport"
-          >{{ $t('UI.导出') }}</el-button> -->
+          >{{ $t('UI.导出') }}</el-button>
           <el-button
             v-if="isFirstArticleMode"
             :disabled="DisabledBtn(suffix+'Edit')"
@@ -153,7 +153,7 @@
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <!-- <el-button text class="main-operation-button" v-show="FirstArticleExportVisiable(row)" @click="handleFirstArticleExport($index, row)" :disabled="DisabledBtn(suffix+'Print')">{{ $t('UI.导出') }}</el-button> -->
+                  <el-button text class="main-operation-button" v-show="FirstArticleExportVisiable(row)" @click="handleFirstArticleExport($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.导出') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
