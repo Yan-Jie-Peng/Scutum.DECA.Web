@@ -2799,6 +2799,8 @@ const en = {
     "设备运行记录": "Equipment run log",
     "设备能耗统计": "Equipment usage stats",
     "工具现存量": "Tool on hand",
+    "请输入工具编码": "Enter tool code",
+    "未找到该工具": "Tool not found",
     "工具上下机": "Tool setup/teardown",
     "装卸类型": "Load/Unload Type",
     "请选择装卸类型": "Select load/unload type",

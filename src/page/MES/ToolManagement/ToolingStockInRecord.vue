@@ -240,6 +240,17 @@ export default {
       }
       await this.loadColumns()
     },
+    sortByCode(list, codeField) {
+      return (list || []).slice().sort((a, b) =>
+        String((a && a[codeField]) || '').localeCompare(String((b && b[codeField]) || ''), 'zh-CN', { numeric: true })
+      )
+    },
+    withSortedCells(unitList) {
+      return (unitList || []).map(unit => ({
+        ...unit,
+        StorageCell: this.sortByCode(unit.StorageCell, 'StorageCellName'),
+      }))
+    },
     changeSStorageZone() {
       this.searchData.StorageUnitId = ""
       this.searchData.StorageCellId = ""
@@ -256,7 +267,7 @@ export default {
       this.SStorageCellList = []
       let arr = this.SStorageUnitList.filter(a => { return a.StorageUnitId == this.searchData.StorageUnitId })
       if (arr.length > 0) {
-        this.SStorageCellList = arr[0].StorageCell
+        this.SStorageCellList = this.sortByCode(arr[0].StorageCell, 'StorageCellName')
       }
     },
     changeStorageUnit() {
@@ -264,7 +275,7 @@ export default {
       this.StorageCellList = []
       let arr = this.StorageUnitList.filter(a => { return a.StorageUnitId == this.formData.StorageUnitId })
       if (arr.length > 0) {
-        this.StorageCellList = arr[0].StorageCell
+        this.StorageCellList = this.sortByCode(arr[0].StorageCell, 'StorageCellName')
         if (this.StorageCellList.length == 1) {
           this.formData.StorageCellId = this.StorageCellList[0].StorageCellId
         }
@@ -282,7 +293,7 @@ export default {
             this.formData.StorageUnitId = this.StorageUnitList[0].StorageUnitId
             let arr = this.StorageUnitList.filter(a => { return a.StorageUnitId == this.formData.StorageUnitId })
             if (arr.length > 0) {
-              this.StorageCellList = arr[0].StorageCell
+              this.StorageCellList = this.sortByCode(arr[0].StorageCell, 'StorageCellName')
               if (this.StorageCellList.length == 1) {
                 this.formData.StorageCellId = this.StorageCellList[0].StorageCellId
               }
@@ -294,14 +305,16 @@ export default {
     getStorageUnitList(StorageZoneId) {
       var doc = this;
       var url = "/api/FactoryModel/GetStorageUnitList";
-      var sortFilter = {};
-      var filters = [];
-      filters.push({ FieldName: "StorageZoneId", FieldValues: [StorageZoneId], Operator: "Equals" })
-      sortFilter.filterConditions = filters;
+      var sortFilter = {
+        sortConditions: [{ FieldName: "StorageUnitName", Operator: "ASC" }],
+        filterConditions: [
+          { FieldName: "StorageZoneId", FieldValues: [StorageZoneId], Operator: "Equals" },
+        ],
+      };
       return new Promise((resolve, reject) => {
         this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
           if (res.status == 200) {
-            var result = res.data.Collection;
+            var result = this.withSortedCells(this.sortByCode(res.data.Collection, 'StorageUnitName'));
             resolve(result)
           } else {
             doc.$message.error(doc.resMessage(res));
@@ -313,13 +326,20 @@ export default {
     getStorageZoneList() {
       var doc = this;
       var url = "/api/FactoryModel/GetStorageZoneList";
-      var sortFilter = {};
-      var filters = [];
-      sortFilter.filterConditions = filters;
+      var sortFilter = {
+        sortConditions: [{ FieldName: "StorageZoneCode", Operator: "ASC" }],
+        filterConditions: [
+          { FieldName: "StorageType", FieldValues: [2], Operator: "Equals" },
+        ],
+      };
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           var result = res.data.Collection || [];
-          doc.StorageZoneList = result.filter(z => z.HasStorageUnit)
+          // 货架(StorageType=2) 且已启用货位管理
+          doc.StorageZoneList = this.sortByCode(
+            result.filter(z => z.HasStorageUnit && Number(z.StorageType) === 2),
+            'StorageZoneCode'
+          )
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -328,13 +348,14 @@ export default {
     getToolingList() {
       var doc = this;
       var url = "/api/ToolingMgmt/GetToolingList";
-      var sortFilter = {};
-      var filters = [];
-      sortFilter.filterConditions = filters;
+      var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingCode", Operator: "ASC" }],
+        filterConditions: [],
+      };
       this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
         if (res.status == 200) {
           var result = res.data.Collection;
-          doc.ToolingList = result
+          doc.ToolingList = this.sortByCode(result, 'ToolingCode')
         } else {
           doc.$message.error(doc.resMessage(res));
         }
@@ -494,7 +515,7 @@ export default {
                 this.formData.StorageUnitId = this.StorageUnitList[0].StorageUnitId
                 let arr = this.StorageUnitList.filter(a => { return a.StorageUnitId == this.formData.StorageUnitId })
                 if (arr.length > 0) {
-                  this.StorageCellList = arr[0].StorageCell
+                  this.StorageCellList = this.sortByCode(arr[0].StorageCell, 'StorageCellName')
                   if (this.StorageCellList.length == 1) {
                     this.formData.StorageCellId = this.StorageCellList[0].StorageCellId
                   }

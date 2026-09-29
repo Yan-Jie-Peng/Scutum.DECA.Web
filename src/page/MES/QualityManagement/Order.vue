@@ -712,7 +712,7 @@ export default {
       ResultClassMap: {
         0: 'tag-status-gray',
         1: 'tag-status-green',
-        '-1': 'tag-status-orange',
+        '-1': 'tag-status-red',
         2: 'tag-status-purple',
         3: 'tag-status-yellow'
       },

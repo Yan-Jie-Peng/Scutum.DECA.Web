@@ -17,11 +17,25 @@ function buildInstructions(line1, tail = DEFAULT_INSTRUCTIONS_TAIL) {
   return [line1, ...tail]
 }
 
-/** 时段列由用户所选班次决定，不再用 shiftMode / showShiftBandLabel 驱动双行表头 */
+const STAMP_DIM_ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
+
+const STAMP_LEGEND = [
+  '高度规-H',
+  '投影仪-P',
+  '显微镜-M',
+  '塞规仪-G',
+  '分厘卡-M',
+  '卡尺-C',
+  '目测-E',
+  '其他-O',
+]
+
+/** 时段列由用户所选班次决定；冲压模板在每时段下再挂 1–5 子列 */
 export const IPQC_PATROL_DAILY_TEMPLATES = [
   {
     id: 'ipqc-black-auto',
     name: 'QR-0803-34 版次C版 黑端',
+    layout: 'daily-auto',
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC黑端自动机检验日报表',
     docNo: 'QR-0803-34',
@@ -34,6 +48,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
   {
     id: 'ipqc-green-auto',
     name: 'QR-0803-34 版次B版 绿端',
+    layout: 'daily-auto',
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC绿端自动机检验日报表',
     docNo: 'QR-0803-34',
@@ -42,6 +57,18 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     get instructions() {
       return buildInstructions(this.instructionLine1)
     },
+  },
+  {
+    id: 'ipqc-stamp-patrol-c',
+    name: '冲压 QR-0803-02 版次C版',
+    layout: 'stamp-patrol',
+    companyName: '进联电子科技(上海)有限公司',
+    reportTitle: '冲压巡检报告表',
+    docNo: 'QR-0803-02',
+    version: 'C版',
+    dimRows: STAMP_DIM_ROWS.slice(),
+    sampleSnCount: 5,
+    legend: STAMP_LEGEND.slice(),
   },
 ]
 

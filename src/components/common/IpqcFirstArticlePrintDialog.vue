@@ -125,7 +125,11 @@
               </tr>
               <tr class="dim-row">
                 <td colspan="2">公　差</td>
-                <td v-for="col in printModel.dimColumns" :key="'dt-' + col">{{ (printModel.dimMeta[col] && printModel.dimMeta[col].tolerance) || '' }}</td>
+                <td
+                  v-for="col in printModel.dimColumns"
+                  :key="'dt-' + col"
+                  class="tol-cell"
+                >{{ (printModel.dimMeta[col] && printModel.dimMeta[col].tolerance) || '' }}</td>
               </tr>
               <tr class="dim-row">
                 <td colspan="2">量　具</td>
@@ -225,7 +229,11 @@
                 </tr>
                 <tr class="dim-row">
                   <td colspan="2">公　差</td>
-                  <td v-for="col in block.columns" :key="'idt-' + bi + '-' + col">{{ (block.meta[col] && block.meta[col].tolerance) || '' }}</td>
+                  <td
+                    v-for="col in block.columns"
+                    :key="'idt-' + bi + '-' + col"
+                    class="tol-cell"
+                  >{{ (block.meta[col] && block.meta[col].tolerance) || '' }}</td>
                 </tr>
                 <tr class="dim-row">
                   <td colspan="2">量　具</td>
@@ -283,20 +291,12 @@
                 <td colspan="14"></td>
               </tr>
               <tr class="dim-row">
-                <td colspan="2">参数确认</td>
-                <td
-                  v-for="(slot, si) in printModel.timeSlots"
-                  :key="'pc-' + si"
-                  colspan="2"
-                ></td>
-              </tr>
-              <tr class="dim-row">
                 <td colspan="2">判　定</td>
                 <td
                   v-for="(slot, si) in printModel.timeSlots"
                   :key="'pj-' + si"
                   colspan="2"
-                ></td>
+                >{{ (printModel.appearanceSlotJudges && printModel.appearanceSlotJudges[si]) || '' }}</td>
               </tr>
               <tr class="judge-tr">
                 <td colspan="2" class="meta-lbl">最终判定</td>
@@ -378,7 +378,11 @@
                 </tr>
                 <tr class="dim-row">
                   <td colspan="2">公　差</td>
-                  <td v-for="col in block.columns" :key="'rdt-' + bi + '-' + col">{{ (block.meta[col] && block.meta[col].tolerance) || '' }}</td>
+                  <td
+                    v-for="col in block.columns"
+                    :key="'rdt-' + bi + '-' + col"
+                    class="tol-cell"
+                  >{{ (block.meta[col] && block.meta[col].tolerance) || '' }}</td>
                   <td v-if="bi !== 0"></td>
                 </tr>
                 <tr class="dim-row">
@@ -436,20 +440,12 @@
                 <td colspan="14"></td>
               </tr>
               <tr class="dim-row">
-                <td colspan="2">参数确认</td>
-                <td
-                  v-for="(slot, si) in printModel.timeSlots"
-                  :key="'rpc-' + si"
-                  colspan="2"
-                ></td>
-              </tr>
-              <tr class="dim-row">
                 <td colspan="2">判　定</td>
                 <td
                   v-for="(slot, si) in printModel.timeSlots"
                   :key="'rpj-' + si"
                   colspan="2"
-                ></td>
+                >{{ (printModel.appearanceSlotJudges && printModel.appearanceSlotJudges[si]) || '' }}</td>
               </tr>
               <tr class="judge-tr">
                 <td colspan="2" class="meta-lbl">最终判定</td>
@@ -548,6 +544,12 @@ body { margin: 0; padding: 0; background: #fff; }
 .dim-head > td:first-child,
 .dim-row > td:first-child {
   white-space: nowrap; word-break: keep-all;
+}
+.tol-cell {
+  white-space: pre-line;
+  line-height: 1.15;
+  font-size: 12px;
+  padding: 0 2px;
 }
 .dim-title-cell { text-align: center; font-weight: bold; letter-spacing: 6px; }
 .judge-cell .chk { margin-right: 18px; }
@@ -711,15 +713,48 @@ export default {
       const digits = Number.isFinite(p) && p >= 0 ? Math.floor(p) : 0
       return n.toFixed(digits)
     },
+    formatTolAbs(v) {
+      if (!Number.isFinite(v)) return ''
+      const rounded = Math.round(Math.abs(v) * 1e6) / 1e6
+      let s = String(rounded)
+      if (s.indexOf('e') >= 0 || s.indexOf('E') >= 0) {
+        s = Math.abs(v).toFixed(6).replace(/\.?0+$/, '')
+      }
+      return s
+    },
+    formatSignedTol(v) {
+      if (!Number.isFinite(v)) return ''
+      if (Math.abs(v) < 1e-9) return ''
+      const s = this.formatTolAbs(v)
+      return v > 0 ? `+${s}` : `-${s}`
+    },
+    /** 由 标准值/USL/LSL 算偏差：0 视为无；同幅 ±XX；单侧只写一侧；两侧不同则两行 */
     formatTolerance(item) {
+      if (!item) return ''
+      const nom = item.NominalValue
       const lsl = item.LslValue
       const usl = item.UslValue
-      const hasL = lsl !== '' && lsl != null
-      const hasU = usl !== '' && usl != null
-      if (!hasL && !hasU) return ''
-      if (hasL && hasU) return `${lsl}~${usl}`
-      if (hasL) return `≥${lsl}`
-      return `≤${usl}`
+      const hasN = nom !== '' && nom != null && !Number.isNaN(Number(nom))
+      const hasL = lsl !== '' && lsl != null && !Number.isNaN(Number(lsl))
+      const hasU = usl !== '' && usl != null && !Number.isNaN(Number(usl))
+      if (!hasN || (!hasL && !hasU)) return ''
+      const n = Number(nom)
+      let plus = hasU ? Number(usl) - n : null
+      let minus = hasL ? Number(lsl) - n : null
+      if (plus != null && Math.abs(plus) < 1e-9) plus = null
+      if (minus != null && Math.abs(minus) < 1e-9) minus = null
+      if (plus == null && minus == null) return ''
+      if (plus != null && minus != null) {
+        if (Math.abs(Math.abs(plus) - Math.abs(minus)) < 1e-9) {
+          return `±${this.formatTolAbs(plus)}`
+        }
+        return `${this.formatSignedTol(plus)}\n${this.formatSignedTol(minus)}`
+      }
+      if (plus != null) return this.formatSignedTol(plus)
+      return this.formatSignedTol(minus)
+    },
+    formatTolHtml(text) {
+      return this.escapeHtml(text || '').replace(/\n/g, '<br>')
     },
     formatDefectRate(qty, defect) {
       const q = Number(qty) || 0
@@ -728,14 +763,68 @@ export default {
       const rate = (d / q) * 100
       return `${rate.toFixed(2).replace(/\.?0+$/, '')}%`
     },
-    colResultText(list) {
-      const samples = list || []
+    colResultText(list, options) {
+      // 无实测值且非明确不合格的明细不计入；全无有效样本则空（不显示 OK）
+      const failAsNg = !!(options && options.failAsNg)
+      const samples = (list || []).filter((d) => {
+        if (!d) return false
+        if (Number(d.InspResult) === -1) return true
+        const v = d.InspItemValue
+        return v != null && v !== ''
+      })
       if (!samples.length) return ''
       let fail = 0
       samples.forEach((d) => {
         if (this.isFailDetail(d)) fail += 1
       })
-      return fail === 0 ? 'OK' : String(fail)
+      if (fail === 0) return 'OK'
+      return failAsNg ? 'NG' : String(fail)
+    },
+    isParamConfirmItem(name) {
+      return String(name || '').trim() === '参数确认'
+    },
+    /** 射出/冲压外观格：参数确认 → OK/NG；其它 → 不合格条数（0/1/2/3…） */
+    formatStampAppearanceCell(item) {
+      if (!item) return ''
+      if (this.isParamConfirmItem(item.itemName)) {
+        return this.colResultText(item.results, { failAsNg: true })
+      }
+      const samples = (item.results || []).filter((d) => {
+        if (!d) return false
+        if (Number(d.InspResult) === -1) return true
+        const v = d.InspItemValue
+        return v != null && v !== ''
+      })
+      if (!samples.length) return ''
+      let fail = 0
+      samples.forEach((d) => {
+        if (this.isFailDetail(d)) fail += 1
+      })
+      return String(fail)
+    },
+    sortStampAppearanceItems(boolItems) {
+      const list = (boolItems || []).slice()
+      list.sort((a, b) => {
+        const ap = this.isParamConfirmItem(a.itemName) ? 1 : 0
+        const bp = this.isParamConfirmItem(b.itemName) ? 1 : 0
+        if (ap !== bp) return ap - bp
+        const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
+        if (sa !== 0) return sa
+        return (a.inspItemSn || 0) - (b.inspItemSn || 0)
+      })
+      return list
+    },
+    /** 外观区判定行：按时段用明细结果汇总 → OK / NG / 空 */
+    buildAppearanceSlotJudgesFromItems(boolItems, hitIndex, slotCount) {
+      const n = Math.max(Number(slotCount) || 0, 0)
+      const hit = Number(hitIndex)
+      const all = (boolItems || []).flatMap((it) => it.results || [])
+      const summary = this.colResultText(all, { failAsNg: true })
+      const judges = []
+      for (let si = 0; si < n; si++) {
+        judges.push(Number.isFinite(hit) && hit >= 0 && si === hit ? summary : '')
+      }
+      return judges
     },
     loadTypeMap() {
       return this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify({
@@ -866,7 +955,8 @@ export default {
         return (a.inspItemSn || 0) - (b.inspItemSn || 0)
       })
     },
-    buildDimBlock(details, columns, sampleRowCount) {
+    buildDimBlock(details, columns, sampleRowCount, options) {
+      const failAsNg = !!(options && options.failAsNg)
       const cols = (columns || []).slice()
       const byName = {}
       details.forEach((d) => {
@@ -888,7 +978,7 @@ export default {
           nominal: first.NominalValue != null && first.NominalValue !== '' ? String(first.NominalValue) : '',
           tolerance: this.formatTolerance(first),
         }
-        results[col] = this.colResultText(list)
+        results[col] = this.colResultText(list, { failAsNg })
       })
       const sampleRows = []
       const count = Number(sampleRowCount) || 8
@@ -960,10 +1050,12 @@ export default {
           groupMap[gkey] = { stationName: gkey, items: [] }
           groupOrder.push(gkey)
         }
+        const itemCount = (it.results && it.results.length) || 0
         groupMap[gkey].items.push({
           sn: groupMap[gkey].items.length + 1,
           itemName: it.itemName,
-          inspQty: inspQtyText,
+          // 上表检验数量：该布尔项目在明细子表中的条数（非单头 Qty）
+          inspQty: itemCount || '',
           resultText: this.colResultText(it.results),
           memo: it.memo,
         })
@@ -983,9 +1075,9 @@ export default {
         dateLabel: this.formatDateLabel(order.InspOrderDate || order.GeneratedAt),
         productCode: order.InventoryCode || '',
         customerName: order.CustomerName || order.CustName || '',
-        orderNo: order.MfgOrderNo || order.ErpMfgOrderNo || '',
+        orderNo: '',
         orderQty: woQty,
-        dispatchNo: order.WorkOrderNo || order.SourceOrderNo || order.SourceNo || '',
+        dispatchNo: order.MfgOrderNo || '',
         dispatchQty: woQty,
         inspQty: inspQtyText,
         defectQty: defect || (defect === 0 ? 0 : ''),
@@ -999,33 +1091,37 @@ export default {
         judgeStop: inspResult === -1,
         judgeSpecial: false,
         supervisorName: '',
-        qaName: order.ReviewedByName || order.CreatedByName || '',
+        qaName: order.CreatedByName || '',
         prodLineName: '',
       }
     },
     mapInjectionStampDModel(order, details, tpl) {
       const inspResult = Number(order.InspResult)
       const dateRaw = order.InspOrderDate || order.GeneratedAt
+      const slotTimeRaw = order.JudgedAt || ''
       const sampleCount = Number(tpl.sampleRowCount) || 8
-      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount)
-      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount)
+      const dimOpts = { failAsNg: true }
+      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
+      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
-      const hit = this.findTimeSlotIndex(dateRaw, timeSlots)
-      const boolItems = this.collectBoolItems(details)
+      const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots)
+      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
       const appearanceItems = boolItems.map((it) => {
         const slotValues = timeSlots.map(() => '')
-        if (hit >= 0) slotValues[hit] = this.colResultText(it.results)
+        if (hit >= 0) slotValues[hit] = this.formatStampAppearanceCell(it)
         return { itemName: it.itemName, slotValues }
       })
+      const appearanceSlotJudges = this.buildAppearanceSlotJudgesFromItems(boolItems, hit, timeSlots.length)
+      const cavityQty = Number(order.Qty) || 0
       const headerLabels = ['检验日期', '派单号', '料号', '机台', '材质', '穴数', '接班数量', '下班数量', '生产总数', '技术员']
       const headerSpans = [2, 2, 3, 1, 1, 1, 1, 1, 1, 1]
       const headerValues = [
         this.formatDateLabel(dateRaw),
-        order.WorkOrderNo || order.SourceOrderNo || order.SourceNo || '',
+        order.MfgOrderNo || '',
         order.InventoryCode || '',
         order.MachineNo || '',
         '',
-        '',
+        cavityQty || '',
         '',
         '',
         '',
@@ -1048,6 +1144,7 @@ export default {
         dimBlocks: [upper, lower],
         timeSlots,
         appearanceItems,
+        appearanceSlotJudges,
         judgePass: inspResult === 1,
         judgeFail: inspResult === -1,
         judgeReject: false,
@@ -1055,12 +1152,13 @@ export default {
         instruction: '',
         remark: order.Memo || '',
         supervisorName: '',
-        qaName: order.ReviewedByName || order.CreatedByName || '',
+        qaName: order.CreatedByName || '',
       }
     },
     mapInjectionStampCModel(order, details, tpl) {
       const inspResult = Number(order.InspResult)
       const dateRaw = order.InspOrderDate || order.GeneratedAt
+      const slotTimeRaw = order.JudgedAt || ''
       const sampleCount = Number(tpl.sampleRowCount) || 10
       const sideNames = tpl.sideColumnNames || ['试装', '备注/试装', '备注']
       const sideLabel = tpl.sideColumnLabel || '备注/试装'
@@ -1075,26 +1173,29 @@ export default {
             : ''
         )
       }
-      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount)
-      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount)
+      const dimOpts = { failAsNg: true }
+      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
+      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
-      const hit = this.findTimeSlotIndex(dateRaw, timeSlots)
-      const boolItems = this.collectBoolItems(details)
+      const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots)
+      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
       const appearanceItems = boolItems.map((it) => {
         const slotValues = timeSlots.map(() => '')
-        if (hit >= 0) slotValues[hit] = this.colResultText(it.results)
+        if (hit >= 0) slotValues[hit] = this.formatStampAppearanceCell(it)
         return { itemName: it.itemName, slotValues }
       })
+      const appearanceSlotJudges = this.buildAppearanceSlotJudgesFromItems(boolItems, hit, timeSlots.length)
+      const cavityQty = Number(order.Qty) || 0
       const headerLabels = ['检验日期', '派单号', '品名', '料号', '机台', '材质', '模穴号']
       const headerSpans = [2, 2, 3, 2, 1, 1, 1]
       const headerValues = [
         this.formatDateLabel(dateRaw),
-        order.WorkOrderNo || order.SourceOrderNo || order.SourceNo || '',
+        order.MfgOrderNo || '',
         order.InventoryName || order.ProductName || order.InventoryCode || '',
         order.InventoryCode || '',
         order.MachineNo || '',
         '',
-        '',
+        cavityQty || '',
       ]
       return {
         layout: 'injection-stamp-c',
@@ -1109,10 +1210,11 @@ export default {
         headerValues,
         dimBlocks: [upper, lower],
         sideLabel,
-        sideResult: this.colResultText(sideDetails),
+        sideResult: this.colResultText(sideDetails, { failAsNg: true }),
         sideSamples,
         timeSlots,
         appearanceItems,
+        appearanceSlotJudges,
         judgePass: inspResult === 1,
         judgeFail: inspResult === -1,
         judgeReject: false,
@@ -1120,7 +1222,7 @@ export default {
         instruction: '',
         remark: order.Memo || '',
         supervisorName: '',
-        qaName: order.ReviewedByName || order.CreatedByName || '',
+        qaName: order.CreatedByName || '',
       }
     },
     buildPrintHtml(model) {
@@ -1170,7 +1272,7 @@ export default {
       }).join('')
       const dimTol = dimCols.map((c) => {
         const v = (model.dimMeta[c] && model.dimMeta[c].tolerance) || ''
-        return `<td>${this.escapeHtml(v)}</td>`
+        return `<td class="tol-cell">${this.formatTolHtml(v)}</td>`
       }).join('')
       const dimSamples = (model.sampleRows || []).map((row, ri) => {
         const cells = dimCols.map((c) =>
@@ -1261,7 +1363,7 @@ export default {
         const sampleCount = (block.sampleRows || []).length
         const heads = cols.map((c) => `<td>${this.escapeHtml(c)}</td>`).join('')
         const nominal = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].nominal) || '')}</td>`).join('')
-        const tol = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
+        const tol = cols.map((c) => `<td class="tol-cell">${this.formatTolHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
         const gauge = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].gauge) || '')}</td>`).join('')
         const samples = (block.sampleRows || []).map((row, ri) => {
           const cells = cols.map((c) => `<td>${this.escapeHtml(row.cells[c] || '')}</td>`).join('')
@@ -1299,6 +1401,9 @@ export default {
         ).join('')
         return `<tr class="check-row"><td colspan="2" class="ta-l">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
       }).join('') || '<tr><td colspan="14"></td></tr>'
+      const appJudges = (model.appearanceSlotJudges || []).map((v) =>
+        `<td colspan="2">${this.escapeHtml(v || '')}</td>`
+      ).join('') || emptySlots
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
@@ -1328,8 +1433,7 @@ export default {
         '<span class="slash-top">时间段</span><span class="slash-bottom">项目</span></td>',
         `${slotHead}</tr>`,
         appRows,
-        `<tr class="dim-row"><td colspan="2">参数确认</td>${emptySlots}</tr>`,
-        `<tr class="dim-row"><td colspan="2">判　定</td>${emptySlots}</tr>`,
+        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
         '<td colspan="12" class="judge-cell ta-l">',
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
@@ -1363,7 +1467,7 @@ export default {
         const sampleCount = (block.sampleRows || []).length
         const heads = cols.map((c) => `<td>${this.escapeHtml(c)}</td>`).join('')
         const nominal = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].nominal) || '')}</td>`).join('')
-        const tol = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
+        const tol = cols.map((c) => `<td class="tol-cell">${this.formatTolHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
         const gauge = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].gauge) || '')}</td>`).join('')
         const sideJudge = bi === 0 ? this.escapeHtml(model.sideResult || '') : ''
         const samples = (block.sampleRows || []).map((row, ri) => {
@@ -1407,6 +1511,9 @@ export default {
         ).join('')
         return `<tr class="check-row"><td colspan="2" class="ta-l">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
       }).join('') || '<tr><td colspan="14"></td></tr>'
+      const appJudges = (model.appearanceSlotJudges || []).map((v) =>
+        `<td colspan="2">${this.escapeHtml(v || '')}</td>`
+      ).join('') || emptySlots
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
@@ -1428,8 +1535,7 @@ export default {
         '<span class="slash-top">时间段</span><span class="slash-bottom">项目</span></td>',
         `${slotHead}</tr>`,
         appRows,
-        `<tr class="dim-row"><td colspan="2">参数确认</td>${emptySlots}</tr>`,
-        `<tr class="dim-row"><td colspan="2">判　定</td>${emptySlots}</tr>`,
+        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
         '<td colspan="12" class="judge-cell ta-l">',
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
@@ -1502,7 +1608,7 @@ export default {
   height: 28px;
 }
 .toolbar-template {
-  width: 220px;
+  width: 350px;
 }
 .toolbar-template :deep(.el-select) { width: 100%; }
 .toolbar :deep(.el-select__wrapper) {
@@ -1581,6 +1687,12 @@ export default {
 .dim-row > td:first-child {
   white-space: nowrap;
   word-break: keep-all;
+}
+.tol-cell {
+  white-space: pre-line;
+  line-height: 1.15;
+  font-size: 12px;
+  padding: 0 2px;
 }
 .dim-title-cell {
   text-align: center;

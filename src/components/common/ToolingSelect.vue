@@ -15,8 +15,7 @@
               v-if="filterItems.indexOf('ToolingTypeId')>-1"
               v-model="searchData.ToolingTypeId"
               style="width:130px;margin-right:10px"
-              :clearable="!lockToolingType"
-              :disabled="lockToolingType"
+              :clearable="!hasStorageOnly"
               :placeholder="$t('UI.类型')"
             >
               <el-option v-for="item in ToolingTypeList" :key="item.ToolingTypeId" :value="item.ToolingTypeId" :label="item.ToolingTypeName"></el-option>
@@ -91,15 +90,10 @@ export default {
       type: Boolean,
       default: false
     },
-    /** 仅显示启用「存储区管理」的工具类型，并默认选中且不可改 */
+    /** 仅显示启用「存储区管理」的工具类型，默认选中第一条（可改、不可清空） */
     hasStorageOnly: {
       type: Boolean,
       default: false
-    },
-  },
-  computed: {
-    lockToolingType() {
-      return this.hasStorageOnly && this.ToolingTypeList.length > 0
     },
   },
   watch: {
@@ -155,10 +149,14 @@ export default {
           if (this.hasStorageOnly) {
             result = result.filter(item => item.HasStorage)
           }
-          this.ToolingTypeList = result
-          if (this.hasStorageOnly && result.length > 0) {
-            // 默认选中（仅一条或取第一条），且不可改
-            this.searchData.ToolingTypeId = result[0].ToolingTypeId
+          this.ToolingTypeList = result.slice().sort((a, b) =>
+            String(a.ToolingTypeCode || '').localeCompare(String(b.ToolingTypeCode || ''), 'zh-CN', { numeric: true })
+          )
+          if (this.hasStorageOnly && this.ToolingTypeList.length > 0) {
+            const exists = this.ToolingTypeList.some(item => item.ToolingTypeId === this.searchData.ToolingTypeId)
+            if (!this.searchData.ToolingTypeId || !exists) {
+              this.searchData.ToolingTypeId = this.ToolingTypeList[0].ToolingTypeId
+            }
           }
         } else {
           this.$message.error(this.resMessage(res));
@@ -192,6 +190,7 @@ export default {
         })
       }
       var sortFilter = {
+        sortConditions: [{ FieldName: "ToolingCode", Operator: "ASC" }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize

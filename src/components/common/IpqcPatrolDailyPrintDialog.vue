@@ -71,7 +71,162 @@
       </template>
     </div>
     <div v-loading="loading" class="print-preview-wrap">
-      <div v-if="pages.length" class="print-preview-frame">
+      <div v-if="pages.length && isStampPage(pages[0])" class="print-preview-frame">
+        <div
+          v-for="(page, pIdx) in pages"
+          :key="'stamp-' + pIdx"
+          class="ipqc-patrol-sheet is-preview is-stamp-patrol"
+        >
+          <div class="sheet-company">{{ page.companyName }}</div>
+          <div class="stamp-title-line">
+            <span class="stamp-title-text">□{{ page.reportTitle }}</span>
+            <span class="stamp-shift">班别：□白班□夜班</span>
+          </div>
+          <table class="sheet-table stamp-table">
+            <colgroup>
+              <col class="col-station" />
+              <col class="col-point stamp-dim-col" />
+              <col v-for="leaf in page.leafCols" :key="'cg-' + leaf.key" class="col-sn" />
+            </colgroup>
+            <tbody>
+              <tr class="stamp-head-lbl">
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'date')">检验日期</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'dispatch')">派单号</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'name')">品名</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'code')">料号</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'machine')">机台</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'mat')">材质</td>
+                <td class="meta-lbl" :colspan="stampHeadSpan(page, 'cavity')">模穴号</td>
+                <td class="stamp-patrol-cell" :colspan="stampHeadSpan(page, 'patrol')" rowspan="2">巡检□</td>
+              </tr>
+              <tr class="stamp-head-val">
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'date')">{{ page.inspDateLabel }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'dispatch')">{{ page.dispatchNo }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'name')">{{ page.productName }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'code')">{{ page.inventoryCode }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'machine')">{{ page.machineNo }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'mat')">{{ page.material }}</td>
+                <td class="meta-val" :colspan="stampHeadSpan(page, 'cavity')">{{ page.cavityNo }}</td>
+              </tr>
+              <tr class="th-tr">
+                <td class="stamp-corner" colspan="2" rowspan="2">项目</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'sh-' + slot.key"
+                  class="col-slot"
+                  :colspan="page.sampleSnCount"
+                >{{ slot.label }}</td>
+              </tr>
+              <tr class="th-tr">
+                <td
+                  v-for="leaf in page.leafCols"
+                  :key="'sn-' + leaf.key"
+                  class="col-sn"
+                >{{ leaf.sn }}</td>
+              </tr>
+              <tr
+                v-for="(row, ri) in page.dimRows"
+                :key="'dim-' + ri"
+                class="data-tr"
+              >
+                <td
+                  v-if="ri === 0"
+                  class="station-v left-lbl"
+                  :rowspan="page.dimRows.length"
+                >尺寸检验</td>
+                <td class="col-point dim-label">
+                  <div class="dim-label-inner">
+                    <span class="dim-label-main">{{ row.labelMain }}</span>
+                    <span
+                      v-if="row.tolLines && row.tolLines.length"
+                      class="dim-tol-stack"
+                    >
+                      <span
+                        v-for="(tl, ti) in row.tolLines"
+                        :key="'tol-' + ri + '-' + ti"
+                        class="dim-tol-line"
+                      >{{ tl }}</span>
+                    </span>
+                    <span
+                      v-else-if="row.tolText"
+                      class="dim-tol-single"
+                    >{{ row.tolText }}</span>
+                  </div>
+                </td>
+                <td
+                  v-for="leaf in page.leafCols"
+                  :key="'dv-' + ri + '-' + leaf.key"
+                  class="col-sn cell-wrap"
+                >{{ row.cells[leaf.key] || '' }}</td>
+              </tr>
+              <tr
+                v-for="(row, ri) in page.dynRows"
+                :key="'dyn-' + ri"
+                class="data-tr"
+              >
+                <td class="col-point dyn-label" colspan="2">{{ row.itemName }}</td>
+                <td
+                  v-for="leaf in page.leafCols"
+                  :key="'dy-' + ri + '-' + leaf.key"
+                  class="col-sn cell-wrap"
+                >{{ row.cells[leaf.key] || '' }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td colspan="2" class="cell-center">判定</td>
+                <td
+                  v-for="leaf in page.leafCols"
+                  :key="'jg-' + leaf.key"
+                  class="col-sn cell-wrap"
+                >{{ (page.judgeCells && page.judgeCells[leaf.key]) || '' }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td colspan="2" class="cell-center">最终判定</td>
+                <td :colspan="page.leafCols.length" class="ta-c judge-cell">
+                  <span class="chk">{{ page.judgePass ? '☑' : '□' }} 合格</span>
+                  <span class="chk">{{ page.judgeFail ? '☑' : '□' }} 不合格</span>
+                  <span class="chk">□ 挑选</span>
+                  <span class="chk">□ 重工</span>
+                </td>
+              </tr>
+              <tr class="foot-tr">
+                <td colspan="2" class="cell-center">批示</td>
+                <td class="ta-l" :colspan="page.footSpanLeft">{{ page.instruction }}</td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl foot-lbl-wide"
+                  :colspan="page.footSpanLbl"
+                >备注</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                >{{ page.remark }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td colspan="2" class="meta-lbl">主管：</td>
+                <td class="ta-l" :colspan="page.footSpanLeft">{{ page.supervisorName }}</td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl foot-lbl-wide"
+                  :colspan="page.footSpanLbl"
+                >检验员</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                >{{ page.inspectorName }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sheet-legend">
+            <span v-for="(lg, li) in page.legend" :key="'lg-' + li">{{ lg }}　　</span>
+          </div>
+          <div class="sheet-doc-line">
+            <span>单据编号：{{ page.docNo }}　版次：{{ page.version }}</span>
+          </div>
+        </div>
+      </div>
+      <div v-else-if="pages.length" class="print-preview-frame">
         <div
           v-for="(page, pIdx) in pages"
           :key="'page-' + pIdx"
@@ -423,6 +578,7 @@ body { margin: 0; padding: 0; background: #fff; }
   overflow: hidden;
 }
 .ta-l { text-align: left; }
+.ta-c { text-align: center; }
 .cell-center { text-align: center; vertical-align: middle; }
 .th-tr th { height: 22px !important; font-size: 12px; box-sizing: border-box;}
 .data-tr td { height: 22px !important; box-sizing: border-box; }
@@ -479,6 +635,124 @@ body { margin: 0; padding: 0; background: #fff; }
   margin-top: 3px;
   flex: 0 0 auto;
   font-size: 12px;
+}
+.sheet-legend { margin-top: 6px; font-size: 11px; flex: 0 0 auto; }
+.is-stamp-patrol {
+  width: 297mm;
+  min-height: 210mm;
+}
+.is-stamp-patrol .stamp-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 2px 0 4px;
+  min-height: 22px;
+  flex: 0 0 auto;
+}
+.is-stamp-patrol .stamp-title-text {
+  font-size: 15px;
+  text-align: center;
+}
+.is-stamp-patrol .stamp-shift {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.is-stamp-patrol .stamp-table { font-size: 12px; }
+.is-stamp-patrol .stamp-head-lbl td,
+.is-stamp-patrol .stamp-head-val td {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+  height: 22px !important;
+  min-height: 22px;
+  box-sizing: border-box;
+}
+.is-stamp-patrol .stamp-patrol-cell {
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .col-station { width: 28px; }
+.is-stamp-patrol .stamp-dim-col,
+.is-stamp-patrol .col-point {
+  width: 118px;
+}
+.is-stamp-patrol .col-sn {
+  text-align: center;
+  font-size: 12px;
+  padding: 1px 2px;
+}
+.is-stamp-patrol .data-tr .col-sn,
+.is-stamp-patrol .foot-tr .col-sn,
+.is-stamp-patrol .cell-wrap {
+  font-size: 10px;
+}
+.is-stamp-patrol .cell-wrap {
+  white-space: normal !important;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.is-stamp-patrol .dim-label {
+  text-align: left;
+  padding: 1px 3px !important;
+  vertical-align: middle;
+}
+.is-stamp-patrol .dim-label-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  line-height: 1.15;
+}
+.is-stamp-patrol .dim-label-main {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-single {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.1;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-line {
+  display: block;
+  white-space: nowrap;
+}
+.is-stamp-patrol .dyn-label {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.is-stamp-patrol .th-tr td,
+.is-stamp-patrol .data-tr td,
+.is-stamp-patrol .foot-tr td {
+  height: 22px !important;
+  min-height: 22px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.is-stamp-patrol .stamp-corner { text-align: center; }
+.is-stamp-patrol .judge-cell { text-align: center; }
+.is-stamp-patrol .judge-cell .chk { margin-right: 12px; }
+.is-stamp-patrol .foot-lbl-wide { text-align: center; white-space: nowrap; }
+.is-stamp-patrol .sheet-legend { margin-top: 6px; font-size: 12px; }
+.is-stamp-patrol .station-v {
+  writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px;
+  white-space: nowrap; text-align: center;
 }
 @media print {
   /* 与首检一致：纸边距走 @page，sheet 自身不再叠 padding */
@@ -701,23 +975,28 @@ export default {
     },
     onTemplateChange() {
       if (!this.printModel) return
+      const source = this.printModel._source
       const shift = (this.printModel.rawShifts || [])[0] || this.resolveSelectedShift()
-      if (this.printModel.reportDate && shift) {
-        const slots = this.buildTimeSlots(this.printModel.reportDate, shift)
+      const reportDate = this.printModel.reportDate || (source && source.reportDate)
+      const rawShifts = this.printModel.rawShifts || (shift ? [shift] : [])
+      if (reportDate && shift) {
+        const slots = this.buildTimeSlots(reportDate, shift)
         if (slots.length) {
           if (this.isDemo) {
             this.printModel = this.buildDemoPrintModel(
-              this.printModel.reportDate,
+              reportDate,
               slots,
-              this.printModel.rawShifts,
+              rawShifts,
               this.demoPageMode
             )
-          } else if (this.printModel._source) {
+          } else if (source) {
+            // 必须整模映射；否则切模板后 _source 丢失会导致 stamp/daily 结构错乱
             this.printModel = this.mapPrintModel({
-              ...this.printModel._source,
+              ...source,
               timeSlots: slots,
-              rawShifts: this.printModel.rawShifts,
+              rawShifts,
             })
+            this.printModel._source = source
           } else {
             this.printModel.timeSlots = slots
           }
@@ -729,11 +1008,15 @@ export default {
     applyTemplateToModel() {
       const tpl = getIpqcPatrolDailyTemplate(this.templateId)
       if (!tpl || !this.printModel) return
+      this.printModel.layout = tpl.layout || 'daily-auto'
       this.printModel.companyName = tpl.companyName
       this.printModel.reportTitle = tpl.reportTitle
       this.printModel.docNo = tpl.docNo
       this.printModel.version = tpl.version
       this.printModel.instructions = (tpl.instructions || []).slice()
+      this.printModel.legend = (tpl.legend || []).slice()
+      this.printModel.dimRowNames = (tpl.dimRows || []).slice()
+      this.printModel.sampleSnCount = Number(tpl.sampleSnCount) || 5
     },
     escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -973,6 +1256,13 @@ export default {
               InspItemType: d.InspItemType != null ? d.InspItemType : item.InspItemType,
               InspItemSn: d.InspItemSn != null ? d.InspItemSn : (item.InspItemSn || 0),
               ValueType: d.ValueType != null ? d.ValueType : item.ValueType,
+              ValuePrecision: d.ValuePrecision != null ? d.ValuePrecision : (item.ValuePrecision || 0),
+              NominalValue: d.NominalValue != null ? d.NominalValue : item.NominalValue,
+              LslValue: d.LslValue != null ? d.LslValue : item.LslValue,
+              UslValue: d.UslValue != null ? d.UslValue : item.UslValue,
+              MeasurementDevice: d.MeasurementDevice != null && d.MeasurementDevice !== ''
+                ? d.MeasurementDevice
+                : (item.MeasurementDevice || ''),
             }
           })
           return {
@@ -1068,7 +1358,263 @@ export default {
         return result
       })
     },
-    mapPrintModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }) {
+    mapPrintModel(args) {
+      const tpl = getIpqcPatrolDailyTemplate(this.templateId)
+      if (tpl && tpl.layout === 'stamp-patrol') {
+        return this.mapStampPatrolModel(args, tpl)
+      }
+      return this.mapDailyAutoModel(args)
+    },
+    formatByPrecision(val, precision) {
+      if (val === '' || val == null) return ''
+      const n = typeof val === 'number' ? val : Number(val)
+      if (Number.isNaN(n)) return String(val)
+      const p = Number(precision)
+      const digits = Number.isFinite(p) && p >= 0 ? Math.floor(p) : 0
+      return n.toFixed(digits)
+    },
+    formatTolAbs(v) {
+      if (!Number.isFinite(v)) return ''
+      const rounded = Math.round(Math.abs(v) * 1e6) / 1e6
+      let s = String(rounded)
+      if (s.indexOf('e') >= 0 || s.indexOf('E') >= 0) {
+        s = Math.abs(v).toFixed(6).replace(/\.?0+$/, '')
+      }
+      return s
+    },
+    formatSignedTol(v) {
+      if (!Number.isFinite(v)) return ''
+      if (Math.abs(v) < 1e-9) return ''
+      const s = this.formatTolAbs(v)
+      return v > 0 ? `+${s}` : `-${s}`
+    },
+    /** 由 标准值/USL/LSL 算偏差：0 视为无；同幅 ±XX；单侧只写一侧；两侧不同则两行 */
+    formatTolerance(item) {
+      if (!item) return ''
+      const nom = item.NominalValue
+      const lsl = item.LslValue
+      const usl = item.UslValue
+      const hasN = nom !== '' && nom != null && !Number.isNaN(Number(nom))
+      const hasL = lsl !== '' && lsl != null && !Number.isNaN(Number(lsl))
+      const hasU = usl !== '' && usl != null && !Number.isNaN(Number(usl))
+      if (!hasN || (!hasL && !hasU)) return ''
+      const n = Number(nom)
+      let plus = hasU ? Number(usl) - n : null
+      let minus = hasL ? Number(lsl) - n : null
+      if (plus != null && Math.abs(plus) < 1e-9) plus = null
+      if (minus != null && Math.abs(minus) < 1e-9) minus = null
+      if (plus == null && minus == null) return ''
+      if (plus != null && minus != null) {
+        if (Math.abs(Math.abs(plus) - Math.abs(minus)) < 1e-9) {
+          return `±${this.formatTolAbs(plus)}`
+        }
+        return `${this.formatSignedTol(plus)}\n${this.formatSignedTol(minus)}`
+      }
+      if (plus != null) return this.formatSignedTol(plus)
+      return this.formatSignedTol(minus)
+    },
+    /** A–N 格：主文案 + 公差（不等公差右侧叠两行，与主文案垂直居中） */
+    formatStampDimLabel(name, meta) {
+      const n = name != null ? String(name) : ''
+      if (!meta) {
+        return { labelMain: n, tolText: '', tolLines: [] }
+      }
+      const nom = meta.NominalValue != null && meta.NominalValue !== '' ? String(meta.NominalValue) : ''
+      const tol = this.formatTolerance(meta)
+      const labelMain = [n + ':', nom].filter((x) => x !== '').join(' ') || n
+      if (!tol) {
+        return { labelMain, tolText: '', tolLines: [] }
+      }
+      if (tol.indexOf('\n') >= 0) {
+        return {
+          labelMain,
+          tolText: '',
+          tolLines: tol.split('\n').filter(Boolean),
+        }
+      }
+      return { labelMain, tolText: tol, tolLines: [] }
+    },
+    formatStampDetailCell(detail) {
+      if (!detail) return ''
+      const vt = detail.ValueType
+      const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+      if (isBool) {
+        if (Number(detail.InspResult) === -1) return 'NG'
+        if (Number(detail.InspResult) === 1) return 'OK'
+        return ''
+      }
+      if (detail.InspItemValue == null || detail.InspItemValue === '') return ''
+      return this.formatByPrecision(detail.InspItemValue, detail.ValuePrecision)
+    },
+    mapStampPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
+      const sorted = orders.slice().sort((a, b) => {
+        const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
+        const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
+        return ta - tb
+      })
+      const snCount = Number(tpl.sampleSnCount) || 5
+      const dimNames = (tpl.dimRows && tpl.dimRows.length)
+        ? tpl.dimRows.slice()
+        : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
+      const dimSet = {}
+      dimNames.forEach((n) => { dimSet[n] = true })
+
+      const leafCols = []
+      ;(timeSlots || []).forEach((slot) => {
+        for (let sn = 1; sn <= snCount; sn++) {
+          leafCols.push({
+            key: `${slot.key}__${sn}`,
+            slotKey: slot.key,
+            sn,
+          })
+        }
+      })
+
+      // itemKey -> { name, typeId, stationName, inspItemSn, valueType, precision, limits, byLeaf }
+      const itemMap = {}
+      sorted.forEach((o) => {
+        const slotKey = this.findSlotKey(timeSlots, o.GeneratedAt)
+        if (!slotKey) return
+        ;(o.InspOrderDetail || []).forEach((d) => {
+          const vt = d.ValueType
+          const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+          const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
+          if (!isBool && !isNum) return
+          const name = d.InspItemName != null ? String(d.InspItemName) : ''
+          if (!name) return
+          const typeId = d.InspItemType
+          const key = `${typeId}||${name}`
+          if (!itemMap[key]) {
+            itemMap[key] = {
+              key,
+              typeId,
+              stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+              itemName: name,
+              inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+              valueType: vt,
+              valuePrecision: d.ValuePrecision || 0,
+              NominalValue: d.NominalValue,
+              LslValue: d.LslValue,
+              UslValue: d.UslValue,
+              byLeaf: {},
+            }
+          }
+          const sn = Number(d.InspSn)
+          if (!Number.isFinite(sn) || sn < 1 || sn > snCount) return
+          const leafKey = `${slotKey}__${sn}`
+          if (itemMap[key].byLeaf[leafKey] != null) return
+          itemMap[key].byLeaf[leafKey] = d
+        })
+      })
+
+      const makeCells = (entry) => {
+        const cells = {}
+        leafCols.forEach((leaf) => {
+          const d = entry && entry.byLeaf ? entry.byLeaf[leaf.key] : null
+          cells[leaf.key] = this.formatStampDetailCell(d)
+        })
+        return cells
+      }
+
+      const byName = {}
+      Object.values(itemMap).forEach((it) => {
+        if (!byName[it.itemName]) byName[it.itemName] = it
+      })
+
+      const dimRows = dimNames.map((name) => {
+        const entry = byName[name] || null
+        const label = this.formatStampDimLabel(name, entry)
+        return {
+          itemName: name,
+          labelMain: label.labelMain,
+          tolText: label.tolText,
+          tolLines: label.tolLines,
+          cells: makeCells(entry),
+        }
+      })
+
+      const dynRows = Object.values(itemMap)
+        .filter((it) => !dimSet[it.itemName])
+        .sort((a, b) => {
+          const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
+          if (sa !== 0) return sa
+          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
+        })
+        .map((it) => ({
+          itemName: it.itemName,
+          cells: makeCells(it),
+        }))
+
+      const judgeCells = {}
+      leafCols.forEach((leaf) => {
+        const results = []
+        Object.values(itemMap).forEach((it) => {
+          const d = it.byLeaf[leaf.key]
+          if (!d || d.InspResult == null || d.InspResult === '') return
+          results.push(Number(d.InspResult))
+        })
+        judgeCells[leaf.key] = cellFromResults(results)
+      })
+
+      const mfgNos = []
+      const seenNo = {}
+      sorted.forEach((o) => {
+        const no = o.MfgOrderNo || ''
+        if (!no || seenNo[no]) return
+        seenNo[no] = true
+        mfgNos.push(no)
+      })
+
+      let judgePass = false
+      let judgeFail = false
+      sorted.forEach((o) => {
+        const r = Number(o.InspResult)
+        if (r === 1) judgePass = true
+        if (r === -1) judgeFail = true
+      })
+      if (judgeFail) judgePass = false
+
+      const first = sorted[0] || {}
+      const last = sorted[sorted.length - 1] || {}
+      const m = this.$moment(reportDate)
+      const inspDateLabel = m.isValid()
+        ? `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`
+        : reportDate
+
+      return {
+        layout: 'stamp-patrol',
+        companyName: '',
+        reportTitle: '',
+        docNo: '',
+        version: '',
+        legend: [],
+        instructions: [],
+        machineNo,
+        inventoryCode: first.InventoryCode || inventoryCode || '',
+        productName: first.InventoryName || first.ProductName || first.InventoryCode || inventoryCode || '',
+        inspDateLabel,
+        dispatchNo: mfgNos.join('/'),
+        material: '',
+        cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
+        timeSlots: timeSlots || [],
+        leafCols,
+        sampleSnCount: snCount,
+        dimRows,
+        dynRows,
+        judgeCells,
+        judgePass,
+        judgeFail,
+        finalJudge: '',
+        instruction: '',
+        supervisorName: '',
+        inspectorName: last.CreatedByName || '',
+        remark: last.Memo || '',
+        materials: materials || [],
+        reportDate,
+        rawShifts: rawShifts || [],
+      }
+    },
+    mapDailyAutoModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }) {
       const sorted = orders.slice().sort((a, b) => {
         const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
         const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
@@ -1079,7 +1625,7 @@ export default {
       const mfgEntries = []
       const mfgIndex = {}
       sorted.forEach((o) => {
-        const no = o.MfgOrderNo || o.ErpMfgOrderNo || ''
+        const no = o.MfgOrderNo || ''
         if (!no) return
         if (mfgIndex[no] != null) return
         mfgIndex[no] = mfgEntries.length
@@ -1158,6 +1704,7 @@ export default {
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
       return {
+        layout: 'daily-auto',
         companyName: '',
         reportTitle: '',
         docNo: '',
@@ -1169,7 +1716,7 @@ export default {
         dispatchHtml: dispatchLines.map((x) => this.escapeHtml(x)).join('<br/>'),
         productName: first.InventoryCode || inventoryCode || '',
         qtyText,
-        inspectorName: last.ReviewedByName || '',
+        inspectorName: last.CreatedByName || '',
         defectQty: sumDefect,
         defectRate,
         timeSlots,
@@ -1178,6 +1725,14 @@ export default {
         reportDate,
         rawShifts: rawShifts || [],
       }
+    },
+    isStampPage(page) {
+      return !!(page && page.layout === 'stamp-patrol' && page.headSpans)
+    },
+    stampHeadSpan(page, key) {
+      const spans = (page && page.headSpans) || this.computeStampHeadSpans(8)
+      const n = Number(spans[key])
+      return Number.isFinite(n) && n > 0 ? n : 1
     },
     calcTableSpans(slotCount) {
       const n = Math.max(Number(slotCount) || 0, 1)
@@ -1223,6 +1778,9 @@ export default {
     },
     buildPages(model, options = {}) {
       if (!model) return []
+      if (model.layout === 'stamp-patrol') {
+        return this.buildStampPages(model)
+      }
       // 预览默认不分页（整份连续）；打印传 paginate:true
       const paginate = options.paginate === true
       const timeSlots = model.timeSlots || []
@@ -1240,6 +1798,7 @@ export default {
       const makePage = (slice) => {
         const rows = this.withStationRowspan(slice)
         return {
+          layout: model.layout || 'daily-auto',
           companyName: model.companyName,
           reportTitle: model.reportTitle,
           docNo: model.docNo,
@@ -1324,6 +1883,84 @@ export default {
       }
       return pages
     },
+    buildStampPages(model) {
+      const leafCols = model.leafCols || []
+      const leafN = leafCols.length
+      const totalCols = 2 + leafN
+      const headSpans = this.computeStampHeadSpans(totalCols)
+      // 底栏：批示/主管：占左2列；中间值 | 备注/检验员(标签加宽) | 右侧值
+      const foot = this.computeStampFootSpans(leafN)
+      return [{
+        layout: 'stamp-patrol',
+        companyName: model.companyName,
+        reportTitle: model.reportTitle,
+        docNo: model.docNo,
+        version: model.version,
+        legend: model.legend || [],
+        inspDateLabel: model.inspDateLabel,
+        dispatchNo: model.dispatchNo,
+        productName: model.productName,
+        inventoryCode: model.inventoryCode,
+        machineNo: model.machineNo,
+        material: model.material || '',
+        cavityNo: model.cavityNo || '',
+        timeSlots: model.timeSlots || [],
+        leafCols,
+        sampleSnCount: model.sampleSnCount || 5,
+        dimRows: model.dimRows || [],
+        dynRows: model.dynRows || [],
+        judgeCells: model.judgeCells || {},
+        judgePass: !!model.judgePass,
+        judgeFail: !!model.judgeFail,
+        finalJudge: model.finalJudge || '',
+        instruction: model.instruction || '',
+        supervisorName: model.supervisorName || '',
+        inspectorName: model.inspectorName || '',
+        remark: model.remark || '',
+        headSpans,
+        footSpanLeft: foot.left,
+        footSpanLbl: foot.lbl,
+        footSpanRight: foot.right,
+      }]
+    },
+    /** 头两行 8 格 colspan，合计 = 整表列数（2 + 时段子列） */
+    computeStampHeadSpans(totalCols) {
+      const total = Math.max(Number(totalCols) || 8, 8)
+      // 品名偏宽，其余偏短（含巡检）
+      const weights = [10, 13, 26, 13, 8, 8, 10, 12]
+      const sumW = weights.reduce((a, b) => a + b, 0)
+      const spans = weights.map((w) => Math.max(1, Math.round((total * w) / sumW)))
+      let diff = total - spans.reduce((a, b) => a + b, 0)
+      spans[2] = Math.max(1, spans[2] + diff)
+      return {
+        date: spans[0],
+        dispatch: spans[1],
+        name: spans[2],
+        code: spans[3],
+        machine: spans[4],
+        mat: spans[5],
+        cavity: spans[6],
+        patrol: spans[7],
+      }
+    },
+    /** 底栏数据列：左值 + 宽标签 + 右值 = leafN */
+    computeStampFootSpans(leafN) {
+      const n = Math.max(Number(leafN) || 0, 0)
+      if (n <= 0) return { left: 1, lbl: 1, right: 1 }
+      if (n === 1) return { left: 1, lbl: 0, right: 0 }
+      if (n === 2) return { left: 1, lbl: 1, right: 0 }
+      // 备注/检验员标签加宽；右侧值也留足；中间值略窄
+      let lbl = Math.max(2, Math.round(n * 0.18))
+      let right = Math.max(2, Math.round(n * 0.42))
+      let left = n - lbl - right
+      if (left < 1) {
+        left = 1
+        const rest = n - 1
+        lbl = Math.max(2, Math.floor(rest * 0.35))
+        right = rest - lbl
+      }
+      return { left, lbl, right }
+    },
     withStationRowspan(rows) {
       const result = rows.map((r) => ({
         ...r,
@@ -1352,6 +1989,9 @@ export default {
       return result
     },
     buildPageHtml(page) {
+      if (page.layout === 'stamp-patrol') {
+        return this.buildStampPageHtml(page)
+      }
       const slots = page.timeSlots || []
       const singleHeaders = slots.map((x) =>
         `<th class="col-slot">${this.escapeHtml(x.label)}</th>`
@@ -1432,23 +2072,134 @@ export default {
         '</div>',
       ].join('')
     },
+    buildStampPageHtml(page) {
+      const slots = page.timeSlots || []
+      const leafCols = page.leafCols || []
+      const snCount = page.sampleSnCount || 5
+      const slotHeads = slots.map((s) =>
+        `<td class="col-slot" colspan="${snCount}">${this.escapeHtml(s.label)}</td>`
+      ).join('')
+      const snHeads = leafCols.map((l) => `<td class="col-sn">${l.sn}</td>`).join('')
+      const dimRows = (page.dimRows || []).map((row, ri) => {
+        const side = ri === 0
+          ? `<td class="station-v left-lbl" rowspan="${page.dimRows.length}">尺寸检验</td>`
+          : ''
+        const cells = leafCols.map((l) =>
+          `<td class="col-sn cell-wrap">${this.escapeHtml(row.cells[l.key] || '')}</td>`
+        ).join('')
+        let tolHtml = ''
+        if (row.tolLines && row.tolLines.length) {
+          tolHtml = `<span class="dim-tol-stack">${row.tolLines.map((tl) =>
+            `<span class="dim-tol-line">${this.escapeHtml(tl)}</span>`
+          ).join('')}</span>`
+        } else if (row.tolText) {
+          tolHtml = `<span class="dim-tol-single">${this.escapeHtml(row.tolText)}</span>`
+        }
+        const label = `<div class="dim-label-inner"><span class="dim-label-main">${this.escapeHtml(row.labelMain || row.itemName || '')}</span>${tolHtml}</div>`
+        return `<tr class="data-tr">${side}<td class="col-point dim-label">${label}</td>${cells}</tr>`
+      }).join('')
+      const dynRows = (page.dynRows || []).map((row) => {
+        const cells = leafCols.map((l) =>
+          `<td class="col-sn cell-wrap">${this.escapeHtml(row.cells[l.key] || '')}</td>`
+        ).join('')
+        return `<tr class="data-tr"><td class="col-point dyn-label" colspan="2">${this.escapeHtml(row.itemName)}</td>${cells}</tr>`
+      }).join('')
+      const leafN = leafCols.length
+      const judgeCells = leafCols.map((l) =>
+        `<td class="col-sn cell-wrap">${this.escapeHtml((page.judgeCells && page.judgeCells[l.key]) || '')}</td>`
+      ).join('')
+      const footLeft = page.footSpanLeft || 1
+      const footLbl = page.footSpanLbl || 0
+      const footRight = page.footSpanRight || 0
+      let footInstr = `<tr class="foot-tr"><td colspan="2" class="cell-center">批示</td>`
+        + `<td class="ta-l" colspan="${footLeft}">${this.escapeHtml(page.instruction || '')}</td>`
+      let footSign = `<tr class="foot-tr"><td colspan="2" class="meta-lbl">主管：</td>`
+        + `<td class="ta-l" colspan="${footLeft}">${this.escapeHtml(page.supervisorName || '')}</td>`
+      if (footLbl > 0) {
+        footInstr += `<td class="meta-lbl foot-lbl-wide" colspan="${footLbl}">备注</td>`
+        footSign += `<td class="meta-lbl foot-lbl-wide" colspan="${footLbl}">检验员</td>`
+      }
+      if (footRight > 0) {
+        footInstr += `<td class="ta-l" colspan="${footRight}">${this.escapeHtml(page.remark || '')}</td>`
+        footSign += `<td class="ta-l" colspan="${footRight}">${this.escapeHtml(page.inspectorName || '')}</td>`
+      }
+      footInstr += '</tr>'
+      footSign += '</tr>'
+      const legend = (page.legend || []).map((x) => this.escapeHtml(x)).join('　　')
+      const hs = page.headSpans || this.computeStampHeadSpans(2 + leafN)
+      return [
+        '<div class="ipqc-patrol-sheet is-stamp-patrol">',
+        `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
+        '<div class="stamp-title-line">',
+        `<span class="stamp-title-text">□${this.escapeHtml(page.reportTitle)}</span>`,
+        '<span class="stamp-shift">班别：□白班□夜班</span>',
+        '</div>',
+        '<table class="sheet-table stamp-table"><colgroup>',
+        '<col class="col-station" /><col class="col-point stamp-dim-col" />',
+        leafCols.map(() => '<col class="col-sn" />').join(''),
+        '</colgroup><tbody>',
+        '<tr class="stamp-head-lbl">',
+        `<td class="meta-lbl" colspan="${hs.date}">检验日期</td>`,
+        `<td class="meta-lbl" colspan="${hs.dispatch}">派单号</td>`,
+        `<td class="meta-lbl" colspan="${hs.name}">品名</td>`,
+        `<td class="meta-lbl" colspan="${hs.code}">料号</td>`,
+        `<td class="meta-lbl" colspan="${hs.machine}">机台</td>`,
+        `<td class="meta-lbl" colspan="${hs.mat}">材质</td>`,
+        `<td class="meta-lbl" colspan="${hs.cavity}">模穴号</td>`,
+        `<td class="stamp-patrol-cell" colspan="${hs.patrol}" rowspan="2">巡检□</td>`,
+        '</tr>',
+        '<tr class="stamp-head-val">',
+        `<td class="meta-val" colspan="${hs.date}">${this.escapeHtml(page.inspDateLabel)}</td>`,
+        `<td class="meta-val" colspan="${hs.dispatch}">${this.escapeHtml(page.dispatchNo)}</td>`,
+        `<td class="meta-val" colspan="${hs.name}">${this.escapeHtml(page.productName)}</td>`,
+        `<td class="meta-val" colspan="${hs.code}">${this.escapeHtml(page.inventoryCode)}</td>`,
+        `<td class="meta-val" colspan="${hs.machine}">${this.escapeHtml(page.machineNo)}</td>`,
+        `<td class="meta-val" colspan="${hs.mat}">${this.escapeHtml(page.material || '')}</td>`,
+        `<td class="meta-val" colspan="${hs.cavity}">${this.escapeHtml(page.cavityNo || '')}</td>`,
+        '</tr>',
+        `<tr class="th-tr"><td class="stamp-corner" colspan="2" rowspan="2">项目</td>${slotHeads}</tr>`,
+        `<tr class="th-tr">${snHeads}</tr>`,
+        dimRows,
+        dynRows,
+        `<tr class="foot-tr"><td colspan="2" class="cell-center">判定</td>${judgeCells}</tr>`,
+        `<tr class="foot-tr"><td colspan="2" class="cell-center">最终判定</td>`,
+        `<td colspan="${leafN}" class="ta-c judge-cell">`,
+        `<span class="chk">${page.judgePass ? '☑' : '□'} 合格</span>`,
+        `<span class="chk">${page.judgeFail ? '☑' : '□'} 不合格</span>`,
+        '<span class="chk">□ 挑选</span><span class="chk">□ 重工</span></td></tr>',
+        footInstr,
+        footSign,
+        '</tbody></table>',
+        `<div class="sheet-legend">${legend}</div>`,
+        `<div class="sheet-doc-line"><span>单据编号：${this.escapeHtml(page.docNo)}　版次：${this.escapeHtml(page.version)}</span></div>`,
+        '</div>',
+      ].join('')
+    },
     doPrint() {
       if (!this.canPrint) return
       this.printing = true
       // 打印时再分页；预览保持整份连续（与完工入库一致）
       const printPages = this.buildPages(this.printModel, { paginate: true })
+      const isStamp = this.printModel && this.printModel.layout === 'stamp-patrol'
+      // 冲压表宽，默认横向；CSS @page 会决定浏览器打印对话框的纸张方向默认值
+      const printCss = isStamp
+        ? SHEET_CSS.replace(
+          '@page { size: A4 portrait; margin: 8mm 7mm; }',
+          '@page { size: A4 landscape; margin: 8mm 7mm; }'
+        )
+        : SHEET_CSS
       const html = [
         '<!DOCTYPE html><html><head><meta charset="utf-8">',
-        `<style>${SHEET_CSS}</style></head><body>`,
+        `<style>${printCss}</style></head><body>`,
         printPages.map((p) => this.buildPageHtml(p)).join(''),
         '</body></html>',
       ].join('')
       const iframe = document.createElement('iframe')
-      // 按 A4 尺寸挂载，配合固定 297mm 单页撑满
-      iframe.setAttribute(
-        'style',
-        'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
-      )
+      // 冲压横向 297×210；其它纵向 210×297
+      const iframeBox = isStamp
+        ? 'position:fixed;left:-10000px;top:0;width:297mm;height:210mm;border:0;visibility:hidden;'
+        : 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
+      iframe.setAttribute('style', iframeBox)
       document.body.appendChild(iframe)
       const doc = iframe.contentDocument || iframe.contentWindow.document
       doc.open()
@@ -1735,6 +2486,9 @@ export default {
 .ta-l {
   text-align: left;
 }
+.ta-c {
+  text-align: center;
+}
 .cell-center {
   text-align: center;
   vertical-align: middle;
@@ -1822,6 +2576,121 @@ export default {
   justify-content: flex-end;
   margin-top: 3px;
   flex: 0 0 auto;
+  font-size: 12px;
+}
+.is-stamp-patrol .stamp-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 2px 0 4px;
+  min-height: 22px;
+}
+.is-stamp-patrol .stamp-title-text {
+  font-size: 15px;
+  text-align: center;
+}
+.is-stamp-patrol .stamp-shift {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.is-stamp-patrol.is-preview {
+  width: 297mm;
+  min-height: 210mm;
+}
+.is-stamp-patrol .stamp-table { font-size: 12px; }
+.is-stamp-patrol .stamp-head-lbl td,
+.is-stamp-patrol .stamp-head-val td {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+  height: 22px !important;
+  min-height: 22px;
+  box-sizing: border-box;
+}
+.is-stamp-patrol .stamp-patrol-cell {
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .col-station { width: 28px; }
+.is-stamp-patrol .stamp-dim-col,
+.is-stamp-patrol .col-point {
+  width: 118px;
+}
+.is-stamp-patrol .col-sn {
+  text-align: center;
+  font-size: 12px;
+  padding: 1px 2px;
+}
+.is-stamp-patrol .data-tr .col-sn,
+.is-stamp-patrol .foot-tr .col-sn,
+.is-stamp-patrol .cell-wrap {
+  font-size: 10px;
+}
+.is-stamp-patrol .cell-wrap {
+  white-space: normal !important;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  line-height: 1.15;
+}
+.is-stamp-patrol .dim-label {
+  text-align: left;
+  padding: 1px 3px !important;
+  vertical-align: middle;
+}
+.is-stamp-patrol .dim-label-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  line-height: 1.15;
+}
+.is-stamp-patrol .dim-label-main {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-single {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  line-height: 1.1;
+  font-size: 12px;
+}
+.is-stamp-patrol .dim-tol-line {
+  display: block;
+  white-space: nowrap;
+}
+.is-stamp-patrol .dyn-label {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+}
+.is-stamp-patrol .th-tr td,
+.is-stamp-patrol .data-tr td,
+.is-stamp-patrol .foot-tr td {
+  height: 22px !important;
+  min-height: 22px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.is-stamp-patrol .stamp-corner { text-align: center; }
+.is-stamp-patrol .judge-cell { text-align: center; }
+.is-stamp-patrol .judge-cell .chk { margin-right: 12px; }
+.is-stamp-patrol .foot-lbl-wide { text-align: center; white-space: nowrap; }
+.is-stamp-patrol .sheet-legend {
+  margin-top: 6px;
   font-size: 12px;
 }
 .print-preview-empty {

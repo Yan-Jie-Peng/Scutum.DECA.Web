@@ -1,381 +1,557 @@
 <template>
   <div v-dialogDrag>
-    <div class="container">
-      <SearchToolbar :title="$t('UI.工具现存量')" v-model:quickValue="searchData.QuickKeyword" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @quick-blur="handleQuickBlurSearch" @quick-apply="refreshSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
-        <template #filters>
-          <div class="t-search-out1">
-            <el-select v-model="searchData.AreaId" :placeholder="$t('UI.区域')" clearable filterable @change="changeArea">
-              <el-option v-for="item in AreaList" :key="item.AreaId" :label="item.AreaName" :value="item.AreaId" />
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <el-select v-model="searchData.StorageZoneId" :placeholder="$t('UI.存储区')" clearable filterable @change="changeSStorageZone">
-              <el-option v-for="item in filteredStorageZoneList" :key="item.StorageZoneId" :label="item.StorageZoneName" :value="item.StorageZoneId" />
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <el-select v-model="searchData.StorageUnitId" :placeholder="$t('UI.存储单元')" clearable filterable @change="changeSStorageUnit">
-              <el-option v-for="item in SStorageUnitList" :key="item.StorageUnitId" :label="item.StorageUnitName" :value="item.StorageUnitId" />
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <el-select v-model="searchData.StorageCellId" :placeholder="$t('UI.存储单元格')" clearable filterable>
-              <el-option v-for="item in SStorageCellList" :key="item.StorageCellId" :label="item.StorageCellName" :value="item.StorageCellId" />
-            </el-select>
-          </div>
-          <div class="t-search-out1">
-            <tooling-select v-model="searchData.ToolingId" :filters="filters"></tooling-select>
-          </div>
+    <div class="container stock-board">
+      <SearchToolbar :title="$t('UI.工具现存量')" :show-quick="false" :show-query="false" @refresh="refreshAll">
+        <template #actions>
+          <el-input
+            v-model="searchCode"
+            clearable
+            class="tool-search-input"
+            :placeholder="$t('UI.请输入工具编码')"
+            @keyup.enter="searchTool"
+          />
+          <el-button class="add-action-btn" @click="searchTool">{{ $t('UI.搜索') }}</el-button>
         </template>
       </SearchToolbar>
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-          <el-table-column
-            v-for="col in columns"
-            :key="col.ColumnCode"
-            :prop="col.ColumnCode"
-            :label="col.ColumnDisplayName"
-            :min-width="widthToMinPx(col.ColumnWidth)"
-            :align="alignToEl(col.AlignMode)"
-            header-align="center"
-            :fixed="freezeToEl(col.FreezeMode) || undefined"
-          >
-            <template #default="{ row }">
-              <span>{{ formatCell(row[col.ColumnCode], col) }}</span>
-            </template>
-          </el-table-column>
-        </el-table>
-      </div>
 
-      <div class="pagination">
-        <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
+      <el-tabs v-model="activeAreaId" class="area-tabs" v-loading="loadingArea" @tab-change="onAreaChange">
+        <el-tab-pane
+          v-for="item in AreaList"
+          :key="item.AreaId"
+          :label="item.AreaName"
+          :name="String(item.AreaId)"
+        />
+      </el-tabs>
+
+      <div v-if="!AreaList.length && !loadingArea" class="empty-tip">{{ $t('UI.暂无数据') }}</div>
+
+      <div v-else class="board-body" v-loading="loadingUnits || loadingGrid">
+        <aside class="unit-panel">
+          <div v-if="!unitList.length && !loadingUnits" class="empty-tip sm">{{ $t('UI.暂无数据') }}</div>
+          <ul v-else class="unit-list">
+            <li
+              v-for="item in unitList"
+              :key="item.StorageUnitId"
+              :class="{ active: item.StorageUnitId === activeUnitId }"
+              @click="selectUnit(item.StorageUnitId)"
+            >
+              <div class="unit-zone" :title="item.StorageZoneName">{{ item.StorageZoneName }}</div>
+              <div class="unit-name" :title="item.StorageUnitName">{{ item.StorageUnitName }}</div>
+            </li>
+          </ul>
+        </aside>
+
+        <section class="grid-panel" ref="gridPanel">
+          <div
+            v-if="activeUnit && rowCount && colCount"
+            class="rack-grid"
+            :style="gridStyle"
+          >
+            <div
+              v-for="cell in displayCells"
+              :key="cell.key"
+              :data-cell-id="cell.StorageCellId || ''"
+              class="rack-cell"
+              :class="{
+                'is-empty': cell.empty,
+                'is-hit': cell.StorageCellId && hitCellIds.includes(cell.StorageCellId),
+              }"
+              :style="cellStyle(cell)"
+            >
+              <div class="cell-name" v-if="cell.StorageCellName">{{ cell.StorageCellName }}</div>
+              <div class="cell-tools">
+                <div
+                  v-for="(tool, idx) in cell.tools"
+                  :key="tool.ToolingCurrentStockId || (tool.ToolingCode + '-' + idx)"
+                  class="tool-code"
+                  :class="{ 'tool-hit': hitToolCode && tool.ToolingCode === hitToolCode }"
+                >{{ tool.ToolingCode }}</div>
+              </div>
+            </div>
+          </div>
+          <div v-else-if="!loadingGrid" class="empty-tip">{{ $t('UI.暂无数据') }}</div>
+        </section>
       </div>
     </div>
-    <UiColumnSettingDialog
-      ref="colSetting"
-      :ui-table-code="UI_TABLE_CODE"
-      :default-columns="DEFAULT_COLUMNS"
-      :has-db-config="hasDbConfig"
-      @saved="onColumnSettingSaved"
-    />
   </div>
 </template>
 
 <script>
-import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
-import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/toolingCurrentStock'
-import {
-  mergeColumns,
-  sortForTable,
-  resolveDefaultColumns,
-  alignToEl,
-  freezeToEl,
-  widthToMinPx,
-  formatCellValue,
-} from '@/utils/uiColumn'
-import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
-
 export default {
   name: 'ToolingCurrentStock',
-  components: { UiColumnSettingDialog },
   data() {
     return {
-      UI_TABLE_CODE,
-      DEFAULT_COLUMNS,
-      allColumns: [],
-      columns: [],
-      hasDbConfig: false,
       suffix: 'TLM.ToolingCurrentStock.',
-      activeName: 'first',
-      canEdit: false,
-      loading: false,
-      edit_loading: false,
-      dialogName: this.$t('UI.现存量'),
-      importVisible: false,
-      searchData: {
-        QuickKeyword: '',
-        AreaId: '',
-        StorageZoneId: '',
-        StorageUnitId: '',
-        StorageCellId: '',
-        ToolingId: '',
-        PageIndex: 1,
-        PageSize: 20,
-      },
-      DetailItems: [],
-      tableData: [],
-      ruleForm: {},
-      editVisible: false,
-      TotalCount: 0,
-      formData: {},
-      dialogMOVisible: false,
-      moLoading: false,
-      ToolingList: [],
-      filters: [],
+      loadingArea: false,
+      loadingUnits: false,
+      loadingGrid: false,
       AreaList: [],
       StorageZoneList: [],
-      SStorageUnitList: [],
-      SStorageCellList: [],
-    }
+      activeAreaId: '',
+      unitList: [],
+      activeUnitId: null,
+      activeUnit: null,
+      stockByCellId: {},
+      displayCells: [],
+      searchCode: '',
+      hitCellIds: [],
+      hitToolCode: '',
+      pendingScrollCellId: null,
+    };
   },
-  created() { },
   computed: {
-    filteredStorageZoneList() {
-      if (!this.searchData.AreaId) return this.StorageZoneList
-      return this.StorageZoneList.filter((z) => z.AreaId == this.searchData.AreaId)
+    rowCount() {
+      return this.activeUnit ? (this.activeUnit.StorageRowCount || 0) : 0;
+    },
+    colCount() {
+      return this.activeUnit ? (this.activeUnit.StorageColCount || 0) : 0;
+    },
+    gridStyle() {
+      return {
+        gridTemplateColumns: `repeat(${this.colCount}, minmax(150px, 1fr))`,
+        gridTemplateRows: `repeat(${this.rowCount}, minmax(100px, auto))`,
+      };
     },
   },
-  watch: {
-  },
-  async mounted() {
-    await this.loadColumns()
-    this.getAreaList()
-    this.getData()
-    this.getToolingList()
-    this.getStorageZoneList()
+  mounted() {
+    this.initPage();
   },
   methods: {
-    alignToEl,
-    freezeToEl,
-    widthToMinPx,
-    formatCell(val, col) {
-      return formatCellValue(val, col, this.$moment)
+    cellStyle(cell) {
+      return {
+        gridRow: `${cell.top + 1} / ${cell.bottom + 2}`,
+        gridColumn: `${cell.left + 1} / ${cell.right + 2}`,
+      };
     },
-    applyColumnConfig(dbCols) {
-      const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
-      this.allColumns = mergeColumns(defaults, dbCols || [])
-      this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false))
+    refreshAll() {
+      this.initPage(true);
     },
-    async loadColumns() {
-      this.applyColumnConfig([])
-      this.hasDbConfig = false
-      try {
-        const res = await getUiTableColumns(UI_TABLE_CODE)
-        if (res && res.status === 200) {
-          const { columns, canReset } = parseUiSettingResponse(res, UI_TABLE_CODE)
-          this.hasDbConfig = canReset
-          this.applyColumnConfig(columns)
+    initPage(keepArea) {
+      this.loadingArea = true;
+      Promise.all([
+        this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({
+          sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+          filterConditions: [
+            { FieldName: 'SiteId', FieldValues: [this.$store.state.defaultSiteId], Operator: 'Equals' },
+          ],
+        })),
+        this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({
+          sortConditions: [{ FieldName: 'StorageZoneCode', Operator: 'ASC' }],
+        })),
+      ]).then(([areaRes, zoneRes]) => {
+        this.loadingArea = false;
+        if (areaRes.status !== 200) {
+          this.$message.error(this.resMessage(areaRes));
+          return;
         }
-      } catch (_e) { /* keep defaults */ }
-    },
-    openColumnSetting() {
-      this.$refs.colSetting && this.$refs.colSetting.open(this.allColumns)
-    },
-    async onColumnSettingSaved(payload) {
-      if (payload && payload.useDefault) {
-        this.hasDbConfig = false
-        this.applyColumnConfig([])
-        return
-      }
-      await this.loadColumns()
-    },
-    getAreaList() {
-      this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({})).then((res) => {
-        if (res.status === 200) {
-          this.AreaList = (res.data && res.data.Collection) || []
-        } else {
-          this.$message.error(this.resMessage(res))
+        if (zoneRes.status !== 200) {
+          this.$message.error(this.resMessage(zoneRes));
+          return;
         }
-      })
+        this.AreaList = (areaRes.data && areaRes.data.Collection) || [];
+        this.StorageZoneList = (zoneRes.data && zoneRes.data.Collection) || [];
+        if (!this.AreaList.length) {
+          this.activeAreaId = '';
+          this.unitList = [];
+          this.clearGrid();
+          return;
+        }
+        const exists = this.AreaList.some(a => String(a.AreaId) === this.activeAreaId);
+        if (!keepArea || !this.activeAreaId || !exists) {
+          this.activeAreaId = String(this.AreaList[0].AreaId);
+        }
+        this.loadUnitsForArea();
+      }).catch(() => {
+        this.loadingArea = false;
+      });
     },
-    changeArea() {
-      this.searchData.StorageZoneId = ''
-      this.searchData.StorageUnitId = ''
-      this.searchData.StorageCellId = ''
-      this.SStorageUnitList = []
-      this.SStorageCellList = []
+    onAreaChange() {
+      this.clearSearchHit();
+      this.loadUnitsForArea();
     },
-    changeSStorageZone() {
-      this.searchData.StorageUnitId = ''
-      this.searchData.StorageCellId = ''
-      this.SStorageCellList = []
-      if (this.searchData.StorageZoneId) {
-        this.getStorageUnitList(this.searchData.StorageZoneId).then(res => {
-          this.SStorageUnitList = res
-        })
-      } else {
-        this.SStorageUnitList = []
-      }
-    },
-    changeSStorageUnit() {
-      this.searchData.StorageCellId = ''
-      this.SStorageCellList = []
-      let arr = this.SStorageUnitList.filter(a => { return a.StorageUnitId == this.searchData.StorageUnitId })
-      if (arr.length > 0) {
-        this.SStorageCellList = arr[0].StorageCell
-      }
+    zonesForActiveArea() {
+      const areaId = this.activeAreaId ? parseInt(this.activeAreaId, 10) : 0;
+      return this.StorageZoneList.filter(z => z.HasStorageUnit && z.AreaId == areaId);
     },
     getStorageUnitList(StorageZoneId) {
-      var doc = this;
-      var url = '/api/FactoryModel/GetStorageUnitList';
-      var sortFilter = {};
-      var filters = [];
-      filters.push({ FieldName: 'StorageZoneId', FieldValues: [StorageZoneId], Operator: 'Equals' })
-      sortFilter.filterConditions = filters;
-      return new Promise((resolve, reject) => {
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            var result = res.data.Collection;
-            resolve(result)
-          } else {
-            doc.$message.error(doc.resMessage(res));
-            reject()
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'StorageUnitName', Operator: 'ASC' }],
+        filterConditions: [
+          { FieldName: 'StorageZoneId', FieldValues: [StorageZoneId], Operator: 'Equals' },
+        ],
+      };
+      return this.$http.post('/api/FactoryModel/GetStorageUnitList', JSON.stringify(sortFilter)).then(res => {
+        if (res.status === 200) {
+          return res.data.Collection || [];
+        }
+        this.$message.error(this.resMessage(res));
+        return [];
+      });
+    },
+    loadUnitsForArea() {
+      const zones = this.zonesForActiveArea();
+      this.unitList = [];
+      this.clearGrid();
+      if (!zones.length) {
+        this.activeUnitId = null;
+        return;
+      }
+      this.loadingUnits = true;
+      Promise.all(zones.map(z =>
+        this.getStorageUnitList(z.StorageZoneId).then(units =>
+          units.map(u => ({
+            StorageUnitId: u.StorageUnitId,
+            StorageUnitName: u.StorageUnitName,
+            StorageZoneId: z.StorageZoneId,
+            StorageZoneName: z.StorageZoneName,
+            StorageZoneCode: z.StorageZoneCode,
+          }))
+        )
+      )).then(groups => {
+        this.loadingUnits = false;
+        this.unitList = groups.flat();
+        if (!this.unitList.length) {
+          this.activeUnitId = null;
+          return;
+        }
+        const keep = this.unitList.some(u => u.StorageUnitId === this.activeUnitId);
+        const nextId = keep ? this.activeUnitId : this.unitList[0].StorageUnitId;
+        this.selectUnit(nextId);
+      }).catch(() => {
+        this.loadingUnits = false;
+      });
+    },
+    clearGrid() {
+      this.activeUnit = null;
+      this.stockByCellId = {};
+      this.displayCells = [];
+    },
+    clearSearchHit() {
+      this.hitCellIds = [];
+      this.hitToolCode = '';
+      this.pendingScrollCellId = null;
+    },
+    selectUnit(unitId) {
+      if (!unitId) {
+        this.activeUnitId = null;
+        this.clearGrid();
+        return;
+      }
+      this.activeUnitId = unitId;
+      this.loadUnitGrid(unitId);
+    },
+    getStockByUnit(StorageUnitId) {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'StorageUnitId', FieldValues: [StorageUnitId], Operator: 'Equals' },
+        ],
+      };
+      return this.$http.post('/api/ToolingMgmt/GetToolingCurrentStock', JSON.stringify(sortFilter)).then(res => {
+        if (res.status === 200) {
+          return res.data.Collection || [];
+        }
+        this.$message.error(this.resMessage(res));
+        return [];
+      });
+    },
+    getStockByArea(AreaId) {
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'AreaId', FieldValues: [AreaId], Operator: 'Equals' },
+        ],
+      };
+      return this.$http.post('/api/ToolingMgmt/GetToolingCurrentStock', JSON.stringify(sortFilter)).then(res => {
+        if (res.status === 200) {
+          return res.data.Collection || [];
+        }
+        this.$message.error(this.resMessage(res));
+        return [];
+      });
+    },
+    mapStockByCell(stocks) {
+      const map = {};
+      (stocks || []).forEach(s => {
+        if (!s.StorageCellId || !(s.Qty > 0)) return;
+        if (!map[s.StorageCellId]) map[s.StorageCellId] = [];
+        map[s.StorageCellId].push(s);
+      });
+      return map;
+    },
+    buildDisplayCells(unit, stockByCellId) {
+      const rowCount = unit.StorageRowCount || 0;
+      const colCount = unit.StorageColCount || 0;
+      const cells = unit.StorageCell || [];
+      const occupied = new Set();
+      const display = [];
+
+      cells.forEach(c => {
+        for (let r = c.StorageTopIndex; r <= c.StorageBottomIndex; r++) {
+          for (let col = c.StorageLeftIndex; col <= c.StorageRightIndex; col++) {
+            occupied.add(r + '-' + col);
+          }
+        }
+        display.push({
+          key: 'c-' + c.StorageCellId,
+          StorageCellId: c.StorageCellId,
+          StorageCellName: c.StorageCellName,
+          top: c.StorageTopIndex,
+          left: c.StorageLeftIndex,
+          bottom: c.StorageBottomIndex,
+          right: c.StorageRightIndex,
+          tools: stockByCellId[c.StorageCellId] || [],
+          empty: false,
+        });
+      });
+
+      for (let r = 0; r < rowCount; r++) {
+        for (let c = 0; c < colCount; c++) {
+          if (!occupied.has(r + '-' + c)) {
+            display.push({
+              key: 'e-' + r + '-' + c,
+              StorageCellId: null,
+              StorageCellName: '',
+              top: r,
+              left: c,
+              bottom: r,
+              right: c,
+              tools: [],
+              empty: true,
+            });
+          }
+        }
+      }
+      return display;
+    },
+    loadUnitGrid(unitId) {
+      this.loadingGrid = true;
+      Promise.all([
+        this.$http.get('/api/FactoryModel/GetStorageUnitById?id=' + unitId),
+        this.getStockByUnit(unitId),
+      ]).then(([unitRes, stocks]) => {
+        this.loadingGrid = false;
+        if (unitRes.status !== 200) {
+          this.$message.error(this.resMessage(unitRes));
+          this.clearGrid();
+          return;
+        }
+        this.activeUnit = unitRes.data;
+        this.stockByCellId = this.mapStockByCell(stocks);
+        this.displayCells = this.buildDisplayCells(this.activeUnit, this.stockByCellId);
+        this.$nextTick(() => {
+          if (this.pendingScrollCellId) {
+            this.scrollToCell(this.pendingScrollCellId);
+            this.pendingScrollCellId = null;
           }
         });
-      })
-    },
-    getStorageZoneList() {
-      var doc = this;
-      var url = '/api/FactoryModel/GetStorageZoneList';
-      var sortFilter = {};
-      var filters = [];
-      sortFilter.filterConditions = filters;
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          var result = res.data.Collection;
-          doc.StorageZoneList = result
-        } else {
-          doc.$message.error(doc.resMessage(res));
-        }
+      }).catch(() => {
+        this.loadingGrid = false;
       });
     },
-    getToolingList() {
-      var doc = this;
-      var url = '/api/ToolingMgmt/GetToolingList';
-      var sortFilter = {};
-      var filters = [];
-      sortFilter.filterConditions = filters;
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          var result = res.data.Collection;
-          doc.ToolingList = result
-        } else {
-          doc.$message.error(doc.resMessage(res));
-        }
-      });
-    },
-    changeDate() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    refreshSearch() {
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    handleFilterApply() {
-      this.searchData.QuickKeyword = '';
-      this.refreshSearch();
-    },
-    handleQuickBlurSearch() {
-      this.searchData.AreaId = '';
-      this.searchData.StorageZoneId = '';
-      this.searchData.StorageUnitId = '';
-      this.searchData.StorageCellId = '';
-      this.searchData.ToolingId = '';
-      this.SStorageUnitList = [];
-      this.SStorageCellList = [];
-      this.refreshSearch();
-    },
-    resetSearch() {
-      this.searchData.AreaId = '';
-      this.searchData.StorageZoneId = '';
-      this.searchData.StorageUnitId = '';
-      this.searchData.StorageCellId = '';
-      this.searchData.ToolingId = '';
-      this.SStorageUnitList = [];
-      this.SStorageCellList = [];
-      this.refreshSearch();
-    },
-    handleSizeChange(val) {
-      this.searchData.PageSize = val
-      this.searchData.PageIndex = 1
-      this.getData()
-    },
-    handleCurrentChange(val) {
-      this.searchData.PageIndex = val
-      this.getData()
-    },
-    getData() {
-      var sortFilter = {
-        sortConditions: [{ FieldName: 'ToolingCurrentStockId', Operator: 'ASC' }],
-        pageCondition: {
-          PageIndex: this.searchData.PageIndex,
-          PageSize: this.searchData.PageSize
-        }
-      };
-      var filters = [];
-      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== '') {
-      } else {
-        if (this.searchData.AreaId && this.searchData.AreaId != '') {
-          filters.push({
-            FieldName: 'AreaId',
-            FieldValues: [this.searchData.AreaId],
-            Operator: 'Equals'
-          });
-        }
-        if (
-          this.searchData.StorageZoneId &&
-          this.searchData.StorageZoneId != ''
-        ) {
-          filters.push({
-            FieldName: 'StorageZoneId',
-            FieldValues: [this.searchData.StorageZoneId],
-            Operator: 'Equals'
-          });
-        }
-        if (
-          this.searchData.StorageUnitId &&
-          this.searchData.StorageUnitId != ''
-        ) {
-          filters.push({
-            FieldName: 'StorageUnitId',
-            FieldValues: [this.searchData.StorageUnitId],
-            Operator: 'Equals'
-          });
-        }
-        if (
-          this.searchData.StorageCellId &&
-          this.searchData.StorageCellId != ''
-        ) {
-          filters.push({
-            FieldName: 'StorageCellId',
-            FieldValues: [this.searchData.StorageCellId],
-            Operator: 'Equals'
-          });
-        }
-        if (
-          this.searchData.ToolingId &&
-          this.searchData.ToolingId != ''
-        ) {
-          filters.push({
-            FieldName: 'ToolingId',
-            FieldValues: [this.searchData.ToolingId],
-            Operator: 'Equals'
-          });
-        }
-        sortFilter.filterConditions = filters;
-        this.loading = true;
-        this.$http
-          .post('/api/ToolingMgmt/GetToolingCurrentStock', JSON.stringify(sortFilter))
-          .then(res => {
-            this.loading = false;
-            if (res.status == 200) {
-              let result = res.data;
-              this.TotalCount = result.TotalCount;
-              this.tableData = result.Collection;
-            } else {
-              let str = this.resMessage(res);
-              this.$message.error(str);
-            }
-          })
-          .catch(e => {
-            this.loading = false;
-          });
+    scrollToCell(cellId) {
+      if (!cellId) return;
+      const panel = this.$refs.gridPanel;
+      if (!panel) return;
+      const el = panel.querySelector('[data-cell-id="' + cellId + '"]');
+      if (el && typeof el.scrollIntoView === 'function') {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
       }
     },
+    searchTool() {
+      const code = (this.searchCode || '').trim();
+      if (!code) {
+        this.$message.warning(this.$t('UI.请输入工具编码'));
+        return;
+      }
+      if (!this.activeAreaId) {
+        this.$message.warning(this.$t('UI.暂无数据'));
+        return;
+      }
+      const areaId = parseInt(this.activeAreaId, 10);
+      this.loadingGrid = true;
+      this.getStockByArea(areaId).then(stocks => {
+        this.loadingGrid = false;
+        const hits = (stocks || []).filter(s =>
+          s.Qty > 0 && String(s.ToolingCode || '').trim() === code
+        );
+        if (!hits.length) {
+          this.clearSearchHit();
+          this.$message.warning(this.$t('UI.未找到该工具'));
+          return;
+        }
+        const cellIds = [...new Set(hits.map(h => h.StorageCellId).filter(Boolean))];
+        this.hitCellIds = cellIds;
+        this.hitToolCode = code;
+
+        const first = hits[0];
+        const targetUnitId = first.StorageUnitId;
+        const targetCellId = first.StorageCellId;
+
+        if (targetUnitId === this.activeUnitId) {
+          this.$nextTick(() => this.scrollToCell(targetCellId));
+          return;
+        }
+
+        const exists = this.unitList.some(u => u.StorageUnitId === targetUnitId);
+        if (!exists) {
+          this.$message.warning(this.$t('UI.未找到该工具'));
+          return;
+        }
+        this.pendingScrollCellId = targetCellId;
+        this.selectUnit(targetUnitId);
+      }).catch(() => {
+        this.loadingGrid = false;
+      });
+    },
   },
-}
+};
 </script>
 
 <style scoped>
+.stock-board {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.stock-board > :deep(.search-toolbar) {
+  flex-shrink: 0;
+}
+.tool-search-input {
+  width: 220px;
+  margin-right: 8px;
+}
+.area-tabs {
+  flex-shrink: 0;
+}
+.board-body {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  box-sizing: border-box;
+}
+.unit-panel {
+  width: 240px;
+  flex-shrink: 0;
+  overflow: auto;
+  background: #fff;
+  box-sizing: border-box;
+  padding: 0;
+}
+.unit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.unit-list li {
+  padding: 8px 10px;
+  cursor: pointer;
+  border-radius: 2px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.unit-list li:hover {
+  background: #f5f7fa;
+}
+.unit-list li.active {
+  background: var(--color-theme2, #409eff);
+  color: #fff;
+}
+.unit-list li.active .unit-name {
+  color: rgba(255, 255, 255, 0.85);
+}
+.unit-zone {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unit-name {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.grid-panel {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 0;
+  background: #fff;
+  box-sizing: border-box;
+}
+.rack-grid {
+  display: grid;
+  gap: 10px;
+  width: max-content;
+  min-width: 100%;
+}
+.rack-cell {
+  box-sizing: border-box;
+  border: 1px solid #c0c4cc;
+  border-radius: 4px;
+  background: #fff;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100px;
+  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
+}
+.rack-cell.is-empty {
+  background: #fafafa;
+  border-style: dashed;
+}
+.rack-cell.is-hit {
+  border-color: #dc3040;
+  background: #fff5f5;
+  box-shadow: 0 0 0 2px rgba(220, 48, 64, 0.25);
+}
+.cell-name {
+  font-size: 12px;
+  color: #909399;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.cell-tools {
+  flex: 1;
+  min-height: 0;
+  /* 完整显示 3 行工具编码 */
+  max-height: 54px;
+  overflow-y: auto;
+  line-height: 18px;
+}
+.tool-code {
+  font-size: 13px;
+  line-height: 18px;
+  height: 18px;
+  color: #303133;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool-code.tool-hit {
+  color: #dc3040;
+  font-weight: 600;
+}
+.empty-tip {
+  flex: 1;
+  font-size: 14px;
+  color: #909399;
+  text-align: center;
+  padding: 40px 12px;
+}
+.empty-tip.sm {
+  padding: 24px 12px;
+  font-size: 13px;
+}
 </style>
