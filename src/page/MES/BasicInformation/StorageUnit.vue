@@ -35,7 +35,7 @@
                 <el-row :gutter="16">
                   <el-col :span="8">
                     <el-form-item :label="$t('UI.名称')" prop="StorageUnitName">
-                      <el-input v-model="formData.StorageUnitName" autocomplete="off" clearable :disabled="DisabledBtn(suffix+'Edit')"></el-input>
+                      <el-input v-model="formData.StorageUnitName" autocomplete="off" clearable :disabled="DisabledBtn(suffix+'Edit')" @change="onUnitNameChange"></el-input>
                     </el-form-item>
                   </el-col>
                   <el-col :span="8">
@@ -86,15 +86,9 @@
               </div>
               <div class="row-col-out">
                 <div v-if="StorageRowCount && StorageColCount" class="row-col-container" :style="{width:104*(StorageColCount+1)+'px'}">
-                  <div class="row-item">
-                    <div class="col-item" style="border: none;"></div>
-                    <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="'col-'+indexCol">
-                      <div class="cell-item header-label header0">{{ getColLabel(indexCol) }}</div>
-                    </div>
-                  </div>
                   <div class="row-item" v-for="(itemRow,indexRow) in StorageRowCount" :key="indexRow">
                     <div class="col-item">
-                      <div class="cell-item header-label header1">{{ indexRow + 1 }}</div>
+                      <div class="cell-item header-label header1">{{ getRowLabel(indexRow) }}</div>
                     </div>
                     <template v-if="!isHeBing">
                       <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol">
@@ -113,6 +107,12 @@
                       <div class="col-item col-item1" v-for="(itemCol,indexCol) in StorageColCount" :key="indexRow+'-'+indexCol" :checked="getIsChecked(indexCol,indexRow)" @click="clickBlock(indexCol,indexRow)">
                       </div>
                     </template>
+                  </div>
+                  <div class="row-item">
+                    <div class="col-item" style="border: none;"></div>
+                    <div class="col-item" v-for="(itemCol,indexCol) in StorageColCount" :key="'col-'+indexCol">
+                      <div class="cell-item header-label header0">{{ getColLabel(indexCol) }}</div>
+                    </div>
                   </div>
                   <template v-if="!isHeBing">
                     <div v-for="(item,index) in MergeCell" :key="'-'+index" class="choosed-block active-btn" :style="getChoosedCardPosition(item)">
@@ -140,6 +140,11 @@
               class="resetBtn"
               @click="resetCellData"
             >{{ $t('UI.重置') }}</el-button>
+            <el-button
+              v-if="!DisabledBtn(suffix+'Edit')"
+              class="resetBtn"
+              @click="clearCellData"
+            >{{ $t('UI.清空') }}</el-button>
             <el-button
               v-if="!DisabledBtn(suffix+'Delete')"
               class="delBtn"
@@ -231,7 +236,64 @@ export default {
   },
   methods: {
     getColLabel(indexCol) {
-      return this.convertToExcelColumn(indexCol + 1);
+      return indexCol + 1;
+    },
+    getRowLabel(indexRow) {
+      return this.StorageRowCount - indexRow;
+    },
+    getUnitNamePrefix() {
+      return (this.formData.StorageUnitName || '').trim();
+    },
+    buildCellName(indexRow, indexCol) {
+      const coord = this.getRowLabel(indexRow) + '-' + this.getColLabel(indexCol);
+      const prefix = this.getUnitNamePrefix();
+      return prefix ? prefix + '-' + coord : coord;
+    },
+    buildMergeCellName(item) {
+      // 合并区域左下角：内部 maxY 为底边
+      const coord = this.getRowLabel(item.maxY) + '-' + this.getColLabel(item.minX);
+      const prefix = this.getUnitNamePrefix();
+      return prefix ? prefix + '-' + coord : coord;
+    },
+    isCellCoveredByMerge(indexRow, indexCol) {
+      return this.MergeCell.some(a =>
+        a.minX <= indexCol && a.minY <= indexRow && a.maxX >= indexCol && a.maxY >= indexRow
+      );
+    },
+    fillDefaultNames({ onlyEmpty = false, forceAll = false } = {}) {
+      if (!this.StorageRowCount || !this.StorageColCount) {
+        return;
+      }
+      const cellNames = { ...this.StorageCellNames };
+      for (let i = 0; i < this.StorageRowCount; i++) {
+        for (let j = 0; j < this.StorageColCount; j++) {
+          if (this.isCellCoveredByMerge(i, j)) {
+            continue;
+          }
+          const key = i + '-' + j;
+          if (forceAll || !onlyEmpty || !this.isNameFilled(cellNames[key])) {
+            cellNames[key] = this.buildCellName(i, j);
+          }
+        }
+      }
+      this.StorageCellNames = cellNames;
+
+      if (this.MergeCell.length > 0) {
+        const mergeNames = forceAll ? {} : { ...this.MergeCellNames };
+        this.MergeCell.forEach(item => {
+          const key = item.minY + '-' + item.minX + '-' + item.maxY + '-' + item.maxX;
+          if (forceAll || !onlyEmpty || !this.isNameFilled(mergeNames[key])) {
+            mergeNames[key] = this.buildMergeCellName(item);
+          }
+        });
+        this.MergeCellNames = mergeNames;
+      }
+    },
+    onUnitNameChange() {
+      if (!this.getUnitNamePrefix() || !this.StorageRowCount || !this.StorageColCount) {
+        return;
+      }
+      this.fillDefaultNames({ forceAll: true });
     },
     mapCellsToGrid(cells) {
       const merge = [];
@@ -410,9 +472,10 @@ export default {
     getChoosedCardPosition(item) {
       let maxX = item.maxX;
       let maxY = item.maxY;
+      // 列标已移至底部，top 不再为表头预留一行
       return {
         left: (item.minX + 1) * 100 + 4 * (item.minX + 1) + 12 + 'px',
-        top: (item.minY + 1) * 40 + 4 * (item.minY + 1) + 12 + 'px',
+        top: item.minY * 40 + 4 * item.minY + 12 + 'px',
         width: (maxX - item.minX) * 4 + (maxX - item.minX + 1) * 100 + 'px',
         height: (maxY - item.minY) * 4 + (maxY - item.minY + 1) * 40 + 'px',
         background: this.isHeBing ? "#b7bfcb" : "#ffffff"
@@ -455,6 +518,15 @@ export default {
       return !!(name && String(name).trim());
     },
     resetCellData() {
+      this.MergeCellNames = {};
+      this.MergeCell = [];
+      this.isHeBing = false;
+      this.currentClickBlock = [];
+      this.currentClickBlockObj = {};
+      this.StorageCellNames = {};
+      this.fillDefaultNames({ forceAll: true });
+    },
+    clearCellData() {
       this.StorageCellNames = {};
       this.MergeCellNames = {};
       this.MergeCell = [];
@@ -519,19 +591,12 @@ export default {
     changeRowCount() {
       this.StorageRowCount = this.formData.StorageRowCount || 0;
       this.syncGridSize();
+      this.fillDefaultNames({ onlyEmpty: true });
     },
     changeColCount() {
       this.StorageColCount = this.formData.StorageColCount || 0;
       this.syncGridSize();
-    },
-    convertToExcelColumn(num) {
-      let result = '';
-      while (num > 0) {
-        let remainder = (num - 1) % 26;
-        result = String.fromCharCode(remainder + 65) + result;
-        num = Math.floor((num - 1) / 26);
-      }
-      return result;
+      this.fillDefaultNames({ onlyEmpty: true });
     },
     getById(id) {
       this.resetGridState();
