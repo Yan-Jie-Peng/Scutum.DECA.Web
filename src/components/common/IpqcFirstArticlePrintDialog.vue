@@ -805,7 +805,9 @@ export default {
               LslValue: d.LslValue != null ? d.LslValue : item.LslValue,
               UslValue: d.UslValue != null ? d.UslValue : item.UslValue,
               ValueDefault: d.ValueDefault != null ? d.ValueDefault : item.ValueDefault,
-              Gauge: d.Gauge || item.Gauge || item.ToolCode || item.MeasureTool || '',
+              MeasurementDevice: (d.MeasurementDevice != null && d.MeasurementDevice !== '')
+                ? d.MeasurementDevice
+                : (item.MeasurementDevice || item.Gauge || ''),
               Memo: d.Memo || '',
             }
           })
@@ -882,7 +884,7 @@ export default {
         const list = byName[col] || []
         const first = list[0] || {}
         meta[col] = {
-          gauge: first.Gauge != null && first.Gauge !== '' ? String(first.Gauge) : '',
+          gauge: first.MeasurementDevice != null && first.MeasurementDevice !== '' ? String(first.MeasurementDevice) : '',
           nominal: first.NominalValue != null && first.NominalValue !== '' ? String(first.NominalValue) : '',
           tolerance: this.formatTolerance(first),
         }
