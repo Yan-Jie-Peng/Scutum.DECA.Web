@@ -132,6 +132,11 @@ const routes = [
         component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/Report/ProductionDailyReport.vue'),
         meta: { title: 'UI.生产日报' },
       },
+      {
+        path: '/ProductionOutputStats',
+        component: () => import(/* webpackChunkName: "ManufacturingExecution" */ '../page/MES/ManufacturingExecution/Report/ProductionOutputStats.vue'),
+        meta: { title: 'UI.产量统计' },
+      },
 
     ],
   },

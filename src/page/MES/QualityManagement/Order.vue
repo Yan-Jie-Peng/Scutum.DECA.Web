@@ -456,7 +456,18 @@
               <el-form-item :label="$t('UI.订单号')"><el-input :model-value="formData.MfgOrderNo || formData.ErpMfgOrderNo" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.产品')"><el-input :model-value="productDisplay" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.检验类型')"><el-input :model-value="editInspTypeDisplay" disabled></el-input></el-form-item>
-              <el-form-item :label="$t('UI.SIP规程')"><el-input :model-value="editSipDisplay" disabled></el-input></el-form-item>
+              <el-form-item :label="$t('UI.SIP规程')">
+                <div class="sip-field-row">
+                  <el-input :model-value="editSipDisplay" disabled></el-input>
+                  <!-- <el-button
+                    v-if="canEditSipInInspect && !isSipEditMode"
+                    type="primary"
+                    plain
+                    class="sip-edit-btn"
+                    @click="enterSipEditMode"
+                  >{{ $t('UI.编辑') }}</el-button> -->
+                </div>
+              </el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')"><el-input :model-value="formData.MachineNo" disabled></el-input></el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
@@ -507,6 +518,60 @@
           </el-form>
         </div>
         <div v-if="!isFqc" class="edit-right">
+          <template v-if="isSipEditMode">
+            <div class="sip-edit-panel">
+              <div class="sip-edit-title">{{ $t('UI.规程明细') }}</div>
+              <el-table
+                :data="sipEditItems"
+                border
+                stripe
+                height="100%"
+                header-cell-class-name="table-header"
+                v-loading="sipEditLoading"
+              >
+                <el-table-column type="index" :label="$t('UI.序号')" width="60" align="center" />
+                <el-table-column :label="$t('UI.项目')" min-width="120">
+                  <template #default="{ row }">
+                    <el-input v-model="row.InspItemName" :placeholder="$t('UI.输入文本')" />
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.值类型')" width="100" align="center">
+                  <template #default="{ row }">{{ getValueTypeText(row.ValueType) || '-' }}</template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.标准值')" width="110">
+                  <template #default="{ row }">
+                    <el-input v-model="row.NominalValue" :placeholder="$t('UI.输入文本')" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="LSL" width="100">
+                  <template #default="{ row }">
+                    <el-input v-model="row.LslValue" :disabled="!isNumericType(row.ValueType)" :placeholder="$t('UI.输入数字')" />
+                  </template>
+                </el-table-column>
+                <el-table-column label="USL" width="100">
+                  <template #default="{ row }">
+                    <el-input v-model="row.UslValue" :disabled="!isNumericType(row.ValueType)" :placeholder="$t('UI.输入数字')" />
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.单位')" width="90">
+                  <template #default="{ row }">
+                    <el-input v-model="row.UnitSymbol" :placeholder="$t('UI.输入文本')" />
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.测量设备')" min-width="120">
+                  <template #default="{ row }">
+                    <el-input v-model="row.MeasurementDevice" :placeholder="$t('UI.输入文本')" />
+                  </template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.是否必检')" width="90" align="center">
+                  <template #default="{ row }">
+                    <el-switch v-model="row.IsKey" />
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+          </template>
+          <template v-else>
           <div v-for="group in countGroups" :key="'cnt-' + group.rowCount + '-' + group.typeKey" class="count-box">
             <div v-for="section in group.typeBlocks" :key="'cnt-' + group.rowCount + '-' + section.key" class="type-block" :class="'type-' + section.key">
               <div v-for="(chunk, ci) in section.chunks" :key="'cnt-' + group.rowCount + '-' + section.key + '-' + ci" class="type-chunk">
@@ -587,23 +652,29 @@
             </div>
           </div>
           <div v-if="!countGroups.length" class="nodata">{{ $t('UI.暂无数据') }}</div>
+          </template>
         </div>
       </div>
       <template #footer>
         <span class="dialog-footer judge-footer">
-          <template v-if="isJudgeMode">
+          <template v-if="isSipEditMode">
+            <el-button @click="cancelSipEditMode">{{ $t('UI.取消') }}</el-button>
+            <el-button type="warning" :loading="sipEditSaving" @click="saveSipEdit">{{ $t('UI.保存') }}</el-button>
+          </template>
+          <template v-else-if="isJudgeMode">
             <span class="judge-result-label">{{ $t('UI.判定结果') }}</span>
             <el-select v-model="judgeResult" :placeholder="$t('UI.请选择')" class="judge-result-select">
               <el-option v-for="item in InspOrderResultOptions" :key="item.EnumValue" :label="item.DisplayName" :value="Number(item.EnumValue)"></el-option>
             </el-select>
             <el-button type="warning" :loading="judgeLoading" @click="submitJudge">{{ $t('UI.确定') }}</el-button>
+            <el-button class="dialog-footer-cancel" @click="closeEditDialog">{{ $t('UI.取消') }}</el-button>
           </template>
           <template v-else>
             <el-button v-if="canEdit && !isFqc" @click="resetDetails">{{ $t('UI.重置') }}</el-button>
             <el-button v-if="canEdit" type="warning" :loading="edit_loading" @click="saveDetails">{{ $t('UI.保存') }}</el-button>
             <!-- <el-button v-if="canEdit" type="success" @click="onReleaseClick">{{ $t('UI.放行') }}</el-button> -->
+            <el-button class="dialog-footer-cancel" @click="closeEditDialog">{{ $t('UI.取消') }}</el-button>
           </template>
-          <el-button class="dialog-footer-cancel" @click="closeEditDialog">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
     </el-dialog>
@@ -728,6 +799,11 @@ export default {
       createOrderId: null,
       judgeVisible: false,
       isJudgeMode: false,
+      isSipEditMode: false,
+      sipEditLoading: false,
+      sipEditSaving: false,
+      sipEditItems: [],
+      sipEditSnapshot: null,
       judgeLoading: false,
       judgeResult: null,
       judgeOrderId: null,
@@ -803,9 +879,15 @@ export default {
       return this.formData.InventoryCode || ''
     },
     editSipDisplay() {
-      const name = this.formData.SipName || ''
-      const ver = this.formData.SipVersion || this.formData._SipVersion || ''
-      return ver ? `${name} (${ver})` : name
+      return this.formData.SipVersion || this.formData._SipVersion || '-'
+    },
+    /** 首件/巡检 · 检验中：可编辑 SIP 规程 */
+    canEditSipInInspect() {
+      return this.isIpqcWorkOrderMode
+        && this.canEdit
+        && !this.isJudgeMode
+        && Number(this.formData.InspOrderStatus) === 100
+        && !!this.formData.SipId
     },
     tableHeight() {
       // 无底部分页，回收分页条高度
@@ -1934,11 +2016,17 @@ export default {
     closeEditDialog() {
       this.editVisible = false
       this.isJudgeMode = false
+      this.isSipEditMode = false
+      this.sipEditItems = []
+      this.sipEditSnapshot = null
       this.judgeResult = null
       this.judgeOrderId = null
     },
     openEdit(id, canEdit, mode) {
       this.isJudgeMode = mode === 'judge'
+      this.isSipEditMode = false
+      this.sipEditItems = []
+      this.sipEditSnapshot = null
       this.canEdit = !!canEdit && !this.isJudgeMode
       this.dialogName = this.isJudgeMode ? this.$t('UI.判定') : (canEdit ? this.$t('UI.检验') : this.$t('UI.查看'))
       if (!this.isJudgeMode) this.judgeResult = null
@@ -1951,6 +2039,90 @@ export default {
         return
       }
       this.loadIpqcWorkOrderEditById(id, canEdit, mode)
+    },
+    enterSipEditMode() {
+      if (!this.canEditSipInInspect || !this.formData.SipId) return
+      this.sipEditLoading = true
+      this.isSipEditMode = true
+      this.$http.get('/api/QualityMgmt/GetSipById', { id: this.formData.SipId }).then((res) => {
+        this.sipEditLoading = false
+        if (res.status !== 200) {
+          this.isSipEditMode = false
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const sip = res.data || {}
+        const items = JSON.parse(JSON.stringify(sip.SipInspItem || []))
+        this.sipEditItems = items
+        this.sipEditSnapshot = JSON.parse(JSON.stringify(items))
+      }).catch(() => {
+        this.sipEditLoading = false
+        this.isSipEditMode = false
+      })
+    },
+    cancelSipEditMode() {
+      this.isSipEditMode = false
+      this.sipEditItems = []
+      this.sipEditSnapshot = null
+    },
+    buildSipEditPayload() {
+      return {
+        SipId: this.formData.SipId,
+        InspOrderId: this.formData.InspOrderId,
+        SipInspItem: (this.sipEditItems || []).map((row) => ({
+          SipInspItemId: row.SipInspItemId,
+          InspItemName: row.InspItemName,
+          ValueType: row.ValueType,
+          NominalValue: row.NominalValue,
+          LslValue: row.LslValue,
+          UslValue: row.UslValue,
+          UnitSymbol: row.UnitSymbol,
+          MeasurementDevice: row.MeasurementDevice,
+          IsKey: !!row.IsKey,
+        })),
+      }
+    },
+    /**
+     * TODO: 后端规程保存接口待接。
+     * 预期：POST /api/QualityMgmt/UpdateSipInspItems（或等价接口），body = buildSipEditPayload()
+     * 接上后替换本方法内的 Promise.resolve 即可。
+     */
+    saveSipEditApi(payload) {
+      return Promise.resolve({ status: 200, data: payload, _placeholder: true })
+    },
+    saveSipEdit() {
+      if (!this.sipEditItems.length) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      this.sipEditSaving = true
+      const payload = this.buildSipEditPayload()
+      this.saveSipEditApi(payload).then((res) => {
+        this.sipEditSaving = false
+        if (!res || res.status !== 200) {
+          this.$message.error(this.resMessage(res) || this.$t('UI.保存失败'))
+          return
+        }
+        // 占位接口：流程先走通；正式接口接上后可去掉提示文案中的「待接」说明
+        if (res._placeholder) {
+          this.$message.success(this.$t('UI.保存成功') + '（规程接口待接）')
+        } else {
+          this.$message.success(this.$t('UI.保存成功'))
+        }
+        this.isSipEditMode = false
+        this.sipEditItems = []
+        this.sipEditSnapshot = null
+        this.reloadInspectAfterSipSave()
+      }).catch(() => {
+        this.sipEditSaving = false
+      })
+    },
+    /** 规程保存后回到检验矩阵并刷新右侧数据 */
+    reloadInspectAfterSipSave() {
+      const id = this.formData.InspOrderId
+      if (!id) return
+      this.loadingEdit = true
+      this.loadIpqcWorkOrderEditById(id, true)
     },
     loadFqcEditById(id, canEdit, mode) {
       this.$http.get('/api/QualityMgmt/GetFinalInspOrderById', { id }).then((res) => {
@@ -1993,6 +2165,7 @@ export default {
             this.loadingEdit = false
             this.formData = data
             this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+            this.applyPatrolJudgeDefaultFromDetails(data.InspOrderDetail)
             return
           }
           this.$http.get('/api/QualityMgmt/GetSipById', { id: data.SipId }).then((sipRes) => {
@@ -2008,13 +2181,21 @@ export default {
             }
             this.formData = data
             this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+            this.applyPatrolJudgeDefaultFromDetails(data.InspOrderDetail)
           }).catch(() => {
             this.loadingEdit = false
             this.formData = data
             this.snapshotDetails = JSON.parse(JSON.stringify(data.InspOrderDetail || []))
+            this.applyPatrolJudgeDefaultFromDetails(data.InspOrderDetail)
           })
         })
       }).catch(() => { this.loadingEdit = false })
+    },
+    /** 巡检判定：存在不合格明细项时，判定结果默认不合格 */
+    applyPatrolJudgeDefaultFromDetails(details) {
+      if (!this.isJudgeMode || !this.isPatrolMode) return
+      const hasNg = (details || []).some((d) => Number(d.InspResult) === -1)
+      if (hasNg) this.judgeResult = -1
     },
     applyFqcFormData(data) {
       const qty = Number(data.Qty) || 0
@@ -2887,6 +3068,37 @@ export default {
   overflow-x: hidden;
   font-size: 14px;
   color: #606266;
+  display: flex;
+  flex-direction: column;
+}
+.sip-field-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.sip-field-row .el-input {
+  flex: 1;
+  min-width: 0;
+}
+.sip-edit-btn {
+  flex-shrink: 0;
+}
+.sip-edit-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sip-edit-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+  flex-shrink: 0;
+}
+.sip-edit-panel .el-table {
+  flex: 1;
 }
 .count-box {
   border: 1px solid #dcdfe6;

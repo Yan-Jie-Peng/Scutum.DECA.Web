@@ -20,17 +20,17 @@
             :clearable="false"
           />
           <el-select
-            v-model="searchData.WorkCenterId"
+            v-model="searchData.AreaId"
             :placeholder="$t('UI.车间')"
             clearable
             filterable
             style="width: 160px"
           >
             <el-option
-              v-for="item in WorkCenterList"
-              :key="item.WorkCenterId"
-              :value="item.WorkCenterId"
-              :label="item.WorkCenterName"
+              v-for="item in AreaList"
+              :key="item.AreaId"
+              :value="item.AreaId"
+              :label="item.AreaName"
             />
           </el-select>
           <el-button class="search-toolbar-query-btn" type="primary" plain @click="refreshSearch">
@@ -75,10 +75,16 @@
 <script>
 let echarts = require('echarts')
 
-/** 合格率标准线（%） */
-const RATE_STANDARD = 95
-/** 左图点数超过此值时，标签隔点显示，避免重叠 */
+/** 左图点数超过此值时，标签倾斜并隔点显示 */
 const RATE_LABEL_DENSE = 14
+/** 左图一屏最多展示天数，超出出现滚动条 */
+const RATE_WINDOW_DAYS = 30
+/** 仅已审核 */
+const ORDER_STATUS_REVIEW = 200
+/** FQC 未选车间时剔除；单选这些车间时 FQC 显示暂无数据 */
+const FQC_EXCLUDE_AREA_CODES = ['35110100', '35110300']
+/** 不良数柱图单色（对齐 ProductIssueStatistics 主色） */
+const DEFECT_BAR_COLOR = '#409eff'
 
 export default {
   name: 'YieldAnalysis',
@@ -92,15 +98,11 @@ export default {
           this.$moment().add(-5, 'days').format('YYYY-MM-DD'),
           this.$moment().format('YYYY-MM-DD'),
         ],
-        WorkCenterId: null,
+        AreaId: null,
       },
-      WorkCenterList: [
-        { WorkCenterId: 1, WorkCenterName: '装配车间' },
-        { WorkCenterId: 2, WorkCenterName: '测试车间' },
-        { WorkCenterId: 3, WorkCenterName: '包装车间' },
-      ],
+      AreaList: [],
       chartMap: {},
-      _onResize: null,
+      onResizeHandler: null,
     }
   },
   computed: {
@@ -121,22 +123,35 @@ export default {
       if (!this.chartData) return true
       return this.sections.every((sec) => {
         const row = this.chartData[sec.key]
-        return !row || !row.dates || row.dates.length === 0
+        if (!row) return true
+        const hasRate = (row.rates || []).some((v) => v != null)
+        const hasDefect = (row.defects || []).some((v) => Number(v) > 0)
+        return !hasRate && !hasDefect
       })
+    },
+    selectedArea() {
+      const id = this.searchData.AreaId
+      if (id == null || id === '') return null
+      return (this.AreaList || []).find((a) => a.AreaId === id) || null
+    },
+    /** 选中冲压/五金时 FQC 不统计，左右图均暂无数据 */
+    isFqcUnavailableArea() {
+      const area = this.selectedArea
+      return !!(area && FQC_EXCLUDE_AREA_CODES.indexOf(area.AreaCode) >= 0)
     },
   },
   mounted() {
-    this.getData()
-    this._onResize = () => {
+    this.loadAreas().then(() => this.getData())
+    this.onResizeHandler = () => {
       Object.keys(this.chartMap).forEach((k) => {
         const c = this.chartMap[k]
         if (c) c.resize()
       })
     }
-    window.addEventListener('resize', this._onResize)
+    window.addEventListener('resize', this.onResizeHandler)
   },
   beforeUnmount() {
-    window.removeEventListener('resize', this._onResize)
+    window.removeEventListener('resize', this.onResizeHandler)
     this.disposeCharts()
   },
   methods: {
@@ -149,22 +164,223 @@ export default {
     refreshSearch() {
       this.getData()
     },
+    loadAreas() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+        filterConditions: [{ FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' }],
+      }
+      return this.$http
+        .post('/api/FactoryModel/GetAreaList', JSON.stringify(sortFilter))
+        .then((res) => {
+          if (res.status === 200) {
+            this.AreaList = (res.data && res.data.Collection) || []
+          }
+          return this.AreaList
+        })
+        .catch(() => {
+          this.AreaList = []
+          return this.AreaList
+        })
+    },
+    buildDateKeys(start, end) {
+      const keys = []
+      if (!start || !end || !start.isValid() || !end.isValid()) return keys
+      const cur = start.clone()
+      while (cur.isSameOrBefore(end, 'day')) {
+        keys.push(cur.format('YYYY-MM-DD'))
+        cur.add(1, 'day')
+      }
+      return keys
+    },
+    formatAxisDate(dayKey) {
+      return this.$moment(dayKey).format('M/D')
+    },
+    parseList(resData) {
+      if (Array.isArray(resData)) return resData
+      if (!resData) return []
+      return resData.Collection || resData.Items || resData.List || []
+    },
+    buildQueryString(params) {
+      return Object.keys(params)
+        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
+        .join('&')
+    },
+    fetchInspList(apiPath, params) {
+      const qs = this.buildQueryString(params)
+      return this.$http.post(`${apiPath}?${qs}`, '{}').then((res) => {
+        if (res.status !== 200) {
+          throw new Error(this.resMessage(res) || this.$t('UI.加载失败'))
+        }
+        return this.parseList(res.data)
+      })
+    },
+    fetchSectionOrders(apiPath) {
+      const range = this.searchData.DataRangeList || []
+      const params = {
+        startDate: range[0],
+        endDate: range[1],
+        orderStatus: ORDER_STATUS_REVIEW,
+      }
+      if (this.searchData.AreaId) params.areaId = this.searchData.AreaId
+      return this.fetchInspList(apiPath, params)
+    },
+    isFqcExcludedOrder(item) {
+      if (this.searchData.AreaId) return false
+      const excludeIds = (this.AreaList || [])
+        .filter((a) => FQC_EXCLUDE_AREA_CODES.indexOf(a.AreaCode) >= 0)
+        .map((a) => a.AreaId)
+      const areaId = item.AreaId
+      const areaCode = item.AreaCode
+      return (
+        (areaId != null && excludeIds.indexOf(areaId) >= 0) ||
+        (areaCode && FQC_EXCLUDE_AREA_CODES.indexOf(areaCode) >= 0)
+      )
+    },
+    /** 首检/巡检：检验明细里不合格条数（InspResult === -1） */
+    getIpqcNgDetailCount(order) {
+      const details = (order && (order.InspOrderDetail || order.inspOrderDetail)) || []
+      return details.filter((d) => Number(d.InspResult) === -1).length
+    },
+    /** FQC：Qty − QualifiedQty */
+    getFqcDefectQty(order) {
+      const qty = Number(order && order.Qty) || 0
+      const good = Number(order && order.QualifiedQty) || 0
+      return Math.max(0, qty - good)
+    },
+    /** 首件/巡检：按单 InspResult===1 */
+    aggregateIpqcRates(list, dateKeys) {
+      const dayMap = {}
+      dateKeys.forEach((d) => {
+        dayMap[d] = { total: 0, pass: 0 }
+      })
+      ;(list || []).forEach((item) => {
+        if (!item || !item.InspOrderDate) return
+        const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
+        if (!dayMap[day]) return
+        dayMap[day].total += 1
+        if (Number(item.InspResult) === 1) dayMap[day].pass += 1
+      })
+      const dates = []
+      const rates = []
+      let hasAny = false
+      dateKeys.forEach((d) => {
+        dates.push(this.formatAxisDate(d))
+        const row = dayMap[d]
+        if (!row || row.total <= 0) {
+          rates.push(null)
+        } else {
+          hasAny = true
+          rates.push(parseFloat(((row.pass / row.total) * 100).toFixed(2)))
+        }
+      })
+      return { dates: hasAny ? dates : [], rates: hasAny ? rates : [] }
+    },
+    /** FQC：按量 QualifiedQty/Qty；未选车间撇冲压/五金；选中这两车间不展示 */
+    aggregateFqcRates(list, dateKeys) {
+      if (this.isFqcUnavailableArea) {
+        return { dates: [], rates: [] }
+      }
+      const dayMap = {}
+      dateKeys.forEach((d) => {
+        dayMap[d] = { qty: 0, qualified: 0 }
+      })
+      ;(list || []).forEach((item) => {
+        if (!item || !item.InspOrderDate) return
+        if (this.isFqcExcludedOrder(item)) return
+        const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
+        if (!dayMap[day]) return
+        dayMap[day].qty += Number(item.Qty) || 0
+        dayMap[day].qualified += Number(item.QualifiedQty) || 0
+      })
+      const dates = []
+      const rates = []
+      let hasAny = false
+      dateKeys.forEach((d) => {
+        dates.push(this.formatAxisDate(d))
+        const row = dayMap[d]
+        if (!row || row.qty <= 0) {
+          rates.push(null)
+        } else {
+          hasAny = true
+          rates.push(parseFloat(((row.qualified / row.qty) * 100).toFixed(2)))
+        }
+      })
+      return { dates: hasAny ? dates : [], rates: hasAny ? rates : [] }
+    },
+    /** 不良产品数：按日汇总（ipqc=明细不合格条数，fqc=Qty−QualifiedQty） */
+    aggregateDefects(list, dateKeys, options) {
+      const mode = (options && options.mode) || 'ipqc'
+      const applyFqcExclude = mode === 'fqc'
+      if (applyFqcExclude && this.isFqcUnavailableArea) {
+        return { defectDates: [], defects: [] }
+      }
+      const dayMap = {}
+      dateKeys.forEach((d) => {
+        dayMap[d] = 0
+      })
+      let hasAny = false
+      ;(list || []).forEach((item) => {
+        if (!item || !item.InspOrderDate) return
+        if (applyFqcExclude && this.isFqcExcludedOrder(item)) return
+        const day = this.$moment(item.InspOrderDate).format('YYYY-MM-DD')
+        if (dayMap[day] == null) return
+        const qty = mode === 'fqc' ? this.getFqcDefectQty(item) : this.getIpqcNgDetailCount(item)
+        if (qty > 0) hasAny = true
+        dayMap[day] += qty
+      })
+      if (!hasAny) return { defectDates: [], defects: [] }
+      return {
+        defectDates: dateKeys.map((d) => this.formatAxisDate(d)),
+        defects: dateKeys.map((d) => dayMap[d] || 0),
+      }
+    },
+    async fetchYieldData() {
+      const range = this.searchData.DataRangeList || []
+      const start = this.$moment(range[0])
+      const end = this.$moment(range[1])
+      if (!range[0] || !range[1] || !start.isValid() || !end.isValid()) {
+        return { first: emptyRow(), patrol: emptyRow(), fqc: emptyRow() }
+      }
+      const dateKeys = this.buildDateKeys(start, end)
+
+      const [firstList, patrolList, fqcList] = await Promise.all([
+        this.fetchSectionOrders('/api/QualityMgmt/GetFirstArticleInspOrderList'),
+        this.fetchSectionOrders('/api/QualityMgmt/GetPatrolInspOrderList'),
+        this.isFqcUnavailableArea
+          ? Promise.resolve([])
+          : this.fetchSectionOrders('/api/QualityMgmt/GetFinalInspOrderList'),
+      ])
+
+      const firstRate = this.aggregateIpqcRates(firstList, dateKeys)
+      const patrolRate = this.aggregateIpqcRates(patrolList, dateKeys)
+      const fqcRate = this.aggregateFqcRates(fqcList, dateKeys)
+
+      const firstDefect = this.aggregateDefects(firstList, dateKeys, { mode: 'ipqc' })
+      const patrolDefect = this.aggregateDefects(patrolList, dateKeys, { mode: 'ipqc' })
+      const fqcDefect = this.aggregateDefects(fqcList, dateKeys, { mode: 'fqc' })
+
+      return {
+        first: { ...firstRate, ...firstDefect },
+        patrol: { ...patrolRate, ...patrolDefect },
+        fqc: { ...fqcRate, ...fqcDefect },
+      }
+    },
     async getData() {
-      // TODO: 后端接口待接，当前使用模拟数据；结构已按 loading / 空数据 / 报错 统一。
       this.loading = true
       this.loadError = ''
       try {
-        const mock = await this.fetchYieldData()
-        this.chartData = mock
+        const data = await this.fetchYieldData()
+        this.chartData = data
         await this.$nextTick()
         if (this.isEmpty) {
           this.disposeCharts()
           return
         }
         this.sections.forEach((sec) => {
-          const row = mock[sec.key] || { dates: [], rates: [], months: [], defects: [] }
+          const row = data[sec.key] || emptyRow()
           this.renderRateChart('yield-rate-' + sec.key, row.dates, row.rates)
-          this.renderDefectChart('defect-qty-' + sec.key, row.months, row.defects)
+          this.renderDefectChart('defect-qty-' + sec.key, row.defectDates, row.defects)
         })
         this.$nextTick(() => {
           Object.keys(this.chartMap).forEach((k) => {
@@ -179,49 +395,6 @@ export default {
         this.loading = false
       }
     },
-    /** 预留真实接口：替换此方法即可 */
-    fetchYieldData() {
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          resolve(this.buildMockData())
-        }, 200)
-      })
-    },
-    buildMockData() {
-      const range = this.searchData.DataRangeList || []
-      const start = this.$moment(range[0])
-      const end = this.$moment(range[1])
-      if (!range[0] || !range[1] || !start.isValid() || !end.isValid()) {
-        return { first: emptyRow(), patrol: emptyRow(), fqc: emptyRow() }
-      }
-      const days = Math.max(1, end.diff(start, 'days') + 1)
-      const dayCount = Math.min(days, 60)
-      const seed = (this.searchData.WorkCenterId || 0) + dayCount
-
-      const buildSection = (offset) => {
-        const dates = []
-        const rates = []
-        const months = []
-        const defects = []
-        for (let i = 0; i < dayCount; i++) {
-          const d = start.clone().add(i, 'days')
-          dates.push(d.format('M/D'))
-          const base = 40 + offset * 8 + i * 6 + ((seed + offset) % 7)
-          rates.push(Math.min(99, Math.round(base + Math.sin(i + offset) * 4)))
-        }
-        for (let i = 0; i < 8; i++) {
-          months.push(start.clone().subtract(7 - i, 'months').format('YYYY-M'))
-          defects.push(Math.round(80 + Math.cos(i + offset) * 40 + ((seed + i) % 30) + offset * 10))
-        }
-        return { dates, rates, months, defects }
-      }
-
-      return {
-        first: buildSection(0),
-        patrol: buildSection(1),
-        fqc: buildSection(2),
-      }
-    },
     ensureChart(domId) {
       const el = document.getElementById(domId)
       if (!el) return null
@@ -232,164 +405,287 @@ export default {
       this.chartMap[domId] = chart
       return chart
     },
-    /** 点数多时隔点显示标签，避免重叠 */
-    buildRateLabelOption(count) {
-      const dense = count > RATE_LABEL_DENSE
-      const step = dense ? Math.ceil(count / RATE_LABEL_DENSE) : 1
+    /** 点上数值：尽量全显，重叠时由 labelLayout 自动隐藏 */
+    buildRateLabelOption() {
       return {
         show: true,
         position: 'top',
-        distance: 6,
+        distance: 8,
         align: 'center',
         color: '#e6a23c',
-        fontSize: dense ? 10 : 11,
+        fontSize: 11,
         fontWeight: 600,
         formatter: (params) => {
-          if (step <= 1) return params.value
-          const i = params.dataIndex
-          if (i === 0 || i === count - 1 || i % step === 0) return params.value
-          return ''
+          if (params.value == null || params.value === '') return ''
+          return params.value
         },
       }
+    },
+    /** 对齐 Dashboard：实线只连有值段，缺口两端另画虚线 */
+    buildGapSeries(arrY) {
+      const list = arrY || []
+      const hasVal = (v) => v != null && v !== ''
+      const solid = list.map((v) => (hasVal(v) ? v : null))
+      const dashedSegments = []
+      let prevIdx = -1
+      for (let i = 0; i < list.length; i++) {
+        if (!hasVal(list[i])) continue
+        if (prevIdx >= 0 && i - prevIdx > 1) {
+          const seg = list.map(() => null)
+          seg[prevIdx] = list[prevIdx]
+          seg[i] = list[i]
+          dashedSegments.push(seg)
+        }
+        prevIdx = i
+      }
+      return { solid, dashedSegments }
+    },
+    buildDashedSeriesList(lineColor, dashedSegments) {
+      return (dashedSegments || []).map((data) => ({
+        name: '',
+        type: 'line',
+        connectNulls: true,
+        smooth: false,
+        symbol: 'none',
+        itemStyle: { color: lineColor },
+        lineStyle: { color: lineColor, width: 2, type: 'dashed' },
+        data,
+        silent: true,
+        tooltip: { show: false },
+        z: 1,
+      }))
+    },
+    buildRateDataZoom(count) {
+      if (count <= RATE_WINDOW_DAYS) return []
+      const startPct = ((count - RATE_WINDOW_DAYS) / count) * 100
+      const span = RATE_WINDOW_DAYS - 1
+      return [
+        {
+          type: 'slider',
+          xAxisIndex: 0,
+          height: 18,
+          bottom: 2,
+          start: startPct,
+          end: 100,
+          maxValueSpan: span,
+          minValueSpan: span,
+          brushSelect: false,
+          showDetail: false,
+          filterMode: 'filter',
+          zoomLock: true,
+        },
+        {
+          type: 'inside',
+          xAxisIndex: 0,
+          start: startPct,
+          end: 100,
+          maxValueSpan: span,
+          minValueSpan: span,
+          zoomOnMouseWheel: false,
+          moveOnMouseWheel: true,
+          moveOnMouseMove: true,
+          filterMode: 'filter',
+          zoomLock: true,
+        },
+      ]
     },
     renderRateChart(domId, categories, values) {
       const chart = this.ensureChart(domId)
       if (!chart) return
       const count = (categories && categories.length) || 0
-      if (!count) {
+      const hasPoint = (values || []).some((v) => v != null)
+      if (!count || !hasPoint) {
         chart.clear()
-        chart.setOption({
-          title: {
-            text: this.$t('UI.暂无数据'),
-            left: 'center',
-            top: 'middle',
-            textStyle: { color: '#909399', fontSize: 13, fontWeight: 'normal' },
+        chart.setOption(
+          {
+            title: {
+              text: this.$t('UI.暂无数据'),
+              left: 'center',
+              top: 'middle',
+              textStyle: { color: '#909399', fontSize: 13, fontWeight: 'normal' },
+            },
           },
-        })
+          { notMerge: true }
+        )
         return
       }
-      chart.setOption({
-        legend: { show: false },
-        tooltip: {
-          trigger: 'axis',
-          valueFormatter: (v) => v + '%',
-        },
-        grid: { left: 40, right: 20, top: 28, bottom: 28 },
-        xAxis: {
-          type: 'category',
-          boundaryGap: true,
-          data: categories,
-          axisLine: { show: true, lineStyle: { color: '#c0c4cc' } },
-          axisTick: { alignWithLabel: true },
-          axisLabel: {
-            color: '#606266',
-            hideOverlap: true,
-            interval: count > RATE_LABEL_DENSE ? 'auto' : 0,
+      const needZoom = count > RATE_WINDOW_DAYS
+      const visibleCount = needZoom ? RATE_WINDOW_DAYS : count
+      const dense = visibleCount > RATE_LABEL_DENSE
+      const lineColor = '#f5a623'
+      const gap = this.buildGapSeries(values)
+      chart.setOption(
+        {
+          animation: false,
+          legend: { show: false },
+          tooltip: {
+            trigger: 'axis',
+            valueFormatter: (v) => (v == null ? '-' : v + '%'),
           },
-        },
-        yAxis: {
-          type: 'value',
-          min: 0,
-          max: 100,
-          splitNumber: 5,
-          axisLine: { show: false },
-          axisTick: { show: false },
-          axisLabel: { color: '#606266', formatter: '{value}' },
-          splitLine: { lineStyle: { color: '#ebeef5' } },
-        },
-        series: [
-          {
-            name: this.$t('UI.合格率'),
-            type: 'line',
-            smooth: true,
-            symbol: 'circle',
-            symbolSize: count > RATE_LABEL_DENSE ? 6 : 8,
-            data: values,
-            label: this.buildRateLabelOption(count),
-            lineStyle: { color: '#f5a623', width: 2 },
-            itemStyle: { color: '#f5a623', borderColor: '#fff', borderWidth: 1 },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: 'rgba(245, 166, 35, 0.35)' },
-                { offset: 1, color: 'rgba(245, 166, 35, 0.02)' },
-              ]),
-            },
-            markLine: {
-              symbol: 'none',
-              silent: true,
-              label: {
-                show: true,
-                position: 'insideEndTop',
-                formatter: `${RATE_STANDARD}%`,
-                color: '#f56c6c',
-                fontSize: 11,
-              },
-              lineStyle: {
-                type: 'dashed',
-                color: '#f56c6c',
-                width: 1.5,
-              },
-              data: [{ yAxis: RATE_STANDARD }],
+          grid: {
+            left: 40,
+            right: 20,
+            top: 40,
+            bottom: needZoom ? 44 : dense ? 38 : 28,
+          },
+          dataZoom: this.buildRateDataZoom(count),
+          xAxis: {
+            type: 'category',
+            boundaryGap: true,
+            data: categories,
+            axisLine: { show: true, lineStyle: { color: '#c0c4cc' } },
+            axisTick: { alignWithLabel: true },
+            axisLabel: {
+              color: '#606266',
+              hideOverlap: true,
+              interval: dense ? 'auto' : 0,
+              rotate: dense ? 40 : 0,
+              fontStyle: dense ? 'italic' : 'normal',
+              fontSize: dense ? 10 : 12,
             },
           },
-        ],
-      })
+          yAxis: {
+            type: 'value',
+            min: 0,
+            max: 100,
+            splitNumber: 5,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { color: '#606266', formatter: '{value}' },
+            splitLine: { lineStyle: { color: '#ebeef5' } },
+          },
+          series: [
+            {
+              name: this.$t('UI.合格率'),
+              type: 'line',
+              smooth: false,
+              connectNulls: false,
+              symbol: 'circle',
+              symbolSize: dense ? 6 : 8,
+              data: gap.solid,
+              label: this.buildRateLabelOption(),
+              labelLayout: { hideOverlap: true },
+              lineStyle: { color: lineColor, width: 2, type: 'solid' },
+              itemStyle: { color: lineColor, borderColor: '#fff', borderWidth: 1 },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(245, 166, 35, 0.28)' },
+                  { offset: 1, color: 'rgba(245, 166, 35, 0)' },
+                ]),
+              },
+              z: 2,
+            },
+            ...this.buildDashedSeriesList(lineColor, gap.dashedSegments),
+          ],
+        },
+        { notMerge: true }
+      )
     },
     renderDefectChart(domId, categories, values) {
       const chart = this.ensureChart(domId)
       if (!chart) return
-      if (!categories || !categories.length) {
+      const count = (categories && categories.length) || 0
+      const hasPoint = (values || []).some((v) => Number(v) > 0)
+      if (!count || !hasPoint) {
         chart.clear()
-        chart.setOption({
-          title: {
-            text: this.$t('UI.暂无数据'),
-            left: 'center',
-            top: 'middle',
-            textStyle: { color: '#909399', fontSize: 13, fontWeight: 'normal' },
-          },
-        })
-        return
-      }
-      chart.setOption({
-        legend: { show: false },
-        tooltip: { trigger: 'axis' },
-        grid: { left: 42, right: 16, top: 36, bottom: 28 },
-        xAxis: {
-          type: 'category',
-          boundaryGap: false,
-          data: categories,
-          axisLine: { lineStyle: { color: '#c0c4cc' } },
-          axisLabel: { color: '#606266', fontSize: 10 },
-        },
-        yAxis: {
-          type: 'value',
-          min: 0,
-          splitNumber: 5,
-          axisLabel: { color: '#606266' },
-          splitLine: { lineStyle: { color: '#ebeef5' } },
-        },
-        series: [
+        chart.setOption(
           {
-            type: 'line',
-            smooth: true,
-            symbol: 'none',
-            data: values,
-            lineStyle: { color: '#3cb371', width: 2 },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: 'rgba(60, 179, 113, 0.38)' },
-                { offset: 1, color: 'rgba(60, 179, 113, 0.04)' },
-              ]),
+            title: {
+              text: this.$t('UI.暂无数据'),
+              left: 'center',
+              top: 'middle',
+              textStyle: { color: '#909399', fontSize: 13, fontWeight: 'normal' },
             },
           },
-        ],
-      })
+          { notMerge: true }
+        )
+        return
+      }
+      const needZoom = count > RATE_WINDOW_DAYS
+      const dense = (needZoom ? RATE_WINDOW_DAYS : count) > RATE_LABEL_DENSE
+      const barCount = Math.max(needZoom ? RATE_WINDOW_DAYS : count, 1)
+      const barMaxWidth = Math.round(Math.max(28, Math.min(96, 680 / barCount)))
+      const barWidth = barCount <= 4 ? '72%' : barCount <= 8 ? '58%' : '46%'
+      const barMax = Math.max(...(values || []).map((v) => Number(v) || 0), 1)
+      chart.setOption(
+        {
+          animation: false,
+          legend: { show: false },
+          tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' },
+            backgroundColor: 'rgba(255,255,255,0.96)',
+            borderColor: '#e4e7ed',
+            borderWidth: 1,
+            textStyle: { color: '#303133', fontSize: 12 },
+          },
+          grid: {
+            left: 42,
+            right: 16,
+            top: 36,
+            bottom: needZoom ? 44 : dense ? 38 : 28,
+          },
+          dataZoom: this.buildRateDataZoom(count),
+          xAxis: {
+            type: 'category',
+            boundaryGap: true,
+            data: categories,
+            axisTick: { show: false },
+            axisLine: { lineStyle: { color: '#dcdfe6' } },
+            axisLabel: {
+              color: '#606266',
+              fontSize: dense ? 10 : 11,
+              hideOverlap: true,
+              interval: dense ? 'auto' : 0,
+              rotate: dense ? 40 : 0,
+              fontStyle: dense ? 'italic' : 'normal',
+            },
+          },
+          yAxis: {
+            type: 'value',
+            min: 0,
+            max: Math.ceil(barMax * 1.28) || 1,
+            splitNumber: 4,
+            axisLine: { show: false },
+            axisTick: { show: false },
+            axisLabel: { color: '#909399', fontSize: 11 },
+            splitLine: { lineStyle: { color: '#eef1f6', type: 'dashed' } },
+          },
+          series: [
+            {
+              name: this.$t('UI.不良产品数统计'),
+              type: 'bar',
+              barMaxWidth,
+              barWidth,
+              data: values,
+              itemStyle: {
+                color: DEFECT_BAR_COLOR,
+                borderRadius: [4, 4, 0, 0],
+              },
+              label: {
+                show: true,
+                position: 'top',
+                distance: 4,
+                color: '#303133',
+                fontSize: 11,
+                fontWeight: 600,
+                formatter: (params) => {
+                  if (params.value == null || Number(params.value) <= 0) return ''
+                  return params.value
+                },
+              },
+              labelLayout: { hideOverlap: true },
+            },
+          ],
+        },
+        { notMerge: true }
+      )
     },
   },
 }
 
 function emptyRow() {
-  return { dates: [], rates: [], months: [], defects: [] }
+  return { dates: [], rates: [], defectDates: [], defects: [] }
 }
 </script>
 
