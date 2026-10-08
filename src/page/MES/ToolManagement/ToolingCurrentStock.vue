@@ -135,8 +135,12 @@ export default {
             { FieldName: 'SiteId', FieldValues: [this.$store.state.defaultSiteId], Operator: 'Equals' },
           ],
         })),
+        // 货架 StorageType=2（与出入库页一致）
         this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({
           sortConditions: [{ FieldName: 'StorageZoneCode', Operator: 'ASC' }],
+          filterConditions: [
+            { FieldName: 'StorageType', FieldValues: [2], Operator: 'Equals' },
+          ],
         })),
       ]).then(([areaRes, zoneRes]) => {
         this.loadingArea = false;
@@ -148,8 +152,16 @@ export default {
           this.$message.error(this.resMessage(zoneRes));
           return;
         }
-        this.AreaList = (areaRes.data && areaRes.data.Collection) || [];
-        this.StorageZoneList = (zoneRes.data && zoneRes.data.Collection) || [];
+        // 仅货架且已启用货位管理的库区
+        const shelfZones = ((zoneRes.data && zoneRes.data.Collection) || []).filter(
+          z => z.HasStorageUnit && Number(z.StorageType) === 2
+        );
+        this.StorageZoneList = shelfZones;
+        const areaIdsWithShelf = new Set(shelfZones.map(z => z.AreaId));
+        // 顶部 Tab：只显示有货架数据的区域
+        this.AreaList = ((areaRes.data && areaRes.data.Collection) || []).filter(
+          a => areaIdsWithShelf.has(a.AreaId)
+        );
         if (!this.AreaList.length) {
           this.activeAreaId = '';
           this.unitList = [];
@@ -171,7 +183,9 @@ export default {
     },
     zonesForActiveArea() {
       const areaId = this.activeAreaId ? parseInt(this.activeAreaId, 10) : 0;
-      return this.StorageZoneList.filter(z => z.HasStorageUnit && z.AreaId == areaId);
+      return this.StorageZoneList.filter(
+        z => z.HasStorageUnit && Number(z.StorageType) === 2 && z.AreaId == areaId
+      );
     },
     getStorageUnitList(StorageZoneId) {
       const sortFilter = {

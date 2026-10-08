@@ -359,7 +359,13 @@ export default {
         "FactLabor.ActualHeadCount",
         "FactLabor.PlanManHours",
         "FactLabor.ActualManHours",
-        "FactLabor.OvertimeHours"
+        "FactLabor.OvertimeHours",
+        "FactQuality.FinalTotalQty",
+        "FactQuality.FinalQualifiedQty",
+        "FactQuality.FinalDefectQty",
+        "FactQuality.FaiTotalCount",
+        "FactQuality.FaiQualifiedCount",
+        "FactQuality.ProcessQualifiedCount",
       ],
       ruleForm: {
         IndicatorId: [{ required: true, message: this.$t("UI.请选择"), trigger: "change" }],
@@ -447,7 +453,7 @@ export default {
             this.indicatorOptions = (res.data && res.data.Collection) || [];
           }
         })
-        .catch(() => {});
+        .catch(() => { });
     },
     getData() {
       const sortFilter = {
@@ -638,7 +644,7 @@ export default {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  max-height: 120px;
+  max-height: 140px;
   overflow: auto;
   padding: 2px 0;
 }
