@@ -365,6 +365,7 @@ export default {
         "FactQuality.FinalDefectQty",
         "FactQuality.FaiTotalCount",
         "FactQuality.FaiQualifiedCount",
+        "FactQuality.ProcessTotalCount",
         "FactQuality.ProcessQualifiedCount",
       ],
       ruleForm: {
