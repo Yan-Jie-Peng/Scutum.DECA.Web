@@ -12,7 +12,7 @@
     <div class="toolbar">
       <span class="toolbar-label">{{ $t('UI.模板') }}</span>
       <div class="t-search-out1 toolbar-item toolbar-template">
-        <el-select v-model="templateId" filterable @change="onTemplateChange">
+        <el-select v-model="templateId" filterable>
           <el-option
             v-for="t in templates"
             :key="t.id"
@@ -80,7 +80,7 @@
           <div class="sheet-company">{{ page.companyName }}</div>
           <div class="stamp-title-line">
             <span class="stamp-title-text">□{{ page.reportTitle }}</span>
-            <span class="stamp-shift">班别：□白班□夜班</span>
+            <span class="stamp-shift">班别：{{ page.shiftDay ? '☑' : '□' }}白班{{ page.shiftNight ? '☑' : '□' }}夜班</span>
           </div>
           <table class="sheet-table stamp-table">
             <colgroup>
@@ -226,6 +226,122 @@
           </div>
         </div>
       </div>
+      <div v-else-if="pages.length && isInjectionPage(pages[0])" class="print-preview-frame">
+        <div
+          v-for="(page, pIdx) in pages"
+          :key="'inj-' + pIdx"
+          class="ipqc-patrol-sheet is-preview is-injection-patrol"
+        >
+          <div class="sheet-company">{{ page.companyName }}</div>
+          <div class="stamp-title-line">
+            <span class="stamp-title-text">{{ page.reportTitle }}</span>
+            <span class="stamp-shift">班别：{{ page.shiftDay ? '☑' : '□' }}白班{{ page.shiftNight ? '☑' : '□' }}夜班</span>
+          </div>
+          <table class="sheet-table inj-table">
+            <colgroup>
+              <col class="col-point" />
+              <col v-for="slot in page.timeSlots" :key="'icg-' + slot.key" class="col-slot" />
+            </colgroup>
+            <tbody>
+              <tr class="stamp-head-lbl">
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'date')">检验日期</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'dispatch')">派单号</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'code')">料号</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'machine')">机台</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'mat')">材质</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'cavity')">穴数</td>
+                <td class="meta-lbl" :colspan="injHeadSpan(page, 'tech')">技术员</td>
+              </tr>
+              <tr class="stamp-head-val">
+                <td class="meta-val" :colspan="injHeadSpan(page, 'date')">{{ page.inspDateLabel }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'dispatch')">{{ page.dispatchNo }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'code')">{{ page.inventoryCode }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'machine')">{{ page.machineNo }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'mat')">{{ page.material }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'cavity')">{{ page.cavityNo }}</td>
+                <td class="meta-val" :colspan="injHeadSpan(page, 'tech')">{{ page.technicianName }}</td>
+              </tr>
+              <tr class="th-tr">
+                <td class="ta-c" :colspan="page.colTotal">{{ page.appearanceNote }}</td>
+              </tr>
+              <tr class="th-tr">
+                <th class="col-point slash-cell">
+                  <svg class="slash-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+                  </svg>
+                  <span class="slash-top">时间段</span>
+                  <span class="slash-bottom">项目</span>
+                </th>
+                <th
+                  v-for="slot in page.timeSlots"
+                  :key="'ih-' + slot.key"
+                  class="col-slot"
+                >{{ slot.label }}</th>
+              </tr>
+              <tr
+                v-for="(row, ri) in page.itemRows"
+                :key="'ir-' + ri"
+                class="data-tr"
+              >
+                <td class="col-point ta-c">{{ row.itemName }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'ic-' + ri + '-' + slot.key"
+                  class="col-slot"
+                >{{ row.cells[slot.key] || '' }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="cell-center">判定</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'ij-' + slot.key"
+                  class="col-slot"
+                >{{ (page.judgeCells && page.judgeCells[slot.key]) || '' }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="cell-center">最终判定</td>
+                <td :colspan="page.colTotal - 1" class="ta-c judge-cell">
+                  <span class="chk">{{ page.judgePass ? '☑' : '□' }} 合格</span>
+                  <span class="chk">{{ page.judgeFail ? '☑' : '□' }} 不合格</span>
+                  <span class="chk">{{ page.judgeReject ? '☑' : '□' }} 批退</span>
+                  <span class="chk">{{ page.judgeRework ? '☑' : '□' }} 重工</span>
+                </td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="meta-lbl">批示</td>
+                <td class="ta-l" :colspan="page.footSpanLeft">{{ page.instruction }}</td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl"
+                  :colspan="page.footSpanLbl"
+                >备注</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                >{{ page.remark }}</td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="meta-lbl">主管：</td>
+                <td class="ta-l" :colspan="page.footSpanLeft">{{ page.supervisorName }}</td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl"
+                  :colspan="page.footSpanLbl"
+                >检验员</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                >{{ page.inspectorName }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sheet-doc-line">
+            <span>单据编号：{{ page.docNo }}　版次：{{ page.version }}</span>
+          </div>
+        </div>
+      </div>
       <div v-else-if="pages.length" class="print-preview-frame">
         <div
           v-for="(page, pIdx) in pages"
@@ -237,8 +353,8 @@
 
           <!-- 无边框头栏 -->
           <div class="sheet-meta-line">
-            <span>机台号：{{ page.machineNo }}</span>
-            <span>生产日期：{{ page.prodDateLabel }}</span>
+            <span>{{ page.labels.machine }}：{{ page.machineNo }}</span>
+            <span>{{ page.labels.prodDate }}：{{ page.prodDateLabel }}</span>
           </div>
 
           <table class="sheet-table">
@@ -252,33 +368,42 @@
               />
             </colgroup>
             <tbody>
-              <!-- 派单行：派单占工站同宽列；右侧内嵌表分格；高度只随工单行数，不被表格撑高 -->
+              <!-- 派单行：派单占工站同宽列；右侧内嵌表分格（列宽与历史一致并归一到 100%） -->
               <tr class="meta-order-tr" :style="{ height: dispatchRowHeight(page) + 'px' }">
-                <td class="meta-lbl left-lbl col-station">派单</td>
-                <td :colspan="page.colTotal - 1" class="meta-order-wrap">
-                  <table class="meta-inner">
+                <td
+                  class="meta-lbl left-lbl col-station"
+                  :style="{ height: dispatchRowHeight(page) + 'px' }"
+                >{{ page.labels.dispatch }}</td>
+                <td
+                  :colspan="page.colTotal - 1"
+                  class="meta-order-wrap"
+                  :style="{ height: dispatchRowHeight(page) + 'px' }"
+                >
+                  <table class="meta-inner" :style="{ height: dispatchRowHeight(page) + 'px' }">
                     <colgroup>
                       <col class="mi-dispatch" />
                       <col class="mi-prod-lbl" />
                       <col class="mi-code" />
-                      <col class="mi-prod-lbl" />
-                      <col class="mi-prod-lbl" />
+                      <col class="mi-qty-lbl" />
+                      <col class="mi-qty-val" />
                       <col class="mi-lbl-qty" />
                       <col class="mi-qty" />
                       <col class="mi-lbl-qty" />
                       <col class="mi-qty" />
                     </colgroup>
                     <tbody>
-                      <tr>
-                        <td class="meta-val"><span class="dispatch-text" v-html="page.dispatchHtml"></span></td>
-                        <td class="meta-lbl meta-prod-lbl">产品名称</td>
-                        <td class="meta-val meta-code">{{ page.productName }}</td>
-                        <td class="meta-lbl">生产数量</td>
-                        <td class="meta-val">{{ page.qtyText }}</td>
-                        <td class="meta-lbl">不良数</td>
-                        <td class="meta-val">{{ page.defectQty }}</td>
-                        <td class="meta-lbl">不良率</td>
-                        <td class="meta-val">{{ page.defectRate }}</td>
+                      <tr :style="{ height: dispatchRowHeight(page) + 'px' }">
+                        <td class="meta-val" :style="{ height: dispatchRowHeight(page) + 'px' }">
+                          <span class="dispatch-text" v-html="page.dispatchHtml"></span>
+                        </td>
+                        <td class="meta-lbl meta-prod-lbl" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.labels.productName }}</td>
+                        <td class="meta-val meta-code" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.productName }}</td>
+                        <td class="meta-lbl" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.labels.qty }}</td>
+                        <td class="meta-val" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.qtyText }}</td>
+                        <td class="meta-lbl" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.labels.defectQty }}</td>
+                        <td class="meta-val" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.defectQty }}</td>
+                        <td class="meta-lbl" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.labels.defectRate }}</td>
+                        <td class="meta-val" :style="{ height: dispatchRowHeight(page) + 'px' }">{{ page.defectRate }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -287,9 +412,9 @@
 
               <!-- 表头：工站二字横排；数据工站名仍竖排 -->
               <tr class="th-tr">
-                <th :rowspan="page.headerRowspan" class="col-station th-station-h left-lbl">工站</th>
-                <th :rowspan="page.headerRowspan" class="col-point">检验重点</th>
-                <th :colspan="page.qualityColspan">品质不良记录</th>
+                <th :rowspan="page.headerRowspan" class="col-station th-station-h left-lbl">{{ page.labels.station }}</th>
+                <th :rowspan="page.headerRowspan" class="col-point">{{ page.labels.point }}</th>
+                <th :colspan="page.qualityColspan">{{ page.labels.quality }}</th>
               </tr>
               <tr class="th-tr">
                 <th
@@ -320,7 +445,7 @@
 
               <!-- 异常/改善 -->
               <tr class="foot-tr foot-abnormal">
-                <td colspan="2" class="cell-center">作业异常人员</td>
+                <td colspan="2" class="cell-center">{{ page.labels.abnormal }}</td>
                 <td
                   v-for="slot in page.timeSlots"
                   :key="'ab-' + slot.key"
@@ -328,7 +453,7 @@
                 ></td>
               </tr>
               <tr class="foot-tr foot-improve">
-                <td colspan="2" class="cell-center">改善措施及处置方式</td>
+                <td colspan="2" class="cell-center">{{ page.labels.improve }}</td>
                 <td
                   v-for="slot in page.timeSlots"
                   :key="'im-' + slot.key"
@@ -337,7 +462,7 @@
               </tr>
 
               <!-- 材料：确认与说明同宽左列，标签可换行；右侧异常记录+空格 -->
-              <tr class="foot-tr foot-material">
+              <tr v-if="page.showMaterial" class="foot-tr foot-material">
                 <td class="cell-center mat-side left-lbl">材料确认</td>
                 <td :colspan="page.matContentSpan" class="mat-content ta-l">
                   <div
@@ -350,7 +475,7 @@
                 <td :colspan="page.matEmptySpan" class="mat-empty"></td>
               </tr>
 
-              <!-- 说明：标签横排 -->
+              <!-- 说明：标签横排；signInTable 时含签核行共合并（说明+5条+签核=6行） -->
               <tr
                 v-for="(line, i) in page.instructions"
                 :key="'ins-' + i"
@@ -359,19 +484,29 @@
                 <td
                   v-if="i === 0"
                   class="cell-center notes-side left-lbl"
-                  :rowspan="page.instructions.length"
-                >说明</td>
+                  :rowspan="page.instructions.length + (page.signInTable ? 1 : 0)"
+                >{{ page.labels.notes }}</td>
                 <td :colspan="page.colTotal - 1" class="ta-l notes-body">{{ i + 1 }}.{{ line }}</td>
+              </tr>
+              <!-- 签核在表内：首列被说明 rowspan 占住，主管从第二格起 -->
+              <tr v-if="page.signInTable" class="foot-tr foot-sign">
+                <td class="ta-l" :colspan="Math.ceil((page.colTotal - 1) / 2)">{{ page.labels.supervisor }}：</td>
+                <td class="ta-l" :colspan="Math.floor((page.colTotal - 1) / 2)">{{ page.labels.inspector }}：{{ page.inspectorName }}</td>
               </tr>
             </tbody>
           </table>
 
-          <div class="sheet-sign-line">
-            <span class="sign-left">主管：</span>
-            <span class="sign-right">检验员：{{ page.inspectorName }}</span>
+          <!-- 打印时由 flex 撑开，把签核顶到页底；预览不撑满 -->
+          <div class="sheet-fill-spacer" aria-hidden="true"></div>
+
+          <div v-if="!page.signInTable" class="sheet-sign-line">
+            <span class="sign-left">{{ page.labels.supervisor }}：</span>
+            <span class="sign-right">{{ page.labels.inspector }}：{{ page.inspectorName }}</span>
           </div>
-          <div class="sheet-doc-line">
-            <span>单据编号：{{ page.docNo }}　版次：{{ page.version }}</span>
+          <div class="sheet-doc-line" :class="{ 'has-retention': !!page.retentionPeriod }">
+            <span v-if="page.retentionPeriod" class="doc-retention">{{ page.labels.retention || '保存期限' }}：{{ page.retentionPeriod }}</span>
+            <span v-if="page.showVersion">{{ page.labels.docNo }}：{{ page.docNo }} {{ page.labels.version }}：{{ page.version }}</span>
+            <span v-else>{{ page.labels.docNo }}：{{ page.docNo }}</span>
           </div>
         </div>
       </div>
@@ -398,40 +533,157 @@ import {
 } from '@/config/print/ipqcPatrolDailyTemplates'
 
 /**
- * 单页内容区高度（与首检一致：@page 上下各 8mm → A4 297 − 16 = 281mm）
- * 空行按剩余高度动态计算；派单多工单换行会抬高派单行，必须计入预算。
+ * 单页内容区高度与首检/@page 一致：上下各 8mm → A4 297 − 16 = 281mm。
+ * 拆页按累计行高装箱；页内剩余高度用空数据行补满；打印前 DOM 实测回填/回退。
  */
 const PX_PER_MM = 96 / 25.4
 const SHEET_CONTENT_HEIGHT_PX = 281 * PX_PER_MM
 const ROW_HEIGHT_PX = 22
+/** 正文行高（12px * 1.3） */
+const TEXT_LINE_PX = 16
 /** 派单号每行约占高度（工单号不折行，仅 <br> 换行） */
-const DISPATCH_LINE_PX = 12
+const DISPATCH_LINE_PX = 14
 /** 表外：公司名 + 标题 + 机台日期 + 签名 + 单据号 */
-const OUTSIDE_TABLE_PX = 110
-/** 表内固定（不含派单行）：表头两行44 + 异常22 + 改善60 + 材料48 */
-const TABLE_FIXED_EXCEPT_DISPATCH_PX = 44 + 22 + 60 + 48
-/** 防裁切安全余量（含末行 stretch 零头） */
-const FILL_SAFETY_PX = 24
+const OUTSIDE_TABLE_PX = 96
+/** 表内固定（不含派单行、不含材料、不含说明）：表头两行44 + 异常22 + 改善60 */
+const TABLE_FIXED_EXCEPT_DISPATCH_PX = 44 + 22 + 60
+/** 材料确认行最小高度 */
+const MATERIAL_ROW_PX = 48
+/** 拆页安全余量（尽量小，把空间留给空行补满） */
+const FILL_SAFETY_PX = 8
+/** 检验重点列约可容纳汉字数（155px / ~12px） */
+const POINT_CHARS_PER_LINE = 13
+/** 说明正文约可容纳汉字数 */
+const NOTES_CHARS_PER_LINE = 56
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
+
+/** 黑绿端默认简体标签；开关轨道模板用繁体覆盖 */
+const DEFAULT_DAILY_LABELS = {
+  machine: '机台号',
+  prodDate: '生产日期',
+  dispatch: '派单',
+  productName: '产品名称',
+  qty: '生产数量',
+  defectQty: '不良数',
+  defectRate: '不良率',
+  station: '工站',
+  point: '检验重点',
+  quality: '品质不良记录',
+  abnormal: '作业异常人员',
+  improve: '改善措施及处置方式',
+  notes: '说明',
+  supervisor: '主管',
+  inspector: '检验员',
+  docNo: '单据编号',
+  version: '版次',
+}
 
 function dispatchBlockPx(dispatchLineCount) {
   const n = Math.max(Number(dispatchLineCount) || 1, 1)
   return Math.max(ROW_HEIGHT_PX, n * DISPATCH_LINE_PX + 4)
 }
 
-/** 本页最多可放多少检验行（含工站补空，不含空行） */
-function maxDataRowsPerPage(instructionCount, dispatchLineCount = 1) {
-  const notesPx = ROW_HEIGHT_PX * Math.max(Number(instructionCount) || 0, 0)
-  const tableFixed = dispatchBlockPx(dispatchLineCount) + TABLE_FIXED_EXCEPT_DISPATCH_PX
-  const budget = SHEET_CONTENT_HEIGHT_PX - OUTSIDE_TABLE_PX - tableFixed - notesPx - FILL_SAFETY_PX
-  return Math.max(1, Math.floor(budget / ROW_HEIGHT_PX))
+function textBlockPx(text, charsPerLine, minPx = ROW_HEIGHT_PX) {
+  const len = Array.from(String(text == null ? '' : text)).length
+  const per = Math.max(Number(charsPerLine) || 1, 1)
+  const lines = Math.max(1, Math.ceil(len / per) || 1)
+  return Math.max(minPx, lines * TEXT_LINE_PX + 2)
 }
 
-/** 按剩余高度计算应补空行数（可多条） */
-function calcEmptyRowCount(dataRowCount, instructionCount, dispatchLineCount = 1) {
-  const maxRows = maxDataRowsPerPage(instructionCount, dispatchLineCount)
-  return Math.max(0, maxRows - Math.max(Number(dataRowCount) || 0, 0))
+function estimateDataRowPx(row) {
+  if (!row) return ROW_HEIGHT_PX
+  if (row.isPad || row.isEmpty) return ROW_HEIGHT_PX
+  return textBlockPx(row.itemName, POINT_CHARS_PER_LINE, ROW_HEIGHT_PX)
+}
+
+function estimateNotesPx(instructions) {
+  const list = Array.isArray(instructions) ? instructions : []
+  if (!list.length) return 0
+  return list.reduce((sum, line, i) => sum + textBlockPx(`${i + 1}.${line}`, NOTES_CHARS_PER_LINE, ROW_HEIGHT_PX), 0)
+}
+
+function estimateMaterialPx(materials, showMaterial) {
+  if (!showMaterial) return 0
+  const list = Array.isArray(materials) ? materials : []
+  if (!list.length) return MATERIAL_ROW_PX
+  const contentPx = list.reduce((sum, m) => {
+    const line = `${(m && m.InventoryCode) || ''} ${(m && m.InventoryName) || ''}`.trim()
+    return sum + textBlockPx(line || ' ', 42, TEXT_LINE_PX)
+  }, 0)
+  return Math.max(MATERIAL_ROW_PX, contentPx + 6)
+}
+
+/** 单页除数据行外的固定高度 */
+function pageFixedPx(instructionCount, dispatchLineCount, materialPx, instructions) {
+  const notesPx = instructions
+    ? estimateNotesPx(instructions)
+    : ROW_HEIGHT_PX * Math.max(Number(instructionCount) || 0, 0)
+  const matPx = Math.max(0, Number(materialPx) || 0)
+  return OUTSIDE_TABLE_PX
+    + dispatchBlockPx(dispatchLineCount)
+    + TABLE_FIXED_EXCEPT_DISPATCH_PX
+    + matPx
+    + notesPx
+    + FILL_SAFETY_PX
+}
+
+/** 本页数据区可用高度 */
+function dataBudgetPx(instructionCount, dispatchLineCount, materialPx, instructions) {
+  const fixed = pageFixedPx(instructionCount, dispatchLineCount, materialPx, instructions)
+  return Math.max(ROW_HEIGHT_PX, SHEET_CONTENT_HEIGHT_PX - fixed)
+}
+
+/** 按累计行高装箱：返回每页可容纳的最大行数（至少 1） */
+function packRowCounts(rows, instructionCount, dispatchLineCount, materialPx, instructions) {
+  const dataBudget = dataBudgetPx(instructionCount, dispatchLineCount, materialPx, instructions)
+  const counts = []
+  let i = 0
+  const list = Array.isArray(rows) ? rows : []
+  if (!list.length) return [0]
+  while (i < list.length) {
+    let used = 0
+    let end = i
+    while (end < list.length) {
+      const h = estimateDataRowPx(list[end])
+      if (end > i && used + h > dataBudget) break
+      used += h
+      end += 1
+      if (end === i + 1 && used > dataBudget) break
+    }
+    if (end <= i) end = Math.min(i + 1, list.length)
+    counts.push(end - i)
+    i = end
+  }
+  return counts
+}
+
+/** 预算内空行：补在数据行后，把表格撑到页底（不计入工站组） */
+function fillEmptyRows(slice, instructionCount, dispatchLineCount, materialPx, instructions) {
+  const list = Array.isArray(slice) ? slice.slice() : []
+  const dataBudget = dataBudgetPx(instructionCount, dispatchLineCount, materialPx, instructions)
+  const used = list.reduce((sum, row) => sum + estimateDataRowPx(row), 0)
+  const emptyN = Math.max(0, Math.floor((dataBudget - used) / ROW_HEIGHT_PX))
+  for (let i = 0; i < emptyN; i += 1) {
+    list.push({
+      stationName: '',
+      itemName: '',
+      cells: {},
+      isEmpty: true,
+    })
+  }
+  return list
+}
+
+/** 从 start 起取完整工站组的结束下标（不含） */
+function stationGroupEnd(rows, start) {
+  const list = Array.isArray(rows) ? rows : []
+  if (start >= list.length) return start
+  const name = list[start].stationName
+  if (!name || list[start].isEmpty) return start + 1
+  let end = start + 1
+  while (end < list.length && !list[end].isEmpty && list[end].stationName === name) end += 1
+  return end
 }
 
 /** 同时段明细：全合格 OK；有不合格则条数；无判定或全未出结果为空 */
@@ -475,15 +727,19 @@ body { margin: 0; padding: 0; background: #fff; }
   font-size: 12px;
 }
 .sheet-table {
-  /*
-   * 禁止 flex/height 把表格撑满：否则 Chrome 打印会把剩余高度摊到派单行，
-   * 造成「两个工单号」那一行被拉成异常高。撑满一页只靠 fillEmpty 补空行。
-   */
+  /* 页底由预算内空行补满；spacer 仅占位，不再撑开大段空白 */
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
   flex: 0 0 auto;
   height: auto;
+}
+.sheet-fill-spacer {
+  flex: 0 0 0;
+  height: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
 }
 .sheet-table th, .sheet-table td {
   border: 1px solid #000;
@@ -498,24 +754,22 @@ body { margin: 0; padding: 0; background: #fff; }
 .meta-order-tr > td.col-station {
   padding: 1px 2px !important;
   vertical-align: middle;
-  height: auto;
+  box-sizing: border-box;
 }
 .meta-order-tr td.meta-order-wrap {
   padding: 0 !important;
-  vertical-align: middle;
-  height: auto;
+  vertical-align: top;
+  box-sizing: border-box;
 }
 .meta-inner {
   width: 100%;
-  height: auto;
   border-collapse: collapse;
   table-layout: fixed;
+  box-sizing: border-box;
 }
 .meta-inner td {
-  border: 1px solid #000;
-  border-top: none;
-  border-bottom: none;
-  height: 22px;
+  border: none;
+  border-left: 1px solid #000;
   padding: 1px 2px !important;
   vertical-align: middle;
   font-size: 12px;
@@ -523,11 +777,13 @@ body { margin: 0; padding: 0; background: #fff; }
   box-sizing: border-box;
 }
 .meta-inner td:first-child { border-left: none; }
-.meta-inner td:last-child { border-right: none; }
-.meta-inner .mi-dispatch { width: 22%; }
-.meta-inner .mi-prod-lbl { width: 9%; }
-.meta-inner .mi-code { width: 26%; }
-.meta-inner .mi-lbl-qty { width: 7%; }
+/* 历史比例 22/9/26/9/9/7/8/7/8 合计 105%，归一到 100% 避免挤变形 */
+.meta-inner .mi-dispatch { width: 21%; }
+.meta-inner .mi-prod-lbl { width: 8.5%; }
+.meta-inner .mi-code { width: 24.5%; }
+.meta-inner .mi-qty-lbl { width: 8.5%; }
+.meta-inner .mi-qty-val { width: 8.5%; }
+.meta-inner .mi-lbl-qty { width: 6.5%; }
 .meta-inner .mi-qty { width: 8%; }
 .meta-lbl {
   text-align: center;
@@ -558,11 +814,11 @@ body { margin: 0; padding: 0; background: #fff; }
   vertical-align: middle;
   padding: 2px 1px;
 }
-/* 数据行工站名竖排 */
+/* 数据行工站名竖排（字距收紧，少行也能放下较长工站名） */
 .station-v {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  letter-spacing: 2px;
+  letter-spacing: 0;
   text-align: center;
   white-space: nowrap;
   word-break: keep-all;
@@ -581,13 +837,18 @@ body { margin: 0; padding: 0; background: #fff; }
 .ta-c { text-align: center; }
 .cell-center { text-align: center; vertical-align: middle; }
 .th-tr th { height: 22px !important; font-size: 12px; box-sizing: border-box;}
-.data-tr td { height: 22px !important; box-sizing: border-box; }
+.data-tr td { height: auto; min-height: 22px; box-sizing: border-box; }
 .data-tr.is-pad td { height: 22px !important; }
 .data-tr.is-empty td { height: 22px !important; }
 .data-tr.is-stretch td { height: 22px !important; }
 .foot-abnormal td { height: 22px !important; font-size: 12px; }
+.foot-sign td { height: 22px !important; font-size: 12px; }
 .foot-improve td { height: 60px !important; font-size: 12px; }
-.foot-material td { height: 48px !important; vertical-align: top; }
+.foot-material td {
+  min-height: 48px;
+  height: auto !important;
+  vertical-align: top;
+}
 .mat-side {
   vertical-align: middle !important;
   white-space: normal;
@@ -615,16 +876,16 @@ body { margin: 0; padding: 0; background: #fff; }
   vertical-align: middle;
   font-size: 12px;
   padding: 1px 4px !important;
-  height: 22px !important;
-  max-height: 22px;
+  height: auto;
+  min-height: 22px;
   white-space: normal;
   word-break: break-all;
 }
-.foot-notes td { height: 22px !important; max-height: 22px; }
+.foot-notes td { height: auto; min-height: 22px; }
 .sheet-sign-line {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: 2px;
   padding: 0 40px 0 20px;
   flex: 0 0 auto;
   font-size: 12px;
@@ -632,9 +893,13 @@ body { margin: 0; padding: 0; background: #fff; }
 .sheet-doc-line {
   display: flex;
   justify-content: flex-end;
-  margin-top: 3px;
+  margin-top: 1px;
   flex: 0 0 auto;
   font-size: 12px;
+}
+.sheet-doc-line.has-retention {
+  justify-content: space-between;
+  padding: 0 0 0 0;
 }
 .sheet-legend { margin-top: 6px; font-size: 11px; flex: 0 0 auto; }
 .is-stamp-patrol {
@@ -754,17 +1019,153 @@ body { margin: 0; padding: 0; background: #fff; }
   writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 2px;
   white-space: nowrap; text-align: center;
 }
+.is-injection-patrol .stamp-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 2px 0 4px;
+  min-height: 22px;
+  flex: 0 0 auto;
+}
+.is-injection-patrol .stamp-title-text {
+  font-size: 15px;
+  text-align: center;
+}
+.is-injection-patrol .stamp-shift {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.is-injection-patrol .inj-table { font-size: 12px; }
+.is-injection-patrol .stamp-head-lbl td,
+.is-injection-patrol .stamp-head-val td {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+  height: 22px !important;
+  min-height: 22px;
+  box-sizing: border-box;
+}
+.is-injection-patrol .col-point {
+  width: 140px;
+  text-align: center;
+  word-break: break-all;
+}
+.is-injection-patrol .col-slot {
+  text-align: center;
+  font-size: 12px;
+}
+.is-injection-patrol .slash-cell {
+  position: relative;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.is-injection-patrol .slash-cell .slash-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.is-injection-patrol .slash-cell .slash-top {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 12px;
+  line-height: 1;
+  z-index: 1;
+  font-weight: normal;
+}
+.is-injection-patrol .slash-cell .slash-bottom {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font-size: 12px;
+  line-height: 1;
+  z-index: 1;
+  font-weight: normal;
+}
+.is-injection-patrol .th-tr th,
+.is-injection-patrol .th-tr td,
+.is-injection-patrol .data-tr td,
+.is-injection-patrol .foot-tr td {
+  height: 22px !important;
+  min-height: 22px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.is-injection-patrol .th-tr th.slash-cell {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+.is-injection-patrol .judge-cell { text-align: center; }
+.is-injection-patrol .judge-cell .chk { margin-right: 10px; }
 @media print {
   /* 与首检一致：纸边距走 @page，sheet 自身不再叠 padding */
   @page { size: A4 portrait; margin: 8mm 7mm; }
   body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .is-injection-patrol .slash-cell .slash-line { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ipqc-patrol-sheet {
     width: auto;
     max-width: 100%;
+    /* 高度随内容；页内空白交给表格空行，避免 spacer 再垫出一块底空白 */
     height: auto;
+    max-height: 281mm;
     min-height: 0;
     margin: 0;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+  .sheet-fill-spacer {
+    display: none;
+  }
+  .sheet-sign-line { margin-top: 2px; }
+  .sheet-doc-line { margin-top: 1px; }
+  /* 仅固定短行；材料/派单/多行检验重点/说明随内容增高，避免边框被 max-height 裁断 */
+  .th-tr th,
+  .data-tr.is-pad td,
+  .data-tr.is-empty td,
+  .foot-abnormal td {
+    height: 22px !important;
+    max-height: 22px !important;
+    overflow: hidden;
+  }
+  .data-tr:not(.is-pad):not(.is-empty) td,
+  .foot-notes td,
+  .notes-body {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible;
+  }
+  .foot-improve td {
+    height: 60px !important;
+    max-height: 60px !important;
+  }
+  .foot-material td {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 48px;
+    overflow: visible;
+    vertical-align: top;
+  }
+  .meta-order-tr > td.col-station,
+  .meta-order-tr td.meta-order-wrap,
+  .meta-inner,
+  .meta-inner td {
+    max-height: none !important;
+    overflow: visible;
   }
 }
 `
@@ -792,15 +1193,58 @@ export default {
       },
       shiftOptions: [],
       inventoryFilters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
+      /** 打开弹窗时抑制自动预览，避免初始化误触发 */
+      suppressAutoPreview: false,
+      previewTimer: null,
+      /** 递增以丢弃过期的异步预览结果 */
+      previewSeq: 0,
     }
   },
   computed: {
     canPrint() {
       return !!this.printModel && this.pages.length > 0 && !this.loading && !this.printing
     },
+    isExportQueryReady() {
+      const f = this.queryForm
+      return !!(
+        this.templateId
+        && (f.inventoryId || f.inventoryCode)
+        && String(f.machineNo || '').trim()
+        && f.workShiftId != null
+        && f.workShiftId !== ''
+        && f.reportDate
+      )
+    },
+  },
+  watch: {
+    templateId() {
+      this.scheduleAutoPreview()
+    },
+    'queryForm.inventoryId'() {
+      this.scheduleAutoPreview()
+    },
+    'queryForm.inventoryCode'() {
+      this.scheduleAutoPreview()
+    },
+    'queryForm.machineNo'() {
+      this.scheduleAutoPreview()
+    },
+    'queryForm.workShiftId'() {
+      this.scheduleAutoPreview()
+    },
+    'queryForm.reportDate'() {
+      this.scheduleAutoPreview()
+    },
+  },
+  beforeUnmount() {
+    this.clearPreviewTimer()
+    this.previewSeq += 1
   },
   methods: {
     open() {
+      this.suppressAutoPreview = true
+      this.clearPreviewTimer()
+      this.previewSeq += 1
       this.innerVisible = true
       this.printModel = null
       this.pages = []
@@ -809,8 +1253,81 @@ export default {
         this.templateId = this.templates[0].id
       }
       this.$nextTick(() => {
+        this.suppressAutoPreview = false
         this.loadShiftOptions()
       })
+    },
+    clearPreviewTimer() {
+      if (this.previewTimer) {
+        clearTimeout(this.previewTimer)
+        this.previewTimer = null
+      }
+    },
+    scheduleAutoPreview() {
+      if (this.suppressAutoPreview || !this.innerVisible) return
+      this.clearPreviewTimer()
+      this.previewTimer = setTimeout(() => {
+        this.previewTimer = null
+        this.autoPreviewNow()
+      }, 400)
+    },
+    /** 条件变更后自动预览：条件不齐则静默；可复用缓存则本地换模板/班次，否则重查 */
+    autoPreviewNow() {
+      if (this.suppressAutoPreview || !this.innerVisible) return
+      if (!this.isExportQueryReady) {
+        if (this.pages.length || this.printModel) {
+          this.previewSeq += 1
+          this.clearPrintPreview()
+          this.loading = false
+        }
+        return
+      }
+      if (USE_DEMO_DATA || this.isDemo) {
+        this.loadDemo()
+        return
+      }
+      if (this.canReuseCachedSource()) {
+        this.refreshFromCachedSource()
+        return
+      }
+      this.loadAndBuild()
+    },
+    /** 产品/机台/日期与上次预览一致时，切模板或班次只需本地重映射 */
+    canReuseCachedSource() {
+      const s = this.printModel && this.printModel._source
+      if (!s || !Array.isArray(s.orders) || !s.orders.length) return false
+      const f = this.queryForm
+      return String(s.machineNo || '').trim() === String(f.machineNo || '').trim()
+        && String(s.inventoryCode || '').trim() === String(f.inventoryCode || '').trim()
+        && String(s.reportDate || '') === String(f.reportDate || '')
+    },
+    refreshFromCachedSource() {
+      const source = this.printModel && this.printModel._source
+      if (!source) {
+        this.loadAndBuild()
+        return
+      }
+      const reportDate = this.queryForm.reportDate || source.reportDate
+      const shift = this.resolveSelectedShift()
+      if (!reportDate || !shift) {
+        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        return
+      }
+      const slots = this.buildTimeSlots(reportDate, shift)
+      if (!slots.length) {
+        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        return
+      }
+      this.previewSeq += 1
+      this.printModel = this.mapPrintModel({
+        ...source,
+        timeSlots: slots,
+        rawShifts: [shift],
+      })
+      this.printModel._source = source
+      this.applyTemplateToModel()
+      this.pages = this.buildPages(this.printModel)
+      this.loading = false
     },
     loadShiftOptions() {
       return this.$http.post('/api/MasterData/GetWorkShiftList', JSON.stringify({})).then((res) => {
@@ -826,21 +1343,22 @@ export default {
       })
     },
     onPreview() {
-      const f = this.queryForm
-      if (!this.templateId || !(f.inventoryId || f.inventoryCode) || !String(f.machineNo || '').trim()
-        || f.workShiftId == null || f.workShiftId === '' || !f.reportDate) {
+      if (!this.isExportQueryReady) {
         this.$message.warning(this.$t('UI.请完善导出条件'))
         return
       }
+      this.clearPreviewTimer()
       if (USE_DEMO_DATA) this.loadDemo()
       else this.loadAndBuild()
     },
     /** 演示：业务数据本地造，班次走真实接口 */
     loadDemo() {
       this.isDemo = true
+      const seq = ++this.previewSeq
       this.loading = true
       const reportDate = this.queryForm.reportDate || this.$moment().format('YYYY-MM-DD')
       this.$http.post('/api/MasterData/GetWorkShiftList', JSON.stringify({})).then((shiftRes) => {
+        if (seq !== this.previewSeq) return
         const shifts = shiftRes.status === 200
           ? (shiftRes.data.Collection || shiftRes.data || [])
           : []
@@ -862,6 +1380,7 @@ export default {
         this.loading = false
         this.$message.info('当前为演示数据（班次已用真实配置），看完请将 USE_DEMO_DATA 改回 false')
       }).catch(() => {
+        if (seq !== this.previewSeq) return
         this.loading = false
         this.$message.warning(this.$t('UI.请先配置班次'))
       })
@@ -895,7 +1414,7 @@ export default {
         itemName,
         cells: fillSlots(partial(v)),
       })
-      // 一页演示（约 12 项，打印时由 fillEmpty 补空行）
+      // 一页演示（约 12 项；页底空白由 flex spacer 承担）
       let itemRows = [
         row('清线确认', '机台有无上一批遗留材料', '无'),
         row('清线确认', '机台送料盘及角落', '无'),
@@ -910,7 +1429,7 @@ export default {
         row('扭力检查', '10Kgf.cm锁紧可转动', 'ok'),
         row('装脚', '端子脚有无歪斜/断脚', '无'),
       ]
-      // 两页演示：追加项目，但仍留空时段 + 末页由 fillEmpty 补空行
+      // 两页演示：追加项目，打印时按行高装箱拆页
       if (pageMode === 'two') {
         itemRows = itemRows.concat([
           row('装脚', '端子脚高度是否一致', 'ok'),
@@ -933,6 +1452,7 @@ export default {
         ])
       }
       const m = this.$moment(reportDate)
+      const demoCode = pageMode === 'two' ? 'AT21 EV38-36' : 'AT21 EV38-35'
       return {
         companyName: '',
         reportTitle: '',
@@ -940,10 +1460,11 @@ export default {
         version: '',
         instructions: [],
         machineNo: pageMode === 'two' ? '36#' : '35#',
+        inventoryCode: demoCode,
         prodDateLabel: `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`,
         dispatchLines: ['HMA-20072300063', 'HMA700828071'],
         dispatchHtml: 'HMA-20072300063<br/>HMA700828071',
-        productName: pageMode === 'two' ? 'AT21 EV38-36' : 'AT21 EV38-35',
+        productName: demoCode,
         qtyText: '60/40',
         defectQty: pageMode === 'two' ? 3 : 2,
         defectRate: pageMode === 'two' ? '3%' : '2%',
@@ -959,6 +1480,9 @@ export default {
       }
     },
     onClosed() {
+      this.suppressAutoPreview = true
+      this.clearPreviewTimer()
+      this.previewSeq += 1
       this.printModel = null
       this.pages = []
       this.isDemo = false
@@ -973,38 +1497,6 @@ export default {
       }
       this.shiftOptions = []
     },
-    onTemplateChange() {
-      if (!this.printModel) return
-      const source = this.printModel._source
-      const shift = (this.printModel.rawShifts || [])[0] || this.resolveSelectedShift()
-      const reportDate = this.printModel.reportDate || (source && source.reportDate)
-      const rawShifts = this.printModel.rawShifts || (shift ? [shift] : [])
-      if (reportDate && shift) {
-        const slots = this.buildTimeSlots(reportDate, shift)
-        if (slots.length) {
-          if (this.isDemo) {
-            this.printModel = this.buildDemoPrintModel(
-              reportDate,
-              slots,
-              rawShifts,
-              this.demoPageMode
-            )
-          } else if (source) {
-            // 必须整模映射；否则切模板后 _source 丢失会导致 stamp/daily 结构错乱
-            this.printModel = this.mapPrintModel({
-              ...source,
-              timeSlots: slots,
-              rawShifts,
-            })
-            this.printModel._source = source
-          } else {
-            this.printModel.timeSlots = slots
-          }
-        }
-      }
-      this.applyTemplateToModel()
-      this.pages = this.buildPages(this.printModel)
-    },
     applyTemplateToModel() {
       const tpl = getIpqcPatrolDailyTemplate(this.templateId)
       if (!tpl || !this.printModel) return
@@ -1013,10 +1505,29 @@ export default {
       this.printModel.reportTitle = tpl.reportTitle
       this.printModel.docNo = tpl.docNo
       this.printModel.version = tpl.version
-      this.printModel.instructions = (tpl.instructions || []).slice()
+      this.printModel.showMaterial = tpl.showMaterial !== false
+      this.printModel.showVersion = tpl.showVersion !== false
+      this.printModel.signInTable = !!tpl.signInTable
+      this.printModel.retentionPeriod = tpl.retentionPeriod || ''
+      this.printModel.labels = Object.assign({}, DEFAULT_DAILY_LABELS, tpl.labels || {})
+      const code = this.printModel.inventoryCode
+        || (this.printModel._source && this.printModel._source.inventoryCode)
+        || (this.queryForm && this.queryForm.inventoryCode)
+        || this.printModel.productName
+        || ''
+      if (tpl.instructionTemplates && tpl.instructionTemplates.length) {
+        this.printModel.instructions = tpl.instructionTemplates.map((line) =>
+          String(line).replace(/\{InventoryCode\}/g, code)
+        )
+      } else {
+        this.printModel.instructions = (tpl.instructions || []).slice()
+      }
       this.printModel.legend = (tpl.legend || []).slice()
       this.printModel.dimRowNames = (tpl.dimRows || []).slice()
       this.printModel.sampleSnCount = Number(tpl.sampleSnCount) || 5
+      if (tpl.appearanceNote) {
+        this.printModel.appearanceNote = tpl.appearanceNote
+      }
     },
     escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -1031,6 +1542,25 @@ export default {
         ? page.dispatchLineCount
         : String((page && page.dispatchHtml) || '').split(/<br\s*\/?>/i).filter(Boolean).length
       return dispatchBlockPx(n)
+    },
+    /**
+     * 材料确认行高度：不显示则为 0；显示则按条数估算，并用预览 DOM 实测取较大值。
+     */
+    measureMaterialBlockPx(showMaterial, materials) {
+      if (!showMaterial) return 0
+      const estimated = estimateMaterialPx(materials, true)
+      try {
+        const root = this.$el
+        if (!root || !root.querySelector) return estimated
+        const el = root.querySelector('.ipqc-patrol-sheet .foot-material')
+          || root.querySelector('.foot-material')
+        if (!el) return estimated
+        const h = el.getBoundingClientRect().height
+        if (!Number.isFinite(h) || h < 1) return estimated
+        return Math.max(estimated, Math.ceil(h))
+      } catch (e) {
+        return estimated
+      }
     },
     normalizeTime(val) {
       if (val == null || val === '') return '00:00:00'
@@ -1114,7 +1644,8 @@ export default {
       this.printModel = null
       this.pages = []
     },
-    failPrintPreview(message, asError) {
+    failPrintPreview(message, asError, seq) {
+      if (seq != null && seq !== this.previewSeq) return
       this.clearPrintPreview()
       this.loading = false
       if (asError) this.$message.error(message)
@@ -1126,18 +1657,19 @@ export default {
       const reportDate = this.queryForm.reportDate
       const shift = this.resolveSelectedShift()
       const shiftWindow = this.buildShiftWindow(reportDate, shift)
+      const seq = ++this.previewSeq
       if (!machineNo || !inventoryCode || !reportDate) {
-        this.failPrintPreview(this.$t('UI.暂无数据'))
+        this.failPrintPreview(this.$t('UI.暂无数据'), false, seq)
         return
       }
       if (!shift || !shiftWindow) {
-        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        this.failPrintPreview(this.$t('UI.请先配置班次'), false, seq)
         return
       }
 
       const timeSlots = this.buildTimeSlots(reportDate, shift)
       if (!timeSlots.length) {
-        this.failPrintPreview(this.$t('UI.请先配置班次'))
+        this.failPrintPreview(this.$t('UI.请先配置班次'), false, seq)
         return
       }
 
@@ -1161,8 +1693,9 @@ export default {
           sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
         })),
       ]).then(([listRes, typeRes]) => {
+        if (seq !== this.previewSeq) return
         if (listRes.status !== 200) {
-          this.failPrintPreview(this.resMessage(listRes), true)
+          this.failPrintPreview(this.resMessage(listRes), true, seq)
           return
         }
         const rawList = Array.isArray(listRes.data) ? listRes.data : ((listRes.data && listRes.data.Collection) || [])
@@ -1173,7 +1706,7 @@ export default {
           return this.$moment(o.InspOrderDate).format('YYYY-MM-DD') === reportDate
         })
         if (!orders.length) {
-          this.failPrintPreview(this.$t('UI.暂无数据'))
+          this.failPrintPreview(this.$t('UI.暂无数据'), false, seq)
           return
         }
 
@@ -1188,12 +1721,17 @@ export default {
         const sipCache = {}
         const detailPromises = orders.map((o) => this.loadOrderWithSip(o.InspOrderId, sipCache))
         Promise.all(detailPromises).then((details) => {
+          if (seq !== this.previewSeq) return
           const enrichedOrders = orders.map((o, idx) => ({
             ...o,
             ...(details[idx] || {}),
           }))
           this.resolveMfgOrderIds(enrichedOrders).then((withMfg) => {
-            this.loadMaterials(withMfg).then((materials) => {
+            if (seq !== this.previewSeq) return
+            const tpl = getIpqcPatrolDailyTemplate(this.templateId)
+            const needMaterial = !tpl || tpl.showMaterial !== false
+            const finishWithMaterials = (materials) => {
+              if (seq !== this.previewSeq) return
               this.printModel = this.mapPrintModel({
                 machineNo,
                 inventoryCode,
@@ -1215,17 +1753,22 @@ export default {
               this.applyTemplateToModel()
               this.pages = this.buildPages(this.printModel)
               this.loading = false
-            }).catch(() => {
-              this.failPrintPreview(this.$t('UI.打印失败'), true)
+            }
+            if (!needMaterial) {
+              finishWithMaterials([])
+              return
+            }
+            this.loadMaterials(withMfg).then(finishWithMaterials).catch(() => {
+              this.failPrintPreview(this.$t('UI.打印失败'), true, seq)
             })
           }).catch(() => {
-            this.failPrintPreview(this.$t('UI.打印失败'), true)
+            this.failPrintPreview(this.$t('UI.打印失败'), true, seq)
           })
         }).catch(() => {
-          this.failPrintPreview(this.$t('UI.打印失败'), true)
+          this.failPrintPreview(this.$t('UI.打印失败'), true, seq)
         })
       }).catch(() => {
-        this.failPrintPreview(this.$t('UI.暂无数据'), true)
+        this.failPrintPreview(this.$t('UI.暂无数据'), true, seq)
       })
     },
     loadOrderWithSip(inspOrderId, sipCache) {
@@ -1363,7 +1906,22 @@ export default {
       if (tpl && tpl.layout === 'stamp-patrol') {
         return this.mapStampPatrolModel(args, tpl)
       }
+      if (tpl && tpl.layout === 'injection-patrol') {
+        return this.mapInjectionPatrolModel(args, tpl)
+      }
       return this.mapDailyAutoModel(args)
+    },
+    /** 按班次名/开始时刻识别白班、夜班（用于□白班□夜班勾选） */
+    resolveShiftDayNight(shift) {
+      if (!shift) return { day: false, night: false }
+      const name = String(shift.WorkShiftName || shift.ShiftName || shift.Name || '')
+      if (/夜/.test(name)) return { day: false, night: true }
+      if (/白|日/.test(name)) return { day: true, night: false }
+      const start = this.normalizeTime(shift.StartTime)
+      const h = Number(String(start).split(':')[0])
+      if (!Number.isFinite(h)) return { day: false, night: false }
+      if (h >= 18 || h < 6) return { day: false, night: true }
+      return { day: true, night: false }
     },
     formatByPrecision(val, precision) {
       if (val === '' || val == null) return ''
@@ -1580,6 +2138,8 @@ export default {
       const inspDateLabel = m.isValid()
         ? `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`
         : reportDate
+      const shift = this.resolveSelectedShift(rawShifts) || (rawShifts && rawShifts[0]) || null
+      const shiftDN = this.resolveShiftDayNight(shift)
 
       return {
         layout: 'stamp-patrol',
@@ -1604,7 +2164,122 @@ export default {
         judgeCells,
         judgePass,
         judgeFail,
+        shiftDay: !!shiftDN.day,
+        shiftNight: !!shiftDN.night,
         finalJudge: '',
+        instruction: '',
+        supervisorName: '',
+        inspectorName: last.CreatedByName || '',
+        remark: last.Memo || '',
+        materials: materials || [],
+        reportDate,
+        rawShifts: rawShifts || [],
+      }
+    },
+    mapInjectionPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
+      const sorted = orders.slice().sort((a, b) => {
+        const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
+        const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
+        return ta - tb
+      })
+      const slots = timeSlots || []
+      const itemMap = {}
+      sorted.forEach((o) => {
+        const slotKey = this.findSlotKey(slots, o.GeneratedAt)
+        ;(o.InspOrderDetail || []).forEach((d) => {
+          const vt = d.ValueType
+          const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+          const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
+          if (!isBool && !isNum) return
+          const name = d.InspItemName != null ? String(d.InspItemName) : ''
+          if (!name) return
+          const typeId = d.InspItemType
+          const key = `${typeId}||${name}`
+          if (!itemMap[key]) {
+            itemMap[key] = {
+              key,
+              typeId,
+              stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+              itemName: name,
+              inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+              slotResults: {},
+            }
+          }
+          if (!slotKey) return
+          if (!itemMap[key].slotResults[slotKey]) itemMap[key].slotResults[slotKey] = []
+          itemMap[key].slotResults[slotKey].push(d.InspResult)
+        })
+      })
+
+      const itemRows = Object.values(itemMap)
+        .sort((a, b) => {
+          const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
+          if (sa !== 0) return sa
+          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
+        })
+        .map((row) => {
+          const cells = {}
+          slots.forEach((s) => {
+            cells[s.key] = cellFromResults((row.slotResults && row.slotResults[s.key]) || [])
+          })
+          return { itemName: row.itemName, cells }
+        })
+
+      const judgeCells = {}
+      slots.forEach((s) => {
+        const results = []
+        Object.values(itemMap).forEach((it) => {
+          const list = (it.slotResults && it.slotResults[s.key]) || []
+          list.forEach((r) => {
+            if (r == null || r === '') return
+            results.push(Number(r))
+          })
+        })
+        judgeCells[s.key] = cellFromResults(results)
+      })
+
+      const mfgNos = []
+      const seenNo = {}
+      sorted.forEach((o) => {
+        const no = o.MfgOrderNo || ''
+        if (!no || seenNo[no]) return
+        seenNo[no] = true
+        mfgNos.push(no)
+      })
+
+      const first = sorted[0] || {}
+      const last = sorted[sorted.length - 1] || {}
+      const lastResult = Number(last.InspResult)
+      const m = this.$moment(reportDate)
+      const inspDateLabel = m.isValid()
+        ? `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`
+        : reportDate
+      const shift = this.resolveSelectedShift(rawShifts) || (rawShifts && rawShifts[0]) || null
+      const shiftDN = this.resolveShiftDayNight(shift)
+
+      return {
+        layout: 'injection-patrol',
+        companyName: '',
+        reportTitle: '',
+        docNo: '',
+        version: '',
+        appearanceNote: (tpl && tpl.appearanceNote) || '外观检验（巡检一次至少检 5 模）',
+        machineNo,
+        inventoryCode: first.InventoryCode || inventoryCode || '',
+        inspDateLabel,
+        dispatchNo: mfgNos.join('/'),
+        material: '',
+        cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
+        technicianName: '',
+        timeSlots: slots,
+        itemRows,
+        judgeCells,
+        judgePass: lastResult === 1,
+        judgeFail: lastResult === -1,
+        judgeReject: lastResult === 2,
+        judgeRework: lastResult === 3,
+        shiftDay: !!shiftDN.day,
+        shiftNight: !!shiftDN.night,
         instruction: '',
         supervisorName: '',
         inspectorName: last.CreatedByName || '',
@@ -1703,6 +2378,7 @@ export default {
 
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
+      const code = first.InventoryCode || inventoryCode || ''
       return {
         layout: 'daily-auto',
         companyName: '',
@@ -1711,10 +2387,11 @@ export default {
         version: '',
         instructions: [],
         machineNo,
+        inventoryCode: code,
         prodDateLabel,
         dispatchLines,
         dispatchHtml: dispatchLines.map((x) => this.escapeHtml(x)).join('<br/>'),
-        productName: first.InventoryCode || inventoryCode || '',
+        productName: code,
         qtyText,
         inspectorName: last.CreatedByName || '',
         defectQty: sumDefect,
@@ -1729,8 +2406,16 @@ export default {
     isStampPage(page) {
       return !!(page && page.layout === 'stamp-patrol' && page.headSpans)
     },
+    isInjectionPage(page) {
+      return !!(page && page.layout === 'injection-patrol' && page.headSpans)
+    },
     stampHeadSpan(page, key) {
       const spans = (page && page.headSpans) || this.computeStampHeadSpans(8)
+      const n = Number(spans[key])
+      return Number.isFinite(n) && n > 0 ? n : 1
+    },
+    injHeadSpan(page, key) {
+      const spans = (page && page.headSpans) || this.computeInjectionHeadSpans(7)
       const n = Number(spans[key])
       return Number.isFinite(n) && n > 0 ? n : 1
     },
@@ -1749,8 +2434,12 @@ export default {
         matEmptySpan,
       }
     },
-    /** 工站竖排不换行：按字数抬高 rowspan，右边不够则补空行 */
+    /**
+     * 工站竖排：按「竖排字高 / 行高」估算最少行数再补空（非一字一行）。
+     * 约 11px/字、行高 22px → 所需行数 ≈ ceil(字数*11/22)，再与真实项数取大。
+     */
     padRowsByStationHeight(itemRows) {
+      const CHAR_PX = 11
       const groups = []
       let cur = null
         ; (itemRows || []).forEach((row) => {
@@ -1763,7 +2452,10 @@ export default {
       const out = []
       groups.forEach((g) => {
         const nameLen = Array.from(String(g.stationName || '')).length
-        const need = Math.max(g.rows.length, nameLen || 1)
+        const byFont = nameLen > 0
+          ? Math.ceil((nameLen * CHAR_PX) / ROW_HEIGHT_PX)
+          : 1
+        const need = Math.max(g.rows.length, byFont)
         g.rows.forEach((r) => out.push(r))
         for (let i = g.rows.length; i < need; i++) {
           out.push({
@@ -1781,29 +2473,51 @@ export default {
       if (model.layout === 'stamp-patrol') {
         return this.buildStampPages(model)
       }
+      if (model.layout === 'injection-patrol') {
+        return this.buildInjectionPages(model)
+      }
       // 预览默认不分页（整份连续）；打印传 paginate:true
       const paginate = options.paginate === true
       const timeSlots = model.timeSlots || []
       const spans = this.calcTableSpans(timeSlots.length)
       const paddedAll = this.padRowsByStationHeight(model.itemRows || [])
       const instructionCount = (model.instructions || []).length
+      const showMaterial = model.showMaterial !== false
+      const showVersion = model.showVersion !== false
+      const signInTable = !!model.signInTable
+      const labels = Object.assign({}, DEFAULT_DAILY_LABELS, model.labels || {})
+      // 材料高度：条数估算为主；预览 DOM 仅在略高时采用，避免实测偏大把工站挤到下一页
+      const estimatedMat = estimateMaterialPx(showMaterial ? model.materials : [], showMaterial)
+      const measuredMat = this.measureMaterialBlockPx(showMaterial, model.materials)
+      const materialPx = measuredMat > estimatedMat && measuredMat <= estimatedMat * 1.25
+        ? measuredMat
+        : estimatedMat
       const dispatchLineCount = Math.max(
         (model.dispatchLines && model.dispatchLines.length) || 0,
         String(model.dispatchHtml || '').split(/<br\s*\/?>/i).filter(Boolean).length,
         1
       )
-      const rowsPerPage = maxDataRowsPerPage(instructionCount, dispatchLineCount)
+      const instructions = model.instructions || []
       const headerRowspan = 2
       const pages = []
-      const makePage = (slice) => {
-        const rows = this.withStationRowspan(slice)
+      const makePage = (slice, withFill) => {
+        const base = Array.isArray(slice) ? slice.slice() : []
+        const filled = withFill
+          ? fillEmptyRows(base, instructionCount, dispatchLineCount, materialPx, instructions)
+          : base
+        const rows = this.withStationRowspan(filled)
         return {
           layout: model.layout || 'daily-auto',
           companyName: model.companyName,
           reportTitle: model.reportTitle,
           docNo: model.docNo,
           version: model.version,
-          instructions: model.instructions || [],
+          showMaterial,
+          showVersion,
+          signInTable,
+          retentionPeriod: model.retentionPeriod || '',
+          labels,
+          instructions,
           machineNo: model.machineNo,
           prodDateLabel: model.prodDateLabel,
           dispatchHtml: model.dispatchHtml,
@@ -1814,37 +2528,29 @@ export default {
           defectQty: model.defectQty,
           defectRate: model.defectRate,
           timeSlots,
-          materials: model.materials,
+          materials: showMaterial ? (model.materials || []) : [],
           rows,
           headerRowspan,
           ...spans,
         }
       }
-      const fillEmpty = (slice) => {
-        const dataCount = slice.filter((r) => !r.isEmpty).length
-        const needEmpty = calcEmptyRowCount(dataCount, instructionCount, dispatchLineCount)
-        let emptyCount = slice.filter((r) => r.isEmpty).length
-        while (emptyCount < needEmpty) {
-          slice.push({ stationName: '', itemName: '', cells: {}, isEmpty: true })
-          emptyCount += 1
-        }
-        slice.forEach((r) => { if (r.isEmpty) r.isStretch = false })
-        for (let k = slice.length - 1; k >= 0; k--) {
-          if (slice[k].isEmpty) {
-            slice[k].isStretch = true
-            break
-          }
-        }
-        return slice
-      }
-      // 预览：整份连续一页；打印才按行数分页
-      if (!paginate || paddedAll.length <= rowsPerPage) {
-        pages.push(makePage(fillEmpty(paddedAll.slice())))
+      // 预览：整份连续（不补空行）；打印：装箱 + 不拆工站组 + 预算内空行补满
+      if (!paginate) {
+        pages.push(makePage(paddedAll.slice(), false))
         return pages
       }
       let i = 0
       while (i < paddedAll.length) {
-        let end = Math.min(i + rowsPerPage, paddedAll.length)
+        const remain = paddedAll.slice(i)
+        const counts = packRowCounts(
+          remain,
+          instructionCount,
+          dispatchLineCount,
+          materialPx,
+          instructions
+        )
+        let take = Math.max(1, counts[0] || 1)
+        let end = Math.min(i + take, paddedAll.length)
         if (end < paddedAll.length) {
           const nameAt = paddedAll[end].stationName
           let groupStart = end
@@ -1857,29 +2563,14 @@ export default {
           }
           if (groupStart > i) {
             end = groupStart
-          } else {
-            let groupEnd = end
-            while (
-              groupEnd < paddedAll.length
-              && !paddedAll[groupEnd].isEmpty
-              && paddedAll[groupEnd].stationName === nameAt
-            ) {
-              groupEnd += 1
-            }
-            end = groupEnd
           }
         }
-        // 剩余很少则并入本页，避免出现「只剩一行扭力」的末页
-        if (paddedAll.length - end > 0 && paddedAll.length - end <= 4) {
-          end = paddedAll.length
-        }
         if (end <= i) end = Math.min(i + 1, paddedAll.length)
-        const slice = fillEmpty(paddedAll.slice(i, end))
-        pages.push(makePage(slice))
+        pages.push(makePage(paddedAll.slice(i, end), true))
         i = end
       }
       if (!pages.length) {
-        pages.push(makePage(fillEmpty([])))
+        pages.push(makePage([], true))
       }
       return pages
     },
@@ -1912,6 +2603,8 @@ export default {
         judgeCells: model.judgeCells || {},
         judgePass: !!model.judgePass,
         judgeFail: !!model.judgeFail,
+        shiftDay: !!model.shiftDay,
+        shiftNight: !!model.shiftNight,
         finalJudge: model.finalJudge || '',
         instruction: model.instruction || '',
         supervisorName: model.supervisorName || '',
@@ -1922,6 +2615,76 @@ export default {
         footSpanLbl: foot.lbl,
         footSpanRight: foot.right,
       }]
+    },
+    buildInjectionPages(model) {
+      const slots = model.timeSlots || []
+      const colTotal = Math.max(2, 1 + slots.length)
+      const headSpans = this.computeInjectionHeadSpans(colTotal)
+      const foot = this.computeInjectionFootSpans(colTotal)
+      return [{
+        layout: 'injection-patrol',
+        companyName: model.companyName,
+        reportTitle: model.reportTitle,
+        docNo: model.docNo,
+        version: model.version,
+        appearanceNote: model.appearanceNote || '外观检验（巡检一次至少检 5 模）',
+        inspDateLabel: model.inspDateLabel,
+        dispatchNo: model.dispatchNo,
+        inventoryCode: model.inventoryCode,
+        machineNo: model.machineNo,
+        material: model.material || '',
+        cavityNo: model.cavityNo || '',
+        technicianName: model.technicianName || '',
+        timeSlots: slots,
+        itemRows: model.itemRows || [],
+        judgeCells: model.judgeCells || {},
+        judgePass: !!model.judgePass,
+        judgeFail: !!model.judgeFail,
+        judgeReject: !!model.judgeReject,
+        judgeRework: !!model.judgeRework,
+        shiftDay: !!model.shiftDay,
+        shiftNight: !!model.shiftNight,
+        instruction: model.instruction || '',
+        supervisorName: model.supervisorName || '',
+        inspectorName: model.inspectorName || '',
+        remark: model.remark || '',
+        colTotal,
+        headSpans,
+        footSpanLeft: foot.left,
+        footSpanLbl: foot.lbl,
+        footSpanRight: foot.right,
+      }]
+    },
+    /** 头栏 7 格 colspan，合计 = 1 + 时段列数 */
+    computeInjectionHeadSpans(totalCols) {
+      const total = Math.max(Number(totalCols) || 7, 7)
+      const weights = [12, 16, 16, 12, 10, 12, 12]
+      const sumW = weights.reduce((a, b) => a + b, 0)
+      const spans = weights.map((w) => Math.max(1, Math.round((total * w) / sumW)))
+      let diff = total - spans.reduce((a, b) => a + b, 0)
+      spans[1] = Math.max(1, spans[1] + diff)
+      return {
+        date: spans[0],
+        dispatch: spans[1],
+        code: spans[2],
+        machine: spans[3],
+        mat: spans[4],
+        cavity: spans[5],
+        tech: spans[6],
+      }
+    },
+    /** 批示/主管占 1 列标签；备注/检验员标签 1 列；左右值合计 = colTotal - 2 */
+    computeInjectionFootSpans(colTotal) {
+      const n = Math.max(Number(colTotal) || 2, 2)
+      if (n <= 2) return { left: 0, lbl: 0, right: 0 }
+      const rest = n - 2
+      let left = Math.max(1, Math.floor(rest / 2))
+      let right = rest - left
+      if (right < 1) {
+        right = 1
+        left = Math.max(1, rest - 1)
+      }
+      return { left, lbl: 1, right }
     },
     /** 头两行 8 格 colspan，合计 = 整表列数（2 + 时段子列） */
     computeStampHeadSpans(totalCols) {
@@ -1992,6 +2755,12 @@ export default {
       if (page.layout === 'stamp-patrol') {
         return this.buildStampPageHtml(page)
       }
+      if (page.layout === 'injection-patrol') {
+        return this.buildInjectionPageHtml(page)
+      }
+      const labels = Object.assign({}, DEFAULT_DAILY_LABELS, page.labels || {})
+      const showMaterial = page.showMaterial !== false
+      const showVersion = page.showVersion !== false
       const slots = page.timeSlots || []
       const singleHeaders = slots.map((x) =>
         `<th class="col-slot">${this.escapeHtml(x.label)}</th>`
@@ -2012,45 +2781,68 @@ export default {
         `<div class="mat-line">${this.escapeHtml(m.InventoryCode)} ${this.escapeHtml(m.InventoryName)}</div>`
       ).join('')
       const ins = page.instructions || []
+      const notesRowspan = ins.length + (page.signInTable ? 1 : 0)
       const noteRows = ins.map((line, i) => {
         const side = i === 0
-          ? `<td class="cell-center notes-side left-lbl" rowspan="${ins.length}">说明</td>`
+          ? `<td class="cell-center notes-side left-lbl" rowspan="${notesRowspan}">${this.escapeHtml(labels.notes)}</td>`
           : ''
         return `<tr class="foot-tr foot-notes">${side}<td colspan="${page.colTotal - 1}" class="ta-l notes-body">${i + 1}.${this.escapeHtml(line)}</td></tr>`
       }).join('')
+      const signRest = Math.max(page.colTotal - 1, 1)
+      const signLeft = Math.ceil(signRest / 2)
+      const signRight = Math.floor(signRest / 2)
       const cols = slots.map(() => '<col class="col-slot" />').join('')
       const metaH = dispatchBlockPx(page.dispatchLineCount || 1)
       const metaRow = [
         `<tr class="meta-order-tr" style="height:${metaH}px">`,
-        '<td class="meta-lbl left-lbl col-station">派单</td>',
-        `<td colspan="${page.colTotal - 1}" class="meta-order-wrap">`,
-        '<table class="meta-inner"><colgroup>',
+        `<td class="meta-lbl left-lbl col-station" style="height:${metaH}px">${this.escapeHtml(labels.dispatch)}</td>`,
+        `<td colspan="${page.colTotal - 1}" class="meta-order-wrap" style="height:${metaH}px">`,
+        `<table class="meta-inner" style="height:${metaH}px"><colgroup>`,
         '<col class="mi-dispatch" />',
         '<col class="mi-prod-lbl" /><col class="mi-code" />',
-        '<col class="mi-prod-lbl" /><col class="mi-prod-lbl" />',
+        '<col class="mi-qty-lbl" /><col class="mi-qty-val" />',
         '<col class="mi-lbl-qty" /><col class="mi-qty" />',
         '<col class="mi-lbl-qty" /><col class="mi-qty" />',
-        '</colgroup><tbody><tr>',
-        `<td class="meta-val"><span class="dispatch-text">${page.dispatchHtml}</span></td>`,
-        `<td class="meta-lbl meta-prod-lbl">产品名称</td><td class="meta-val meta-code">${this.escapeHtml(page.productName)}</td>`,
-        `<td class="meta-lbl">生产数量</td><td class="meta-val">${this.escapeHtml(page.qtyText)}</td>`,
-        `<td class="meta-lbl">不良数</td><td class="meta-val">${this.escapeHtml(page.defectQty)}</td>`,
-        `<td class="meta-lbl">不良率</td><td class="meta-val">${this.escapeHtml(page.defectRate)}</td>`,
+        `</colgroup><tbody><tr style="height:${metaH}px">`,
+        `<td class="meta-val" style="height:${metaH}px"><span class="dispatch-text">${page.dispatchHtml}</span></td>`,
+        `<td class="meta-lbl meta-prod-lbl" style="height:${metaH}px">${this.escapeHtml(labels.productName)}</td>`,
+        `<td class="meta-val meta-code" style="height:${metaH}px">${this.escapeHtml(page.productName)}</td>`,
+        `<td class="meta-lbl" style="height:${metaH}px">${this.escapeHtml(labels.qty)}</td>`,
+        `<td class="meta-val" style="height:${metaH}px">${this.escapeHtml(page.qtyText)}</td>`,
+        `<td class="meta-lbl" style="height:${metaH}px">${this.escapeHtml(labels.defectQty)}</td>`,
+        `<td class="meta-val" style="height:${metaH}px">${this.escapeHtml(page.defectQty)}</td>`,
+        `<td class="meta-lbl" style="height:${metaH}px">${this.escapeHtml(labels.defectRate)}</td>`,
+        `<td class="meta-val" style="height:${metaH}px">${this.escapeHtml(page.defectRate)}</td>`,
         '</tr></tbody></table></td></tr>',
       ].join('')
       const headerRows = [
-        `<tr class="th-tr"><th rowspan="${page.headerRowspan}" class="col-station th-station-h left-lbl">工站</th>`,
-        `<th rowspan="${page.headerRowspan}" class="col-point">检验重点</th>`,
-        `<th colspan="${page.qualityColspan}">品质不良记录</th></tr>`,
+        `<tr class="th-tr"><th rowspan="${page.headerRowspan}" class="col-station th-station-h left-lbl">${this.escapeHtml(labels.station)}</th>`,
+        `<th rowspan="${page.headerRowspan}" class="col-point">${this.escapeHtml(labels.point)}</th>`,
+        `<th colspan="${page.qualityColspan}">${this.escapeHtml(labels.quality)}</th></tr>`,
         `<tr class="th-tr">${singleHeaders}</tr>`,
       ].join('')
+      const materialRow = showMaterial
+        ? [
+          `<tr class="foot-tr foot-material"><td class="cell-center mat-side left-lbl">材料确认</td>`,
+          `<td colspan="${page.matContentSpan}" class="mat-content ta-l">${materials}</td>`,
+          '<td class="cell-center mat-side">材料异常记录</td>',
+          `<td colspan="${page.matEmptySpan}" class="mat-empty"></td></tr>`,
+        ].join('')
+        : ''
+      const docRight = showVersion
+        ? `${this.escapeHtml(labels.docNo)}：${this.escapeHtml(page.docNo)} ${this.escapeHtml(labels.version)}：${this.escapeHtml(page.version)}`
+        : `${this.escapeHtml(labels.docNo)}：${this.escapeHtml(page.docNo)}`
+      const retention = page.retentionPeriod
+        ? `<span class="doc-retention">${this.escapeHtml(labels.retention || '保存期限')}：${this.escapeHtml(page.retentionPeriod)}</span>`
+        : ''
+      const docLineCls = page.retentionPeriod ? 'sheet-doc-line has-retention' : 'sheet-doc-line'
       return [
         '<div class="ipqc-patrol-sheet">',
         `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
         `<div class="sheet-title">${this.escapeHtml(page.reportTitle)}</div>`,
         '<div class="sheet-meta-line">',
-        `<span>机台号：${this.escapeHtml(page.machineNo)}</span>`,
-        `<span>生产日期：${this.escapeHtml(page.prodDateLabel)}</span>`,
+        `<span>${this.escapeHtml(labels.machine)}：${this.escapeHtml(page.machineNo)}</span>`,
+        `<span>${this.escapeHtml(labels.prodDate)}：${this.escapeHtml(page.prodDateLabel)}</span>`,
         '</div>',
         '<table class="sheet-table"><colgroup>',
         '<col class="col-station" /><col class="col-point" />',
@@ -2059,16 +2851,24 @@ export default {
         metaRow,
         headerRows,
         bodyRows,
-        `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">作业异常人员</td>${emptySlotCells}</tr>`,
-        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">改善措施及处置方式</td>${emptySlotCells}</tr>`,
-        `<tr class="foot-tr foot-material"><td class="cell-center mat-side left-lbl">材料确认</td>`,
-        `<td colspan="${page.matContentSpan}" class="mat-content ta-l">${materials}</td>`,
-        '<td class="cell-center mat-side">材料异常记录</td>',
-        `<td colspan="${page.matEmptySpan}" class="mat-empty"></td></tr>`,
+        `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">${this.escapeHtml(labels.abnormal)}</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${emptySlotCells}</tr>`,
+        materialRow,
         noteRows,
+        page.signInTable
+          ? [
+            '<tr class="foot-tr foot-sign">',
+            `<td class="ta-l" colspan="${signLeft}">${this.escapeHtml(labels.supervisor)}：</td>`,
+            `<td class="ta-l" colspan="${signRight}">${this.escapeHtml(labels.inspector)}：${this.escapeHtml(page.inspectorName || '')}</td>`,
+            '</tr>',
+          ].join('')
+          : '',
         '</tbody></table>',
-        `<div class="sheet-sign-line"><span class="sign-left">主管：</span><span class="sign-right">检验员：${this.escapeHtml(page.inspectorName || '')}</span></div>`,
-        `<div class="sheet-doc-line"><span>单据编号：${this.escapeHtml(page.docNo)}　版次：${this.escapeHtml(page.version)}</span></div>`,
+        '<div class="sheet-fill-spacer" aria-hidden="true"></div>',
+        page.signInTable
+          ? ''
+          : `<div class="sheet-sign-line"><span class="sign-left">${this.escapeHtml(labels.supervisor)}：</span><span class="sign-right">${this.escapeHtml(labels.inspector)}：${this.escapeHtml(page.inspectorName || '')}</span></div>`,
+        `<div class="${docLineCls}">${retention}<span>${docRight}</span></div>`,
         '</div>',
       ].join('')
     },
@@ -2132,7 +2932,7 @@ export default {
         `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
         '<div class="stamp-title-line">',
         `<span class="stamp-title-text">□${this.escapeHtml(page.reportTitle)}</span>`,
-        '<span class="stamp-shift">班别：□白班□夜班</span>',
+        `<span class="stamp-shift">班别：${page.shiftDay ? '☑' : '□'}白班${page.shiftNight ? '☑' : '□'}夜班</span>`,
         '</div>',
         '<table class="sheet-table stamp-table"><colgroup>',
         '<col class="col-station" /><col class="col-point stamp-dim-col" />',
@@ -2175,27 +2975,297 @@ export default {
         '</div>',
       ].join('')
     },
+    buildInjectionPageHtml(page) {
+      const slots = page.timeSlots || []
+      const colTotal = page.colTotal || Math.max(2, 1 + slots.length)
+      const hs = page.headSpans || this.computeInjectionHeadSpans(colTotal)
+      const footLeft = page.footSpanLeft || 0
+      const footLbl = page.footSpanLbl || 0
+      const footRight = page.footSpanRight || 0
+      const slotHeads = slots.map((s) =>
+        `<th class="col-slot">${this.escapeHtml(s.label)}</th>`
+      ).join('')
+      const itemRows = (page.itemRows || []).map((row) => {
+        const cells = slots.map((s) =>
+          `<td class="col-slot">${this.escapeHtml((row.cells && row.cells[s.key]) || '')}</td>`
+        ).join('')
+        return `<tr class="data-tr"><td class="col-point ta-c">${this.escapeHtml(row.itemName || '')}</td>${cells}</tr>`
+      }).join('')
+      const judgeCells = slots.map((s) =>
+        `<td class="col-slot">${this.escapeHtml((page.judgeCells && page.judgeCells[s.key]) || '')}</td>`
+      ).join('')
+      let footInstr = `<tr class="foot-tr"><td class="meta-lbl">批示</td>`
+      let footSign = `<tr class="foot-tr"><td class="meta-lbl">主管：</td>`
+      if (footLeft > 0) {
+        footInstr += `<td class="ta-l" colspan="${footLeft}">${this.escapeHtml(page.instruction || '')}</td>`
+        footSign += `<td class="ta-l" colspan="${footLeft}">${this.escapeHtml(page.supervisorName || '')}</td>`
+      }
+      if (footLbl > 0) {
+        footInstr += `<td class="meta-lbl" colspan="${footLbl}">备注</td>`
+        footSign += `<td class="meta-lbl" colspan="${footLbl}">检验员</td>`
+      }
+      if (footRight > 0) {
+        footInstr += `<td class="ta-l" colspan="${footRight}">${this.escapeHtml(page.remark || '')}</td>`
+        footSign += `<td class="ta-l" colspan="${footRight}">${this.escapeHtml(page.inspectorName || '')}</td>`
+      }
+      footInstr += '</tr>'
+      footSign += '</tr>'
+      const slashCell = [
+        '<th class="col-point slash-cell">',
+        '<svg class="slash-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">',
+        '<line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="1.2" vector-effect="non-scaling-stroke" />',
+        '</svg>',
+        '<span class="slash-top">时间段</span>',
+        '<span class="slash-bottom">项目</span>',
+        '</th>',
+      ].join('')
+      return [
+        '<div class="ipqc-patrol-sheet is-injection-patrol">',
+        `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
+        '<div class="stamp-title-line">',
+        `<span class="stamp-title-text">${this.escapeHtml(page.reportTitle)}</span>`,
+        `<span class="stamp-shift">班别：${page.shiftDay ? '☑' : '□'}白班${page.shiftNight ? '☑' : '□'}夜班</span>`,
+        '</div>',
+        '<table class="sheet-table inj-table"><colgroup>',
+        '<col class="col-point" />',
+        slots.map(() => '<col class="col-slot" />').join(''),
+        '</colgroup><tbody>',
+        '<tr class="stamp-head-lbl">',
+        `<td class="meta-lbl" colspan="${hs.date}">检验日期</td>`,
+        `<td class="meta-lbl" colspan="${hs.dispatch}">派单号</td>`,
+        `<td class="meta-lbl" colspan="${hs.code}">料号</td>`,
+        `<td class="meta-lbl" colspan="${hs.machine}">机台</td>`,
+        `<td class="meta-lbl" colspan="${hs.mat}">材质</td>`,
+        `<td class="meta-lbl" colspan="${hs.cavity}">穴数</td>`,
+        `<td class="meta-lbl" colspan="${hs.tech}">技术员</td>`,
+        '</tr>',
+        '<tr class="stamp-head-val">',
+        `<td class="meta-val" colspan="${hs.date}">${this.escapeHtml(page.inspDateLabel)}</td>`,
+        `<td class="meta-val" colspan="${hs.dispatch}">${this.escapeHtml(page.dispatchNo)}</td>`,
+        `<td class="meta-val" colspan="${hs.code}">${this.escapeHtml(page.inventoryCode)}</td>`,
+        `<td class="meta-val" colspan="${hs.machine}">${this.escapeHtml(page.machineNo)}</td>`,
+        `<td class="meta-val" colspan="${hs.mat}">${this.escapeHtml(page.material || '')}</td>`,
+        `<td class="meta-val" colspan="${hs.cavity}">${this.escapeHtml(page.cavityNo || '')}</td>`,
+        `<td class="meta-val" colspan="${hs.tech}">${this.escapeHtml(page.technicianName || '')}</td>`,
+        '</tr>',
+        `<tr class="th-tr"><td class="ta-c" colspan="${colTotal}">${this.escapeHtml(page.appearanceNote || '')}</td></tr>`,
+        `<tr class="th-tr">${slashCell}${slotHeads}</tr>`,
+        itemRows,
+        `<tr class="foot-tr"><td class="cell-center">判定</td>${judgeCells}</tr>`,
+        `<tr class="foot-tr"><td class="cell-center">最终判定</td>`,
+        `<td colspan="${Math.max(1, colTotal - 1)}" class="ta-c judge-cell">`,
+        `<span class="chk">${page.judgePass ? '☑' : '□'} 合格</span>`,
+        `<span class="chk">${page.judgeFail ? '☑' : '□'} 不合格</span>`,
+        `<span class="chk">${page.judgeReject ? '☑' : '□'} 批退</span>`,
+        `<span class="chk">${page.judgeRework ? '☑' : '□'} 重工</span>`,
+        '</td></tr>',
+        footInstr,
+        footSign,
+        '</tbody></table>',
+        `<div class="sheet-doc-line"><span>单据编号：${this.escapeHtml(page.docNo)}　版次：${this.escapeHtml(page.version)}</span></div>`,
+        '</div>',
+      ].join('')
+    },
+    /** 按打印内容区量高度：去掉 min-height/padding/spacer/空行，避免屏显误判 */
+    measureSheetContentPx(el, hideEmptyRows) {
+      if (!el) return 0
+      const spacer = el.querySelector('.sheet-fill-spacer')
+      const emptyRows = hideEmptyRows
+        ? Array.from(el.querySelectorAll('tr.data-tr.is-empty'))
+        : []
+      const prev = {
+        minHeight: el.style.minHeight,
+        height: el.style.height,
+        maxHeight: el.style.maxHeight,
+        padding: el.style.padding,
+        spacerDisplay: spacer ? spacer.style.display : '',
+        emptyDisplay: emptyRows.map((r) => r.style.display),
+      }
+      el.style.minHeight = '0'
+      el.style.height = 'auto'
+      el.style.maxHeight = 'none'
+      el.style.padding = '0'
+      if (spacer) spacer.style.display = 'none'
+      emptyRows.forEach((r) => { r.style.display = 'none' })
+      const h = el.scrollHeight || el.getBoundingClientRect().height || 0
+      el.style.minHeight = prev.minHeight
+      el.style.height = prev.height
+      el.style.maxHeight = prev.maxHeight
+      el.style.padding = prev.padding
+      if (spacer) spacer.style.display = prev.spacerDisplay
+      emptyRows.forEach((r, i) => { r.style.display = prev.emptyDisplay[i] || '' })
+      return h
+    },
+    stripEmptyRows(rows) {
+      return (rows || []).filter((r) => !r.isEmpty)
+    },
+    refillPageRows(page, dataRows) {
+      const instructions = page.instructions || []
+      const materialPx = estimateMaterialPx(page.materials, page.showMaterial !== false)
+      const filled = fillEmptyRows(
+        dataRows,
+        instructions.length,
+        page.dispatchLineCount || 1,
+        materialPx,
+        instructions
+      )
+      return {
+        ...page,
+        rows: this.withStationRowspan(filled),
+      }
+    },
+    /**
+     * 打印前实测校正：
+     * 1) 第 N 页偏矮则从第 N+1 页整组工站回填（解决第 1 页大留白）
+     * 2) 仍超高则整组工站后移
+     */
+    refinePrintPagesByMeasure(doc, pages, skipRefine) {
+      // 冲压/射出无 daily-auto 空行分页模型，跳过实测回填
+      if (skipRefine || !pages || pages.length === 0) return pages
+      const limitPx = SHEET_CONTENT_HEIGHT_PX
+      let next = pages.map((p) => this.refillPageRows(p, this.stripEmptyRows(p.rows)))
+      const render = () => {
+        doc.body.innerHTML = next.map((p) => this.buildPageHtml(p)).join('')
+        return Array.from(doc.querySelectorAll('.ipqc-patrol-sheet'))
+      }
+      let els = render()
+      // 回填：前页偏矮时，把后页开头的完整工站组挪上来
+      for (let round = 0; round < 8; round += 1) {
+        let moved = false
+        for (let idx = 0; idx < next.length - 1; idx += 1) {
+          const h = this.measureSheetContentPx(els[idx], true)
+          if (!Number.isFinite(h) || h > limitPx - ROW_HEIGHT_PX) continue
+          const curData = this.stripEmptyRows(next[idx].rows)
+          const nextData = this.stripEmptyRows(next[idx + 1].rows)
+          if (!nextData.length) continue
+          const gEnd = stationGroupEnd(nextData, 0)
+          const take = nextData.slice(0, gEnd)
+          const trialData = curData.concat(take)
+          const trialPage = this.refillPageRows(next[idx], trialData)
+          const trialHtml = this.buildPageHtml(trialPage)
+          const holder = doc.createElement('div')
+          holder.innerHTML = trialHtml
+          doc.body.appendChild(holder)
+          const trialEl = holder.querySelector('.ipqc-patrol-sheet')
+          const trialH = this.measureSheetContentPx(trialEl, true)
+          doc.body.removeChild(holder)
+          if (!Number.isFinite(trialH) || trialH > limitPx + 1) continue
+          next[idx] = trialPage
+          const remain = nextData.slice(gEnd)
+          if (remain.length) {
+            next[idx + 1] = this.refillPageRows(next[idx + 1], remain)
+          } else {
+            next.splice(idx + 1, 1)
+          }
+          moved = true
+          els = render()
+          break
+        }
+        if (!moved) break
+      }
+      // 回退：整页（含空行）仍超高时，先丢掉空行再测；还超再挪末尾工站组
+      for (let round = 0; round < 6; round += 1) {
+        els = render()
+        let pushed = false
+        for (let idx = 0; idx < next.length; idx += 1) {
+          const fullH = this.measureSheetContentPx(els[idx], false)
+          if (!Number.isFinite(fullH) || fullH <= limitPx + 1) continue
+          const curData = this.stripEmptyRows(next[idx].rows)
+          const contentH = this.measureSheetContentPx(els[idx], true)
+          if (Number.isFinite(contentH) && contentH <= limitPx + 1) {
+            // 仅空行把页撑破：按实测可容纳的空行数重填
+            const room = Math.max(0, limitPx - contentH)
+            const emptyN = Math.floor(room / ROW_HEIGHT_PX)
+            const trimmed = curData.slice()
+            for (let e = 0; e < emptyN; e += 1) {
+              trimmed.push({
+                stationName: '',
+                itemName: '',
+                cells: {},
+                isEmpty: true,
+              })
+            }
+            next[idx] = {
+              ...next[idx],
+              rows: this.withStationRowspan(trimmed),
+            }
+            pushed = true
+            break
+          }
+          if (curData.length <= 1) continue
+          let gStart = curData.length - 1
+          const name = curData[gStart].stationName
+          while (
+            gStart > 0
+            && !curData[gStart - 1].isEmpty
+            && curData[gStart - 1].stationName === name
+          ) {
+            gStart -= 1
+          }
+          if (gStart <= 0) gStart = Math.max(1, curData.length - 1)
+          const keep = curData.slice(0, gStart)
+          const move = curData.slice(gStart)
+          const pageMeta = next[idx]
+          next[idx] = this.refillPageRows(pageMeta, keep)
+          if (idx + 1 < next.length) {
+            next[idx + 1] = this.refillPageRows(
+              next[idx + 1],
+              move.concat(this.stripEmptyRows(next[idx + 1].rows))
+            )
+          } else {
+            next.push(this.refillPageRows(pageMeta, move))
+          }
+          pushed = true
+          break
+        }
+        if (!pushed) break
+      }
+      // 仍偏矮：按实测再补空行，把说明与签核之间的底空白吃进表格
+      els = render()
+      next = next.map((p, idx) => {
+        const el = els[idx]
+        if (!el) return p
+        const contentH = this.measureSheetContentPx(el, true)
+        if (!Number.isFinite(contentH) || contentH >= limitPx - ROW_HEIGHT_PX) return p
+        const room = Math.max(0, limitPx - contentH)
+        const emptyN = Math.floor(room / ROW_HEIGHT_PX)
+        const data = this.stripEmptyRows(p.rows)
+        const filled = data.slice()
+        for (let e = 0; e < emptyN; e += 1) {
+          filled.push({
+            stationName: '',
+            itemName: '',
+            cells: {},
+            isEmpty: true,
+          })
+        }
+        return {
+          ...p,
+          rows: this.withStationRowspan(filled),
+        }
+      })
+      return next
+    },
     doPrint() {
       if (!this.canPrint) return
       this.printing = true
-      // 打印时再分页；预览保持整份连续（与完工入库一致）
-      const printPages = this.buildPages(this.printModel, { paginate: true })
-      const isStamp = this.printModel && this.printModel.layout === 'stamp-patrol'
-      // 冲压表宽，默认横向；CSS @page 会决定浏览器打印对话框的纸张方向默认值
+      let printPages = this.buildPages(this.printModel, { paginate: true })
+      const layout = this.printModel && this.printModel.layout
+      const isStamp = layout === 'stamp-patrol'
+      const skipRefine = isStamp || layout === 'injection-patrol'
       const printCss = isStamp
         ? SHEET_CSS.replace(
           '@page { size: A4 portrait; margin: 8mm 7mm; }',
           '@page { size: A4 landscape; margin: 8mm 7mm; }'
         )
         : SHEET_CSS
-      const html = [
+      const writeHtml = (pages) => [
         '<!DOCTYPE html><html><head><meta charset="utf-8">',
         `<style>${printCss}</style></head><body>`,
-        printPages.map((p) => this.buildPageHtml(p)).join(''),
+        pages.map((p) => this.buildPageHtml(p)).join(''),
         '</body></html>',
       ].join('')
       const iframe = document.createElement('iframe')
-      // 冲压横向 297×210；其它纵向 210×297
       const iframeBox = isStamp
         ? 'position:fixed;left:-10000px;top:0;width:297mm;height:210mm;border:0;visibility:hidden;'
         : 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
@@ -2203,10 +3273,13 @@ export default {
       document.body.appendChild(iframe)
       const doc = iframe.contentDocument || iframe.contentWindow.document
       doc.open()
-      doc.write(html)
+      doc.write(writeHtml(printPages))
       doc.close()
       const win = iframe.contentWindow
+      let cleaned = false
       const cleanup = () => {
+        if (cleaned) return
+        cleaned = true
         this.printing = false
         setTimeout(() => {
           if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
@@ -2218,9 +3291,38 @@ export default {
           cleanup()
           this.innerVisible = false
         }
+        // 取消打印时部分浏览器不触发 afterprint，用 matchMedia / focus 兜底复位 loading
+        try {
+          const mql = win.matchMedia && win.matchMedia('print')
+          if (mql) {
+            const onChange = (e) => {
+              if (!e.matches) cleanup()
+            }
+            if (mql.addEventListener) mql.addEventListener('change', onChange)
+            else if (mql.addListener) mql.addListener(onChange)
+          }
+        } catch (e) { /* ignore */ }
+        const onFocus = () => {
+          setTimeout(cleanup, 400)
+        }
+        win.addEventListener('focus', onFocus)
         setTimeout(() => {
           try {
-            win.print()
+            printPages = this.refinePrintPagesByMeasure(doc, printPages, skipRefine)
+            doc.open()
+            doc.write(writeHtml(printPages))
+            doc.close()
+            setTimeout(() => {
+              try {
+                win.focus()
+                win.print()
+              } catch (e) {
+                this.$message.error(this.$t('UI.打印失败'))
+              } finally {
+                // 与首检一致：print() 返回后即可复位，避免取消后一直 loading
+                cleanup()
+              }
+            }, 80)
           } catch (e) {
             cleanup()
             this.$message.error(this.$t('UI.打印失败'))
@@ -2353,6 +3455,9 @@ export default {
   height: auto;
   min-height: 0;
 }
+.ipqc-patrol-sheet.is-preview .sheet-fill-spacer {
+  display: none;
+}
 .sheet-company {
   text-align: center;
   font-size: 18px;
@@ -2406,36 +3511,35 @@ export default {
 .meta-order-tr > td.col-station {
   padding: 1px 2px !important;
   vertical-align: middle;
-  height: auto;
+  box-sizing: border-box;
 }
 .meta-order-tr td.meta-order-wrap {
   padding: 0 !important;
-  vertical-align: middle;
-  height: auto;
+  vertical-align: top;
+  box-sizing: border-box;
 }
 .meta-inner {
   width: 100%;
-  height: auto;
   border-collapse: collapse;
   table-layout: fixed;
+  box-sizing: border-box;
 }
 .meta-inner td {
-  border: 1px solid #000;
-  border-top: none;
-  border-bottom: none;
+  border: none;
+  border-left: 1px solid #000;
   padding: 1px 2px !important;
   vertical-align: middle;
   font-size: 12px;
   line-height: 1.2;
-  height: 22px;
   box-sizing: border-box;
 }
 .meta-inner td:first-child { border-left: none; }
-.meta-inner td:last-child { border-right: none; }
-.meta-inner .mi-dispatch { width: 22%; }
-.meta-inner .mi-prod-lbl { width: 9%; }
-.meta-inner .mi-code { width: 26%; }
-.meta-inner .mi-lbl-qty { width: 7%; }
+.meta-inner .mi-dispatch { width: 21%; }
+.meta-inner .mi-prod-lbl { width: 8.5%; }
+.meta-inner .mi-code { width: 24.5%; }
+.meta-inner .mi-qty-lbl { width: 8.5%; }
+.meta-inner .mi-qty-val { width: 8.5%; }
+.meta-inner .mi-lbl-qty { width: 6.5%; }
 .meta-inner .mi-qty { width: 8%; }
 .meta-lbl {
   text-align: center;
@@ -2468,7 +3572,7 @@ export default {
 .station-v {
   writing-mode: vertical-rl;
   text-orientation: upright;
-  letter-spacing: 2px;
+  letter-spacing: 0;
   text-align: center;
   white-space: nowrap;
   word-break: keep-all;
@@ -2499,7 +3603,8 @@ export default {
   box-sizing: border-box;
 }
 .data-tr td {
-  height: 22px !important;
+  height: auto;
+  min-height: 22px;
   box-sizing: border-box;
 }
 .data-tr.is-pad td {
@@ -2520,7 +3625,8 @@ export default {
   font-size: 12px;
 }
 .foot-material td {
-  height: 48px !important;
+  min-height: 48px;
+  height: auto !important;
   vertical-align: top;
 }
 .mat-side {
@@ -2554,19 +3660,19 @@ export default {
   vertical-align: middle;
   font-size: 12px;
   padding: 1px 4px !important;
-  height: 22px !important;
-  max-height: 22px;
+  height: auto;
+  min-height: 22px;
   white-space: normal;
   word-break: break-all;
 }
 .foot-notes td {
-  height: 22px !important;
-  max-height: 22px;
+  height: auto;
+  min-height: 22px;
 }
 .sheet-sign-line {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
+  margin-top: 2px;
   padding: 0 40px 0 20px;
   flex: 0 0 auto;
   font-size: 12px;
@@ -2574,9 +3680,12 @@ export default {
 .sheet-doc-line {
   display: flex;
   justify-content: flex-end;
-  margin-top: 3px;
+  margin-top: 1px;
   flex: 0 0 auto;
   font-size: 12px;
+}
+.sheet-doc-line.has-retention {
+  justify-content: space-between;
 }
 .is-stamp-patrol .stamp-title-line {
   display: flex;
@@ -2693,6 +3802,99 @@ export default {
   margin-top: 6px;
   font-size: 12px;
 }
+.is-injection-patrol .stamp-title-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 2px 0 4px;
+  min-height: 22px;
+}
+.is-injection-patrol .stamp-title-text {
+  font-size: 15px;
+  text-align: center;
+}
+.is-injection-patrol .stamp-shift {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.is-injection-patrol.is-preview {
+  width: 210mm;
+  min-height: 297mm;
+}
+.is-injection-patrol .inj-table { font-size: 12px; }
+.is-injection-patrol .stamp-head-lbl td,
+.is-injection-patrol .stamp-head-val td {
+  text-align: center;
+  vertical-align: middle;
+  font-size: 12px;
+  height: 22px !important;
+  min-height: 22px;
+  box-sizing: border-box;
+}
+.is-injection-patrol .col-point {
+  width: 140px;
+  text-align: center;
+  word-break: break-all;
+}
+.is-injection-patrol .col-slot {
+  text-align: center;
+  font-size: 12px;
+}
+.is-injection-patrol .slash-cell {
+  position: relative;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+.is-injection-patrol .slash-cell .slash-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.is-injection-patrol .slash-cell .slash-top {
+  position: absolute;
+  right: 3px;
+  top: 2px;
+  font-size: 12px;
+  line-height: 1;
+  z-index: 1;
+  font-weight: normal;
+}
+.is-injection-patrol .slash-cell .slash-bottom {
+  position: absolute;
+  left: 3px;
+  bottom: 2px;
+  font-size: 12px;
+  line-height: 1;
+  z-index: 1;
+  font-weight: normal;
+}
+.is-injection-patrol .th-tr th,
+.is-injection-patrol .th-tr td,
+.is-injection-patrol .data-tr td,
+.is-injection-patrol .foot-tr td {
+  height: 22px !important;
+  min-height: 22px;
+  vertical-align: middle;
+  box-sizing: border-box;
+  font-size: 12px;
+}
+.is-injection-patrol .th-tr th.slash-cell {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+.is-injection-patrol .judge-cell { text-align: center; }
+.is-injection-patrol .judge-cell .chk { margin-right: 10px; }
 .print-preview-empty {
   text-align: center;
   padding: 40px;
