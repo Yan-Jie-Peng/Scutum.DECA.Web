@@ -1365,13 +1365,13 @@ export default {
           }
           for (let j = 0; j < json[i].RoutingCenterAsgmt.length; j++) {
             if (!json[i].RoutingCenterAsgmt[j].WorkCenterId) {
-              this.$message.warning("工序【" + json[i].OperationName + "】，生产中心不能为空")
+              this.$message.warning(this.$t('UI.工序') + '【' + json[i].OperationName + '】，' + this.$t('UI.生产中心不能为空'))
               return
             }
           }
           for (let j = 0; j < json[i].RoutingParamAsgmt.length; j++) {
             if (!json[i].RoutingParamAsgmt[j].ParamId) {
-              this.$message.warning("工序【" + json[i].OperationName + "】，参数不能为空")
+              this.$message.warning(this.$t('UI.工序') + '【' + json[i].OperationName + '】，' + this.$t('UI.参数不能为空'))
               return
             }
           }
@@ -1396,13 +1396,13 @@ export default {
             }
             for (let k = 0; k < json[i].OperationStep[j].RoutingUnitAsgmt.length; k++) {
               if (!json[i].OperationStep[j].RoutingUnitAsgmt[k].WorkUnitId) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，生产单元不能为空")
+                this.$message.warning(this.$t('UI.工步') + '【' + json[i].OperationStep[j].StepName + '】，' + this.$t('UI.生产单元不能为空'))
                 return
               }
             }
             for (let k = 0; k < json[i].OperationStep[j].RoutingToolingAsgmt.length; k++) {
               if (!json[i].OperationStep[j].RoutingToolingAsgmt[k].ToolingId) {
-                this.$message.warning("工步【" + json[i].OperationStep[j].StepName + "】，工具不能为空")
+                this.$message.warning(this.$t('UI.工步') + '【' + json[i].OperationStep[j].StepName + '】，' + this.$t('UI.工具不能为空'))
                 return
               }
             }

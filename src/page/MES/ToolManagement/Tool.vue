@@ -1106,7 +1106,7 @@ export default {
         const row = excelData[i];
         const toolingType = doc.ToolingTypeList.find(t => t.ToolingTypeName === row.ToolingTypeName);
         if (!toolingType) {
-          doc.$message.error('工具类型 "' + row.ToolingTypeName + '" 不存在');
+          doc.$message.error(doc.$t('UI.工具类型') + ' "' + row.ToolingTypeName + '" ' + doc.$t('UI.不存在'));
           doc.$refs.uploadExcel.clearFiles();
           return;
         }

@@ -101,7 +101,7 @@
                         : 'warning'
                     " disable-transitions style="height: 23px;line-height: 23px;">{{
                       item.EqMachineRunningStatus != 0
-                        ? "已联网":"未联网"
+                        ? $t('UI.已联网') : $t('UI.未联网')
                     }}</el-tag>
               </el-descriptions-item>
               <el-descriptions-item :label="$t('UI.设备类型') + ':'">{{

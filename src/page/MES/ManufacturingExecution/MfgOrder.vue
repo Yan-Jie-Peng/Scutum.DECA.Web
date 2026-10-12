@@ -74,7 +74,7 @@
         <el-row>
           <el-col :span="12">
             <el-form-item :label="$t('UI.订单号')" prop="MfgOrderNo">
-              <el-input v-model="formData.MfgOrderNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+              <el-input v-model="formData.MfgOrderNo" :placeholder="$t('UI.输入文本')" :disabled="!canEdit || !!formData.MfgOrderId"></el-input>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -122,7 +122,7 @@
                   <el-button @click="showProduct" icon="el-icon-search"></el-button>
                 </template>
               </el-input> -->
-              <inventory-select :disabled="!canEdit" v-model="formData.ProductId" :name="formData.ProductName" :filters="filters" :placeholder="$t('UI.请选择')" @change="setInventory"></inventory-select>
+              <inventory-select :disabled="!canEdit || !!formData.MfgOrderId" v-model="formData.ProductId" :name="formData.ProductName" :filters="filters" :placeholder="$t('UI.请选择')" @change="setInventory"></inventory-select>
             </el-form-item>
           </el-col>
           <!-- <el-col :span="8">

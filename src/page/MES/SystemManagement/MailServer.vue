@@ -53,7 +53,7 @@
                   <el-button text class="main-operation-button" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
                   <el-button text class="main-operation-button" @click="handleEnable($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
-                    {{row.IsEnable?"禁用":"启用"}}</el-button>
+                    {{ row.IsEnable ? $t('UI.禁用') : $t('UI.启用') }}</el-button>
                   <el-button text class="main-operation-button" @click="handleDefault($index, row)" v-if="!row.IsDefault" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.设为默认') }}</el-button>
                 </template>
                 <div class="table-set-btn">

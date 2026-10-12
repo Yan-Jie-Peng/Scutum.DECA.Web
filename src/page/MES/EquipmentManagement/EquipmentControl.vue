@@ -47,7 +47,7 @@
                 <div :class="IsCurrentData(item)?'days-item days-item-current':'days-item'" v-for="(item) in daysList" :key="item" @click="changeDay(item)">{{item}}</div>
               </div>
               <div class="choose-date">
-                <el-date-picker v-model="value2" type="month" :placeholder="$t('UI.选择月')" format="YYYY年MM月" value-format="YYYY-MM" @change="changeMonth">
+                <el-date-picker v-model="value2" type="month" :placeholder="$t('UI.选择月')" :format="$t('UI.YYYY年MM月')" value-format="YYYY-MM" @change="changeMonth">
                 </el-date-picker>
               </div>
             </div>

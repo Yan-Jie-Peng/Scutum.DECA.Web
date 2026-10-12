@@ -138,12 +138,12 @@
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="setPlanType != 1&&!IsEditDialog">
-            <el-form-item label="跨度(天):" prop="Days">
+            <el-form-item :label="$t('UI.跨度(天)') + ':'" prop="Days">
               <el-input-number v-model="formData.Days" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" :min="0"></el-input-number>
             </el-form-item>
           </el-col>
           <el-col :span="8" v-if="setPlanType != 1&&!IsEditDialog">
-            <el-form-item label="周期(次):" prop="Cycle">
+            <el-form-item :label="$t('UI.周期(次)') + ':'" prop="Cycle">
               <el-input-number v-model="formData.Cycle" style="height:30px;line-height:30px;width:100%" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" :min="0"></el-input-number>
             </el-form-item>
           </el-col>

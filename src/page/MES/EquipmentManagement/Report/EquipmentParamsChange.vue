@@ -6,10 +6,10 @@
           <el-button @click="exportExcel">{{ $t('UI.导出') }}</el-button>
           <el-row class="t-search-container">
             <!-- <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.DigitalEntityTypeId" placeholder="设备类型" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
+              <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.设备类型')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
             </div> -->
             <!-- <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.WorkCenterId" placeholder="生产中心" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
+              <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
             </div> -->
             <div class="t-search-out1" style="width:140px">
               <newOption v-model="searchData.EqId" :placeholder="$t('UI.设备')" @changeSelect="getParamItem" :optionData="filterEquipmentList" value="EqId" label="EqName"></newOption>

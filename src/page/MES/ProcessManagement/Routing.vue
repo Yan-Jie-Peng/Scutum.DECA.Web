@@ -107,9 +107,9 @@
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.撤审')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    发布</el-button>
+                    {{ $t('UI.发布') }}</el-button>
                   <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
-                    撤销发布</el-button>
+                    {{ $t('UI.撤销发布') }}</el-button>
                   <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.RoutingId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow('Routing', row)" :disabled="DisabledBtn(suffix+'Delete')">

@@ -94,38 +94,6 @@ const IMPORT_API = '/api/ProcessMgmt/ImportRoutingRows'
 const EXPORT_EXCEPTION_API = '/api/ProcessMgmt/ExportNoRoutingProduct'
 const IMPORT_TIMEOUT = 60 * 60 * 1000
 
-const COLUMNS = [
-  { prop: 'SortNo', label: '序号', width: 60 },
-  { prop: 'AreaCode', label: '区域', width: 120 },
-  { prop: 'PorductCode', label: '产品编码', minWidth: 140 },
-  { prop: 'ProductName', label: '产品名称', minWidth: 200 },
-  { prop: 'ProcessName', label: '工序', minWidth: 100 },
-  { prop: 'WorkCenters', label: '适用机台（工作中心编码，多个以英文逗号隔开）', minWidth: 150 },
-  { prop: 'Molds', label: '模具（模具编码，多个以英文逗号隔开）', minWidth: 150 },
-  { prop: 'CavityCount', label: '穴数', width: 70 },
-  { prop: 'BeforeDuration', label: '生产前准备时间(秒)', width: 140 },
-  { prop: 'AutoDurationBy', label: '单件机器加工时间（秒）', width: 140 },
-  { prop: 'ManualDurationBy', label: '单件人工参与时间（秒）', width: 140 },
-  { prop: 'AfterDuration', label: '生产后处理时间（秒）', width: 150 },
-]
-
-// 与模板一致，末列备注（ProductCode 与接口/模板字段一致）
-const EXCEPTION_COLUMNS = [
-  { prop: 'SortNo', label: '序号' },
-  { prop: 'AreaCode', label: '区域' },
-  { prop: 'ProductCode', label: '产品编码' },
-  { prop: 'ProductName', label: '产品名称' },
-  { prop: 'ProcessName', label: '工序' },
-  { prop: 'WorkCenters', label: '适用机台（工作中心编码，多个以英文逗号隔开）' },
-  { prop: 'Molds', label: '模具（模具编码，多个以英文逗号隔开）' },
-  { prop: 'CavityCount', label: '穴数' },
-  { prop: 'BeforeDuration', label: '生产前准备时间(秒)' },
-  { prop: 'AutoDurationBy', label: '单件机器运行时间（秒）' },
-  { prop: 'ManualDurationBy', label: '单件人工参与时间（秒）' },
-  { prop: 'AfterDuration', label: '生产后处理时间（秒）' },
-  { prop: 'Memo', label: '备注' },
-]
-
 export default {
   name: 'importRouting',
   components: { dialogImport },
@@ -138,7 +106,6 @@ export default {
   emits: ['imported'],
   data() {
     return {
-      columns: COLUMNS,
       tableData: [],
       importVisible: false,
       importing: false,
@@ -153,6 +120,39 @@ export default {
     }
   },
   computed: {
+    columns() {
+      return [
+        { prop: 'SortNo', label: this.$t('UI.序号'), width: 60 },
+        { prop: 'AreaCode', label: this.$t('UI.区域'), width: 120 },
+        { prop: 'PorductCode', label: this.$t('UI.产品编码'), minWidth: 140 },
+        { prop: 'ProductName', label: this.$t('UI.产品名称'), minWidth: 200 },
+        { prop: 'ProcessName', label: this.$t('UI.工序'), minWidth: 100 },
+        { prop: 'WorkCenters', label: this.$t('UI.适用机台（工作中心编码，多个以英文逗号隔开）'), minWidth: 150 },
+        { prop: 'Molds', label: this.$t('UI.模具（模具编码，多个以英文逗号隔开）'), minWidth: 150 },
+        { prop: 'CavityCount', label: this.$t('UI.穴数'), width: 70 },
+        { prop: 'BeforeDuration', label: this.$t('UI.生产前准备时间(秒)'), width: 140 },
+        { prop: 'AutoDurationBy', label: this.$t('UI.单件机器加工时间（秒）'), width: 140 },
+        { prop: 'ManualDurationBy', label: this.$t('UI.单件人工参与时间（秒）'), width: 140 },
+        { prop: 'AfterDuration', label: this.$t('UI.生产后处理时间（秒）'), width: 150 },
+      ]
+    },
+    exceptionColumns() {
+      return [
+        { prop: 'SortNo', label: this.$t('UI.序号') },
+        { prop: 'AreaCode', label: this.$t('UI.区域') },
+        { prop: 'ProductCode', label: this.$t('UI.产品编码') },
+        { prop: 'ProductName', label: this.$t('UI.产品名称') },
+        { prop: 'ProcessName', label: this.$t('UI.工序') },
+        { prop: 'WorkCenters', label: this.$t('UI.适用机台（工作中心编码，多个以英文逗号隔开）') },
+        { prop: 'Molds', label: this.$t('UI.模具（模具编码，多个以英文逗号隔开）') },
+        { prop: 'CavityCount', label: this.$t('UI.穴数') },
+        { prop: 'BeforeDuration', label: this.$t('UI.生产前准备时间(秒)') },
+        { prop: 'AutoDurationBy', label: this.$t('UI.单件机器运行时间（秒）') },
+        { prop: 'ManualDurationBy', label: this.$t('UI.单件人工参与时间（秒）') },
+        { prop: 'AfterDuration', label: this.$t('UI.生产后处理时间（秒）') },
+        { prop: 'Memo', label: this.$t('UI.备注') },
+      ]
+    },
     hasFailed() {
       return this.tableData.some(row => !this.isSuccess(row))
     },
@@ -302,8 +302,8 @@ export default {
     },
     downloadTemplate() {
       const aoa = [
-        COLUMNS.map(col => col.prop),
-        COLUMNS.map(col => col.label),
+        this.columns.map(col => col.prop),
+        this.columns.map(col => col.label),
       ]
       const sheet = this.XLSX.utils.aoa_to_sheet(aoa)
       this.openDownloadDialog(this.sheet2blob(sheet), 'DECA产品工艺表.xlsx')
@@ -349,11 +349,11 @@ export default {
           return
         }
         const aoa = [
-          EXCEPTION_COLUMNS.map(col => col.prop),
-          EXCEPTION_COLUMNS.map(col => col.label),
+          this.exceptionColumns.map(col => col.prop),
+          this.exceptionColumns.map(col => col.label),
         ]
         list.forEach((row, index) => {
-          aoa.push(EXCEPTION_COLUMNS.map(col => {
+          aoa.push(this.exceptionColumns.map(col => {
             if (col.prop === 'SortNo') {
               return index + 1
             }
@@ -384,12 +384,12 @@ export default {
       const resultProp = 'UploadResult'
       const resultLabel = this.$t('UI.上传结果')
       const aoa = [
-        [...COLUMNS.map(col => col.prop), resultProp],
-        [...COLUMNS.map(col => col.label), resultLabel],
+        [...this.columns.map(col => col.prop), resultProp],
+        [...this.columns.map(col => col.label), resultLabel],
       ]
       this.failedRows.forEach(row => {
         aoa.push([
-          ...COLUMNS.map(col => row[col.prop] ?? ''),
+          ...this.columns.map(col => row[col.prop] ?? ''),
           this.formatResult(row),
         ])
       })

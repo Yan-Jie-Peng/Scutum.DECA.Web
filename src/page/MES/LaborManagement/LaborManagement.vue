@@ -14,7 +14,7 @@
       >
         <template #filters>
           <div class="t-search-out1">
-            <el-date-picker v-model="searchData.DataRangeList" type="daterange" range-separator="至" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
+            <el-date-picker v-model="searchData.DataRangeList" type="daterange" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" value-format="YYYY-MM-DD" style="width: 100%">
             </el-date-picker>
           </div>
           <div class="t-search-out1">

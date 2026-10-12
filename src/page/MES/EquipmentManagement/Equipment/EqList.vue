@@ -366,7 +366,7 @@
 
                 <el-col :span="12">
                   <el-form-item :label="$t('UI.设备类型') + ':'" prop="DigitalEntityTypeId">
-                    <el-select :disabled="!canEdit||dialogName == '编辑设备'" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeDigitalEntityType">
+                    <el-select :disabled="!canEdit||dialogName == $t('UI.编辑设备')" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeDigitalEntityType">
                       <el-option v-for="item in DigitalEntityTypeList" :key="item.DigitalEntityTypeId" :value="item.DigitalEntityTypeId" :label="item.DigitalEntityTypeName"></el-option>
                     </el-select>
                   </el-form-item>
@@ -412,7 +412,7 @@
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="handleDelete(formData,'辅机')" class="dialog-footer-sure" v-if="dialogName=='编辑辅机'">{{ $t('UI.删除') }}</el-button>
+          <el-button type="info" @click="handleDelete(formData, $t('UI.辅机'))" class="dialog-footer-sure" v-if="dialogName==$t('UI.编辑辅机')">{{ $t('UI.删除') }}</el-button>
           <el-button type="info" @click="saveSubmit" class="dialog-footer-sure" v-if="canEdit" :loading="edit_loading">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddVisible = false" class="btn-close">{{
             $t("UI.关闭")

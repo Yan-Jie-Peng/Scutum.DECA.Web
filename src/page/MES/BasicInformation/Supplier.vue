@@ -123,7 +123,7 @@
         </el-row>
         <el-row :gutter="10">
           <el-col :span="8">
-            <el-form-item :label="$t('UI.注册资金') + '(万元)'" prop="RegisteredCapital">
+            <el-form-item :label="$t('UI.注册资金') + '(' + $t('UI.万元') + ')'" prop="RegisteredCapital">
               <el-input-number :controls="false" :min='0' v-model="Company.RegisteredCapital" :placeholder="$t('UI.输入文本')"></el-input-number>
             </el-form-item>
           </el-col>
@@ -278,7 +278,7 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" class="dialog-footer-sure" @click="addAddressSubmit" :loading="edit_loading1" v-if="dialogName != '查看'">{{ $t("UI.确定") }}</el-button>
+          <el-button type="info" class="dialog-footer-sure" @click="addAddressSubmit" :loading="edit_loading1" v-if="dialogName != $t('UI.查看')">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
@@ -310,7 +310,7 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="editAddressSubmit" :loading="edit_loading1" v-if="dialogName != '查看'" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
+          <el-button type="info" @click="editAddressSubmit" :loading="edit_loading1" v-if="dialogName != $t('UI.查看')" class="dialog-footer-sure">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogEditAddressVisible = false" class="dialog-footer-cancel">{{ $t("UI.取消") }}</el-button>
         </span>
       </template>
@@ -383,7 +383,7 @@
       </el-form>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="addAddressSubmitChild" class="dialog-footer-sure" :loading="edit_loading2" v-if="dialogName != '查看'">{{ $t("UI.确定") }}</el-button>
+          <el-button type="info" @click="addAddressSubmitChild" class="dialog-footer-sure" :loading="edit_loading2" v-if="dialogName != $t('UI.查看')">{{ $t("UI.确定") }}</el-button>
           <el-button @click="dialogAddAddressVisibleChild = false" class="dialog-footer-cancel">{{
             $t("UI.取消")
           }}</el-button>

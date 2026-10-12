@@ -62,12 +62,12 @@
       </div>
       <el-button type="primary" class="toolbar-preview-btn" @click="onPreview">{{ $t('UI.预览') }}</el-button>
       <template v-if="isDemo">
-        <span class="toolbar-label">演示页数</span>
+        <span class="toolbar-label">{{ $t('UI.演示页数') }}</span>
         <el-select v-model="demoPageMode" style="width: 120px" @change="onDemoPageModeChange">
-          <el-option label="1页数据" value="one" />
-          <el-option label="2页数据" value="two" />
+          <el-option :label="$t('UI.1页数据')" value="one" />
+          <el-option :label="$t('UI.2页数据')" value="two" />
         </el-select>
-        <el-tag type="warning" size="small" effect="plain">演示数据</el-tag>
+        <el-tag type="warning" size="small" effect="plain">{{ $t('UI.演示数据') }}</el-tag>
       </template>
     </div>
     <div v-loading="loading" class="print-preview-wrap">

@@ -1,5 +1,5 @@
 <template>
-  <div style="height:100%">
+  <div>
     <div class="table-main" :style="{height: tableHeight +'px'}">
       <el-table :height="tableHeight" row-key="MfgOrderId" :data="dataList" border highlight-current-row ref="multipleTable" header-cell-class-name="table-header" :row-class-name="routingEmptyRowClass" v-loading="loading" :expand-row-keys="expandRowKeys" @expand-change="onExpandChange">
         <el-table-column v-if="showProdCpltExpand" type="expand" width="40" fixed="left">

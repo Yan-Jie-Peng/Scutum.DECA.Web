@@ -209,7 +209,7 @@
               </div>
             </div>
             <div class="sidebar-search" v-if="visiblePendingTask !== false">
-              <el-input placeholder="ERP工单号 | 产品" v-model="searchInputTask" clearable> </el-input>
+              <el-input :placeholder="$t('UI.ERP工单号 | 产品')" v-model="searchInputTask" clearable> </el-input>
               <el-button class="btn-search" @click="searchUnscheduledTasks">{{ $t('UI.搜索') }}</el-button>
             </div>
             <div
@@ -1717,15 +1717,15 @@ export default {
     // 执行自动排产 API
     doAutoSchedule() {
       if (!this.ProdPlanNo) {
-        this.$message.warning("请输入排产计划号");
+        this.$message.warning(this.$t('UI.请输入排产计划号'));
         return;
       }
       if (this.unscheduledOrders.length == 0) {
-        this.$message.warning("请选择排产订单");
+        this.$message.warning(this.$t('UI.请选择排产订单'));
         return;
       }
       if (this.selectedFactorsOrder.length === 0) {
-        this.$message.warning("请至少选择一个排产因子");
+        this.$message.warning(this.$t('UI.请至少选择一个排产因子'));
         return;
       }
 
@@ -2271,7 +2271,7 @@ export default {
         case this.$t('UI.日'):
           while (current.isSameOrBefore(end, 'day')) {
             const dateKey = current.format('YYYY-MM-DD')
-            bottomCols.push({ label: current.format('DD'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'day').valueOf(), parentLabel: current.format('YYYY年 MM月'), isToday: current.isSame(moment(), 'day'), isWorkDay: this.getIsWorkDay(dateKey) });
+            bottomCols.push({ label: current.format('DD'), dateKey, startTs: current.valueOf(), endTs: current.clone().add(1, 'day').valueOf(), parentLabel: current.format(this.$t('UI.YYYY年 MM月')), isToday: current.isSame(moment(), 'day'), isWorkDay: this.getIsWorkDay(dateKey) });
             current.add(1, 'day');
           }
           break;
@@ -2539,7 +2539,7 @@ export default {
       const isFromSidebar = this.dragState.source === 'sidebar';
 
       if (isFromSidebar && !this.isWorkCenterAllowed(this.dragState.item, lineId)) {
-        this.$message.error('与工艺要求的不符，请重新指定');
+        this.$message.error(this.$t('UI.与工艺要求的不符，请重新指定'));
         this.onDragEnd();
         return;
       }
@@ -2631,7 +2631,7 @@ export default {
         const status = Number(baseWorkOrder.WorkOrderStatus != null ? baseWorkOrder.WorkOrderStatus : task.status);
 
         if (workCenterChanged && ![100, 200].includes(status)) {
-          this.$message.warning('当前状态不允许更改生产中心');
+          this.$message.warning(this.$t('UI.当前状态不允许更改生产中心'));
           this.onDragEnd();
           return;
         }
@@ -2718,7 +2718,7 @@ export default {
               return;
             }
             if (!this.isWorkCenterInAsgmt(list, lineId)) {
-              this.$message.error('当前生产中心不适用');
+              this.$message.error(this.$t('UI.当前生产中心不适用'));
               this.onDragEnd();
               return;
             }

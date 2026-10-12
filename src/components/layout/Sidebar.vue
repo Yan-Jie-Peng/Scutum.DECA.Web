@@ -9,7 +9,7 @@
               <template v-if="subItem.children"> -->
             <!-- <el-sub-menu :key="subIndex" :index="subItem.id+''">
                   <template #title>
-                    <i class="s-iconfont s-icon-xitongguanli parent-down parent-down1" v-if="subItem.label=='组态监控'" @click.stop="clickSetting(subItem)"></i>
+                    <i class="s-iconfont s-icon-xitongguanli parent-down parent-down1" v-if="subItem.label==$t('UI.组态监控')" @click.stop="clickSetting(subItem)"></i>
                     <i class="s-iconfont s-icon-xiala parent-down" v-else></i>
                     <div ref="setting" class="btn-con" v-if="showSettingId==subItem.id">
                       <el-button icon='el-icon-plus' size="small" @click.stop="handleAdd()" :disabled="DisabledBtn(suffix+'Edit')"></el-button>

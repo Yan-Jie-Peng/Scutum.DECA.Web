@@ -24,12 +24,12 @@
           </el-table-column>
           <el-table-column prop="IsAuto" :label="$t('UI.自动')">
             <template #default="scope">
-              <span>{{ scope.row.IsAuto ? "是" : "否" }}</span>
+              <span>{{ scope.row.IsAuto ? $t('UI.是') : $t('UI.否') }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="IsEnable" :label="$t('UI.启用')">
             <template #default="scope">
-              <span>{{ scope.row.IsEnable ? "是" : "否" }}</span>
+              <span>{{ scope.row.IsEnable ? $t('UI.是') : $t('UI.否') }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="Memo" :label="$t('UI.备注')">

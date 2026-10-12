@@ -459,13 +459,13 @@
               <el-form-item :label="$t('UI.SIP规程')">
                 <div class="sip-field-row">
                   <el-input :model-value="editSipDisplay" disabled></el-input>
-                  <!-- <el-button
+                  <el-button
                     v-if="canEditSipInInspect && !isSipEditMode"
                     type="primary"
                     plain
                     class="sip-edit-btn"
                     @click="enterSipEditMode"
-                  >{{ $t('UI.编辑') }}</el-button> -->
+                  >{{ $t('UI.编辑') }}</el-button>
                 </div>
               </el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')"><el-input :model-value="formData.MachineNo" disabled></el-input></el-form-item>
@@ -2066,34 +2066,66 @@ export default {
       this.sipEditSnapshot = null
     },
     buildSipEditPayload() {
+      const toStr = (v) => (v == null ? '' : String(v))
       return {
         SipId: this.formData.SipId,
-        InspOrderId: this.formData.InspOrderId,
-        SipInspItem: (this.sipEditItems || []).map((row) => ({
-          SipInspItemId: row.SipInspItemId,
-          InspItemName: row.InspItemName,
-          ValueType: row.ValueType,
-          NominalValue: row.NominalValue,
-          LslValue: row.LslValue,
-          UslValue: row.UslValue,
-          UnitSymbol: row.UnitSymbol,
-          MeasurementDevice: row.MeasurementDevice,
-          IsKey: !!row.IsKey,
-        })),
+        SipInspItem: (this.sipEditItems || []).map((row, i) => {
+          const item = { ...row }
+          delete item._rowKey
+          delete item.InspItemId
+          item.InspItemSn = item.InspItemSn || (i + 1)
+          // 对齐 SipSet.prepareFormDataForSave：库字段 NOT NULL 字符串，null 改为空串
+          item.NominalValue = toStr(item.NominalValue)
+          item.LslValue = toStr(item.LslValue)
+          item.UslValue = toStr(item.UslValue)
+          item.ValueDefault = toStr(item.ValueDefault)
+          item.Specification = toStr(item.Specification)
+          item.UnitSymbol = toStr(item.UnitSymbol)
+          item.MeasurementDevice = toStr(item.MeasurementDevice)
+          item.InspMethodDesc = toStr(item.InspMethodDesc)
+          item.Memo = toStr(item.Memo)
+          if (item.AqlValue == null || item.AqlValue === '') item.AqlValue = 0
+          if (item.AcceptPoint == null) item.AcceptPoint = 0
+          if (item.RejectPoint == null) item.RejectPoint = 0
+          if (item.ValuePrecision == null) item.ValuePrecision = 0
+          item.IsKey = item.IsKey === true || item.IsKey === 1 || item.IsKey === '1'
+          item.IsSpcItem = item.IsSpcItem === true || item.IsSpcItem === 1 || item.IsSpcItem === '1'
+          // 非数值型清空上下限（与 SipSet 一致）
+          if (!this.isNumericType(item.ValueType)) {
+            item.LslValue = ''
+            item.UslValue = ''
+          }
+          return item
+        }),
       }
     },
-    /**
-     * TODO: 后端规程保存接口待接。
-     * 预期：POST /api/QualityMgmt/UpdateSipInspItems（或等价接口），body = buildSipEditPayload()
-     * 接上后替换本方法内的 Promise.resolve 即可。
-     */
+    /** POST /api/QualityMgmt/UpdateSipDetail */
     saveSipEditApi(payload) {
-      return Promise.resolve({ status: 200, data: payload, _placeholder: true })
+      return this.$http.post('/api/QualityMgmt/UpdateSipDetail', JSON.stringify(payload))
     },
     saveSipEdit() {
       if (!this.sipEditItems.length) {
         this.$message.warning(this.$t('UI.暂无数据'))
         return
+      }
+      // 数值型上下限校验（对齐 SipSet）
+      for (let i = 0; i < this.sipEditItems.length; i++) {
+        const row = this.sipEditItems[i]
+        if (!this.isNumericType(row.ValueType)) continue
+        const hasLsl = row.LslValue !== '' && row.LslValue != null
+        const hasUsl = row.UslValue !== '' && row.UslValue != null
+        if (hasLsl && !(this.$isStrictNumber ? this.$isStrictNumber(row.LslValue) : /^-?\d+(\.\d+)?$/.test(String(row.LslValue)))) {
+          this.$message.warning(this.$t('UI.行，下限LSL只能填数字类型'))
+          return
+        }
+        if (hasUsl && !(this.$isStrictNumber ? this.$isStrictNumber(row.UslValue) : /^-?\d+(\.\d+)?$/.test(String(row.UslValue)))) {
+          this.$message.warning(this.$t('UI.行，上限USL只能填数字类型'))
+          return
+        }
+        if (hasLsl && hasUsl && Number(row.LslValue) > Number(row.UslValue)) {
+          this.$message.warning(this.$t('UI.下限不能大于上限'))
+          return
+        }
       }
       this.sipEditSaving = true
       const payload = this.buildSipEditPayload()
@@ -2103,12 +2135,7 @@ export default {
           this.$message.error(this.resMessage(res) || this.$t('UI.保存失败'))
           return
         }
-        // 占位接口：流程先走通；正式接口接上后可去掉提示文案中的「待接」说明
-        if (res._placeholder) {
-          this.$message.success(this.$t('UI.保存成功') + '（规程接口待接）')
-        } else {
-          this.$message.success(this.$t('UI.保存成功'))
-        }
+        this.$message.success(this.$t('UI.保存成功'))
         this.isSipEditMode = false
         this.sipEditItems = []
         this.sipEditSnapshot = null

@@ -161,7 +161,7 @@
                     </el-form-item>
                   </el-col> -->
                   <el-col :span="6" v-if="formData.HasShelfLife">
-                    <el-form-item :label="$t('UI.保质期')+'(天):'">
+                    <el-form-item :label="$t('UI.保质期') + '(' + $t('UI.天') + '):'">
                       <el-input-number v-model="formData.ShelfLifeDays" :min="formData.HasShelfLife?1:0" :precision="0" :step="1" :placeholder="$t('UI.输入数字')"></el-input-number>
                     </el-form-item>
                   </el-col>

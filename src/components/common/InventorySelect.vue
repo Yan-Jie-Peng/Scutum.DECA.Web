@@ -20,7 +20,7 @@
         <!-- 加一层el-form-item可以避免触发form表单里面验证必填 -->
         <el-form-item>
 
-          <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
+          <div style="display: flex;justify-content:right;align-items:center;width: 100%;margin-bottom:10px">
             <el-select v-if="filterItems.indexOf('InventoryTypeId')>-1" v-model="searchData.InventoryTypeId" style="width:130px;margin-right:10px" clearable :placeholder="$t('UI.类型')">
               <el-option v-for="item in InventoryTypeList" :key="item.InventoryTypeId" :value="item.InventoryTypeId" :label="item.InventoryTypeName"></el-option>
             </el-select>
@@ -28,6 +28,7 @@
             <!-- <input type="text" v-model="searchData.InventoryCode" placeholder="产品编码"> -->
             <el-input v-if="filterItems.indexOf('InventoryName')>-1" v-model="searchData.InventoryName" :placeholder="$t('UI.产品名称')" style="width: 130px;margin-right: 10px;" clearable></el-input>
             <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
+            <el-checkbox v-model="exactSearch" style="margin-left:10px">{{ $t('UI.精确查询') }}</el-checkbox>
           </div>
         </el-form-item>
         <!-- 加这一层input，是为了在选择了数据以后，让form表单验证必填的红框消失 -->
@@ -60,7 +61,8 @@ export default {
       InventoryTypeList: [],
       TotalCount: 0,
       loading: false,
-      searchName: ""
+      searchName: "",
+      exactSearch: false,
     }
   },
   props: {
@@ -177,18 +179,19 @@ export default {
       this.loading = true
       var url = "/api/MasterData/GetInventoryList";
       var filter = [];
+      const textOp = this.exactSearch ? "Equals" : "Contains";
       if (this.searchData.InventoryName) {
         filter.push({
           FieldName: "InventoryName",
           FieldValues: [this.searchData.InventoryName],
-          Operator: "Contains"
+          Operator: textOp
         });
       }
       if (this.searchData.InventoryCode) {
         filter.push({
           FieldName: "InventoryCode",
           FieldValues: [this.searchData.InventoryCode],
-          Operator: "Contains"
+          Operator: textOp
         });
       }
       if (this.searchData.InventoryTypeId) {
