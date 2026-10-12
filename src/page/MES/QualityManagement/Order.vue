@@ -1978,7 +1978,8 @@ export default {
         BatchNo: this.addForm.BatchNo || '',
         SipId: this.addForm.SipId,
         Qty: maxQty,
-        QualifiedQty: 0,
+        // 与检验保存一致：按样本全合格数写入，避免未走检验保存时合格数为 0
+        QualifiedQty: this.calcQualifiedQty(details),
         Memo: this.addForm.Memo || '',
         CreatedBy: this.$store.state.UserId,
         GeneratedBy: this.addForm.GeneratedBy || this.$store.state.UserId,
