@@ -2902,7 +2902,10 @@ export default {
     },
     handleExport() {
       if (!this.isPatrolMode) return
-      if (this.$refs.patrolDailyPrint) this.$refs.patrolDailyPrint.open()
+      if (this.$refs.patrolDailyPrint) {
+        const areaId = this.activeAreaTab ? Number(this.activeAreaTab) : null
+        this.$refs.patrolDailyPrint.open({ areaId })
+      }
     },
     handleFirstArticleExport(index, row) {
       if (!this.isFirstArticleMode || !row) return

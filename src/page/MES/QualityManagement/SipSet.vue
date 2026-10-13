@@ -277,9 +277,26 @@
         <el-row :gutter="10">
           <el-col :span="12">
             <el-form-item :label="$t('UI.项目类型')" prop="InspItemType">
-              <el-select :disabled="!canEdit" v-model="itemFormData.InspItemType" filterable clearable :placeholder="$t('UI.请选择')">
-                <el-option v-for="item in InspItemTypeList" :key="item.InspItemTypeId" :value="item.InspItemTypeId" :label="item.InspItemTypeName"></el-option>
-              </el-select>
+              <el-input class="input-with-select" v-if="canEdit">
+                <template #prepend>
+                  <el-select v-model="itemFormData.InspItemType" filterable clearable :placeholder="$t('UI.请选择')">
+                    <el-option
+                      v-for="item in InspItemTypeList"
+                      :key="item.InspItemTypeId"
+                      :value="item.InspItemTypeId"
+                      :label="item.InspItemTypeName"
+                    />
+                  </el-select>
+                </template>
+                <template #append>
+                  <el-button
+                    icon="el-icon-plus"
+                    @click="openInspItemTypeDialog"
+                    :disabled="DisabledBtn('QCM.InspItemType.Add')"
+                  />
+                </template>
+              </el-input>
+              <el-input v-else disabled :model-value="getInspItemTypeText(itemFormData.InspItemType)" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -509,6 +526,20 @@
     </el-dialog>
 
     <dialogImport ref="sipItemImport" v-model:visible="importVisible" :as-array="true" @submitImport="submitImportItems"></dialogImport>
+
+    <el-dialog
+      class="dialog-small"
+      :append-to-body="false"
+      :title="$t('UI.项目类型')"
+      v-model="inspItemTypeVisible"
+      :close-on-click-modal="false"
+    >
+      <InspItemType
+        v-if="inspItemTypeVisible"
+        embedded
+        @updateList="onInspItemTypeListUpdate"
+      />
+    </el-dialog>
   </div>
 </template>
 
@@ -517,6 +548,7 @@ import bus from '@/assets/js/bus'
 import draggable from 'vuedraggable'
 import dialogImport from '@/components/common/dialogImport.vue'
 import InventoryMultipleSelect from '@/page/MES/ProcessManagement/Components/InventoryMultipleSelect.vue'
+import InspItemType from '@/page/MES/QualityManagement/InspItemType.vue'
 
 const SAMPLING_NONE = 0;
 const SAMPLING_BY_LOT = 1;
@@ -536,7 +568,7 @@ let sipItemKeySeq = 1;
 
 export default {
   name: "SipSet",
-  components: { InventoryMultipleSelect, draggable, dialogImport },
+  components: { InventoryMultipleSelect, draggable, dialogImport, InspItemType },
   data() {
     return {
       suffix: "QCM.Sip.",
@@ -555,6 +587,7 @@ export default {
       loading: false,
       edit_loading: false,
       importVisible: false,
+      inspItemTypeVisible: false,
       formData: {
         InventoryId: "",
         InventoryCode: "",
@@ -851,6 +884,12 @@ export default {
           this.$message.error(this.resMessage(res))
         }
       })
+    },
+    openInspItemTypeDialog() {
+      this.inspItemTypeVisible = true
+    },
+    onInspItemTypeListUpdate() {
+      this.loadInspItemTypeList()
     },
     formatValueTypeDisplay(item) {
       const name = this.getEnumText(this.ValueTypeList, item.ValueType);

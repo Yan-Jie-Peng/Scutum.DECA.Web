@@ -499,6 +499,7 @@ import {
 } from '@/config/print/ipqcFirstArticleTemplates'
 
 const VALUE_BOOLEAN = 1000
+const VALUE_NUMERIC = 2000
 
 const SHEET_CSS = `
 * { box-sizing: border-box; }
@@ -655,6 +656,9 @@ export default {
     isBooleanType(val) {
       return val == VALUE_BOOLEAN || val == String(VALUE_BOOLEAN)
     },
+    isNumericType(val) {
+      return val == VALUE_NUMERIC || val == String(VALUE_NUMERIC)
+    },
     escapeHtml(str) {
       return String(str == null ? '' : str)
         .replace(/&/g, '&amp;')
@@ -808,9 +812,7 @@ export default {
         const ap = this.isParamConfirmItem(a.itemName) ? 1 : 0
         const bp = this.isParamConfirmItem(b.itemName) ? 1 : 0
         if (ap !== bp) return ap - bp
-        const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
-        if (sa !== 0) return sa
-        return (a.inspItemSn || 0) - (b.inspItemSn || 0)
+        return (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0)
       })
       return list
     },
@@ -883,6 +885,12 @@ export default {
             })
           const merged = details.map((d) => {
             const item = map[d.SipInspItemId] || {}
+            const unitFromDetail = (d.UnitSymbol != null && d.UnitSymbol !== '')
+              ? d.UnitSymbol
+              : (d.Unit != null && d.Unit !== '' ? d.Unit : '')
+            const unitFromSip = (item.UnitSymbol != null && item.UnitSymbol !== '')
+              ? item.UnitSymbol
+              : (item.Unit != null && item.Unit !== '' ? item.Unit : '')
             return {
               ...d,
               InspItemName: d.InspItemName || item.InspItemName || '',
@@ -897,6 +905,7 @@ export default {
               MeasurementDevice: (d.MeasurementDevice != null && d.MeasurementDevice !== '')
                 ? d.MeasurementDevice
                 : (item.MeasurementDevice || item.Gauge || ''),
+              UnitSymbol: unitFromDetail || unitFromSip || '',
               Memo: d.Memo || '',
             }
           })
@@ -932,28 +941,56 @@ export default {
       }).catch(() => order)
     },
     collectBoolItems(details) {
-      const boolMap = {}
-      details.forEach((d) => {
-        if (!this.isBooleanType(d.ValueType)) return
+      return this.collectCheckSectionItems(details, { includeExtraNumeric: false, dimColumns: [] })
+    },
+    /** 上表检验项目：布尔；可选并入不在尺寸列名中的数值型。凡项目名落在尺寸列（A–K/试装等）的一律只进下表 */
+    collectCheckSectionItems(details, options) {
+      const opts = options || {}
+      const includeExtraNumeric = !!opts.includeExtraNumeric
+      const dimSet = {}
+      ;(opts.dimColumns || []).forEach((n) => {
+        if (n != null && n !== '') dimSet[String(n)] = true
+      })
+      const itemMap = {}
+      ;(details || []).forEach((d) => {
+        const isBool = this.isBooleanType(d.ValueType)
+        const isNum = this.isNumericType(d.ValueType)
+        if (!isBool && !(includeExtraNumeric && isNum)) return
+        const name = d.InspItemName != null ? String(d.InspItemName) : ''
+        // 与下表尺寸列同名（含布尔型 D 等）→ 只写尺寸区，上表不出现
+        if (name && dimSet[name]) return
         const typeId = d.InspItemType
-        const itemKey = d.SipInspItemId || `${typeId}||${d.InspItemName}`
-        if (!boolMap[itemKey]) {
-          boolMap[itemKey] = {
+        const itemKey = d.SipInspItemId || `${typeId}||${name}`
+        const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
+        if (!itemMap[itemKey]) {
+          itemMap[itemKey] = {
             typeId,
             stationName: this.typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
-            itemName: d.InspItemName || '',
-            inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+            itemName: name,
+            inspItemSn: sn,
+            valueType: isNum ? 'numeric' : 'bool',
             results: [],
             memo: d.Memo || '',
           }
+        } else if (sn < (itemMap[itemKey].inspItemSn || 0)) {
+          itemMap[itemKey].inspItemSn = sn
         }
-        boolMap[itemKey].results.push(d)
+        itemMap[itemKey].results.push(d)
       })
-      return Object.values(boolMap).sort((a, b) => {
-        const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
-        if (sa !== 0) return sa
-        return (a.inspItemSn || 0) - (b.inspItemSn || 0)
-      })
+      // 全量按 InspItemSn 升序；工站顺序由首次出现决定（不按工站名 localeCompare）
+      return Object.values(itemMap).sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
+    },
+    /** 数值型备注：每条实测值+单位，多条用 / 分隔 */
+    formatNumericCheckMemo(results) {
+      return (results || []).map((d) => {
+        if (!d || d.InspItemValue == null || d.InspItemValue === '') return ''
+        const num = this.formatByPrecision(d.InspItemValue, d.ValuePrecision)
+        if (num === '') return ''
+        const unit = d.UnitSymbol != null && d.UnitSymbol !== ''
+          ? String(d.UnitSymbol)
+          : (d.Unit != null && d.Unit !== '' ? String(d.Unit) : '')
+        return unit ? `${num}${unit}` : num
+      }).filter(Boolean).join(' / ')
     },
     buildDimBlock(details, columns, sampleRowCount, options) {
       const failAsNg = !!(options && options.failAsNg)
@@ -1041,27 +1078,34 @@ export default {
       const inspResult = Number(order.InspResult)
       const woQty = this.hasRealWorkOrderQty(order.WorkOrderQty) ? order.WorkOrderQty : ''
       const inspQtyText = qty || ''
-      const boolItems = this.collectBoolItems(details)
+      const dimColumns = tpl.dimColumns || []
+      const checkItems = this.collectCheckSectionItems(details, {
+        includeExtraNumeric: !!tpl.checkIncludeExtraNumeric,
+        dimColumns,
+      })
       const groupMap = {}
       const groupOrder = []
-      boolItems.forEach((it) => {
+      checkItems.forEach((it) => {
         const gkey = it.stationName || ''
         if (!groupMap[gkey]) {
           groupMap[gkey] = { stationName: gkey, items: [] }
           groupOrder.push(gkey)
         }
         const itemCount = (it.results && it.results.length) || 0
+        const memo = it.valueType === 'numeric'
+          ? this.formatNumericCheckMemo(it.results)
+          : (it.memo || '')
         groupMap[gkey].items.push({
           sn: groupMap[gkey].items.length + 1,
           itemName: it.itemName,
-          // 上表检验数量：该布尔项目在明细子表中的条数（非单头 Qty）
+          // 上表检验数量：该项目在明细子表中的条数（非单头 Qty）
           inspQty: itemCount || '',
           resultText: this.colResultText(it.results),
-          memo: it.memo,
+          memo,
         })
       })
       const boolGroups = groupOrder.map((k) => groupMap[k])
-      const block = this.buildDimBlock(details, tpl.dimColumns || [], Number(tpl.sampleRowCount) || 10)
+      const block = this.buildDimBlock(details, dimColumns, Number(tpl.sampleRowCount) || 10)
       return {
         layout: tpl.layout || 'switch-rail',
         showCheckMemo: tpl.showCheckMemo !== false,
@@ -1090,7 +1134,7 @@ export default {
         judgePass: inspResult === 1,
         judgeStop: inspResult === -1,
         judgeSpecial: false,
-        supervisorName: '',
+        supervisorName: order.ReviewedByName || '',
         qaName: order.CreatedByName || '',
         prodLineName: '',
       }
@@ -1151,7 +1195,7 @@ export default {
         judgeRework: false,
         instruction: '',
         remark: order.Memo || '',
-        supervisorName: '',
+        supervisorName: order.ReviewedByName || '',
         qaName: order.CreatedByName || '',
       }
     },
@@ -1221,7 +1265,7 @@ export default {
         judgeRework: false,
         instruction: '',
         remark: order.Memo || '',
-        supervisorName: '',
+        supervisorName: order.ReviewedByName || '',
         qaName: order.CreatedByName || '',
       }
     },

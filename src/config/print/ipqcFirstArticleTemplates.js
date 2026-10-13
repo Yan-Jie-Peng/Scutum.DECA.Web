@@ -86,6 +86,8 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     docNo: 'QR-0803-05',
     version: 'E版',
     showCheckMemo: true,
+    /** 上表项目：布尔 + 不在尺寸列（A-K/试装）中的数值型；备注填实测值+单位 */
+    checkIncludeExtraNumeric: true,
     checkColSpans: { station: 2, sn: 1, item: 4, qty: 1, result: 2, memo: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 10,
@@ -109,6 +111,8 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     docNo: 'QR-0803-29',
     version: 'A版',
     showCheckMemo: false,
+    /** 上表并入不在尺寸列中的数值型（布局仍无备注列，与开关版不同） */
+    checkIncludeExtraNumeric: true,
     checkColSpans: { station: 2, sn: 1, item: 5, qty: 2, result: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 10,
@@ -132,6 +136,8 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     docNo: 'QR-0803-32',
     version: 'B版',
     showCheckMemo: false,
+    /** 上表并入不在尺寸列中的数值型（布局仍无备注列，与开关版不同） */
+    checkIncludeExtraNumeric: true,
     checkColSpans: { station: 2, sn: 1, item: 5, qty: 2, result: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 5,

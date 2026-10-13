@@ -53,7 +53,7 @@
               :data-cell-id="cell.StorageCellId || ''"
               class="rack-cell"
               :class="{
-                'is-empty': cell.empty,
+                'is-occupied': cell.tools && cell.tools.length,
                 'is-hit': cell.StorageCellId && hitCellIds.includes(cell.StorageCellId),
               }"
               :style="cellStyle(cell)"
@@ -109,7 +109,9 @@ export default {
     gridStyle() {
       return {
         gridTemplateColumns: `repeat(${this.colCount}, minmax(150px, 1fr))`,
-        gridTemplateRows: `repeat(${this.rowCount}, minmax(100px, auto))`,
+        gridTemplateRows: `repeat(${this.rowCount}, minmax(100px, 1fr))`,
+        height: '100%',
+        width: '100%',
       };
     },
   },
@@ -504,58 +506,80 @@ export default {
 .rack-grid {
   display: grid;
   gap: 10px;
-  width: max-content;
+  width: 100%;
   min-width: 100%;
+  min-height: 100%;
+  height: 100%;
+  box-sizing: border-box;
 }
 .rack-cell {
   box-sizing: border-box;
-  border: 1px solid #c0c4cc;
-  border-radius: 4px;
+  border: 1px solid #d0d4dc;
+  border-radius: 3px;
   background: #fff;
-  padding: 6px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100px;
-  transition: box-shadow 0.2s, border-color 0.2s, background 0.2s;
-}
-.rack-cell.is-empty {
-  background: #fafafa;
-  border-style: dashed;
+  min-height: 0;
+  overflow: hidden;
 }
 .rack-cell.is-hit {
-  border-color: #dc3040;
-  background: #fff5f5;
-  box-shadow: 0 0 0 2px rgba(220, 48, 64, 0.25);
+  background: #002165;
+}
+.rack-cell.is-hit .cell-name {
+  color: #fff;
 }
 .cell-name {
-  font-size: 12px;
-  color: #909399;
-  margin-bottom: 4px;
+  height: 30px;
+  line-height: 30px;
+  padding: 0 6px;
+  font-size: 14px;
+  color: #303133;
+  background: transparent;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex-shrink: 0;
+  text-align: center;
+  font-weight: 600;
+  box-sizing: border-box;
 }
 .cell-tools {
   flex: 1;
   min-height: 0;
-  /* 完整显示 3 行工具编码 */
-  max-height: 54px;
+  padding: 0 6px 6px;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  line-height: 18px;
+  box-sizing: border-box;
 }
 .tool-code {
-  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 18px;
+  font-size: 14px;
   line-height: 18px;
-  height: 18px;
   color: #303133;
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  border-radius: 2px;
+  box-sizing: border-box;
+  margin-bottom: 4px;
+}
+.tool-code:last-child {
+  margin-bottom: 0;
+}
+.rack-cell.is-occupied .tool-code {
+  color: #fff;
+  background: #23A46C;
 }
 .tool-code.tool-hit {
-  color: #dc3040;
-  font-weight: 600;
+  font-weight: 700;
+  background: #3a7350;
 }
 .empty-tip {
   flex: 1;

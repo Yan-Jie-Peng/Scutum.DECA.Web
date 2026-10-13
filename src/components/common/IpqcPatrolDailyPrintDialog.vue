@@ -21,20 +21,13 @@
           />
         </el-select>
       </div>
-      <div class="t-search-out1 toolbar-item toolbar-inventory">
-        <inventory-select
-          v-model="queryForm.inventoryId"
-          v-model:keyword="queryForm.inventoryCode"
-          :filters="inventoryFilters"
-          :placeholder="$t('UI.产品')"
-          :select-only="true"
-        />
-      </div>
-      <div class="t-search-out1 toolbar-item toolbar-machine">
-        <el-input
-          v-model="queryForm.machineNo"
-          :placeholder="$t('UI.机台号')"
-          clearable
+      <div class="t-search-out1 toolbar-item toolbar-date">
+        <el-date-picker
+          v-model="queryForm.reportDate"
+          type="date"
+          value-format="YYYY-MM-DD"
+          :placeholder="$t('UI.日期')"
+          style="width: 140px"
         />
       </div>
       <div class="t-search-out1 toolbar-item toolbar-shift">
@@ -51,14 +44,40 @@
           />
         </el-select>
       </div>
-      <div class="t-search-out1 toolbar-item toolbar-date">
-        <el-date-picker
-          v-model="queryForm.reportDate"
-          type="date"
-          value-format="YYYY-MM-DD"
-          :placeholder="$t('UI.日期')"
-          style="width: 140px"
-        />
+      <div class="t-search-out1 toolbar-item toolbar-inventory">
+        <el-select
+          v-model="queryForm.inventoryCode"
+          :placeholder="$t('UI.产品')"
+          filterable
+          clearable
+          :disabled="!canLoadProductMachineOptions"
+          :loading="optionLoading"
+          @change="onInventoryCodeChange"
+        >
+          <el-option
+            v-for="p in productOptions"
+            :key="p.inventoryCode"
+            :label="p.label"
+            :value="p.inventoryCode"
+          />
+        </el-select>
+      </div>
+      <div class="t-search-out1 toolbar-item toolbar-machine">
+        <el-select
+          v-model="queryForm.machineNo"
+          :placeholder="$t('UI.机台号')"
+          filterable
+          clearable
+          :disabled="!canSelectMachine"
+          :loading="optionLoading"
+        >
+          <el-option
+            v-for="m in filteredMachineOptions"
+            :key="m"
+            :label="m"
+            :value="m"
+          />
+        </el-select>
       </div>
       <el-button type="primary" class="toolbar-preview-btn" @click="onPreview">{{ $t('UI.预览') }}</el-button>
       <template v-if="isDemo">
@@ -686,13 +705,36 @@ function stationGroupEnd(rows, start) {
   return end
 }
 
-/** 同时段明细：全合格 OK；有不合格则条数；无判定或全未出结果为空 */
-function cellFromResults(results) {
+/** 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；无判定或全未出结果为空 */
+function cellFromResults(results, options) {
   if (!results || !results.length) return ''
   const failCount = results.filter((r) => Number(r) === -1).length
-  if (failCount > 0) return String(failCount)
+  if (failCount > 0) return (options && options.failAsNg) ? 'NG' : String(failCount)
   const allPass = results.every((r) => Number(r) === 1)
   return allPass ? 'OK' : ''
+}
+
+/**
+ * 检验行排序：全量按 InspItemSn 升序，再按首次出现提取工站顺序；
+ * 工站内保持 InspItemSn 升序（不按工站名 localeCompare）。
+ */
+function sortByInspItemSnThenStation(items) {
+  const list = (items || []).slice().sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
+  const stationOrder = []
+  const byStation = {}
+  list.forEach((it) => {
+    const name = it.stationName != null ? String(it.stationName) : ''
+    if (!byStation[name]) {
+      byStation[name] = []
+      stationOrder.push(name)
+    }
+    byStation[name].push(it)
+  })
+  const out = []
+  stationOrder.forEach((name) => {
+    byStation[name].forEach((it) => out.push(it))
+  })
+  return out
 }
 
 const SHEET_CSS = `
@@ -1191,8 +1233,16 @@ export default {
         workShiftId: null,
         reportDate: '',
       },
+      /** 列表页当前部门 AreaId；打开时带入 */
+      areaId: null,
       shiftOptions: [],
-      inventoryFilters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
+      productOptions: [],
+      /** 当日班次下去重机台（全量）；选产品后由 filteredMachineOptions 收窄 */
+      machineOptionsAll: [],
+      /** inventoryCode -> 机台号列表 */
+      productMachineMap: {},
+      optionLoading: false,
+      optionLoadSeq: 0,
       /** 打开弹窗时抑制自动预览，避免初始化误触发 */
       suppressAutoPreview: false,
       previewTimer: null,
@@ -1203,6 +1253,23 @@ export default {
   computed: {
     canPrint() {
       return !!this.printModel && this.pages.length > 0 && !this.loading && !this.printing
+    },
+    canLoadProductMachineOptions() {
+      const f = this.queryForm
+      return !!(
+        f.reportDate
+        && f.workShiftId != null
+        && f.workShiftId !== ''
+      )
+    },
+    canSelectMachine() {
+      return this.canLoadProductMachineOptions && !!String(this.queryForm.inventoryCode || '').trim()
+    },
+    filteredMachineOptions() {
+      const code = String(this.queryForm.inventoryCode || '').trim()
+      if (!code) return this.machineOptionsAll || []
+      const list = this.productMachineMap && this.productMachineMap[code]
+      return Array.isArray(list) ? list : []
     },
     isExportQueryReady() {
       const f = this.queryForm
@@ -1230,25 +1297,40 @@ export default {
       this.scheduleAutoPreview()
     },
     'queryForm.workShiftId'() {
-      this.scheduleAutoPreview()
+      this.onDateOrShiftChange()
     },
     'queryForm.reportDate'() {
-      this.scheduleAutoPreview()
+      this.onDateOrShiftChange()
     },
   },
   beforeUnmount() {
     this.clearPreviewTimer()
     this.previewSeq += 1
+    this.optionLoadSeq += 1
   },
   methods: {
-    open() {
+    open(opts) {
       this.suppressAutoPreview = true
       this.clearPreviewTimer()
       this.previewSeq += 1
+      this.optionLoadSeq += 1
       this.innerVisible = true
       this.printModel = null
       this.pages = []
       this.isDemo = false
+      this.areaId = opts && opts.areaId != null && opts.areaId !== ''
+        ? Number(opts.areaId)
+        : null
+      this.productOptions = []
+      this.machineOptionsAll = []
+      this.productMachineMap = {}
+      this.queryForm = {
+        inventoryId: '',
+        inventoryCode: '',
+        machineNo: '',
+        workShiftId: null,
+        reportDate: '',
+      }
       if (!this.templateId && this.templates.length) {
         this.templateId = this.templates[0].id
       }
@@ -1340,6 +1422,129 @@ export default {
       }).catch(() => {
         this.shiftOptions = []
         this.$message.warning(this.$t('UI.请先配置班次'))
+      })
+    },
+    onDateOrShiftChange() {
+      this.queryForm.inventoryId = ''
+      this.queryForm.inventoryCode = ''
+      this.queryForm.machineNo = ''
+      this.productOptions = []
+      this.machineOptionsAll = []
+      this.productMachineMap = {}
+      this.clearPrintPreview()
+      this.loadProductMachineOptions()
+      this.scheduleAutoPreview()
+    },
+    onInventoryCodeChange(code) {
+      const hit = (this.productOptions || []).find((p) => p.inventoryCode === code)
+      this.queryForm.inventoryId = hit && hit.inventoryId != null ? hit.inventoryId : ''
+      const machines = code
+        ? ((this.productMachineMap && this.productMachineMap[code]) || [])
+        : (this.machineOptionsAll || [])
+      const cur = String(this.queryForm.machineNo || '').trim()
+      if (cur && machines.indexOf(cur) < 0) {
+        this.queryForm.machineNo = ''
+      }
+    },
+    /** 班次窗：GeneratedAt ∈ [startMs, endMs)（半开，避免白班结束点=夜班开始点双边命中） */
+    orderInShiftWindow(order, reportDate, shiftWindow) {
+      if (!order || !shiftWindow || !order.GeneratedAt) return false
+      const t = this.$moment(order.GeneratedAt).valueOf()
+      if (Number.isNaN(t)) return false
+      return t >= shiftWindow.startMs && t < shiftWindow.endMs
+    },
+    /**
+     * 是否属于报表日所选班次：
+     * - InspOrderDate 在报表日～班次结束日（跨夜含次日）；
+     * - GeneratedAt 落在班次窗（如 7 号夜班窗内的 8 号凌晨单可进）。
+     */
+    orderMatchesReportShift(order, reportDate, shiftWindow) {
+      if (!order || !reportDate || !shiftWindow || !order.InspOrderDate) return false
+      const d = this.$moment(order.InspOrderDate).format('YYYY-MM-DD')
+      const endDate = this.$moment(shiftWindow.endMs).format('YYYY-MM-DD')
+      if (d < reportDate || d > endDate) return false
+      return this.orderInShiftWindow(order, reportDate, shiftWindow)
+    },
+    loadProductMachineOptions() {
+      const seq = ++this.optionLoadSeq
+      if (!this.canLoadProductMachineOptions) {
+        this.productOptions = []
+        this.machineOptionsAll = []
+        this.productMachineMap = {}
+        this.optionLoading = false
+        return Promise.resolve()
+      }
+      const reportDate = this.queryForm.reportDate
+      const shift = this.resolveSelectedShift(this.shiftOptions)
+      const shiftWindow = this.buildShiftWindow(reportDate, shift)
+      if (!shiftWindow) {
+        this.productOptions = []
+        this.machineOptionsAll = []
+        this.productMachineMap = {}
+        return Promise.resolve()
+      }
+      this.optionLoading = true
+      const endDate = this.$moment(shiftWindow.endMs).format('YYYY-MM-DD')
+      const listParams = {
+        startDate: reportDate,
+        endDate,
+        orderStatus: 200,
+      }
+      if (this.areaId != null && !Number.isNaN(this.areaId)) {
+        listParams.areaId = this.areaId
+      }
+      const qs = Object.keys(listParams)
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
+        .join('&')
+      return this.$http.post(`/api/QualityMgmt/GetPatrolInspOrderList?${qs}`, '{}').then((res) => {
+        if (seq !== this.optionLoadSeq) return
+        this.optionLoading = false
+        if (res.status !== 200) {
+          this.productOptions = []
+          this.machineOptionsAll = []
+          this.productMachineMap = {}
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const rawList = Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
+        const inShift = rawList.filter((o) => this.orderMatchesReportShift(o, reportDate, shiftWindow))
+        const productMap = {}
+        const machineSet = {}
+        const productMachineSets = {}
+        inShift.forEach((o) => {
+          const code = String(o.InventoryCode || '').trim()
+          const machine = String(o.MachineNo || '').trim()
+          if (code && !productMap[code]) {
+            const name = o.InventoryName || o.ProductName || ''
+            productMap[code] = {
+              inventoryCode: code,
+              inventoryId: o.InventoryId != null ? o.InventoryId : '',
+              label: name ? `${code} ${name}` : code,
+            }
+          }
+          if (machine) machineSet[machine] = true
+          if (code && machine) {
+            if (!productMachineSets[code]) productMachineSets[code] = {}
+            productMachineSets[code][machine] = true
+          }
+        })
+        const sortZh = (a, b) => a.localeCompare(b, 'zh')
+        this.productOptions = Object.keys(productMap).sort(sortZh).map((k) => productMap[k])
+        this.machineOptionsAll = Object.keys(machineSet).sort(sortZh)
+        const pm = {}
+        Object.keys(productMachineSets).forEach((code) => {
+          pm[code] = Object.keys(productMachineSets[code]).sort(sortZh)
+        })
+        this.productMachineMap = pm
+        if (!inShift.length) {
+          this.$message.warning(this.$t('UI.暂无数据'))
+        }
+      }).catch(() => {
+        if (seq !== this.optionLoadSeq) return
+        this.optionLoading = false
+        this.productOptions = []
+        this.machineOptionsAll = []
+        this.productMachineMap = {}
       })
     },
     onPreview() {
@@ -1495,7 +1700,12 @@ export default {
         workShiftId: null,
         reportDate: '',
       }
+      this.areaId = null
       this.shiftOptions = []
+      this.productOptions = []
+      this.machineOptionsAll = []
+      this.productMachineMap = {}
+      this.optionLoading = false
     },
     applyTemplateToModel() {
       const tpl = getIpqcPatrolDailyTemplate(this.templateId)
@@ -1629,11 +1839,10 @@ export default {
         const ranges = slot.ranges && slot.ranges.length
           ? slot.ranges
           : [{ startMs: slot.startMs, endMs: slot.endMs }]
-        const isLastSlot = i === slots.length - 1
         for (let r = 0; r < ranges.length; r++) {
           const rg = ranges[r]
-          const isLast = isLastSlot && r === ranges.length - 1
-          if (t >= rg.startMs && (t < rg.endMs || (isLast && t <= rg.endMs))) {
+          // 与班次窗一致：半开 [start, end)，交接时刻归下一班次/下一时段
+          if (t >= rg.startMs && t < rg.endMs) {
             return slot.key
           }
         }
@@ -1683,6 +1892,9 @@ export default {
         orderStatus: 200,
         inventoryCode,
       }
+      if (this.areaId != null && !Number.isNaN(this.areaId)) {
+        listParams.areaId = this.areaId
+      }
       const qs = Object.keys(listParams)
         .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
         .join('&')
@@ -1702,8 +1914,7 @@ export default {
         const orders = rawList.filter((o) => {
           if (String(o.MachineNo || '').trim() !== machineNo) return false
           if (String(o.InventoryCode || '') !== inventoryCode) return false
-          if (!o.InspOrderDate) return false
-          return this.$moment(o.InspOrderDate).format('YYYY-MM-DD') === reportDate
+          return this.orderMatchesReportShift(o, reportDate, shiftWindow)
         })
         if (!orders.length) {
           this.failPrintPreview(this.$t('UI.暂无数据'), false, seq)
@@ -2016,7 +2227,6 @@ export default {
         : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N']
       const dimSet = {}
       dimNames.forEach((n) => { dimSet[n] = true })
-
       const leafCols = []
       ;(timeSlots || []).forEach((slot) => {
         for (let sn = 1; sn <= snCount; sn++) {
@@ -2091,17 +2301,12 @@ export default {
         }
       })
 
-      const dynRows = Object.values(itemMap)
-        .filter((it) => !dimSet[it.itemName])
-        .sort((a, b) => {
-          const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
-          if (sa !== 0) return sa
-          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
-        })
-        .map((it) => ({
-          itemName: it.itemName,
-          cells: makeCells(it),
-        }))
+      const dynRows = sortByInspItemSnThenStation(
+        Object.values(itemMap).filter((it) => !dimSet[it.itemName])
+      ).map((it) => ({
+        itemName: it.itemName,
+        cells: makeCells(it),
+      }))
 
       const judgeCells = {}
       leafCols.forEach((leaf) => {
@@ -2111,7 +2316,7 @@ export default {
           if (!d || d.InspResult == null || d.InspResult === '') return
           results.push(Number(d.InspResult))
         })
-        judgeCells[leaf.key] = cellFromResults(results)
+        judgeCells[leaf.key] = cellFromResults(results, { failAsNg: true })
       })
 
       const mfgNos = []
@@ -2211,13 +2416,7 @@ export default {
         })
       })
 
-      const itemRows = Object.values(itemMap)
-        .sort((a, b) => {
-          const sa = String(a.stationName).localeCompare(String(b.stationName), 'zh')
-          if (sa !== 0) return sa
-          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
-        })
-        .map((row) => {
+      const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
           const cells = {}
           slots.forEach((s) => {
             cells[s.key] = cellFromResults((row.slotResults && row.slotResults[s.key]) || [])
@@ -2235,7 +2434,7 @@ export default {
             results.push(Number(r))
           })
         })
-        judgeCells[s.key] = cellFromResults(results)
+        judgeCells[s.key] = cellFromResults(results, { failAsNg: true })
       })
 
       const mfgNos = []
@@ -2295,7 +2494,6 @@ export default {
         const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
         return ta - tb
       })
-
       // 派单 / 生产数量：按 MfgOrderNo 首次出现；数量取已解析工单 Qty，同号不累加（不用检验样本 Qty）
       const mfgEntries = []
       const mfgIndex = {}
@@ -2357,13 +2555,7 @@ export default {
           })
       })
 
-      const itemRows = Object.values(itemMap)
-        .sort((a, b) => {
-          const sa = a.stationName.localeCompare(b.stationName, 'zh')
-          if (sa !== 0) return sa
-          return (a.inspItemSn || 0) - (b.inspItemSn || 0)
-        })
-        .map((row) => {
+      const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
           const cells = {}
           timeSlots.forEach((s) => {
             const results = (row.slotResults && row.slotResults[s.key]) || []
@@ -3374,8 +3566,8 @@ export default {
   flex: 0 0 180px;
 }
 .toolbar-machine {
-  width: 110px;
-  flex: 0 0 110px;
+  width: 160px;
+  flex: 0 0 160px;
 }
 .toolbar-shift {
   width: 120px;
@@ -3387,8 +3579,12 @@ export default {
 }
 .toolbar-template :deep(.el-select),
 .toolbar-shift :deep(.el-select),
-.toolbar-machine :deep(.el-input) {
+.toolbar-machine :deep(.el-select) {
   width: 100%;
+}
+.toolbar-inventory :deep(.search-out) {
+  width: 100%;
+  height: 28px;
 }
 /* 与 main.css / search.less 一致：筛选控件 28px；日期用 el-date-editor 定高 */
 .toolbar :deep(.el-select__wrapper),

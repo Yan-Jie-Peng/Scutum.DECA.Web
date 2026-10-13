@@ -1,10 +1,10 @@
 <template>
   <div v-dialogDrag>
-    <div class="container">
+    <div :class="{ container: !embedded }">
       <SearchToolbar
-        :title="$t('UI.项目类型')"
+        :title="embedded ? '' : $t('UI.项目类型')"
         v-model:quickValue="searchData.QuickKeyword"
-        :showColumnSetting="true"
+        :showColumnSetting="!embedded"
         @apply="handleFilterApply"
         @reset="resetSearch"
         @quick-blur="handleQuickBlurSearch"
@@ -21,8 +21,8 @@
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+      <div class="table-main" :style="{ height: tableHeight + 'px' }">
+        <el-table :height="tableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"
@@ -106,6 +106,10 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 export default {
   name: 'InspItemType',
   components: { UiColumnSettingDialog },
+  props: {
+    /** 嵌套在其它弹窗内时使用固定高度，避免撑满整页 */
+    embedded: { type: Boolean, default: false },
+  },
   data() {
     return {
       UI_TABLE_CODE,
@@ -134,6 +138,11 @@ export default {
       TotalCount: 0,
       formData: {},
     }
+  },
+  computed: {
+    tableHeight() {
+      return this.embedded ? 400 : this.$store.state.maxTableHeight
+    },
   },
   async mounted() {
     await this.loadColumns()
@@ -239,6 +248,7 @@ export default {
           if (res.status === 200) {
             doc.$message.success(doc.$t('UI.删除成功'))
             doc.getData()
+            doc.$emit('updateList')
           } else {
             doc.$message.error(doc.resMessage(res))
           }
@@ -267,10 +277,12 @@ export default {
           if (res.status === 200) {
             doc.$message.success(doc.$t('UI.保存成功'))
             doc.editVisible = false
+            doc.edit_loading = false
             if (!doc.formData.InspItemTypeId) {
               doc.searchData.PageIndex = 1
             }
             doc.getData()
+            doc.$emit('updateList')
           } else {
             this.edit_loading = false
             doc.$message.error(doc.resMessage(res))
