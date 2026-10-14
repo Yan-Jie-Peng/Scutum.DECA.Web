@@ -497,6 +497,7 @@ import {
   IPQC_FIRST_ARTICLE_TEMPLATES,
   getIpqcFirstArticleTemplate,
 } from '@/config/print/ipqcFirstArticleTemplates'
+import { calcDefectQty, fillOptionalNa, isRiskInspItem, resolveDetailIsKey } from '@/utils/inspQualifiedQty'
 
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
@@ -768,7 +769,7 @@ export default {
       return `${rate.toFixed(2).replace(/\.?0+$/, '')}%`
     },
     colResultText(list, options) {
-      // 无实测值且非明确不合格的明细不计入；全无有效样本则空（不显示 OK）
+      // 无实测值且非明确不合格的明细不计入；全无有效样本则空（非必检填 NA）
       const failAsNg = !!(options && options.failAsNg)
       const samples = (list || []).filter((d) => {
         if (!d) return false
@@ -776,7 +777,7 @@ export default {
         const v = d.InspItemValue
         return v != null && v !== ''
       })
-      if (!samples.length) return ''
+      if (!samples.length) return fillOptionalNa('', list)
       let fail = 0
       samples.forEach((d) => {
         if (this.isFailDetail(d)) fail += 1
@@ -787,7 +788,7 @@ export default {
     isParamConfirmItem(name) {
       return String(name || '').trim() === '参数确认'
     },
-    /** 射出/冲压外观格：参数确认 → OK/NG；其它 → 不合格条数（0/1/2/3…） */
+    /** 射出/冲压外观格：参数确认 → OK/NG；其它 → 不合格条数（0/1/2/3…）；非必检无结果 → NA */
     formatStampAppearanceCell(item) {
       if (!item) return ''
       if (this.isParamConfirmItem(item.itemName)) {
@@ -799,7 +800,7 @@ export default {
         const v = d.InspItemValue
         return v != null && v !== ''
       })
-      if (!samples.length) return ''
+      if (!samples.length) return fillOptionalNa('', item.results)
       let fail = 0
       samples.forEach((d) => {
         if (this.isFailDetail(d)) fail += 1
@@ -906,6 +907,7 @@ export default {
                 ? d.MeasurementDevice
                 : (item.MeasurementDevice || item.Gauge || ''),
               UnitSymbol: unitFromDetail || unitFromSip || '',
+              IsKey: resolveDetailIsKey(d, item),
               Memo: d.Memo || '',
             }
           })
@@ -980,7 +982,7 @@ export default {
       // 全量按 InspItemSn 升序；工站顺序由首次出现决定（不按工站名 localeCompare）
       return Object.values(itemMap).sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
     },
-    /** 数值型备注：每条实测值+单位，多条用 / 分隔 */
+    /** 数值型备注：每条实测值+单位，多条用 / 分隔（备注不填 NA） */
     formatNumericCheckMemo(results) {
       return (results || []).map((d) => {
         if (!d || d.InspItemValue == null || d.InspItemValue === '') return ''
@@ -1022,10 +1024,13 @@ export default {
       for (let i = 0; i < count; i++) {
         const cells = {}
         cols.forEach((col) => {
-          const d = (byName[col] || [])[i]
-          cells[col] = d && d.InspItemValue != null && d.InspItemValue !== ''
+          const list = byName[col] || []
+          const d = list[i]
+          const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
             ? this.formatByPrecision(d.InspItemValue, d.ValuePrecision)
             : ''
+          // 非必检：该行无值时填 NA（有明细用明细；无该行仍用列首条判断是否非必检）
+          cells[col] = fillOptionalNa(raw, d || list[0])
         })
         sampleRows.push({ cells })
       }
@@ -1073,8 +1078,8 @@ export default {
     },
     mapSwitchRailModel(order, details, tpl) {
       const qty = Number(order.Qty) || 0
-      const qualified = Number(order.QualifiedQty) || 0
-      const defect = Math.max(qty - qualified, 0)
+      // 不良按明细重算合格数（含非必检规则），不直接信库 QualifiedQty
+      const defect = calcDefectQty(details, qty)
       const inspResult = Number(order.InspResult)
       const woQty = this.hasRealWorkOrderQty(order.WorkOrderQty) ? order.WorkOrderQty : ''
       const inspQtyText = qty || ''
@@ -1211,11 +1216,10 @@ export default {
       const sideSamples = []
       for (let i = 0; i < sampleCount; i++) {
         const d = sideDetails[i]
-        sideSamples.push(
-          d && d.InspItemValue != null && d.InspItemValue !== ''
-            ? String(d.InspItemValue)
-            : ''
-        )
+        const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
+          ? String(d.InspItemValue)
+          : ''
+        sideSamples.push(fillOptionalNa(raw, d || sideDetails[0]))
       }
       const dimOpts = { failAsNg: true }
       const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)

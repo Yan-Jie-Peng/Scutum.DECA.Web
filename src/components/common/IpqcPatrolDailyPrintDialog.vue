@@ -550,6 +550,7 @@ import {
   getIpqcPatrolDailyTemplate,
   USE_DEMO_DATA,
 } from '@/config/print/ipqcPatrolDailyTemplates'
+import { calcDefectQty, fillOptionalNa, isRiskInspItem, resolveDetailIsKey } from '@/utils/inspQualifiedQty'
 
 /**
  * 单页内容区高度与首检/@page 一致：上下各 8mm → A4 297 − 16 = 281mm。
@@ -705,13 +706,54 @@ function stationGroupEnd(rows, start) {
   return end
 }
 
-/** 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；无判定或全未出结果为空 */
+/**
+ * 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；
+ * 无判定时：非必检填 NA，必检为空。
+ * 汇总判定时请只传入已判定结果（1/-1），勿混入未检 0，否则会把 OK 冲成空。
+ */
 function cellFromResults(results, options) {
-  if (!results || !results.length) return ''
+  const optionalNa = !!(options && options.optionalNa)
+  if (!results || !results.length) return optionalNa ? 'NA' : ''
   const failCount = results.filter((r) => Number(r) === -1).length
   if (failCount > 0) return (options && options.failAsNg) ? 'NG' : String(failCount)
   const allPass = results.every((r) => Number(r) === 1)
-  return allPass ? 'OK' : ''
+  if (allPass) return 'OK'
+  const hasJudged = results.some((r) => Number(r) === 1 || Number(r) === -1)
+  if (!hasJudged && optionalNa) return 'NA'
+  return ''
+}
+
+/** 仅已判定结果参与判定行汇总（忽略未检 0 / 空） */
+function pushJudgedResult(results, raw) {
+  if (raw == null || raw === '') return
+  const r = Number(raw)
+  if (r === 1 || r === -1) results.push(r)
+}
+
+/** 单头 InspResult；若未判定则按明细已检结果推断 */
+function resolveOrdersJudgeFlags(orders) {
+  let judgePass = false
+  let judgeFail = false
+  ;(orders || []).forEach((o) => {
+    const r = Number(o && o.InspResult)
+    if (r === 1) judgePass = true
+    if (r === -1) judgeFail = true
+  })
+  if (!judgePass && !judgeFail) {
+    let anyOk = false
+    let anyNg = false
+    ;(orders || []).forEach((o) => {
+      ;(o.InspOrderDetail || []).forEach((d) => {
+        const r = Number(d.InspResult)
+        if (r === 1) anyOk = true
+        if (r === -1) anyNg = true
+      })
+    })
+    if (anyNg) judgeFail = true
+    else if (anyOk) judgePass = true
+  }
+  if (judgeFail) judgePass = false
+  return { judgePass, judgeFail }
 }
 
 /**
@@ -2017,6 +2059,7 @@ export default {
               MeasurementDevice: d.MeasurementDevice != null && d.MeasurementDevice !== ''
                 ? d.MeasurementDevice
                 : (item.MeasurementDevice || ''),
+              IsKey: resolveDetailIsKey(d, item),
             }
           })
           return {
@@ -2204,15 +2247,15 @@ export default {
       return { labelMain, tolText: tol, tolLines: [] }
     },
     formatStampDetailCell(detail) {
-      if (!detail) return ''
+      if (!detail) return fillOptionalNa('', detail)
       const vt = detail.ValueType
       const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
       if (isBool) {
         if (Number(detail.InspResult) === -1) return 'NG'
         if (Number(detail.InspResult) === 1) return 'OK'
-        return ''
+        return fillOptionalNa('', detail)
       }
-      if (detail.InspItemValue == null || detail.InspItemValue === '') return ''
+      if (detail.InspItemValue == null || detail.InspItemValue === '') return fillOptionalNa('', detail)
       return this.formatByPrecision(detail.InspItemValue, detail.ValuePrecision)
     },
     mapStampPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
@@ -2238,6 +2281,13 @@ export default {
         }
       })
 
+      // 仅有单的时段才对非必检空格填 NA；无单时段留空
+      const slotsWithOrders = {}
+      sorted.forEach((o) => {
+        const sk = this.findSlotKey(timeSlots, o.GeneratedAt)
+        if (sk) slotsWithOrders[sk] = true
+      })
+
       // itemKey -> { name, typeId, stationName, inspItemSn, valueType, precision, limits, byLeaf }
       const itemMap = {}
       sorted.forEach((o) => {
@@ -2259,6 +2309,7 @@ export default {
               stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
               itemName: name,
               inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+              isKey: isRiskInspItem(d),
               valueType: vt,
               valuePrecision: d.ValuePrecision || 0,
               NominalValue: d.NominalValue,
@@ -2279,7 +2330,11 @@ export default {
         const cells = {}
         leafCols.forEach((leaf) => {
           const d = entry && entry.byLeaf ? entry.byLeaf[leaf.key] : null
-          cells[leaf.key] = this.formatStampDetailCell(d)
+          if (d) cells[leaf.key] = this.formatStampDetailCell(d)
+          else {
+            const slotHasOrder = !!slotsWithOrders[leaf.slotKey]
+            cells[leaf.key] = (entry && entry.isKey === false && slotHasOrder) ? 'NA' : ''
+          }
         })
         return cells
       }
@@ -2313,8 +2368,8 @@ export default {
         const results = []
         Object.values(itemMap).forEach((it) => {
           const d = it.byLeaf[leaf.key]
-          if (!d || d.InspResult == null || d.InspResult === '') return
-          results.push(Number(d.InspResult))
+          if (!d) return
+          pushJudgedResult(results, d.InspResult)
         })
         judgeCells[leaf.key] = cellFromResults(results, { failAsNg: true })
       })
@@ -2328,14 +2383,7 @@ export default {
         mfgNos.push(no)
       })
 
-      let judgePass = false
-      let judgeFail = false
-      sorted.forEach((o) => {
-        const r = Number(o.InspResult)
-        if (r === 1) judgePass = true
-        if (r === -1) judgeFail = true
-      })
-      if (judgeFail) judgePass = false
+      const { judgePass, judgeFail } = resolveOrdersJudgeFlags(sorted)
 
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
@@ -2388,6 +2436,11 @@ export default {
         return ta - tb
       })
       const slots = timeSlots || []
+      const slotsWithOrders = {}
+      sorted.forEach((o) => {
+        const sk = this.findSlotKey(slots, o.GeneratedAt)
+        if (sk) slotsWithOrders[sk] = true
+      })
       const itemMap = {}
       sorted.forEach((o) => {
         const slotKey = this.findSlotKey(slots, o.GeneratedAt)
@@ -2407,6 +2460,7 @@ export default {
               stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
               itemName: name,
               inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+              isKey: isRiskInspItem(d),
               slotResults: {},
             }
           }
@@ -2419,7 +2473,10 @@ export default {
       const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
           const cells = {}
           slots.forEach((s) => {
-            cells[s.key] = cellFromResults((row.slotResults && row.slotResults[s.key]) || [])
+            cells[s.key] = cellFromResults(
+              (row.slotResults && row.slotResults[s.key]) || [],
+              { optionalNa: row.isKey === false && !!slotsWithOrders[s.key] }
+            )
           })
           return { itemName: row.itemName, cells }
         })
@@ -2429,10 +2486,7 @@ export default {
         const results = []
         Object.values(itemMap).forEach((it) => {
           const list = (it.slotResults && it.slotResults[s.key]) || []
-          list.forEach((r) => {
-            if (r == null || r === '') return
-            results.push(Number(r))
-          })
+          list.forEach((r) => pushJudgedResult(results, r))
         })
         judgeCells[s.key] = cellFromResults(results, { failAsNg: true })
       })
@@ -2448,6 +2502,7 @@ export default {
 
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
+      const { judgePass, judgeFail } = resolveOrdersJudgeFlags(sorted)
       const lastResult = Number(last.InspResult)
       const m = this.$moment(reportDate)
       const inspDateLabel = m.isValid()
@@ -2473,8 +2528,8 @@ export default {
         timeSlots: slots,
         itemRows,
         judgeCells,
-        judgePass: lastResult === 1,
-        judgeFail: lastResult === -1,
+        judgePass,
+        judgeFail,
         judgeReject: lastResult === 2,
         judgeRework: lastResult === 3,
         shiftDay: !!shiftDN.day,
@@ -2515,9 +2570,9 @@ export default {
       let sumDefect = 0
       sorted.forEach((o) => {
         const q = Number(o.Qty) || 0
-        const qualified = Number(o.QualifiedQty) || 0
         sumQty += q
-        sumDefect += Math.max(q - qualified, 0)
+        // 不良按明细重算（含非必检规则），不直接信库 QualifiedQty
+        sumDefect += calcDefectQty(o.InspOrderDetail || [], q)
       })
       const defectRate = sumQty > 0
         ? `${((sumDefect / sumQty) * 100).toFixed(2).replace(/\.?0+$/, '')}%`
@@ -2528,6 +2583,11 @@ export default {
         ? `${m.format('YY')}年${m.format('M')}月${m.format('D')}日`
         : reportDate
 
+      const slotsWithOrders = {}
+      sorted.forEach((o) => {
+        const sk = this.findSlotKey(timeSlots, o.GeneratedAt)
+        if (sk) slotsWithOrders[sk] = true
+      })
       const itemMap = {}
       sorted.forEach((o) => {
         const slotKey = this.findSlotKey(timeSlots, o.GeneratedAt)
@@ -2546,6 +2606,7 @@ export default {
                 stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
                 itemName: name,
                 inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+                isKey: isRiskInspItem(d),
                 slotResults: {},
               }
             }
@@ -2559,7 +2620,9 @@ export default {
           const cells = {}
           timeSlots.forEach((s) => {
             const results = (row.slotResults && row.slotResults[s.key]) || []
-            cells[s.key] = cellFromResults(results)
+            cells[s.key] = cellFromResults(results, {
+              optionalNa: row.isKey === false && !!slotsWithOrders[s.key],
+            })
           })
           return {
             stationName: row.stationName,

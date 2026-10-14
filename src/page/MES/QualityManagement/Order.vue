@@ -698,6 +698,7 @@ import {
   mergeColumns, sortForTable, resolveDefaultColumns, alignToEl, freezeToEl, widthToMinPx, formatCellValue
 } from '@/utils/uiColumn'
 import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+import { calcQualifiedQty as calcQualifiedQtyFromDetails, isRiskInspItem } from '@/utils/inspQualifiedQty'
 
 const STAGE_IPQC = 2000
 const STAGE_FQC = 3000
@@ -1922,7 +1923,17 @@ export default {
           if (!sipItem) return
           const { InspItemValue, InspResult } = this.resolveDefaultInspValue(sipItem)
           for (let sn = 1; sn <= batch.qty; sn++) {
-            details.push({ InspSn: sn, InventorySn: String(sn), SipInspItemId: itemId, InspItemValue, InspResult })
+            details.push({
+              InspSn: sn,
+              InventorySn: String(sn),
+              SipInspItemId: itemId,
+              InspItemValue,
+              InspResult,
+              // 与 SIP 一致：未配时默认必检
+              IsKey: sipItem.IsKey == null
+                ? true
+                : (sipItem.IsKey === true || sipItem.IsKey === 1 || sipItem.IsKey === '1'),
+            })
           }
         })
       })
@@ -2474,9 +2485,7 @@ export default {
       })
     },
     isRiskItem(item) {
-      if (!item) return true
-      const v = item.IsKey != null ? item.IsKey : item._IsKey
-      return v === true || v === 1 || v === '1'
+      return isRiskInspItem(item)
     },
     prepareDetailsForSave() {
       return (this.formData.InspOrderDetail || []).map((row) => {
@@ -2495,13 +2504,7 @@ export default {
       })
     },
     calcQualifiedQty(details) {
-      const bySn = {}
-        ; (details || []).forEach((d) => {
-          const sn = d.InspSn
-          if (!bySn[sn]) bySn[sn] = []
-          bySn[sn].push(this.toInt(d.InspResult))
-        })
-      return Object.values(bySn).filter((arr) => arr.length && arr.every((r) => r === 1)).length
+      return calcQualifiedQtyFromDetails(details)
     },
     saveDetails() {
       if (this.edit_loading) return
