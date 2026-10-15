@@ -502,7 +502,13 @@ import {
   IPQC_FA_TEMPLATE_AREA_CODES,
   filterIpqcTemplatesByAreaCode,
 } from '@/config/print/ipqcTemplateArea'
-import { calcDefectQty, fillOptionalNa, isRiskInspItem, resolveDetailIsKey } from '@/utils/inspQualifiedQty'
+import {
+  calcDefectQty,
+  fillOptionalNa,
+  isRiskInspItem,
+  resolveDetailIsKey,
+  OPTIONAL_EMPTY_TEXT,
+} from '@/utils/inspQualifiedQty'
 
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
@@ -803,7 +809,7 @@ export default {
         const v = d.InspItemValue
         return v != null && v !== ''
       })
-      if (!samples.length) return fillOptionalNa('', list)
+      if (!samples.length) return this.fillOptionalEmpty('', list)
       let fail = 0
       samples.forEach((d) => {
         if (this.isFailDetail(d)) fail += 1
@@ -826,7 +832,7 @@ export default {
         const v = d.InspItemValue
         return v != null && v !== ''
       })
-      if (!samples.length) return fillOptionalNa('', item.results)
+      if (!samples.length) return this.fillOptionalEmpty('', item.results)
       let fail = 0
       samples.forEach((d) => {
         if (this.isFailDetail(d)) fail += 1
@@ -1098,6 +1104,9 @@ export default {
     },
     buildDimBlock(details, columns, sampleRowCount, options) {
       const failAsNg = !!(options && options.failAsNg)
+      const emptyText = options && options.emptyText != null
+        ? options.emptyText
+        : this.getOptionalEmptyText()
       const cols = (columns || []).slice()
       const byName = {}
       details.forEach((d) => {
@@ -1131,8 +1140,8 @@ export default {
           const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
             ? this.formatByPrecision(d.InspItemValue, d.ValuePrecision)
             : ''
-          // 非必检：该行无值时填 NA（有明细用明细；无该行仍用列首条判断是否非必检）
-          cells[col] = fillOptionalNa(raw, d || list[0])
+          // 非必检：该行无值时填 NA/N/A（有明细用明细；无该行仍用列首条判断是否非必检）
+          cells[col] = fillOptionalNa(raw, d || list[0], emptyText)
         })
         sampleRows.push({ cells })
       }
@@ -1214,6 +1223,15 @@ export default {
       if (typeof val === 'number') return Number.isNaN(val) ? '/' : val
       const s = String(val).trim()
       return s === '' ? '/' : val
+    },
+    /** 非必检空值文案：模板 optionalEmptyText，默认 NA */
+    getOptionalEmptyText(tpl) {
+      const t = tpl || getIpqcFirstArticleTemplate(this.templateId)
+      const v = t && t.optionalEmptyText
+      return v != null && String(v) !== '' ? String(v) : OPTIONAL_EMPTY_TEXT
+    },
+    fillOptionalEmpty(display, detailsOrItem, tpl) {
+      return fillOptionalNa(display, detailsOrItem, this.getOptionalEmptyText(tpl))
     },
     /** 左上角线别/机台显示值：按模板 lineValueMode + 当前 AreaCode / 模板类型 */
     resolveFaLineValue(order, tpl) {
@@ -1385,7 +1403,7 @@ export default {
         const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
           ? String(d.InspItemValue)
           : ''
-        sideSamples.push(fillOptionalNa(raw, d || sideDetails[0]))
+        sideSamples.push(this.fillOptionalEmpty(raw, d || sideDetails[0]))
       }
       const dimOpts = { failAsNg: true }
       const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)

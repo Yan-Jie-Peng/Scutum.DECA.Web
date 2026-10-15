@@ -179,6 +179,8 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     /** 左上角：线别；自动组装填机台号，手工线填「手工线」 */
     machineLabel: '线别',
     lineValueMode: 'auto-manual',
+    /** 非必检空值填 N/A（其它模板默认 NA） */
+    optionalEmptyText: 'N/A',
     showCheckMemo: true,
     /**
      * 不在下表尺寸列（A–K/试装）中的数值型项目：不进上表检验行，

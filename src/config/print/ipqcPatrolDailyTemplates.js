@@ -216,6 +216,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'D版',
     showVersion: true,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -254,6 +255,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'E版',
     showVersion: true,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -292,6 +294,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'A版',
     showVersion: false,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     signInTable: true,
     labels: {
       machine: '线别',
@@ -331,6 +334,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'D版',
     showVersion: true,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -370,6 +374,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'A版',
     showVersion: true,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -411,6 +416,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'B版',
     showVersion: true,
     showMaterial: false,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '机台号',
       prodDate: '生产日期',
@@ -452,6 +458,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'C版',
     showVersion: true,
     showMaterial: true,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -493,6 +500,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'C版',
     showVersion: true,
     showMaterial: true,
+    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',

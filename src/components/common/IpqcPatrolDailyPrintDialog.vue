@@ -718,18 +718,21 @@ function stationGroupEnd(rows, start) {
 
 /**
  * 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；
- * 无判定时：非必检填 N/A，必检为空。
+ * 无判定时：非必检填 NA（或模板 optionalEmptyText），必检为空。
  * 汇总判定时请只传入已判定结果（1/-1），勿混入未检 0，否则会把 OK 冲成空。
  */
 function cellFromResults(results, options) {
   const optionalNa = !!(options && options.optionalNa)
-  if (!results || !results.length) return optionalNa ? OPTIONAL_EMPTY_TEXT : ''
+  const emptyText = (options && options.emptyText != null && String(options.emptyText) !== '')
+    ? String(options.emptyText)
+    : OPTIONAL_EMPTY_TEXT
+  if (!results || !results.length) return optionalNa ? emptyText : ''
   const failCount = results.filter((r) => Number(r) === -1).length
   if (failCount > 0) return (options && options.failAsNg) ? 'NG' : String(failCount)
   const allPass = results.every((r) => Number(r) === 1)
   if (allPass) return 'OK'
   const hasJudged = results.some((r) => Number(r) === 1 || Number(r) === -1)
-  if (!hasJudged && optionalNa) return OPTIONAL_EMPTY_TEXT
+  if (!hasJudged && optionalNa) return emptyText
   return ''
 }
 
@@ -2277,16 +2280,23 @@ export default {
       }
       return { labelMain, tolText: tol, tolLines: [] }
     },
+    /** 非必检空值文案：模板 optionalEmptyText，默认 NA */
+    getOptionalEmptyText(tpl) {
+      const t = tpl || getIpqcPatrolDailyTemplate(this.templateId)
+      const v = t && t.optionalEmptyText
+      return v != null && String(v) !== '' ? String(v) : OPTIONAL_EMPTY_TEXT
+    },
     formatStampDetailCell(detail) {
-      if (!detail) return fillOptionalNa('', detail)
+      const emptyText = this.getOptionalEmptyText()
+      if (!detail) return fillOptionalNa('', detail, emptyText)
       const vt = detail.ValueType
       const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
       if (isBool) {
         if (Number(detail.InspResult) === -1) return 'NG'
         if (Number(detail.InspResult) === 1) return 'OK'
-        return fillOptionalNa('', detail)
+        return fillOptionalNa('', detail, emptyText)
       }
-      if (detail.InspItemValue == null || detail.InspItemValue === '') return fillOptionalNa('', detail)
+      if (detail.InspItemValue == null || detail.InspItemValue === '') return fillOptionalNa('', detail, emptyText)
       return this.formatByPrecision(detail.InspItemValue, detail.ValuePrecision)
     },
     mapStampPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
@@ -2312,7 +2322,7 @@ export default {
         }
       })
 
-      // 仅有单的时段才对非必检空格填 N/A；无单时段留空
+      // 仅有单的时段才对非必检空格填 NA；无单时段留空
       const slotsWithOrders = {}
       sorted.forEach((o) => {
         const sk = this.findSlotKey(timeSlots, o.GeneratedAt)
@@ -2357,6 +2367,7 @@ export default {
         })
       })
 
+      const emptyText = this.getOptionalEmptyText(tpl)
       const makeCells = (entry) => {
         const cells = {}
         leafCols.forEach((leaf) => {
@@ -2364,7 +2375,7 @@ export default {
           if (d) cells[leaf.key] = this.formatStampDetailCell(d)
           else {
             const slotHasOrder = !!slotsWithOrders[leaf.slotKey]
-            cells[leaf.key] = (entry && entry.isKey === false && slotHasOrder) ? OPTIONAL_EMPTY_TEXT : ''
+            cells[leaf.key] = (entry && entry.isKey === false && slotHasOrder) ? emptyText : ''
           }
         })
         return cells
@@ -2501,12 +2512,13 @@ export default {
         })
       })
 
+      const emptyText = this.getOptionalEmptyText(tpl)
       const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
           const cells = {}
           slots.forEach((s) => {
             cells[s.key] = cellFromResults(
               (row.slotResults && row.slotResults[s.key]) || [],
-              { optionalNa: row.isKey === false && !!slotsWithOrders[s.key] }
+              { optionalNa: row.isKey === false && !!slotsWithOrders[s.key], emptyText }
             )
           })
           return { itemName: row.itemName, cells }
@@ -2519,7 +2531,7 @@ export default {
           const list = (it.slotResults && it.slotResults[s.key]) || []
           list.forEach((r) => pushJudgedResult(results, r))
         })
-        judgeCells[s.key] = cellFromResults(results, { failAsNg: true })
+        judgeCells[s.key] = cellFromResults(results, { failAsNg: true, emptyText })
       })
 
       const mfgNos = []
@@ -2647,12 +2659,14 @@ export default {
           })
       })
 
+      const emptyText = this.getOptionalEmptyText()
       const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
           const cells = {}
           timeSlots.forEach((s) => {
             const results = (row.slotResults && row.slotResults[s.key]) || []
             cells[s.key] = cellFromResults(results, {
               optionalNa: row.isKey === false && !!slotsWithOrders[s.key],
+              emptyText,
             })
           })
           return {

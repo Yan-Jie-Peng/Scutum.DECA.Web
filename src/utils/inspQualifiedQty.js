@@ -1,5 +1,6 @@
-/** 打印模板：非必检且无结果时填写 */
-export const OPTIONAL_EMPTY_TEXT = 'N/A'
+/** 打印模板：非必检且无结果时填写（默认）；自动组手工线等可用 N/A */
+export const OPTIONAL_EMPTY_TEXT = 'NA'
+export const OPTIONAL_EMPTY_TEXT_SLASH = 'N/A'
 
 /** 必检：IsKey 为真；缺省按非必检（调用方合并 SIP 时应补默认必检） */
 export function isRiskInspItem(item) {
@@ -9,17 +10,19 @@ export function isRiskInspItem(item) {
 }
 
 /**
- * 展示值为空且明细（或单项）均为非必检时，填 N/A；否则原样返回。
+ * 展示值为空且明细（或单项）均为非必检时，填 emptyText（默认 NA）；否则原样返回。
  * @param {string|number|null|undefined} display
  * @param {object|object[]} detailsOrItem 明细或明细列表（需带 IsKey/_IsKey）
+ * @param {string} [emptyText]
  */
-export function fillOptionalNa(display, detailsOrItem) {
+export function fillOptionalNa(display, detailsOrItem, emptyText) {
   if (display != null && String(display) !== '') return display
   const list = Array.isArray(detailsOrItem)
     ? detailsOrItem.filter(Boolean)
     : (detailsOrItem ? [detailsOrItem] : [])
   if (!list.length) return display == null ? '' : String(display)
-  if (list.every((d) => !isRiskInspItem(d))) return OPTIONAL_EMPTY_TEXT
+  const fill = emptyText != null && String(emptyText) !== '' ? String(emptyText) : OPTIONAL_EMPTY_TEXT
+  if (list.every((d) => !isRiskInspItem(d))) return fill
   return display == null ? '' : String(display)
 }
 
