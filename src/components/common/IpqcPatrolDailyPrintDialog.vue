@@ -550,7 +550,17 @@ import {
   getIpqcPatrolDailyTemplate,
   USE_DEMO_DATA,
 } from '@/config/print/ipqcPatrolDailyTemplates'
-import { calcDefectQty, fillOptionalNa, isRiskInspItem, resolveDetailIsKey } from '@/utils/inspQualifiedQty'
+import {
+  IPQC_PATROL_TEMPLATE_AREA_CODES,
+  filterIpqcTemplatesByAreaCode,
+} from '@/config/print/ipqcTemplateArea'
+import {
+  calcDefectQty,
+  fillOptionalNa,
+  isRiskInspItem,
+  resolveDetailIsKey,
+  OPTIONAL_EMPTY_TEXT,
+} from '@/utils/inspQualifiedQty'
 
 /**
  * 单页内容区高度与首检/@page 一致：上下各 8mm → A4 297 − 16 = 281mm。
@@ -708,18 +718,18 @@ function stationGroupEnd(rows, start) {
 
 /**
  * 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；
- * 无判定时：非必检填 NA，必检为空。
+ * 无判定时：非必检填 N/A，必检为空。
  * 汇总判定时请只传入已判定结果（1/-1），勿混入未检 0，否则会把 OK 冲成空。
  */
 function cellFromResults(results, options) {
   const optionalNa = !!(options && options.optionalNa)
-  if (!results || !results.length) return optionalNa ? 'NA' : ''
+  if (!results || !results.length) return optionalNa ? OPTIONAL_EMPTY_TEXT : ''
   const failCount = results.filter((r) => Number(r) === -1).length
   if (failCount > 0) return (options && options.failAsNg) ? 'NG' : String(failCount)
   const allPass = results.every((r) => Number(r) === 1)
   if (allPass) return 'OK'
   const hasJudged = results.some((r) => Number(r) === 1 || Number(r) === -1)
-  if (!hasJudged && optionalNa) return 'NA'
+  if (!hasJudged && optionalNa) return OPTIONAL_EMPTY_TEXT
   return ''
 }
 
@@ -1261,7 +1271,7 @@ export default {
       innerVisible: false,
       loading: false,
       printing: false,
-      templates: IPQC_PATROL_DAILY_TEMPLATES,
+      allTemplates: IPQC_PATROL_DAILY_TEMPLATES,
       templateId: IPQC_PATROL_DAILY_TEMPLATES[0] ? IPQC_PATROL_DAILY_TEMPLATES[0].id : '',
       printModel: null,
       pages: [],
@@ -1277,6 +1287,8 @@ export default {
       },
       /** 列表页当前部门 AreaId；打开时带入 */
       areaId: null,
+      /** 列表页当前区域 AreaCode；用于模板下拉过滤 */
+      areaCode: null,
       shiftOptions: [],
       productOptions: [],
       /** 当日班次下去重机台（全量）；选产品后由 filteredMachineOptions 收窄 */
@@ -1293,6 +1305,13 @@ export default {
     }
   },
   computed: {
+    templates() {
+      return filterIpqcTemplatesByAreaCode(
+        this.allTemplates,
+        this.areaCode,
+        IPQC_PATROL_TEMPLATE_AREA_CODES
+      )
+    },
     canPrint() {
       return !!this.printModel && this.pages.length > 0 && !this.loading && !this.printing
     },
@@ -1363,6 +1382,9 @@ export default {
       this.areaId = opts && opts.areaId != null && opts.areaId !== ''
         ? Number(opts.areaId)
         : null
+      this.areaCode = opts && opts.areaCode != null && opts.areaCode !== ''
+        ? String(opts.areaCode).trim()
+        : null
       this.productOptions = []
       this.machineOptionsAll = []
       this.productMachineMap = {}
@@ -1373,13 +1395,21 @@ export default {
         workShiftId: null,
         reportDate: '',
       }
-      if (!this.templateId && this.templates.length) {
-        this.templateId = this.templates[0].id
-      }
+      this.ensureTemplateId()
       this.$nextTick(() => {
         this.suppressAutoPreview = false
         this.loadShiftOptions()
       })
+    },
+    ensureTemplateId() {
+      const list = this.templates || []
+      if (!list.length) {
+        this.templateId = ''
+        return
+      }
+      if (!list.some((t) => t.id === this.templateId)) {
+        this.templateId = list[0].id
+      }
     },
     clearPreviewTimer() {
       if (this.previewTimer) {
@@ -1743,6 +1773,7 @@ export default {
         reportDate: '',
       }
       this.areaId = null
+      this.areaCode = null
       this.shiftOptions = []
       this.productOptions = []
       this.machineOptionsAll = []
@@ -2281,7 +2312,7 @@ export default {
         }
       })
 
-      // 仅有单的时段才对非必检空格填 NA；无单时段留空
+      // 仅有单的时段才对非必检空格填 N/A；无单时段留空
       const slotsWithOrders = {}
       sorted.forEach((o) => {
         const sk = this.findSlotKey(timeSlots, o.GeneratedAt)
@@ -2333,7 +2364,7 @@ export default {
           if (d) cells[leaf.key] = this.formatStampDetailCell(d)
           else {
             const slotHasOrder = !!slotsWithOrders[leaf.slotKey]
-            cells[leaf.key] = (entry && entry.isKey === false && slotHasOrder) ? 'NA' : ''
+            cells[leaf.key] = (entry && entry.isKey === false && slotHasOrder) ? OPTIONAL_EMPTY_TEXT : ''
           }
         })
         return cells

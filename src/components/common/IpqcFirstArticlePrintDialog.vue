@@ -33,7 +33,7 @@
           <div class="sheet-company">{{ printModel.companyName }}</div>
           <div class="sheet-title">{{ printModel.reportTitle }}</div>
           <div class="sheet-meta-line">
-            <span>机台号：{{ printModel.machineNo }}</span>
+            <span>{{ printModel.machineLabel || '机台号' }}：{{ printModel.machineNo }}</span>
             <span>日　期：{{ printModel.dateLabel }}</span>
           </div>
           <table class="sheet-table">
@@ -497,6 +497,11 @@ import {
   IPQC_FIRST_ARTICLE_TEMPLATES,
   getIpqcFirstArticleTemplate,
 } from '@/config/print/ipqcFirstArticleTemplates'
+import {
+  IPQC_AREA_CODE,
+  IPQC_FA_TEMPLATE_AREA_CODES,
+  filterIpqcTemplatesByAreaCode,
+} from '@/config/print/ipqcTemplateArea'
 import { calcDefectQty, fillOptionalNa, isRiskInspItem, resolveDetailIsKey } from '@/utils/inspQualifiedQty'
 
 const VALUE_BOOLEAN = 1000
@@ -623,30 +628,51 @@ export default {
       printing: false,
       seedRow: null,
       templateId: '',
-      templates: IPQC_FIRST_ARTICLE_TEMPLATES,
+      allTemplates: IPQC_FIRST_ARTICLE_TEMPLATES,
+      /** 列表页当前区域 AreaCode；打开时带入 */
+      areaCode: null,
       printModel: null,
       typeNameMap: {},
     }
   },
   computed: {
+    templates() {
+      return filterIpqcTemplatesByAreaCode(
+        this.allTemplates,
+        this.areaCode,
+        IPQC_FA_TEMPLATE_AREA_CODES
+      )
+    },
     canPrint() {
       return !!(this.printModel && !this.loading && !this.printing)
     },
   },
   methods: {
-    open(row) {
+    open(row, opts) {
       this.seedRow = row || null
+      this.areaCode = opts && opts.areaCode != null && opts.areaCode !== ''
+        ? String(opts.areaCode).trim()
+        : null
       this.innerVisible = true
       this.printModel = null
-      if (!this.templateId && this.templates.length) {
-        this.templateId = this.templates[0].id
-      }
+      this.ensureTemplateId()
       this.$nextTick(() => {
         this.loadTypeMap().then(() => this.loadAndBuild())
       })
     },
+    ensureTemplateId() {
+      const list = this.templates || []
+      if (!list.length) {
+        this.templateId = ''
+        return
+      }
+      if (!list.some((t) => t.id === this.templateId)) {
+        this.templateId = list[0].id
+      }
+    },
     onClosed() {
       this.seedRow = null
+      this.areaCode = null
       this.printModel = null
       this.printing = false
       this.loading = false
@@ -994,6 +1020,82 @@ export default {
         return unit ? `${num}${unit}` : num
       }).filter(Boolean).join(' / ')
     },
+    /** 单条明细：数值+单位（无值返回空） */
+    formatDetailValueWithUnit(d) {
+      if (!d || d.InspItemValue == null || d.InspItemValue === '') return ''
+      const num = this.formatByPrecision(d.InspItemValue, d.ValuePrecision)
+      if (num === '') return ''
+      const unit = d.UnitSymbol != null && d.UnitSymbol !== ''
+        ? String(d.UnitSymbol)
+        : (d.Unit != null && d.Unit !== '' ? String(d.Unit) : '')
+      return unit ? `${num}${unit}` : num
+    },
+    /**
+     * 不在尺寸列中的数值型项目 → 备注行文案：
+     * 「项目名称：数值+单位 数值+单位…」（空格分隔）
+     */
+    collectExtraDimMemoLines(details, dimColumns) {
+      const dimSet = {}
+      ;(dimColumns || []).forEach((n) => {
+        if (n != null && n !== '') dimSet[String(n)] = true
+      })
+      const itemMap = {}
+      ;(details || []).forEach((d) => {
+        if (!this.isNumericType(d.ValueType)) return
+        const name = d.InspItemName != null ? String(d.InspItemName) : ''
+        if (!name || dimSet[name]) return
+        const key = d.SipInspItemId || `${d.InspItemType}||${name}`
+        const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
+        if (!itemMap[key]) {
+          itemMap[key] = { itemName: name, inspItemSn: sn, results: [] }
+        } else if (sn < (itemMap[key].inspItemSn || 0)) {
+          itemMap[key].inspItemSn = sn
+        }
+        itemMap[key].results.push(d)
+      })
+      return Object.values(itemMap)
+        .sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
+        .map((it) => {
+          const vals = (it.results || [])
+            .slice()
+            .sort((a, b) => (Number(a.InspSn) || 0) - (Number(b.InspSn) || 0))
+            .map((d) => this.formatDetailValueWithUnit(d))
+            .filter(Boolean)
+            .join(' ')
+          return vals ? `${it.itemName}：${vals}` : `${it.itemName}：`
+        })
+    },
+    /** 将多余尺寸备注从上表第一行起写入 memo；行不够则追加空检验行 */
+    applyExtraDimMemosToGroups(boolGroups, memoLines) {
+      const lines = memoLines || []
+      if (!lines.length) return boolGroups || []
+      const groups = (boolGroups || []).slice()
+      const flat = []
+      groups.forEach((g) => {
+        ;(g.items || []).forEach((it) => {
+          flat.push(it)
+        })
+      })
+      let i = 0
+      for (; i < lines.length && i < flat.length; i++) {
+        flat[i].memo = lines[i]
+      }
+      if (i >= lines.length) return groups
+      if (!groups.length) {
+        groups.push({ stationName: '', items: [] })
+      }
+      const last = groups[groups.length - 1]
+      for (; i < lines.length; i++) {
+        last.items.push({
+          sn: last.items.length + 1,
+          itemName: '',
+          inspQty: '',
+          resultText: '',
+          memo: lines[i],
+        })
+      }
+      return groups
+    },
     buildDimBlock(details, columns, sampleRowCount, options) {
       const failAsNg = !!(options && options.failAsNg)
       const cols = (columns || []).slice()
@@ -1036,6 +1138,21 @@ export default {
       }
       return { columns: cols, meta, results, sampleRows }
     },
+    /** 指定尺寸列：实测值各行与检验结果固定填 OK（如试装） */
+    applyForceOkDimColumns(block, columns) {
+      if (!block || !columns || !columns.length) return block
+      const colSet = {}
+      ;(block.columns || []).forEach((c) => { colSet[c] = true })
+      columns.forEach((col) => {
+        if (!colSet[col]) return
+        if (block.results) block.results[col] = 'OK'
+        ;(block.sampleRows || []).forEach((row) => {
+          if (!row.cells) row.cells = {}
+          row.cells[col] = 'OK'
+        })
+      })
+      return block
+    },
     inMinuteRange(mins, range) {
       if (!range || range.length < 4) return false
       const s = range[0] * 60 + range[1]
@@ -1043,7 +1160,17 @@ export default {
       if (e > s) return mins >= s && mins < e
       return mins >= s || mins < e
     },
-    findTimeSlotIndex(dateVal, slots) {
+    slotStartMinutes(slot) {
+      if (!slot) return null
+      if (slot.range && slot.range.length >= 2) return slot.range[0] * 60 + slot.range[1]
+      if (slot.dayRange && slot.dayRange.length >= 2) return slot.dayRange[0] * 60 + slot.dayRange[1]
+      return null
+    },
+    /**
+     * @param {object} [options]
+     * @param {boolean} [options.gapToNext] 未命中时段时，落到开始时间晚于当前的下一格
+     */
+    findTimeSlotIndex(dateVal, slots, options) {
       if (!dateVal || !slots || !slots.length) return -1
       const m = this.$moment(dateVal)
       if (!m.isValid()) return -1
@@ -1054,6 +1181,11 @@ export default {
         if (this.inMinuteRange(mins, slot.dayRange) || this.inMinuteRange(mins, slot.nightRange)) {
           return i
         }
+      }
+      if (!(options && options.gapToNext)) return -1
+      for (let i = 0; i < slots.length; i++) {
+        const start = this.slotStartMinutes(slots[i])
+        if (start != null && mins < start) return i
       }
       return -1
     },
@@ -1075,6 +1207,32 @@ export default {
         return this.mapInjectionStampCModel(order, details, tpl)
       }
       return this.mapSwitchRailModel(order, details, tpl)
+    },
+    /** 展示为空时填「/」（0 保留） */
+    slashIfEmpty(val) {
+      if (val == null) return '/'
+      if (typeof val === 'number') return Number.isNaN(val) ? '/' : val
+      const s = String(val).trim()
+      return s === '' ? '/' : val
+    },
+    /** 左上角线别/机台显示值：按模板 lineValueMode + 当前 AreaCode / 模板类型 */
+    resolveFaLineValue(order, tpl) {
+      const mode = tpl && tpl.lineValueMode
+      const code = this.areaCode != null ? String(this.areaCode).trim() : ''
+      const machine = (order && order.MachineNo) || ''
+      if (mode === 'auto-manual') {
+        // 手工线区固定「手工线」；自动组装填机台号
+        if (code === IPQC_AREA_CODE.MANUAL_LINE) return '手工线'
+        return machine
+      }
+      if (mode === 'switch-rail') {
+        // 优先按当前区域；区域不明时按模板（开关 / 轨道式端子）
+        if (code === IPQC_AREA_CODE.SWITCH) return '开关线'
+        if (code === IPQC_AREA_CODE.RAIL_TERMINAL) return '轨道线'
+        if (tpl.layout === 'rail-terminal') return '轨道线'
+        return '开关线'
+      }
+      return machine
     },
     mapSwitchRailModel(order, details, tpl) {
       const qty = Number(order.Qty) || 0
@@ -1109,8 +1267,15 @@ export default {
           memo,
         })
       })
-      const boolGroups = groupOrder.map((k) => groupMap[k])
-      const block = this.buildDimBlock(details, dimColumns, Number(tpl.sampleRowCount) || 10)
+      let boolGroups = groupOrder.map((k) => groupMap[k])
+      if (tpl.extraDimInMemo) {
+        const memoLines = this.collectExtraDimMemoLines(details, dimColumns)
+        boolGroups = this.applyExtraDimMemosToGroups(boolGroups, memoLines)
+      }
+      const block = this.applyForceOkDimColumns(
+        this.buildDimBlock(details, dimColumns, Number(tpl.sampleRowCount) || 10),
+        tpl.forceOkDimColumns
+      )
       return {
         layout: tpl.layout || 'switch-rail',
         showCheckMemo: tpl.showCheckMemo !== false,
@@ -1120,11 +1285,12 @@ export default {
         docNo: tpl.docNo,
         version: tpl.version,
         legend: (tpl.legend || []).slice(),
-        machineNo: order.MachineNo || '',
+        machineLabel: tpl.machineLabel || '机台号',
+        machineNo: this.resolveFaLineValue(order, tpl),
         dateLabel: this.formatDateLabel(order.InspOrderDate || order.GeneratedAt),
         productCode: order.InventoryCode || '',
-        customerName: order.CustomerName || order.CustName || '',
-        orderNo: '',
+        customerName: this.slashIfEmpty(order.CustomerName || order.CustName || ''),
+        orderNo: this.slashIfEmpty(order.ErpOrderNo || order.SaleOrderNo || order.OrderNo || ''),
         orderQty: woQty,
         dispatchNo: order.MfgOrderNo || '',
         dispatchQty: woQty,
@@ -1225,7 +1391,7 @@ export default {
       const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
       const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
-      const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots)
+      const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots, { gapToNext: !!tpl.slotGapToNext })
       const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
       const appearanceItems = boolItems.map((it) => {
         const slotValues = timeSlots.map(() => '')
@@ -1354,7 +1520,7 @@ export default {
         `<div class="sheet-company">${this.escapeHtml(model.companyName)}</div>`,
         `<div class="sheet-title">${this.escapeHtml(model.reportTitle)}</div>`,
         '<div class="sheet-meta-line">',
-        `<span>机台号：${this.escapeHtml(model.machineNo)}</span>`,
+        `<span>${this.escapeHtml(model.machineLabel || '机台号')}：${this.escapeHtml(model.machineNo)}</span>`,
         `<span>日　期：${this.escapeHtml(model.dateLabel)}</span>`,
         '</div>',
         `<table class="sheet-table">${colgroup}<tbody>`,

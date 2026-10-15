@@ -50,7 +50,12 @@
             :fixed="freezeToEl(col.FreezeMode) || undefined"
           >
             <template #default="{ row }">
-              <span>{{ formatCell(row[col.ColumnCode], col) }}</span>
+              <div
+                v-if="col.cellType === 'effectiveStatus'"
+                class="tag-status"
+                :class="getEffectiveStatusClass(row.EffectiveStatusCode)"
+              >{{ row.EffectiveStatus || '-' }}</div>
+              <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" align="center" header-align="center" width="150">
@@ -187,6 +192,20 @@
                   {{ field }}
                 </el-tag>
               </div>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.公式定义') + ':'" prop="Description">
+              <el-input
+                type="textarea"
+                :rows="2"
+                v-model="formData.Description"
+                :placeholder="$t('UI.输入文本')"
+                :readonly="!canEdit"
+              />
             </el-form-item>
           </el-col>
         </el-row>
@@ -503,7 +522,14 @@ export default {
           this.loading = false;
           if (res.status == 200) {
             this.TotalCount = res.data.TotalCount;
-            this.tableData = res.data.Collection || [];
+            this.tableData = (res.data.Collection || []).map((row) => {
+              const status = this.resolveEffectiveStatus(row);
+              return {
+                ...row,
+                EffectiveStatusCode: status.code,
+                EffectiveStatus: status.text
+              };
+            });
           } else {
             this.$message.error(this.resMessage(res));
           }
@@ -511,6 +537,26 @@ export default {
         .catch(() => {
           this.loading = false;
         });
+    },
+    /** 按生效区间判断：未生效 / 生效中 / 已失效（[EffectiveFrom, EffectiveTo)） */
+    resolveEffectiveStatus(row) {
+      if (!row) return { code: "", text: "" };
+      const from = row.EffectiveFrom ? this.$moment(row.EffectiveFrom) : null;
+      const to = row.EffectiveTo ? this.$moment(row.EffectiveTo) : null;
+      if (!from || !from.isValid() || !to || !to.isValid()) return { code: "", text: "" };
+      const now = this.$moment();
+      if (now.isBefore(from)) return { code: "pending", text: this.$t("UI.未生效") };
+      if (!now.isBefore(to)) return { code: "expired", text: this.$t("UI.已失效") };
+      return { code: "active", text: this.$t("UI.生效中") };
+    },
+    getEffectiveStatusClass(code) {
+      return (
+        {
+          pending: "tag-status-orange",
+          active: "tag-status-green",
+          expired: "tag-status-gray"
+        }[code] || "tag-status-gray"
+      );
     },
     normalizeDateTime(value) {
       if (!value) return value;
@@ -563,6 +609,7 @@ export default {
           IndicatorId: null,
           IndicatorVersion: "",
           IndicatorExpr: "",
+          Description: "",
           IndicatorCaliber: "",
           EffectiveFrom: "",
           EffectiveTo: "",
@@ -594,6 +641,7 @@ export default {
           ...this.formData,
           IndicatorExpr: (this.formData.IndicatorExpr || "").trim(),
           IndicatorVersion: (this.formData.IndicatorVersion || "").trim(),
+          Description: this.formData.Description || "",
           IndicatorCaliber: this.formData.IndicatorCaliber || "",
           NormalizeRule: this.formData.NormalizeRule || "",
           Memo: this.formData.Memo || "",

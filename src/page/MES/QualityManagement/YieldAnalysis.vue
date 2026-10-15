@@ -69,11 +69,104 @@
         </template>
       </div>
     </div>
+
+    <el-dialog
+      class="dialog-large"
+      :title="drillTitle"
+      v-model="drillVisible"
+      :close-on-click-modal="false"
+      width="1100px"
+      top="8vh"
+    >
+      <div v-if="drillSummaryText" class="drill-summary">{{ drillSummaryText }}</div>
+      <el-table
+        :data="drillRows"
+        border
+        height="460"
+        header-cell-class-name="table-header"
+        empty-text=""
+      >
+        <el-table-column prop="InspOrderNo" :label="$t('UI.单据号')" min-width="140" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span
+              v-if="row.InspOrderId && row.InspOrderNo"
+              class="drill-order-link"
+              @click="openDrillOrderDetail(row)"
+            >{{ row.InspOrderNo }}</span>
+            <span v-else>{{ row.InspOrderNo || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="InspOrderDate" :label="$t('UI.质检日期')" width="110" :formatter="formatDrillDate" />
+        <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="130" show-overflow-tooltip />
+        <el-table-column
+          v-if="drillSectionKey !== 'fqc'"
+          prop="MachineNo"
+          :label="$t('UI.机台号')"
+          min-width="100"
+          show-overflow-tooltip
+        />
+        <!-- 左图：首件/巡检按整单判定；FQC 按合格/不合格数量 -->
+        <template v-if="drillMode === 'rate'">
+          <el-table-column v-if="drillSectionKey !== 'fqc'" :label="$t('UI.检测结果')" width="90" align="center">
+            <template #default="{ row }">
+              <div
+                v-if="getInspResultText(row.InspResult)"
+                class="tag-status"
+                :class="getInspResultClass(row.InspResult)"
+              >{{ getInspResultText(row.InspResult) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="drillSectionKey === 'fqc'" prop="QualifiedQty" :label="$t('UI.合格数量')" width="100" align="center" />
+          <el-table-column v-if="drillSectionKey === 'fqc'" :label="$t('UI.不合格数量')" width="100" align="center">
+            <template #default="{ row }">{{ getFqcDefectQty(row) }}</template>
+          </el-table-column>
+        </template>
+        <!-- 右图：首件/巡检=不合格明细条数；FQC=样本−合格 -->
+        <template v-else>
+          <el-table-column :label="$t('UI.检测结果')" width="90" align="center">
+            <template #default="{ row }">
+              <div
+                v-if="getInspResultText(row.InspResult)"
+                class="tag-status"
+                :class="getInspResultClass(row.InspResult)"
+              >{{ getInspResultText(row.InspResult) }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column v-if="drillSectionKey === 'fqc'" prop="QualifiedQty" :label="$t('UI.合格数量')" width="100" align="center" />
+          <el-table-column v-if="drillSectionKey === 'fqc'" :label="$t('UI.不合格数量')" width="100" align="center">
+            <template #default="{ row }">{{ getFqcDefectQty(row) }}</template>
+          </el-table-column>
+          <el-table-column v-if="drillSectionKey !== 'fqc'" :label="drillDefectColumnLabel" width="120" align="center">
+            <template #default="{ row }">{{ getChartDefectQty(row, drillSectionKey) }}</template>
+          </el-table-column>
+        </template>
+      </el-table>
+      <div v-if="!drillRows.length" class="drill-empty">{{ $t('UI.暂无数据') }}</div>
+      <template #footer>
+        <el-button class="dialog-footer-cancel" @click="drillVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
+
+    <Order
+      v-if="detailOrderReady"
+      ref="detailOrder"
+      embed-mode
+      :control-plan-stage="detailOrderConfig.stage"
+      :insp-type="detailOrderConfig.inspType"
+      :title="detailOrderConfig.title"
+      :suffix="detailOrderConfig.suffix"
+      :ui-table-code="detailOrderConfig.uiTableCode"
+      :default-columns="detailOrderConfig.defaultColumns"
+    />
   </div>
 </template>
 
 <script>
 let echarts = require('echarts')
+import Order from './Order.vue'
+import { UI_TABLE_CODE as IPQC_UI_TABLE_CODE, FIRST_ARTICLE_COLUMNS, PATROL_UI_TABLE_CODE, PATROL_COLUMNS } from '@/config/uiTable/ipqcOrder'
+import { UI_TABLE_CODE as FQC_UI_TABLE_CODE, DEFAULT_COLUMNS as FQC_COLUMNS } from '@/config/uiTable/fqcOrder'
 
 /** 左图点数超过此值时，标签倾斜并隔点显示 */
 const RATE_LABEL_DENSE = 14
@@ -88,6 +181,7 @@ const DEFECT_BAR_COLOR = '#409eff'
 
 export default {
   name: 'YieldAnalysis',
+  components: { Order },
   data() {
     return {
       loading: false,
@@ -103,6 +197,32 @@ export default {
       AreaList: [],
       chartMap: {},
       onResizeHandler: null,
+      orderLists: { first: [], patrol: [], fqc: [] },
+      chartDateKeys: [],
+      InspOrderResultList: [],
+      drillVisible: false,
+      drillSectionKey: '',
+      drillMode: 'rate',
+      drillDayKey: '',
+      drillRows: [],
+      detailOrderReady: false,
+      detailOrderKey: '',
+      detailOrderConfig: {
+        stage: 2000,
+        inspType: 1000,
+        title: '',
+        suffix: 'QCM.IPQCOrder.',
+        uiTableCode: IPQC_UI_TABLE_CODE,
+        defaultColumns: FIRST_ARTICLE_COLUMNS
+      },
+      // 对齐 Order.vue ResultClassMap
+      ResultClassMap: {
+        0: 'tag-status-gray',
+        1: 'tag-status-green',
+        '-1': 'tag-status-red',
+        2: 'tag-status-purple',
+        3: 'tag-status-yellow'
+      },
     }
   },
   computed: {
@@ -118,6 +238,47 @@ export default {
         { key: 'patrol', label: this.$t('UI.巡检') },
         { key: 'fqc', label: this.$t('UI.FQC') },
       ]
+    },
+    drillTitle() {
+      const sec = this.sections.find((s) => s.key === this.drillSectionKey)
+      const secLabel = (sec && sec.label) || ''
+      const day = this.drillDayKey || ''
+      const modeLabel = this.drillMode === 'defect' ? this.$t('UI.不良明细') : this.$t('UI.合格率明细')
+      return [secLabel, day, modeLabel].filter(Boolean).join(' · ')
+    },
+    /** 与右图同一口径的列名 */
+    drillDefectColumnLabel() {
+      return this.drillSectionKey === 'fqc'
+        ? this.$t('UI.不良数量')
+        : this.$t('UI.不合格明细条数')
+    },
+    drillSummaryText() {
+      if (!this.drillVisible || !this.drillDayKey) return ''
+      const rows = this.drillRows || []
+      if (this.drillMode === 'defect') {
+        const total = rows.reduce((sum, row) => sum + this.getChartDefectQty(row, this.drillSectionKey), 0)
+        return this.drillDefectColumnLabel + ' ' + total
+      }
+      if (this.drillSectionKey === 'fqc') {
+        let qty = 0
+        let qualified = 0
+        let unqualified = 0
+        rows.forEach((row) => {
+          qty += Number(row.Qty) || 0
+          qualified += Number(row.QualifiedQty) || 0
+          unqualified += this.getFqcDefectQty(row)
+        })
+        const rate = qty > 0 ? ((qualified / qty) * 100).toFixed(2) : '-'
+        return this.$t('UI.合格数量') + ' ' + qualified
+          + '，' + this.$t('UI.不合格数量') + ' ' + unqualified
+          + '，' + this.$t('UI.合格率') + ' ' + (rate === '-' ? '-' : rate + '%')
+      }
+      const total = rows.length
+      const pass = rows.filter((row) => this.isIpqcRatePass(row)).length
+      const rate = total > 0 ? ((pass / total) * 100).toFixed(2) : '-'
+      return this.$t('UI.单据数') + ' ' + total
+        + '，' + this.$t('UI.合格单数') + ' ' + pass
+        + '，' + this.$t('UI.合格率') + ' ' + (rate === '-' ? '-' : rate + '%')
     },
     isEmpty() {
       if (!this.chartData) return true
@@ -141,6 +302,7 @@ export default {
     },
   },
   mounted() {
+    this.loadInspOrderResultList()
     this.loadAreas().then(() => this.getData())
     this.onResizeHandler = () => {
       Object.keys(this.chartMap).forEach((k) => {
@@ -163,6 +325,145 @@ export default {
     },
     refreshSearch() {
       this.getData()
+    },
+    loadInspOrderResultList() {
+      return this.$http.post('/api/QualityMgmt/GetInspOrderResultList', JSON.stringify({})).then((res) => {
+        if (res.status === 200) this.InspOrderResultList = res.data || []
+      }).catch(() => { })
+    },
+    getInspResultText(result) {
+      const item = (this.InspOrderResultList || []).find((a) => a.EnumValue == result)
+      return item ? item.DisplayName : ''
+    },
+    getInspResultClass(result) {
+      if (result === '' || result == null) return 'tag-status-gray'
+      const map = this.ResultClassMap || {}
+      return map[result] || map[String(result)] || map[Number(result)] || 'tag-status-gray'
+    },
+    formatDrillDate(row, column, cellValue) {
+      if (!cellValue) return ''
+      const m = this.$moment(cellValue)
+      return m.isValid() ? m.format('YYYY-MM-DD') : cellValue
+    },
+    resolveDetailOrderConfig(sectionKey) {
+      if (sectionKey === 'patrol') {
+        return {
+          stage: 2000,
+          inspType: 1100,
+          title: this.$t('UI.巡检'),
+          suffix: 'QCM.IPQCPatrolOrder.',
+          uiTableCode: PATROL_UI_TABLE_CODE,
+          defaultColumns: PATROL_COLUMNS
+        }
+      }
+      if (sectionKey === 'fqc') {
+        return {
+          stage: 3000,
+          inspType: null,
+          title: this.$t('UI.FQC最终检验'),
+          suffix: 'QCM.FQCOrder.',
+          uiTableCode: FQC_UI_TABLE_CODE,
+          defaultColumns: FQC_COLUMNS
+        }
+      }
+      return {
+        stage: 2000,
+        inspType: 1000,
+        title: this.$t('UI.首件检'),
+        suffix: 'QCM.IPQCOrder.',
+        uiTableCode: IPQC_UI_TABLE_CODE,
+        defaultColumns: FIRST_ARTICLE_COLUMNS
+      }
+    },
+    /** 当前页叠开检验单查看弹窗（不跳转列表页） */
+    openDrillOrderDetail(row) {
+      if (!row || !row.InspOrderId) return
+      const sectionKey = this.drillSectionKey
+      const cfg = this.resolveDetailOrderConfig(sectionKey)
+      const id = row.InspOrderId
+      const needRemount = !this.detailOrderReady || this.detailOrderKey !== sectionKey
+      this.detailOrderKey = sectionKey
+      this.detailOrderConfig = cfg
+      const open = () => {
+        const ref = this.$refs.detailOrder
+        if (ref && typeof ref.openEdit === 'function') {
+          ref.openEdit(id, false)
+        }
+      }
+      if (needRemount) {
+        this.detailOrderReady = false
+        this.$nextTick(() => {
+          this.detailOrderReady = true
+          this.$nextTick(open)
+        })
+        return
+      }
+      open()
+    },
+    /** 与右图不良柱同口径 */
+    getChartDefectQty(order, sectionKey) {
+      if (sectionKey === 'fqc') return this.getFqcDefectQty(order)
+      return this.getIpqcNgDetailCount(order)
+    },
+    /** 与左图首件/巡检合格率同口径：整单判定合格 */
+    isIpqcRatePass(order) {
+      return Number(order && order.InspResult) === 1
+    },
+    orderDayKey(order) {
+      if (!order || !order.InspOrderDate) return ''
+      const m = this.$moment(order.InspOrderDate)
+      return m.isValid() ? m.format('YYYY-MM-DD') : ''
+    },
+    /** 不合格优先：FQC 按不合格数量降序；其它按判定非合格在前，再按不良数降序 */
+    compareDrillRows(a, b, sectionKey) {
+      if (sectionKey === 'fqc') {
+        const da = this.getFqcDefectQty(a)
+        const db = this.getFqcDefectQty(b)
+        if (da !== db) return db - da
+      } else {
+        const aFail = Number(a && a.InspResult) === 1 ? 1 : 0
+        const bFail = Number(b && b.InspResult) === 1 ? 1 : 0
+        if (aFail !== bFail) return aFail - bFail
+        const da = this.getChartDefectQty(a, sectionKey)
+        const db = this.getChartDefectQty(b, sectionKey)
+        if (da !== db) return db - da
+      }
+      const na = String((a && a.InspOrderNo) || '')
+      const nb = String((b && b.InspOrderNo) || '')
+      return na < nb ? -1 : na > nb ? 1 : 0
+    },
+    buildDrillRows(sectionKey, mode, dayKey) {
+      const list = (this.orderLists && this.orderLists[sectionKey]) || []
+      const isFqc = sectionKey === 'fqc'
+      return list.filter((item) => {
+        if (!item) return false
+        if (this.orderDayKey(item) !== dayKey) return false
+        if (isFqc && this.isFqcExcludedOrder(item)) return false
+        if (mode === 'defect') {
+          return this.getChartDefectQty(item, sectionKey) > 0
+        }
+        return true
+      }).slice().sort((a, b) => this.compareDrillRows(a, b, sectionKey))
+    },
+    openDrillDown(sectionKey, mode, dataIndex) {
+      const dayKey = (this.chartDateKeys || [])[dataIndex]
+      if (!sectionKey || !dayKey) return
+      if (sectionKey === 'fqc' && this.isFqcUnavailableArea) return
+      this.drillSectionKey = sectionKey
+      this.drillMode = mode
+      this.drillDayKey = dayKey
+      this.drillRows = this.buildDrillRows(sectionKey, mode, dayKey)
+      this.drillVisible = true
+    },
+    bindChartClick(chart, sectionKey, mode) {
+      if (!chart) return
+      chart.off('click')
+      chart.on('click', (params) => {
+        if (!params || params.componentType !== 'series') return
+        if (params.seriesType === 'line' && (params.value == null || params.value === '')) return
+        if (typeof params.dataIndex !== 'number' || params.dataIndex < 0) return
+        this.openDrillDown(sectionKey, mode, params.dataIndex)
+      })
     },
     loadAreas() {
       const sortFilter = {
@@ -340,9 +641,12 @@ export default {
       const start = this.$moment(range[0])
       const end = this.$moment(range[1])
       if (!range[0] || !range[1] || !start.isValid() || !end.isValid()) {
+        this.orderLists = { first: [], patrol: [], fqc: [] }
+        this.chartDateKeys = []
         return { first: emptyRow(), patrol: emptyRow(), fqc: emptyRow() }
       }
       const dateKeys = this.buildDateKeys(start, end)
+      this.chartDateKeys = dateKeys
 
       const [firstList, patrolList, fqcList] = await Promise.all([
         this.fetchSectionOrders('/api/QualityMgmt/GetFirstArticleInspOrderList'),
@@ -351,6 +655,12 @@ export default {
           ? Promise.resolve([])
           : this.fetchSectionOrders('/api/QualityMgmt/GetFinalInspOrderList'),
       ])
+
+      this.orderLists = {
+        first: firstList || [],
+        patrol: patrolList || [],
+        fqc: fqcList || [],
+      }
 
       const firstRate = this.aggregateIpqcRates(firstList, dateKeys)
       const patrolRate = this.aggregateIpqcRates(patrolList, dateKeys)
@@ -369,6 +679,7 @@ export default {
     async getData() {
       this.loading = true
       this.loadError = ''
+      this.drillVisible = false
       try {
         const data = await this.fetchYieldData()
         this.chartData = data
@@ -379,8 +690,8 @@ export default {
         }
         this.sections.forEach((sec) => {
           const row = data[sec.key] || emptyRow()
-          this.renderRateChart('yield-rate-' + sec.key, row.dates, row.rates)
-          this.renderDefectChart('defect-qty-' + sec.key, row.defectDates, row.defects)
+          this.renderRateChart('yield-rate-' + sec.key, row.dates, row.rates, sec.key)
+          this.renderDefectChart('defect-qty-' + sec.key, row.defectDates, row.defects, sec.key)
         })
         this.$nextTick(() => {
           Object.keys(this.chartMap).forEach((k) => {
@@ -389,6 +700,8 @@ export default {
         })
       } catch (e) {
         this.chartData = null
+        this.orderLists = { first: [], patrol: [], fqc: [] }
+        this.chartDateKeys = []
         this.disposeCharts()
         this.loadError = (e && e.message) || this.$t('UI.加载失败')
       } finally {
@@ -399,6 +712,7 @@ export default {
       const el = document.getElementById(domId)
       if (!el) return null
       if (this.chartMap[domId]) {
+        this.chartMap[domId].off('click')
         this.chartMap[domId].dispose()
       }
       const chart = echarts.init(el)
@@ -489,7 +803,7 @@ export default {
         },
       ]
     },
-    renderRateChart(domId, categories, values) {
+    renderRateChart(domId, categories, values, sectionKey) {
       const chart = this.ensureChart(domId)
       if (!chart) return
       const count = (categories && categories.length) || 0
@@ -580,8 +894,9 @@ export default {
         },
         { notMerge: true }
       )
+      if (sectionKey) this.bindChartClick(chart, sectionKey, 'rate')
     },
-    renderDefectChart(domId, categories, values) {
+    renderDefectChart(domId, categories, values, sectionKey) {
       const chart = this.ensureChart(domId)
       if (!chart) return
       const count = (categories && categories.length) || 0
@@ -680,6 +995,7 @@ export default {
         },
         { notMerge: true }
       )
+      if (sectionKey) this.bindChartClick(chart, sectionKey, 'defect')
     },
   },
 }
@@ -804,5 +1120,25 @@ function emptyRow() {
   flex: 1;
   min-width: 0;
   height: 100%;
+  cursor: pointer;
+}
+.drill-summary {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  background: #f5f7fa;
+  border-radius: 4px;
+  color: #606266;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.drill-empty {
+  text-align: center;
+  color: #909399;
+  padding: 24px 0 8px;
+}
+.drill-order-link {
+  color: var(--color-theme2, #445ff7);
+  cursor: pointer;
+  text-decoration: underline;
 }
 </style>

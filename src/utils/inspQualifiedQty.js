@@ -1,5 +1,5 @@
 /** 打印模板：非必检且无结果时填写 */
-export const OPTIONAL_EMPTY_TEXT = 'NA'
+export const OPTIONAL_EMPTY_TEXT = 'N/A'
 
 /** 必检：IsKey 为真；缺省按非必检（调用方合并 SIP 时应补默认必检） */
 export function isRiskInspItem(item) {
@@ -9,7 +9,7 @@ export function isRiskInspItem(item) {
 }
 
 /**
- * 展示值为空且明细（或单项）均为非必检时，填 NA；否则原样返回。
+ * 展示值为空且明细（或单项）均为非必检时，填 N/A；否则原样返回。
  * @param {string|number|null|undefined} display
  * @param {object|object[]} detailsOrItem 明细或明细列表（需带 IsKey/_IsKey）
  */

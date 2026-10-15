@@ -10,7 +10,10 @@ const INJECTION_STAMP_D_TIME_SLOTS = [
   { day: '19:00-20:30', night: '06:30-08:00', dayRange: [19, 0, 20, 30], nightRange: [6, 30, 8, 0] },
 ]
 
-/** 射出/冲压 C版：单行 6 时段 */
+/**
+ * 射出/冲压 C版：单行 6 时段。
+ * 空隙（12:00–13:30、17:30–18:30 等）内的数据落到下一时段格（slotGapToNext）。
+ */
 const INJECTION_STAMP_C_TIME_SLOTS = [
   { label: '8:00-10:00', range: [8, 0, 10, 0] },
   { label: '10:00-12:00', range: [10, 0, 12, 0] },
@@ -62,6 +65,8 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     sideColumnLabel: '备注/试装',
     sampleRowCount: 10,
     timeSlotColumns: INJECTION_STAMP_C_TIME_SLOTS,
+    /** 不在任一时段内时，写入「开始时间晚于当前」的下一格 */
+    slotGapToNext: true,
     appearanceNotes: [
       '外观检验（射出首检：一次至少检3模，巡检一次至少检 5 模）',
       '（冲压首检：一次至少检30PCS，巡检一次至少检30PCS）',
@@ -85,9 +90,14 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     reportTitle: '（开关）首件报表',
     docNo: 'QR-0803-05',
     version: 'E版',
+    /** 左上角：线别；开关区填「开关线」，轨道区填「轨道线」 */
+    machineLabel: '线别',
+    lineValueMode: 'switch-rail',
     showCheckMemo: true,
     /** 上表项目：布尔 + 不在尺寸列（A-K/试装）中的数值型；备注填实测值+单位 */
     checkIncludeExtraNumeric: true,
+    /** 尺寸区「试装」列实测值与检验结果固定填 OK */
+    forceOkDimColumns: ['试装'],
     checkColSpans: { station: 2, sn: 1, item: 4, qty: 1, result: 2, memo: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 10,
@@ -110,9 +120,12 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     reportTitle: '（轨道式端子）首件报表',
     docNo: 'QR-0803-29',
     version: 'A版',
+    machineLabel: '线别',
+    lineValueMode: 'switch-rail',
     showCheckMemo: false,
     /** 上表并入不在尺寸列中的数值型（布局仍无备注列，与开关版不同） */
     checkIncludeExtraNumeric: true,
+    forceOkDimColumns: ['试装'],
     checkColSpans: { station: 2, sn: 1, item: 5, qty: 2, result: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 10,
@@ -135,9 +148,12 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     reportTitle: 'OMRON（轨道式端子）首检报表',
     docNo: 'QR-0803-32',
     version: 'B版',
+    machineLabel: '线别',
+    lineValueMode: 'switch-rail',
     showCheckMemo: false,
     /** 上表并入不在尺寸列中的数值型（布局仍无备注列，与开关版不同） */
     checkIncludeExtraNumeric: true,
+    forceOkDimColumns: ['试装'],
     checkColSpans: { station: 2, sn: 1, item: 5, qty: 2, result: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 5,
@@ -160,7 +176,16 @@ export const IPQC_FIRST_ARTICLE_TEMPLATES = [
     reportTitle: '首件报表',
     docNo: 'QR-0803-05',
     version: 'E版',
+    /** 左上角：线别；自动组装填机台号，手工线填「手工线」 */
+    machineLabel: '线别',
+    lineValueMode: 'auto-manual',
     showCheckMemo: true,
+    /**
+     * 不在下表尺寸列（A–K/试装）中的数值型项目：不进上表检验行，
+     * 按「项目名称：数值+单位 数值+单位…」写入备注列，从上表第一行起依次填。
+     */
+    extraDimInMemo: true,
+    forceOkDimColumns: ['试装'],
     checkColSpans: { station: 2, sn: 1, item: 4, qty: 1, result: 2, memo: 4 },
     dimColumns: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', '试装'],
     sampleRowCount: 10,
