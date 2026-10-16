@@ -704,10 +704,14 @@ const routes = [
         path: '/SipParam',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/SipParam.vue'),
         meta: { title: 'UI.质检项目' },
-      }, {
+      },       {
         path: '/YieldAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/YieldAnalysis.vue'),
         meta: { title: 'UI.产品良率分析' },
+      }, {
+        path: '/QualityTrace',
+        component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/QualityTrace.vue'),
+        meta: { title: 'UI.质量追溯' },
       }, {
         path: '/StatisticalProcessAnalysis',
         component: () => import(/* webpackChunkName: "processManagement" */ '../page/MES/QualityManagement/StatisticalProcessAnalysis.vue'),
