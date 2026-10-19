@@ -587,6 +587,8 @@ const POINT_CHARS_PER_LINE = 13
 const NOTES_CHARS_PER_LINE = 56
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
+/** 导出可纳入：已判定(110) + 已审核(200) */
+const EXPORT_ORDER_STATUSES = [110, 200]
 
 /** 黑绿端默认简体标签；开关轨道模板用繁体覆盖 */
 const DEFAULT_DAILY_LABELS = {
@@ -1540,6 +1542,49 @@ export default {
       if (d < reportDate || d > endDate) return false
       return this.orderInShiftWindow(order, reportDate, shiftWindow)
     },
+    /**
+     * 按状态分别拉巡检列表后去重合并（接口单次只支持一个 orderStatus）。
+     * @param {object} baseParams startDate/endDate/areaId/inventoryCode 等（不含 orderStatus）
+     * @returns {Promise<{ ok: boolean, list: object[], error?: any }>}
+     */
+    fetchPatrolInspOrdersMerged(baseParams) {
+      const base = baseParams || {}
+      const reqs = EXPORT_ORDER_STATUSES.map((orderStatus) => {
+        const listParams = { ...base, orderStatus }
+        const qs = Object.keys(listParams)
+          .filter((k) => listParams[k] != null && listParams[k] !== '')
+          .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
+          .join('&')
+        return this.$http.post(`/api/QualityMgmt/GetPatrolInspOrderList?${qs}`, '{}')
+          .then((res) => {
+            if (res.status !== 200) return { ok: false, res, list: [] }
+            const list = Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
+            return { ok: true, list }
+          })
+          .catch((err) => ({ ok: false, res: err, list: [] }))
+      })
+      return Promise.all(reqs).then((groups) => {
+        const seen = {}
+        const merged = []
+        let anyOk = false
+        let firstErr = null
+        groups.forEach((g) => {
+          if (!g.ok) {
+            if (!firstErr) firstErr = g.res
+            return
+          }
+          anyOk = true
+          ;(g.list || []).forEach((o) => {
+            const id = o && o.InspOrderId
+            if (id == null || seen[id]) return
+            seen[id] = true
+            merged.push(o)
+          })
+        })
+        if (!anyOk) return { ok: false, list: [], error: firstErr }
+        return { ok: true, list: merged }
+      })
+    },
     loadProductMachineOptions() {
       const seq = ++this.optionLoadSeq
       if (!this.canLoadProductMachineOptions) {
@@ -1563,25 +1608,21 @@ export default {
       const listParams = {
         startDate: reportDate,
         endDate,
-        orderStatus: 200,
       }
       if (this.areaId != null && !Number.isNaN(this.areaId)) {
         listParams.areaId = this.areaId
       }
-      const qs = Object.keys(listParams)
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
-        .join('&')
-      return this.$http.post(`/api/QualityMgmt/GetPatrolInspOrderList?${qs}`, '{}').then((res) => {
+      return this.fetchPatrolInspOrdersMerged(listParams).then((result) => {
         if (seq !== this.optionLoadSeq) return
         this.optionLoading = false
-        if (res.status !== 200) {
+        if (!result.ok) {
           this.productOptions = []
           this.machineOptionsAll = []
           this.productMachineMap = {}
-          this.$message.error(this.resMessage(res))
+          this.$message.error(this.resMessage(result.error))
           return
         }
-        const rawList = Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
+        const rawList = result.list || []
         const inShift = rawList.filter((o) => this.orderMatchesReportShift(o, reportDate, shiftWindow))
         const productMap = {}
         const machineSet = {}
@@ -1961,32 +2002,29 @@ export default {
       this.loading = true
       // 列表接口无机台参数：按产品+日期拉回后前端再筛 MachineNo
       // 日期口径用 InspOrderDate；跨天班次仍把 endDate 扩到窗结束日，避免后端若按创建时间裁切时漏单
+      // 导出口径：已判定(110) + 已审核(200)
       const endDate = this.$moment(shiftWindow.endMs).format('YYYY-MM-DD')
       const listParams = {
         startDate: reportDate,
         endDate,
-        orderStatus: 200,
         inventoryCode,
       }
       if (this.areaId != null && !Number.isNaN(this.areaId)) {
         listParams.areaId = this.areaId
       }
-      const qs = Object.keys(listParams)
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(listParams[k])}`)
-        .join('&')
 
       Promise.all([
-        this.$http.post(`/api/QualityMgmt/GetPatrolInspOrderList?${qs}`, '{}'),
+        this.fetchPatrolInspOrdersMerged(listParams),
         this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify({
           sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
         })),
-      ]).then(([listRes, typeRes]) => {
+      ]).then(([listResult, typeRes]) => {
         if (seq !== this.previewSeq) return
-        if (listRes.status !== 200) {
-          this.failPrintPreview(this.resMessage(listRes), true, seq)
+        if (!listResult.ok) {
+          this.failPrintPreview(this.resMessage(listResult.error), true, seq)
           return
         }
-        const rawList = Array.isArray(listRes.data) ? listRes.data : ((listRes.data && listRes.data.Collection) || [])
+        const rawList = listResult.list || []
         const orders = rawList.filter((o) => {
           if (String(o.MachineNo || '').trim() !== machineNo) return false
           if (String(o.InventoryCode || '') !== inventoryCode) return false

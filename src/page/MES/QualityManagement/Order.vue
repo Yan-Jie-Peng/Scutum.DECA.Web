@@ -1406,7 +1406,8 @@ export default {
     PrintVisiable(row) { return this.isStatus(row, 200) },
     ReferenceVisiable(row) { return this.isFirstArticleMode && this.isStatus(row, 0) },
     FirstArticleExportVisiable(row) {
-      return this.isFirstArticleMode && this.isStatus(row, 200)
+      // 已判定(110)、已审核(200)均可导出
+      return this.isFirstArticleMode && (this.isStatus(row, 110) || this.isStatus(row, 200))
     },
     changeDate() { },
     getEnumText(list, val) {
