@@ -361,6 +361,155 @@
           </div>
         </div>
       </div>
+      <div v-else-if="pages.length && isDasiTiePage(pages[0])" class="print-preview-frame">
+        <div
+          v-for="(page, pIdx) in pages"
+          :key="'dasi-' + pIdx"
+          class="ipqc-patrol-sheet is-preview is-dasi-tie-patrol"
+        >
+          <div class="sheet-company">{{ page.companyName }}</div>
+          <div class="sheet-title">{{ page.reportTitle }}</div>
+          <div class="dasi-date-line">{{ page.labels.prodDate }}：{{ page.prodDateLabel }}</div>
+          <table class="sheet-table">
+            <colgroup>
+              <col class="col-station" />
+              <col class="col-point" />
+              <col
+                v-for="slot in page.timeSlots"
+                :key="'dcg-' + slot.key"
+                class="col-slot"
+              />
+            </colgroup>
+            <tbody>
+              <tr class="dasi-head-row">
+                <td class="meta-lbl col-station">{{ page.labels.dispatch }}</td>
+                <td
+                  :colspan="(page.metaSpans && page.metaSpans.nestSpan) || 1"
+                  class="dasi-pair-wrap"
+                >
+                  <div class="dasi-pair-flex">
+                    <div class="dasi-pair-cell dasi-pair-dispatch">
+                      <span class="dispatch-text" v-html="page.dispatchHtml"></span>
+                    </div>
+                    <div class="dasi-pair-cell dasi-pair-product ta-l">
+                      {{ page.labels.productName }}: {{ page.productName }}
+                    </div>
+                  </div>
+                </td>
+                <td class="meta-lbl">{{ page.labels.qty }}</td>
+                <td class="meta-val">{{ page.qtyText }}</td>
+                <td class="meta-lbl">{{ page.labels.machine }}</td>
+                <td class="meta-val">{{ page.machineNo }}</td>
+                <td class="meta-lbl">{{ page.labels.technician }}</td>
+                <td class="meta-val">{{ page.technicianName }}</td>
+              </tr>
+              <tr class="th-tr">
+                <th :rowspan="page.headerRowspan" class="col-station th-station-h left-lbl">{{ page.labels.station }}</th>
+                <th :rowspan="page.headerRowspan" class="col-point">{{ page.labels.point }}</th>
+                <th :colspan="page.qualityColspan">{{ page.labels.quality }}</th>
+              </tr>
+              <tr class="th-tr">
+                <th
+                  v-for="slot in page.timeSlots"
+                  :key="'dh-' + slot.key"
+                  class="col-slot"
+                >{{ slot.label }}</th>
+              </tr>
+              <tr
+                v-for="(row, rIdx) in page.rows"
+                :key="'dr-' + pIdx + '-' + rIdx"
+                class="data-tr"
+                :class="{ 'is-empty': row.isEmpty, 'is-pad': row.isPad, 'is-stretch': row.isStretch }"
+              >
+                <td
+                  v-if="row.showStation"
+                  class="col-station station-v left-lbl"
+                  :rowspan="row.stationRowspan"
+                >{{ row.stationName }}</td>
+                <td class="col-point">{{ row.itemName }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'dc-' + rIdx + '-' + slot.key"
+                  class="col-slot"
+                >{{ row.cells[slot.key] || '' }}</td>
+              </tr>
+              <tr class="foot-tr foot-abnormal">
+                <td colspan="2" class="cell-center">{{ page.labels.abnormal }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'dab-' + slot.key"
+                  class="col-slot"
+                ></td>
+              </tr>
+              <tr class="foot-tr foot-improve">
+                <td colspan="2" class="cell-center">{{ page.labels.improve }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'dim-' + slot.key"
+                  class="col-slot"
+                ></td>
+              </tr>
+              <tr
+                v-for="(line, i) in page.instructions"
+                :key="'dins-' + i"
+                class="foot-tr foot-notes"
+              >
+                <td
+                  v-if="i === 0"
+                  class="cell-center notes-side left-lbl col-station"
+                  :rowspan="page.instructions.length"
+                >{{ page.labels.notes }}</td>
+                <td class="ta-l notes-body col-point">{{ i + 1 }}.{{ line }}</td>
+                <td
+                  v-for="slot in page.timeSlots"
+                  :key="'dns-' + i + '-' + slot.key"
+                  class="col-slot"
+                ></td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="meta-lbl" :colspan="page.footSpanLabel || 1">{{ page.labels.instruction }}</td>
+                <td
+                  v-if="page.footSpanLeft > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanLeft"
+                ></td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl ta-l"
+                  :colspan="page.footSpanLbl"
+                >{{ page.labels.remark }}：</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                ></td>
+              </tr>
+              <tr class="foot-tr">
+                <td class="meta-lbl" :colspan="page.footSpanLabel || 1">{{ page.labels.supervisor }}：</td>
+                <td
+                  v-if="page.footSpanLeft > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanLeft"
+                ></td>
+                <td
+                  v-if="page.footSpanLbl > 0"
+                  class="meta-lbl ta-l"
+                  :colspan="page.footSpanLbl"
+                >{{ page.labels.inspector }}：</td>
+                <td
+                  v-if="page.footSpanRight > 0"
+                  class="ta-l"
+                  :colspan="page.footSpanRight"
+                >{{ page.inspectorName }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sheet-fill-spacer" aria-hidden="true"></div>
+          <div class="sheet-doc-line">
+            <span>{{ page.labels.docNo }}：{{ page.docNo }}　{{ page.labels.version }}：{{ page.version }}</span>
+          </div>
+        </div>
+      </div>
       <div v-else-if="pages.length" class="print-preview-frame">
         <div
           v-for="(page, pIdx) in pages"
@@ -536,7 +685,7 @@
         type="info"
         class="dialog-footer-sure"
         :loading="printing"
-        :disabled="!canPrint"
+        :disabled="!canPrint || DisabledBtn('QCM.IPQCPatrolOrder.Export')"
         @click="doPrint"
       >{{ $t('UI.打印') }}</el-button>
       <el-button class="dialog-footer-cancel" @click="innerVisible = false">{{ $t('UI.取消') }}</el-button>
@@ -599,12 +748,15 @@ const DEFAULT_DAILY_LABELS = {
   qty: '生产数量',
   defectQty: '不良数',
   defectRate: '不良率',
+  technician: '技术员',
   station: '工站',
   point: '检验重点',
   quality: '品质不良记录',
   abnormal: '作业异常人员',
   improve: '改善措施及处置方式',
   notes: '说明',
+  instruction: '批示',
+  remark: '备注',
   supervisor: '主管',
   inspector: '检验员',
   docNo: '单据编号',
@@ -720,7 +872,7 @@ function stationGroupEnd(rows, start) {
 
 /**
  * 同时段明细：全合格 OK；有不合格则条数（判定行可 failAsNg→NG）；
- * 无判定时：非必检填 NA（或模板 optionalEmptyText），必检为空。
+ * 无判定时：非必检填 N/A（或模板 optionalEmptyText），必检为空。
  * 汇总判定时请只传入已判定结果（1/-1），勿混入未检 0，否则会把 OK 冲成空。
  */
 function cellFromResults(results, options) {
@@ -749,21 +901,21 @@ function pushJudgedResult(results, raw) {
 function resolveOrdersJudgeFlags(orders) {
   let judgePass = false
   let judgeFail = false
-  ;(orders || []).forEach((o) => {
-    const r = Number(o && o.InspResult)
-    if (r === 1) judgePass = true
-    if (r === -1) judgeFail = true
-  })
+    ; (orders || []).forEach((o) => {
+      const r = Number(o && o.InspResult)
+      if (r === 1) judgePass = true
+      if (r === -1) judgeFail = true
+    })
   if (!judgePass && !judgeFail) {
     let anyOk = false
     let anyNg = false
-    ;(orders || []).forEach((o) => {
-      ;(o.InspOrderDetail || []).forEach((d) => {
-        const r = Number(d.InspResult)
-        if (r === 1) anyOk = true
-        if (r === -1) anyNg = true
+      ; (orders || []).forEach((o) => {
+        ; (o.InspOrderDetail || []).forEach((d) => {
+          const r = Number(d.InspResult)
+          if (r === 1) anyOk = true
+          if (r === -1) anyNg = true
+        })
       })
-    })
     if (anyNg) judgeFail = true
     else if (anyOk) judgePass = true
   }
@@ -825,6 +977,82 @@ body { margin: 0; padding: 0; background: #fff; }
   flex: 0 0 auto;
   font-size: 12px;
 }
+.dasi-date-line {
+  text-align: right;
+  font-size: 12px;
+  margin: 0 0 2px;
+  flex: 0 0 auto;
+}
+/* 大四铁：对照纸面 — 工站略宽、检验重点加宽、表内字略密 */
+.is-dasi-tie-patrol {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.is-dasi-tie-patrol .sheet-company { font-size: 16px; }
+.is-dasi-tie-patrol .sheet-title { font-size: 14px; margin: 1px 0 2px; }
+.is-dasi-tie-patrol .dasi-date-line { font-size: 11px; }
+.is-dasi-tie-patrol .col-station,
+.is-dasi-tie-patrol .left-lbl {
+  width: 48px;
+}
+.is-dasi-tie-patrol .col-point {
+  width: 36%;
+  min-width: 180px;
+}
+.is-dasi-tie-patrol .col-slot,
+.is-dasi-tie-patrol .th-tr .col-slot {
+  font-size: 10px;
+  white-space: nowrap;
+  word-break: keep-all;
+  padding: 1px 1px;
+}
+.is-dasi-tie-patrol .dasi-pair-wrap {
+  padding: 0 !important;
+  vertical-align: middle;
+}
+.is-dasi-tie-patrol .dasi-pair-flex {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+}
+.is-dasi-tie-patrol .dasi-pair-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  box-sizing: border-box;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.is-dasi-tie-patrol .dasi-pair-dispatch {
+  flex: 0 0 36%;
+  width: 36%;
+  border-right: 1px solid #000;
+}
+.is-dasi-tie-patrol .dasi-pair-product {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+.is-dasi-tie-patrol .dasi-head-row > td {
+  text-align: center;
+  font-size: 11px;
+  height: 24px;
+}
+.is-dasi-tie-patrol .data-tr > .col-point,
+.is-dasi-tie-patrol .foot-notes .notes-body {
+  text-align: left;
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+.is-dasi-tie-patrol .th-tr th {
+  font-size: 11px;
+}
+.is-dasi-tie-patrol .sheet-doc-line {
+  font-size: 11px;
+}
 .sheet-table {
   /* 页底由预算内空行补满；spacer 仅占位，不再撑开大段空白 */
   width: 100%;
@@ -849,6 +1077,10 @@ body { margin: 0; padding: 0; background: #fff; }
 .sheet-table th { text-align: center; font-weight: normal; background: transparent; }
 .col-station, .left-lbl { width: 34px; text-align: center; }
 .col-point { width: 155px; word-break: break-all; }
+/* 非冲压/注塑：检验重点左对齐（冲压/注塑各自样式保持居中） */
+.ipqc-patrol-sheet:not(.is-stamp-patrol):not(.is-injection-patrol) .data-tr > .col-point {
+  text-align: left;
+}
 .col-slot { text-align: center; font-size: 12px; }
 .meta-order-tr > td.col-station {
   padding: 1px 2px !important;
@@ -1574,12 +1806,12 @@ export default {
             return
           }
           anyOk = true
-          ;(g.list || []).forEach((o) => {
-            const id = o && o.InspOrderId
-            if (id == null || seen[id]) return
-            seen[id] = true
-            merged.push(o)
-          })
+            ; (g.list || []).forEach((o) => {
+              const id = o && o.InspOrderId
+              if (id == null || seen[id]) return
+              seen[id] = true
+              merged.push(o)
+            })
         })
         if (!anyOk) return { ok: false, list: [], error: firstErr }
         return { ok: true, list: merged }
@@ -2235,6 +2467,12 @@ export default {
       if (tpl && tpl.layout === 'injection-patrol') {
         return this.mapInjectionPatrolModel(args, tpl)
       }
+      if (tpl && tpl.layout === 'stamp-dasi-tie-patrol') {
+        const model = this.mapDailyAutoModel(args)
+        model.layout = 'stamp-dasi-tie-patrol'
+        model.technicianName = ''
+        return model
+      }
       return this.mapDailyAutoModel(args)
     },
     /** 按班次名/开始时刻识别白班、夜班（用于□白班□夜班勾选） */
@@ -2318,7 +2556,7 @@ export default {
       }
       return { labelMain, tolText: tol, tolLines: [] }
     },
-    /** 非必检空值文案：模板 optionalEmptyText，默认 NA */
+    /** 非必检空值文案：模板 optionalEmptyText，默认 N/A */
     getOptionalEmptyText(tpl) {
       const t = tpl || getIpqcPatrolDailyTemplate(this.templateId)
       const v = t && t.optionalEmptyText
@@ -2350,15 +2588,15 @@ export default {
       const dimSet = {}
       dimNames.forEach((n) => { dimSet[n] = true })
       const leafCols = []
-      ;(timeSlots || []).forEach((slot) => {
-        for (let sn = 1; sn <= snCount; sn++) {
-          leafCols.push({
-            key: `${slot.key}__${sn}`,
-            slotKey: slot.key,
-            sn,
-          })
-        }
-      })
+        ; (timeSlots || []).forEach((slot) => {
+          for (let sn = 1; sn <= snCount; sn++) {
+            leafCols.push({
+              key: `${slot.key}__${sn}`,
+              slotKey: slot.key,
+              sn,
+            })
+          }
+        })
 
       // 仅有单的时段才对非必检空格填 NA；无单时段留空
       const slotsWithOrders = {}
@@ -2372,37 +2610,37 @@ export default {
       sorted.forEach((o) => {
         const slotKey = this.findSlotKey(timeSlots, o.GeneratedAt)
         if (!slotKey) return
-        ;(o.InspOrderDetail || []).forEach((d) => {
-          const vt = d.ValueType
-          const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
-          const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
-          if (!isBool && !isNum) return
-          const name = d.InspItemName != null ? String(d.InspItemName) : ''
-          if (!name) return
-          const typeId = d.InspItemType
-          const key = `${typeId}||${name}`
-          if (!itemMap[key]) {
-            itemMap[key] = {
-              key,
-              typeId,
-              stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
-              itemName: name,
-              inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
-              isKey: isRiskInspItem(d),
-              valueType: vt,
-              valuePrecision: d.ValuePrecision || 0,
-              NominalValue: d.NominalValue,
-              LslValue: d.LslValue,
-              UslValue: d.UslValue,
-              byLeaf: {},
+          ; (o.InspOrderDetail || []).forEach((d) => {
+            const vt = d.ValueType
+            const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+            const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
+            if (!isBool && !isNum) return
+            const name = d.InspItemName != null ? String(d.InspItemName) : ''
+            if (!name) return
+            const typeId = d.InspItemType
+            const key = `${typeId}||${name}`
+            if (!itemMap[key]) {
+              itemMap[key] = {
+                key,
+                typeId,
+                stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+                itemName: name,
+                inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+                isKey: isRiskInspItem(d),
+                valueType: vt,
+                valuePrecision: d.ValuePrecision || 0,
+                NominalValue: d.NominalValue,
+                LslValue: d.LslValue,
+                UslValue: d.UslValue,
+                byLeaf: {},
+              }
             }
-          }
-          const sn = Number(d.InspSn)
-          if (!Number.isFinite(sn) || sn < 1 || sn > snCount) return
-          const leafKey = `${slotKey}__${sn}`
-          if (itemMap[key].byLeaf[leafKey] != null) return
-          itemMap[key].byLeaf[leafKey] = d
-        })
+            const sn = Number(d.InspSn)
+            if (!Number.isFinite(sn) || sn < 1 || sn > snCount) return
+            const leafKey = `${slotKey}__${sn}`
+            if (itemMap[key].byLeaf[leafKey] != null) return
+            itemMap[key].byLeaf[leafKey] = d
+          })
       })
 
       const emptyText = this.getOptionalEmptyText(tpl)
@@ -2524,43 +2762,43 @@ export default {
       const itemMap = {}
       sorted.forEach((o) => {
         const slotKey = this.findSlotKey(slots, o.GeneratedAt)
-        ;(o.InspOrderDetail || []).forEach((d) => {
-          const vt = d.ValueType
-          const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
-          const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
-          if (!isBool && !isNum) return
-          const name = d.InspItemName != null ? String(d.InspItemName) : ''
-          if (!name) return
-          const typeId = d.InspItemType
-          const key = `${typeId}||${name}`
-          if (!itemMap[key]) {
-            itemMap[key] = {
-              key,
-              typeId,
-              stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
-              itemName: name,
-              inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
-              isKey: isRiskInspItem(d),
-              slotResults: {},
+          ; (o.InspOrderDetail || []).forEach((d) => {
+            const vt = d.ValueType
+            const isBool = vt == VALUE_BOOLEAN || vt == String(VALUE_BOOLEAN)
+            const isNum = vt == VALUE_NUMERIC || vt == String(VALUE_NUMERIC)
+            if (!isBool && !isNum) return
+            const name = d.InspItemName != null ? String(d.InspItemName) : ''
+            if (!name) return
+            const typeId = d.InspItemType
+            const key = `${typeId}||${name}`
+            if (!itemMap[key]) {
+              itemMap[key] = {
+                key,
+                typeId,
+                stationName: typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+                itemName: name,
+                inspItemSn: d.InspItemSn != null ? d.InspItemSn : 0,
+                isKey: isRiskInspItem(d),
+                slotResults: {},
+              }
             }
-          }
-          if (!slotKey) return
-          if (!itemMap[key].slotResults[slotKey]) itemMap[key].slotResults[slotKey] = []
-          itemMap[key].slotResults[slotKey].push(d.InspResult)
-        })
+            if (!slotKey) return
+            if (!itemMap[key].slotResults[slotKey]) itemMap[key].slotResults[slotKey] = []
+            itemMap[key].slotResults[slotKey].push(d.InspResult)
+          })
       })
 
       const emptyText = this.getOptionalEmptyText(tpl)
       const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
-          const cells = {}
-          slots.forEach((s) => {
-            cells[s.key] = cellFromResults(
-              (row.slotResults && row.slotResults[s.key]) || [],
-              { optionalNa: row.isKey === false && !!slotsWithOrders[s.key], emptyText }
-            )
-          })
-          return { itemName: row.itemName, cells }
+        const cells = {}
+        slots.forEach((s) => {
+          cells[s.key] = cellFromResults(
+            (row.slotResults && row.slotResults[s.key]) || [],
+            { optionalNa: row.isKey === false && !!slotsWithOrders[s.key], emptyText }
+          )
         })
+        return { itemName: row.itemName, cells }
+      })
 
       const judgeCells = {}
       slots.forEach((s) => {
@@ -2699,20 +2937,20 @@ export default {
 
       const emptyText = this.getOptionalEmptyText()
       const itemRows = sortByInspItemSnThenStation(Object.values(itemMap)).map((row) => {
-          const cells = {}
-          timeSlots.forEach((s) => {
-            const results = (row.slotResults && row.slotResults[s.key]) || []
-            cells[s.key] = cellFromResults(results, {
-              optionalNa: row.isKey === false && !!slotsWithOrders[s.key],
-              emptyText,
-            })
+        const cells = {}
+        timeSlots.forEach((s) => {
+          const results = (row.slotResults && row.slotResults[s.key]) || []
+          cells[s.key] = cellFromResults(results, {
+            optionalNa: row.isKey === false && !!slotsWithOrders[s.key],
+            emptyText,
           })
-          return {
-            stationName: row.stationName,
-            itemName: row.itemName,
-            cells,
-          }
         })
+        return {
+          stationName: row.stationName,
+          itemName: row.itemName,
+          cells,
+        }
+      })
 
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
@@ -2746,6 +2984,9 @@ export default {
     },
     isInjectionPage(page) {
       return !!(page && page.layout === 'injection-patrol' && page.headSpans)
+    },
+    isDasiTiePage(page) {
+      return !!(page && page.layout === 'stamp-dasi-tie-patrol')
     },
     stampHeadSpan(page, key) {
       const spans = (page && page.headSpans) || this.computeStampHeadSpans(8)
@@ -2838,6 +3079,9 @@ export default {
       const instructions = model.instructions || []
       const headerRowspan = 2
       const pages = []
+      const isDasiTie = model.layout === 'stamp-dasi-tie-patrol'
+      const dasiFoot = isDasiTie ? this.computeDasiTieFootSpans(spans.qualityColspan) : null
+      const dasiMeta = isDasiTie ? this.computeDasiTieMetaSpans(spans.qualityColspan) : null
       const makePage = (slice, withFill) => {
         const base = Array.isArray(slice) ? slice.slice() : []
         const filled = withFill
@@ -2863,12 +3107,18 @@ export default {
           productName: model.productName,
           qtyText: model.qtyText,
           inspectorName: model.inspectorName || '',
+          technicianName: model.technicianName || '',
           defectQty: model.defectQty,
           defectRate: model.defectRate,
           timeSlots,
           materials: showMaterial ? (model.materials || []) : [],
           rows,
           headerRowspan,
+          metaSpans: dasiMeta,
+          footSpanLabel: dasiFoot ? dasiFoot.label : 1,
+          footSpanLeft: dasiFoot ? dasiFoot.left : 0,
+          footSpanLbl: dasiFoot ? dasiFoot.lbl : 0,
+          footSpanRight: dasiFoot ? dasiFoot.right : 0,
           ...spans,
         }
       }
@@ -3011,6 +3261,28 @@ export default {
         tech: spans[6],
       }
     },
+    /**
+     * 大四铁表头：派单号=1(工站)；派单值+产品合计占「检验重点+多余时段」；
+     * 生产数量/值/机台/值/技术员/值 各 1；多出的格给产品。
+     */
+    computeDasiTieMetaSpans(slotCount) {
+      const n = Math.max(Number(slotCount) || 0, 0)
+      // 派单值+产品 始终嵌在「检验重点」列宽内；时段>6 时多出的格并入该嵌套格（给产品）
+      return {
+        nestPair: true,
+        dispatchLbl: 1,
+        nestSpan: 1 + Math.max(0, n - 6),
+      }
+    },
+    /** 批示/主管标签=工站1格；值=检验重点+(时段-3)=n-2；备注：1 + 值2 */
+    computeDasiTieFootSpans(slotCount) {
+      const n = Math.max(Number(slotCount) || 0, 0)
+      if (n <= 0) return { label: 1, left: 0, lbl: 0, right: 0 }
+      if (n === 1) return { label: 1, left: 1, lbl: 0, right: 0 }
+      if (n === 2) return { label: 1, left: 1, lbl: 1, right: 0 }
+      if (n === 3) return { label: 1, left: 1, lbl: 1, right: 1 }
+      return { label: 1, left: n - 2, lbl: 1, right: 2 }
+    },
     /** 批示/主管占 1 列标签；备注/检验员标签 1 列；左右值合计 = colTotal - 2 */
     computeInjectionFootSpans(colTotal) {
       const n = Math.max(Number(colTotal) || 2, 2)
@@ -3095,6 +3367,9 @@ export default {
       }
       if (page.layout === 'injection-patrol') {
         return this.buildInjectionPageHtml(page)
+      }
+      if (page.layout === 'stamp-dasi-tie-patrol') {
+        return this.buildDasiTiePageHtml(page)
       }
       const labels = Object.assign({}, DEFAULT_DAILY_LABELS, page.labels || {})
       const showMaterial = page.showMaterial !== false
@@ -3207,6 +3482,96 @@ export default {
           ? ''
           : `<div class="sheet-sign-line"><span class="sign-left">${this.escapeHtml(labels.supervisor)}：</span><span class="sign-right">${this.escapeHtml(labels.inspector)}：${this.escapeHtml(page.inspectorName || '')}</span></div>`,
         `<div class="${docLineCls}">${retention}<span>${docRight}</span></div>`,
+        '</div>',
+      ].join('')
+    },
+    buildDasiTiePageHtml(page) {
+      const labels = Object.assign({}, DEFAULT_DAILY_LABELS, page.labels || {})
+      const slots = page.timeSlots || []
+      const meta = page.metaSpans || this.computeDasiTieMetaSpans(slots.length)
+      const footLabel = page.footSpanLabel || 1
+      const footLeft = page.footSpanLeft || 0
+      const footLbl = page.footSpanLbl || 0
+      const footRight = page.footSpanRight || 0
+      const singleHeaders = slots.map((x) =>
+        `<th class="col-slot">${this.escapeHtml(x.label)}</th>`
+      ).join('')
+      const slotCells = (row) => slots.map((x) => {
+        const text = row ? this.escapeHtml(row.cells[x.key] || '') : ''
+        return `<td class="col-slot">${text}</td>`
+      }).join('')
+      const emptySlotCells = slotCells(null)
+      const bodyRows = (page.rows || []).map((row) => {
+        const stationTd = row.showStation
+          ? `<td class="col-station station-v left-lbl" rowspan="${row.stationRowspan}">${this.escapeHtml(row.stationName)}</td>`
+          : ''
+        const emptyCls = `${row.isEmpty ? ' is-empty' : ''}${row.isPad ? ' is-pad' : ''}${row.isStretch ? ' is-stretch' : ''}`
+        return `<tr class="data-tr${emptyCls}">${stationTd}<td class="col-point">${this.escapeHtml(row.itemName)}</td>${slotCells(row)}</tr>`
+      }).join('')
+      const ins = page.instructions || []
+      const noteRows = ins.map((line, i) => {
+        const side = i === 0
+          ? `<td class="cell-center notes-side left-lbl col-station" rowspan="${ins.length}">${this.escapeHtml(labels.notes)}</td>`
+          : ''
+        return `<tr class="foot-tr foot-notes">${side}<td class="ta-l notes-body col-point">${i + 1}.${this.escapeHtml(line)}</td>${emptySlotCells}</tr>`
+      }).join('')
+      let footInstr = `<tr class="foot-tr"><td class="meta-lbl" colspan="${footLabel}">${this.escapeHtml(labels.instruction || '批示')}</td>`
+      let footSign = `<tr class="foot-tr"><td class="meta-lbl" colspan="${footLabel}">${this.escapeHtml(labels.supervisor)}：</td>`
+      if (footLeft > 0) {
+        footInstr += `<td class="ta-l" colspan="${footLeft}"></td>`
+        footSign += `<td class="ta-l" colspan="${footLeft}"></td>`
+      }
+      if (footLbl > 0) {
+        footInstr += `<td class="meta-lbl ta-l" colspan="${footLbl}">${this.escapeHtml(labels.remark || '备注')}：</td>`
+        footSign += `<td class="meta-lbl ta-l" colspan="${footLbl}">${this.escapeHtml(labels.inspector)}：</td>`
+      }
+      if (footRight > 0) {
+        footInstr += `<td class="ta-l" colspan="${footRight}"></td>`
+        footSign += `<td class="ta-l" colspan="${footRight}">${this.escapeHtml(page.inspectorName || '')}</td>`
+      }
+      footInstr += '</tr>'
+      footSign += '</tr>'
+      const cols = slots.map(() => '<col class="col-slot" />').join('')
+      const prodText = `${this.escapeHtml(labels.productName)}: ${this.escapeHtml(page.productName)}`
+      let metaCells = `<td class="meta-lbl col-station">${this.escapeHtml(labels.dispatch)}</td>`
+      metaCells += [
+        `<td colspan="${meta.nestSpan || 1}" class="dasi-pair-wrap">`,
+        '<div class="dasi-pair-flex">',
+        `<div class="dasi-pair-cell dasi-pair-dispatch"><span class="dispatch-text">${page.dispatchHtml || ''}</span></div>`,
+        `<div class="dasi-pair-cell dasi-pair-product ta-l">${prodText}</div>`,
+        '</div></td>',
+      ].join('')
+      metaCells += [
+        `<td class="meta-lbl">${this.escapeHtml(labels.qty)}</td>`,
+        `<td class="meta-val">${this.escapeHtml(page.qtyText)}</td>`,
+        `<td class="meta-lbl">${this.escapeHtml(labels.machine)}</td>`,
+        `<td class="meta-val">${this.escapeHtml(page.machineNo)}</td>`,
+        `<td class="meta-lbl">${this.escapeHtml(labels.technician || '技术员')}</td>`,
+        `<td class="meta-val">${this.escapeHtml(page.technicianName || '')}</td>`,
+      ].join('')
+      return [
+        '<div class="ipqc-patrol-sheet is-dasi-tie-patrol">',
+        `<div class="sheet-company">${this.escapeHtml(page.companyName)}</div>`,
+        `<div class="sheet-title">${this.escapeHtml(page.reportTitle)}</div>`,
+        `<div class="dasi-date-line">${this.escapeHtml(labels.prodDate)}：${this.escapeHtml(page.prodDateLabel)}</div>`,
+        '<table class="sheet-table"><colgroup>',
+        '<col class="col-station" /><col class="col-point" />',
+        cols,
+        '</colgroup><tbody>',
+        `<tr class="dasi-head-row">${metaCells}</tr>`,
+        `<tr class="th-tr"><th rowspan="${page.headerRowspan}" class="col-station th-station-h left-lbl">${this.escapeHtml(labels.station)}</th>`,
+        `<th rowspan="${page.headerRowspan}" class="col-point">${this.escapeHtml(labels.point)}</th>`,
+        `<th colspan="${page.qualityColspan}">${this.escapeHtml(labels.quality)}</th></tr>`,
+        `<tr class="th-tr">${singleHeaders}</tr>`,
+        bodyRows,
+        `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">${this.escapeHtml(labels.abnormal)}</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${emptySlotCells}</tr>`,
+        noteRows,
+        footInstr,
+        footSign,
+        '</tbody></table>',
+        '<div class="sheet-fill-spacer" aria-hidden="true"></div>',
+        `<div class="sheet-doc-line"><span>${this.escapeHtml(labels.docNo)}：${this.escapeHtml(page.docNo)}　${this.escapeHtml(labels.version)}：${this.escapeHtml(page.version)}</span></div>`,
         '</div>',
       ].join('')
     },
@@ -3818,6 +4183,81 @@ export default {
   flex: 0 0 auto;
   font-size: 12px;
 }
+.dasi-date-line {
+  text-align: right;
+  font-size: 12px;
+  margin: 0 0 2px;
+  flex: 0 0 auto;
+}
+.is-dasi-tie-patrol {
+  font-size: 11px;
+  line-height: 1.25;
+}
+.is-dasi-tie-patrol .sheet-company { font-size: 16px; }
+.is-dasi-tie-patrol .sheet-title { font-size: 14px; margin: 1px 0 2px; }
+.is-dasi-tie-patrol .dasi-date-line { font-size: 11px; }
+.is-dasi-tie-patrol .col-station,
+.is-dasi-tie-patrol .left-lbl {
+  width: 48px;
+}
+.is-dasi-tie-patrol .col-point {
+  width: 36%;
+  min-width: 180px;
+}
+.is-dasi-tie-patrol .col-slot,
+.is-dasi-tie-patrol .th-tr .col-slot {
+  font-size: 10px;
+  white-space: nowrap;
+  word-break: keep-all;
+  padding: 1px 1px;
+}
+.is-dasi-tie-patrol .dasi-pair-wrap {
+  padding: 0 !important;
+  vertical-align: middle;
+}
+.is-dasi-tie-patrol .dasi-pair-flex {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
+}
+.is-dasi-tie-patrol .dasi-pair-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  box-sizing: border-box;
+  font-size: 11px;
+  line-height: 1.2;
+}
+.is-dasi-tie-patrol .dasi-pair-dispatch {
+  flex: 0 0 36%;
+  width: 36%;
+  border-right: 1px solid #000;
+}
+.is-dasi-tie-patrol .dasi-pair-product {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  text-align: left;
+}
+.is-dasi-tie-patrol .dasi-head-row > td {
+  text-align: center;
+  font-size: 11px;
+  height: 24px;
+}
+.is-dasi-tie-patrol .data-tr > .col-point,
+.is-dasi-tie-patrol .foot-notes .notes-body {
+  text-align: left;
+  font-size: 10.5px;
+  padding: 1px 4px;
+}
+.is-dasi-tie-patrol .th-tr th {
+  font-size: 11px;
+}
+.is-dasi-tie-patrol .sheet-doc-line {
+  font-size: 11px;
+}
 .sheet-table {
   width: 100%;
   border-collapse: collapse;
@@ -3845,6 +4285,10 @@ export default {
 .col-point {
   width: 155px;
   word-break: break-all;
+}
+/* 非冲压/注塑：检验重点左对齐（冲压/注塑各自样式保持居中） */
+.ipqc-patrol-sheet:not(.is-stamp-patrol):not(.is-injection-patrol) .data-tr > .col-point {
+  text-align: left;
 }
 .col-slot {
   text-align: center;

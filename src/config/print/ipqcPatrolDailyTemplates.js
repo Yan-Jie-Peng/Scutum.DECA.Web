@@ -45,6 +45,45 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     legend: STAMP_LEGEND.slice(),
   },
   {
+    id: 'ipqc-stamp-dasi-tie-45-a',
+    name: '冲压五金 QR-0803-45 版次A版（大四铁）',
+    layout: 'stamp-dasi-tie-patrol',
+    companyName: '进联电子科技（上海）有限公司',
+    reportTitle: 'IPQC大四铁巡检报告表',
+    docNo: 'QR-0803-45',
+    version: 'A版',
+    showVersion: true,
+    showMaterial: false,
+    labels: {
+      machine: '机台',
+      prodDate: '检验日期',
+      dispatch: '派单号',
+      productName: '产品名称',
+      qty: '生产数量',
+      technician: '技术员',
+      station: '工站',
+      point: '检验重点',
+      quality: '巡检记录',
+      abnormal: '作业异常人员',
+      improve: '改善措施及处置方式',
+      notes: '说明',
+      instruction: '批示',
+      remark: '备注',
+      supervisor: '主管',
+      inspector: '检验员',
+      docNo: '单据编号',
+      version: '版次',
+    },
+    // 写死；个别字为繁体，与纸面一致
+    instructionTemplates: [
+      '本检验报表为IPQC巡检（OMAFP00XX系列）产品時使用',
+      '对于不良品记录並及時告知作业人员,通知FQC及生产线组长',
+      '对于产生重大批量不良产品负有责任,同時须开出矫正与預防措施单',
+      '品管人員每日下班后,将报表交至主管处审核',
+      '每次抽检数量至少5pcs',
+    ],
+  },
+  {
     id: 'ipqc-injection-patrol-a',
     name: '射出 QR-0803-36 版次A版',
     layout: 'injection-patrol',
@@ -216,7 +255,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'D版',
     showVersion: true,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -255,7 +293,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'E版',
     showVersion: true,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -294,7 +331,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'A版',
     showVersion: false,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     signInTable: true,
     labels: {
       machine: '线别',
@@ -334,7 +370,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'D版',
     showVersion: true,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -374,7 +409,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'A版',
     showVersion: true,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -416,7 +450,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'B版',
     showVersion: true,
     showMaterial: false,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '机台号',
       prodDate: '生产日期',
@@ -458,7 +491,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'C版',
     showVersion: true,
     showMaterial: true,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',
@@ -500,7 +532,6 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     version: 'C版',
     showVersion: true,
     showMaterial: true,
-    optionalEmptyText: 'N/A',
     labels: {
       machine: '线别',
       prodDate: '生产日期',

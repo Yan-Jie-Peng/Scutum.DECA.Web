@@ -46,13 +46,13 @@
                   <el-button text class="main-operation-button" @click="show($index, row)">{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="startRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="startRow($index, row)" :disabled="DisabledBtn(suffix+'Start')">
                     {{$t('UI.开始')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="completeRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="completeRow($index, row)" :disabled="DisabledBtn(suffix+'Complete')">
                     {{$t('UI.完成')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="closeRow($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="closeRow($index, row)" :disabled="DisabledBtn(suffix+'Close')">
                     {{$t('UI.关闭')}}</el-button>
-                  <!-- <el-button text  class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <!-- <el-button text  class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">
                     {{$t('UI.撤审')}}</el-button> -->
 
                 </template>

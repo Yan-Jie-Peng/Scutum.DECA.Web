@@ -71,6 +71,19 @@
 
         <!-- 右：竖轴时间线 -->
         <main v-loading="traceLoading" class="trace-right">
+          <div v-if="selectedOrder && hasTraceVisual" class="v-legend">
+            <button
+              v-for="item in legendItems"
+              :key="item.key"
+              type="button"
+              class="lg-item"
+              :class="{ off: !isLegendOn(item.key) }"
+              :title="isLegendOn(item.key) ? $t('UI.点击隐藏') : $t('UI.点击显示')"
+              @click="toggleLegend(item.key)"
+            >
+              <i class="lg" :class="item.iconClass"></i>{{ item.label }}
+            </button>
+          </div>
           <div v-if="!selectedOrder" class="right-empty">
             <el-empty :description="$t('UI.请选择生产订单')" />
           </div>
@@ -115,15 +128,19 @@
                   :style="{ top: g.top + 'px', height: g.height + 'px' }"
                 ></div>
                 <div class="v-track-line"></div>
+                <!-- 工单色块：文字靠右；重叠时点文字卡片置顶 -->
                 <div
                   v-for="seg in positionedSpans"
                   :key="seg.id"
                   class="v-span"
+                  :class="{ active: activeSpanId === seg.id }"
                   :style="seg.style"
                   :title="seg.title"
                 >
-                  <div class="v-span-line strong">{{ seg.line1 }}</div>
-                  <div v-if="seg.line2" class="v-span-line">{{ seg.line2 }}</div>
+                  <div class="v-span-hit" @click.stop="onSpanClick(seg)">
+                    <div class="v-span-line strong">{{ seg.line1 }}</div>
+                    <div v-if="seg.line2" class="v-span-line">{{ seg.line2 }}</div>
+                  </div>
                 </div>
                 <!-- 单条：直接展示，不弹浮动框 -->
                 <div
@@ -194,19 +211,6 @@
               </div>
             </div>
           </div>
-
-          <div v-if="selectedOrder && hasTraceVisual" class="v-legend">
-            <span class="lg-item"><i class="lg lg-span"></i>{{ $t('UI.工单') }}</span>
-            <span class="lg-item"><i class="lg type-workCplt"></i>{{ $t('UI.报工') }}</span>
-            <span class="lg-item"><i class="lg type-prodCplt"></i>{{ $t('UI.订单完工') }}</span>
-            <span class="lg-item"><i class="lg type-firstArticle"></i>{{ $t('UI.首件检') }}</span>
-            <span class="lg-item"><i class="lg type-patrol"></i>{{ $t('UI.巡检') }}</span>
-            <span class="lg-item"><i class="lg type-fqc"></i>{{ $t('UI.FQC') }}</span>
-            <span class="lg-item"><i class="lg type-materialReq"></i>{{ $t('UI.备料') }}</span>
-            <span class="lg-item"><i class="lg type-materialRecive"></i>{{ $t('UI.收料') }}</span>
-            <span class="lg-item"><i class="lg type-materialConsume"></i>{{ $t('UI.耗料') }}</span>
-            <span class="lg-item"><i class="lg type-materialReturn"></i>{{ $t('UI.退料') }}</span>
-          </div>
         </main>
       </div>
     </div>
@@ -272,6 +276,9 @@ export default {
       selectedOrder: null,
       timelineEvents: [],
       workOrderSpans: [],
+      activeSpanId: null,
+      /** 图例关闭的类型 key → true */
+      legendOff: {},
       compressedAxis: null,
       pxPerHour: PX_PER_HOUR,
       traceLoading: false,
@@ -320,22 +327,42 @@ export default {
       return (this.timelineEvents && this.timelineEvents.length > 0) ||
         (this.workOrderSpans && this.workOrderSpans.length > 0)
     },
+    legendItems() {
+      return [
+        { key: 'workOrder', label: this.$t('UI.工单'), iconClass: 'lg-span' },
+        { key: 'workCplt', label: this.$t('UI.报工'), iconClass: 'type-workCplt' },
+        { key: 'prodCplt', label: this.$t('UI.订单完工'), iconClass: 'type-prodCplt' },
+        { key: 'firstArticle', label: this.$t('UI.首件检'), iconClass: 'type-firstArticle' },
+        { key: 'patrol', label: this.$t('UI.巡检'), iconClass: 'type-patrol' },
+        { key: 'fqc', label: this.$t('UI.FQC'), iconClass: 'type-fqc' },
+        { key: 'materialReq', label: this.$t('UI.备料'), iconClass: 'type-materialReq' },
+        { key: 'materialRecive', label: this.$t('UI.收料'), iconClass: 'type-materialRecive' },
+        { key: 'materialConsume', label: this.$t('UI.耗料'), iconClass: 'type-materialConsume' },
+        { key: 'materialReturn', label: this.$t('UI.退料'), iconClass: 'type-materialReturn' }
+      ]
+    },
+    filteredTimelineEvents() {
+      return (this.timelineEvents || []).filter((ev) => this.isLegendOn(ev.type))
+    },
     positionedSpans() {
       const axis = this.compressedAxis
       if (!axis || !axis.toTopPx) return []
+      if (!this.isLegendOn('workOrder')) return []
       const laned = assignSpanLanes(this.workOrderSpans || [])
       return laned.map((seg) => {
         const top = axis.toTopPx(seg.span.start)
         const bottom = axis.toTopPx(seg.span.end)
         const lane = seg.lane || 0
         const left = 10 + lane * SPAN_LANE_WIDTH
+        const isActive = this.activeSpanId === seg.id
         return {
           ...seg,
           style: {
             top: top + 'px',
             height: Math.max(18, bottom - top) + 'px',
             left: left + 'px',
-            right: (48 + Math.max(0, (seg.laneCount || 1) - 1 - lane) * SPAN_LANE_WIDTH) + 'px'
+            right: (48 + Math.max(0, (seg.laneCount || 1) - 1 - lane) * SPAN_LANE_WIDTH) + 'px',
+            zIndex: isActive ? 6 : 1 + lane
           }
         }
       })
@@ -343,9 +370,8 @@ export default {
     positionedEvents() {
       const axis = this.compressedAxis
       if (!axis || !axis.toTopPx) return []
-      // 严格按真实时间定位圆点，不再下推（下推会导致点和时间轴错位）
-      // 间隔 ≤60 分钟的事件聚成一组，避免近距离叠字
-      return clusterEventsByProximity(this.timelineEvents || [], this.$moment, 60)
+      // 先按图例过滤再聚簇，避免隐藏类型仍占簇
+      return clusterEventsByProximity(this.filteredTimelineEvents || [], this.$moment, 60)
         .map((ev) => ({
           ...ev,
           topPx: axis.toTopPx(ev.time)
@@ -382,6 +408,16 @@ export default {
       const m = this.$moment(val)
       if (!m.isValid()) return ''
       return m.format('MM-DD HH:mm')
+    },
+    formatSpanRange(span) {
+      if (!span || !span.start || !span.end) return ''
+      const a = this.$moment(span.start)
+      const b = this.$moment(span.end)
+      if (!a.isValid() || !b.isValid()) return ''
+      if (a.format('YYYY-MM-DD') === b.format('YYYY-MM-DD')) {
+        return a.format('MM-DD HH:mm') + '–' + b.format('HH:mm')
+      }
+      return a.format('MM-DD HH:mm') + '–' + b.format('MM-DD HH:mm')
     },
     settled(p) {
       return Promise.resolve(p).then((v) => ({ ok: true, v })).catch((e) => ({ ok: false, e }))
@@ -444,9 +480,21 @@ export default {
       this.clearSelection()
       this.loadOrderList()
     },
+    onSpanClick(seg) {
+      if (!seg || !seg.id) return
+      this.activeSpanId = this.activeSpanId === seg.id ? null : seg.id
+    },
+    isLegendOn(key) {
+      return !this.legendOff[key]
+    },
+    toggleLegend(key) {
+      this.legendOff = { ...this.legendOff, [key]: !this.legendOff[key] }
+    },
     clearSelection() {
       this.selectedId = null
       this.selectedOrder = null
+      this.activeSpanId = null
+      this.legendOff = {}
       this.timelineEvents = []
       this.workOrderSpans = []
       this.compressedAxis = null
@@ -588,6 +636,8 @@ export default {
       this.traceLoading = true
       this.timelineEvents = []
       this.workOrderSpans = []
+      this.activeSpanId = null
+      this.legendOff = {}
       this.compressedAxis = null
       const labels = this.eventLabels
       const mfgOrderId = order.MfgOrderId
@@ -663,8 +713,8 @@ export default {
             id: 'wo-span-' + wo.WorkOrderId,
             span,
             line1: wo.WorkOrderNo || this.$t('UI.工单'),
-            line2: [center, span.start.format('HH:mm') + '–' + span.end.format('HH:mm')].filter(Boolean).join(' '),
-            title: [wo.WorkOrderNo, center, span.start.format('YYYY-MM-DD HH:mm'), span.end.format('HH:mm')].filter(Boolean).join(' · ')
+            line2: [center, this.formatSpanRange(span)].filter(Boolean).join(' '),
+            title: [wo.WorkOrderNo, center, this.formatSpanRange(span)].filter(Boolean).join(' · ')
           })
         })
         this.workOrderSpans = spans
@@ -966,13 +1016,38 @@ export default {
   .v-span {
     position: absolute;
     box-sizing: border-box;
-    padding: 4px 6px;
+    padding: 4px 8px;
     border-radius: 4px;
     background: rgba(124, 58, 237, 0.08);
     border-left: 3px solid rgba(124, 58, 237, 0.55);
     overflow: hidden;
-    z-index: 1;
     pointer-events: none;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    &.active {
+      background: rgba(124, 58, 237, 0.14);
+      border-left-color: #7c3aed;
+    }
+  }
+  .v-span-hit {
+    position: relative;
+    display: inline-block;
+    max-width: 46%;
+    padding: 2px 8px;
+    border-radius: 4px;
+    pointer-events: auto;
+    cursor: pointer;
+    z-index: 4;
+    text-align: right;
+  }
+  .v-span-hit:hover {
+    background: #faf5ff;
+  }
+  .v-span.active .v-span-hit {
+    z-index: 7;
+    background: #f5f3ff;
+    box-shadow: 0 1px 4px rgba(124, 58, 237, 0.18);
   }
   .v-span-line {
     font-size: 11px;
@@ -981,6 +1056,7 @@ export default {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-align: right;
     &.strong {
       font-weight: 600;
       color: #5b21b6;
@@ -999,9 +1075,6 @@ export default {
 
     &.clickable {
       cursor: pointer;
-      .v-row:hover {
-        background: #faf5ff;
-      }
     }
   }
 
@@ -1052,11 +1125,6 @@ export default {
   .type-materialReturn .v-dot { background: #84cc16; box-shadow: 0 0 0 1.5px #84cc16; }
   .type-mixed .v-dot { background: #6366f1; box-shadow: 0 0 0 1.5px #6366f1; }
   .tone-ng .v-dot { background: #ef4444 !important; box-shadow: 0 0 0 1.5px #ef4444 !important; }
-  .is-cluster .v-row {
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-  }
-
   .v-row {
     flex: 1;
     min-width: 0;
@@ -1067,6 +1135,9 @@ export default {
     padding: 4px 8px;
     border-radius: 4px;
     background: transparent;
+  }
+  .v-row:hover {
+    background: #faf5ff;
   }
   .v-time {
     font-size: 12px;
@@ -1091,11 +1162,12 @@ export default {
   }
 
   .v-legend {
+    flex: 0 0 auto;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 14px;
+    gap: 8px 10px;
     padding: 8px 14px;
-    border-top: 1px solid #f0ebff;
+    border-bottom: 1px solid #f0ebff;
     font-size: 12px;
     color: #64748b;
     background: #faf8ff;
@@ -1104,6 +1176,23 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    margin: 0;
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background 0.15s ease;
+    &:hover {
+      background: #f3e8ff;
+      color: #5b21b6;
+    }
+    &.off {
+      opacity: 0.35;
+      text-decoration: line-through;
+    }
   }
   .lg {
     width: 10px;

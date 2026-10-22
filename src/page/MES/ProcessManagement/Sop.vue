@@ -53,10 +53,10 @@
                   <el-button text class="main-operation-button" @click="handleShow($index, row)" >{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
                   <!-- <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
-                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.发布') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤销发布') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.SopId)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.废止') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.SopId)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button> -->
+                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.SopId)" :disabled="DisabledBtn(suffix+'Release')">{{ $t('UI.发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.SopId)" :disabled="DisabledBtn(suffix+'UnRelease')">{{ $t('UI.撤销发布') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.SopId)" :disabled="DisabledBtn(suffix+'Obsolete')">{{ $t('UI.废止') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 </template>
                 <div class="table-set-btn">

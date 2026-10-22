@@ -54,7 +54,7 @@
                     {{$t('UI.删除')}}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.审核')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">
                     {{$t('UI.撤审')}}</el-button>
 
                 </template>

@@ -66,7 +66,7 @@
           <template v-if="!mgmtMode">
             <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
             <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-            <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+            <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
           </template>
           <el-button
             v-if="mgmtMode && mgmtView==='cplt'"
@@ -86,7 +86,7 @@
         </el-checkbox-group> -->
         <!-- <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         <el-button @click="handleCheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-        <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button> -->
+        <el-button @click="handleUncheckList" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button> -->
       </div>
       <el-tabs v-if="mgmtMode && AreaList.length > 0" v-model="mgmtActiveAreaId" @tab-change="onMgmtAreaTabChange">
         <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />

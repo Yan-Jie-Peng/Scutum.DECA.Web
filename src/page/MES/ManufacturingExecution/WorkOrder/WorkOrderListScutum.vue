@@ -40,10 +40,10 @@
                   <template #default="{ row: item, $index }">
                     <el-tooltip placement="left" effect="light">
                       <template #content>
-                        <el-button text class="main-operation-button" v-show="editCpltVisiable(item)" @click="editCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.编辑') }}</el-button>
-                        <el-button text class="main-operation-button" v-show="deleteCpltVisiable(item)" @click="deleteCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.删除') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="editCpltVisiable(item)" @click="editCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="deleteCpltVisiable(item)" @click="deleteCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                         <el-button text class="main-operation-button" v-show="checkCpltVisiable(item)" @click="checkCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                        <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(item)" @click="uncheckCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                        <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(item)" @click="uncheckCpltOrder($index, item, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
                       </template>
                       <div class="table-set-btn">
                         <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>
@@ -116,7 +116,7 @@
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
                 <el-button text class="main-operation-button" v-show="checkVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                <el-button text class="main-operation-button" v-show="uncheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="SplitVisiable(row)" @click="handleSplit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</el-button> -->
                 <el-button text class="main-operation-button" v-show="StartupVisiable(row)" @click="startup($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.启动') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="SuspendVisiable(row)" @click="suspend($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
@@ -127,8 +127,8 @@
                 <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Exec')">
                   {{ $t('UI.恢复') }}</el-button>
                 <el-button text class="main-operation-button" v-show="CpltVisiable(row)" @click="cpltWorkOrder($index, row)" :disabled="DisabledBtn(suffix+'Exec')">{{ $t('UI.状态完工') }}</el-button>
-                <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</el-button>
-                <el-button text class="main-operation-button" v-show="ReportVisiable(row)" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.报工') }}</el-button>
+                <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button>
+                <el-button text class="main-operation-button" v-show="ReportVisiable(row)" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Report')">{{ $t('UI.报工') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="BindEquipVisiable(row)" @click="BindEquip($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
                   {{ $t('UI.更换生产单元') }}</el-button>
                 <el-button text class="main-operation-button" v-show="changeMoldVisiable(row)" @click="changeMoldRow($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
@@ -181,10 +181,10 @@
           <template #default="{row,$index}">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" v-show="editCpltVisiable(row)" @click="editCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.编辑') }}</el-button>
-                <el-button text class="main-operation-button" v-show="deleteCpltVisiable(row)" @click="deleteCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.删除') }}</el-button>
+                <el-button text class="main-operation-button" v-show="editCpltVisiable(row)" @click="editCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                <el-button text class="main-operation-button" v-show="deleteCpltVisiable(row)" @click="deleteCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
                 <el-button text class="main-operation-button" v-show="checkCpltVisiable(row)" @click="checkCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(row)" @click="uncheckCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                <el-button text class="main-operation-button" v-show="uncheckCpltVisiable(row)" @click="uncheckCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
               </template>
               <div class="table-set-btn">
                 <el-button icon="el-icon-setting" text style="fontSize:16px;"></el-button>

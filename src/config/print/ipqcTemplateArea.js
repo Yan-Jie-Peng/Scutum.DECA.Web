@@ -32,6 +32,7 @@ export const IPQC_FA_TEMPLATE_AREA_CODES = {
 export const IPQC_PATROL_TEMPLATE_AREA_CODES = {
   'ipqc-injection-patrol-a': [IPQC_AREA_CODE.INJECTION],
   'ipqc-stamp-patrol-c': STAMP_GROUP.slice(),
+  'ipqc-stamp-dasi-tie-45-a': STAMP_GROUP.slice(),
   'ipqc-manual-line-patrol-d': AUTO_MANUAL_GROUP.slice(),
   'ipqc-manual-line-patrol-e': AUTO_MANUAL_GROUP.slice(),
   'ipqc-auto-patrol-44-a': AUTO_MANUAL_GROUP.slice(),

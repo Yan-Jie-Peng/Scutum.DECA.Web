@@ -36,7 +36,7 @@
                         <el-button text class="main-operation-button" v-show="checkInVisiable(item)" @click="openCheckInDialog(item, row.MfgOrderId)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                           {{ $t('UI.审核入库') }}
                         </el-button>
-                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'UnAudit')">
                           {{ $t('UI.撤审') }}
                         </el-button>
                         <!-- <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(item)" @click="deleteProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
@@ -120,7 +120,7 @@
                   {{$t('UI.编辑')}}</el-button>
                 <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                   {{$t('UI.审核')}}</el-button>
-                <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">
                   {{$t('UI.撤审')}}</el-button>
                 <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                   {{$t('UI.删除')}}</el-button>
@@ -129,7 +129,7 @@
                 <template v-if="showWomActions">
                   <el-button text class="main-operation-button" v-show="showReworkAction && reworkVisiable(row)" @click="$emit('rework', row)" :disabled="DisabledBtn(suffix+'Add')">
                     {{ $t('UI.返工') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="$emit('report', row)" :disabled="DisabledBtn(suffix+'Edit')">
+                  <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="$emit('report', row)" :disabled="DisabledBtn(suffix+'Report')">
                     {{ $t('UI.完工报产') }}</el-button>
                   <el-button text class="main-operation-button" v-show="showCpltAction && cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{ $t('UI.完工') }}</el-button>

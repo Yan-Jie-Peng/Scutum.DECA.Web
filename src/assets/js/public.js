@@ -554,18 +554,60 @@ export function To2(num) {//十进制转为二进制
 export function ToString4(num) {//数值转成4位数
   return String(num).padStart(4, '0');
 }
+/** 细码未命中时，可回退认的旧粗码（后端补客户库前过渡用；补齐后删除此表） */
+const LEGACY_RIGHT_FALLBACK = {
+  // Add: ['Edit'],
+  // Delete: ['Edit'],
+  // Import: ['Edit'],
+  // Report: ['Edit', 'Audit'],
+  // Close: ['Edit', 'Audit'],
+  // Enable: ['Edit', 'Audit'],
+  // UnEnable: ['Edit', 'Audit'],
+  // Export: ['View', 'Audit'],
+  // UnAudit: ['Audit'],
+  // Release: ['Audit'],
+  // UnRelease: ['Audit'],
+  // Obsolete: ['Audit'],
+  // Start: ['Audit', 'Exec'],
+  // Complete: ['Audit', 'Exec'],
+  // Submit: ['Audit'],
+  // UnSubmit: ['Audit'],
+  // Review: ['Audit'],
+  // Judge: ['Audit'],
+  // UnJudge: ['Audit'],
+}
+
+function resolveAclKeys(str) {
+  const mapped = ModuleFunctionJson[str] || str
+  const keys = [mapped]
+  if (mapped !== str) keys.push(str)
+  const parts = String(mapped).split('.')
+  if (parts.length >= 3) {
+    const right = parts[parts.length - 1]
+    const prefix = parts.slice(0, -1).join('.') + '.'
+    const legacy = LEGACY_RIGHT_FALLBACK[right] || []
+    legacy.forEach(r => keys.push(prefix + r))
+  }
+  return keys
+}
+
 //根据acl权限，来判断操作按钮是否diabled
 export function DisabledBtn(str) {
   // return false
-  let value = ModuleFunctionJson[str]
   let AclPermission = store.state.AclPermission
   if (store.state.accountCodeAdmin == store.state.UserCode) {
     return false
-  } else if (AclPermission[value]) {
-    return false
-  } else {
+  }
+  if (!AclPermission) {
     return true
   }
+  const keys = resolveAclKeys(str)
+  for (let i = 0; i < keys.length; i++) {
+    if (AclPermission[keys[i]]) {
+      return false
+    }
+  }
+  return true
 }
 
 //拖动表格列宽{ newWidth, oldWidth, column, event }

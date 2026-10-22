@@ -64,13 +64,13 @@
                   <el-button text class="main-operation-button" @click="show($index, row)"  >{{$t('UI.查看')}}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">
                     {{$t('UI.编辑')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.启动') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submit($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.提交') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnSubmitVisiable(row)" @click="unSubmit($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤销') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="ReviewVisiable(row)" @click="review($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.评审') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.关闭') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submit($index, row)" :disabled="DisabledBtn(suffix+'Submit')">{{ $t('UI.提交') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnSubmitVisiable(row)" @click="unSubmit($index, row)" :disabled="DisabledBtn(suffix+'UnSubmit')">{{ $t('UI.撤销') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ReviewVisiable(row)" @click="review($index, row)" :disabled="DisabledBtn(suffix+'Review')">{{ $t('UI.评审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" text style="font-size:16px;"></el-button>

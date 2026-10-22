@@ -40,7 +40,7 @@
                 <el-button text class="main-operation-button" v-show="checkInVisiable(row)" @click="openCheckInDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
                   {{ $t('UI.审核入库') }}
                 </el-button>
-                <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'UnAudit')">
                   {{ $t('UI.撤审') }}
                 </el-button>
                 <el-button text class="main-operation-button" v-show="printProdCpltVisiable(row)" @click="openPrintDialog(row)">

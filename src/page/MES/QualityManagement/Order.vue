@@ -44,7 +44,7 @@
           <el-button
             v-if="isPatrolMode"
             class="add-action-btn"
-            :disabled="DisabledBtn(suffix+'View')"
+            :disabled="DisabledBtn(suffix+'Export')"
             @click="handleExport"
           >{{ $t('UI.导出') }}</el-button>
           <el-button
@@ -147,14 +147,14 @@
                   <el-button text class="main-operation-button" @click="show($index, row)">{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CreateVisiable(row)" @click="handleCreate($index, row)" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.创建') }}</el-button>
                   <el-button text class="main-operation-button" v-show="ReferenceVisiable(row)" @click="handleReference($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.引用') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="JudgeUnqualifiedVisiable(row)" @click="handleJudgeUnqualified($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.判定不合格') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="JudgeUnqualifiedVisiable(row)" @click="handleJudgeUnqualified($index, row)" :disabled="DisabledBtn(suffix+'Judge')">{{ $t('UI.判定不合格') }}</el-button>
                   <el-button text class="main-operation-button" v-show="InspectVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.检验') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="JudgeVisiable(row)" @click="handleJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.判定') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnJudgeVisiable(row)" @click="handleUnJudge($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.取消判定') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="JudgeVisiable(row)" @click="handleJudge($index, row)" :disabled="DisabledBtn(suffix+'Judge')">{{ $t('UI.判定') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnJudgeVisiable(row)" @click="handleUnJudge($index, row)" :disabled="DisabledBtn(suffix+'UnJudge')">{{ $t('UI.取消判定') }}</el-button>
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="FirstArticleExportVisiable(row)" @click="handleFirstArticleExport($index, row)" :disabled="DisabledBtn(suffix+'View')">{{ $t('UI.导出') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="FirstArticleExportVisiable(row)" @click="handleFirstArticleExport($index, row)" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" type="text" style="font-size:16px;"></el-button>
@@ -623,6 +623,21 @@
                 </el-table-column>
                 <el-table-column :label="$t('UI.值类型')" width="100" align="center">
                   <template #default="{ row }">{{ getValueTypeText(row.ValueType) || '-' }}</template>
+                </el-table-column>
+                <el-table-column :label="$t('UI.值精度')" width="90" align="center">
+                  <template #default="{ row }">
+                    <el-input-number
+                      v-if="isNumericType(row.ValueType)"
+                      v-model="row.ValuePrecision"
+                      :min="0"
+                      :max="10"
+                      :precision="0"
+                      :controls="false"
+                      :placeholder="$t('UI.输入数字')"
+                      style="width: 100%"
+                    />
+                    <span v-else>-</span>
+                  </template>
                 </el-table-column>
                 <el-table-column :label="$t('UI.标准值')" width="110">
                   <template #default="{ row }">
@@ -1338,7 +1353,7 @@ export default {
       })
     },
     releaseSipFromIpqcOrder(row) {
-      if (this.DisabledBtn('QCM.Sip.Audit')) {
+      if (this.DisabledBtn('QCM.Sip.Release')) {
         this.$message.warning(this.$t('UI.尚未开通发布SIP权限'))
         return
       }

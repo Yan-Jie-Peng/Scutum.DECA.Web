@@ -436,13 +436,13 @@
             {{ action.label }}
           </button> -->
           <button class="action-btn" v-show="DeleteVisiable(hoveredTask.originalData)" @click="deleteRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.删除') }}</button>
-          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.审核') }}</button>
-          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.撤审') }}</button>
+          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="checkVisiable(hoveredTask.originalData)" @click="checkRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</button>
+          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="uncheckVisiable(hoveredTask.originalData)" @click="uncheckRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</button>
           <button class="action-btn" v-if="page=='PlanScheduling'" v-show="setUnscheduledVisiable(hoveredTask.originalData)" @click="setUnscheduledRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.取消排程') }}</button>
-          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.启动') }}</button>
+          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="StartupVisiable(hoveredTask.originalData)" @click="startupRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="stopVisiable(hoveredTask.originalData)" @click="toStopRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.挂起') }}</button>
           <button class="action-btn" v-if="page!='PlanScheduling'" v-show="continueVisiable(hoveredTask.originalData)" @click="resumeRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.恢复') }}</button>
-          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.关闭') }}</button>
+          <button class="action-btn" v-if="page!='PlanScheduling'" v-show="CancelVisiable(hoveredTask.originalData)" @click="CancelRow(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</button>
           <!-- <button class="action-btn" v-show="SplitVisiable(hoveredTask.originalData)" @click="handleSplit(hoveredTask.originalData)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.拆分') }}</button> -->
         </div>
         <div class="tooltip-actions" v-show="sidebarMode === 'manual' && hoveredTask.isNewInsert">

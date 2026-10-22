@@ -39,6 +39,7 @@
               v-model:keyword="searchData.InventoryCode"
               :filters="InventoryFilters"
               placeholder="UI.产品"
+              :selectOnly="true"
               @change="onProductChange"
             />
           </div>
@@ -75,6 +76,7 @@
             {{ $t('UI.查询') }}
           </el-button>
           <el-button
+            class="spc-export-btn"
             type="primary"
             plain
             :disabled="!hasReportData"
@@ -100,32 +102,53 @@
         </div>
         <div v-else ref="reportArea" class="report-area">
           <div class="metric-row">
-            <div class="metric-card" v-for="card in metricCards" :key="card.key">
+            <div
+              class="metric-card"
+              v-for="card in metricCards"
+              :key="card.key"
+              :class="['tone-' + (card.tone || 'neutral')]"
+            >
               <div class="metric-label">{{ card.label }}</div>
               <div class="metric-value" :class="card.cls">{{ card.value }}</div>
+              <div v-if="card.hint" class="metric-hint">{{ card.hint }}</div>
             </div>
           </div>
 
           <div class="charts-row">
             <div class="left-col">
-              <div class="panel-title">{{ $t('UI.XbarR控制图') }}</div>
+              <div class="panel-title">
+                <span>{{ $t('UI.XbarR控制图') }}</span>
+                <span class="panel-hint">{{ $t('UI.横轴') }}：{{ $t('UI.样本序号') }}</span>
+                <span class="sigma-legend">
+                  <i class="zone-swatch zone-c"></i>±1σ
+                  <i class="zone-swatch zone-b"></i>±2σ
+                  <i class="zone-swatch zone-a"></i>±3σ
+                </span>
+                <span class="ooc-legend">
+                  <i class="ooc-dot"></i>{{ $t('UI.失控') }}
+                </span>
+              </div>
+              <div class="chart-sub-title">{{ $t('UI.Xbar图') }}</div>
               <div id="spc-xbar-chart" class="chart-box chart-half"></div>
+              <div class="chart-sub-title">{{ $t('UI.R图') }}</div>
               <div id="spc-r-chart" class="chart-box chart-half"></div>
             </div>
             <div class="right-col">
               <div class="panel-title">{{ $t('UI.尺寸分布直方图') }}</div>
               <div id="spc-hist-chart" class="chart-box chart-hist"></div>
               <div class="cap-title">{{ $t('UI.过程能力指数') }}</div>
-              <el-table
-                :data="capabilityRows"
-                border
-                size="small"
-                header-cell-class-name="table-header"
-                class="cap-table"
-              >
-                <el-table-column prop="name" :label="$t('UI.指数')" align="center" />
-                <el-table-column prop="value" :label="$t('UI.数值')" align="center" />
-              </el-table>
+              <div class="cap-grid">
+                <div
+                  v-for="row in capabilityRows"
+                  :key="row.name"
+                  class="cap-card"
+                  :class="'level-' + row.level"
+                >
+                  <div class="cap-name">{{ row.name }}</div>
+                  <div class="cap-value">{{ row.value }}</div>
+                  <div class="cap-level">{{ row.levelText }}</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -189,32 +212,78 @@ export default {
     },
     metricCards() {
       const s = (this.report && this.report.Summary) || {}
-      const rate =
-        s.DefectRate == null || s.DefectRate === undefined
-          ? '—'
-          : (Number(s.DefectRate) * 100).toFixed(2) + '%'
+      const rateNum = s.DefectRate == null || s.DefectRate === undefined ? null : Number(s.DefectRate)
+      const rate = rateNum == null ? '—' : (rateNum * 100).toFixed(2) + '%'
+      const ng = s.UnqualifiedCount != null ? Number(s.UnqualifiedCount) : 0
+      let rateTone = 'neutral'
+      let rateCls = ''
+      if (rateNum != null) {
+        if (rateNum > 0) {
+          rateTone = 'warn'
+          rateCls = 'warn'
+        } else {
+          rateTone = 'ok'
+          rateCls = 'ok'
+        }
+      }
       return [
-        { key: 'total', label: this.$t('UI.样本总数'), value: s.TotalCount != null ? s.TotalCount : '—', cls: '' },
-        { key: 'ok', label: this.$t('UI.合格数'), value: s.QualifiedCount != null ? s.QualifiedCount : '—', cls: 'ok' },
-        { key: 'ng', label: this.$t('UI.不合格数'), value: s.UnqualifiedCount != null ? s.UnqualifiedCount : '—', cls: 'ng' },
-        { key: 'rate', label: this.$t('UI.不良率'), value: rate, cls: '' },
+        {
+          key: 'total',
+          label: this.$t('UI.样本总数'),
+          value: s.TotalCount != null ? s.TotalCount : '—',
+          cls: '',
+          tone: 'neutral',
+          hint: '',
+        },
+        {
+          key: 'ok',
+          label: this.$t('UI.合格数'),
+          value: s.QualifiedCount != null ? s.QualifiedCount : '—',
+          cls: 'ok',
+          tone: 'ok',
+          hint: '',
+        },
+        {
+          key: 'ng',
+          label: this.$t('UI.不合格数'),
+          value: s.UnqualifiedCount != null ? s.UnqualifiedCount : '—',
+          cls: ng > 0 ? 'ng' : '',
+          tone: ng > 0 ? 'ng' : 'neutral',
+          hint: '',
+        },
+        {
+          key: 'rate',
+          label: this.$t('UI.不良率'),
+          value: rate,
+          cls: rateCls,
+          tone: rateTone,
+          hint: '',
+        },
         {
           key: 'spec',
           label: this.$t('UI.规格范围'),
           value: s.SpecificationRange || '—',
-          cls: '',
+          cls: 'spec',
+          tone: 'spec',
+          hint: (this.report && this.report.Meta && this.report.Meta.UnitSymbol) || '',
         },
       ]
     },
     capabilityRows() {
       const c = (this.report && this.report.Capability) || {}
       const fmt = (v) => (v === null || v === undefined || v === '' ? '—' : Number(v).toFixed(2))
-      return [
-        { name: 'Cp', value: fmt(c.Cp) },
-        { name: 'Cpk', value: fmt(c.Cpk) },
-        { name: 'Pp', value: fmt(c.Pp) },
-        { name: 'Ppk', value: fmt(c.Ppk) },
-      ]
+      const levelOf = (v) => {
+        if (v === null || v === undefined || v === '') return { level: 'na', levelText: '—' }
+        const n = Number(v)
+        if (n >= 1.33) return { level: 'good', levelText: this.$t('UI.充足') }
+        if (n >= 1.0) return { level: 'fair', levelText: this.$t('UI.临界') }
+        return { level: 'poor', levelText: this.$t('UI.不足') }
+      }
+      return ['Cp', 'Cpk', 'Pp', 'Ppk'].map((name) => {
+        const raw = c[name]
+        const lv = levelOf(raw)
+        return { name, value: fmt(raw), ...lv }
+      })
     },
   },
   mounted() {
@@ -361,7 +430,7 @@ export default {
         })
     },
     disposeCharts() {
-      ;(this.chartInstances || []).forEach((c) => {
+      ; (this.chartInstances || []).forEach((c) => {
         try {
           c.dispose()
         } catch (e) {
@@ -379,64 +448,268 @@ export default {
       this.chartInstances.push(chart)
       return chart
     },
+    // 控制图统一精度：展示、色带、失控判定、坐标轴共用
+    spcDigits() {
+      return 3
+    },
     formatNum(v, digits = 3) {
       if (v === null || v === undefined || v === '') return null
       return Number(Number(v).toFixed(digits))
     },
-    buildControlOption(title, seriesDto, yName, lineColor) {
+    formatSpc(v) {
+      return this.formatNum(v, this.spcDigits())
+    },
+    /** 与图上 UCL/LCL 同一精度再比较，避免标签显示 0.05、判定却按 0.047x */
+    isOutOfControl(value, ucl, lcl) {
+      const v = this.formatSpc(value)
+      if (v == null) return false
+      const u = ucl != null ? this.formatSpc(ucl) : null
+      const l = lcl != null ? this.formatSpc(lcl) : null
+      if (u != null && v > u) return true
+      if (l != null && v < l) return true
+      return false
+    },
+    /**
+     * 控制限按 ±3σ 时，上下侧分别反推 σ，避免 UCL/LCL 不对称（如 R 图 LCL=0）时
+     * 平均 σ 导致色带越过控制限或与红线留缝。
+     */
+    resolveSigmaSides(seriesDto) {
+      if (!seriesDto) return null
+      const cl = seriesDto.Cl != null ? Number(seriesDto.Cl) : null
+      if (cl == null || Number.isNaN(cl)) return null
+      const ucl = seriesDto.Ucl != null ? Number(seriesDto.Ucl) : null
+      const lcl = seriesDto.Lcl != null ? Number(seriesDto.Lcl) : null
+      let up = ucl != null && !Number.isNaN(ucl) ? (ucl - cl) / 3 : null
+      let down = lcl != null && !Number.isNaN(lcl) ? (cl - lcl) / 3 : null
+      if (up != null && !(up > 0)) up = null
+      if (down != null && !(down > 0)) down = null
+      if (up == null && down != null) up = down
+      if (down == null && up != null) down = up
+      if (up == null || down == null) return null
+      return { cl, ucl, lcl, up, down }
+    },
+    collectCategoryIndexes(...seriesList) {
+      const set = new Set()
+        ; (seriesList || []).forEach((seriesDto) => {
+          ; ((seriesDto && seriesDto.Points) || []).forEach((p) => {
+            if (p && p.Index != null) set.add(p.Index)
+          })
+        })
+      return Array.from(set).sort((a, b) => Number(a) - Number(b))
+    },
+    buildControlOption(title, seriesDto, lineColor, categoryIndexes) {
+      const digits = this.spcDigits()
       const pts = (seriesDto && seriesDto.Points) || []
-      const xs = pts.map((p) => p.Index)
-      const ys = pts.map((p) => this.formatNum(p.Value, 4))
+      const byIndex = new Map()
+      pts.forEach((p) => {
+        if (p && p.Index != null) byIndex.set(p.Index, p)
+      })
+      // 与 X̄ / R 共用同一套样本序号，避免 R 图（移动极差常从第 2 点起）只剩一个刻度
+      const xs =
+        categoryIndexes && categoryIndexes.length ? categoryIndexes.slice() : pts.map((p) => p.Index)
+
+      // 先算控制限（展示用），再按同一数值判失控 / 画色带
+      const sides = this.resolveSigmaSides(seriesDto)
+      const clY = sides ? this.formatSpc(sides.cl) : this.formatSpc(seriesDto && seriesDto.Cl)
+      const uclY =
+        sides && sides.ucl != null
+          ? this.formatSpc(sides.ucl)
+          : this.formatSpc(seriesDto && seriesDto.Ucl)
+      const lclY =
+        sides && sides.lcl != null
+          ? this.formatSpc(sides.lcl)
+          : this.formatSpc(seriesDto && seriesDto.Lcl)
+
+      const pointData = xs.map((idx) => {
+        const p = byIndex.get(idx)
+        if (!p || p.Value === null || p.Value === undefined || p.Value === '') {
+          return { value: null, ooc: false, symbolSize: 0, itemStyle: { opacity: 0 } }
+        }
+        const value = this.formatSpc(p.Value)
+        // 只跟图上这条 UCL/LCL 比，不用原始未四舍五入的后端浮点
+        const ooc = this.isOutOfControl(value, uclY, lclY)
+        return {
+          value,
+          ooc,
+          symbolSize: ooc ? 11 : 6,
+          itemStyle: ooc
+            ? { color: '#f56c6c', borderColor: '#fff', borderWidth: 2, shadowBlur: 4, shadowColor: 'rgba(245,108,108,0.45)' }
+            : { color: lineColor },
+        }
+      })
+
+      const fmtLimitLabel = (name, y) => {
+        if (y == null) return name
+        return `${name} ${Number(y).toFixed(digits)}`
+      }
+      const markLabel = (name, y, pos) => ({
+        formatter: () => fmtLimitLabel(name, y),
+        position: pos || 'end',
+        distance: 4,
+        color: '#606266',
+        fontSize: 11,
+      })
       const markLineData = []
-      if (seriesDto && seriesDto.Ucl != null) {
+      if (uclY != null) {
         markLineData.push({
           name: 'UCL',
-          yAxis: this.formatNum(seriesDto.Ucl, 4),
+          yAxis: uclY,
           lineStyle: { color: '#f56c6c', type: 'solid', width: 1 },
-          label: { formatter: 'UCL {c}', position: 'insideEndTop' },
+          label: markLabel('UCL', uclY, 'end'),
         })
       }
-      if (seriesDto && seriesDto.Cl != null) {
+      if (clY != null) {
         markLineData.push({
           name: 'CL',
-          yAxis: this.formatNum(seriesDto.Cl, 4),
+          yAxis: clY,
           lineStyle: { color: '#67c23a', type: 'dashed', width: 1 },
-          label: { formatter: 'CL {c}', position: 'insideEndTop' },
+          label: markLabel('CL', clY, 'end'),
         })
       }
-      if (seriesDto && seriesDto.Lcl != null) {
+      if (lclY != null) {
         markLineData.push({
           name: 'LCL',
-          yAxis: this.formatNum(seriesDto.Lcl, 4),
+          yAxis: lclY,
           lineStyle: { color: '#f56c6c', type: 'solid', width: 1 },
-          label: { formatter: 'LCL {c}', position: 'insideEndBottom' },
+          label: markLabel('LCL', lclY, 'end'),
         })
       }
+      // 色带：用已取整的 cl/ucl/lcl 三等分，外沿与红线同值
+      const bandRows = []
+      if (clY != null && (uclY != null || lclY != null)) {
+        const spanUp = uclY != null ? uclY - clY : null
+        const spanDn = lclY != null ? clY - lclY : null
+        const u1 = spanUp != null ? this.formatSpc(clY + spanUp / 3) : null
+        const u2 = spanUp != null ? this.formatSpc(clY + (2 * spanUp) / 3) : null
+        const d1 = spanDn != null ? this.formatSpc(clY - spanDn / 3) : null
+        const d2 = spanDn != null ? this.formatSpc(clY - (2 * spanDn) / 3) : null
+        const pushBand = (yLow, yHigh, color) => {
+          if (yLow == null || yHigh == null || !(yLow < yHigh)) return
+          bandRows.push({ yLow, yHigh, color })
+        }
+        const cGreen = 'rgba(103, 194, 58, 0.28)'
+        const cOrange = 'rgba(230, 162, 60, 0.26)'
+        const cRed = 'rgba(245, 108, 108, 0.28)'
+        pushBand(lclY, d2, cRed)
+        pushBand(d2, d1, cOrange)
+        pushBand(d1, u1, cGreen)
+        pushBand(u1, u2, cOrange)
+        pushBand(u2, uclY, cRed)
+      }
+
+      // Y 轴必须包住 UCL/LCL
+      const yValues = pointData.map((d) => d.value).filter((v) => v != null)
+      if (clY != null) yValues.push(clY)
+      if (uclY != null) yValues.push(uclY)
+      if (lclY != null) yValues.push(lclY)
+      let axisMin = yValues.length ? Math.min.apply(null, yValues) : 0
+      let axisMax = yValues.length ? Math.max.apply(null, yValues) : 1
+      const span = axisMax - axisMin
+      const pad = span > 0 ? span * 0.08 : Math.max(Math.abs(axisMax) * 0.02, 0.001)
+      axisMin -= pad
+      axisMax += pad
+      if (lclY != null && lclY >= 0 && axisMin < 0) axisMin = 0
+
+      const oocLabel = this.$t('UI.失控')
+      const inLabel = this.$t('UI.受控')
+      const seriesName = String(title || '')
+        .replace(/X\u0304/g, 'X-bar')
+        .replace(/X̄/g, 'X-bar')
+
+      // 色带用 markArea + 明确 x/y；勿用 custom 双维数据（会污染 Y 轴，导致线标 0.046 却画到 0.05 上方）
+      const xFirst = xs.length ? xs[0] : 0
+      const xLast = xs.length ? xs[xs.length - 1] : 0
+      const markAreaData = bandRows.map((b) => [
+        {
+          name: '',
+          xAxis: xFirst,
+          yAxis: b.yLow,
+          itemStyle: { color: b.color },
+          label: { show: false },
+        },
+        {
+          xAxis: xLast,
+          yAxis: b.yHigh,
+        },
+      ])
+
       return {
-        title: { text: title, left: 8, top: 4, textStyle: { fontSize: 13, fontWeight: 600 } },
-        tooltip: { trigger: 'axis' },
-        grid: { left: 50, right: 40, top: 36, bottom: 28 },
+        tooltip: {
+          trigger: 'axis',
+          formatter: (params) => {
+            const list = (Array.isArray(params) ? params : [params]).filter(
+              (p) => p && p.seriesName !== '_spc_bands'
+            )
+            const p = list[0]
+            if (!p) return ''
+            const d = p.data || {}
+            if (d.value == null) {
+              return `${this.$t('UI.样本序号')} ${p.name}<br/>${title}: —`
+            }
+            const status = d.ooc ? oocLabel : inLabel
+            const limitHint =
+              uclY != null || lclY != null
+                ? `<br/>UCL ${uclY != null ? Number(uclY).toFixed(digits) : '—'} / LCL ${
+                    lclY != null ? Number(lclY).toFixed(digits) : '—'
+                  }`
+                : ''
+            return `${this.$t('UI.样本序号')} ${p.name}<br/>${title}: <b>${Number(d.value).toFixed(
+              digits
+            )}</b>${limitHint}<br/>${status}`
+          },
+        },
+        grid: { left: 8, right: 88, top: 12, bottom: 8, containLabel: true },
         xAxis: {
           type: 'category',
           data: xs,
-          name: this.$t('UI.样本序号'),
-          nameLocation: 'middle',
-          nameGap: 22,
           boundaryGap: false,
+          axisLabel: { hideOverlap: true, margin: 8 },
+          axisTick: { alignWithLabel: true },
         },
-        yAxis: { type: 'value', name: yName, scale: true, splitLine: { show: true } },
+        yAxis: {
+          type: 'value',
+          min: axisMin,
+          max: axisMax,
+          scale: false,
+          splitLine: { show: true },
+          axisLabel: {
+            formatter: (val) => Number(val).toFixed(digits),
+          },
+        },
         series: [
           {
-            name: title,
+            // 无空点的参考线，专门承载色带，避免 R 图首点 null 裁切 markArea
+            name: '_spc_bands',
             type: 'line',
-            data: ys,
+            silent: true,
+            tooltip: { show: false },
+            showSymbol: false,
+            legendHoverLink: false,
+            data: xs.map(() => (clY != null ? clY : axisMin)),
+            lineStyle: { opacity: 0, width: 0 },
+            z: 0,
+            markArea: markAreaData.length
+              ? {
+                  silent: true,
+                  z: 0,
+                  data: markAreaData,
+                }
+              : undefined,
+          },
+          {
+            name: seriesName,
+            type: 'line',
+            data: pointData,
+            connectNulls: false,
             showSymbol: true,
-            symbolSize: 6,
+            symbol: 'circle',
+            z: 3,
             lineStyle: { color: lineColor, width: 2 },
-            itemStyle: { color: lineColor },
             markLine: {
               silent: true,
               symbol: 'none',
+              z: 2,
+              precision: digits,
               data: markLineData,
             },
           },
@@ -447,20 +720,22 @@ export default {
       this.disposeCharts()
       if (!this.hasReportData) return
       const unit = (this.report.Meta && this.report.Meta.UnitSymbol) || 'mm'
+      const categoryIndexes = this.collectCategoryIndexes(this.report.XBarChart, this.report.RChart)
       const xChart = this.initChart('spc-xbar-chart')
       const rChart = this.initChart('spc-r-chart')
       const hChart = this.initChart('spc-hist-chart')
       if (xChart) {
         xChart.setOption(
-          this.buildControlOption(this.$t('UI.Xbar图'), this.report.XBarChart, unit, '#409eff')
+          this.buildControlOption(this.$t('UI.Xbar图'), this.report.XBarChart, '#409eff', categoryIndexes)
         )
       }
       if (rChart) {
         rChart.setOption(
-          this.buildControlOption(this.$t('UI.R图'), this.report.RChart, unit, '#67c23a')
+          this.buildControlOption(this.$t('UI.R图'), this.report.RChart, '#67c23a', categoryIndexes)
         )
       }
       if (hChart) this.renderHistogram(hChart, unit)
+      this.$nextTick(() => this.onResize())
     },
     renderHistogram(chart, unit) {
       const hist = this.report.Histogram || {}
@@ -479,11 +754,23 @@ export default {
         tooltip: { trigger: 'axis' },
         legend: {
           data: [this.$t('UI.频数'), this.$t('UI.正态分布')],
-          top: 0,
+          top: 4,
+          right: 8,
         },
-        grid: { left: 50, right: 30, top: 36, bottom: 36 },
-        xAxis: { type: 'value', name: unit, scale: true },
-        yAxis: { type: 'value', name: this.$t('UI.频数') },
+        grid: { left: 12, right: 48, top: 40, bottom: 12, containLabel: true },
+        xAxis: {
+          type: 'value',
+          name: unit,
+          nameLocation: 'end',
+          nameGap: 8,
+          scale: true,
+          nameTextStyle: { padding: [0, 0, 0, 4] },
+        },
+        yAxis: {
+          type: 'value',
+          name: this.$t('UI.频数'),
+          nameTextStyle: { padding: [0, 0, 0, 4] },
+        },
         series: [
           {
             name: this.$t('UI.频数'),
@@ -495,7 +782,7 @@ export default {
               silent: true,
               symbol: 'none',
               lineStyle: { color: '#f56c6c', type: 'dashed' },
-              label: { formatter: '{b}' },
+              label: { formatter: '{b}', position: 'insideEndTop' },
               data: markLine,
             },
           },
@@ -511,7 +798,13 @@ export default {
       })
     },
     onResize() {
-      ;(this.chartInstances || []).forEach((c) => c.resize())
+      ; (this.chartInstances || []).forEach((c) => {
+        try {
+          c.resize()
+        } catch (e) {
+          /* ignore */
+        }
+      })
     },
     exportPng() {
       if (!this.hasReportData || !this.$refs.reportArea) {
@@ -520,24 +813,27 @@ export default {
       }
       this.exporting = true
       this.$nextTick(() => {
-        html2canvas(this.$refs.reportArea, {
-          backgroundColor: '#ffffff',
-          scale: 2,
-          useCORS: true,
-        })
-          .then((canvas) => {
-            const link = document.createElement('a')
-            const name = (this.report.Meta && this.report.Meta.InspItemName) || 'SPC'
-            link.download = `SPC_${name}_${this.$moment().format('YYYYMMDD_HHmmss')}.png`
-            link.href = canvas.toDataURL('image/png')
-            link.click()
+        this.onResize()
+        window.setTimeout(() => {
+          html2canvas(this.$refs.reportArea, {
+            backgroundColor: '#ffffff',
+            scale: 2,
+            useCORS: true,
           })
-          .catch(() => {
-            this.$message.error(this.$t('UI.导出失败'))
-          })
-          .finally(() => {
-            this.exporting = false
-          })
+            .then((canvas) => {
+              const link = document.createElement('a')
+              const name = (this.report.Meta && this.report.Meta.InspItemName) || 'SPC'
+              link.download = `SPC_${name}_${this.$moment().format('YYYYMMDD_HHmmss')}.png`
+              link.href = canvas.toDataURL('image/png')
+              link.click()
+            })
+            .catch(() => {
+              this.$message.error(this.$t('UI.导出失败'))
+            })
+            .finally(() => {
+              this.exporting = false
+            })
+        }, 80)
       })
     },
   },
@@ -549,91 +845,321 @@ export default {
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: #fff;
+  box-sizing: border-box;
+}
+.spc-report-page :deep(.search-toolbar-actions) {
+  gap: 8px;
+  margin-left: 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.spc-report-page :deep(.search-toolbar-actions .el-button),
+.spc-report-page :deep(.search-toolbar-actions .search-toolbar-query-btn) {
+  margin-left: 0 !important;
+  height: 28px;
+}
+.spc-report-page :deep(.search-toolbar-actions .el-select),
+.spc-report-page :deep(.search-toolbar-actions .el-date-editor) {
+  height: 28px;
+}
+.spc-report-page :deep(.search-toolbar-actions .el-select .el-input__wrapper),
+.spc-report-page :deep(.search-toolbar-actions .el-date-editor .el-input__wrapper) {
+  min-height: 28px;
+  height: 28px;
 }
 .spc-inventory-select {
   width: 220px;
+  float: none;
+  margin-right: 0;
+}
+.spc-inventory-select :deep(.search-out) {
+  height: 28px;
 }
 .page-body {
   flex: 1;
   min-height: 0;
-  overflow: auto;
-  padding: 8px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 8px 0 12px;
 }
 .state-panel {
-  min-height: 320px;
+  flex: 1;
+  min-height: 240px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .report-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   background: #fff;
 }
+.spc-export-btn {
+  margin-left: 4px !important;
+}
 .metric-row {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 10px;
   margin-bottom: 12px;
 }
 .metric-card {
+  position: relative;
   border: 1px solid #ebeef5;
   border-radius: 6px;
-  padding: 12px 14px;
-  background: #fafafa;
+  padding: 10px 14px 10px 16px;
+  background: #fff;
+  min-width: 0;
+  overflow: hidden;
+}
+.metric-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #dcdfe6;
+}
+.metric-card.tone-ok::before {
+  background: #67c23a;
+}
+.metric-card.tone-ng::before,
+.metric-card.tone-warn::before {
+  background: #f56c6c;
+}
+.metric-card.tone-spec::before {
+  background: #409eff;
+}
+.metric-card.tone-ok {
+  background: #f0f9eb;
+  border-color: #e1f3d8;
+}
+.metric-card.tone-ng,
+.metric-card.tone-warn {
+  background: #fef0f0;
+  border-color: #fde2e2;
+}
+.metric-card.tone-spec {
+  background: #ecf5ff;
+  border-color: #d9ecff;
 }
 .metric-label {
-  font-size: 13px;
+  font-size: 12px;
   color: #909399;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  letter-spacing: 0.02em;
 }
 .metric-value {
   font-size: 22px;
   font-weight: 600;
   color: #303133;
+  line-height: 1.25;
+  word-break: break-all;
 }
 .metric-value.ok {
   color: #67c23a;
 }
-.metric-value.ng {
+.metric-value.ng,
+.metric-value.warn {
   color: #f56c6c;
 }
+.metric-value.spec {
+  font-size: 18px;
+  color: #409eff;
+}
+.metric-hint {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #909399;
+}
 .charts-row {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 12px;
-  min-height: 520px;
 }
 .left-col,
 .right-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border: 1px solid #ebeef5;
   border-radius: 6px;
-  padding: 8px 10px 12px;
+  padding: 8px 10px 10px;
   background: #fff;
+  box-sizing: border-box;
 }
 .panel-title,
 .cap-title {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   font-size: 14px;
   font-weight: 600;
   color: #303133;
-  margin: 4px 0 6px;
+  margin: 2px 0 6px;
+}
+.panel-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: #909399;
+}
+.chart-sub-title {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1.6;
+  padding: 6px 0 4px 2px;
+  overflow: visible;
+}
+.sigma-legend {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #606266;
+}
+.zone-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: -2px;
+}
+.zone-swatch.zone-c {
+  background: rgba(103, 194, 58, 0.45);
+}
+.zone-swatch.zone-b {
+  background: rgba(230, 162, 60, 0.5);
+}
+.zone-swatch.zone-a {
+  background: rgba(245, 108, 108, 0.35);
+}
+.ooc-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  color: #f56c6c;
+}
+.ooc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f56c6c;
+  box-shadow: 0 0 0 2px rgba(245, 108, 108, 0.25);
 }
 .chart-box {
   width: 100%;
+  min-height: 0;
 }
 .chart-half {
-  height: 240px;
+  flex: 1;
+  min-height: 160px;
 }
 .chart-hist {
-  height: 280px;
+  flex: 1.2;
+  min-height: 160px;
 }
-.cap-table {
+.cap-grid {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
   margin-top: 4px;
 }
+.cap-card {
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  padding: 8px 6px;
+  text-align: center;
+  background: #fafafa;
+  min-width: 0;
+}
+.cap-card.level-good {
+  background: #f0f9eb;
+  border-color: #e1f3d8;
+}
+.cap-card.level-fair {
+  background: #fdf6ec;
+  border-color: #faecd8;
+}
+.cap-card.level-poor {
+  background: #fef0f0;
+  border-color: #fde2e2;
+}
+.cap-name {
+  font-size: 12px;
+  color: #909399;
+}
+.cap-value {
+  margin: 4px 0 2px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+  line-height: 1.2;
+}
+.cap-card.level-good .cap-value {
+  color: #67c23a;
+}
+.cap-card.level-fair .cap-value {
+  color: #e6a23c;
+}
+.cap-card.level-poor .cap-value {
+  color: #f56c6c;
+}
+.cap-level {
+  font-size: 11px;
+  color: #909399;
+}
+.cap-card.level-good .cap-level {
+  color: #67c23a;
+}
+.cap-card.level-fair .cap-level {
+  color: #e6a23c;
+}
+.cap-card.level-poor .cap-level {
+  color: #f56c6c;
+}
 @media (max-width: 1200px) {
+  .page-body {
+    overflow: auto;
+  }
+  .report-area {
+    flex: none;
+    min-height: auto;
+  }
   .metric-row {
     grid-template-columns: repeat(2, 1fr);
   }
   .charts-row {
     grid-template-columns: 1fr;
+    flex: none;
+    min-height: auto;
+  }
+  .chart-half {
+    height: 240px;
+    flex: none;
+  }
+  .chart-hist {
+    height: 260px;
+    flex: none;
+  }
+  .cap-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 </style>

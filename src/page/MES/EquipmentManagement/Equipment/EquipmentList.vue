@@ -153,10 +153,10 @@
                 <el-button circle class="itemBtn" icon="el-icon-edit" @click="handleEdit(item)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>
               </el-tooltip>
               <!-- <el-tooltip content="启用" placement="bottom">
-                <el-button circle v-show=" !item.IsEnable" class="itemBtn" icon="el-icon-circle-check" @click="handleEnable(index, item)" :disabled="DisabledBtn(suffix+'Audit')"></el-button>
+                <el-button circle v-show=" !item.IsEnable" class="itemBtn" icon="el-icon-circle-check" @click="handleEnable(index, item)" :disabled="DisabledBtn(suffix+'Enable')"></el-button>
               </el-tooltip>
               <el-tooltip content="禁用" placement="bottom">
-                <el-button circle class="itemBtn" v-show=" item.IsEnable" icon="el-icon-circle-close" @click="handleUnEnable(index, item)" :disabled="DisabledBtn(suffix+'Audit')"></el-button>
+                <el-button circle class="itemBtn" v-show=" item.IsEnable" icon="el-icon-circle-close" @click="handleUnEnable(index, item)" :disabled="DisabledBtn(suffix+'UnEnable')"></el-button>
               </el-tooltip> -->
             </div>
           </div>

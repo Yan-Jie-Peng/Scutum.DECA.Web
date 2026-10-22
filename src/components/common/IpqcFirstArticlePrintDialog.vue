@@ -149,7 +149,7 @@
                 <td v-for="col in printModel.dimColumns" :key="'dr-' + col">{{ (printModel.dimResults && printModel.dimResults[col]) || '' }}</td>
               </tr>
               <tr class="judge-tr">
-                <td colspan="14" class="judge-cell ta-l">
+                <td colspan="14" class="judge-cell">
                   最终判定：
                   <span class="chk">{{ printModel.judgePass ? '☑' : '□' }} 可生产</span>
                   <span class="chk">{{ printModel.judgeStop ? '☑' : '□' }} 停止生产</span>
@@ -169,17 +169,22 @@
           <div class="sheet-doc-line">单据编号:{{ printModel.docNo }}　版次:{{ printModel.version }}</div>
         </div>
 
-        <!-- 射出/冲压 D版 -->
-        <div v-else-if="printModel.layout === 'injection-stamp-d'" class="fa-sheet is-preview is-injection-stamp">
-          <div class="sheet-company">{{ printModel.companyName }}</div>
+        <!-- 射出/冲压 D版（模穴超页行数时多页） -->
+        <template v-else-if="printModel.layout === 'injection-stamp-d'">
+          <div
+            v-for="(sheet, sIdx) in stampPreviewSheets"
+            :key="'isd-' + sIdx"
+            class="fa-sheet is-preview is-injection-stamp"
+          >
+          <div class="sheet-company">{{ sheet.companyName }}</div>
           <div class="is-head-free">
-            <div class="sheet-title head-left">□射出　□冲压　{{ printModel.reportTitle }}</div>
+            <div class="sheet-title head-left">□射出　□冲压　{{ sheet.reportTitle }}</div>
             <div class="head-right">
               <div class="head-meta-grid">
                 <div class="head-cell">组模员：</div>
-                <div class="head-cell">{{ printModel.moldSetter }}</div>
+                <div class="head-cell">{{ sheet.moldSetter }}</div>
                 <div class="head-cell">订单量：</div>
-                <div class="head-cell">{{ printModel.orderQtyLabel }}</div>
+                <div class="head-cell">{{ sheet.orderQtyLabel }}</div>
                 <div class="head-cell">周期：</div>
               </div>
               <div class="head-shift">
@@ -200,22 +205,22 @@
             <tbody>
               <tr class="meta-tr">
                 <td
-                  v-for="(lbl, mi) in printModel.headerLabels"
+                  v-for="(lbl, mi) in sheet.headerLabels"
                   :key="'hl-' + mi"
                   class="meta-lbl"
-                  :colspan="printModel.headerSpans[mi]"
+                  :colspan="sheet.headerSpans[mi]"
                 >{{ lbl }}</td>
               </tr>
               <tr class="meta-tr">
                 <td
-                  v-for="(val, mi) in printModel.headerValues"
+                  v-for="(val, mi) in sheet.headerValues"
                   :key="'hv-' + mi"
                   class="meta-val"
-                  :colspan="printModel.headerSpans[mi]"
+                  :colspan="sheet.headerSpans[mi]"
                 >{{ val }}</td>
               </tr>
 
-              <template v-for="(block, bi) in printModel.dimBlocks" :key="'db-' + bi">
+              <template v-for="(block, bi) in sheet.dimBlocks" :key="'db-' + bi">
                 <tr v-if="bi === 0" class="dim-title-tr">
                   <td colspan="14" class="dim-title-cell">尺　寸　检　验</td>
                 </tr>
@@ -245,7 +250,7 @@
                   class="dim-row"
                 >
                   <td v-if="ri === 0" class="station-v" :rowspan="block.sampleRows.length">实测值</td>
-                  <td>{{ ri + 1 }}</td>
+                  <td>{{ (sheet.sampleIndexOffset || 0) + ri + 1 }}</td>
                   <td v-for="col in block.columns" :key="'idv-' + bi + '-' + ri + '-' + col">{{ row.cells[col] || '' }}</td>
                 </tr>
                 <tr class="dim-row">
@@ -254,9 +259,9 @@
                 </tr>
               </template>
 
-              <tr v-for="(note, ni) in printModel.appearanceNotes" :key="'an-' + ni">
-                <td colspan="14" class="ta-l note-cell">{{ note }}</td>
-              </tr>
+                <tr v-for="(note, ni) in sheet.appearanceNotes" :key="'an-' + ni">
+                  <td colspan="14" class="note-cell">{{ note }}</td>
+                </tr>
               <tr class="slot-head">
                 <td colspan="2" class="slash-cell">
                   <svg class="slash-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -266,7 +271,7 @@
                   <span class="slash-bottom">项目</span>
                 </td>
                 <td
-                  v-for="(slot, si) in printModel.timeSlots"
+                  v-for="(slot, si) in sheet.timeSlots"
                   :key="'sh-' + si"
                   colspan="2"
                   class="slot-stack"
@@ -276,61 +281,67 @@
                 </td>
               </tr>
               <tr
-                v-for="(item, ai) in printModel.appearanceItems"
+                v-for="(item, ai) in sheet.appearanceItems"
                 :key="'ai-' + ai"
                 class="check-row"
               >
-                <td colspan="2" class="ta-l">{{ item.itemName }}</td>
+                <td colspan="2">{{ item.itemName }}</td>
                 <td
                   v-for="(sv, si) in item.slotValues"
                   :key="'as-' + ai + '-' + si"
                   colspan="2"
                 >{{ sv }}</td>
               </tr>
-              <tr v-if="!(printModel.appearanceItems && printModel.appearanceItems.length)">
+              <tr v-if="!(sheet.appearanceItems && sheet.appearanceItems.length)">
                 <td colspan="14"></td>
               </tr>
               <tr class="dim-row">
                 <td colspan="2">判　定</td>
                 <td
-                  v-for="(slot, si) in printModel.timeSlots"
+                  v-for="(slot, si) in sheet.timeSlots"
                   :key="'pj-' + si"
                   colspan="2"
-                >{{ (printModel.appearanceSlotJudges && printModel.appearanceSlotJudges[si]) || '' }}</td>
+                >{{ (sheet.appearanceSlotJudges && sheet.appearanceSlotJudges[si]) || '' }}</td>
               </tr>
-              <tr class="judge-tr">
-                <td colspan="2" class="meta-lbl">最终判定</td>
-                <td colspan="12" class="judge-cell ta-l">
-                  <span class="chk">{{ printModel.judgePass ? '☑' : '□' }} 合格</span>
-                  <span class="chk">{{ printModel.judgeFail ? '☑' : '□' }} 不合格</span>
-                  <span class="chk">{{ printModel.judgeReject ? '☑' : '□' }} 批退</span>
-                  <span class="chk">{{ printModel.judgeRework ? '☑' : '□' }} 重工</span>
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" class="meta-lbl">批示</td>
-                <td colspan="6" class="ta-l">{{ printModel.instruction }}</td>
-                <td colspan="2" class="meta-lbl">备注</td>
-                <td colspan="4" class="ta-l">{{ printModel.remark }}</td>
-              </tr>
-              <tr>
-                <td colspan="2" class="meta-lbl">主管：</td>
-                <td colspan="6" class="ta-l">{{ printModel.supervisorName }}</td>
-                <td colspan="2" class="meta-lbl">检验员：</td>
-                <td colspan="4" class="ta-l">{{ printModel.qaName }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="sheet-legend">
-            <span v-for="(lg, li) in printModel.legend" :key="'ilg-' + li">{{ lg }}　　</span>
+                <tr class="judge-tr">
+                  <td colspan="2" class="meta-lbl">最终判定</td>
+                  <td colspan="12" class="judge-cell">
+                    <span class="chk">{{ sheet.judgePass ? '☑' : '□' }} 合格</span>
+                    <span class="chk">{{ sheet.judgeFail ? '☑' : '□' }} 不合格</span>
+                    <span class="chk">{{ sheet.judgeReject ? '☑' : '□' }} 批退</span>
+                    <span class="chk">{{ sheet.judgeRework ? '☑' : '□' }} 重工</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="meta-lbl">批示</td>
+                  <td colspan="6" class="ta-l">{{ sheet.instruction }}</td>
+                  <td colspan="2" class="meta-lbl">备注</td>
+                  <td colspan="4" class="ta-l">{{ sheet.remark }}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="meta-lbl">主管：</td>
+                  <td colspan="6" class="ta-l">{{ sheet.supervisorName }}</td>
+                  <td colspan="2" class="meta-lbl">检验员：</td>
+                  <td colspan="4" class="ta-l">{{ sheet.qaName }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="sheet-legend">
+              <span v-for="(lg, li) in sheet.legend" :key="'ilg-' + li">{{ lg }}　　</span>
+            </div>
+            <div class="sheet-doc-line">单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}</div>
           </div>
-          <div class="sheet-doc-line">单据编号:{{ printModel.docNo }}　版次:{{ printModel.version }}</div>
-        </div>
+        </template>
 
-        <!-- 射出/冲压 C版 -->
-        <div v-else-if="printModel.layout === 'injection-stamp-c'" class="fa-sheet is-preview is-injection-stamp is-injection-stamp-c">
-          <div class="sheet-company">{{ printModel.companyName }}</div>
-          <div class="sheet-title">□射出　□冲压　{{ printModel.reportTitle }}</div>
+        <!-- 射出/冲压 C版（模穴超页行数时多页） -->
+        <template v-else-if="printModel.layout === 'injection-stamp-c'">
+          <div
+            v-for="(sheet, sIdx) in stampPreviewSheets"
+            :key="'isc-' + sIdx"
+            class="fa-sheet is-preview is-injection-stamp is-injection-stamp-c"
+          >
+          <div class="sheet-company">{{ sheet.companyName }}</div>
+          <div class="sheet-title">□射出　□冲压　{{ sheet.reportTitle }}</div>
           <table class="sheet-table">
             <colgroup>
               <col class="col-l1" />
@@ -340,19 +351,19 @@
             <tbody>
               <tr class="meta-tr">
                 <td
-                  v-for="(lbl, mi) in printModel.headerLabels"
+                  v-for="(lbl, mi) in sheet.headerLabels"
                   :key="'rhl-' + mi"
                   class="meta-lbl"
-                  :colspan="printModel.headerSpans[mi]"
+                  :colspan="sheet.headerSpans[mi]"
                 >{{ lbl }}</td>
                 <td class="insp-type-cell" colspan="2">□首检</td>
               </tr>
               <tr class="meta-tr">
                 <td
-                  v-for="(val, mi) in printModel.headerValues"
+                  v-for="(val, mi) in sheet.headerValues"
                   :key="'rhv-' + mi"
                   class="meta-val"
-                  :colspan="printModel.headerSpans[mi]"
+                  :colspan="sheet.headerSpans[mi]"
                   :rowspan="2"
                 >{{ val }}</td>
                 <td class="insp-type-cell" colspan="2">□巡檢</td>
@@ -361,14 +372,14 @@
                 <td class="insp-type-cell" colspan="2">□末檢</td>
               </tr>
 
-              <template v-for="(block, bi) in printModel.dimBlocks" :key="'rdb-' + bi">
+              <template v-for="(block, bi) in sheet.dimBlocks" :key="'rdb-' + bi">
                 <tr v-if="bi === 0" class="dim-title-tr">
                   <td colspan="14" class="dim-title-cell">尺　寸　检　验</td>
                 </tr>
                 <tr class="dim-head">
                   <td colspan="2">项　目</td>
                   <td v-for="col in block.columns" :key="'rdh-' + bi + '-' + col">{{ col }}</td>
-                  <td v-if="bi === 0" rowspan="4">{{ printModel.sideLabel }}</td>
+                  <td v-if="bi === 0" rowspan="4">{{ sheet.sideLabel }}</td>
                   <td v-else></td>
                 </tr>
                 <tr class="dim-row">
@@ -396,20 +407,20 @@
                   class="dim-row"
                 >
                   <td v-if="ri === 0" class="station-v" :rowspan="block.sampleRows.length">实测值</td>
-                  <td>{{ ri + 1 }}</td>
+                  <td>{{ (sheet.sampleIndexOffset || 0) + ri + 1 }}</td>
                   <td v-for="col in block.columns" :key="'rdv-' + bi + '-' + ri + '-' + col">{{ row.cells[col] || '' }}</td>
-                  <td>{{ bi === 0 ? ((printModel.sideSamples && printModel.sideSamples[ri]) || '') : '' }}</td>
+                  <td>{{ bi === 0 ? ((sheet.sideSamples && sheet.sideSamples[ri]) || '') : '' }}</td>
                 </tr>
                 <tr class="dim-row">
                   <td colspan="2">判　定</td>
                   <td v-for="col in block.columns" :key="'rdr-' + bi + '-' + col">{{ (block.results && block.results[col]) || '' }}</td>
-                  <td>{{ bi === 0 ? printModel.sideResult : '' }}</td>
+                  <td>{{ bi === 0 ? sheet.sideResult : '' }}</td>
                 </tr>
               </template>
 
-              <tr v-for="(note, ni) in printModel.appearanceNotes" :key="'ran-' + ni">
-                <td colspan="14" class="ta-l note-cell">{{ note }}</td>
-              </tr>
+                <tr v-for="(note, ni) in sheet.appearanceNotes" :key="'ran-' + ni">
+                  <td colspan="14" class="note-cell">{{ note }}</td>
+                </tr>
               <tr class="slot-head">
                 <td colspan="2" class="slash-cell">
                   <svg class="slash-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
@@ -419,62 +430,63 @@
                   <span class="slash-bottom">项目</span>
                 </td>
                 <td
-                  v-for="(slot, si) in printModel.timeSlots"
+                  v-for="(slot, si) in sheet.timeSlots"
                   :key="'rsh-' + si"
                   colspan="2"
                 >{{ slot.label }}</td>
               </tr>
               <tr
-                v-for="(item, ai) in printModel.appearanceItems"
+                v-for="(item, ai) in sheet.appearanceItems"
                 :key="'rai-' + ai"
                 class="check-row"
               >
-                <td colspan="2" class="ta-l">{{ item.itemName }}</td>
+                <td colspan="2">{{ item.itemName }}</td>
                 <td
                   v-for="(sv, si) in item.slotValues"
                   :key="'ras-' + ai + '-' + si"
                   colspan="2"
                 >{{ sv }}</td>
               </tr>
-              <tr v-if="!(printModel.appearanceItems && printModel.appearanceItems.length)">
+              <tr v-if="!(sheet.appearanceItems && sheet.appearanceItems.length)">
                 <td colspan="14"></td>
               </tr>
               <tr class="dim-row">
                 <td colspan="2">判　定</td>
                 <td
-                  v-for="(slot, si) in printModel.timeSlots"
+                  v-for="(slot, si) in sheet.timeSlots"
                   :key="'rpj-' + si"
                   colspan="2"
-                >{{ (printModel.appearanceSlotJudges && printModel.appearanceSlotJudges[si]) || '' }}</td>
+                >{{ (sheet.appearanceSlotJudges && sheet.appearanceSlotJudges[si]) || '' }}</td>
               </tr>
-              <tr class="judge-tr">
-                <td colspan="2" class="meta-lbl">最终判定</td>
-                <td colspan="12" class="judge-cell ta-l">
-                  <span class="chk">{{ printModel.judgePass ? '☑' : '□' }} 合格</span>
-                  <span class="chk">{{ printModel.judgeFail ? '☑' : '□' }} 不合格</span>
-                  <span class="chk">{{ printModel.judgeReject ? '☑' : '□' }} 批退</span>
-                  <span class="chk">{{ printModel.judgeRework ? '☑' : '□' }} 重工</span>
-                </td>
-              </tr>
-              <tr>
-                <td colspan="2" class="meta-lbl">批示</td>
-                <td colspan="6" class="ta-l">{{ printModel.instruction }}</td>
-                <td colspan="2" class="meta-lbl">备注</td>
-                <td colspan="4" class="ta-l">{{ printModel.remark }}</td>
-              </tr>
-              <tr>
-                <td colspan="2" class="meta-lbl">主管：</td>
-                <td colspan="6" class="ta-l">{{ printModel.supervisorName }}</td>
-                <td colspan="2" class="meta-lbl">检验员：</td>
-                <td colspan="4" class="ta-l">{{ printModel.qaName }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="sheet-legend">
-            <span v-for="(lg, li) in printModel.legend" :key="'rlg-' + li">{{ lg }}　　</span>
+                <tr class="judge-tr">
+                  <td colspan="2" class="meta-lbl">最终判定</td>
+                  <td colspan="12" class="judge-cell">
+                    <span class="chk">{{ sheet.judgePass ? '☑' : '□' }} 合格</span>
+                    <span class="chk">{{ sheet.judgeFail ? '☑' : '□' }} 不合格</span>
+                    <span class="chk">{{ sheet.judgeReject ? '☑' : '□' }} 批退</span>
+                    <span class="chk">{{ sheet.judgeRework ? '☑' : '□' }} 重工</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="meta-lbl">批示</td>
+                  <td colspan="6" class="ta-l">{{ sheet.instruction }}</td>
+                  <td colspan="2" class="meta-lbl">备注</td>
+                  <td colspan="4" class="ta-l">{{ sheet.remark }}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="meta-lbl">主管：</td>
+                  <td colspan="6" class="ta-l">{{ sheet.supervisorName }}</td>
+                  <td colspan="2" class="meta-lbl">检验员：</td>
+                  <td colspan="4" class="ta-l">{{ sheet.qaName }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="sheet-legend">
+              <span v-for="(lg, li) in sheet.legend" :key="'rlg-' + li">{{ lg }}　　</span>
+            </div>
+            <div class="sheet-doc-line">单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}</div>
           </div>
-          <div class="sheet-doc-line">单据编号:{{ printModel.docNo }}　版次:{{ printModel.version }}</div>
-        </div>
+        </template>
       </div>
       <div v-else-if="!loading" class="print-preview-empty">{{ $t('UI.暂无数据') }}</div>
     </div>
@@ -545,7 +557,8 @@ body { margin: 0; padding: 0; background: #fff; }
 .col-l1 { width: calc(100% / 26); }
 .col-l2 { width: calc(100% / 26); }
 .col-dim { width: calc(100% / 13); }
-.ta-l { text-align: left; }
+/* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
+.sheet-table td.ta-l { text-align: left; }
 .meta-lbl { white-space: nowrap; text-align: center; }
 .meta-val { text-align: left; }
 .station-v {
@@ -566,6 +579,7 @@ body { margin: 0; padding: 0; background: #fff; }
 }
 .dim-title-cell { text-align: center; font-weight: bold; letter-spacing: 6px; }
 .judge-cell .chk { margin-right: 18px; }
+.fa-sheet + .fa-sheet { page-break-before: always; }
 .sheet-legend { margin-top: 6px; font-size: 12px; }
 .sheet-sign-line {
   display: flex; justify-content: space-between; margin-top: 8px; padding: 0 8px;
@@ -621,6 +635,7 @@ body { margin: 0; padding: 0; background: #fff; }
   @page { size: A4 portrait; margin: 8mm 7mm; }
   body { margin: 0; padding: 0; }
   .fa-sheet { padding: 0; width: auto; max-width: 100%; }
+  .fa-sheet + .fa-sheet { page-break-before: always; }
   .slash-cell .slash-line { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 `
@@ -651,6 +666,15 @@ export default {
     },
     canPrint() {
       return !!(this.printModel && !this.loading && !this.printing)
+    },
+    /** 射出/冲压：模穴超每页行数时按页预览 */
+    stampPreviewSheets() {
+      const m = this.printModel
+      if (!m) return []
+      if (m.layout === 'injection-stamp-c' || m.layout === 'injection-stamp-d') {
+        return (m.stampPages && m.stampPages.length) ? m.stampPages : [m]
+      }
+      return [m]
     },
   },
   methods: {
@@ -801,7 +825,7 @@ export default {
       return `${rate.toFixed(2).replace(/\.?0+$/, '')}%`
     },
     colResultText(list, options) {
-      // 无实测值且非明确不合格的明细不计入；全无有效样本则空（非必检填 NA）
+      // 无实测值且非明确不合格的明细不计入；全无有效样本则空（非必检填 N/A）
       const failAsNg = !!(options && options.failAsNg)
       const samples = (list || []).filter((d) => {
         if (!d) return false
@@ -820,7 +844,7 @@ export default {
     isParamConfirmItem(name) {
       return String(name || '').trim() === '参数确认'
     },
-    /** 射出/冲压外观格：参数确认 → OK/NG；其它 → 不合格条数（0/1/2/3…）；非必检无结果 → NA */
+    /** 射出/冲压外观格：参数确认 → OK/NG；其它 → 不合格条数（0/1/2/3…）；非必检无结果 → N/A */
     formatStampAppearanceCell(item) {
       if (!item) return ''
       if (this.isParamConfirmItem(item.itemName)) {
@@ -1140,7 +1164,7 @@ export default {
           const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
             ? this.formatByPrecision(d.InspItemValue, d.ValuePrecision)
             : ''
-          // 非必检：该行无值时填 NA/N/A（有明细用明细；无该行仍用列首条判断是否非必检）
+          // 非必检：该行无值时填 N/A（有明细用明细；无该行仍用列首条判断是否非必检）
           cells[col] = fillOptionalNa(raw, d || list[0], emptyText)
         })
         sampleRows.push({ cells })
@@ -1224,7 +1248,7 @@ export default {
       const s = String(val).trim()
       return s === '' ? '/' : val
     },
-    /** 非必检空值文案：模板 optionalEmptyText，默认 NA */
+    /** 非必检空值文案：模板 optionalEmptyText，默认 N/A */
     getOptionalEmptyText(tpl) {
       const t = tpl || getIpqcFirstArticleTemplate(this.templateId)
       const v = t && t.optionalEmptyText
@@ -1266,6 +1290,7 @@ export default {
       })
       const groupMap = {}
       const groupOrder = []
+      const emptyText = this.getOptionalEmptyText(tpl)
       checkItems.forEach((it) => {
         const gkey = it.stationName || ''
         if (!groupMap[gkey]) {
@@ -1273,15 +1298,17 @@ export default {
           groupOrder.push(gkey)
         }
         const itemCount = (it.results && it.results.length) || 0
+        const resultText = this.colResultText(it.results)
+        // 非必检未检：结果与检验数量均填 N/A；已检则数量为明细条数
+        const inspQty = resultText === emptyText ? emptyText : (itemCount || '')
         const memo = it.valueType === 'numeric'
           ? this.formatNumericCheckMemo(it.results)
           : (it.memo || '')
         groupMap[gkey].items.push({
           sn: groupMap[gkey].items.length + 1,
           itemName: it.itemName,
-          // 上表检验数量：该项目在明细子表中的条数（非单头 Qty）
-          inspQty: itemCount || '',
-          resultText: this.colResultText(it.results),
+          inspQty,
+          resultText,
           memo,
         })
       })
@@ -1328,11 +1355,70 @@ export default {
         prodLineName: '',
       }
     },
+    /** 射出/冲压：单页实测行数（模板默认，如 C 版 10） */
+    resolveStampPageSize(tpl) {
+      return Number(tpl && tpl.sampleRowCount) || 10
+    },
+    /**
+     * 射出/冲压：实测总行数。
+     * 穴数超过单页行数时取穴数，再按页切分（换页，不当页加行）。
+     */
+    resolveStampTotalSampleRows(tpl, order) {
+      const pageSize = this.resolveStampPageSize(tpl)
+      const cavity = Number(order && order.Qty) || 0
+      return cavity > pageSize ? cavity : pageSize
+    },
+    /** 按单页行数切成多页；每页固定 size 行序号（末页不足则空行补齐） */
+    splitStampSamplePages(model, pageSize) {
+      const size = Math.max(1, Number(pageSize) || 10)
+      const blocks = model.dimBlocks || []
+      const side = model.sideSamples || null
+      const total = Math.max(
+        size,
+        ...blocks.map((b) => (b.sampleRows || []).length),
+        side ? side.length : 0
+      )
+      const padRows = (rows, cols) => {
+        const list = (rows || []).slice()
+        while (list.length < size) {
+          const cells = {}
+          ;(cols || []).forEach((c) => { cells[c] = '' })
+          list.push({ cells })
+        }
+        return list
+      }
+      const padSide = (arr) => {
+        const list = (arr || []).slice()
+        while (list.length < size) list.push('')
+        return list
+      }
+      const pages = []
+      for (let start = 0; start < total; start += size) {
+        const end = Math.min(start + size, total)
+        const page = {
+          ...model,
+          sampleIndexOffset: start,
+          dimBlocks: blocks.map((block) => ({
+            ...block,
+            sampleRows: padRows((block.sampleRows || []).slice(start, end), block.columns),
+          })),
+        }
+        delete page.stampPages
+        if (side) page.sideSamples = padSide(side.slice(start, end))
+        pages.push(page)
+      }
+      return pages
+    },
+    attachStampPages(model, tpl) {
+      const pages = this.splitStampSamplePages(model, this.resolveStampPageSize(tpl))
+      model.stampPages = pages
+      return model
+    },
     mapInjectionStampDModel(order, details, tpl) {
       const inspResult = Number(order.InspResult)
       const dateRaw = order.InspOrderDate || order.GeneratedAt
       const slotTimeRaw = order.JudgedAt || ''
-      const sampleCount = Number(tpl.sampleRowCount) || 8
+      const sampleCount = this.resolveStampTotalSampleRows(tpl, order)
       const dimOpts = { failAsNg: true }
       const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
       const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
@@ -1360,7 +1446,7 @@ export default {
         '',
         '',
       ]
-      return {
+      return this.attachStampPages({
         layout: 'injection-stamp-d',
         companyName: tpl.companyName,
         reportTitle: tpl.reportTitle,
@@ -1386,13 +1472,13 @@ export default {
         remark: order.Memo || '',
         supervisorName: order.ReviewedByName || '',
         qaName: order.CreatedByName || '',
-      }
+      }, tpl)
     },
     mapInjectionStampCModel(order, details, tpl) {
       const inspResult = Number(order.InspResult)
       const dateRaw = order.InspOrderDate || order.GeneratedAt
       const slotTimeRaw = order.JudgedAt || ''
-      const sampleCount = Number(tpl.sampleRowCount) || 10
+      const sampleCount = this.resolveStampTotalSampleRows(tpl, order)
       const sideNames = tpl.sideColumnNames || ['试装', '备注/试装', '备注']
       const sideLabel = tpl.sideColumnLabel || '备注/试装'
       const sideDetails = this.findSideDetails(details, sideNames).slice()
@@ -1429,7 +1515,7 @@ export default {
         '',
         cavityQty || '',
       ]
-      return {
+      return this.attachStampPages({
         layout: 'injection-stamp-c',
         companyName: tpl.companyName,
         reportTitle: tpl.reportTitle,
@@ -1455,7 +1541,7 @@ export default {
         remark: order.Memo || '',
         supervisorName: order.ReviewedByName || '',
         qaName: order.CreatedByName || '',
-      }
+      }, tpl)
     },
     buildPrintHtml(model) {
       if (model.layout === 'injection-stamp-d') {
@@ -1465,6 +1551,11 @@ export default {
         return this.buildInjectionStampCPrintHtml(model)
       }
       return this.buildSwitchRailPrintHtml(model)
+    },
+    stampPrintPages(model) {
+      return (model && model.stampPages && model.stampPages.length)
+        ? model.stampPages
+        : [model]
     },
     buildSwitchRailPrintHtml(model) {
       const dimCols = model.dimColumns || []
@@ -1564,7 +1655,7 @@ export default {
         `<tr class="dim-row"><td colspan="2">量　具</td>${dimGauge}</tr>`,
         dimSamples,
         `<tr class="dim-row"><td colspan="2">检验结果</td>${dimResults}</tr>`,
-        '<tr class="judge-tr"><td colspan="14" class="judge-cell ta-l">最终判定：',
+        '<tr class="judge-tr"><td colspan="14" class="judge-cell">最终判定：',
         `<span class="chk">${model.judgePass ? '☑' : '□'} 可生产</span>`,
         `<span class="chk">${model.judgeStop ? '☑' : '□'} 停止生产</span>`,
         `<span class="chk">${model.judgeSpecial ? '☑' : '□'} 特采生产</span>`,
@@ -1580,10 +1671,11 @@ export default {
         '</div></body></html>',
       ].join('')
     },
-    buildInjectionStampDPrintHtml(model) {
+    buildInjectionStampDSheetHtml(model) {
       const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
         + Array(12).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
+      const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
         `<td class="meta-lbl" colspan="${model.headerSpans[i]}">${this.escapeHtml(lbl)}</td>`
       ).join('')
@@ -1602,7 +1694,7 @@ export default {
           const measuredTd = ri === 0
             ? `<td class="station-v" rowspan="${sampleCount}">实测值</td>`
             : ''
-          return `<tr class="dim-row">${measuredTd}<td>${ri + 1}</td>${cells}</tr>`
+          return `<tr class="dim-row">${measuredTd}<td>${idxOff + ri + 1}</td>${cells}</tr>`
         }).join('')
         const results = cols.map((c) => `<td>${this.escapeHtml((block.results && block.results[c]) || '')}</td>`).join('')
         const headRows = bi === 0
@@ -1621,7 +1713,7 @@ export default {
         ].join('')
       }).join('')
       const notes = (model.appearanceNotes || []).map((n) =>
-        `<tr><td colspan="14" class="ta-l note-cell">${this.escapeHtml(n)}</td></tr>`
+        `<tr><td colspan="14" class="note-cell">${this.escapeHtml(n)}</td></tr>`
       ).join('')
       const slotHead = (model.timeSlots || []).map((s) =>
         `<td colspan="2" class="slot-stack"><div>${this.escapeHtml(s.day)}</div><div>${this.escapeHtml(s.night)}</div></td>`
@@ -1631,7 +1723,7 @@ export default {
         const cells = (item.slotValues || []).map((v) =>
           `<td colspan="2">${this.escapeHtml(v)}</td>`
         ).join('')
-        return `<tr class="check-row"><td colspan="2" class="ta-l">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
+        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
       }).join('') || '<tr><td colspan="14"></td></tr>'
       const appJudges = (model.appearanceSlotJudges || []).map((v) =>
         `<td colspan="2">${this.escapeHtml(v || '')}</td>`
@@ -1639,8 +1731,6 @@ export default {
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
-        '<!DOCTYPE html><html><head><meta charset="utf-8">',
-        `<style>${SHEET_CSS}</style></head><body>`,
         '<div class="fa-sheet">',
         `<div class="sheet-company">${this.escapeHtml(model.companyName)}</div>`,
         '<div class="is-head-free">',
@@ -1667,7 +1757,7 @@ export default {
         appRows,
         `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
-        '<td colspan="12" class="judge-cell ta-l">',
+        '<td colspan="12" class="judge-cell">',
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
         `<span class="chk">${model.judgeFail ? '☑' : '□'} 不合格</span>`,
         `<span class="chk">${model.judgeReject ? '☑' : '□'} 批退</span>`,
@@ -1680,13 +1770,23 @@ export default {
         '</tbody></table>',
         `<div class="sheet-legend">${legend}</div>`,
         `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
-        '</div></body></html>',
+        '</div>',
       ].join('')
     },
-    buildInjectionStampCPrintHtml(model) {
+    buildInjectionStampDPrintHtml(model) {
+      const sheets = this.stampPrintPages(model).map((p) => this.buildInjectionStampDSheetHtml(p)).join('')
+      return [
+        '<!DOCTYPE html><html><head><meta charset="utf-8">',
+        `<style>${SHEET_CSS}</style></head><body>`,
+        sheets,
+        '</body></html>',
+      ].join('')
+    },
+    buildInjectionStampCSheetHtml(model) {
       const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
         + Array(12).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
+      const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
         `<td class="meta-lbl" colspan="${model.headerSpans[i]}">${this.escapeHtml(lbl)}</td>`
       ).join('')
@@ -1710,7 +1810,7 @@ export default {
           const sideCell = bi === 0
             ? `<td>${this.escapeHtml(sideSamples[ri] || '')}</td>`
             : '<td></td>'
-          return `<tr class="dim-row">${measuredTd}<td>${ri + 1}</td>${cells}${sideCell}</tr>`
+          return `<tr class="dim-row">${measuredTd}<td>${idxOff + ri + 1}</td>${cells}${sideCell}</tr>`
         }).join('')
         const results = cols.map((c) => `<td>${this.escapeHtml((block.results && block.results[c]) || '')}</td>`).join('')
         const headRows = bi === 0
@@ -1731,7 +1831,7 @@ export default {
         ].join('')
       }).join('')
       const notes = (model.appearanceNotes || []).map((n) =>
-        `<tr><td colspan="14" class="ta-l note-cell">${this.escapeHtml(n)}</td></tr>`
+        `<tr><td colspan="14" class="note-cell">${this.escapeHtml(n)}</td></tr>`
       ).join('')
       const slotHead = (model.timeSlots || []).map((s) =>
         `<td colspan="2">${this.escapeHtml(s.label || '')}</td>`
@@ -1741,7 +1841,7 @@ export default {
         const cells = (item.slotValues || []).map((v) =>
           `<td colspan="2">${this.escapeHtml(v)}</td>`
         ).join('')
-        return `<tr class="check-row"><td colspan="2" class="ta-l">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
+        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
       }).join('') || '<tr><td colspan="14"></td></tr>'
       const appJudges = (model.appearanceSlotJudges || []).map((v) =>
         `<td colspan="2">${this.escapeHtml(v || '')}</td>`
@@ -1749,8 +1849,6 @@ export default {
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
-        '<!DOCTYPE html><html><head><meta charset="utf-8">',
-        `<style>${SHEET_CSS}</style></head><body>`,
         '<div class="fa-sheet is-injection-stamp-c">',
         `<div class="sheet-company">${this.escapeHtml(model.companyName)}</div>`,
         `<div class="sheet-title">□射出　□冲压　${this.escapeHtml(model.reportTitle)}</div>`,
@@ -1769,7 +1867,7 @@ export default {
         appRows,
         `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
-        '<td colspan="12" class="judge-cell ta-l">',
+        '<td colspan="12" class="judge-cell">',
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
         `<span class="chk">${model.judgeFail ? '☑' : '□'} 不合格</span>`,
         `<span class="chk">${model.judgeReject ? '☑' : '□'} 批退</span>`,
@@ -1782,7 +1880,16 @@ export default {
         '</tbody></table>',
         `<div class="sheet-legend">${legend}</div>`,
         `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
-        '</div></body></html>',
+        '</div>',
+      ].join('')
+    },
+    buildInjectionStampCPrintHtml(model) {
+      const sheets = this.stampPrintPages(model).map((p) => this.buildInjectionStampCSheetHtml(p)).join('')
+      return [
+        '<!DOCTYPE html><html><head><meta charset="utf-8">',
+        `<style>${SHEET_CSS}</style></head><body>`,
+        sheets,
+        '</body></html>',
       ].join('')
     },
     doPrint() {
@@ -1904,7 +2011,8 @@ export default {
 .col-l1 { width: calc(100% / 26); }
 .col-l2 { width: calc(100% / 26); }
 .col-dim { width: calc(100% / 13); }
-.ta-l { text-align: left; }
+/* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
+.sheet-table td.ta-l { text-align: left; }
 .meta-lbl { white-space: nowrap; text-align: center; }
 .meta-val { text-align: left; }
 .station-v {
@@ -1933,6 +2041,9 @@ export default {
 }
 .judge-cell { padding: 4px 6px; height: 28px; }
 .judge-cell .chk { margin-right: 18px; }
+.print-preview-frame .fa-sheet.is-preview + .fa-sheet.is-preview {
+  margin-top: 16px;
+}
 .sheet-legend { margin-top: 6px; font-size: 12px; }
 .sheet-sign-line {
   display: flex;

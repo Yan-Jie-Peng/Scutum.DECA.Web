@@ -27,7 +27,7 @@
         type="success"
         @click="handleBatchRelease"
         :loading="releasing"
-        :disabled="DisabledBtn(suffix + 'Audit')"
+        :disabled="DisabledBtn(suffix + 'Release')"
       >{{ $t('UI.发布') }}</el-button>
     </div>
 

@@ -62,13 +62,13 @@
                     {{$t('UI.替代料')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.审核')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck(row.BomId)" :disabled="DisabledBtn(suffix+'UnAudit')">
                     {{$t('UI.撤审')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="PublishVisiable(row)" @click="publish(row.BomId)" :disabled="DisabledBtn(suffix+'Release')">
                     {{$t('UI.发布')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="UnPublishVisiable(row)" @click="unpublish(row.BomId)" :disabled="DisabledBtn(suffix+'UnRelease')">
                     {{$t('UI.撤销发布')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.BomId)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <el-button text class="main-operation-button" v-show="ObsoleteVisiable(row)" @click="obsolete(row.BomId)" :disabled="DisabledBtn(suffix+'Obsolete')">
                     {{$t('UI.废止')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
