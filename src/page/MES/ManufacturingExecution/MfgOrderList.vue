@@ -131,9 +131,9 @@
                     {{ $t('UI.返工') }}</el-button>
                   <el-button text class="main-operation-button" v-show="reportVisiable(row)" @click="$emit('report', row)" :disabled="DisabledBtn(suffix+'Report')">
                     {{ $t('UI.完工报产') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="showCpltAction && cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
+                  <el-button text class="main-operation-button" v-show="showCpltAction && cpltMfgOrderVisiable(row)" @click="$emit('cplt', $index, row)" :disabled="DisabledBtn(suffix+'Complete')">
                     {{ $t('UI.完工') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="$emit('close', $index, row)" :disabled="DisabledBtn(suffix+'Edit')">
+                  <el-button text class="main-operation-button" v-show="closeMfgOrderVisiable(row)" @click="$emit('close', $index, row)" :disabled="DisabledBtn(suffix+'Close')">
                     {{ $t('UI.关闭') }}</el-button>
                 </template>
               </template>

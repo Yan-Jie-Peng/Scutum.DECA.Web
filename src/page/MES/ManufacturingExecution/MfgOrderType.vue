@@ -111,7 +111,7 @@ export default {
   name: "MfgOrderType",
   data() {
     return {
-      suffix: 'WOM.MfgOrder.',
+      suffix: 'APS.MfgOrder.',
       canEdit: false, //是否可编辑
       loading: false,
       optionData0: [
