@@ -488,6 +488,8 @@ let ModuleFunctionJson = {
   "WOM.WorkOrderMgmt.Suspend": "WOM.WorkOrderMgmt.Suspend",
   "WOM.WorkOrderMgmt.Resume": "WOM.WorkOrderMgmt.Resume",
   "WOM.WorkOrderMgmt.Complete": "WOM.WorkOrderMgmt.Complete",
+  "WOM.WorkOrderMgmt.ApplyFirstArticle": "WOM.WorkOrderMgmt.ApplyFirstArticle",
+  "WOM.WorkOrderMgmt.ExemptFirstArticle": "WOM.WorkOrderMgmt.ExemptFirstArticle",
 
   "WOM.WorkCpltOrder.Add": "WOM.WorkCpltOrder.Add",
   "WOM.WorkCpltOrder.Edit": "WOM.WorkCpltOrder.Edit",

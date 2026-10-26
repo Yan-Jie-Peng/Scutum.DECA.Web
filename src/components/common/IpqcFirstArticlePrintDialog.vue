@@ -200,7 +200,11 @@
             <colgroup>
               <col class="col-l1" />
               <col class="col-dim" />
-              <col v-for="n in 12" :key="'is-cg-' + n" class="col-dim" />
+              <col
+                v-for="n in Math.max(1, (sheet.colTotal || 14) - 2)"
+                :key="'is-cg-' + n"
+                class="col-dim"
+              />
             </colgroup>
             <tbody>
               <tr class="meta-tr">
@@ -222,11 +226,11 @@
 
               <template v-for="(block, bi) in sheet.dimBlocks" :key="'db-' + bi">
                 <tr v-if="bi === 0" class="dim-title-tr">
-                  <td colspan="14" class="dim-title-cell">尺　寸　检　验</td>
+                  <td :colspan="sheet.colTotal || 14" class="dim-title-cell">尺　寸　检　验</td>
                 </tr>
                 <tr class="dim-head">
                   <td colspan="2">项　目</td>
-                  <td v-for="col in block.columns" :key="'idh-' + bi + '-' + col">{{ col }}</td>
+                  <td v-for="col in block.columns" :key="'idh-' + bi + '-' + col">{{ dimColLabel(col) }}</td>
                 </tr>
                 <tr class="dim-row">
                   <td colspan="2">标准值</td>
@@ -260,7 +264,7 @@
               </template>
 
                 <tr v-for="(note, ni) in sheet.appearanceNotes" :key="'an-' + ni">
-                  <td colspan="14" class="note-cell">{{ note }}</td>
+                  <td :colspan="sheet.colTotal || 14" class="note-cell">{{ note }}</td>
                 </tr>
               <tr class="slot-head">
                 <td colspan="2" class="slash-cell">
@@ -279,6 +283,7 @@
                   <div>{{ slot.day }}</div>
                   <div>{{ slot.night }}</div>
                 </td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
               <tr
                 v-for="(item, ai) in sheet.appearanceItems"
@@ -291,9 +296,10 @@
                   :key="'as-' + ai + '-' + si"
                   colspan="2"
                 >{{ sv }}</td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
               <tr v-if="!(sheet.appearanceItems && sheet.appearanceItems.length)">
-                <td colspan="14"></td>
+                <td :colspan="sheet.colTotal || 14"></td>
               </tr>
               <tr class="dim-row">
                 <td colspan="2">判　定</td>
@@ -302,10 +308,11 @@
                   :key="'pj-' + si"
                   colspan="2"
                 >{{ (sheet.appearanceSlotJudges && sheet.appearanceSlotJudges[si]) || '' }}</td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
                 <tr class="judge-tr">
                   <td colspan="2" class="meta-lbl">最终判定</td>
-                  <td colspan="12" class="judge-cell">
+                  <td :colspan="sheet.judgeContentSpan || 12" class="judge-cell">
                     <span class="chk">{{ sheet.judgePass ? '☑' : '□' }} 合格</span>
                     <span class="chk">{{ sheet.judgeFail ? '☑' : '□' }} 不合格</span>
                     <span class="chk">{{ sheet.judgeReject ? '☑' : '□' }} 批退</span>
@@ -314,15 +321,15 @@
                 </tr>
                 <tr>
                   <td colspan="2" class="meta-lbl">批示</td>
-                  <td colspan="6" class="ta-l">{{ sheet.instruction }}</td>
+                  <td :colspan="sheet.footValLeft || 6" class="ta-l">{{ sheet.instruction }}</td>
                   <td colspan="2" class="meta-lbl">备注</td>
-                  <td colspan="4" class="ta-l">{{ sheet.remark }}</td>
+                  <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.remark }}</td>
                 </tr>
                 <tr>
                   <td colspan="2" class="meta-lbl">主管：</td>
-                  <td colspan="6" class="ta-l">{{ sheet.supervisorName }}</td>
+                  <td :colspan="sheet.footValLeft || 6" class="ta-l">{{ sheet.supervisorName }}</td>
                   <td colspan="2" class="meta-lbl">检验员：</td>
-                  <td colspan="4" class="ta-l">{{ sheet.qaName }}</td>
+                  <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.qaName }}</td>
                 </tr>
               </tbody>
             </table>
@@ -346,7 +353,11 @@
             <colgroup>
               <col class="col-l1" />
               <col class="col-dim" />
-              <col v-for="n in 12" :key="'isc-cg-' + n" class="col-dim" />
+              <col
+                v-for="n in Math.max(1, (sheet.colTotal || 14) - 2)"
+                :key="'isc-cg-' + n"
+                class="col-dim"
+              />
             </colgroup>
             <tbody>
               <tr class="meta-tr">
@@ -374,11 +385,11 @@
 
               <template v-for="(block, bi) in sheet.dimBlocks" :key="'rdb-' + bi">
                 <tr v-if="bi === 0" class="dim-title-tr">
-                  <td colspan="14" class="dim-title-cell">尺　寸　检　验</td>
+                  <td :colspan="sheet.colTotal || 14" class="dim-title-cell">尺　寸　检　验</td>
                 </tr>
                 <tr class="dim-head">
                   <td colspan="2">项　目</td>
-                  <td v-for="col in block.columns" :key="'rdh-' + bi + '-' + col">{{ col }}</td>
+                  <td v-for="col in block.columns" :key="'rdh-' + bi + '-' + col">{{ dimColLabel(col) }}</td>
                   <td v-if="bi === 0" rowspan="4">{{ sheet.sideLabel }}</td>
                   <td v-else></td>
                 </tr>
@@ -419,7 +430,7 @@
               </template>
 
                 <tr v-for="(note, ni) in sheet.appearanceNotes" :key="'ran-' + ni">
-                  <td colspan="14" class="note-cell">{{ note }}</td>
+                  <td :colspan="sheet.colTotal || 14" class="note-cell">{{ note }}</td>
                 </tr>
               <tr class="slot-head">
                 <td colspan="2" class="slash-cell">
@@ -434,6 +445,7 @@
                   :key="'rsh-' + si"
                   colspan="2"
                 >{{ slot.label }}</td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
               <tr
                 v-for="(item, ai) in sheet.appearanceItems"
@@ -446,9 +458,10 @@
                   :key="'ras-' + ai + '-' + si"
                   colspan="2"
                 >{{ sv }}</td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
               <tr v-if="!(sheet.appearanceItems && sheet.appearanceItems.length)">
-                <td colspan="14"></td>
+                <td :colspan="sheet.colTotal || 14"></td>
               </tr>
               <tr class="dim-row">
                 <td colspan="2">判　定</td>
@@ -457,10 +470,11 @@
                   :key="'rpj-' + si"
                   colspan="2"
                 >{{ (sheet.appearanceSlotJudges && sheet.appearanceSlotJudges[si]) || '' }}</td>
+                <td v-if="stampSlotPadSpan(sheet)" :colspan="stampSlotPadSpan(sheet)"></td>
               </tr>
                 <tr class="judge-tr">
                   <td colspan="2" class="meta-lbl">最终判定</td>
-                  <td colspan="12" class="judge-cell">
+                  <td :colspan="sheet.judgeContentSpan || 12" class="judge-cell">
                     <span class="chk">{{ sheet.judgePass ? '☑' : '□' }} 合格</span>
                     <span class="chk">{{ sheet.judgeFail ? '☑' : '□' }} 不合格</span>
                     <span class="chk">{{ sheet.judgeReject ? '☑' : '□' }} 批退</span>
@@ -469,15 +483,15 @@
                 </tr>
                 <tr>
                   <td colspan="2" class="meta-lbl">批示</td>
-                  <td colspan="6" class="ta-l">{{ sheet.instruction }}</td>
+                  <td :colspan="sheet.footValLeft || 6" class="ta-l">{{ sheet.instruction }}</td>
                   <td colspan="2" class="meta-lbl">备注</td>
-                  <td colspan="4" class="ta-l">{{ sheet.remark }}</td>
+                  <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.remark }}</td>
                 </tr>
                 <tr>
                   <td colspan="2" class="meta-lbl">主管：</td>
-                  <td colspan="6" class="ta-l">{{ sheet.supervisorName }}</td>
+                  <td :colspan="sheet.footValLeft || 6" class="ta-l">{{ sheet.supervisorName }}</td>
                   <td colspan="2" class="meta-lbl">检验员：</td>
-                  <td colspan="4" class="ta-l">{{ sheet.qaName }}</td>
+                  <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.qaName }}</td>
                 </tr>
               </tbody>
             </table>
@@ -1145,6 +1159,12 @@ export default {
       const meta = {}
       const results = {}
       cols.forEach((col) => {
+        // 顺延对齐用的空列：只占位，不填 N/A
+        if (this.isStampPadCol(col)) {
+          meta[col] = { gauge: '', nominal: '', tolerance: '' }
+          results[col] = ''
+          return
+        }
         const list = byName[col] || []
         const first = list[0] || {}
         meta[col] = {
@@ -1159,6 +1179,10 @@ export default {
       for (let i = 0; i < count; i++) {
         const cells = {}
         cols.forEach((col) => {
+          if (this.isStampPadCol(col)) {
+            cells[col] = ''
+            return
+          }
           const list = byName[col] || []
           const d = list[i]
           const raw = d && d.InspItemValue != null && d.InspItemValue !== ''
@@ -1414,14 +1438,116 @@ export default {
       model.stampPages = pages
       return model
     },
+    /** 字母尺寸列排序：A…Z、AA… */
+    sortLetterDimColumns(names) {
+      return (names || []).slice().sort((a, b) => {
+        const na = String(a).toUpperCase()
+        const nb = String(b).toUpperCase()
+        if (na.length !== nb.length) return na.length - nb.length
+        return na < nb ? -1 : na > nb ? 1 : 0
+      })
+    },
+    /**
+     * 固定上下行字母列之外、明细里出现的字母型数值尺寸（如 C 版固定到 V 后多出的 W、X）。
+     */
+    collectStampExtraDimColumns(details, tpl) {
+      const fixed = {}
+      ;[
+        ...(tpl.dimColumnsUpper || []),
+        ...(tpl.dimColumnsLower || []),
+        ...(tpl.sideColumnNames || []),
+        tpl.sideColumnLabel,
+      ].forEach((n) => {
+        if (n != null && String(n).trim() !== '') fixed[String(n).trim()] = true
+      })
+      const seen = {}
+      const names = []
+      ;(details || []).forEach((d) => {
+        if (!this.isNumericType(d.ValueType)) return
+        const name = d.InspItemName != null ? String(d.InspItemName).trim() : ''
+        if (!name || fixed[name] || seen[name]) return
+        if (!/^[A-Za-z]+$/.test(name)) return
+        seen[name] = true
+        names.push(name)
+      })
+      return this.sortLetterDimColumns(names)
+    },
+    isStampPadCol(col) {
+      if (col == null) return true
+      const s = String(col)
+      return s.trim() === '' || s.indexOf('__pad') === 0
+    },
+    dimColLabel(col) {
+      return this.isStampPadCol(col) ? '' : String(col)
+    },
+    /**
+     * 射出/冲压尺寸块：固定上下行字母 + 多出字母合并排序后均分两行；
+     * 总数为奇数时上行多 1 列，下行末尾留空对齐。
+     * @returns {{ blocks: object[], letterColCount: number }}
+     */
+    buildStampDimBlocks(details, tpl, sampleCount, dimOpts) {
+      const fixed = []
+      const seen = {}
+      ;[
+        ...(tpl.dimColumnsUpper || []),
+        ...(tpl.dimColumnsLower || []),
+      ].forEach((n) => {
+        const name = n != null ? String(n).trim() : ''
+        if (!name || this.isStampPadCol(name) || seen[name]) return
+        seen[name] = true
+        fixed.push(name)
+      })
+      const extras = this.collectStampExtraDimColumns(details, tpl)
+      extras.forEach((n) => {
+        if (!n || seen[n]) return
+        seen[n] = true
+        fixed.push(n)
+      })
+      const sorted = this.sortLetterDimColumns(fixed)
+      const n = sorted.length
+      const upperLen = Math.max(1, Math.ceil(n / 2))
+      const upperCols = sorted.slice(0, upperLen)
+      const lowerCols = sorted.slice(upperLen)
+      // 单数：下行末尾补空列，与上行列数一致
+      let padI = 0
+      while (lowerCols.length < upperLen) lowerCols.push(`__pad${padI++}`)
+      return {
+        letterColCount: upperLen,
+        blocks: [
+          this.buildDimBlock(details, upperCols, sampleCount, dimOpts),
+          this.buildDimBlock(details, lowerCols, sampleCount, dimOpts),
+        ],
+      }
+    },
+    /** C/D 整表列数：左 2 + 字母列 +（C 版侧栏 1） */
+    stampSheetColTotal(letterColCount, withSide) {
+      return 2 + Math.max(1, Number(letterColCount) || 1) + (withSide ? 1 : 0)
+    },
+    /** 时段区右侧补列：尺寸区变宽后与整表对齐 */
+    stampSlotPadSpan(sheet) {
+      const total = (sheet && sheet.colTotal) || 14
+      const slots = ((sheet && sheet.timeSlots) || []).length
+      return Math.max(0, total - 2 - slots * 2)
+    },
+    /** 表头 spans 合计不足时，加到最后一格，与尺寸区列数对齐 */
+    alignStampHeaderSpans(spans, colTotal, trailingCols) {
+      const list = (spans || []).slice()
+      if (!list.length) return list
+      const trail = Number(trailingCols) || 0
+      const sum = list.reduce((a, b) => a + (Number(b) || 0), 0) + trail
+      const pad = (Number(colTotal) || sum) - sum
+      if (pad > 0) list[list.length - 1] = (Number(list[list.length - 1]) || 0) + pad
+      return list
+    },
     mapInjectionStampDModel(order, details, tpl) {
       const inspResult = Number(order.InspResult)
       const dateRaw = order.InspOrderDate || order.GeneratedAt
       const slotTimeRaw = order.JudgedAt || ''
       const sampleCount = this.resolveStampTotalSampleRows(tpl, order)
       const dimOpts = { failAsNg: true }
-      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
-      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
+      const built = this.buildStampDimBlocks(details, tpl, sampleCount, dimOpts)
+      const dimBlocks = built.blocks
+      const colTotal = this.stampSheetColTotal(built.letterColCount, false)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
       const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots)
       const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
@@ -1433,7 +1559,11 @@ export default {
       const appearanceSlotJudges = this.buildAppearanceSlotJudgesFromItems(boolItems, hit, timeSlots.length)
       const cavityQty = Number(order.Qty) || 0
       const headerLabels = ['检验日期', '派单号', '料号', '机台', '材质', '穴数', '接班数量', '下班数量', '生产总数', '技术员']
-      const headerSpans = [2, 2, 3, 1, 1, 1, 1, 1, 1, 1]
+      const headerSpans = this.alignStampHeaderSpans(
+        [2, 2, 3, 1, 1, 1, 1, 1, 1, 1],
+        colTotal,
+        0
+      )
       const headerValues = [
         this.formatDateLabel(dateRaw),
         order.MfgOrderNo || '',
@@ -1446,6 +1576,9 @@ export default {
         '',
         '',
       ]
+      const footMid = Math.max(0, colTotal - 4)
+      const footValLeft = Math.floor(footMid / 2)
+      const footValRight = footMid - footValLeft
       return this.attachStampPages({
         layout: 'injection-stamp-d',
         companyName: tpl.companyName,
@@ -1460,7 +1593,12 @@ export default {
         headerLabels,
         headerSpans,
         headerValues,
-        dimBlocks: [upper, lower],
+        colTotal,
+        dimLetterColCount: built.letterColCount,
+        judgeContentSpan: colTotal - 2,
+        footValLeft,
+        footValRight,
+        dimBlocks,
         timeSlots,
         appearanceItems,
         appearanceSlotJudges,
@@ -1492,8 +1630,9 @@ export default {
         sideSamples.push(this.fillOptionalEmpty(raw, d || sideDetails[0]))
       }
       const dimOpts = { failAsNg: true }
-      const upper = this.buildDimBlock(details, tpl.dimColumnsUpper || [], sampleCount, dimOpts)
-      const lower = this.buildDimBlock(details, tpl.dimColumnsLower || [], sampleCount, dimOpts)
+      const built = this.buildStampDimBlocks(details, tpl, sampleCount, dimOpts)
+      const dimBlocks = built.blocks
+      const colTotal = this.stampSheetColTotal(built.letterColCount, true)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
       const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots, { gapToNext: !!tpl.slotGapToNext })
       const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
@@ -1505,7 +1644,11 @@ export default {
       const appearanceSlotJudges = this.buildAppearanceSlotJudgesFromItems(boolItems, hit, timeSlots.length)
       const cavityQty = Number(order.Qty) || 0
       const headerLabels = ['检验日期', '派单号', '品名', '料号', '机台', '材质', '模穴号']
-      const headerSpans = [2, 2, 3, 2, 1, 1, 1]
+      const headerSpans = this.alignStampHeaderSpans(
+        [2, 2, 3, 2, 1, 1, 1],
+        colTotal,
+        2
+      )
       const headerValues = [
         this.formatDateLabel(dateRaw),
         order.MfgOrderNo || '',
@@ -1515,6 +1658,9 @@ export default {
         '',
         cavityQty || '',
       ]
+      const footMid = Math.max(0, colTotal - 4)
+      const footValLeft = Math.floor(footMid / 2)
+      const footValRight = footMid - footValLeft
       return this.attachStampPages({
         layout: 'injection-stamp-c',
         companyName: tpl.companyName,
@@ -1526,7 +1672,12 @@ export default {
         headerLabels,
         headerSpans,
         headerValues,
-        dimBlocks: [upper, lower],
+        colTotal,
+        dimLetterColCount: built.letterColCount,
+        judgeContentSpan: colTotal - 2,
+        footValLeft,
+        footValRight,
+        dimBlocks,
         sideLabel,
         sideResult: this.colResultText(sideDetails, { failAsNg: true }),
         sideSamples,
@@ -1672,8 +1823,14 @@ export default {
       ].join('')
     },
     buildInjectionStampDSheetHtml(model) {
+      const colTotal = model.colTotal || 14
+      const judgeSpan = model.judgeContentSpan || (colTotal - 2)
+      const footLeft = model.footValLeft || 6
+      const footRight = model.footValRight || 4
+      const slotPad = this.stampSlotPadSpan(model)
+      const slotPadTd = slotPad ? `<td colspan="${slotPad}"></td>` : ''
       const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
-        + Array(12).fill('<col class="col-dim" />').join('')
+        + Array(Math.max(1, colTotal - 2)).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
       const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
@@ -1685,7 +1842,7 @@ export default {
       const dimBlocksHtml = (model.dimBlocks || []).map((block, bi) => {
         const cols = block.columns || []
         const sampleCount = (block.sampleRows || []).length
-        const heads = cols.map((c) => `<td>${this.escapeHtml(c)}</td>`).join('')
+        const heads = cols.map((c) => `<td>${this.escapeHtml(this.dimColLabel(c))}</td>`).join('')
         const nominal = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].nominal) || '')}</td>`).join('')
         const tol = cols.map((c) => `<td class="tol-cell">${this.formatTolHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
         const gauge = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].gauge) || '')}</td>`).join('')
@@ -1699,7 +1856,7 @@ export default {
         const results = cols.map((c) => `<td>${this.escapeHtml((block.results && block.results[c]) || '')}</td>`).join('')
         const headRows = bi === 0
           ? [
-            '<tr class="dim-title-tr"><td colspan="14" class="dim-title-cell">尺　寸　检　验</td></tr>',
+            `<tr class="dim-title-tr"><td colspan="${colTotal}" class="dim-title-cell">尺　寸　检　验</td></tr>`,
             `<tr class="dim-head"><td colspan="2">项　目</td>${heads}</tr>`,
           ].join('')
           : `<tr class="dim-head"><td colspan="2">项　目</td>${heads}</tr>`
@@ -1713,7 +1870,7 @@ export default {
         ].join('')
       }).join('')
       const notes = (model.appearanceNotes || []).map((n) =>
-        `<tr><td colspan="14" class="note-cell">${this.escapeHtml(n)}</td></tr>`
+        `<tr><td colspan="${colTotal}" class="note-cell">${this.escapeHtml(n)}</td></tr>`
       ).join('')
       const slotHead = (model.timeSlots || []).map((s) =>
         `<td colspan="2" class="slot-stack"><div>${this.escapeHtml(s.day)}</div><div>${this.escapeHtml(s.night)}</div></td>`
@@ -1723,8 +1880,8 @@ export default {
         const cells = (item.slotValues || []).map((v) =>
           `<td colspan="2">${this.escapeHtml(v)}</td>`
         ).join('')
-        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
-      }).join('') || '<tr><td colspan="14"></td></tr>'
+        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}${slotPadTd}</tr>`
+      }).join('') || `<tr><td colspan="${colTotal}"></td></tr>`
       const appJudges = (model.appearanceSlotJudges || []).map((v) =>
         `<td colspan="2">${this.escapeHtml(v || '')}</td>`
       ).join('') || emptySlots
@@ -1753,20 +1910,20 @@ export default {
         '<line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="1.2" vector-effect="non-scaling-stroke" />',
         '</svg>',
         '<span class="slash-top">时间段</span><span class="slash-bottom">项目</span></td>',
-        `${slotHead}</tr>`,
+        `${slotHead}${slotPadTd}</tr>`,
         appRows,
-        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
+        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}${slotPadTd}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
-        '<td colspan="12" class="judge-cell">',
+        `<td colspan="${judgeSpan}" class="judge-cell">`,
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
         `<span class="chk">${model.judgeFail ? '☑' : '□'} 不合格</span>`,
         `<span class="chk">${model.judgeReject ? '☑' : '□'} 批退</span>`,
         `<span class="chk">${model.judgeRework ? '☑' : '□'} 重工</span>`,
         '</td></tr>',
-        `<tr><td colspan="2" class="meta-lbl">批示</td><td colspan="6" class="ta-l">${this.escapeHtml(model.instruction)}</td>`,
-        `<td colspan="2" class="meta-lbl">备注</td><td colspan="4" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
-        `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="6" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
-        `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="4" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
+        `<tr><td colspan="2" class="meta-lbl">批示</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.instruction)}</td>`,
+        `<td colspan="2" class="meta-lbl">备注</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
+        `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
+        `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
         '</tbody></table>',
         `<div class="sheet-legend">${legend}</div>`,
         `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
@@ -1783,8 +1940,14 @@ export default {
       ].join('')
     },
     buildInjectionStampCSheetHtml(model) {
+      const colTotal = model.colTotal || 14
+      const judgeSpan = model.judgeContentSpan || (colTotal - 2)
+      const footLeft = model.footValLeft || 6
+      const footRight = model.footValRight || 4
+      const slotPad = this.stampSlotPadSpan(model)
+      const slotPadTd = slotPad ? `<td colspan="${slotPad}"></td>` : ''
       const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
-        + Array(12).fill('<col class="col-dim" />').join('')
+        + Array(Math.max(1, colTotal - 2)).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
       const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
@@ -1797,7 +1960,7 @@ export default {
       const dimBlocksHtml = (model.dimBlocks || []).map((block, bi) => {
         const cols = block.columns || []
         const sampleCount = (block.sampleRows || []).length
-        const heads = cols.map((c) => `<td>${this.escapeHtml(c)}</td>`).join('')
+        const heads = cols.map((c) => `<td>${this.escapeHtml(this.dimColLabel(c))}</td>`).join('')
         const nominal = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].nominal) || '')}</td>`).join('')
         const tol = cols.map((c) => `<td class="tol-cell">${this.formatTolHtml((block.meta[c] && block.meta[c].tolerance) || '')}</td>`).join('')
         const gauge = cols.map((c) => `<td>${this.escapeHtml((block.meta[c] && block.meta[c].gauge) || '')}</td>`).join('')
@@ -1814,7 +1977,7 @@ export default {
         }).join('')
         const results = cols.map((c) => `<td>${this.escapeHtml((block.results && block.results[c]) || '')}</td>`).join('')
         const headRows = bi === 0
-          ? '<tr class="dim-title-tr"><td colspan="14" class="dim-title-cell">尺　寸　检　验</td></tr>'
+          ? `<tr class="dim-title-tr"><td colspan="${colTotal}" class="dim-title-cell">尺　寸　检　验</td></tr>`
           : ''
         const sideHeadCell = bi === 0
           ? `<td rowspan="4">${this.escapeHtml(model.sideLabel || '')}</td>`
@@ -1831,7 +1994,7 @@ export default {
         ].join('')
       }).join('')
       const notes = (model.appearanceNotes || []).map((n) =>
-        `<tr><td colspan="14" class="note-cell">${this.escapeHtml(n)}</td></tr>`
+        `<tr><td colspan="${colTotal}" class="note-cell">${this.escapeHtml(n)}</td></tr>`
       ).join('')
       const slotHead = (model.timeSlots || []).map((s) =>
         `<td colspan="2">${this.escapeHtml(s.label || '')}</td>`
@@ -1841,8 +2004,8 @@ export default {
         const cells = (item.slotValues || []).map((v) =>
           `<td colspan="2">${this.escapeHtml(v)}</td>`
         ).join('')
-        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}</tr>`
-      }).join('') || '<tr><td colspan="14"></td></tr>'
+        return `<tr class="check-row"><td colspan="2">${this.escapeHtml(item.itemName)}</td>${cells}${slotPadTd}</tr>`
+      }).join('') || `<tr><td colspan="${colTotal}"></td></tr>`
       const appJudges = (model.appearanceSlotJudges || []).map((v) =>
         `<td colspan="2">${this.escapeHtml(v || '')}</td>`
       ).join('') || emptySlots
@@ -1863,20 +2026,20 @@ export default {
         '<line x1="0" y1="0" x2="100" y2="100" stroke="#000" stroke-width="1.2" vector-effect="non-scaling-stroke" />',
         '</svg>',
         '<span class="slash-top">时间段</span><span class="slash-bottom">项目</span></td>',
-        `${slotHead}</tr>`,
+        `${slotHead}${slotPadTd}</tr>`,
         appRows,
-        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}</tr>`,
+        `<tr class="dim-row"><td colspan="2">判　定</td>${appJudges}${slotPadTd}</tr>`,
         '<tr class="judge-tr"><td colspan="2" class="meta-lbl">最终判定</td>',
-        '<td colspan="12" class="judge-cell">',
+        `<td colspan="${judgeSpan}" class="judge-cell">`,
         `<span class="chk">${model.judgePass ? '☑' : '□'} 合格</span>`,
         `<span class="chk">${model.judgeFail ? '☑' : '□'} 不合格</span>`,
         `<span class="chk">${model.judgeReject ? '☑' : '□'} 批退</span>`,
         `<span class="chk">${model.judgeRework ? '☑' : '□'} 重工</span>`,
         '</td></tr>',
-        `<tr><td colspan="2" class="meta-lbl">批示</td><td colspan="6" class="ta-l">${this.escapeHtml(model.instruction)}</td>`,
-        `<td colspan="2" class="meta-lbl">备注</td><td colspan="4" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
-        `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="6" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
-        `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="4" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
+        `<tr><td colspan="2" class="meta-lbl">批示</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.instruction)}</td>`,
+        `<td colspan="2" class="meta-lbl">备注</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
+        `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
+        `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
         '</tbody></table>',
         `<div class="sheet-legend">${legend}</div>`,
         `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
