@@ -700,6 +700,7 @@ import {
   USE_DEMO_DATA,
 } from '@/config/print/ipqcPatrolDailyTemplates'
 import {
+  IPQC_AREA_CODE,
   IPQC_PATROL_TEMPLATE_AREA_CODES,
   filterIpqcTemplatesByAreaCode,
 } from '@/config/print/ipqcTemplateArea'
@@ -718,6 +719,48 @@ import {
 const PX_PER_MM = 96 / 25.4
 const SHEET_CONTENT_HEIGHT_PX = 281 * PX_PER_MM
 const ROW_HEIGHT_PX = 22
+/** 冲压巡检横打：A4 横向可印区（边距 8mm/7mm） */
+const STAMP_PRINT_MARGIN_X_MM = 7
+const STAMP_PRINT_MARGIN_Y_MM = 8
+const STAMP_A4_W_MM = 297
+const STAMP_A4_H_MM = 210
+const STAMP_FIT_SCALE_MIN = 0.55
+const STAMP_FIT_SCALE_MAX = 1.55
+const STAMP_FIT_SAFETY = 0.99
+const STAMP_FIT_PRINT_CSS = `
+@media print {
+  .ipqc-patrol-sheet.is-stamp-patrol {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}
+`
+/** 射出巡检竖打：A4 纵向可印区（边距 8mm/7mm） */
+const INJ_PRINT_MARGIN_X_MM = 7
+const INJ_PRINT_MARGIN_Y_MM = 8
+const INJ_A4_W_MM = 210
+const INJ_A4_H_MM = 297
+const INJ_FIT_SCALE_MIN = 0.55
+const INJ_FIT_SCALE_MAX = 1.55
+const INJ_FIT_SAFETY = 0.99
+const INJ_FIT_PRINT_CSS = `
+@media print {
+  .ipqc-patrol-sheet.is-injection-patrol {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}
+`
 /** 正文行高（12px * 1.3） */
 const TEXT_LINE_PX = 16
 /** 派单号每行约占高度（工单号不折行，仅 <br> 换行） */
@@ -2069,6 +2112,10 @@ export default {
       this.printModel.signInTable = !!tpl.signInTable
       this.printModel.retentionPeriod = tpl.retentionPeriod || ''
       this.printModel.labels = Object.assign({}, DEFAULT_DAILY_LABELS, tpl.labels || {})
+      const rawMachine = (this.printModel._source && this.printModel._source.machineNo != null)
+        ? this.printModel._source.machineNo
+        : this.printModel.machineNo
+      this.printModel.machineNo = this.resolvePatrolLineValue(rawMachine, tpl)
       const code = this.printModel.inventoryCode
         || (this.printModel._source && this.printModel._source.inventoryCode)
         || (this.queryForm && this.queryForm.inventoryCode)
@@ -2087,6 +2134,18 @@ export default {
       if (tpl.appearanceNote) {
         this.printModel.appearanceNote = tpl.appearanceNote
       }
+    },
+    /** 左上角线别显示值：开关轨道模板按 AreaCode 填「开关线/轨道线」，其余仍用机台号 */
+    resolvePatrolLineValue(machineNo, tpl) {
+      const mode = tpl && tpl.lineValueMode
+      const code = this.areaCode != null ? String(this.areaCode).trim() : ''
+      const machine = machineNo != null ? String(machineNo) : ''
+      if (mode === 'switch-rail') {
+        if (code === IPQC_AREA_CODE.SWITCH) return '开关线'
+        if (code === IPQC_AREA_CODE.RAIL_TERMINAL) return '轨道线'
+        return '开关线'
+      }
+      return machine
     },
     escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -3949,19 +4008,477 @@ export default {
       })
       return next
     },
+    /** mm→px 探针（跟当前 iframe 文档一致） */
+    stampPxPerMm(doc) {
+      try {
+        const d = doc.createElement('div')
+        d.style.cssText = 'position:absolute;left:-99999px;top:0;width:100mm;height:100mm;padding:0;margin:0;border:0;'
+        doc.body.appendChild(d)
+        const px = d.offsetWidth / 100
+        doc.body.removeChild(d)
+        if (px > 1) return px
+      } catch (e) { /* ignore */ }
+      return PX_PER_MM
+    },
+    /** 冲压横打撑满覆盖样式 */
+    buildStampFitOverrideCss(idx, fontS, rowS) {
+      const f = Number(fontS) || 1
+      const r = Number(rowS) || 1
+      const sel = `.ipqc-patrol-sheet.is-stamp-patrol[data-stamp-fit="${idx}"]`
+      return [
+        `${sel}{padding:0!important;width:100%!important;max-width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;font-size:${12 * f}px!important;overflow:visible!important;}`,
+        `${sel} .sheet-company{font-size:${18 * f}px!important;}`,
+        `${sel} .stamp-title-text{font-size:${15 * f}px!important;}`,
+        `${sel} .stamp-shift{font-size:${12 * f}px!important;}`,
+        `${sel} .stamp-title-line{margin:${2 * r}px 0 ${4 * r}px!important;min-height:${22 * r}px!important;}`,
+        `${sel} .stamp-table{font-size:${12 * f}px!important;}`,
+        // 左右用 2：与 .is-stamp-patrol .col-sn 一致（勿用表通用 3，子列会挤换行）
+        `${sel} .stamp-table th,${sel} .stamp-table td{height:${22 * r}px!important;min-height:${22 * r}px!important;max-height:none!important;padding:${1 * r}px ${2 * f}px!important;font-size:${12 * f}px!important;box-sizing:border-box!important;}`,
+        `${sel} .stamp-table td.station-v{height:auto!important;min-height:0!important;}`,
+        `${sel} .stamp-table td.judge-cell{height:${28 * r}px!important;min-height:${28 * r}px!important;}`,
+        `${sel} .stamp-table .col-sn,${sel} .stamp-table .cell-wrap{font-size:${10 * f}px!important;}`,
+        `${sel} .dim-label-main,${sel} .dim-tol-single,${sel} .dyn-label{font-size:${12 * f}px!important;}`,
+        `${sel} .dim-tol-stack{font-size:${12 * f}px!important;}`,
+        `${sel} .sheet-legend{margin-top:${6 * r}px!important;font-size:${12 * f}px!important;}`,
+        `${sel} .sheet-doc-line{margin-top:${1 * r}px!important;font-size:${12 * f}px!important;}`,
+      ].join('\n')
+    },
+    /**
+     * 冲压巡检仅打印一页撑满（预览不调）：
+     * 横向 A4；偏高 → 字号+行高同缩；偏矮 → 只均分行高（字号不变）。
+     */
+    fitStampSheetsForPrint(doc) {
+      if (!doc || !doc.body) return
+      const pxPerMm = this.stampPxPerMm(doc)
+      const contentWmm = STAMP_A4_W_MM - STAMP_PRINT_MARGIN_X_MM * 2
+      const contentHmm = STAMP_A4_H_MM - STAMP_PRINT_MARGIN_Y_MM * 2
+      const contentWpx = contentWmm * pxPerMm
+      const targetH = Math.floor(contentHmm * pxPerMm * STAMP_FIT_SAFETY)
+      const sheets = Array.prototype.slice.call(doc.querySelectorAll('.ipqc-patrol-sheet.is-stamp-patrol'))
+      if (!sheets.length || !targetH) return
+
+      const clamp = (v) => {
+        let n = Number(v) || 1
+        if (n > STAMP_FIT_SCALE_MAX) n = STAMP_FIT_SCALE_MAX
+        if (n < STAMP_FIT_SCALE_MIN) n = STAMP_FIT_SCALE_MIN
+        return n
+      }
+
+      let baseCss = null
+      const applyCss = (list) => {
+        const css = list.map((s, idx) => this.buildStampFitOverrideCss(idx, s.fontS, s.rowS)).join('\n')
+        let el = doc.getElementById('stamp-fit-override')
+        if (!el) {
+          el = doc.createElement('style')
+          el.id = 'stamp-fit-override'
+          doc.body.appendChild(el)
+        }
+        el.textContent = css
+        const headStyle = doc.querySelector('head style')
+        if (headStyle) {
+          if (baseCss == null) baseCss = headStyle.textContent || ''
+          headStyle.textContent = baseCss + '\n' + css
+        }
+        void doc.body.offsetHeight
+      }
+
+      const clearTdBoxInline = (el) => {
+        Array.prototype.forEach.call(el.querySelectorAll('.stamp-table th, .stamp-table td'), (td) => {
+          td.style.removeProperty('height')
+          td.style.removeProperty('min-height')
+          td.style.removeProperty('max-height')
+          td.style.removeProperty('padding')
+          td.style.removeProperty('padding-top')
+          td.style.removeProperty('padding-bottom')
+          td.style.removeProperty('font-size')
+        })
+      }
+
+      const isStretchRow = (tr) => !!(tr && tr.querySelector && tr.querySelector('td, th'))
+
+      const stretchRowsToTarget = (el, gapPx) => {
+        if (gapPx < 1) return gapPx
+        const trs = Array.prototype.filter.call(el.querySelectorAll('.stamp-table tr'), isStretchRow)
+        if (!trs.length) return gapPx
+        const bump = gapPx / trs.length
+        trs.forEach((tr) => {
+          Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+            const cls = String(td.className || '')
+            if (cls.indexOf('station-v') >= 0) return
+            let base = 22
+            if (cls.indexOf('judge-cell') >= 0) base = 28
+            td.style.setProperty('height', (base + bump) + 'px', 'important')
+            td.style.setProperty('min-height', (base + bump) + 'px', 'important')
+            td.style.setProperty('max-height', 'none', 'important')
+            td.style.setProperty('padding-top', '1px', 'important')
+            td.style.setProperty('padding-bottom', '1px', 'important')
+          })
+        })
+        void el.offsetHeight
+        let hNow = el.scrollHeight || 0
+        let remain = targetH - hNow
+        if (remain > 2) {
+          const bump2 = remain / trs.length
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cls = String(td.className || '')
+              if (cls.indexOf('station-v') >= 0) return
+              const cur = parseFloat(td.style.height) || 22
+              td.style.setProperty('height', (cur + bump2) + 'px', 'important')
+              td.style.setProperty('min-height', (cur + bump2) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          hNow = el.scrollHeight || 0
+          remain = targetH - hNow
+        }
+        if (hNow > targetH + 1) {
+          const factor = targetH / hNow
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cur = parseFloat(td.style.height)
+              if (!cur) return
+              td.style.setProperty('height', (cur * factor) + 'px', 'important')
+              td.style.setProperty('min-height', (cur * factor) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          remain = targetH - (el.scrollHeight || 0)
+        }
+        return remain
+      }
+
+      const scales = sheets.map((el, idx) => {
+        el.setAttribute('data-stamp-fit', String(idx))
+        el.style.zoom = ''
+        el.style.padding = '0'
+        el.style.minHeight = '0'
+        el.style.maxHeight = 'none'
+        el.style.width = contentWpx + 'px'
+        el.style.maxWidth = contentWpx + 'px'
+        el.style.boxSizing = 'border-box'
+        return { fontS: 1, rowS: 1 }
+      })
+      applyCss(scales)
+
+      const shrinkSheet = (el, idx, h0) => {
+        clearTdBoxInline(el)
+        let scale = clamp(targetH / h0)
+        for (let i = 0; i < 8; i++) {
+          scales[idx] = { fontS: scale, rowS: scale }
+          applyCss(scales)
+          const h = el.scrollHeight || 0
+          if (!h) break
+          const next = clamp(targetH / h)
+          if (Math.abs(next - scale) < 0.008) {
+            scale = next
+            break
+          }
+          scale = next
+        }
+        scales[idx] = { fontS: scale, rowS: scale }
+        applyCss(scales)
+        return scale
+      }
+
+      const results = []
+      sheets.forEach((el, idx) => {
+        clearTdBoxInline(el)
+        const h0 = el.scrollHeight || el.getBoundingClientRect().height || 0
+        if (!h0) {
+          results[idx] = { mode: 'skip', h0: 0, h1: 0 }
+          return
+        }
+        if (h0 > targetH) {
+          const scale = shrinkSheet(el, idx, h0)
+          el.setAttribute('data-fit-scale', scale.toFixed(3))
+          results[idx] = { mode: 'shrink', fontS: scale, rowS: scale, h0, h1: el.scrollHeight }
+        } else {
+          scales[idx] = { fontS: 1, rowS: 1 }
+          applyCss(scales)
+          const gap = targetH - h0
+          const remain = stretchRowsToTarget(el, gap)
+          let h1 = el.scrollHeight || 0
+          if (h1 > targetH + 2) {
+            const scale = shrinkSheet(el, idx, h1)
+            h1 = el.scrollHeight || 0
+            el.setAttribute('data-fit-scale', scale.toFixed(3))
+            results[idx] = {
+              mode: 'stretch-then-shrink',
+              fontS: scale,
+              rowS: scale,
+              h0,
+              h1,
+              gap: Math.round(gap),
+              remain: Math.round(targetH - h1),
+            }
+          } else {
+            const effective = h0 > 0 ? h1 / h0 : 1
+            el.setAttribute('data-fit-scale', effective.toFixed(3))
+            results[idx] = {
+              mode: 'stretch-rows',
+              fontS: 1,
+              rowS: Number(effective.toFixed(4)),
+              h0,
+              h1,
+              gap: Math.round(gap),
+              remain: Math.round(remain),
+            }
+          }
+        }
+        const hFinal = el.scrollHeight || 0
+        if (hFinal && hFinal <= targetH * 1.02) {
+          el.style.setProperty('page-break-inside', 'avoid', 'important')
+          el.style.setProperty('break-inside', 'avoid', 'important')
+        }
+      })
+      console.info('[IpqcStampPatrol] fit', {
+        pxPerMm: Number(pxPerMm.toFixed(3)),
+        contentWpx: Math.round(contentWpx),
+        targetH,
+        results,
+      })
+    },
+    /** 射出竖打撑满覆盖样式；基础字号略大于默认 12（仅本模板） */
+    buildInjectionFitOverrideCss(idx, fontS, rowS) {
+      const f = Number(fontS) || 1
+      const r = Number(rowS) || 1
+      // 仅射出：基准 13/16/20，不参与偏矮放大算法，避免撑满失效
+      const body = 13 * f
+      const title = 16 * f
+      const company = 20 * f
+      const sel = `.ipqc-patrol-sheet.is-injection-patrol[data-inj-fit="${idx}"]`
+      return [
+        `${sel}{padding:0!important;width:100%!important;max-width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;box-sizing:border-box!important;font-size:${body}px!important;overflow:visible!important;}`,
+        `${sel} .sheet-company{font-size:${company}px!important;}`,
+        `${sel} .stamp-title-text{font-size:${title}px!important;}`,
+        `${sel} .stamp-shift{font-size:${body}px!important;}`,
+        `${sel} .stamp-title-line{margin:${2 * r}px 0 ${4 * r}px!important;min-height:${22 * r}px!important;}`,
+        `${sel} .inj-table{font-size:${body}px!important;}`,
+        `${sel} .inj-table th,${sel} .inj-table td{height:${22 * r}px!important;min-height:${22 * r}px!important;max-height:none!important;padding:${1 * r}px ${3 * f}px!important;font-size:${body}px!important;box-sizing:border-box!important;}`,
+        `${sel} .inj-table .col-slot{white-space:nowrap!important;}`,
+        `${sel} .inj-table th.slash-cell,${sel} .inj-table td.slash-cell{height:${36 * r}px!important;min-height:${36 * r}px!important;padding:0!important;}`,
+        `${sel} .inj-table .slash-top,${sel} .inj-table .slash-bottom{font-size:${body}px!important;}`,
+        `${sel} .inj-table td.judge-cell{height:${28 * r}px!important;min-height:${28 * r}px!important;}`,
+        `${sel} .sheet-doc-line{margin-top:${1 * r}px!important;font-size:${body}px!important;}`,
+      ].join('\n')
+    },
+    /**
+     * 射出巡检仅打印一页撑满（预览不调）：
+     * 纵向 A4；偏高 → 字号+行高同缩；偏矮 → 只均分行高（字号用模板基准，不随矮而放大）。
+     */
+    fitInjectionSheetsForPrint(doc) {
+      if (!doc || !doc.body) return
+      const pxPerMm = this.stampPxPerMm(doc)
+      const contentWmm = INJ_A4_W_MM - INJ_PRINT_MARGIN_X_MM * 2
+      const contentHmm = INJ_A4_H_MM - INJ_PRINT_MARGIN_Y_MM * 2
+      const contentWpx = contentWmm * pxPerMm
+      const targetH = Math.floor(contentHmm * pxPerMm * INJ_FIT_SAFETY)
+      const sheets = Array.prototype.slice.call(doc.querySelectorAll('.ipqc-patrol-sheet.is-injection-patrol'))
+      if (!sheets.length || !targetH) return
+
+      const clamp = (v) => {
+        let n = Number(v) || 1
+        if (n > INJ_FIT_SCALE_MAX) n = INJ_FIT_SCALE_MAX
+        if (n < INJ_FIT_SCALE_MIN) n = INJ_FIT_SCALE_MIN
+        return n
+      }
+
+      let baseCss = null
+      const applyCss = (list) => {
+        const css = list.map((s, idx) => this.buildInjectionFitOverrideCss(idx, s.fontS, s.rowS)).join('\n')
+        let el = doc.getElementById('inj-fit-override')
+        if (!el) {
+          el = doc.createElement('style')
+          el.id = 'inj-fit-override'
+          doc.body.appendChild(el)
+        }
+        el.textContent = css
+        const headStyle = doc.querySelector('head style')
+        if (headStyle) {
+          if (baseCss == null) baseCss = headStyle.textContent || ''
+          headStyle.textContent = baseCss + '\n' + css
+        }
+        void doc.body.offsetHeight
+      }
+
+      const clearTdBoxInline = (el) => {
+        Array.prototype.forEach.call(el.querySelectorAll('.inj-table th, .inj-table td'), (td) => {
+          td.style.removeProperty('height')
+          td.style.removeProperty('min-height')
+          td.style.removeProperty('max-height')
+          td.style.removeProperty('padding')
+          td.style.removeProperty('padding-top')
+          td.style.removeProperty('padding-bottom')
+          td.style.removeProperty('font-size')
+        })
+      }
+
+      const isStretchRow = (tr) => !!(tr && tr.querySelector && tr.querySelector('td, th'))
+
+      const stretchRowsToTarget = (el, gapPx) => {
+        if (gapPx < 1) return gapPx
+        const trs = Array.prototype.filter.call(el.querySelectorAll('.inj-table tr'), isStretchRow)
+        if (!trs.length) return gapPx
+        const bump = gapPx / trs.length
+        trs.forEach((tr) => {
+          Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+            const cls = String(td.className || '')
+            if (cls.indexOf('slash-cell') >= 0) {
+              td.style.setProperty('height', (36 + bump) + 'px', 'important')
+              td.style.setProperty('min-height', (36 + bump) + 'px', 'important')
+              td.style.setProperty('padding', '0', 'important')
+              return
+            }
+            let base = 22
+            if (cls.indexOf('judge-cell') >= 0) base = 28
+            td.style.setProperty('height', (base + bump) + 'px', 'important')
+            td.style.setProperty('min-height', (base + bump) + 'px', 'important')
+            td.style.setProperty('max-height', 'none', 'important')
+            td.style.setProperty('padding-top', '1px', 'important')
+            td.style.setProperty('padding-bottom', '1px', 'important')
+          })
+        })
+        void el.offsetHeight
+        let hNow = el.scrollHeight || 0
+        let remain = targetH - hNow
+        if (remain > 2) {
+          const bump2 = remain / trs.length
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cur = parseFloat(td.style.height) || 22
+              td.style.setProperty('height', (cur + bump2) + 'px', 'important')
+              td.style.setProperty('min-height', (cur + bump2) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          hNow = el.scrollHeight || 0
+          remain = targetH - hNow
+        }
+        if (hNow > targetH + 1) {
+          const factor = targetH / hNow
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cur = parseFloat(td.style.height)
+              if (!cur) return
+              td.style.setProperty('height', (cur * factor) + 'px', 'important')
+              td.style.setProperty('min-height', (cur * factor) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          remain = targetH - (el.scrollHeight || 0)
+        }
+        return remain
+      }
+
+      const scales = sheets.map((el, idx) => {
+        el.setAttribute('data-inj-fit', String(idx))
+        el.style.zoom = ''
+        el.style.padding = '0'
+        el.style.minHeight = '0'
+        el.style.maxHeight = 'none'
+        el.style.width = contentWpx + 'px'
+        el.style.maxWidth = contentWpx + 'px'
+        el.style.boxSizing = 'border-box'
+        return { fontS: 1, rowS: 1 }
+      })
+      applyCss(scales)
+
+      const shrinkSheet = (el, idx, h0) => {
+        clearTdBoxInline(el)
+        let scale = clamp(targetH / h0)
+        for (let i = 0; i < 8; i++) {
+          scales[idx] = { fontS: scale, rowS: scale }
+          applyCss(scales)
+          const h = el.scrollHeight || 0
+          if (!h) break
+          const next = clamp(targetH / h)
+          if (Math.abs(next - scale) < 0.008) {
+            scale = next
+            break
+          }
+          scale = next
+        }
+        scales[idx] = { fontS: scale, rowS: scale }
+        applyCss(scales)
+        return scale
+      }
+
+      const results = []
+      sheets.forEach((el, idx) => {
+        clearTdBoxInline(el)
+        const h0 = el.scrollHeight || el.getBoundingClientRect().height || 0
+        if (!h0) {
+          results[idx] = { mode: 'skip', h0: 0, h1: 0 }
+          return
+        }
+        if (h0 > targetH) {
+          const scale = shrinkSheet(el, idx, h0)
+          el.setAttribute('data-fit-scale', scale.toFixed(3))
+          results[idx] = { mode: 'shrink', fontS: scale, rowS: scale, h0, h1: el.scrollHeight }
+        } else {
+          scales[idx] = { fontS: 1, rowS: 1 }
+          applyCss(scales)
+          const gap = targetH - h0
+          const remain = stretchRowsToTarget(el, gap)
+          let h1 = el.scrollHeight || 0
+          if (h1 > targetH + 2) {
+            const scale = shrinkSheet(el, idx, h1)
+            h1 = el.scrollHeight || 0
+            el.setAttribute('data-fit-scale', scale.toFixed(3))
+            results[idx] = {
+              mode: 'stretch-then-shrink',
+              fontS: scale,
+              rowS: scale,
+              h0,
+              h1,
+              gap: Math.round(gap),
+              remain: Math.round(targetH - h1),
+            }
+          } else {
+            const effective = h0 > 0 ? h1 / h0 : 1
+            el.setAttribute('data-fit-scale', effective.toFixed(3))
+            results[idx] = {
+              mode: 'stretch-rows',
+              fontS: 1,
+              rowS: Number(effective.toFixed(4)),
+              h0,
+              h1,
+              gap: Math.round(gap),
+              remain: Math.round(remain),
+            }
+          }
+        }
+        const hFinal = el.scrollHeight || 0
+        if (hFinal && hFinal <= targetH * 1.02) {
+          el.style.setProperty('page-break-inside', 'avoid', 'important')
+          el.style.setProperty('break-inside', 'avoid', 'important')
+        }
+      })
+      console.info('[IpqcInjectionPatrol] fit', {
+        pxPerMm: Number(pxPerMm.toFixed(3)),
+        contentWpx: Math.round(contentWpx),
+        targetH,
+        results,
+      })
+    },
     doPrint() {
       if (!this.canPrint) return
       this.printing = true
       let printPages = this.buildPages(this.printModel, { paginate: true })
       const layout = this.printModel && this.printModel.layout
       const isStamp = layout === 'stamp-patrol'
-      const skipRefine = isStamp || layout === 'injection-patrol'
-      const printCss = isStamp
-        ? SHEET_CSS.replace(
+      const isInjection = layout === 'injection-patrol'
+      const skipRefine = isStamp || isInjection
+      let printCss = SHEET_CSS
+      if (isStamp) {
+        printCss = SHEET_CSS.replace(
           '@page { size: A4 portrait; margin: 8mm 7mm; }',
           '@page { size: A4 landscape; margin: 8mm 7mm; }'
-        )
-        : SHEET_CSS
+        ) + STAMP_FIT_PRINT_CSS
+      } else if (isInjection) {
+        printCss = SHEET_CSS + INJ_FIT_PRINT_CSS
+      }
       const writeHtml = (pages) => [
         '<!DOCTYPE html><html><head><meta charset="utf-8">',
         `<style>${printCss}</style></head><body>`,
@@ -3969,9 +4486,13 @@ export default {
         '</body></html>',
       ].join('')
       const iframe = document.createElement('iframe')
-      const iframeBox = isStamp
-        ? 'position:fixed;left:-10000px;top:0;width:297mm;height:210mm;border:0;visibility:hidden;'
-        : 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
+      // 测高：宽=可印区，高放宽避免裁切 scrollHeight
+      let iframeBox = 'position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;visibility:hidden;'
+      if (isStamp) {
+        iframeBox = `position:fixed;left:-10000px;top:0;width:${STAMP_A4_W_MM - STAMP_PRINT_MARGIN_X_MM * 2}mm;height:${STAMP_A4_H_MM * 2}mm;border:0;visibility:hidden;`
+      } else if (isInjection) {
+        iframeBox = `position:fixed;left:-10000px;top:0;width:${INJ_A4_W_MM - INJ_PRINT_MARGIN_X_MM * 2}mm;height:${INJ_A4_H_MM * 2}mm;border:0;visibility:hidden;`
+      }
       iframe.setAttribute('style', iframeBox)
       document.body.appendChild(iframe)
       const doc = iframe.contentDocument || iframe.contentWindow.document
@@ -4017,6 +4538,19 @@ export default {
             doc.close()
             setTimeout(() => {
               try {
+                if (isStamp) {
+                  try {
+                    this.fitStampSheetsForPrint(doc)
+                  } catch (fitErr) {
+                    console.warn('[IpqcStampPatrol] fit failed', fitErr)
+                  }
+                } else if (isInjection) {
+                  try {
+                    this.fitInjectionSheetsForPrint(doc)
+                  } catch (fitErr) {
+                    console.warn('[IpqcInjectionPatrol] fit failed', fitErr)
+                  }
+                }
                 win.focus()
                 win.print()
               } catch (e) {
@@ -4025,7 +4559,7 @@ export default {
                 // 与首检一致：print() 返回后即可复位，避免取消后一直 loading
                 cleanup()
               }
-            }, 80)
+            }, (isStamp || isInjection) ? 120 : 80)
           } catch (e) {
             cleanup()
             this.$message.error(this.$t('UI.打印失败'))

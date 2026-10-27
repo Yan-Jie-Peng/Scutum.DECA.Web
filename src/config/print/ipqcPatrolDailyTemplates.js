@@ -97,6 +97,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     id: 'ipqc-switch-rail-patrol',
     name: '开关轨道 CR-0803-04',
     layout: 'switch-rail-patrol',
+    lineValueMode: 'switch-rail',
     companyName: '進聯電子科技(上海)有限公司',
     reportTitle: 'IPQC檢驗日報表',
     docNo: 'CR-0803-04',
@@ -133,6 +134,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     id: 'ipqc-switch-rail-patrol-d',
     name: '开关轨道 QR-0803-03 版次D版',
     layout: 'switch-rail-patrol',
+    lineValueMode: 'switch-rail',
     // 纸面：公司名/标题简体；表头、说明、签核、单据编号为繁体
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC检验日报表',
@@ -171,6 +173,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     id: 'ipqc-switch-rail-patrol-e',
     name: '开关轨道 QR-0803-03 版次E版',
     layout: 'switch-rail-patrol',
+    lineValueMode: 'switch-rail',
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'IPQC检验日报表',
     docNo: 'QR-0803-03',
@@ -208,6 +211,7 @@ export const IPQC_PATROL_DAILY_TEMPLATES = [
     id: 'ipqc-switch-rail-patrol-omron-c',
     name: '开关轨道 QR-0803-30 版次C版',
     layout: 'switch-rail-patrol',
+    lineValueMode: 'switch-rail',
     // 纸面表头/说明/签核为简体；检验重点正文繁简随业务数据
     companyName: '进联电子科技(上海)有限公司',
     reportTitle: 'OMRON IPQC检验日报表',

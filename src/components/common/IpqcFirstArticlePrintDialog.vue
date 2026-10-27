@@ -175,6 +175,7 @@
             v-for="(sheet, sIdx) in stampPreviewSheets"
             :key="'isd-' + sIdx"
             class="fa-sheet is-preview is-injection-stamp"
+            :style="stampSheetColStyle(sheet)"
           >
           <div class="sheet-company">{{ sheet.companyName }}</div>
           <div class="is-head-free">
@@ -198,10 +199,10 @@
           </div>
           <table class="sheet-table">
             <colgroup>
+              <!-- 实测值半列；序号列起与字母列同宽（col-dim） -->
               <col class="col-l1" />
-              <col class="col-dim" />
               <col
-                v-for="n in Math.max(1, (sheet.colTotal || 14) - 2)"
+                v-for="n in Math.max(1, (sheet.colTotal || 14) - 1)"
                 :key="'is-cg-' + n"
                 class="col-dim"
               />
@@ -331,12 +332,18 @@
                   <td colspan="2" class="meta-lbl">检验员：</td>
                   <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.qaName }}</td>
                 </tr>
+                <tr>
+                  <td :colspan="sheet.colTotal || 14" class="sheet-legend-cell">
+                    <span v-for="(lg, li) in sheet.legend" :key="'ilg-' + li">{{ lg }}　　</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td :colspan="sheet.colTotal || 14" class="sheet-doc-cell">
+                    单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}
+                  </td>
+                </tr>
               </tbody>
             </table>
-            <div class="sheet-legend">
-              <span v-for="(lg, li) in sheet.legend" :key="'ilg-' + li">{{ lg }}　　</span>
-            </div>
-            <div class="sheet-doc-line">单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}</div>
           </div>
         </template>
 
@@ -346,15 +353,16 @@
             v-for="(sheet, sIdx) in stampPreviewSheets"
             :key="'isc-' + sIdx"
             class="fa-sheet is-preview is-injection-stamp is-injection-stamp-c"
+            :style="stampSheetColStyle(sheet)"
           >
           <div class="sheet-company">{{ sheet.companyName }}</div>
           <div class="sheet-title">□射出　□冲压　{{ sheet.reportTitle }}</div>
           <table class="sheet-table">
             <colgroup>
+              <!-- 实测值半列；序号列起与字母列同宽（col-dim） -->
               <col class="col-l1" />
-              <col class="col-dim" />
               <col
-                v-for="n in Math.max(1, (sheet.colTotal || 14) - 2)"
+                v-for="n in Math.max(1, (sheet.colTotal || 14) - 1)"
                 :key="'isc-cg-' + n"
                 class="col-dim"
               />
@@ -493,12 +501,18 @@
                   <td colspan="2" class="meta-lbl">检验员：</td>
                   <td :colspan="sheet.footValRight || 4" class="ta-l">{{ sheet.qaName }}</td>
                 </tr>
+                <tr>
+                  <td :colspan="sheet.colTotal || 14" class="sheet-legend-cell">
+                    <span v-for="(lg, li) in sheet.legend" :key="'rlg-' + li">{{ lg }}　　</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td :colspan="sheet.colTotal || 14" class="sheet-doc-cell">
+                    单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}
+                  </td>
+                </tr>
               </tbody>
             </table>
-            <div class="sheet-legend">
-              <span v-for="(lg, li) in sheet.legend" :key="'rlg-' + li">{{ lg }}　　</span>
-            </div>
-            <div class="sheet-doc-line">单据编号:{{ sheet.docNo }}　版次:{{ sheet.version }}</div>
           </div>
         </template>
       </div>
@@ -538,39 +552,66 @@ import {
 
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
-
+/**
+ * 仅打印一页撑满（预览不动）：
+ * - 宽度始终 100%，列比例固定（不用 zoom）
+ * - 内容偏高：字号+行高一起缩小
+ * - 内容偏矮：只加大行高，字号不变
+ */
+const FA_PRINT_MARGIN_X_MM = 7
+const FA_PRINT_MARGIN_Y_MM = 8
+const FA_A4_W_MM = 210
+const FA_A4_H_MM = 297
+const FA_FIT_SCALE_MIN = 0.55
+const FA_FIT_SCALE_MAX = 1.45
+const FA_FIT_SAFETY = 0.99
 const SHEET_CSS = `
 * { box-sizing: border-box; }
 body { margin: 0; padding: 0; background: #fff; }
 .fa-sheet {
+  --fa-fit-font: 1;
+  --fa-fit-row: 1;
   width: 210mm;
   padding: 6mm 7mm;
   color: #000;
-  font-size: 12px;
+  font-size: calc(12px * var(--fa-fit-font));
   font-family: "SimSun", "Songti SC", "Microsoft YaHei", serif;
   line-height: 1.3;
   background: #fff;
 }
-.sheet-company { text-align: center; font-size: 18px; color: #000; }
-.sheet-title { text-align: center; font-size: 15px; color: #000; margin: 2px 0 3px; }
+.sheet-company { text-align: center; font-size: calc(18px * var(--fa-fit-font)); color: #000; }
+.sheet-title {
+  text-align: center; font-size: calc(15px * var(--fa-fit-font)); color: #000;
+  margin: calc(2px * var(--fa-fit-row)) 0 calc(3px * var(--fa-fit-row));
+}
 .sheet-meta-line {
-  display: flex; justify-content: space-between; margin-bottom: 2px; font-size: 12px; color: #000;
+  display: flex; justify-content: space-between;
+  margin-bottom: calc(2px * var(--fa-fit-row));
+  font-size: calc(12px * var(--fa-fit-font)); color: #000;
 }
 .sheet-table {
   width: 100%; border-collapse: collapse; table-layout: fixed;
 }
 .sheet-table th, .sheet-table td {
-  border: 1px solid #000; padding: 2px 3px; vertical-align: middle;
+  border: 1px solid #000;
+  padding: calc(2px * var(--fa-fit-row)) calc(3px * var(--fa-fit-font));
+  vertical-align: middle;
   text-align: center; font-weight: normal; word-break: break-all;
-  /* 普通单元格：height 相当于最小行高，同行内容多仍可撑开 */
-  height: 22px;
+  height: calc(22px * var(--fa-fit-row));
   box-sizing: border-box;
 }
-.judge-cell { padding: 4px 6px; height: 28px; box-sizing: border-box; }
-/* 左两列合计 = 1 个 A–K 列宽：整表按 13 等分（左1 + 尺寸12） */
+.judge-cell {
+  padding: calc(4px * var(--fa-fit-row)) calc(6px * var(--fa-fit-font));
+  height: calc(28px * var(--fa-fit-row));
+  box-sizing: border-box;
+}
+/* 左两列合计 = 1 个尺寸列：整表按 13 等分（左1 + 尺寸12） */
 .col-l1 { width: calc(100% / 26); }
 .col-l2 { width: calc(100% / 26); }
 .col-dim { width: calc(100% / 13); }
+/* 射出/冲压：实测值半列，序号起与字母列同宽；--fa-half-units=2*colTotal-1 保证总宽=100% */
+.is-injection-stamp .col-l1 { width: calc(100% / var(--fa-half-units, 27)); }
+.is-injection-stamp .col-dim { width: calc(200% / var(--fa-half-units, 27)); }
 /* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
 .sheet-table td.ta-l { text-align: left; }
 .meta-lbl { white-space: nowrap; text-align: center; }
@@ -588,20 +629,32 @@ body { margin: 0; padding: 0; background: #fff; }
 .tol-cell {
   white-space: pre-line;
   line-height: 1.15;
-  font-size: 12px;
-  padding: 0 2px;
+  font-size: calc(12px * var(--fa-fit-font));
+  padding: 0 calc(2px * var(--fa-fit-font));
 }
 .dim-title-cell { text-align: center; font-weight: bold; letter-spacing: 6px; }
 .judge-cell .chk { margin-right: 18px; }
 .fa-sheet + .fa-sheet { page-break-before: always; }
-.sheet-legend { margin-top: 6px; font-size: 12px; }
-.sheet-sign-line {
-  display: flex; justify-content: space-between; margin-top: 8px; padding: 0 8px;
+/* 图例/单据号收进表内末行，避免拆到下一页 */
+.sheet-table td.sheet-legend-cell,
+.sheet-table td.sheet-doc-cell {
+  border: none;
+  height: auto;
+  padding: calc(4px * var(--fa-fit-row)) 2px 0;
+  font-size: calc(12px * var(--fa-fit-font));
+  text-align: left;
 }
-.sheet-doc-line { text-align: right; margin-top: 6px; }
+.sheet-table td.sheet-doc-cell { text-align: right; padding-top: calc(2px * var(--fa-fit-row)); }
+.sheet-legend { margin-top: calc(6px * var(--fa-fit-row)); font-size: calc(12px * var(--fa-fit-font)); }
+.sheet-sign-line {
+  display: flex; justify-content: space-between;
+  margin-top: calc(8px * var(--fa-fit-row)); padding: 0 8px;
+}
+.sheet-doc-line { text-align: right; margin-top: calc(6px * var(--fa-fit-row)); }
 .is-head-free {
   display: flex; justify-content: space-between; align-items: flex-start;
-  margin: 2px 0 4px; border: none; color: #000; width: 100%;
+  margin: calc(2px * var(--fa-fit-row)) 0 calc(4px * var(--fa-fit-row));
+  border: none; color: #000; width: 100%;
 }
 .is-head-free .sheet-title.head-left {
   text-align: right; margin: 0; flex: 1 1 auto; min-width: 0; padding-right: 20px;
@@ -609,7 +662,11 @@ body { margin: 0; padding: 0; background: #fff; }
 /* 右侧 5 格合计 = 5 个 .col-dim（整表 13 等分里的 5 份） */
 .is-head-free .head-right {
   flex: 0 0 calc(100% * 5 / 13); width: calc(100% * 5 / 13);
-  font-size: 10px; line-height: 1; color: #000;
+  font-size: calc(10px * var(--fa-fit-font)); line-height: 1; color: #000;
+}
+.is-injection-stamp .is-head-free .head-right {
+  flex: 0 0 calc(100% * 10 / var(--fa-half-units, 27));
+  width: calc(100% * 10 / var(--fa-half-units, 27));
 }
 .is-head-free .head-meta-grid,
 .is-head-free .head-shift {
@@ -627,7 +684,7 @@ body { margin: 0; padding: 0; background: #fff; }
 .slot-stack { line-height: 1.2; }
 .slash-cell {
   position: relative;
-  height: 36px!important;
+  height: calc(36px * var(--fa-fit-row)) !important;
   padding: 0 !important;
   overflow: hidden;
 }
@@ -636,19 +693,23 @@ body { margin: 0; padding: 0; background: #fff; }
   display: block; pointer-events: none;
 }
 .slash-cell .slash-top {
-  position: absolute; right: 3px; top: 2px; font-size: 12px; line-height: 1; z-index: 1;
+  position: absolute; right: 3px; top: 2px;
+  font-size: calc(12px * var(--fa-fit-font)); line-height: 1; z-index: 1;
 }
 .slash-cell .slash-bottom {
-  position: absolute; left: 3px; bottom: 2px; font-size: 12px; line-height: 1; z-index: 1;
+  position: absolute; left: 3px; bottom: 2px;
+  font-size: calc(12px * var(--fa-fit-font)); line-height: 1; z-index: 1;
 }
 .insp-type-cell {
-  text-align: left; padding: 2px 4px; font-size: 12px; white-space: nowrap;
+  text-align: left;
+  padding: calc(2px * var(--fa-fit-row)) calc(4px * var(--fa-fit-font));
+  font-size: calc(12px * var(--fa-fit-font)); white-space: nowrap;
 }
 @media print {
-  /* 跨页时也要留白：用 @page 边距，不用 margin:0 */
   @page { size: A4 portrait; margin: 8mm 7mm; }
   body { margin: 0; padding: 0; }
-  .fa-sheet { padding: 0; width: auto; max-width: 100%; }
+  /* 宽度始终铺满可印区，列比例由 col 百分比固定 */
+  .fa-sheet { padding: 0; width: 100%; max-width: 100%; }
   .fa-sheet + .fa-sheet { page-break-before: always; }
   .slash-cell .slash-line { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -1012,8 +1073,30 @@ export default {
         return order
       }).catch(() => order)
     },
-    collectBoolItems(details) {
-      return this.collectCheckSectionItems(details, { includeExtraNumeric: false, dimColumns: [] })
+    collectBoolItems(details, dimColumns) {
+      return this.collectCheckSectionItems(details, {
+        includeExtraNumeric: false,
+        dimColumns: dimColumns || [],
+      })
+    },
+    /**
+     * 射出/冲压外观行排除名：尺寸字母列（含多出字母）+ C 版侧栏名。
+     * 与开关模板一致：同名布尔项只进尺寸区，外观不再出一行。
+     */
+    stampAppearanceExcludeNames(details, tpl) {
+      const names = []
+      const seen = {}
+      const add = (n) => {
+        const name = n != null ? String(n).trim() : ''
+        if (!name || this.isStampPadCol(name) || seen[name]) return
+        seen[name] = true
+        names.push(name)
+      }
+      ;[...(tpl.dimColumnsUpper || []), ...(tpl.dimColumnsLower || [])].forEach(add)
+      this.collectStampExtraDimColumns(details, tpl).forEach(add)
+      ;(tpl.sideColumnNames || []).forEach(add)
+      if (tpl.sideColumnLabel) add(tpl.sideColumnLabel)
+      return names
     },
     /** 上表检验项目：布尔；可选并入不在尺寸列名中的数值型。凡项目名落在尺寸列（A–K/试装等）的一律只进下表 */
     collectCheckSectionItems(details, options) {
@@ -1529,6 +1612,22 @@ export default {
       const slots = ((sheet && sheet.timeSlots) || []).length
       return Math.max(0, total - 2 - slots * 2)
     },
+    /**
+     * 射出/冲压半份列宽单元：实测值 1 半份 + 其余每列 2 半份 = 2*colTotal - 1。
+     * 序号列用 col-dim（与 A/B/C 同宽）；总宽必须 = 100%，否则 Chrome 打印会缩小裁切。
+     */
+    stampHalfUnits(sheetOrColTotal) {
+      const total = typeof sheetOrColTotal === 'number'
+        ? sheetOrColTotal
+        : ((sheetOrColTotal && sheetOrColTotal.colTotal) || 14)
+      return Math.max(3, 2 * Number(total) - 1)
+    },
+    stampSheetColStyle(sheetOrColTotal) {
+      return { '--fa-half-units': String(this.stampHalfUnits(sheetOrColTotal)) }
+    },
+    stampSheetColStyleAttr(sheetOrColTotal) {
+      return `--fa-half-units:${this.stampHalfUnits(sheetOrColTotal)}`
+    },
     /** 表头 spans 合计不足时，加到最后一格，与尺寸区列数对齐 */
     alignStampHeaderSpans(spans, colTotal, trailingCols) {
       const list = (spans || []).slice()
@@ -1550,7 +1649,8 @@ export default {
       const colTotal = this.stampSheetColTotal(built.letterColCount, false)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
       const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots)
-      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
+      const excludeNames = this.stampAppearanceExcludeNames(details, tpl)
+      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details, excludeNames))
       const appearanceItems = boolItems.map((it) => {
         const slotValues = timeSlots.map(() => '')
         if (hit >= 0) slotValues[hit] = this.formatStampAppearanceCell(it)
@@ -1635,7 +1735,8 @@ export default {
       const colTotal = this.stampSheetColTotal(built.letterColCount, true)
       const timeSlots = (tpl.timeSlotColumns || []).slice()
       const hit = this.findTimeSlotIndex(slotTimeRaw, timeSlots, { gapToNext: !!tpl.slotGapToNext })
-      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details))
+      const excludeNames = this.stampAppearanceExcludeNames(details, tpl)
+      const boolItems = this.sortStampAppearanceItems(this.collectBoolItems(details, excludeNames))
       const appearanceItems = boolItems.map((it) => {
         const slotValues = timeSlots.map(() => '')
         if (hit >= 0) slotValues[hit] = this.formatStampAppearanceCell(it)
@@ -1829,8 +1930,9 @@ export default {
       const footRight = model.footValRight || 4
       const slotPad = this.stampSlotPadSpan(model)
       const slotPadTd = slotPad ? `<td colspan="${slotPad}"></td>` : ''
-      const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
-        + Array(Math.max(1, colTotal - 2)).fill('<col class="col-dim" />').join('')
+      // 实测值半列 + 序号起整列（与字母列同宽）
+      const colgroup = '<colgroup><col class="col-l1" />'
+        + Array(Math.max(1, colTotal - 1)).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
       const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
@@ -1888,7 +1990,7 @@ export default {
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
-        '<div class="fa-sheet">',
+        `<div class="fa-sheet is-injection-stamp" style="${this.stampSheetColStyleAttr(colTotal)}">`,
         `<div class="sheet-company">${this.escapeHtml(model.companyName)}</div>`,
         '<div class="is-head-free">',
         `<div class="sheet-title head-left">□射出　□冲压　${this.escapeHtml(model.reportTitle)}</div>`,
@@ -1924,9 +2026,9 @@ export default {
         `<td colspan="2" class="meta-lbl">备注</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
         `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
         `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
+        `<tr><td colspan="${colTotal}" class="sheet-legend-cell">${legend}</td></tr>`,
+        `<tr><td colspan="${colTotal}" class="sheet-doc-cell">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</td></tr>`,
         '</tbody></table>',
-        `<div class="sheet-legend">${legend}</div>`,
-        `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
         '</div>',
       ].join('')
     },
@@ -1946,8 +2048,9 @@ export default {
       const footRight = model.footValRight || 4
       const slotPad = this.stampSlotPadSpan(model)
       const slotPadTd = slotPad ? `<td colspan="${slotPad}"></td>` : ''
-      const colgroup = '<colgroup><col class="col-l1" /><col class="col-dim" />'
-        + Array(Math.max(1, colTotal - 2)).fill('<col class="col-dim" />').join('')
+      // 实测值半列 + 序号起整列（与字母列同宽）
+      const colgroup = '<colgroup><col class="col-l1" />'
+        + Array(Math.max(1, colTotal - 1)).fill('<col class="col-dim" />').join('')
         + '</colgroup>'
       const idxOff = Number(model.sampleIndexOffset) || 0
       const headerLbl = (model.headerLabels || []).map((lbl, i) =>
@@ -2012,7 +2115,7 @@ export default {
       const legend = (model.legend || []).map((x) => this.escapeHtml(x)).join('　　')
 
       return [
-        '<div class="fa-sheet is-injection-stamp-c">',
+        `<div class="fa-sheet is-injection-stamp is-injection-stamp-c" style="${this.stampSheetColStyleAttr(colTotal)}">`,
         `<div class="sheet-company">${this.escapeHtml(model.companyName)}</div>`,
         `<div class="sheet-title">□射出　□冲压　${this.escapeHtml(model.reportTitle)}</div>`,
         `<table class="sheet-table">${colgroup}<tbody>`,
@@ -2040,9 +2143,9 @@ export default {
         `<td colspan="2" class="meta-lbl">备注</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.remark)}</td></tr>`,
         `<tr><td colspan="2" class="meta-lbl">主管：</td><td colspan="${footLeft}" class="ta-l">${this.escapeHtml(model.supervisorName)}</td>`,
         `<td colspan="2" class="meta-lbl">检验员：</td><td colspan="${footRight}" class="ta-l">${this.escapeHtml(model.qaName)}</td></tr>`,
+        `<tr><td colspan="${colTotal}" class="sheet-legend-cell">${legend}</td></tr>`,
+        `<tr><td colspan="${colTotal}" class="sheet-doc-cell">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</td></tr>`,
         '</tbody></table>',
-        `<div class="sheet-legend">${legend}</div>`,
-        `<div class="sheet-doc-line">单据编号:${this.escapeHtml(model.docNo)}　版次:${this.escapeHtml(model.version)}</div>`,
         '</div>',
       ].join('')
     },
@@ -2055,38 +2158,323 @@ export default {
         '</body></html>',
       ].join('')
     },
+    /** mm→px 探针（跟当前 iframe 文档一致） */
+    faPxPerMm(doc) {
+      try {
+        const d = doc.createElement('div')
+        d.style.cssText = 'position:absolute;left:-99999px;top:0;width:100mm;height:100mm;padding:0;margin:0;border:0;'
+        doc.body.appendChild(d)
+        const px = d.offsetWidth / 100
+        doc.body.removeChild(d)
+        if (px > 1) return px
+      } catch (e) { /* ignore */ }
+      return 96 / 25.4
+    },
+    /** 生成打印撑满覆盖样式（硬编码 px，不依赖变量是否生效） */
+    buildFaFitOverrideCss(idx, fontS, rowS) {
+      const f = Number(fontS) || 1
+      const r = Number(rowS) || 1
+      const sel = `.fa-sheet[data-fa-fit="${idx}"]`
+      return [
+        `${sel}{--fa-fit-font:${f};--fa-fit-row:${r};padding:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;font-size:${12 * f}px!important;}`,
+        `${sel} .sheet-company{font-size:${18 * f}px!important;}`,
+        `${sel} .sheet-title{font-size:${15 * f}px!important;margin:${2 * r}px 0 ${3 * r}px!important;}`,
+        `${sel} .sheet-meta-line{margin-bottom:${2 * r}px!important;font-size:${12 * f}px!important;}`,
+        `${sel} .sheet-table th,${sel} .sheet-table td{height:${22 * r}px!important;padding:${2 * r}px ${3 * f}px!important;font-size:${12 * f}px!important;box-sizing:border-box!important;}`,
+        `${sel} .sheet-table td.station-v{height:auto!important;}`,
+        `${sel} .sheet-table td.slash-cell{height:${36 * r}px!important;padding:0!important;}`,
+        `${sel} .sheet-table td.judge-cell{height:${28 * r}px!important;padding:${4 * r}px ${6 * f}px!important;}`,
+        `${sel} .sheet-table td.sheet-legend-cell,${sel} .sheet-table td.sheet-doc-cell{height:auto!important;padding:${4 * r}px 2px 0!important;font-size:${12 * f}px!important;}`,
+        `${sel} .sheet-table td.sheet-doc-cell{padding-top:${2 * r}px!important;}`,
+        `${sel} .tol-cell{font-size:${12 * f}px!important;padding:0 ${2 * f}px!important;}`,
+        `${sel} .insp-type-cell{padding:${2 * r}px ${4 * f}px!important;font-size:${12 * f}px!important;}`,
+        `${sel} .is-head-free{margin:${2 * r}px 0 ${4 * r}px!important;}`,
+        `${sel} .is-head-free .head-right{font-size:${10 * f}px!important;}`,
+        `${sel} .slash-cell .slash-top,${sel} .slash-cell .slash-bottom{font-size:${12 * f}px!important;}`,
+      ].join('\n')
+    },
+    /**
+     * 仅打印一页撑满（预览不调）：
+     * 宽度始终 100%；偏高 → 字号+行高同缩；偏矮 → 剩余高度均分到各数据行。
+     * 多页（模穴>10）时：先按最高页统一缩小，再逐页补行高，最后 min-height 对齐同一可印高，避免各页底距不一致。
+     */
+    fitFaSheetsForPrint(doc) {
+      if (!doc || !doc.body) return
+      const pxPerMm = this.faPxPerMm(doc)
+      const contentWmm = FA_A4_W_MM - FA_PRINT_MARGIN_X_MM * 2
+      const contentHmm = FA_A4_H_MM - FA_PRINT_MARGIN_Y_MM * 2
+      const contentWpx = contentWmm * pxPerMm
+      const targetH = Math.floor(contentHmm * pxPerMm * FA_FIT_SAFETY)
+      const sheets = Array.prototype.slice.call(doc.querySelectorAll('.fa-sheet'))
+      if (!sheets.length || !targetH) return
+
+      const clamp = (v) => {
+        let n = Number(v) || 1
+        if (n > FA_FIT_SCALE_MAX) n = FA_FIT_SCALE_MAX
+        if (n < FA_FIT_SCALE_MIN) n = FA_FIT_SCALE_MIN
+        return n
+      }
+
+      let baseCss = null
+      const applyCss = (list) => {
+        const css = list.map((s, idx) => this.buildFaFitOverrideCss(idx, s.fontS, s.rowS)).join('\n')
+        let el = doc.getElementById('fa-fit-override')
+        if (!el) {
+          el = doc.createElement('style')
+          el.id = 'fa-fit-override'
+          doc.body.appendChild(el)
+        }
+        el.textContent = css
+        const headStyle = doc.querySelector('head style')
+        if (headStyle) {
+          if (baseCss == null) baseCss = headStyle.textContent || ''
+          headStyle.textContent = baseCss + '\n' + css
+        }
+        void doc.body.offsetHeight
+      }
+
+      const isStretchRow = (tr) => {
+        if (!tr || !tr.querySelector) return false
+        if (tr.querySelector('.sheet-legend-cell, .sheet-doc-cell')) return false
+        return !!tr.querySelector('td, th')
+      }
+
+      const clearTdBoxInline = (el) => {
+        Array.prototype.forEach.call(el.querySelectorAll('.sheet-table th, .sheet-table td'), (td) => {
+          td.style.removeProperty('height')
+          td.style.removeProperty('padding')
+          td.style.removeProperty('padding-top')
+          td.style.removeProperty('padding-bottom')
+          td.style.removeProperty('font-size')
+        })
+      }
+
+      /**
+       * 偏矮：固定基础行高 + 缺口/行数 一次写入（禁止用 getBoundingClientRect 累加，会撑爆分页）
+       * @param {number} [rowScale] 当前共用缩小比，基础行高按此缩放
+       */
+      const stretchRowsToTarget = (el, gapPx, rowScale) => {
+        if (gapPx < 1) return gapPx
+        const rs = Number(rowScale) > 0 ? Number(rowScale) : 1
+        const trs = Array.prototype.filter.call(el.querySelectorAll('.sheet-table tr'), isStretchRow)
+        if (!trs.length) return gapPx
+        const bump = gapPx / trs.length
+        trs.forEach((tr) => {
+          Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+            const cls = String(td.className || '')
+            if (cls.indexOf('station-v') >= 0) return
+            if (cls.indexOf('sheet-legend-cell') >= 0 || cls.indexOf('sheet-doc-cell') >= 0) return
+            let base = 22 * rs
+            if (cls.indexOf('slash-cell') >= 0) base = 36 * rs
+            else if (cls.indexOf('judge-cell') >= 0) base = 28 * rs
+            td.style.setProperty('height', (base + bump) + 'px', 'important')
+            if (cls.indexOf('slash-cell') >= 0) {
+              td.style.setProperty('padding', '0', 'important')
+            } else {
+              td.style.setProperty('padding-top', '2px', 'important')
+              td.style.setProperty('padding-bottom', '2px', 'important')
+            }
+          })
+        })
+        void el.offsetHeight
+        let hNow = el.scrollHeight || 0
+        let remain = targetH - hNow
+        if (remain > 2) {
+          const bump2 = remain / trs.length
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cls = String(td.className || '')
+              if (cls.indexOf('station-v') >= 0) return
+              if (cls.indexOf('sheet-legend-cell') >= 0 || cls.indexOf('sheet-doc-cell') >= 0) return
+              const cur = parseFloat(td.style.height) || (22 * rs)
+              td.style.setProperty('height', (cur + bump2) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          hNow = el.scrollHeight || 0
+          remain = targetH - hNow
+        }
+        if (hNow > targetH + 1) {
+          const factor = targetH / hNow
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cur = parseFloat(td.style.height)
+              if (!cur) return
+              td.style.setProperty('height', (cur * factor) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          remain = targetH - (el.scrollHeight || 0)
+        }
+        return remain
+      }
+
+      const results = []
+      const scales = sheets.map((el, idx) => {
+        el.setAttribute('data-fa-fit', String(idx))
+        el.style.zoom = ''
+        el.style.padding = '0'
+        el.style.minHeight = '0'
+        el.style.width = contentWpx + 'px'
+        el.style.maxWidth = contentWpx + 'px'
+        el.style.boxSizing = 'border-box'
+        return { fontS: 1, rowS: 1 }
+      })
+      applyCss(scales)
+
+      // 先统一测高；多页时用「最高页」决定共用缩小比，避免各页字号/底距不一致
+      const heights0 = sheets.map((el) => {
+        clearTdBoxInline(el)
+        return el.scrollHeight || el.getBoundingClientRect().height || 0
+      })
+      let sharedScale = 1
+      heights0.forEach((h0) => {
+        if (!h0 || h0 <= targetH) return
+        const s = clamp(targetH / h0)
+        if (s < sharedScale) sharedScale = s
+      })
+
+      if (sharedScale < 1) {
+        for (let round = 0; round < 8; round++) {
+          sheets.forEach((_, idx) => {
+            scales[idx] = { fontS: sharedScale, rowS: sharedScale }
+          })
+          applyCss(scales)
+          let maxH = 0
+          sheets.forEach((el) => {
+            const h = el.scrollHeight || 0
+            if (h > maxH) maxH = h
+          })
+          if (!maxH) break
+          const next = clamp(targetH / maxH)
+          if (Math.abs(next - sharedScale) < 0.008) {
+            sharedScale = next
+            break
+          }
+          sharedScale = next
+        }
+        sheets.forEach((_, idx) => {
+          scales[idx] = { fontS: sharedScale, rowS: sharedScale }
+        })
+        applyCss(scales)
+      }
+
+      sheets.forEach((el, idx) => {
+        const h0 = heights0[idx] || 0
+        if (!h0) {
+          results[idx] = { fontS: 1, rowS: 1, mode: 'skip', h0: 0, h1: 0 }
+          return
+        }
+        let h1 = el.scrollHeight || 0
+        let mode = sharedScale < 1 ? 'shared-shrink' : 'fit'
+        let remain = targetH - h1
+        if (remain > 2) {
+          clearTdBoxInline(el)
+          // 保持当前 scales（可能已是 sharedScale），只补行高
+          applyCss(scales)
+          remain = stretchRowsToTarget(el, remain, scales[idx].rowS)
+          h1 = el.scrollHeight || 0
+          mode = sharedScale < 1 ? 'shared-shrink+stretch' : 'stretch-rows'
+        }
+        if (h1 > targetH + 2) {
+          // 单页仍超：在共用比例上再收一点（只动本页 CSS 比例会破坏多页一致，改为行高收回）
+          const trs = Array.prototype.filter.call(el.querySelectorAll('.sheet-table tr'), isStretchRow)
+          const factor = targetH / h1
+          trs.forEach((tr) => {
+            Array.prototype.forEach.call(tr.querySelectorAll('td, th'), (td) => {
+              const cur = parseFloat(td.style.height)
+              if (!cur) return
+              td.style.setProperty('height', (cur * factor) + 'px', 'important')
+            })
+          })
+          void el.offsetHeight
+          h1 = el.scrollHeight || 0
+          remain = targetH - h1
+          mode = 'stretch-clamp'
+        }
+        // 统一页高：内容不够高时用 min-height 补齐，保证每页底边对齐同一可印高度
+        el.style.setProperty('min-height', targetH + 'px', 'important')
+        el.style.setProperty('page-break-inside', 'avoid', 'important')
+        el.style.setProperty('break-inside', 'avoid', 'important')
+        el.setAttribute('data-fit-scale', Number(sharedScale < 1 ? sharedScale : (h0 > 0 ? h1 / h0 : 1)).toFixed(3))
+        results[idx] = {
+          fontS: scales[idx].fontS,
+          rowS: scales[idx].rowS,
+          mode,
+          h0,
+          h1,
+          sharedScale,
+          remain: Math.round(targetH - (el.scrollHeight || 0)),
+        }
+      })
+
+      console.info('[IpqcFA] fit', {
+        pxPerMm: Number(pxPerMm.toFixed(3)),
+        contentWpx: Math.round(contentWpx),
+        targetH,
+        sheetCount: sheets.length,
+        sharedScale,
+        results,
+      })
+    },
     doPrint() {
       if (!this.canPrint) return
       this.printing = true
-      const html = this.buildPrintHtml(this.printModel)
-      const iframe = document.createElement('iframe')
-      iframe.style.position = 'fixed'
-      iframe.style.right = '0'
-      iframe.style.bottom = '0'
-      iframe.style.width = '0'
-      iframe.style.height = '0'
-      iframe.style.border = '0'
-      document.body.appendChild(iframe)
-      const doc = iframe.contentWindow.document
-      doc.open()
-      doc.write(html)
-      doc.close()
-      const win = iframe.contentWindow
+      let iframe = null
+      let cleaned = false
       const cleanup = () => {
+        if (cleaned) return
+        cleaned = true
         this.printing = false
         setTimeout(() => {
-          if (iframe.parentNode) iframe.parentNode.removeChild(iframe)
+          if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe)
         }, 500)
       }
-      setTimeout(() => {
-        try {
-          win.focus()
-          win.print()
-        } catch (e) {
-          this.$message.warning(this.$t('UI.打印失败'))
-        }
+      try {
+        const html = this.buildPrintHtml(this.printModel)
+        iframe = document.createElement('iframe')
+        iframe.setAttribute('title', 'ipqc-fa-print')
+        // 与巡检日报一致：离屏但仍参与布局，用 px 宽高保证可测
+        const pxPerMm = 96 / 25.4
+        const wPx = Math.round((FA_A4_W_MM - FA_PRINT_MARGIN_X_MM * 2) * pxPerMm)
+        const hPx = Math.round(FA_A4_H_MM * 2 * pxPerMm)
+        iframe.setAttribute(
+          'style',
+          `position:fixed;left:-10000px;top:0;width:${wPx}px;height:${hPx}px;border:0;visibility:hidden;`
+        )
+        document.body.appendChild(iframe)
+        const win = iframe.contentWindow
+        const doc = iframe.contentDocument || (win && win.document)
+        if (!win || !doc) throw new Error('no iframe document')
+        doc.open()
+        doc.write(html)
+        doc.close()
+        win.onafterprint = cleanup
+        setTimeout(() => {
+          try {
+            this.fitFaSheetsForPrint(doc)
+            setTimeout(() => {
+              try {
+                win.focus()
+                win.print()
+                setTimeout(cleanup, 60 * 1000)
+              } catch (e) {
+                console.error('[IpqcFA] print failed', e)
+                this.$message.warning(this.$t('UI.打印失败'))
+                cleanup()
+              }
+            }, 100)
+          } catch (e) {
+            console.error('[IpqcFA] fit/print failed', e)
+            this.$message.warning(this.$t('UI.打印失败'))
+            cleanup()
+          }
+        }, 450)
+      } catch (e) {
+        console.error('[IpqcFA] doPrint failed', e)
         cleanup()
-      }, 300)
+        this.$message.warning(this.$t('UI.打印失败'))
+      }
     },
   },
 }
@@ -2170,10 +2558,13 @@ export default {
   height: 22px;
   box-sizing: border-box;
 }
-/* 左两列合计 = 1 个 A–K 列宽：整表按 13 等分（左1 + 尺寸12） */
+/* 左两列合计 = 1 个尺寸列：整表按 13 等分（左1 + 尺寸12） */
 .col-l1 { width: calc(100% / 26); }
 .col-l2 { width: calc(100% / 26); }
 .col-dim { width: calc(100% / 13); }
+/* 射出/冲压：实测值半列，序号起与字母列同宽 */
+.is-injection-stamp .col-l1 { width: calc(100% / var(--fa-half-units, 27)); }
+.is-injection-stamp .col-dim { width: calc(200% / var(--fa-half-units, 27)); }
 /* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
 .sheet-table td.ta-l { text-align: left; }
 .meta-lbl { white-space: nowrap; text-align: center; }
@@ -2207,6 +2598,15 @@ export default {
 .print-preview-frame .fa-sheet.is-preview + .fa-sheet.is-preview {
   margin-top: 16px;
 }
+.sheet-table td.sheet-legend-cell,
+.sheet-table td.sheet-doc-cell {
+  border: none;
+  height: auto;
+  padding: 4px 2px 0;
+  font-size: 12px;
+  text-align: left;
+}
+.sheet-table td.sheet-doc-cell { text-align: right; padding-top: 2px; }
 .sheet-legend { margin-top: 6px; font-size: 12px; }
 .sheet-sign-line {
   display: flex;
@@ -2237,6 +2637,10 @@ export default {
   font-size: 10px;
   line-height: 1;
   color: #000;
+}
+.is-injection-stamp .is-head-free .head-right {
+  flex: 0 0 calc(100% * 10 / var(--fa-half-units, 27));
+  width: calc(100% * 10 / var(--fa-half-units, 27));
 }
 .is-head-free .head-meta-grid,
 .is-head-free .head-shift {
