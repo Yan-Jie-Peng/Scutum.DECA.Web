@@ -711,6 +711,8 @@ import {
   resolveDetailIsKey,
   OPTIONAL_EMPTY_TEXT,
 } from '@/utils/inspQualifiedQty'
+import { loadMaterialDictItems, matchMaterialDictName } from '@/utils/materialDict'
+import { loadAreaTechnicianDict, resolveTechnicianName } from '@/utils/technicianDict'
 
 /**
  * 单页内容区高度与首检/@page 一致：上下各 8mm → A4 297 − 16 = 281mm。
@@ -1582,6 +1584,10 @@ export default {
       previewTimer: null,
       /** 递增以丢弃过期的异步预览结果 */
       previewSeq: 0,
+      /** 材质字典项（DictionaryIndexCode=MaterialType），按产品名称匹配出材质 */
+      materialDictItems: [],
+      /** 技术员字典（本区域对应的 *_Technician 分类下的 Dictionary 明细） */
+      technicianDict: { options: [], nameMap: {}, indexCode: '', indexName: '' },
     }
   },
   computed: {
@@ -2309,13 +2315,27 @@ export default {
         this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify({
           sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
         })),
-      ]).then(([listResult, typeRes]) => {
+        // 材质字典：按产品名称匹配 DictionaryIndexCode=MaterialType 的字典项
+        loadMaterialDictItems(this.$http),
+        // 技术员字典：按本区域 DictionaryIndexCode 去 Dictionary 表取人名
+        loadAreaTechnicianDict(this.$http, { areaCode: this.areaCode }),
+      ]).then(async ([listResult, typeRes, materialDictItems, technicianDict]) => {
         if (seq !== this.previewSeq) return
+        this.materialDictItems = materialDictItems || []
+        this.technicianDict = technicianDict || { options: [], nameMap: {}, indexCode: '', indexName: '' }
         if (!listResult.ok) {
           this.failPrintPreview(this.resMessage(listResult.error), true, seq)
           return
         }
         const rawList = listResult.list || []
+        // 本页没带区域时，用订单上的 AreaCode 兜底再取一次本区域技术员字典
+        if (!this.technicianDict.indexCode) {
+          const orderAreaCode = (rawList.find((o) => o && o.AreaCode) || {}).AreaCode || ''
+          if (orderAreaCode) {
+            this.technicianDict = await loadAreaTechnicianDict(this.$http, { areaCode: orderAreaCode })
+            if (seq !== this.previewSeq) return
+          }
+        }
         const orders = rawList.filter((o) => {
           if (String(o.MachineNo || '').trim() !== machineNo) return false
           if (String(o.InventoryCode || '') !== inventoryCode) return false
@@ -2518,6 +2538,23 @@ export default {
         return result
       })
     },
+    /**
+     * 材质：按产品名称包含字典编码匹配 MaterialType 字典，
+     * 命中多条时取 DictionaryCode 最长的一条，显示其 DictionaryName。
+     */
+    resolveMaterialName(productName) {
+      return matchMaterialDictName(productName, this.materialDictItems)
+    },
+    /**
+     * 技术员：取订单上 Technician 编码（首个非空），按 *_Technician 字典换成名称。
+     * 未配置字典时回退显示原编码。
+     */
+    resolveTechnicianNameFromOrders(orders) {
+      const list = Array.isArray(orders) ? orders : []
+      const hit = list.find((o) => o && String(o.Technician == null ? '' : o.Technician).trim())
+      if (!hit) return ''
+      return resolveTechnicianName(hit.Technician, this.technicianDict)
+    },
     mapPrintModel(args) {
       const tpl = getIpqcPatrolDailyTemplate(this.templateId)
       if (tpl && tpl.layout === 'stamp-patrol') {
@@ -2529,7 +2566,6 @@ export default {
       if (tpl && tpl.layout === 'stamp-dasi-tie-patrol') {
         const model = this.mapDailyAutoModel(args)
         model.layout = 'stamp-dasi-tie-patrol'
-        model.technicianName = ''
         return model
       }
       return this.mapDailyAutoModel(args)
@@ -2770,6 +2806,7 @@ export default {
         : reportDate
       const shift = this.resolveSelectedShift(rawShifts) || (rawShifts && rawShifts[0]) || null
       const shiftDN = this.resolveShiftDayNight(shift)
+      const productName = first.InventoryName || first.ProductName || first.InventoryCode || inventoryCode || ''
 
       return {
         layout: 'stamp-patrol',
@@ -2781,10 +2818,10 @@ export default {
         instructions: [],
         machineNo,
         inventoryCode: first.InventoryCode || inventoryCode || '',
-        productName: first.InventoryName || first.ProductName || first.InventoryCode || inventoryCode || '',
+        productName,
         inspDateLabel,
         dispatchNo: mfgNos.join('/'),
-        material: '',
+        material: this.resolveMaterialName(productName),
         cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
         timeSlots: timeSlots || [],
         leafCols,
@@ -2888,6 +2925,7 @@ export default {
         : reportDate
       const shift = this.resolveSelectedShift(rawShifts) || (rawShifts && rawShifts[0]) || null
       const shiftDN = this.resolveShiftDayNight(shift)
+      const productName = first.InventoryName || first.ProductName || first.InventoryCode || inventoryCode || ''
 
       return {
         layout: 'injection-patrol',
@@ -2900,9 +2938,9 @@ export default {
         inventoryCode: first.InventoryCode || inventoryCode || '',
         inspDateLabel,
         dispatchNo: mfgNos.join('/'),
-        material: '',
+        material: this.resolveMaterialName(productName),
         cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
-        technicianName: '',
+        technicianName: this.resolveTechnicianNameFromOrders(sorted),
         timeSlots: slots,
         itemRows,
         judgeCells,
@@ -3028,6 +3066,7 @@ export default {
         dispatchHtml: dispatchLines.map((x) => this.escapeHtml(x)).join('<br/>'),
         productName: code,
         qtyText,
+        technicianName: this.resolveTechnicianNameFromOrders(sorted),
         inspectorName: last.CreatedByName || '',
         defectQty: sumDefect,
         defectRate,

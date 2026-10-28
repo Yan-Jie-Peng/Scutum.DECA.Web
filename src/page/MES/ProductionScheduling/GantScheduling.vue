@@ -777,6 +777,9 @@ export default {
         // { id: 'region-2', name: '总装车间B区', expanded: true, children: Array.from({ length: 15 }, (_, i) => ({ id: `line-B${i + 1}`, name: `产线-B${(i + 1).toString().padStart(2, '0')}` })) }
       ],
       selectedAreaId: null, // 当前筛选的区域ID，null 表示显示全部
+      lastAppliedAreaId: null, // 最近一次生效的区域ID，用于取消切换时回滚下拉选择
+      hasInitAreaSelection: false, // 是否已完成首次默认区域选中（仅进页面时选一次）
+      ganttRequestSeq: 0, // 甘特数据请求序号，防止快速切换区域时旧响应覆盖新数据
       timeColumns: [], // 用于渲染底层列网格的数据
       topTimeColumns: [], // 用于渲染顶层合并表头的数据
       calendarDayMap: {}, // 工作日历数据，key 为 YYYY-MM-DD
@@ -1825,8 +1828,21 @@ export default {
       }
     },
     doRefresh() {
-      this.getAreaWorkCenter();
-      this.getWorkOrderData();
+      // 区域元数据先行：首次加载会默认选中第一个区域，确保工单请求带上 AreaId
+      const areaReady = this.getAreaWorkCenter().catch(() => [])
+      let ganttAreaId
+      const fetchGantt = () => {
+        ganttAreaId = this.selectedAreaId
+        this.getWorkOrderData()
+      }
+      // 区域接口异常时最多等 5 秒，避免甘特图一直不加载
+      Promise.race([areaReady, new Promise(resolve => setTimeout(resolve, 5000))]).then(fetchGantt)
+      areaReady.then(() => {
+        // 默认区域在工单请求发出之后才确定（区域接口晚到）时补拉一次，保证数据与下拉一致
+        if (ganttAreaId !== undefined && ganttAreaId !== this.selectedAreaId) {
+          this.getWorkOrderData()
+        }
+      })
       this.refreshUnscheduledListsIfSearched();
     },
     onDateChange() {
@@ -2153,10 +2169,41 @@ export default {
     },
 
     onAreaChange(val) {
+      const prevAreaId = this.lastAppliedAreaId
+      if (prevAreaId === val) return
+      // 有未保存的拖拽/插入改动时先确认，避免切区域静默丢弃改动
+      if (Object.keys(this.changedWorkOrdersMap || {}).length > 0) {
+        this.$confirm(this.$t('UI.您有修改的数据未保存，是否保存？'), this.$t('UI.提示'), {
+          distinguishCancelAndClose: true,
+          confirmButtonText: this.$t('UI.保存并切换'),
+          cancelButtonText: this.$t('UI.不保存并切换'),
+          type: "warning"
+        }).then(() => {
+          // 保存成功后按新区域重拉；saveChangedWorkOrder 内部已重拉过数据，这里不再重复请求
+          return this.saveChangedWorkOrder().then(() => {
+            this.applyAreaSelection(val, { fetchGantt: false })
+          })
+        }).catch(action => {
+          if (action === 'cancel') {
+            this.changedWorkOrdersMap = {};
+            this.applyAreaSelection(val)
+          } else {
+            // 点右上角叉 / ESC / 保存失败：回滚下拉选择到切换前的区域
+            this.selectedAreaId = prevAreaId
+          }
+        })
+        return
+      }
+      this.applyAreaSelection(val)
+    },
+
+    // 应用区域筛选：展开区域、重置侧栏分页，并按新区域从后端重拉数据
+    applyAreaSelection(val, { fetchGantt = true } = {}) {
+      this.lastAppliedAreaId = val
       if (val) {
-        const region = this.productionRegions.find(r => r.id === val);
+        const region = this.productionRegions.find(r => r.id === val)
         if (region && !region.expanded) {
-          region.expanded = true;
+          region.expanded = true
         }
       }
       this.resetSidebarPaging()
@@ -2165,8 +2212,15 @@ export default {
       if (this.sidebarMode === 'manual' && this.hasSearchedPendingTask) {
         this.loadPendingTasks()
       }
+      if (!fetchGantt) {
+        // 数据已由 saveChangedWorkOrder 重拉，列表视图直接重建即可
+        if (this.showType === 'list') this.buildListTableData()
+        return
+      }
+      // 图表/列表视图的数据源都来自后端区域过滤后的 scheduledTasks，两者同步刷新
+      const p = this.getWorkOrderData()
       if (this.showType === 'list') {
-        this.buildListTableData()
+        p.then(ok => { if (ok) this.buildListTableData() })
       }
     },
 
@@ -3295,13 +3349,19 @@ export default {
     },
     getWorkOrderData() {
       this.loadingGantt = true
+      const requestSeq = ++this.ganttRequestSeq
       var sortFilter = {};
       var filters = [];
+      // 区域由后端过滤：未选区域时不传 AreaId，取权限范围内全部数据
+      if (this.selectedAreaId) {
+        filters.push({ FieldName: 'AreaId', FieldValues: [this.selectedAreaId], Operator: 'Equals' });
+      }
       filters.push({ FieldName: 'WorkOrderStatus', FieldValues: [100, 200, 210, 220], Operator: 'Or' });
       sortFilter.filterConditions = filters;
       let URL = "/api/OrderMgmt/GetWorkOrderList";
-      this.$http.post(URL, JSON.stringify(sortFilter)).then(res => {
-        this.loadingGantt = false
+      return this.$http.post(URL, JSON.stringify(sortFilter)).then(res => {
+        // 快速切换区域时只采纳最后一次请求，避免旧区域响应覆盖新区域数据
+        if (requestSeq !== this.ganttRequestSeq) return false
         if (res.status == 200) {
           let result = res.data.Collection.filter(a => {
             return a.WorkCenterId && a.Qty != 0
@@ -3329,14 +3389,23 @@ export default {
           this.invalidateNeighborCache();
           this.changedWorkOrdersMap = {};
           this.generateTimeColumns(true)
+          return true
         } else {
           let str = this.resMessage(res);
           this.$message.error(str);
+          return false
+        }
+      }).catch(() => {
+        // 超时/网络异常时保留现有数据，交由拦截器提示
+        return false
+      }).finally(() => {
+        if (requestSeq === this.ganttRequestSeq) {
+          this.loadingGantt = false
         }
       });
     },
     getAreaWorkCenter() {
-      Promise.all([this.InitAreaList(), this.InitWorkCenterList()]).then(([e1, e2]) => {
+      return Promise.all([this.InitAreaList(), this.InitWorkCenterList()]).then(([e1, e2]) => {
         let arr0 = [];
         e1.forEach(item1 => {
           let arr1 = e2.filter(a => { return a.AreaId == item1.AreaId; });
@@ -3349,7 +3418,26 @@ export default {
           arr0.push(obj);
         });
         this.productionRegions = arr0
-      });
+        // 进页面默认选中第一个区域，保证首屏按区域走后端过滤
+        this.applyDefaultAreaSelection()
+        return arr0
+      })
+    },
+    // 首次加载区域列表后默认选中第一个区域/生产中心；仅执行一次，用户手动清空后不再回填
+    applyDefaultAreaSelection() {
+      if (this.hasInitAreaSelection) return
+      if (this.selectedAreaId != null) {
+        this.hasInitAreaSelection = true
+        this.lastAppliedAreaId = this.selectedAreaId
+        return
+      }
+      const first = (this.productionRegions || []).find(r => r.id != null)
+      // 区域列表为空或加载失败时先不锁定，下次刷新再尝试默认选中
+      if (!first) return
+      this.hasInitAreaSelection = true
+      this.selectedAreaId = first.id
+      this.lastAppliedAreaId = first.id
+      if (!first.expanded) first.expanded = true
     },
     InitAreaList() {
       return new Promise(resolve => {
@@ -3366,8 +3454,9 @@ export default {
             resolve(res.data.Collection);
           } else {
             this.$message.error(this.resMessage(res));
+            resolve([]);
           }
-        });
+        }).catch(() => resolve([]));
       });
     },
     InitWorkCenterList: function () {
@@ -3382,8 +3471,9 @@ export default {
             resolve(res.data.Collection);
           } else {
             this.$message.error(this.resMessage(res));
+            resolve(this.WorkCenterList || []);
           }
-        });
+        }).catch(() => resolve(this.WorkCenterList || []));
       });
     },
 
@@ -4335,10 +4425,11 @@ export default {
           this.$message.success(this.$t('UI.排产修改保存成功！'));
           this.changedWorkOrdersMap = {};
           this.$bus.$emit('refreshWorkOrderPlanScheduling', this.page);
-          this.getAreaWorkCenter();
-          this.getWorkOrderData();
           this.refreshUnscheduledListsIfSearched();
-          resolve();
+          // 等区域列表和工单数据都重拉完成再 resolve，调用方可安全地基于新数据重建列表
+          return this.getAreaWorkCenter().then(() => {
+            return this.getWorkOrderData().then(() => { resolve(); });
+          });
         }).catch(err => {
           this.loadingGantt = false;
           reject(err);

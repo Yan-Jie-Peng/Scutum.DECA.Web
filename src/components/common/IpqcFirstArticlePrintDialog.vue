@@ -549,6 +549,8 @@ import {
   resolveDetailIsKey,
   OPTIONAL_EMPTY_TEXT,
 } from '@/utils/inspQualifiedQty'
+import { loadMaterialDictItems, matchMaterialDictName } from '@/utils/materialDict'
+import { loadAreaTechnicianDict, resolveTechnicianName } from '@/utils/technicianDict'
 
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
@@ -729,6 +731,10 @@ export default {
       areaCode: null,
       printModel: null,
       typeNameMap: {},
+      /** 材质字典项（DictionaryIndexCode=MaterialType），按产品名称匹配出材质 */
+      materialDictItems: [],
+      /** 技术员字典（本区域对应的 *_Technician 分类下的 Dictionary 明细） */
+      technicianDict: { options: [], nameMap: {}, indexCode: '', indexName: '' },
     }
   },
   computed: {
@@ -990,6 +996,8 @@ export default {
         return
       }
       this.loading = true
+      // 材质字典与首件单并行加载（材质按产品名称匹配 MaterialType）
+      const materialReady = loadMaterialDictItems(this.$http)
       this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id }).then((res) => {
         if (res.status !== 200 || !res.data) {
           this.loading = false
@@ -999,10 +1007,19 @@ export default {
         }
         const data = res.data
         const details = data.InspOrderDetail || []
+        // 技术员字典按单据所属区域取：订单上的 AreaCode 优先，其次列表页带入的 areaCode
+        const areaCode = data.AreaCode || this.areaCode
         const finish = (mergedDetails) => {
-          this.resolveWorkOrderQty(data).then((order) => {
-            this.printModel = this.mapPrintModel(order, mergedDetails, tpl)
-            this.loading = false
+          Promise.all([
+            materialReady,
+            loadAreaTechnicianDict(this.$http, { areaCode, areaName: data.AreaName }),
+          ]).then(([items, techDict]) => {
+            this.materialDictItems = items || []
+            this.technicianDict = techDict || { options: [], nameMap: {}, indexCode: '', indexName: '' }
+            this.resolveWorkOrderQty(data).then((order) => {
+              this.printModel = this.mapPrintModel(order, mergedDetails, tpl)
+              this.loading = false
+            })
           })
         }
         if (!data.SipId) {
@@ -1348,6 +1365,17 @@ export default {
       }
       return this.mapSwitchRailModel(order, details, tpl)
     },
+    /**
+     * 材质：产品名称包含字典编码即命中 MaterialType 字典项，
+     * 命中多条时取 DictionaryCode 最长的一条，显示其 DictionaryName。
+     */
+    resolveMaterialName(productName) {
+      return matchMaterialDictName(productName, this.materialDictItems)
+    },
+    /** 技术员：订单 Technician 存的是字典编码，导出换成名称（未配置时回退显示编码） */
+    resolveTechnicianName(order) {
+      return resolveTechnicianName(order && order.Technician, this.technicianDict)
+    },
     /** 展示为空时填「/」（0 保留） */
     slashIfEmpty(val) {
       if (val == null) return '/'
@@ -1669,12 +1697,12 @@ export default {
         order.MfgOrderNo || '',
         order.InventoryCode || '',
         order.MachineNo || '',
-        '',
+        this.resolveMaterialName(order.InventoryName || order.ProductName || order.InventoryCode || ''),
         cavityQty || '',
         '',
         '',
         '',
-        '',
+        this.resolveTechnicianName(order),
       ]
       const footMid = Math.max(0, colTotal - 4)
       const footValLeft = Math.floor(footMid / 2)
@@ -1756,7 +1784,7 @@ export default {
         order.InventoryName || order.ProductName || order.InventoryCode || '',
         order.InventoryCode || '',
         order.MachineNo || '',
-        '',
+        this.resolveMaterialName(order.InventoryName || order.ProductName || order.InventoryCode || ''),
         cavityQty || '',
       ]
       const footMid = Math.max(0, colTotal - 4)

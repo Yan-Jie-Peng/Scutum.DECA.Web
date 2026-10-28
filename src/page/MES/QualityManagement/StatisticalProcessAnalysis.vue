@@ -497,7 +497,9 @@ export default {
         })
       return Array.from(set).sort((a, b) => Number(a) - Number(b))
     },
-    buildControlOption(title, seriesDto, lineColor, categoryIndexes) {
+    buildControlOption(title, seriesDto, lineColor, categoryIndexes, options = {}) {
+      const showSigmaBands = options.showSigmaBands !== false
+      const showControlLimits = options.showControlLimits !== false
       const digits = this.spcDigits()
       const pts = (seriesDto && seriesDto.Points) || []
       const byIndex = new Map()
@@ -526,8 +528,8 @@ export default {
           return { value: null, ooc: false, symbolSize: 0, itemStyle: { opacity: 0 } }
         }
         const value = this.formatSpc(p.Value)
-        // 只跟图上这条 UCL/LCL 比，不用原始未四舍五入的后端浮点
-        const ooc = this.isOutOfControl(value, uclY, lclY)
+        // 只跟图上这条 UCL/LCL 比，不用原始未四舍五入的后端浮点；R 图不展示控制限时也不标失控
+        const ooc = showControlLimits && this.isOutOfControl(value, uclY, lclY)
         return {
           value,
           ooc,
@@ -550,7 +552,7 @@ export default {
         fontSize: 11,
       })
       const markLineData = []
-      if (uclY != null) {
+      if (showControlLimits && uclY != null) {
         markLineData.push({
           name: 'UCL',
           yAxis: uclY,
@@ -558,7 +560,7 @@ export default {
           label: markLabel('UCL', uclY, 'end'),
         })
       }
-      if (clY != null) {
+      if (showControlLimits && clY != null) {
         markLineData.push({
           name: 'CL',
           yAxis: clY,
@@ -566,7 +568,7 @@ export default {
           label: markLabel('CL', clY, 'end'),
         })
       }
-      if (lclY != null) {
+      if (showControlLimits && lclY != null) {
         markLineData.push({
           name: 'LCL',
           yAxis: lclY,
@@ -574,9 +576,9 @@ export default {
           label: markLabel('LCL', lclY, 'end'),
         })
       }
-      // 色带：用已取整的 cl/ucl/lcl 三等分，外沿与红线同值
+      // 色带：用已取整的 cl/ucl/lcl 三等分，外沿与红线同值（R 图不画）
       const bandRows = []
-      if (clY != null && (uclY != null || lclY != null)) {
+      if (showSigmaBands && clY != null && (uclY != null || lclY != null)) {
         const spanUp = uclY != null ? uclY - clY : null
         const spanDn = lclY != null ? clY - lclY : null
         const u1 = spanUp != null ? this.formatSpc(clY + spanUp / 3) : null
@@ -597,18 +599,24 @@ export default {
         pushBand(u2, uclY, cRed)
       }
 
-      // Y 轴必须包住 UCL/LCL
+      // Y 轴：有控制限时包住 UCL/LCL；R 图仅按数据点
       const yValues = pointData.map((d) => d.value).filter((v) => v != null)
-      if (clY != null) yValues.push(clY)
-      if (uclY != null) yValues.push(uclY)
-      if (lclY != null) yValues.push(lclY)
+      if (showControlLimits) {
+        if (clY != null) yValues.push(clY)
+        if (uclY != null) yValues.push(uclY)
+        if (lclY != null) yValues.push(lclY)
+      }
       let axisMin = yValues.length ? Math.min.apply(null, yValues) : 0
       let axisMax = yValues.length ? Math.max.apply(null, yValues) : 1
       const span = axisMax - axisMin
-      const pad = span > 0 ? span * 0.08 : Math.max(Math.abs(axisMax) * 0.02, 0.001)
+      // 无控制限时多留顶空，避免「顶部分割线 + 绘图区上沿」叠成两条线
+      const padRatio = showControlLimits ? 0.08 : 0.18
+      const pad = span > 0 ? span * padRatio : Math.max(Math.abs(axisMax) * 0.02, 0.001)
       axisMin -= pad
       axisMax += pad
-      if (lclY != null && lclY >= 0 && axisMin < 0) axisMin = 0
+      if ((showControlLimits && lclY != null && lclY >= 0 && axisMin < 0) || (!showControlLimits && axisMin < 0)) {
+        axisMin = 0
+      }
 
       const oocLabel = this.$t('UI.失控')
       const inLabel = this.$t('UI.受控')
@@ -646,19 +654,25 @@ export default {
             if (d.value == null) {
               return `${this.$t('UI.样本序号')} ${p.name}<br/>${title}: —`
             }
-            const status = d.ooc ? oocLabel : inLabel
+            const status = showControlLimits ? `<br/>${d.ooc ? oocLabel : inLabel}` : ''
             const limitHint =
-              uclY != null || lclY != null
+              showControlLimits && (uclY != null || lclY != null)
                 ? `<br/>UCL ${uclY != null ? Number(uclY).toFixed(digits) : '—'} / LCL ${
                     lclY != null ? Number(lclY).toFixed(digits) : '—'
                   }`
                 : ''
             return `${this.$t('UI.样本序号')} ${p.name}<br/>${title}: <b>${Number(d.value).toFixed(
               digits
-            )}</b>${limitHint}<br/>${status}`
+            )}</b>${limitHint}${status}`
           },
         },
-        grid: { left: 8, right: 88, top: 12, bottom: 8, containLabel: true },
+        grid: {
+          left: 8,
+          right: showControlLimits ? 88 : 28,
+          top: 12,
+          bottom: 8,
+          containLabel: true,
+        },
         xAxis: {
           type: 'category',
           data: xs,
@@ -671,31 +685,35 @@ export default {
           min: axisMin,
           max: axisMax,
           scale: false,
-          splitLine: { show: true },
+          splitLine: { show: true, lineStyle: { color: '#ebeef5', type: 'solid' } },
+          axisLine: { show: false },
+          axisTick: { show: false },
           axisLabel: {
             formatter: (val) => Number(val).toFixed(digits),
           },
         },
         series: [
-          {
-            // 无空点的参考线，专门承载色带，避免 R 图首点 null 裁切 markArea
-            name: '_spc_bands',
-            type: 'line',
-            silent: true,
-            tooltip: { show: false },
-            showSymbol: false,
-            legendHoverLink: false,
-            data: xs.map(() => (clY != null ? clY : axisMin)),
-            lineStyle: { opacity: 0, width: 0 },
-            z: 0,
-            markArea: markAreaData.length
-              ? {
+          ...(markAreaData.length
+            ? [
+                {
+                  // 无空点的参考线，专门承载色带，避免首点 null 裁切 markArea
+                  name: '_spc_bands',
+                  type: 'line',
                   silent: true,
+                  tooltip: { show: false },
+                  showSymbol: false,
+                  legendHoverLink: false,
+                  data: xs.map(() => (clY != null ? clY : axisMin)),
+                  lineStyle: { opacity: 0, width: 0 },
                   z: 0,
-                  data: markAreaData,
-                }
-              : undefined,
-          },
+                  markArea: {
+                    silent: true,
+                    z: 0,
+                    data: markAreaData,
+                  },
+                },
+              ]
+            : []),
           {
             name: seriesName,
             type: 'line',
@@ -705,6 +723,7 @@ export default {
             symbol: 'circle',
             z: 3,
             lineStyle: { color: lineColor, width: 2 },
+            // 显式空 data，避免 setOption 合并时残留旧 UCL/CL/LCL
             markLine: {
               silent: true,
               symbol: 'none',
@@ -712,6 +731,7 @@ export default {
               precision: digits,
               data: markLineData,
             },
+            markArea: { data: [] },
           },
         ],
       }
@@ -724,14 +744,23 @@ export default {
       const xChart = this.initChart('spc-xbar-chart')
       const rChart = this.initChart('spc-r-chart')
       const hChart = this.initChart('spc-hist-chart')
+      const setChartOption = (chart, option) => {
+        if (!chart || !option) return
+        chart.setOption(option, { notMerge: true })
+      }
       if (xChart) {
-        xChart.setOption(
+        setChartOption(
+          xChart,
           this.buildControlOption(this.$t('UI.Xbar图'), this.report.XBarChart, '#409eff', categoryIndexes)
         )
       }
       if (rChart) {
-        rChart.setOption(
-          this.buildControlOption(this.$t('UI.R图'), this.report.RChart, '#67c23a', categoryIndexes)
+        setChartOption(
+          rChart,
+          this.buildControlOption(this.$t('UI.R图'), this.report.RChart, '#67c23a', categoryIndexes, {
+            showSigmaBands: false,
+            showControlLimits: false,
+          })
         )
       }
       if (hChart) this.renderHistogram(hChart, unit)

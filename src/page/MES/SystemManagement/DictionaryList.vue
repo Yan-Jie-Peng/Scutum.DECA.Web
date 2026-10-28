@@ -281,7 +281,6 @@ export default {
         }
       }
       this.loading = true
-      // 字典列表接口：后台待实现
       this.$http.post('/api/SystemMgmt/GetDictionaryList', JSON.stringify(sortFilter)).then((res) => {
         this.loading = false
         if (res.status === 200) {
@@ -321,7 +320,6 @@ export default {
     handleDelete(index, row) {
       const doc = this
       doc.$confirmMsg(function () {
-        // 字典删除接口：后台待实现
         doc.$http.get('/api/SystemMgmt/DeleteDictionaryById', { id: row.DictionaryId }).then((res) => {
           if (res.status === 200) {
             doc.$message.success(doc.$t('UI.删除成功'))

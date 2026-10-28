@@ -35,6 +35,16 @@
           <div v-if="isIpqcWorkOrderMode || isFqc" class="t-search-out1">
             <el-input v-model="searchData.BatchNo" :placeholder="$t('UI.批次')" clearable />
           </div>
+          <div v-if="isIpqcWorkOrderMode || isFqc" class="t-search-out1">
+            <el-select v-model="searchData.InspResult" clearable filterable :placeholder="$t('UI.检测结果')" style="width:140px">
+              <el-option
+                v-for="item in InspOrderResultOptions"
+                :key="item.EnumValue"
+                :label="item.DisplayName"
+                :value="item.EnumValue"
+              />
+            </el-select>
+          </div>
           <div class="t-search-out1">
             <el-date-picker style="width:300px" v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="changeDate"></el-date-picker>
           </div>
@@ -164,6 +174,24 @@
           </el-table-column>
         </el-table>
       </div>
+      <div v-if="isIpqcWorkOrderMode || isFqc" class="list-footer-bar">
+        <div class="list-summary">
+          <span>{{ $t('UI.合格笔数') }}：{{ listSummary.qualifiedCount }}</span>
+          <span>{{ $t('UI.不合格笔数') }}：{{ listSummary.unqualifiedCount }}</span>
+          <span>{{ $t('UI.合格率') }}：{{ listSummary.passRateText }}</span>
+        </div>
+        <div class="pagination">
+          <el-pagination
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            :current-page="searchData.PageIndex"
+            :page-sizes="[20, 30, 40, 50]"
+            :page-size="searchData.PageSize"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="TotalCount"
+          />
+        </div>
+      </div>
     </div>
 
     <!-- 新增 Step1 -->
@@ -273,6 +301,11 @@
           </el-form-item>
           <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')">
             <el-input v-model="addForm.MachineNo" maxlength="50" :placeholder="$t('UI.输入文本')"></el-input>
+          </el-form-item>
+          <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.技术员')">
+            <el-select v-model="addForm.Technician" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
+              <el-option v-for="item in TechnicianList" :key="item.code" :value="item.code" :label="item.name"></el-option>
+            </el-select>
           </el-form-item>
           <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')">
             <el-input :model-value="addForm.WorkOrderQty" disabled></el-input>
@@ -387,13 +420,15 @@
     <el-dialog v-if="isFirstArticleMode" class="dialog-large" :title="$t('UI.引用')" v-model="referenceVisible" :close-on-click-modal="false" top="8vh">
       <div class="reference-filters">
         <div class="reference-filter-item is-date">
-          <el-date-picker v-model="referenceDateRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" @change="loadReferenceList"></el-date-picker>
+          <el-date-picker v-model="referenceDateRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" clearable></el-date-picker>
         </div>
-        <div class="reference-filter-item is-code">
-          <el-input :model-value="referenceTarget && referenceTarget.InventoryCode" disabled :placeholder="$t('UI.产品编码')"></el-input>
-        </div>
-        <div class="reference-filter-item is-name">
-          <el-input :model-value="referenceTarget && referenceTarget.InventoryName" disabled :placeholder="$t('UI.产品名称')"></el-input>
+        <div class="reference-filter-item is-product">
+          <inventory-select
+            v-model="referenceInventoryId"
+            v-model:keyword="referenceInventoryCode"
+            :filters="InventoryFilters"
+            :placeholder="$t('UI.产品')"
+          />
         </div>
         <div class="reference-filter-item is-machine">
           <el-select v-model="referenceMachineNo" clearable filterable :placeholder="$t('UI.机台号')">
@@ -405,7 +440,7 @@
             ></el-option>
           </el-select>
         </div>
-        <el-button @click="loadReferenceList">{{ $t('UI.查询') }}</el-button>
+        <el-button @click="searchReferenceList">{{ $t('UI.查询') }}</el-button>
       </div>
       <el-table
         :data="referenceRows"
@@ -432,6 +467,7 @@
         <el-table-column prop="MachineNo" :label="$t('UI.机台号')" min-width="100" show-overflow-tooltip></el-table-column>
         <el-table-column prop="MfgOrderNo" :label="$t('UI.订单号')" min-width="120" show-overflow-tooltip></el-table-column>
         <el-table-column prop="InventoryCode" :label="$t('UI.产品编码')" min-width="120" show-overflow-tooltip></el-table-column>
+        <el-table-column prop="InventoryName" :label="$t('UI.产品名称')" min-width="120" show-overflow-tooltip></el-table-column>
         <el-table-column prop="SipVersion" :label="$t('UI.SIP版本')" width="90" show-overflow-tooltip></el-table-column>
         <el-table-column prop="InspResult" :label="$t('UI.检测结果')" width="90" align="center">
           <template #default="{ row }">
@@ -440,6 +476,17 @@
         </el-table-column>
         <el-table-column prop="Qty" :label="$t('UI.样本数量')" width="90"></el-table-column>
       </el-table>
+      <div class="pagination" style="margin-top:10px;">
+        <el-pagination
+          @size-change="handleReferenceSizeChange"
+          @current-change="handleReferenceCurrentChange"
+          :current-page="referencePageIndex"
+          :page-sizes="[20, 30, 40, 50]"
+          :page-size="referencePageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="referenceTotalCount"
+        />
+      </div>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" class="dialog-footer-sure" :loading="referenceApplying" @click="confirmReferencePick">{{ $t('UI.下一步') }}</el-button>
@@ -544,6 +591,19 @@
                 </div>
               </el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.机台号')"><el-input :model-value="formData.MachineNo" disabled></el-input></el-form-item>
+              <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.技术员')">
+                <el-select
+                  v-if="canEdit"
+                  v-model="formData.Technician"
+                  filterable
+                  clearable
+                  :placeholder="$t('UI.请选择')"
+                  style="width:100%"
+                >
+                  <el-option v-for="item in TechnicianList" :key="item.code" :value="item.code" :label="item.name"></el-option>
+                </el-select>
+                <el-input v-else :model-value="technicianDisplayName" disabled></el-input>
+              </el-form-item>
               <el-form-item v-if="isIpqcWorkOrderMode" :label="$t('UI.工单数量')"><el-input :model-value="formData.WorkOrderQty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.样本数量')"><el-input :model-value="formData.Qty" disabled></el-input></el-form-item>
               <el-form-item :label="$t('UI.批次')">
@@ -807,6 +867,7 @@ import {
 import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 import { calcQualifiedQty as calcQualifiedQtyFromDetails, isRiskInspItem } from '@/utils/inspQualifiedQty'
 import { buildReferenceDetailRows, groupDetailColumns } from '@/utils/inspOrderReference'
+import { loadAreaTechnicianDict, resolveTechnicianName } from '@/utils/technicianDict'
 
 const STAGE_IPQC = 2000
 const STAGE_FQC = 3000
@@ -873,12 +934,13 @@ export default {
       step1Visible: false,
       step2Visible: false,
       searchData: {
-        QuickKeyword: '', InspOrderNo: '', InventoryId: '', InventoryCode: '', MfgOrderNo: '', BatchNo: '', DataRange: null, PageIndex: 1, PageSize: 20
+        QuickKeyword: '', InspOrderNo: '', InventoryId: '', InventoryCode: '', MfgOrderNo: '', BatchNo: '', InspResult: '', DataRange: null, PageIndex: 1, PageSize: 20
       },
       tableData: [],
       multipleSelection: [],
       batchCheckLoading: false,
       TotalCount: 0,
+      pageSummary: null,
       CheckListList: [STATUS_FILTER_ALL],
       InspOrderStatusList: [],
       statusCountMap: {},
@@ -901,6 +963,10 @@ export default {
       SipList: [],
       SipTypeList: [],
       InspTypeList: [],
+      /** 技术员下拉：本区域对应的 *_Technician 字典分类下的人名（value=DictionaryCode） */
+      TechnicianList: [],
+      /** 本区域技术员字典（DictionaryIndexCode → Dictionary 明细） */
+      technicianDict: { options: [], nameMap: {}, indexCode: '', indexName: '' },
       sipDetail: null,
       stagedBatches: [],
       selectedItemIds: [],
@@ -923,10 +989,15 @@ export default {
       referenceApplying: false,
       referenceList: [],
       referenceSelectedId: null,
-      referenceDateRange: [],
+      referenceDateRange: null,
+      referenceInventoryId: '',
+      referenceInventoryCode: '',
       referenceMachineNo: '',
       referenceMachineOptions: [],
       referenceTarget: null,
+      referencePageIndex: 1,
+      referencePageSize: 20,
+      referenceTotalCount: 0,
       isReferenceMode: false,
       referenceSourceNo: '',
       referenceUnmatchedCurrent: [],
@@ -985,12 +1056,29 @@ export default {
     isPatrolMode() { return this.fixedInspType === 1100 },
     /** 首件检 / 巡检（均选工单、同一套列表与检验流程） */
     isIpqcWorkOrderMode() { return this.isFirstArticleMode || this.isPatrolMode },
+    /** 列表查询用检验类型：首件 1000 / 巡检 1100 / FQC 1300 */
+    listInspType() {
+      if (this.fixedInspType != null) return this.fixedInspType
+      if (this.isFqc) return 1300
+      return null
+    },
     InspOrderResultOptions() {
       const list = (this.InspOrderResultList || []).filter((x) => Number(x.EnumValue) !== 0)
       if (this.isIpqcWorkOrderMode) {
         return list.filter((x) => Number(x.EnumValue) === 1 || Number(x.EnumValue) === -1)
       }
       return list
+    },
+    listSummary() {
+      const s = this.pageSummary || {}
+      const qualified = (Number(s.JudgedQualifiedCount) || 0) + (Number(s.ReviewedQualifiedCount) || 0)
+      const unqualified = (Number(s.JudgedUnqualifiedCount) || 0) + (Number(s.ReviewedUnqualifiedCount) || 0)
+      const total = qualified + unqualified
+      return {
+        qualifiedCount: qualified,
+        unqualifiedCount: unqualified,
+        passRateText: total > 0 ? `${((qualified / total) * 100).toFixed(2)}%` : '-'
+      }
     },
     inspTypeDisplay() {
       if (!this.sipDetail) return ''
@@ -1004,6 +1092,10 @@ export default {
     },
     editSipDisplay() {
       return this.formData.SipVersion || this.formData._SipVersion || '-'
+    },
+    /** 只读态：技术员编码换成名称，未配置字典时显示原编码 */
+    technicianDisplayName() {
+      return resolveTechnicianName(this.formData.Technician, this.technicianDict)
     },
     referenceRows() {
       const machine = String(this.referenceMachineNo || '').trim()
@@ -1035,10 +1127,10 @@ export default {
         && !!this.formData.SipId
     },
     tableHeight() {
-      // 无底部分页，回收分页条高度
-      const base = (Number(this.$store.state.maxTableHeight) || 500) + 50
-      const offset = this.AreaList.length > 0 ? 54 : 0
-      return Math.max(base - offset, 200)
+      const base = Number(this.$store.state.maxTableHeight) || 500
+      const areaOffset = this.AreaList.length > 0 ? 54 : 0
+      // IPQC/FQC：底部汇总 + 分页
+      return Math.max(base - areaOffset, 200)
     },
     /** 首件检/FQC 且存在区域 Tab 时，工单/订单选择区域与 Tab 保持一致 */
     lockWorkOrderArea() {
@@ -1256,6 +1348,23 @@ export default {
   methods: {
     alignToEl, freezeToEl, widthToMinPx,
     formatCell(val, col) { return formatCellValue(val, col, this.$moment) },
+    /** 技术员下拉：按区域对应的 DictionaryIndexCode 去 Dictionary 表取人名，value 存 DictionaryCode */
+    loadTechnicianList(area) {
+      const info = area || this.resolveAreaInfo()
+      return loadAreaTechnicianDict(this.$http, info).then((dict) => {
+        this.technicianDict = dict || { options: [], nameMap: {}, indexCode: '', indexName: '' }
+        this.TechnicianList = (dict && dict.options) || []
+      })
+    },
+    /** 当前区域页签的 AreaCode / AreaName */
+    resolveAreaInfo() {
+      const tab = this.activeAreaTab
+      const area = (this.AreaList || []).find((a) => String(a.AreaId) === String(tab))
+      return {
+        areaCode: area && area.AreaCode != null ? String(area.AreaCode).trim() : '',
+        areaName: area && area.AreaName != null ? String(area.AreaName).trim() : '',
+      }
+    },
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(this.defaultColumns, this.$t.bind(this))
       this.allColumns = mergeColumns(defaults, dbCols || [])
@@ -1390,18 +1499,30 @@ export default {
       }
       return Number(this.statusCountMap[key]) || 0
     },
-    updateStatusCountMap(groups, statuses) {
-      const map = {}
-        ; (statuses || []).forEach((status, idx) => {
-          map[String(status)] = this.normalizeIpqcWorkOrderList(groups[idx] || []).length
-        })
-      this.statusCountMap = map
+    applyPageSummary(summary) {
+      const s = summary || {}
+      this.pageSummary = s
+      this.statusCountMap = {
+        '0': Number(s.WaitCount) || 0,
+        '100': Number(s.InspectingCount) || 0,
+        '110': Number(s.JudgedCount) || 0,
+        '200': Number(s.ReviewedCount) || 0
+      }
     },
     toggleStatusFilter(status) {
       const key = String(status)
       if (String(this.CheckListList[0] || '') === key) return
       this.CheckListList = [key]
       this.refreshSearch()
+    },
+    handleSizeChange(val) {
+      this.searchData.PageSize = val
+      this.searchData.PageIndex = 1
+      this.getData()
+    },
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val
+      this.getData()
     },
     getStatusTagClass(status) {
       return this.StatusClassMap[status] || this.StatusClassMap[String(status)] || ''
@@ -1558,6 +1679,8 @@ export default {
     },
     onAreaTabChange() {
       this.refreshSearch()
+      // 技术员字典按区域分开，切区域后重新取本区域的人名
+      if (this.isIpqcWorkOrderMode) this.loadTechnicianList()
     },
     loadAreaList() {
       const sortFilter = {
@@ -1571,6 +1694,7 @@ export default {
           } else {
             this.activeAreaTab = ''
           }
+          if (this.isIpqcWorkOrderMode) this.loadTechnicianList()
         }
       })
     },
@@ -1595,6 +1719,7 @@ export default {
           Qty: 1,
           WorkOrderQty: null,
           MachineNo: '',
+          Technician: '',
           ErpQty: null,
           FqcQualifiedQty: null,
           FqcUnqualifiedQty: null,
@@ -2148,6 +2273,7 @@ export default {
       }
       if (this.isIpqcWorkOrderMode) {
         payload.MachineNo = this.addForm.MachineNo || ''
+        payload.Technician = this.addForm.Technician || ''
       }
       if (this.isCreateFromWait && this.createOrderId) {
         payload.InspOrderId = this.createOrderId
@@ -2781,6 +2907,7 @@ export default {
       this.searchData.InspOrderNo = ''
       this.searchData.MfgOrderNo = ''
       this.searchData.BatchNo = ''
+      this.searchData.InspResult = ''
       this.refreshSearch()
     },
     resetSearch() {
@@ -2789,6 +2916,7 @@ export default {
       this.searchData.InspOrderNo = ''
       this.searchData.MfgOrderNo = ''
       this.searchData.BatchNo = ''
+      this.searchData.InspResult = ''
       this.searchData.DataRange = null
       this.ensureDefaultDateRange()
       this.refreshSearch()
@@ -2796,15 +2924,17 @@ export default {
     getData() {
       if (this.isIpqcWorkOrderMode) {
         this.multipleSelection = []
-        this.getIpqcWorkOrderData()
+        this.getInspOrderPageData()
         return
       }
       if (this.isFqc) {
-        this.getFinalInspOrderData()
+        this.getInspOrderPageData()
         return
       }
       this.tableData = []
       this.TotalCount = 0
+      this.pageSummary = null
+      this.statusCountMap = {}
     },
     /** 首件检 / 巡检详情接口 */
     ipqcWorkOrderDetailApi() {
@@ -2812,162 +2942,63 @@ export default {
         ? '/api/QualityMgmt/GetPatrolInspOrderById'
         : '/api/QualityMgmt/GetFirstArticleInspOrderById'
     },
-    /** 首件检 / 巡检列表接口 */
-    ipqcWorkOrderListApi() {
-      return this.isPatrolMode
-        ? '/api/QualityMgmt/GetPatrolInspOrderList'
-        : '/api/QualityMgmt/GetFirstArticleInspOrderList'
-    },
-    buildIpqcWorkOrderQueryParams(orderStatus) {
-      const params = {
-        startDate: this.searchData.DataRange[0],
-        endDate: this.searchData.DataRange[1],
-        orderStatus: Number(orderStatus),
-        inspOrderNo: this.searchData.InspOrderNo || undefined,
-        mfgOrderNo: this.searchData.MfgOrderNo || undefined,
-        inventoryId: this.searchData.InventoryId || undefined,
-        inventoryCode: this.searchData.InventoryCode || undefined,
-        batchNo: this.searchData.BatchNo || undefined
+    buildInspOrderPageQuery() {
+      const inspType = this.listInspType
+      if (inspType == null) return null
+      const query = {
+        InspType: inspType,
+        PageIndex: this.searchData.PageIndex || 1,
+        PageSize: this.searchData.PageSize || 20
       }
-      if (this.activeAreaTab) params.areaId = Number(this.activeAreaTab)
-      return params
-    },
-    buildIpqcWorkOrderQueryString(params) {
-      return Object.keys(params)
-        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
-        .join('&')
-    },
-    normalizeIpqcWorkOrderList(list) {
-      let normalized = (list || []).slice().sort((a, b) => {
-        const ta = a.GeneratedAt ? new Date(a.GeneratedAt).getTime() : 0
-        const tb = b.GeneratedAt ? new Date(b.GeneratedAt).getTime() : 0
-        if (ta !== tb) return tb - ta
-        return (a.InspOrderId || 0) - (b.InspOrderId || 0)
-      })
-      if (this.searchData.MfgOrderNo) {
-        const kw = String(this.searchData.MfgOrderNo).toLowerCase()
-        normalized = normalized.filter((r) => String(r.MfgOrderNo || '').toLowerCase().includes(kw))
+      if (!this.isStatusFilterAll() && this.CheckListList[0] !== '' && this.CheckListList[0] != null) {
+        // 后台 OrderStatus 为逗号分隔字符串，例如 "110" 或 "110,200"
+        query.OrderStatus = String(Number(this.CheckListList[0]))
       }
-      return normalized
+      if (this.searchData.DataRange && this.searchData.DataRange.length === 2) {
+        query.StartDate = this.searchData.DataRange[0]
+        query.EndDate = this.searchData.DataRange[1]
+      }
+      if (this.activeAreaTab) query.AreaId = Number(this.activeAreaTab)
+      if (this.searchData.InspOrderNo) query.InspOrderNo = this.searchData.InspOrderNo
+      if (this.searchData.MfgOrderNo) query.MfgOrderNo = this.searchData.MfgOrderNo
+      if (this.searchData.InventoryId) query.InventoryId = this.searchData.InventoryId
+      if (this.searchData.InventoryCode) query.InventoryCode = this.searchData.InventoryCode
+      if (this.searchData.BatchNo) query.BatchNo = this.searchData.BatchNo
+      if (this.searchData.InspResult !== '' && this.searchData.InspResult != null) {
+        query.InspResult = Number(this.searchData.InspResult)
+      }
+      return query
     },
-    fetchIpqcWorkOrderList(orderStatus) {
-      const qs = this.buildIpqcWorkOrderQueryString(this.buildIpqcWorkOrderQueryParams(orderStatus))
-      return this.$http.post(`${this.ipqcWorkOrderListApi()}?${qs}`, '{}').then((res) => {
-        if (res.status === 200) {
-          return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
-        }
-        return Promise.reject(res)
-      })
-    },
-    getIpqcWorkOrderData() {
-      if (!this.CheckListList.length) {
+    getInspOrderPageData() {
+      const query = this.buildInspOrderPageQuery()
+      if (!query) {
         this.tableData = []
         this.TotalCount = 0
+        this.pageSummary = null
         this.statusCountMap = {}
-        return
-      }
-      if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
-        this.tableData = []
-        this.TotalCount = 0
-        this.statusCountMap = {}
-        this.$message.warning(this.$t('UI.请选择日期'))
         return
       }
       this.loading = true
-      const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.EnumValue))
-      if (!statuses.length) {
-        this.loading = false
-        this.tableData = []
-        this.TotalCount = 0
-        this.statusCountMap = {}
-        return
-      }
-      Promise.all(statuses.map((status) => this.fetchIpqcWorkOrderList(status)))
-        .then((groups) => {
-          this.updateStatusCountMap(groups, statuses)
-          const merged = []
-          const seen = new Set()
-          const sourceGroups = this.isStatusFilterAll()
-            ? groups
-            : [groups[statuses.findIndex((s) => String(s) === String(this.CheckListList[0]))] || []]
-          sourceGroups.flat().forEach((row) => {
-            const id = row.InspOrderId
-            if (id != null && seen.has(id)) return
-            if (id != null) seen.add(id)
-            merged.push(row)
-          })
-          const list = this.normalizeIpqcWorkOrderList(merged)
-          this.TotalCount = list.length
-          this.tableData = list
-        })
-        .catch((res) => {
-          if (res) this.$message.error(this.resMessage(res))
-        })
-        .finally(() => { this.loading = false })
-    },
-    buildFinalInspQueryParams(orderStatus) {
-      return this.buildIpqcWorkOrderQueryParams(orderStatus)
-    },
-    finalizeFinalInspList(list) {
-      return this.normalizeIpqcWorkOrderList(list)
-    },
-    fetchFinalInspList(orderStatus) {
-      const qs = this.buildIpqcWorkOrderQueryString(this.buildFinalInspQueryParams(orderStatus))
-      return this.$http.post(`/api/QualityMgmt/GetFinalInspOrderList?${qs}`, '{}').then((res) => {
+      this.$http.post('/api/QualityMgmt/GetInspOrderPage', JSON.stringify(query)).then((res) => {
         if (res.status === 200) {
-          return Array.isArray(res.data) ? res.data : (res.data.Collection || [])
+          const data = res.data || {}
+          this.tableData = data.Collection || []
+          this.TotalCount = data.TotalCount || 0
+          this.applyPageSummary(data.Summary)
+        } else {
+          this.tableData = []
+          this.TotalCount = 0
+          this.pageSummary = null
+          this.statusCountMap = {}
+          this.$message.error(this.resMessage(res))
         }
-        return Promise.reject(res)
-      })
-    },
-    getFinalInspOrderData() {
-      if (!this.CheckListList.length) {
+      }).catch((res) => {
         this.tableData = []
         this.TotalCount = 0
+        this.pageSummary = null
         this.statusCountMap = {}
-        return
-      }
-      if (!this.searchData.DataRange || this.searchData.DataRange.length !== 2) {
-        this.tableData = []
-        this.TotalCount = 0
-        this.statusCountMap = {}
-        this.$message.warning(this.$t('UI.请选择日期'))
-        return
-      }
-      this.loading = true
-      const statuses = (this.InspOrderStatusList || []).map((item) => Number(item.EnumValue))
-      if (!statuses.length) {
-        this.loading = false
-        this.tableData = []
-        this.TotalCount = 0
-        this.statusCountMap = {}
-        return
-      }
-      Promise.all(statuses.map((status) => this.fetchFinalInspList(status)))
-        .then((groups) => {
-          this.updateStatusCountMap(groups, statuses)
-          const merged = []
-          const seen = new Set()
-          const sourceGroups = this.isStatusFilterAll()
-            ? groups
-            : [groups[statuses.findIndex((s) => String(s) === String(this.CheckListList[0]))] || []]
-          sourceGroups.flat().forEach((row) => {
-            const id = row.InspOrderId
-            if (id != null && seen.has(id)) return
-            if (id != null) seen.add(id)
-            merged.push(row)
-          })
-          return this.finalizeFinalInspList(merged)
-        })
-        .then((list) => {
-          this.TotalCount = list.length
-          this.tableData = list
-        })
-        .catch((res) => {
-          if (res) this.$message.error(this.resMessage(res))
-        })
-        .finally(() => { this.loading = false })
+        if (res) this.$message.error(this.resMessage(res))
+      }).finally(() => { this.loading = false })
     },
     handleReference(index, row) {
       if (!this.isFirstArticleMode || !row) return
@@ -2975,9 +3006,11 @@ export default {
       this.referenceMachineNo = row.MachineNo || ''
       this.referenceSelectedId = null
       this.referenceList = []
-      const end = this.$moment()
-      const start = this.$moment().add(-1, 'days')
-      this.referenceDateRange = [start.format('YYYY-MM-DD'), end.format('YYYY-MM-DD')]
+      this.referenceDateRange = null
+      this.referenceInventoryId = row.InventoryId || ''
+      this.referenceInventoryCode = row.InventoryCode || ''
+      this.referencePageIndex = 1
+      this.referenceTotalCount = 0
       this.referenceVisible = true
       this.loadReferenceMachineOptions()
       this.loadReferenceList()
@@ -3012,61 +3045,61 @@ export default {
         this.ensureReferenceMachineOption(this.referenceMachineNo)
       })
     },
-    isSameReferenceProduct(row) {
-      const target = this.referenceTarget || {}
-      if (target.InventoryId != null && target.InventoryId !== '' && row.InventoryId != null && row.InventoryId !== '') {
-        return String(row.InventoryId) === String(target.InventoryId)
-      }
-      const code = String(target.InventoryCode || '').trim()
-      return !!code && String(row.InventoryCode || '').trim() === code
+    searchReferenceList() {
+      this.referencePageIndex = 1
+      this.loadReferenceList()
     },
-    fetchFirstArticleListByStatus(orderStatus) {
-      const target = this.referenceTarget || {}
-      const params = {
-        startDate: this.referenceDateRange[0],
-        endDate: this.referenceDateRange[1],
-        orderStatus: Number(orderStatus),
-        inventoryId: target.InventoryId || undefined
+    handleReferenceSizeChange(val) {
+      this.referencePageSize = val
+      this.referencePageIndex = 1
+      this.loadReferenceList()
+    },
+    handleReferenceCurrentChange(val) {
+      this.referencePageIndex = val
+      this.loadReferenceList()
+    },
+    buildReferencePageQuery() {
+      const query = {
+        InspType: 1000,
+        // 引用仅查已判定 / 已审核（逗号分隔）
+        OrderStatus: '110,200',
+        PageIndex: this.referencePageIndex || 1,
+        PageSize: this.referencePageSize || 20
       }
-      const qs = this.buildIpqcWorkOrderQueryString(params)
-      return this.$http.post(`/api/QualityMgmt/GetFirstArticleInspOrderList?${qs}`, '{}').then((res) => {
-        if (res.status === 200) return Array.isArray(res.data) ? res.data : ((res.data && res.data.Collection) || [])
-        return Promise.reject(res)
-      })
+      if (this.referenceDateRange && this.referenceDateRange.length === 2) {
+        query.StartDate = this.referenceDateRange[0]
+        query.EndDate = this.referenceDateRange[1]
+      }
+      if (this.referenceInventoryId) query.InventoryId = this.referenceInventoryId
+      if (this.referenceInventoryCode) query.InventoryCode = this.referenceInventoryCode
+      if (this.activeAreaTab) query.AreaId = Number(this.activeAreaTab)
+      return query
     },
     loadReferenceList() {
-      if (!this.referenceDateRange || this.referenceDateRange.length !== 2) {
-        this.$message.warning(this.$t('UI.请选择日期'))
-        return
-      }
       const targetId = this.referenceTarget && this.referenceTarget.InspOrderId
+      const query = this.buildReferencePageQuery()
       this.referenceLoading = true
-      Promise.all([110, 200].map((status) => this.fetchFirstArticleListByStatus(status))).then((groups) => {
-        const seen = new Set()
-        const merged = []
-        groups.flat().forEach((row) => {
-          if (!row || row.InspOrderId == null) return
-          if (targetId != null && String(row.InspOrderId) === String(targetId)) return
-          if (seen.has(row.InspOrderId)) return
-          if (!this.isSameReferenceProduct(row)) return
-          const status = Number(row.InspOrderStatus)
-          if (status !== 110 && status !== 200) return
-          seen.add(row.InspOrderId)
-          merged.push(row)
+      this.$http.post('/api/QualityMgmt/GetInspOrderPage', JSON.stringify(query)).then((res) => {
+        if (res.status !== 200) {
+          this.referenceList = []
+          this.referenceTotalCount = 0
+          this.$message.error(this.resMessage(res))
+          return
+        }
+        const data = res.data || {}
+        const list = (data.Collection || []).filter((row) => {
+          if (!row || row.InspOrderId == null) return false
+          if (targetId != null && String(row.InspOrderId) === String(targetId)) return false
+          return true
         })
-        merged.sort((a, b) => {
-          const ta = this.$moment(a.InspOrderDate || a.GeneratedAt)
-          const tb = this.$moment(b.InspOrderDate || b.GeneratedAt)
-          const na = ta.isValid() ? ta.valueOf() : 0
-          const nb = tb.isValid() ? tb.valueOf() : 0
-          if (na !== nb) return nb - na
-          return (b.InspOrderId || 0) - (a.InspOrderId || 0)
-        })
-        this.referenceList = merged
-        if (this.referenceSelectedId != null && !merged.some((row) => row.InspOrderId == this.referenceSelectedId)) {
+        this.referenceList = list
+        this.referenceTotalCount = data.TotalCount || 0
+        if (this.referenceSelectedId != null && !list.some((row) => row.InspOrderId == this.referenceSelectedId)) {
           this.referenceSelectedId = null
         }
       }).catch((res) => {
+        this.referenceList = []
+        this.referenceTotalCount = 0
         if (res) this.$message.error(this.resMessage(res))
       }).finally(() => { this.referenceLoading = false })
     },
@@ -3347,6 +3380,10 @@ export default {
         }
         const data = res.data || {}
         this.step1Visible = true
+        // 技术员下拉按单据所属区域取；订单没带区域时用当前页签区域
+        var dictArea = this.resolveAreaInfo()
+        if (data.AreaCode) dictArea = { areaCode: data.AreaCode, areaName: data.AreaName }
+        this.loadTechnicianList(dictArea)
         this.$nextTick(() => {
           this.addForm = {
             InspOrderId: data.InspOrderId,
@@ -3357,6 +3394,7 @@ export default {
             ErpMfgOrderNo: data.MfgOrderNo || '',
             WorkOrderQty: data.WorkOrderQty != null && Number(data.WorkOrderQty) !== 0 ? data.WorkOrderQty : null,
             MachineNo: data.MachineNo || '',
+            Technician: data.Technician || '',
             InventoryId: data.InventoryId || '',
             InventoryCode: data.InventoryCode || '',
             InventoryName: data.InventoryName || '',
@@ -3909,12 +3947,27 @@ export default {
 .reference-filter-item.is-date {
   width: 300px;
 }
-.reference-filter-item.is-code,
-.reference-filter-item.is-name {
-  width: 200px;
+.reference-filter-item.is-product {
+  width: 260px;
+  height: 28px;
 }
 .reference-filter-item.is-machine {
   width: 200px;
+}
+.list-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.list-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #606266;
+  font-size: 13px;
+  white-space: nowrap;
 }
 .reference-filter-item :deep(.el-date-editor),
 .reference-filter-item :deep(.el-input),
