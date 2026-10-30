@@ -153,6 +153,13 @@ export default {
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this));
       this.allColumns = mergeColumns(defaults, dbCols || []);
+      const labelByCode = {
+        PlanStartTime: this.$t('UI.工单实际开始日期'),
+        PlanEndTime: this.$t('UI.工单实际结束日期'),
+      };
+      this.allColumns.forEach(col => {
+        if (labelByCode[col.ColumnCode]) col.ColumnDisplayName = labelByCode[col.ColumnCode];
+      });
       this.columns = sortForTable(this.allColumns.filter(c => c.IsVisible !== false));
     },
     async loadColumns() {

@@ -75,9 +75,9 @@ export const DEFAULT_COLUMNS = [
   }),
   col({
     ColumnCode: 'PlanStartTime',
-    labelKey: 'UI.开始日期',
+    labelKey: 'UI.工单实际开始日期',
     ColumnSn: 7,
-    ColumnWidth: 14,
+    ColumnWidth: 16,
     IsVisible: true,
     cellType: 'datetime',
     formatType: 'date',
@@ -85,9 +85,9 @@ export const DEFAULT_COLUMNS = [
   }),
   col({
     ColumnCode: 'PlanEndTime',
-    labelKey: 'UI.结束日期',
+    labelKey: 'UI.工单实际结束日期',
     ColumnSn: 8,
-    ColumnWidth: 14,
+    ColumnWidth: 16,
     IsVisible: true,
     cellType: 'datetime',
     formatType: 'date',

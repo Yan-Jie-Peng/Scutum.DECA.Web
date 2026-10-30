@@ -44,10 +44,10 @@
           <el-row class="t-search-container" v-if="showType=='chart'">
             <div style='display: flex;    align-items: center;'>
               <el-checkbox-group class="chart-check">
-                <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}</el-checkbox>
-                <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}</el-checkbox>
-                <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}</el-checkbox>
-                <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}</el-checkbox>
+                <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.等待中') }}<span class="status-legend-count">{{ chartStatusCounts['100'] }}</span></el-checkbox>
+                <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.待生产') }}<span class="status-legend-count">{{ chartStatusCounts['200'] }}</span></el-checkbox>
+                <el-checkbox label="210" class="checkItem-status checkItem-status-green">{{ $t('UI.进行中') }}<span class="status-legend-count">{{ chartStatusCounts['210'] }}</span></el-checkbox>
+                <el-checkbox label="220" class="checkItem-status checkItem-status-yellow">{{ $t('UI.已挂起') }}<span class="status-legend-count">{{ chartStatusCounts['220'] }}</span></el-checkbox>
               </el-checkbox-group>
             </div>
             <div class="split-line">|</div>
@@ -902,6 +902,17 @@ export default {
   components: { chooseMO, chooseProPlan, UiColumnSettingDialog },
 
   computed: {
+    // 图表顶部状态图例：当前已加载工单按状态计条数
+    chartStatusCounts() {
+      const counts = { '100': 0, '200': 0, '210': 0, '220': 0 };
+      (this.scheduledTasks || []).forEach(task => {
+        const status = String(task.status);
+        if (Object.prototype.hasOwnProperty.call(counts, status)) {
+          counts[status] += 1;
+        }
+      });
+      return counts;
+    },
     // 根据 showAllLines 过滤产线
     filteredRegions() {
       let regions = this.productionRegions;
@@ -5357,6 +5368,21 @@ export default {
   .checkItem-status >>> .el-checkbox__label {
     font-size: 14px !important;
     margin-left: 0;
+  }
+  .status-legend-count {
+    display: inline-block;
+    min-width: 16px;
+    height: 16px;
+    margin-left: 6px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #fff;
+    color: #1d2129;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    vertical-align: 1px;
+    box-sizing: border-box;
   }
   >>> .el-button--danger:focus {
     background-color: #de1c31;

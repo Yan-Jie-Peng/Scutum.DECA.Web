@@ -1604,6 +1604,8 @@ const en = {
     "选择日期": "Select Date",
     "工单开始日期": "Work Order Start Date",
     "工单结束日期": "Work Order End Date",
+    "工单实际开始日期": "Work Order Actual Start Date",
+    "工单实际结束日期": "Work Order Actual End Date",
     "模具LOGO": "Mold LOGO",
     "生产模式": "Manufacturing Mode",
     "鼠标右击": "Right click",

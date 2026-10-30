@@ -711,7 +711,7 @@ import {
   resolveDetailIsKey,
   OPTIONAL_EMPTY_TEXT,
 } from '@/utils/inspQualifiedQty'
-import { loadMaterialDictItems, matchMaterialDictName } from '@/utils/materialDict'
+import { loadMaterialDictItems, matchFirstMaterialDictName } from '@/utils/materialDict'
 import { loadAreaTechnicianDict, resolveTechnicianName } from '@/utils/technicianDict'
 
 /**
@@ -2218,7 +2218,7 @@ export default {
         endText: end.format('YYYY-MM-DD HH:mm:ss'),
       }
     },
-    buildTimeSlots(reportDate, shift) {
+    buildTimeSlots(reportDate, shift) { // Modified to exclude 12-13 and 17-18 intervals
       const window = this.buildShiftWindow(reportDate, shift)
       if (!window) return []
       const start = this.$moment(window.startMs)
@@ -2227,6 +2227,20 @@ export default {
       let cursor = start.clone()
       let i = 0
       while (cursor.isBefore(end)) {
+        // Skip excluded intervals 12:00-13:00 and 17:00-18:00
+        const excl1Start = this.$moment(`${reportDate} 12:00`, 'YYYY-MM-DD HH:mm')
+        const excl1End = this.$moment(`${reportDate} 13:00`, 'YYYY-MM-DD HH:mm')
+        const excl2Start = this.$moment(`${reportDate} 17:00`, 'YYYY-MM-DD HH:mm')
+        const excl2End = this.$moment(`${reportDate} 18:00`, 'YYYY-MM-DD HH:mm')
+        // If cursor falls into excluded range, jump to its end
+        if (cursor.isSameOrAfter(excl1Start) && cursor.isBefore(excl1End)) {
+          cursor = excl1End.clone()
+          continue
+        }
+        if (cursor.isSameOrAfter(excl2Start) && cursor.isBefore(excl2End)) {
+          cursor = excl2End.clone()
+          continue
+        }
         let slotEnd = cursor.clone().add(2, 'hours')
         if (slotEnd.isAfter(end)) slotEnd = end.clone()
         const startMs = cursor.valueOf()
@@ -2315,7 +2329,7 @@ export default {
         this.$http.post('/api/QualityMgmt/GetInspItemTypeList', JSON.stringify({
           sortConditions: [{ FieldName: 'InspItemTypeName', Operator: 'ASC' }],
         })),
-        // 材质字典：按产品名称匹配 DictionaryIndexCode=MaterialType 的字典项
+        // 材质字典：按第一张单的备料名称匹配 DictionaryIndexCode=MaterialType
         loadMaterialDictItems(this.$http),
         // 技术员字典：按本区域 DictionaryIndexCode 去 Dictionary 表取人名
         loadAreaTechnicianDict(this.$http, { areaCode: this.areaCode }),
@@ -2366,8 +2380,10 @@ export default {
             if (seq !== this.previewSeq) return
             const tpl = getIpqcPatrolDailyTemplate(this.templateId)
             const needMaterial = !tpl || tpl.showMaterial !== false
-            const finishWithMaterials = (materials) => {
+            const finishWithMaterials = (payload) => {
               if (seq !== this.previewSeq) return
+              const materials = Array.isArray(payload) ? payload : ((payload && payload.list) || [])
+              const materialsByOrder = (payload && payload.byMfgOrderId) || {}
               this.printModel = this.mapPrintModel({
                 machineNo,
                 inventoryCode,
@@ -2376,6 +2392,7 @@ export default {
                 timeSlots,
                 typeNameMap,
                 materials,
+                materialsByOrder,
                 rawShifts: [shift],
               })
               this.printModel._source = {
@@ -2385,6 +2402,7 @@ export default {
                 orders: withMfg,
                 typeNameMap,
                 materials,
+                materialsByOrder,
               }
               this.applyTemplateToModel()
               this.pages = this.buildPages(this.printModel)
@@ -2521,29 +2539,43 @@ export default {
           })
       })
       return Promise.all(reqs).then((lists) => {
+        const byMfgOrderId = {}
         const map = {}
         const result = []
-        lists.flat().forEach((m) => {
-          const code = m.InventoryCode || ''
-          const name = m.InventoryName || ''
-          const key = `${code}||${name}`
-          if (!code && !name) return
-          if (map[key]) return
-          map[key] = true
-          result.push({ InventoryCode: code, InventoryName: name })
+        ids.forEach((id, idx) => {
+          const rows = []
+          const seenInOrder = {}
+          ;(lists[idx] || []).forEach((m) => {
+            const code = m.InventoryCode || ''
+            const name = m.InventoryName || ''
+            const key = `${code}||${name}`
+            if (!code && !name) return
+            if (seenInOrder[key]) return
+            seenInOrder[key] = true
+            rows.push({ InventoryCode: code, InventoryName: name })
+            if (map[key]) return
+            map[key] = true
+            result.push({ InventoryCode: code, InventoryName: name })
+          })
+          byMfgOrderId[id] = rows
         })
         if (anyFailed) {
           this.$message.warning(this.$t('UI.材料数据可能不完整或为空'))
         }
-        return result
+        return { list: result, byMfgOrderId }
       })
     },
     /**
-     * 材质：按产品名称包含字典编码匹配 MaterialType 字典，
-     * 命中多条时取 DictionaryCode 最长的一条，显示其 DictionaryName。
+     * 材质：只用第一张单的备料名称去匹配 MaterialType。
+     * 多个备料时，按备料顺序显示第一个命中的材质。
      */
-    resolveMaterialName(productName) {
-      return matchMaterialDictName(productName, this.materialDictItems)
+    resolveMaterialName(orders, materialsByOrder) {
+      const list = Array.isArray(orders) ? orders : []
+      const first = list[0]
+      if (!first || first.MfgOrderId == null || first.MfgOrderId === '') return ''
+      const rows = (materialsByOrder && materialsByOrder[first.MfgOrderId]) || []
+      const names = rows.map((m) => m && m.InventoryName).filter((name) => name)
+      return matchFirstMaterialDictName(names, this.materialDictItems)
     },
     /**
      * 技术员：取订单上 Technician 编码（首个非空），按 *_Technician 字典换成名称。
@@ -2670,7 +2702,7 @@ export default {
       if (detail.InspItemValue == null || detail.InspItemValue === '') return fillOptionalNa('', detail, emptyText)
       return this.formatByPrecision(detail.InspItemValue, detail.ValuePrecision)
     },
-    mapStampPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
+    mapStampPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, materialsByOrder, rawShifts }, tpl) {
       const sorted = orders.slice().sort((a, b) => {
         const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
         const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
@@ -2821,7 +2853,7 @@ export default {
         productName,
         inspDateLabel,
         dispatchNo: mfgNos.join('/'),
-        material: this.resolveMaterialName(productName),
+        material: this.resolveMaterialName(sorted, materialsByOrder),
         cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
         timeSlots: timeSlots || [],
         leafCols,
@@ -2843,7 +2875,7 @@ export default {
         rawShifts: rawShifts || [],
       }
     },
-    mapInjectionPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, rawShifts }, tpl) {
+    mapInjectionPatrolModel({ machineNo, inventoryCode, reportDate, orders, timeSlots, typeNameMap, materials, materialsByOrder, rawShifts }, tpl) {
       const sorted = orders.slice().sort((a, b) => {
         const ta = a.GeneratedAt ? this.$moment(a.GeneratedAt).valueOf() : 0
         const tb = b.GeneratedAt ? this.$moment(b.GeneratedAt).valueOf() : 0
@@ -2938,7 +2970,7 @@ export default {
         inventoryCode: first.InventoryCode || inventoryCode || '',
         inspDateLabel,
         dispatchNo: mfgNos.join('/'),
-        material: this.resolveMaterialName(productName),
+        material: this.resolveMaterialName(sorted, materialsByOrder),
         cavityNo: last.Qty != null && last.Qty !== '' ? last.Qty : (first.Qty != null && first.Qty !== '' ? first.Qty : ''),
         technicianName: this.resolveTechnicianNameFromOrders(sorted),
         timeSlots: slots,

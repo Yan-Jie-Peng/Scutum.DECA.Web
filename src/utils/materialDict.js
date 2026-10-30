@@ -1,7 +1,8 @@
 /**
  * 材质字典匹配：
  * 取字典分类 DictionaryIndexCode = MaterialType 下的字典项，
- * 用「产品名称包含 DictionaryCode」判定材质，命中多条时取编码最长的一条。
+ * 用「名称包含 DictionaryCode」判定材质，同一名称命中多条时取编码最长的一条。
+ * 多个备料名称时按顺序取第一个命中的材质。
  */
 import { loadDictionaryIndexList, loadDictionaryItems } from './dictLookup'
 
@@ -11,7 +12,7 @@ let cachedItems = null
 let cachedPromise = null
 
 /**
- * 按产品名称匹配材质名称
+ * 按名称匹配材质名称。名称包含字典编码即命中，同一名称命中多条时取编码最长的一条。
  * @param {string} productName 产品名称
  * @param {Array} items 材质字典项（含 DictionaryCode / DictionaryName）
  * @returns {string} 命中的 DictionaryName，未命中返回空串
@@ -34,6 +35,21 @@ export function matchMaterialDictName(productName, items) {
   })
   if (!best) return ''
   return String(best.DictionaryName || best.DictionaryCode || '')
+}
+
+/**
+ * 按备料名称依次匹配材质。多个名称时返回第一个命中的材质。
+ * @param {string|Array} names 备料名称，或多个备料名称（按单子顺序）
+ * @param {Array} items 材质字典项
+ * @returns {string}
+ */
+export function matchFirstMaterialDictName(names, items) {
+  const list = Array.isArray(names) ? names : [names]
+  for (let i = 0; i < list.length; i++) {
+    const hit = matchMaterialDictName(list[i], items)
+    if (hit) return hit
+  }
+  return ''
 }
 
 /**

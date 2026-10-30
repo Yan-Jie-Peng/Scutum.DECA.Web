@@ -549,7 +549,7 @@ import {
   resolveDetailIsKey,
   OPTIONAL_EMPTY_TEXT,
 } from '@/utils/inspQualifiedQty'
-import { loadMaterialDictItems, matchMaterialDictName } from '@/utils/materialDict'
+import { loadMaterialDictItems, matchFirstMaterialDictName } from '@/utils/materialDict'
 import { loadAreaTechnicianDict, resolveTechnicianName } from '@/utils/technicianDict'
 
 const VALUE_BOOLEAN = 1000
@@ -996,7 +996,7 @@ export default {
         return
       }
       this.loading = true
-      // 材质字典与首件单并行加载（材质按产品名称匹配 MaterialType）
+      // 材质字典与首件单并行加载（材质按备料名称匹配 MaterialType）
       const materialReady = loadMaterialDictItems(this.$http)
       this.$http.get('/api/QualityMgmt/GetFirstArticleInspOrderById', { id }).then((res) => {
         if (res.status !== 200 || !res.data) {
@@ -1017,8 +1017,10 @@ export default {
             this.materialDictItems = items || []
             this.technicianDict = techDict || { options: [], nameMap: {}, indexCode: '', indexName: '' }
             this.resolveWorkOrderQty(data).then((order) => {
-              this.printModel = this.mapPrintModel(order, mergedDetails, tpl)
-              this.loading = false
+              this.loadPrepMaterials(order).then((rows) => {
+                this.printModel = this.mapPrintModel({ ...order, prepMaterials: rows }, mergedDetails, tpl)
+                this.loading = false
+              })
             })
           })
         }
@@ -1073,7 +1075,9 @@ export default {
       return true
     },
     resolveWorkOrderQty(order) {
-      if (this.hasRealWorkOrderQty(order.WorkOrderQty)) return Promise.resolve(order)
+      const hasQty = this.hasRealWorkOrderQty(order.WorkOrderQty)
+      const hasMfg = order && order.MfgOrderId != null && order.MfgOrderId !== ''
+      if (hasQty && hasMfg) return Promise.resolve(order)
       if (!order.SourceId) return Promise.resolve(order)
       return this.$http.get('/api/OrderMgmt/GetWorkOrderById', { id: order.SourceId }).then((woRes) => {
         if (woRes.status === 200 && woRes.data) {
@@ -1089,6 +1093,34 @@ export default {
         }
         return order
       }).catch(() => order)
+    },
+    loadPrepMaterials(order) {
+      const mfgOrderId = order && order.MfgOrderId
+      if (mfgOrderId == null || mfgOrderId === '') return Promise.resolve([])
+      const sortFilter = {
+        sortConditions: [{ FieldName: 'Id', Operator: 'ASC' }],
+        filterConditions: [
+          { FieldName: 'MfgOrderId', FieldValues: [mfgOrderId], Operator: 'Equals' },
+        ],
+      }
+      return this.$http.post('/api/RawMaterialMgmt/GetMaterialRequirementList', JSON.stringify(sortFilter))
+        .then((res) => {
+          if (res.status !== 200) return []
+          const data = res.data
+          const list = Array.isArray(data) ? data : ((data && data.Collection) || [])
+          const seen = {}
+          const rows = []
+          list.forEach((m) => {
+            const code = (m && m.InventoryCode) || ''
+            const name = (m && m.InventoryName) || ''
+            const key = `${code}||${name}`
+            if (!name || seen[key]) return
+            seen[key] = true
+            rows.push({ InventoryCode: code, InventoryName: name })
+          })
+          return rows
+        })
+        .catch(() => [])
     },
     collectBoolItems(details, dimColumns) {
       return this.collectCheckSectionItems(details, {
@@ -1366,11 +1398,13 @@ export default {
       return this.mapSwitchRailModel(order, details, tpl)
     },
     /**
-     * 材质：产品名称包含字典编码即命中 MaterialType 字典项，
-     * 命中多条时取 DictionaryCode 最长的一条，显示其 DictionaryName。
+     * 材质：按该单备料名称匹配 MaterialType。
+     * 多个备料时显示第一个命中的材质。
      */
-    resolveMaterialName(productName) {
-      return matchMaterialDictName(productName, this.materialDictItems)
+    resolveMaterialName(order) {
+      const rows = (order && order.prepMaterials) || []
+      const names = rows.map((m) => m && m.InventoryName).filter((name) => name)
+      return matchFirstMaterialDictName(names, this.materialDictItems)
     },
     /** 技术员：订单 Technician 存的是字典编码，导出换成名称（未配置时回退显示编码） */
     resolveTechnicianName(order) {
@@ -1697,7 +1731,7 @@ export default {
         order.MfgOrderNo || '',
         order.InventoryCode || '',
         order.MachineNo || '',
-        this.resolveMaterialName(order.InventoryName || order.ProductName || order.InventoryCode || ''),
+        this.resolveMaterialName(order),
         cavityQty || '',
         '',
         '',
@@ -1784,7 +1818,7 @@ export default {
         order.InventoryName || order.ProductName || order.InventoryCode || '',
         order.InventoryCode || '',
         order.MachineNo || '',
-        this.resolveMaterialName(order.InventoryName || order.ProductName || order.InventoryCode || ''),
+        this.resolveMaterialName(order),
         cavityQty || '',
       ]
       const footMid = Math.max(0, colTotal - 4)

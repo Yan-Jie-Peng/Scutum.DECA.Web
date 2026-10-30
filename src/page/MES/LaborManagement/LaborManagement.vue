@@ -46,15 +46,18 @@
             :fixed="freezeToEl(col.FreezeMode) || undefined"
           >
             <template #default="{ row }">
-              <template v-if="col.cellType === 'shiftRunStatus'">
+              <template v-if="col.ColumnCode === 'WorkShiftName'">
+                <div v-if="getWorkShiftName(row)" :class="['tag-status', getWorkShiftTagClass(row)]">{{ getWorkShiftName(row) }}</div>
+              </template>
+              <template v-else-if="col.cellType === 'shiftRunStatus'">
                 <div v-show="getShiftRunStatus(row) === 0" class="tag-status tag-status-orange">{{ getShiftRunStatusName(row) }}</div>
                 <div v-show="getShiftRunStatus(row) === 100" class="tag-status tag-status-green">{{ getShiftRunStatusName(row) }}</div>
                 <div v-show="getShiftRunStatus(row) === 200" class="tag-status tag-status-blue">{{ getShiftRunStatusName(row) }}</div>
               </template>
               <template v-else-if="col.cellType === 'startAtLink'">
                 <template v-if="!isNotStarted(row)">
-                  <span v-if="isStartTimeClickable(row)" class="time-link" @click="viewStartRecord(row)">{{ formatDateTime(row.StartAt) }}</span>
-                  <span v-else>{{ formatDateTime(row.StartAt) }}</span>
+                  <span v-if="isStartTimeClickable(row)" class="time-link" :class="{ 'time-overdue': isStartAtOverTolerance(row) }" @click="viewStartRecord(row)">{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
+                  <span v-else :class="{ 'time-overdue': isStartAtOverTolerance(row) }">{{ formatDateTime(pickRow(row, 'StartAt', 'startAt')) }}</span>
                 </template>
               </template>
               <template v-else-if="col.cellType === 'endAtLink'">
@@ -283,6 +286,17 @@ import {
 } from '@/utils/uiColumn'
 import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
+const SHIFT_TAG_CLASSES = [
+  'tag-status-orange',
+  'tag-status-purple',
+  'tag-status-green',
+  'tag-status-blue',
+  'tag-status-cyan',
+  'tag-status-teal',
+  'tag-status-mint',
+]
+const START_TOLERANCE_SECONDS = 3 * 60
+
 export default {
   name: 'PersonnelMgmt',
   components: { UiColumnSettingDialog },
@@ -479,6 +493,45 @@ export default {
     },
     getWorkShiftId(item) {
       return item.WorkShiftId != null ? item.WorkShiftId : item.Id;
+    },
+    getWorkShiftName(row) {
+      return this.displayText(this.pickRow(row, 'WorkShiftName', 'workShiftName'));
+    },
+    getWorkShiftTagClass(row) {
+      const id = this.pickRow(row, 'WorkShiftId', 'workShiftId');
+      const list = [...(this.WorkShiftList || [])].sort((a, b) => {
+        return String(a.StartTime || '').localeCompare(String(b.StartTime || ''));
+      });
+      let index = list.findIndex(item => String(this.getWorkShiftId(item)) === String(id));
+      if (index < 0) {
+        const name = this.getWorkShiftName(row);
+        index = Math.abs(Array.from(name).reduce((sum, ch) => sum + ch.charCodeAt(0), 0)) % SHIFT_TAG_CLASSES.length;
+      }
+      return SHIFT_TAG_CLASSES[index % SHIFT_TAG_CLASSES.length];
+    },
+    normalizeShiftTime(value) {
+      const matched = String(value || '').trim().match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (!matched) return '';
+      return `${matched[1].padStart(2, '0')}:${matched[2]}:${(matched[3] || '00').padStart(2, '0')}`;
+    },
+    getPlannedStartMoment(row) {
+      const scheduleDate = this.pickRow(row, 'ScheduleDate', 'scheduleDate');
+      const shiftId = this.pickRow(row, 'WorkShiftId', 'workShiftId');
+      if (!scheduleDate || shiftId == null || shiftId === '') return null;
+      const shift = (this.WorkShiftList || []).find(item => String(this.getWorkShiftId(item)) === String(shiftId));
+      const time = shift ? this.normalizeShiftTime(shift.StartTime) : '';
+      if (!time) return null;
+      const date = this.$moment(scheduleDate).format('YYYY-MM-DD');
+      const planned = this.$moment(`${date} ${time}`, 'YYYY-MM-DD HH:mm:ss', true);
+      return planned.isValid() ? planned : null;
+    },
+    isStartAtOverTolerance(row) {
+      const startAt = this.pickRow(row, 'StartAt', 'startAt');
+      const planned = this.getPlannedStartMoment(row);
+      if (!startAt || !planned) return false;
+      const actual = this.$moment(startAt);
+      if (!actual.isValid()) return false;
+      return Math.abs(actual.diff(planned, 'seconds')) > START_TOLERANCE_SECONDS;
     },
     displayText(val) {
       if (val === null || val === undefined || val === '') return '';
@@ -895,5 +948,9 @@ export default {
   color: var(--color-theme2, #445ff7);
   cursor: pointer;
   text-decoration: underline;
+}
+.time-overdue,
+.time-link.time-overdue {
+  color: #de1c31;
 }
 </style>
