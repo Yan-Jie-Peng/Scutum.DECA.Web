@@ -127,7 +127,9 @@
                 <el-button text class="main-operation-button" v-show="continueVisiable(row)" @click="toContinue($index, row)" :disabled="DisabledBtn(suffix+'Resume')">
                   {{ $t('UI.恢复') }}</el-button>
                 <el-button text class="main-operation-button" v-show="CpltVisiable(row)" @click="cpltWorkOrder($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.状态完工') }}</el-button>
+                <el-button text class="main-operation-button" v-show="UnCpltVisiable(row)" @click="unCpltWorkOrder($index, row)" :disabled="DisabledBtn(suffix+'UnComplete')">{{ $t('UI.取消完工') }}</el-button>
                 <el-button text class="main-operation-button" v-show="CancelVisiable(row)" @click="Cancel($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button>
+                <el-button text class="main-operation-button" v-show="UnCloseVisiable(row)" @click="unCloseWorkOrder($index, row)" :disabled="DisabledBtn(suffix+'UnClose')">{{ $t('UI.取消关闭') }}</el-button>
                 <el-button text class="main-operation-button" v-show="ReportVisiable(row)" @click="addCpltOrder($index, row)" :disabled="DisabledBtn(suffix+'Report')">{{ $t('UI.报工') }}</el-button>
                 <!-- <el-button text class="main-operation-button" v-show="BindEquipVisiable(row)" @click="BindEquip($index, row)"  :disabled="DisabledBtn(suffix+'Edit')">
                   {{ $t('UI.更换生产单元') }}</el-button>
@@ -807,6 +809,24 @@ export default {
         })
       }).catch(() => { })
     },
+    unCpltWorkOrder(index, row) {
+      var doc = this
+      doc.$confirmWithMemoMsg(doc.$t('UI.取消完工该工单，是否继续?'), function (memo) {
+        doc.$http.get('/api/OrderMgmt/UnCpltWorkOrder', {
+          id: row.WorkOrderId,
+          userId: doc.$store.state.UserId,
+          memo: memo
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.取消完工成功'))
+            doc.$emit('updateList', ['list0', 'list1', 'list2', 'list4'])
+            doc.$bus.$emit('refreshWorkOrder')
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
     uncheckCpltOrder(index, row, parentRow) {
       var doc = this
       if (parentRow) {
@@ -1122,6 +1142,24 @@ export default {
         });
       })
     },
+    unCloseWorkOrder(index, row) {
+      var doc = this;
+      doc.$confirmWithMemoMsg(doc.$t('UI.取消关闭该工单，是否继续?'), function (memo) {
+        doc.$http.get('/api/OrderMgmt/UnCloseWorkOrder', {
+          id: row.WorkOrderId,
+          userId: doc.$store.state.UserId,
+          memo: memo
+        }).then(res => {
+          if (res.status == 200) {
+            doc.$message.success(doc.$t('UI.取消关闭成功'))
+            doc.$emit('updateList', ['list0', 'list1', 'list2', 'list4'])
+            doc.$bus.$emit('refreshWorkOrder')
+          } else {
+            doc.$message.error(doc.resMessage(res))
+          }
+        })
+      })
+    },
     //删除
     deleteRow(index, row) {
       var doc = this;
@@ -1264,8 +1302,14 @@ export default {
       if (row.WorkOrderStatus == '200' || row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220' || row.WorkOrderStatus == '300') return true;
       else return false;
     },
+    UnCloseVisiable(row) {
+      return row.WorkOrderStatus == '400';
+    },
     CpltVisiable(row) {
       return row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220';
+    },
+    UnCpltVisiable(row) {
+      return row.WorkOrderStatus == '300';
     },
     ReportVisiable(row) {
       return row.WorkOrderStatus == '210' || row.WorkOrderStatus == '220' || row.WorkOrderStatus == '300';

@@ -538,6 +538,11 @@ const routes = [
         meta: { title: 'UI.菜单管理', noRequireAuth: true },
       },
       {
+        path: '/ExternalSite/:id',
+        component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/public/ExternalSite.vue'),
+        meta: { title: 'UI.外部网站' },
+      },
+      {
         path: '/NavigationSetAdmin',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/NavigationSet.vue'),
         meta: { title: 'UI.菜单管理设置', noRequireAuth: true },

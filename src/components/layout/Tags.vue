@@ -22,8 +22,21 @@ export default {
     }
   },
   methods: {
+    getNavList() {
+      try {
+        return this.$store.state.navigation ? JSON.parse(this.$store.state.navigation) : (this.navigation || [])
+      } catch (e) {
+        return this.navigation || []
+      }
+    },
     getTagName(item) {
-      let arr = this.navigation.filter(a => {
+      const navList = this.getNavList()
+      const ext = String(item.path || '').match(/^\/ExternalSite\/(\d+)$/)
+      if (ext) {
+        const hit = navList.find(a => String(a.NavItemId) === ext[1])
+        if (hit && hit.NavItemName) return hit.NavItemName
+      }
+      let arr = navList.filter(a => {
         return a.NavItemAddress == item.path
       })
       let str = arr.length == 1 ? arr[0].NavItemName : item.title

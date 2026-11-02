@@ -37,11 +37,12 @@
           </el-sub-menu>
         </template>
         <template v-else>
-          <el-sub-menu :key="index" :index="item.id+''">
+          <el-menu-item :key="item.id+''" :index="item.menuIndex" class="menu-leaf menu-root">
+            <i :class="'moduleicon scutumfont' +' '+item.icon"></i>
             <template #title>
-              <span>{{ item.label }}</span>
+              <span class="menu-node-title">{{ item.label }}</span>
             </template>
-          </el-sub-menu>
+          </el-menu-item>
         </template>
       </template>
       <div :class="collapse ? 'logo-container-collapse logo-container' : 'logo-container'">
@@ -333,8 +334,12 @@ export default {
       this.$router.push({ path: '/dashboard' })
     },
     getMenuItemIndex(path, id) {
-      if (path && String(path).trim()) {
-        return path
+      const text = path == null ? '' : String(path).trim()
+      if (/^https?:\/\//i.test(text)) {
+        return '/ExternalSite/' + id
+      }
+      if (text) {
+        return text
       }
       return 'nav-' + id
     },
@@ -688,6 +693,32 @@ export default {
 }
 >>> .el-menu-item.menu-leaf:not(.is-active):hover {
   background-color: var(--color-nav-active-bg) !important;
+}
+>>> .menu-root.el-menu-item {
+  display: flex;
+  align-items: center;
+  margin: 2px var(--menu-inset);
+  padding-left: var(--menu-indent-base) !important;
+  border: none;
+  border-radius: var(--menu-radius);
+}
+>>> .menu-root.el-menu-item::before {
+  display: none;
+}
+>>> .menu-root.el-menu-item.is-active {
+  border: none;
+}
+>>> .menu-root .moduleicon {
+  font-size: 18px;
+}
+>>> .el-menu--collapse .menu-root.el-menu-item {
+  justify-content: center;
+  margin: 2px 4px;
+  padding-left: 22px !important;
+  padding-right: 0 !important;
+}
+>>> .el-menu--collapse .menu-root .moduleicon {
+  margin-right: 0 !important;
 }
 >>> .menu-depth-1.el-menu-item {
   padding-left: calc(var(--menu-indent-base) + var(--menu-indent-step) + var(--menu-dot-size) + var(--menu-dot-text-gap)) !important;

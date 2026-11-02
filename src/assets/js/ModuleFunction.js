@@ -484,10 +484,12 @@ let ModuleFunctionJson = {
   "WOM.WorkOrderMgmt.UnAudit": "WOM.WorkOrderMgmt.UnAudit",
   "WOM.WorkOrderMgmt.Report": "WOM.WorkOrderMgmt.Report",
   "WOM.WorkOrderMgmt.Close": "WOM.WorkOrderMgmt.Close",
+  "WOM.WorkOrderMgmt.UnClose": "WOM.WorkOrderMgmt.UnClose",
   "WOM.WorkOrderMgmt.Start": "WOM.WorkOrderMgmt.Start",
   "WOM.WorkOrderMgmt.Suspend": "WOM.WorkOrderMgmt.Suspend",
   "WOM.WorkOrderMgmt.Resume": "WOM.WorkOrderMgmt.Resume",
   "WOM.WorkOrderMgmt.Complete": "WOM.WorkOrderMgmt.Complete",
+  "WOM.WorkOrderMgmt.UnComplete": "WOM.WorkOrderMgmt.UnComplete",
   "WOM.WorkOrderMgmt.ApplyFirstArticle": "WOM.WorkOrderMgmt.ApplyFirstArticle",
   "WOM.WorkOrderMgmt.ExemptFirstArticle": "WOM.WorkOrderMgmt.ExemptFirstArticle",
 

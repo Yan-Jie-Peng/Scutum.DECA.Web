@@ -1,23 +1,139 @@
 <template>
-  <div v-dialogDrag style="height:100%">
-    <div class="table-main" :style="{height:$store.state.maxTableHeight + 52 - 10 +'px'}" style="margin-top:0">
-      <el-table :height="$store.state.maxTableHeight + 52 - 10" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" row-key="NavItemId" lazy :load="load" :indent="29" @expand-change="defaultExpandedKeys" :tree-props="{
-        children: 'children',
-        hasChildren: 'hasChildren'
-    }">
-        <el-table-column prop="NavItemName" :label="$t('UI.菜单名称')" align="left"></el-table-column>
-        <el-table-column prop="IsVisible" :label="$t('UI.是否显示')" align="center">
-          <template v-slot="scope">
-            <el-switch v-model="scope.row.IsVisible" :loading="scope.row.loadingSwitch" @change="changeVisible(scope.row,scope.$index)" :disabled="DisabledBtn(suffix+'Edit')"></el-switch>
-          </template>
-        </el-table-column>
-      </el-table>
+  <div v-dialogDrag>
+    <div>
+      <SearchToolbar
+        :title="$t('UI.菜单管理')"
+        v-model:quickValue="searchData.QuickKeyword"
+        :show-query="false"
+        :show-quick="true"
+        :quick-placeholder="'UI.菜单名称'"
+        @quick-apply="refreshSearch"
+        @quick-blur="refreshSearch"
+        @refresh="refreshSearch"
+      >
+        <template #actions>
+          <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+        </template>
+      </SearchToolbar>
+      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 54 + 'px' }">
+        <el-table :height="$store.state.maxTableHeight + 54" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading" row-key="NavItemId" lazy :load="load" :indent="29" @expand-change="defaultExpandedKeys" :tree-props="{
+          children: 'children',
+          hasChildren: 'hasChildren'
+        }">
+          <el-table-column prop="NavItemName" :label="$t('UI.菜单名称')" align="left" min-width="220"></el-table-column>
+          <el-table-column prop="NavItemType" :label="$t('UI.菜单等级')" align="center" width="100">
+            <template #default="{ row }">{{ getGrade(row) }}</template>
+          </el-table-column>
+          <el-table-column prop="NavItemSN" :label="$t('UI.显示顺序')" align="center" width="100"></el-table-column>
+          <el-table-column :label="$t('UI.系统模块')" align="left" min-width="120" show-overflow-tooltip>
+            <template #default="{ row }">{{ getModuleName(row.SystemModuleId) }}</template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.系统功能')" align="left" min-width="140" show-overflow-tooltip>
+            <template #default="{ row }">{{ getFunctionName(row.SystemFunctionId) }}</template>
+          </el-table-column>
+          <el-table-column prop="NavItemAddress" :label="$t('UI.路由地址')" align="left" min-width="240" show-overflow-tooltip></el-table-column>
+          <el-table-column prop="IsVisible" :label="$t('UI.是否显示')" align="center" width="100">
+            <template #default="{ row }">
+              <el-switch v-model="row.IsVisible" :loading="row.loadingSwitch" @change="changeVisible(row)" :disabled="DisabledBtn(suffix+'Edit')"></el-switch>
+            </template>
+          </el-table-column>
+          <el-table-column :label="$t('UI.操作')" width="150" align="center" header-align="center" fixed="right">
+            <template #default="{ row }">
+              <div class="table-set-btn">
+                <el-button text class="table-btn" @click="handleEdit(row.NavItemId)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
+                <el-button text class="table-del table-btn" @click="handleDelete(row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
     </div>
+
+    <el-dialog class="dialog-small" :append-to-body="true" :title="$t('UI.菜单')" v-model="editVisible" width="720px" :close-on-click-modal="false">
+      <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.上级菜单')" prop="ParentId">
+              <el-tree-select v-model="formData.ParentId" :props="{ value: 'NavItemId', label: 'NavItemName', children: 'children', isLeaf: 'isLeaf' }" :data="tableData1" check-strictly filterable :render-after-expand="false" lazy :load="loadSelect" node-key="NavItemId" :default-expanded-keys="expandedkeys" style="width: 100%" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.菜单名称')" prop="NavItemName">
+              <el-input v-model="formData.NavItemName" clearable></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.菜单等级')" prop="NavItemType">
+              <el-select v-model="formData.NavItemType" clearable style="width: 100%">
+                <el-option v-for="(item, index) in NavItemTypeList" :key="index" :label="item.DictionaryValue" :value="item.DictionaryKey"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.显示顺序')" prop="NavItemSN">
+              <el-input-number :min="0" v-model="formData.NavItemSN" style="width: 100%"></el-input-number>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.路由地址')" prop="NavItemAddress">
+              <el-input v-model="formData.NavItemAddress" clearable :placeholder="$t('UI.路由地址说明')"></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.系统模块')" prop="SystemModuleId">
+              <el-select v-model="formData.SystemModuleId" filterable clearable style="width: 100%" @change="onModuleChange">
+                <el-option v-for="item in moduleList" :key="item.SystemModuleId" :label="item.SystemModuleName" :value="item.SystemModuleId"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.系统功能')" prop="SystemFunctionId">
+              <el-select v-model="formData.SystemFunctionId" filterable clearable style="width: 100%">
+                <el-option v-for="item in formFunctionList" :key="item.SystemFunctionId" :label="item.SystemFunctionName" :value="item.SystemFunctionId"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.系统版本')" prop="SystemEdition">
+              <el-select v-model="formData.SystemEdition" clearable style="width: 100%">
+                <el-option v-for="item in editionList" :key="item.value" :label="item.label" :value="item.value"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.图标')" prop="NavItemIcon">
+              <el-input v-model="formData.NavItemIcon" clearable></el-input>
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10">
+          <el-col :span="12">
+            <el-form-item :label="$t('UI.显示')" prop="IsVisible">
+              <el-switch v-model="formData.IsVisible"></el-switch>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button type="info" @click="saveEdit" class="dialog-footer-sure" :loading="edit_loading">{{ $t('UI.确定') }}</el-button>
+          <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { jsonToString } from '../../../assets/js/JsonToString'
+import bus from '../../../assets/js/bus'
 export default {
   name: 'navigation',
   data() {
@@ -60,7 +176,9 @@ export default {
         ParentId: 0,
         NavItemName: '',
         SystemClient: '',
-        SystemModule: '',
+        SystemModuleId: null,
+        SystemFunctionId: null,
+        SystemEdition: null,
         NavItemType: '',
         NavItemSN: '',
         NavItemAddress: '',
@@ -68,13 +186,35 @@ export default {
         NavItemParams: "",
         IsVisible: true,
       },
+      moduleList: [],
+      functionList: [],
+      editionList: [
+        { value: 1, label: 'ESS' },
+        { value: 2, label: 'STD' },
+        { value: 3, label: 'PRO' },
+      ],
       ruleForm: {
         ParentId: [{ required: true, message: this.$t('UI.请填写上级菜单'), trigger: 'change' }],
         NavItemName: [{ required: true, message: this.$t('UI.请填写菜单名称'), trigger: 'change' }],
         SystemClient: [{ required: true, message: this.$t('UI.请选择系统客户端'), trigger: 'change' }],
-        SystemModule: [{ required: true, message: this.$t('UI.请填写系统模块'), trigger: 'change' }],
+        SystemModuleId: [{ required: true, message: this.$t('UI.请选择系统模块'), trigger: 'change' }],
         NavItemType: [{ required: true, message: this.$t('UI.请选择等级'), trigger: 'change' }],
         NavItemSN: [{ required: true, message: this.$t('UI.请填写显示顺序'), trigger: 'change' }],
+        NavItemAddress: [{
+          validator: (rule, value, callback) => {
+            if (String(this.formData.NavItemType) !== '200') {
+              callback()
+              return
+            }
+            const text = value == null ? '' : String(value).trim()
+            if (!text) {
+              callback(new Error(this.$t('UI.路由地址说明')))
+              return
+            }
+            callback()
+          },
+          trigger: 'blur',
+        }],
       },
       editVisible: false,
       activeName: 'first',
@@ -96,6 +236,7 @@ export default {
       ],
       searchData: {
         optionValue: "NavItemName",
+        QuickKeyword: "",
       },
       allMenu: [],
       expandedkeys: [],
@@ -106,14 +247,49 @@ export default {
   },
   props: ["SystemClient"],
   created() { },
-  computed: {},
+  computed: {
+    formFunctionList() {
+      const moduleId = this.formData.SystemModuleId
+      if (moduleId == null || moduleId === '') return this.functionList
+      return this.functionList.filter(item => item.SystemModuleId == moduleId)
+    },
+  },
   mounted() {
+    this.loadModuleOptions()
     this.getData()
-    // let obj = { FieldName: 'ParentId', Operator: 'Equals', Value: 0 }
-    // this.getData(obj)
   },
   methods: {
-    changeVisible(row, index) {
+    loadModuleOptions() {
+      this.$http.post('/api/SystemMgmt/GetSystemModules', '{}').then(res => {
+        if (res.status == 200) {
+          this.moduleList = (res.data && res.data.Collection) || res.data || []
+        }
+      })
+      this.$http.post('/api/SystemMgmt/GetSystemFunctions', '{}').then(res => {
+        if (res.status == 200) {
+          this.functionList = (res.data && res.data.Collection) || res.data || []
+        }
+      })
+    },
+    getModuleName(id) {
+      if (id == null || id === '' || Number(id) === 0) return ''
+      const hit = this.moduleList.find(item => item.SystemModuleId == id)
+      return hit ? hit.SystemModuleName : ''
+    },
+    getFunctionName(id) {
+      if (id == null || id === '' || Number(id) === 0) return ''
+      const hit = this.functionList.find(item => item.SystemFunctionId == id)
+      return hit ? hit.SystemFunctionName : ''
+    },
+    onModuleChange() {
+      const stillValid = this.formFunctionList.some(item => item.SystemFunctionId == this.formData.SystemFunctionId)
+      if (!stillValid) this.formData.SystemFunctionId = null
+    },
+    defaultEdition() {
+      const current = Number(this.$store.state.currentProductEdition)
+      return [1, 2, 3].includes(current) ? current : 1
+    },
+    changeVisible(row) {
       let URL = '/api/SystemMgmt/UpdateNavItem'
       if (row.loadingSwitch) {
         return
@@ -125,6 +301,7 @@ export default {
         if (res.status == 200) {
           this.$message.success(this.$t('UI.修改成功'))
           this.getData1()
+          this.refreshSideNav()
         } else {
           let str = this.resMessage(res)
           this.$message.error(str)
@@ -169,19 +346,13 @@ export default {
       }
       setTimeout(() => {
         var father = this.allMenu
-          .filter(function (a) {
-            //取出二级菜单
-            return a.ParentId == tree.NavItemId
-          })
+          .filter((a) => a.ParentId == tree.NavItemId && this.matchesKeyword(a))
           .sort(function up(x, y) {
             return x.NavItemSN - y.NavItemSN
           })
         for (var j = 0; j < father.length; j++) {
           var child = this.allMenu
-            .filter(function (a) {
-              //取出三级菜单
-              return a.ParentId == father[j].NavItemId
-            })
+            .filter((a) => a.ParentId == father[j].NavItemId && this.matchesKeyword(a))
             .sort(function up(x, y) {
               return x.NavItemSN - y.NavItemSN
             })
@@ -230,7 +401,38 @@ export default {
       }
     },
     refreshSearch() {
-      this.getData();
+      this.treeMap = new Map()
+      this.getData()
+    },
+    matchesKeyword(item) {
+      const kw = (this.searchData.QuickKeyword || '').trim().toLowerCase()
+      if (!kw || !item) return true
+      const name = String(item.NavItemName || '').toLowerCase()
+      const address = String(item.NavItemAddress || '').toLowerCase()
+      if (name.includes(kw) || address.includes(kw)) return true
+      return (this.allMenu || []).some(child => child.ParentId == item.NavItemId && this.matchesKeyword(child))
+    },
+    refreshSideNav() {
+      const store = this.$store.state
+      const userCode = store.UserCode || ''
+      const isAdmin = userCode.indexOf(store.accountCodeAdmin) > -1
+      const url = isAdmin
+        ? '/api/SystemMgmt/GetNavItemList'
+        : '/api/SystemMgmt/GetNavItemListByUserId?id=' + store.UserId + '&systemclient=Web'
+      const sortFilter = {
+        filterConditions: [
+          { FieldName: 'SystemClient', FieldValues: ['Web'], Operator: 'Equals' },
+          { FieldName: 'NavItemType', FieldValues: ['100', '200'], Operator: 'Or' },
+          { FieldName: 'IsVisible', FieldValues: [true], Operator: 'Equals' },
+        ],
+        sortConditions: [{ FieldName: 'NavItemSN', Operator: 'ASC' }],
+      }
+      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
+        if (res.status != 200) return
+        const list = isAdmin ? ((res.data && res.data.Collection) || []) : (res.data || [])
+        this.$store.commit('setNav', JSON.stringify(list))
+        bus.$emit('update-nav')
+      })
     },
     //触发搜索
     toSearch(v1, v2) {
@@ -326,7 +528,7 @@ export default {
       //   .sort(function up(x, y) {
       //     return x.NavItemSN - y.NavItemSN
       //   })
-      var menu = JSON.parse(JSON.stringify(first))
+      var menu = JSON.parse(JSON.stringify(first.filter(item => this.matchesKeyword(item))))
       for (var i = 0; i < menu.length; i++) {
         var father = data
           .filter(function (a) {
@@ -336,7 +538,7 @@ export default {
           .sort(function up(x, y) {
             return x.NavItemSN - y.NavItemSN
           })
-        if (father.length > 0) {
+        if (father.length > 0 && father.some(item => this.matchesKeyword(item))) {
           menu[i]['hasChildren'] = true
         }
       }
@@ -366,9 +568,12 @@ export default {
           NavItemId: 0,
           ParentName: '',
           ParentId: 0,
-          SystemClient: '',
-          SystemModule: '',
-          NavItemType: '',
+          SystemClient: this.SystemClient || 'Web',
+          SystemModuleId: null,
+          SystemFunctionId: null,
+          SystemEdition: this.defaultEdition(),
+          NavItemType: '200',
+          NavItemSN: 0,
           NavItemAddress: '',
           NavItemIcon: '',
           NavItemParams: '',
@@ -384,20 +589,27 @@ export default {
             return
           }
           this.edit_loading = true
-          this.formData.NavItemSN = parseInt(this.formData.NavItemSN)
+          this.formData.SystemClient = this.SystemClient || 'Web'
+          this.formData.NavItemType = Number(this.formData.NavItemType)
+          this.formData.NavItemSN = parseInt(this.formData.NavItemSN, 10) || 0
+          this.formData.SystemModuleId = Number(this.formData.SystemModuleId) || 0
+          this.formData.SystemFunctionId = this.formData.SystemFunctionId ? Number(this.formData.SystemFunctionId) : null
+          this.formData.SystemEdition = Number(this.formData.SystemEdition) || 0
+          this.formData.NavItemAddress = this.formData.NavItemAddress == null ? '' : String(this.formData.NavItemAddress).trim()
+          delete this.formData.SystemModule
           this.$http.post(URL, JSON.stringify(this.formData)).then(res => {
+            this.edit_loading = false
             if (res.status == 200) {
               this.editVisible = false
               this.$message.success(this.$t('UI.保存成功'))
               this.getData()
+              this.refreshSideNav()
             } else {
-              this.edit_loading = false
               let str = this.resMessage(res)
               this.$message.error(str)
             }
           }).catch(() => {
-            this.editVisible = false
-
+            this.edit_loading = false
           })
         }
       })
@@ -418,6 +630,11 @@ export default {
           if (res.status == 200) {
             let result = res.data
             this.formData = result
+            this.formData.NavItemType = result.NavItemType != null ? String(result.NavItemType) : ''
+            this.formData.SystemClient = this.SystemClient || result.SystemClient || 'Web'
+            this.formData.SystemModuleId = result.SystemModuleId ? Number(result.SystemModuleId) : null
+            this.formData.SystemFunctionId = result.SystemFunctionId ? Number(result.SystemFunctionId) : null
+            this.formData.SystemEdition = result.SystemEdition ? Number(result.SystemEdition) : null
             this.expandedkeys = []
             this.showselectnode(this.formData.ParentId)
           } else {
@@ -449,8 +666,9 @@ export default {
           })
           .then(res => {
             if (res.status == 200) {
-              doc.$message.success(this.$t('UI.删除成功'))
+              doc.$message.success(doc.$t('UI.删除成功'))
               doc.getData()
+              doc.refreshSideNav()
             } else {
               let str = doc.resMessage(res)
               doc.$message.error(str)

@@ -127,7 +127,7 @@
         </el-form>
         <el-tabs v-model="activeName">
           <el-tab-pane :label="$t('UI.明细')" name="first">
-            <el-table :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
+            <el-table max-height="400" :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
               <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="80">
                 <template #default="scope">
                   <el-input-number v-model="scope.row.EqInspItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
