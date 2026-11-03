@@ -252,9 +252,65 @@ export default {
         QualityMgmt: false,
       }))
     },
+    buildMenuOrder(navItems) {
+      const visible = (navItems || []).filter(item => item.IsVisible == 1)
+      const byParent = new Map()
+      visible.forEach(item => {
+        const parentId = item.ParentId || 0
+        if (!byParent.has(parentId)) byParent.set(parentId, [])
+        byParent.get(parentId).push(item)
+      })
+      const sortItems = list => list.sort((a, b) => {
+        if (a.NavItemSN !== b.NavItemSN) return a.NavItemSN - b.NavItemSN
+        return a.NavItemId - b.NavItemId
+      })
+      const functionOrder = new Map()
+      const seen = new Set()
+      let seq = 0
+      const walk = parentId => {
+        sortItems(byParent.get(parentId) || []).forEach(item => {
+          if (seen.has(item.NavItemId)) return
+          seen.add(item.NavItemId)
+          const order = seq++
+          const functionId = Number(item.SystemFunctionId)
+          if (functionId && !functionOrder.has(functionId)) {
+            functionOrder.set(functionId, order)
+          }
+          walk(item.NavItemId)
+        })
+      }
+      walk(0)
+      return { functionOrder }
+    },
+    compareByMenuOrder(orderMap, idKey) {
+      return (a, b) => {
+        const ia = orderMap.has(Number(a[idKey])) ? orderMap.get(Number(a[idKey])) : Number.MAX_SAFE_INTEGER
+        const ib = orderMap.has(Number(b[idKey])) ? orderMap.get(Number(b[idKey])) : Number.MAX_SAFE_INTEGER
+        if (ia !== ib) return ia - ib
+        return (Number(a[idKey]) || 0) - (Number(b[idKey]) || 0)
+      }
+    },
     InitData() {
-      Promise.all([this.getSystemModule(), this.getSystemFunction()])
-        .then(([re1, re2]) => {
+      Promise.all([this.getSystemModule(), this.getSystemFunction(), this.getNavigation()])
+        .then(([re1, re2, navItems]) => {
+          const { functionOrder } = this.buildMenuOrder(navItems || [])
+          const moduleOrder = new Map()
+          re1.forEach(mod => {
+            ;(mod.SystemFunction || []).forEach(fn => {
+              const functionId = Number(fn.SystemFunctionId)
+              if (!functionOrder.has(functionId)) return
+              const order = functionOrder.get(functionId)
+              const moduleId = Number(mod.SystemModuleId)
+              if (!moduleOrder.has(moduleId) || order < moduleOrder.get(moduleId)) {
+                moduleOrder.set(moduleId, order)
+              }
+            })
+            mod.SystemFunction = (mod.SystemFunction || []).filter(fn => functionOrder.has(Number(fn.SystemFunctionId)))
+          })
+          for (let i = re1.length - 1; i >= 0; i--) {
+            if (!re1[i].SystemFunction.length) re1.splice(i, 1)
+          }
+          re1.sort(this.compareByMenuOrder(moduleOrder, 'SystemModuleId'))
           let arrFunctions = []
           re1.forEach(item1 => {
             arrFunctions = arrFunctions.concat(item1.SystemFunction)
@@ -274,9 +330,7 @@ export default {
           })
           let arr = []
           re1.forEach(item1 => {
-            item1.SystemFunction.sort((a, b) => {
-              return a.SystemFunctionId - b.SystemFunctionId
-            })
+            item1.SystemFunction.sort(this.compareByMenuOrder(functionOrder, 'SystemFunctionId'))
             item1.SystemFunction.forEach(item2 => {
               item2.SystemModuleId = item1.SystemModuleId
               item2.SystemModuleCode = item1.SystemModuleCode
@@ -345,14 +399,16 @@ export default {
         sortFilter.filterConditions = filters;
         sortFilter.filterConditions.push({ FieldName: "SystemClient", FieldValues: ["Web"], Operator: "Equals" });
         this.$http.post('/api/SystemMgmt/GetNavItemList', JSON.stringify(sortFilter)).then(res => {
-          this.loading = false
           if (res.status == 200) {
             let result = res.data.Collection
             resolve(result)
           } else {
             let str = this.resMessage(res)
             this.$message.error(str)
+            resolve([])
           }
+        }).catch(() => {
+          resolve([])
         })
       })
     },

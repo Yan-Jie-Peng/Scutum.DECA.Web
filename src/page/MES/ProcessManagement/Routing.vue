@@ -50,10 +50,10 @@
             <el-button class="add-action-btn" @click="changePageView('list')">
               {{ $t('UI.返回') }}
             </el-button>
-            <el-button class="add-action-btn" @click="callImportMethod('importExcel')">
+            <el-button class="add-action-btn" @click="callImportMethod('importExcel')" :disabled="DisabledBtn(suffix+'Import')">
               {{ $t('UI.导入') }}
             </el-button>
-            <el-button class="add-action-btn" @click="callImportMethod('openExportException')">
+            <el-button class="add-action-btn" @click="callImportMethod('openExportException')" :disabled="DisabledBtn(suffix+'Export')">
               {{ $t('UI.导出异常清单') }}
             </el-button>
             <el-button class="add-action-btn" @click="callImportMethod('downloadTemplate')">
@@ -63,6 +63,7 @@
               v-if="importHasFailed"
               class="add-action-btn"
               @click="callImportMethod('exportFailed')"
+              :disabled="DisabledBtn(suffix+'Export')"
             >
               {{ $t('UI.导出失败的记录') }}
             </el-button>

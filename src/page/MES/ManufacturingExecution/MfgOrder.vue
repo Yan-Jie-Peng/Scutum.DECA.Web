@@ -40,7 +40,7 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-          <el-button class="add-action-btn" @click="exportExcel" >{{ $t('UI.导出') }}</el-button>
+          <el-button class="add-action-btn" @click="exportExcel" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-button>
         </template>
       </SearchToolbar>
       <el-tabs v-model="activeAreaId" @tab-change="onAreaTabChange" v-if="AreaList.length > 0">

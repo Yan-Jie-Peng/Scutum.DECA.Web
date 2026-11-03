@@ -37,16 +37,16 @@
           <template #default="{ row }">
             <el-tooltip placement="left" effect="light">
               <template #content>
-                <el-button text class="main-operation-button" v-show="checkInVisiable(row)" @click="openCheckInDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                <el-button text class="main-operation-button" v-show="checkInVisiable(row)" @click="openCheckInDialog(row)" :disabled="DisabledBtn(suffix+'Audit')">
                   {{ $t('UI.审核入库') }}
                 </el-button>
-                <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffixWorkOrder+'UnAudit')">
+                <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(row)" @click="uncheckProdCpltOrder(row)" :disabled="DisabledBtn(suffix+'UnAudit')">
                   {{ $t('UI.撤审') }}
                 </el-button>
                 <el-button text class="main-operation-button" v-show="printProdCpltVisiable(row)" @click="openPrintDialog(row)">
                   {{ $t('UI.打印') }}
                 </el-button>
-                <el-button text class="main-operation-button" v-show="defectRegisterVisible(row)" @click="openDefectDialog(row)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                <el-button text class="main-operation-button" v-show="defectRegisterVisible(row)" @click="openDefectDialog(row)" :disabled="DisabledBtn(suffix+'DefectRegister')">
                   {{ $t('UI.不良品登记') }}
                 </el-button>
               </template>
@@ -276,7 +276,7 @@ export default {
   },
   data() {
     return {
-      suffixWorkOrder: 'WOM.WorkOrderMgmt.',
+      suffix: 'WOM.FinishedGoodsMgmt.',
       loading: false,
       dataList: [],
       TotalCount: 0,
@@ -447,7 +447,7 @@ export default {
     printProdCpltVisiable(row) {
       return !!row.ReviewedBy
     },
-    /** 不良品登记：FQC 单已生成即可登记（权限与审核入库一致） */
+    /** 不良品登记：FQC 单已生成即可登记 */
     defectRegisterVisible(row) {
       return !!row.FqcOrderId
     },

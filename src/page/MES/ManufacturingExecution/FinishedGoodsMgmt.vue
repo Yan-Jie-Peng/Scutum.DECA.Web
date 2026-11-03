@@ -66,12 +66,12 @@
         <template #actions>
           <template v-if="mgmtView==='order'">
             <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
-            <el-button class="add-action-btn" @click="exportExcel">{{ $t('UI.导出') }}</el-button>
+            <el-button class="add-action-btn" @click="exportExcel" :disabled="DisabledBtn(suffixFinishedGoods+'Export')">{{ $t('UI.导出') }}</el-button>
           </template>
           <template v-else>
             <el-button
               class="add-action-btn"
-              :disabled="DisabledBtn(suffixWorkOrder+'Audit')"
+              :disabled="DisabledBtn(suffixFinishedGoods+'Audit')"
               @click="openCpltBatchCheckIn"
             >{{ $t('UI.批量审核入库') }}</el-button>
             <el-button class="add-action-btn" @click="openCpltBatchPrint">{{ $t('UI.批量打印') }}</el-button>
@@ -379,7 +379,7 @@ export default {
       filters: [{ FieldName: 'IsSelf', FieldValues: [true], Operator: 'Equals' }],
       visibleInventory: false,
       suffix: 'APS.MfgOrder.',
-      suffixWorkOrder: 'WOM.WorkOrderMgmt.',
+      suffixFinishedGoods: 'WOM.FinishedGoodsMgmt.',
       activeName: "first",
       loadingInventory: true,
       canEdit: false, //是否可编辑

@@ -20,7 +20,7 @@
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="importExcel" :disabled="DisabledBtn(suffix+'Import')">{{ $t('UI.导入') }}</el-dropdown-item>
-                <el-dropdown-item @click="exportExcel">{{ $t('UI.导出') }}</el-dropdown-item>
+                <el-dropdown-item @click="exportExcel" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-dropdown-item>
               </el-dropdown-menu>
             </template>
           </el-dropdown>

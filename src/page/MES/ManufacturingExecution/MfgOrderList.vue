@@ -33,10 +33,10 @@
                   <template #default="{ row: item }">
                     <el-tooltip placement="left" effect="light">
                       <template #content>
-                        <el-button text class="main-operation-button" v-show="checkInVisiable(item)" @click="openCheckInDialog(item, row.MfgOrderId)" :disabled="DisabledBtn(suffixWorkOrder+'Audit')">
+                        <el-button text class="main-operation-button" v-show="checkInVisiable(item)" @click="openCheckInDialog(item, row.MfgOrderId)" :disabled="DisabledBtn(suffixFinishedGoods+'Audit')">
                           {{ $t('UI.审核入库') }}
                         </el-button>
-                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'UnAudit')">
+                        <el-button text class="main-operation-button" v-show="uncheckProdCpltVisiable(item)" @click="uncheckProdCpltOrder(item)" :disabled="DisabledBtn(suffixFinishedGoods+'UnAudit')">
                           {{ $t('UI.撤审') }}
                         </el-button>
                         <!-- <el-button text class="main-operation-button" v-show="deleteProdCpltVisiable(item)" @click="deleteProdCpltOrder(item)" :disabled="DisabledBtn(suffixWorkOrder+'Delete')">
@@ -220,7 +220,7 @@ export default {
   data() {
     return {
       suffix: 'APS.MfgOrder.',
-      suffixWorkOrder: 'WOM.WorkOrderMgmt.',
+      suffixFinishedGoods: 'WOM.FinishedGoodsMgmt.',
       MORequirements: "",
       dialogMORequirementVisible: false,
       MfgOrderId: "",

@@ -535,7 +535,7 @@ const routes = [
       {
         path: '/Navigation',
         component: () => import(/* webpackChunkName: "SystemManagement" */ '../page/MES/SystemManagement/Navigation.vue'),
-        meta: { title: 'UI.菜单管理', noRequireAuth: true },
+        meta: { title: 'UI.菜单管理' },
       },
       {
         path: '/ExternalSite/:id',

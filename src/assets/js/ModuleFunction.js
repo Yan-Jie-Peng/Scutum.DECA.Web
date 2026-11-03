@@ -5,29 +5,14 @@ let ModuleFunctionJson = {
   "ALM.Alarm.Delete": "ALM.Alarm.Delete",
   "ALM.Alarm.View": "ALM.Alarm.View",
 
-  "ALM.AlarmDistribution.Add": "ALM.AlarmDistribution.Add",
-  "ALM.AlarmDistribution.Edit": "ALM.AlarmDistribution.Edit",
-  "ALM.AlarmDistribution.Delete": "ALM.AlarmDistribution.Delete",
   "ALM.AlarmDistribution.View": "ALM.AlarmDistribution.View",
 
-  "ALM.AlarmRecord.Add": "ALM.AlarmRecord.Add",
-  "ALM.AlarmRecord.Edit": "ALM.AlarmRecord.Edit",
-  "ALM.AlarmRecord.Delete": "ALM.AlarmRecord.Delete",
   "ALM.AlarmRecord.View": "ALM.AlarmRecord.View",
 
-  "ALM.ResponseTimelinessRate.Add": "ALM.ResponseTimelinessRate.Add",
-  "ALM.ResponseTimelinessRate.Edit": "ALM.ResponseTimelinessRate.Edit",
-  "ALM.ResponseTimelinessRate.Delete": "ALM.ResponseTimelinessRate.Delete",
   "ALM.ResponseTimelinessRate.View": "ALM.ResponseTimelinessRate.View",
 
-  "APS.MfgAttainmentRateReport.Add": "APS.MfgAttainmentRateReport.Add",
-  "APS.MfgAttainmentRateReport.Edit": "APS.MfgAttainmentRateReport.Edit",
-  "APS.MfgAttainmentRateReport.Delete": "APS.MfgAttainmentRateReport.Delete",
   "APS.MfgAttainmentRateReport.View": "APS.MfgAttainmentRateReport.View",
 
-  "APS.MfgOnTimeRateReport.Add": "APS.MfgOnTimeRateReport.Add",
-  "APS.MfgOnTimeRateReport.Edit": "APS.MfgOnTimeRateReport.Edit",
-  "APS.MfgOnTimeRateReport.Delete": "APS.MfgOnTimeRateReport.Delete",
   "APS.MfgOnTimeRateReport.View": "APS.MfgOnTimeRateReport.View",
 
   "APS.MfgOrder.Add": "APS.MfgOrder.Add",
@@ -46,6 +31,7 @@ let ModuleFunctionJson = {
   "APS.PlanScheduling.Edit": "APS.PlanScheduling.Edit",
   "APS.PlanScheduling.Delete": "APS.PlanScheduling.Delete",
   "APS.PlanScheduling.View": "APS.PlanScheduling.View",
+  "APS.PlanScheduling.Unschedule": "APS.PlanScheduling.Unschedule",
 
   "APS.ProductionDispatch.Add": "APS.ProductionDispatch.Add",
   "APS.ProductionDispatch.Edit": "APS.ProductionDispatch.Edit",
@@ -74,7 +60,6 @@ let ModuleFunctionJson = {
   "BAS.Customer.Edit": "BAS.Customer.Edit",
   "BAS.Customer.Delete": "BAS.Customer.Delete",
   "BAS.Customer.View": "BAS.Customer.View",
-  "BAS.Customer.Import": "BAS.Customer.Import",
 
   "BAS.Department.Add": "BAS.Department.Add",
   "BAS.Department.Edit": "BAS.Department.Edit",
@@ -86,6 +71,7 @@ let ModuleFunctionJson = {
   "BAS.Inventory.Delete": "BAS.Inventory.Delete",
   "BAS.Inventory.View": "BAS.Inventory.View",
   "BAS.Inventory.Import": "BAS.Inventory.Import",
+  "BAS.Inventory.Export": "BAS.Inventory.Export",
 
   "BAS.Labor.Add": "BAS.Labor.Add",
   "BAS.Labor.Edit": "BAS.Labor.Edit",
@@ -129,12 +115,11 @@ let ModuleFunctionJson = {
   "BAS.Unit.Delete": "BAS.Unit.Delete",
   "BAS.Unit.View": "BAS.Unit.View",
   "BAS.Unit.Import": "BAS.Unit.Import",
+  "BAS.Unit.Export": "BAS.Unit.Export",
 
   "BAS.WorkCalendar.Add": "BAS.WorkCalendar.Add",
   "BAS.WorkCalendar.Edit": "BAS.WorkCalendar.Edit",
-  "BAS.WorkCalendar.Delete": "BAS.WorkCalendar.Delete",
   "BAS.WorkCalendar.View": "BAS.WorkCalendar.View",
-  "BAS.WorkCalendar.Import": "BAS.WorkCalendar.Import",
 
   "BAS.WorkGroup.Add": "BAS.WorkGroup.Add",
   "BAS.WorkGroup.Edit": "BAS.WorkGroup.Edit",
@@ -151,9 +136,6 @@ let ModuleFunctionJson = {
   "EQP.EqFailure.Delete": "EQP.EqFailure.Delete",
   "EQP.EqFailure.View": "EQP.EqFailure.View",
 
-  "EQP.EqInspAttainmentRate.Add": "EQP.EqInspAttainmentRate.Add",
-  "EQP.EqInspAttainmentRate.Edit": "EQP.EqInspAttainmentRate.Edit",
-  "EQP.EqInspAttainmentRate.Delete": "EQP.EqInspAttainmentRate.Delete",
   "EQP.EqInspAttainmentRate.View": "EQP.EqInspAttainmentRate.View",
 
   "EQP.EqInspOrder.Add": "EQP.EqInspOrder.Add",
@@ -230,6 +212,8 @@ let ModuleFunctionJson = {
   "IOT.DataLink.Edit": "IOT.DataLink.Edit",
   "IOT.DataLink.Delete": "IOT.DataLink.Delete",
   "IOT.DataLink.View": "IOT.DataLink.View",
+  "IOT.DataLink.Import": "IOT.DataLink.Import",
+  "IOT.DataLink.Export": "IOT.DataLink.Export",
 
   "IOT.DataMonitor.Add": "IOT.DataMonitor.Add",
   "IOT.DataMonitor.Edit": "IOT.DataMonitor.Edit",
@@ -263,9 +247,6 @@ let ModuleFunctionJson = {
   "QCM.ControlPlan.UnRelease": "QCM.ControlPlan.UnRelease",
   "QCM.ControlPlan.Obsolete": "QCM.ControlPlan.Obsolete",
 
-  "QCM.Cpk.Add": "QCM.Cpk.Add",
-  "QCM.Cpk.Edit": "QCM.Cpk.Edit",
-  "QCM.Cpk.Delete": "QCM.Cpk.Delete",
   "QCM.Cpk.View": "QCM.Cpk.View",
 
   "QCM.Defect.Add": "QCM.Defect.Add",
@@ -283,9 +264,6 @@ let ModuleFunctionJson = {
   "QCM.FQCOrder.UnJudge": "QCM.FQCOrder.UnJudge",
   "QCM.FQCOrder.Export": "QCM.FQCOrder.Export",
 
-  "QCM.FirstPassYield.Add": "QCM.FirstPassYield.Add",
-  "QCM.FirstPassYield.Edit": "QCM.FirstPassYield.Edit",
-  "QCM.FirstPassYield.Delete": "QCM.FirstPassYield.Delete",
   "QCM.FirstPassYield.View": "QCM.FirstPassYield.View",
 
   "QCM.IPQCFirstOrder.Add": "QCM.IPQCFirstOrder.Add",
@@ -343,14 +321,8 @@ let ModuleFunctionJson = {
   "QCM.OQCOrder.UnJudge": "QCM.OQCOrder.UnJudge",
   "QCM.OQCOrder.Export": "QCM.OQCOrder.Export",
 
-  "QCM.QualityTraceability.Add": "QCM.QualityTraceability.Add",
-  "QCM.QualityTraceability.Edit": "QCM.QualityTraceability.Edit",
-  "QCM.QualityTraceability.Delete": "QCM.QualityTraceability.Delete",
   "QCM.QualityTraceability.View": "QCM.QualityTraceability.View",
 
-  "QCM.SPC.Add": "QCM.SPC.Add",
-  "QCM.SPC.Edit": "QCM.SPC.Edit",
-  "QCM.SPC.Delete": "QCM.SPC.Delete",
   "QCM.SPC.View": "QCM.SPC.View",
 
   "QCM.SamplingPlan.Add": "QCM.SamplingPlan.Add",
@@ -410,6 +382,8 @@ let ModuleFunctionJson = {
   "TLM.Tool.Edit": "TLM.Tool.Edit",
   "TLM.Tool.Delete": "TLM.Tool.Delete",
   "TLM.Tool.View": "TLM.Tool.View",
+  "TLM.Tool.Import": "TLM.Tool.Import",
+  "TLM.Tool.Export": "TLM.Tool.Export",
 
   "TLM.ToolingCurrentStock.Add": "TLM.ToolingCurrentStock.Add",
   "TLM.ToolingCurrentStock.Edit": "TLM.ToolingCurrentStock.Edit",
@@ -441,15 +415,13 @@ let ModuleFunctionJson = {
   "TLM.ToolingStorageZone.Delete": "TLM.ToolingStorageZone.Delete",
   "TLM.ToolingStorageZone.View": "TLM.ToolingStorageZone.View",
 
-  "WOM.DailyProductionReport.Add": "WOM.DailyProductionReport.Add",
-  "WOM.DailyProductionReport.Edit": "WOM.DailyProductionReport.Edit",
-  "WOM.DailyProductionReport.Delete": "WOM.DailyProductionReport.Delete",
   "WOM.DailyProductionReport.View": "WOM.DailyProductionReport.View",
 
-  "WOM.FinishedGoodsMgmt.Add": "WOM.FinishedGoodsMgmt.Add",
-  "WOM.FinishedGoodsMgmt.Edit": "WOM.FinishedGoodsMgmt.Edit",
-  "WOM.FinishedGoodsMgmt.Delete": "WOM.FinishedGoodsMgmt.Delete",
   "WOM.FinishedGoodsMgmt.View": "WOM.FinishedGoodsMgmt.View",
+  "WOM.FinishedGoodsMgmt.Audit": "WOM.FinishedGoodsMgmt.Audit",
+  "WOM.FinishedGoodsMgmt.UnAudit": "WOM.FinishedGoodsMgmt.UnAudit",
+  "WOM.FinishedGoodsMgmt.Export": "WOM.FinishedGoodsMgmt.Export",
+  "WOM.FinishedGoodsMgmt.DefectRegister": "WOM.FinishedGoodsMgmt.DefectRegister",
 
   "WOM.LaborManagement.Add": "WOM.LaborManagement.Add",
   "WOM.LaborManagement.Edit": "WOM.LaborManagement.Edit",
@@ -466,9 +438,6 @@ let ModuleFunctionJson = {
   "WOM.MaterialMgmt.Delete": "WOM.MaterialMgmt.Delete",
   "WOM.MaterialMgmt.View": "WOM.MaterialMgmt.View",
 
-  "WOM.ProductionYieldStats.Add": "WOM.ProductionYieldStats.Add",
-  "WOM.ProductionYieldStats.Edit": "WOM.ProductionYieldStats.Edit",
-  "WOM.ProductionYieldStats.Delete": "WOM.ProductionYieldStats.Delete",
   "WOM.ProductionYieldStats.View": "WOM.ProductionYieldStats.View",
 
   "WOM.WorkInProcessMgmt.Add": "WOM.WorkInProcessMgmt.Add",
