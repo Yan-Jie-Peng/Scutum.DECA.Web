@@ -77,8 +77,8 @@
               :key="item.key"
               type="button"
               class="lg-item"
-              :class="{ off: !isLegendOn(item.key) }"
-              :title="isLegendOn(item.key) ? $t('UI.点击隐藏') : $t('UI.点击显示')"
+              :class="{ off: !isLegendOn(item.key), on: legendFocus === item.key }"
+              :title="legendFocus === item.key ? $t('UI.点击显示全部') : $t('UI.点击仅显示此项')"
               @click="toggleLegend(item.key)"
             >
               <i class="lg" :class="item.iconClass"></i>{{ item.label }}
@@ -277,8 +277,8 @@ export default {
       timelineEvents: [],
       workOrderSpans: [],
       activeSpanId: null,
-      /** 图例关闭的类型 key → true */
-      legendOff: {},
+      /** 图例单选：null 显示全部，有值则只显示该类型 */
+      legendFocus: null,
       compressedAxis: null,
       pxPerHour: PX_PER_HOUR,
       traceLoading: false,
@@ -485,16 +485,16 @@ export default {
       this.activeSpanId = this.activeSpanId === seg.id ? null : seg.id
     },
     isLegendOn(key) {
-      return !this.legendOff[key]
+      return !this.legendFocus || this.legendFocus === key
     },
     toggleLegend(key) {
-      this.legendOff = { ...this.legendOff, [key]: !this.legendOff[key] }
+      this.legendFocus = this.legendFocus === key ? null : key
     },
     clearSelection() {
       this.selectedId = null
       this.selectedOrder = null
       this.activeSpanId = null
-      this.legendOff = {}
+      this.legendFocus = null
       this.timelineEvents = []
       this.workOrderSpans = []
       this.compressedAxis = null
@@ -637,7 +637,7 @@ export default {
       this.timelineEvents = []
       this.workOrderSpans = []
       this.activeSpanId = null
-      this.legendOff = {}
+      this.legendFocus = null
       this.compressedAxis = null
       const labels = this.eventLabels
       const mfgOrderId = order.MfgOrderId
@@ -1192,6 +1192,12 @@ export default {
     &.off {
       opacity: 0.35;
       text-decoration: line-through;
+    }
+    &.on {
+      background: #f3e8ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+      font-weight: 600;
     }
   }
   .lg {

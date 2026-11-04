@@ -2940,6 +2940,8 @@ const en = {
     "质量追溯": "Quality Traceability",
     "点击隐藏": "Click to hide",
     "点击显示": "Click to show",
+    "点击仅显示此项": "Click to show only this",
+    "点击显示全部": "Click to show all",
     "请输入生产订单号": "Enter production order No.",
     "订单摘要": "Order summary",
     "暂无追溯数据": "No trace data",
