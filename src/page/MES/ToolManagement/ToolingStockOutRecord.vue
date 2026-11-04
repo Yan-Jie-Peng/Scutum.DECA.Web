@@ -30,8 +30,11 @@
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+      <el-tabs v-if="AreaList.length > 0" v-model="activeAreaId" class="area-tabs" @tab-change="onAreaTabChange">
+        <el-tab-pane v-for="area in AreaList" :key="area.AreaId" :label="area.AreaName" :name="String(area.AreaId)" />
+      </el-tabs>
+      <div class="table-main" :style="{ height: tableHeight + 'px' }">
+        <el-table :height="tableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"
@@ -60,7 +63,7 @@
           <el-col :span="24">
             <el-form-item :label="$t('UI.存储区') + ':'" prop="StorageZoneId">
               <el-select v-model="formData.StorageZoneId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeStorageZone">
-                <el-option v-for="(item, index) in StorageZoneList" :key="index" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
+                <el-option v-for="(item, index) in allStorageZoneList" :key="index" :value="item.StorageZoneId" :label="item.StorageZoneName"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
@@ -186,6 +189,9 @@ export default {
       ToolingReqSelection: [],
       ToolingReqList: [],
       ToolingList: [],
+      AreaList: [],
+      activeAreaId: '',
+      allStorageZoneList: [],
       StorageZoneList: [],
       StorageUnitList: [],
       StorageCellList: [],
@@ -196,14 +202,19 @@ export default {
     }
   },
   created() { },
-  computed: {},
+  computed: {
+    tableHeight() {
+      const offset = this.AreaList.length > 0 ? 54 : 0
+      return this.$store.state.maxTableHeight - offset
+    },
+  },
   watch: {
   },
   async mounted() {
     await this.loadColumns()
-    this.getData()
     this.getToolingList()
-    this.getStorageZoneList()
+    await this.initAreaAndZones()
+    this.getData()
   },
   methods: {
     alignToEl,
@@ -323,27 +334,61 @@ export default {
         });
       })
     },
-    getStorageZoneList() {
-      var doc = this;
-      var url = "/api/FactoryModel/GetStorageZoneList";
-      var sortFilter = {
-        sortConditions: [{ FieldName: "StorageZoneCode", Operator: "ASC" }],
-        filterConditions: [
-          { FieldName: "StorageType", FieldValues: [2], Operator: "Equals" },
-        ],
-      };
-      this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-        if (res.status == 200) {
-          var result = res.data.Collection || [];
-          // 货架(StorageType=2) 且已启用货位管理
-          doc.StorageZoneList = this.sortByCode(
-            result.filter(z => z.HasStorageUnit && Number(z.StorageType) === 2),
-            'StorageZoneCode'
-          )
-        } else {
-          doc.$message.error(doc.resMessage(res));
+    initAreaAndZones() {
+      return Promise.all([
+        this.$http.post('/api/FactoryModel/GetAreaList', JSON.stringify({
+          sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+          filterConditions: [
+            { FieldName: 'SiteId', FieldValues: [this.$store.state.defaultSiteId], Operator: 'Equals' },
+          ],
+        })),
+        this.$http.post('/api/FactoryModel/GetStorageZoneList', JSON.stringify({
+          sortConditions: [{ FieldName: 'StorageZoneCode', Operator: 'ASC' }],
+          filterConditions: [
+            { FieldName: 'StorageType', FieldValues: [2], Operator: 'Equals' },
+          ],
+        })),
+      ]).then(([areaRes, zoneRes]) => {
+        if (areaRes.status !== 200) {
+          this.$message.error(this.resMessage(areaRes))
+          return
         }
-      });
+        if (zoneRes.status !== 200) {
+          this.$message.error(this.resMessage(zoneRes))
+          return
+        }
+        const shelfZones = this.sortByCode(
+          ((zoneRes.data && zoneRes.data.Collection) || []).filter(
+            z => z.HasStorageUnit && Number(z.StorageType) === 2
+          ),
+          'StorageZoneCode'
+        )
+        this.allStorageZoneList = shelfZones
+        const areaIdsWithShelf = new Set(shelfZones.map(z => z.AreaId))
+        this.AreaList = ((areaRes.data && areaRes.data.Collection) || []).filter(
+          a => areaIdsWithShelf.has(a.AreaId)
+        )
+        if (this.AreaList.length) {
+          this.activeAreaId = String(this.AreaList[0].AreaId)
+        } else {
+          this.activeAreaId = ''
+        }
+        this.applyAreaZones()
+      }).catch(() => {})
+    },
+    applyAreaZones() {
+      const areaId = this.activeAreaId ? Number(this.activeAreaId) : 0
+      this.StorageZoneList = this.allStorageZoneList.filter(z => z.AreaId == areaId)
+      this.searchData.StorageZoneId = ''
+      this.searchData.StorageUnitId = ''
+      this.searchData.StorageCellId = ''
+      this.SStorageUnitList = []
+      this.SStorageCellList = []
+    },
+    onAreaTabChange() {
+      this.applyAreaZones()
+      this.searchData.PageIndex = 1
+      this.getData()
     },
     getToolingList() {
       var doc = this;
@@ -395,86 +440,94 @@ export default {
       this.SStorageCellList = [];
       this.refreshSearch();
     },
-    //查询所有状态下的列表数据
     getData() {
-      var sortFilter = {
-        sortConditions: [{ FieldName: "ToolingStockRecordId", Operator: "ASC" }],
+      if (!this.activeAreaId) {
+        this.tableData = []
+        this.TotalCount = 0
+        return
+      }
+      const sortFilter = {
+        sortConditions: [
+          { FieldName: "StorageUnitName", Operator: "ASC" },
+          { FieldName: "StorageCellName", Operator: "ASC" },
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         }
-      };
-      var filters = [];
-      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
-      } else {
-        if (
-          this.searchData.StorageZoneId &&
-          this.searchData.StorageZoneId != ""
-        ) {
+      }
+      const filters = [
+        {
+          FieldName: "AreaId",
+          FieldValues: [Number(this.activeAreaId)],
+          Operator: "Equals"
+        },
+        {
+          FieldName: "ToolingStockBizType",
+          FieldValues: [2],
+          Operator: "Equals"
+        },
+      ]
+      if (!(this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "")) {
+        if (this.searchData.StorageZoneId) {
           filters.push({
             FieldName: "StorageZoneId",
             FieldValues: [this.searchData.StorageZoneId],
             Operator: "Equals"
-          });
+          })
         }
-        if (
-          this.searchData.StorageUnitId &&
-          this.searchData.StorageUnitId != ""
-        ) {
+        if (this.searchData.StorageUnitId) {
           filters.push({
             FieldName: "StorageUnitId",
             FieldValues: [this.searchData.StorageUnitId],
             Operator: "Equals"
-          });
+          })
         }
-        if (
-          this.searchData.StorageCellId &&
-          this.searchData.StorageCellId != ""
-        ) {
+        if (this.searchData.StorageCellId) {
           filters.push({
             FieldName: "StorageCellId",
             FieldValues: [this.searchData.StorageCellId],
             Operator: "Equals"
-          });
+          })
         }
-        if (
-          this.searchData.ToolingId &&
-          this.searchData.ToolingId != ""
-        ) {
+        if (this.searchData.ToolingId) {
           filters.push({
             FieldName: "ToolingId",
             FieldValues: [this.searchData.ToolingId],
             Operator: "Equals"
-          });
+          })
         }
         if (this.searchData.DataRangeList && this.searchData.DataRangeList.length > 0) {
           filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[0]).format("YYYY-MM-DD")], Operator: 'IsGreaterThanOrEqaulTo' })
           filters.push({ FieldName: 'OperatedAt', FieldValues: [this.$moment(this.searchData.DataRangeList[1]).add(1, 'day').format("YYYY-MM-DD")], Operator: 'IsLessThan' })
         }
-        filters.push({
-          FieldName: "ToolingStockBizType",
-          FieldValues: [2],
-          Operator: "Equals"
-        });
-        sortFilter.filterConditions = filters;
-        this.loading = true;
-        this.$http
-          .post("/api/ToolingMgmt/GetToolingStockRecordList", JSON.stringify(sortFilter))
-          .then(res => {
-            this.loading = false;
-            if (res.status == 200) {
-              let result = res.data;
-              this.TotalCount = result.TotalCount;
-              this.tableData = result.Collection;
-            } else {
-              let str = this.resMessage(res);
-              this.$message.error(str);
-            }
-          })
-          .catch(e => {
-            this.loading = false;
-          });
       }
+      sortFilter.filterConditions = filters
+      this.loading = true
+      this.$http
+        .post("/api/ToolingMgmt/GetToolingStockRecordList", JSON.stringify(sortFilter))
+        .then(res => {
+          this.loading = false
+          if (res.status == 200) {
+            let result = res.data
+            this.TotalCount = result.TotalCount
+            this.tableData = result.Collection
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {
+          this.loading = false
+        })
+    },
+    handleSizeChange(val) {
+      this.searchData.PageSize = val
+      this.searchData.PageIndex = 1
+      this.getData()
+    },
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val
+      this.getData()
     },
 
     deleteRow(index, row) {
@@ -493,6 +546,10 @@ export default {
     },
     //添加
     handleAdd() {
+      if (!this.activeAreaId) {
+        this.$message.warning(this.$t('UI.请选择区域'));
+        return
+      }
       this.canEdit = true;
       this.editVisible = true;
       this.edit_loading = false
@@ -506,8 +563,8 @@ export default {
           ToolingStockBizType: 2,
           Memo: "",
         };
-        if (this.StorageZoneList.length == 1) {
-          this.formData.StorageZoneId = this.StorageZoneList[0].StorageZoneId
+        if (this.allStorageZoneList.length == 1) {
+          this.formData.StorageZoneId = this.allStorageZoneList[0].StorageZoneId
           if (this.formData.StorageZoneId) {
             this.getStorageUnitList(this.formData.StorageZoneId).then(res => {
               this.StorageUnitList = res

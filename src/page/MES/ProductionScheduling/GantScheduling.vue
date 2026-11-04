@@ -74,9 +74,30 @@
               <input type="checkbox" v-model="showAllLines"> {{ $t('UI.显示全部产线') }}
             </label>
   
-            <div class="t-search-out2">
-              <el-date-picker style="width:250px" v-model="DataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始开始')" :end-placeholder="$t('UI.结束日期')" :clearable="false" @change="onDateChange">
-              </el-date-picker>
+            <div class="t-search-out2 date-range-split">
+              <el-date-picker
+                style="width:140px"
+                v-model="rangeStartDate"
+                type="date"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
+                :placeholder="$t('UI.开始日期')"
+                :clearable="false"
+                :disabled-date="disabledStartDate"
+                @change="onDateChange"
+              />
+              <span class="date-range-sep">{{ $t('UI.至') }}</span>
+              <el-date-picker
+                style="width:140px"
+                v-model="rangeEndDate"
+                type="date"
+                value-format="YYYY-MM-DD"
+                format="YYYY-MM-DD"
+                :placeholder="$t('UI.结束日期')"
+                :clearable="false"
+                :disabled-date="disabledEndDate"
+                @change="onDateChange"
+              />
             </div>
             <div class="t-refresh-out" @click="refreshData">{{ $t('UI.查询') }}</div>
           </el-row>
@@ -1031,6 +1052,41 @@ export default {
         width: indices.length * this.colWidth
       };
     },
+    // 已排工单覆盖的最小/最大日期；开始日不能晚于此，结束日不能早于此（否则包络会拉回去）
+    taskDateBounds() {
+      let minStart = null
+      let maxEnd = null
+      ;(this.scheduledTasks || []).forEach(t => {
+        if (!t.startTime || !t.endTime) return
+        const tS = this.$moment(t.startTime).startOf('day')
+        const tE = this.$moment(t.endTime).startOf('day')
+        if (!minStart || tS.isBefore(minStart)) minStart = tS
+        if (!maxEnd || tE.isAfter(maxEnd)) maxEnd = tE
+      })
+      if (!minStart || !maxEnd) return null
+      return {
+        min: minStart.format('YYYY-MM-DD'),
+        max: maxEnd.format('YYYY-MM-DD'),
+      }
+    },
+    rangeStartDate: {
+      get() {
+        return this.DataRangeList && this.DataRangeList[0] ? this.DataRangeList[0] : ''
+      },
+      set(val) {
+        const end = this.DataRangeList && this.DataRangeList[1] ? this.DataRangeList[1] : val
+        this.DataRangeList = [val, end]
+      },
+    },
+    rangeEndDate: {
+      get() {
+        return this.DataRangeList && this.DataRangeList[1] ? this.DataRangeList[1] : ''
+      },
+      set(val) {
+        const start = this.DataRangeList && this.DataRangeList[0] ? this.DataRangeList[0] : val
+        this.DataRangeList = [start, val]
+      },
+    },
     suffix() {
       return this.page === 'ProductionDispatch'
         ? 'APS.ProductionDispatch.'
@@ -1857,8 +1913,48 @@ export default {
       this.refreshUnscheduledListsIfSearched();
     },
     onDateChange() {
+      if (!this.DataRangeList || this.DataRangeList.length < 2) return
+      const start = this.$moment(this.DataRangeList[0])
+      const end = this.$moment(this.DataRangeList[1])
+      if (start.isAfter(end, 'day')) {
+        this.DataRangeList = [end.format('YYYY-MM-DD'), start.format('YYYY-MM-DD')]
+      }
       // 日期组件改变时，强行重绘时间列，并强行充满屏幕防白边
       this.generateTimeColumns(true)
+    },
+    disabledStartDate(time) {
+      // 有工单时：开始日只能选「最早工单日」及更早，晚于该日会被包络拉回
+      if (this.taskDateBounds) {
+        return time.getTime() > this.$moment(this.taskDateBounds.min).endOf('day').valueOf()
+      }
+      if (!this.DataRangeList || !this.DataRangeList[1]) return false
+      return time.getTime() > this.$moment(this.DataRangeList[1]).endOf('day').valueOf()
+    },
+    disabledEndDate(time) {
+      // 有工单时：结束日只能选「最晚工单日」及更晚
+      if (this.taskDateBounds) {
+        return time.getTime() < this.$moment(this.taskDateBounds.max).startOf('day').valueOf()
+      }
+      if (!this.DataRangeList || !this.DataRangeList[0]) return false
+      return time.getTime() < this.$moment(this.DataRangeList[0]).startOf('day').valueOf()
+    },
+    getDefaultDateRange() {
+      return [
+        this.$moment().format('YYYY-MM-DD'),
+        this.$moment().add(10, 'days').format('YYYY-MM-DD'),
+      ]
+    },
+    resetDateRange() {
+      this.DataRangeList = this.getDefaultDateRange()
+    },
+    scrollGanttToToday() {
+      this.$nextTick(() => {
+        const container = this.$refs.ganttArea
+        const range = this.todayColumnRange
+        if (!container || !range) return
+        const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth)
+        container.scrollLeft = Math.min(Math.max(0, range.left), maxScroll)
+      })
     },
 
     // ===== 自适应防白边宽度计算器 =====
@@ -2211,6 +2307,8 @@ export default {
     // 应用区域筛选：展开区域、重置侧栏分页，并按新区域从后端重拉数据
     applyAreaSelection(val, { fetchGantt = true } = {}) {
       this.lastAppliedAreaId = val
+      // 切换区域后恢复默认时间窗，再由包络算法按新区域工单扩围
+      this.resetDateRange()
       if (val) {
         const region = this.productionRegions.find(r => r.id === val)
         if (region && !region.expanded) {
@@ -2225,6 +2323,7 @@ export default {
       }
       if (!fetchGantt) {
         // 数据已由 saveChangedWorkOrder 重拉，列表视图直接重建即可
+        this.generateTimeColumns(true)
         if (this.showType === 'list') this.buildListTableData()
         return
       }
@@ -2373,6 +2472,9 @@ export default {
         this.updateMinColWidth();
         if (forceFit || this.colWidth < this.minColWidth) {
           this.colWidth = this.minColWidth;
+        }
+        if (forceFit) {
+          this.scrollGanttToToday()
         }
       });
     },
@@ -5383,6 +5485,15 @@ export default {
     text-align: center;
     vertical-align: 1px;
     box-sizing: border-box;
+  }
+  .date-range-split {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .date-range-sep {
+    color: #606266;
+    white-space: nowrap;
   }
   >>> .el-button--danger:focus {
     background-color: #de1c31;
