@@ -595,7 +595,7 @@ export default {
       let msg = row.IsEnable
         ? this.$t("UI.停用成功")
         : this.$t("UI.启用成功");
-      let url = row.IsEnable ? "/api/SystemMgmt/DisableUser" : "/api/SystemMgmt/EnableUser";
+      let url = row.IsEnable ? "/api/SystemMgmt/DisableUserById" : "/api/SystemMgmt/EnableUserById";
       this.$confirm(text + "？", this.$t('UI.提示'), {
         confirmButtonText: this.$t("UI.确定"),
         cancelButtonText: this.$t("UI.取消"),

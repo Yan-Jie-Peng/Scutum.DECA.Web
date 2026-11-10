@@ -32,7 +32,19 @@
                 :class="getSpecStatusTagClass(row.EqMaintSpecStatus)"
                 class="tag-status"
               >{{ getSpecStatusText(row.EqMaintSpecStatus) }}</div>
-              <span v-else-if="col.cellType === 'maintCycleType'">{{ getMaintCycleTypeText(row.MaintCycleType) }}</span>
+              <div
+                v-else-if="col.cellType === 'maintCycleType'"
+                :class="getCycleTypeTagClass(row.MaintCycleType)"
+                class="tag-status"
+              >{{ getMaintCycleTypeText(row.MaintCycleType) }}</div>
+              <el-tooltip
+                v-else-if="col.cellType === 'maintCycleValue'"
+                :content="formatCycleValueFull(row.CycleValue, row.MaintCycleType)"
+                placement="top"
+                :disabled="!formatCycleValueFull(row.CycleValue, row.MaintCycleType)"
+              >
+                <span class="cycle-value-cell">{{ formatCycleValueShort(row.CycleValue, row.MaintCycleType) }}</span>
+              </el-tooltip>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
@@ -73,7 +85,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
       <div v-loading="dialogLoading">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
@@ -105,14 +117,27 @@
             </el-col>
             <el-col :span="8">
               <el-form-item :label="$t('UI.作业周期')" prop="MaintCycleType">
-                <el-select v-model="formData.MaintCycleType" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-select
+                  v-model="formData.MaintCycleType"
+                  filterable
+                  clearable
+                  :placeholder="$t('UI.请选择')"
+                  :disabled="!canEdit"
+                  @change="onMaintCycleTypeChange"
+                >
                   <el-option v-for="item in InspCycleTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
-              <el-form-item :label="$t('UI.周期')" prop="CycleValue">
-                <el-input-number v-model="formData.CycleValue" :min="0" :precision="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" style="width:100%"></el-input-number>
+            <el-col :span="16">
+              <el-form-item v-if="formCycleKind !== 'none'" :label="$t('UI.周期')" prop="CycleValue">
+                <EqCycleValueEditor
+                  ref="cycleEditor"
+                  v-model="formData.CycleValue"
+                  :cycle-kind="formCycleKind"
+                  :disabled="!canEdit"
+                  @inputting="clearCycleValueValidate"
+                />
               </el-form-item>
             </el-col>
             <el-col :span="24">
@@ -192,6 +217,7 @@
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import EqCycleValueEditor from '@/components/common/EqCycleValueEditor.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqMaintSpec'
 import {
   mergeColumns,
@@ -203,6 +229,13 @@ import {
   formatCellValue,
 } from '@/utils/uiColumn'
 import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+import {
+  CYCLE_KIND,
+  resolveCycleKind,
+  formatCycleValueDisplay,
+  parseCycleValue,
+  validateCycleRows,
+} from '@/utils/eqCycleValue'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -210,7 +243,7 @@ const SPEC_STATUS_LABEL = { 100: 'UI.设计', 200: 'UI.审核', 300: 'UI.发布'
 
 export default {
   name: "EquipmentMaintenanceSpecification",
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, EqCycleValueEditor },
   data() {
     return {
       UI_TABLE_CODE,
@@ -262,13 +295,19 @@ export default {
           { required: true, message: this.$t('UI.请选择周期'), trigger: "change" }
         ],
         CycleValue: [
-          { required: true, message: this.$t('UI.输入数字'), trigger: "change" }
+          // 仅保存时校验，避免选星期/日期过程中误报
+          { validator: this.validateCycleValue, trigger: 'blur' }
         ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {}
     };
+  },
+  computed: {
+    formCycleKind() {
+      return resolveCycleKind(this.getMaintCycleTypeText(this.formData && this.formData.MaintCycleType))
+    },
   },
   created() { },
   async mounted() {
@@ -317,6 +356,60 @@ export default {
       const item = (this.InspCycleTypeList || []).find(a => a.EnumValue == type)
       return item ? item.DisplayName : ''
     },
+    getCycleTypeTagClass(val) {
+      const text = String(this.getMaintCycleTypeText(val) || '')
+      // 按语义配色，拉开对比（避开相近的青/蓝绿）
+      if (/班/.test(text)) return 'tag-status-red'
+      if (/天|日/.test(text)) return 'tag-status-orange'
+      if (/周/.test(text)) return 'tag-status-green'
+      if (/月/.test(text)) return 'tag-status-blue'
+      if (/季/.test(text)) return 'tag-status-purple'
+      if (/年/.test(text)) return 'tag-status-gray'
+      if (/次|临时/.test(text)) return 'tag-status-mint'
+      return 'tag-status-cyan'
+    },
+    formatCycleValueFull(raw, cycleType) {
+      const kind = resolveCycleKind(this.getMaintCycleTypeText(cycleType))
+      const text = formatCycleValueDisplay(raw, kind)
+      if (text) return text
+      if (raw === 0 || raw === '0') return ''
+      return raw != null && String(raw).trim() !== '' ? String(raw) : ''
+    },
+    formatCycleValueShort(raw, cycleType) {
+      const full = this.formatCycleValueFull(raw, cycleType)
+      if (!full) return ''
+      return full.length > 36 ? `${full.slice(0, 36)}…` : full
+    },
+    onMaintCycleTypeChange() {
+      this.formData.CycleValue = ''
+      this.clearCycleValueValidate()
+    },
+    clearCycleValueValidate() {
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.clearValidate && this.$refs.form.clearValidate('CycleValue')
+      })
+    },
+    validateCycleValue(rule, value, callback) {
+      const kind = this.formCycleKind
+      if (kind === CYCLE_KIND.NONE) return callback()
+      const rows = this.$refs.cycleEditor
+        ? this.$refs.cycleEditor.getRows()
+        : parseCycleValue(value, kind)
+      const check = validateCycleRows(rows, kind)
+      if (!check.ok) {
+        if (check.reason === 'time') {
+          return callback(new Error(this.$t('UI.请选择') + (this.$t('UI.时间') !== 'UI.时间' ? this.$t('UI.时间') : '时间')))
+        }
+        if (check.reason === 'weekday') {
+          return callback(new Error(this.$t('UI.请选择') + '星期'))
+        }
+        if (check.reason === 'day' || check.reason === 'month' || check.reason === 'part') {
+          return callback(new Error(this.$t('UI.请选择') + this.$t('UI.周期')))
+        }
+        return callback(new Error(this.$t('UI.请选择') + this.$t('UI.周期')))
+      }
+      return callback()
+    },
     loadInspCycleTypeList() {
       this.$http.post(`${MM}/GetEqMaintCycleTypeList`, JSON.stringify({})).then(res => {
         if (res.status == 200) {
@@ -349,7 +442,7 @@ export default {
         EqMaintSpecVersion: form.EqMaintSpecVersion || form.MaintenanceSpcVersion || '',
         EqMaintSpecStatus: form.EqMaintSpecStatus || EQ_SPEC_STATUS.DESIGN,
         MaintCycleType: form.MaintCycleType || 0,
-        CycleValue: form.CycleValue || 0,
+        CycleValue: form.CycleValue == null ? '' : String(form.CycleValue),
         Memo: form.Memo || '',
         DesignedBy: form.DesignedBy || userId || 0,
         DesignedAt: form.DesignedAt || new Date().toISOString(),
@@ -368,7 +461,8 @@ export default {
         ToolMaterialDesc: item.ToolMaterialDesc || '',
         Memo: item.Memo || '',
       }))
-      return { ...dto, DetailItems: items }
+      const cycleValue = dto.CycleValue == null || dto.CycleValue === 0 ? '' : String(dto.CycleValue)
+      return { ...dto, CycleValue: cycleValue, DetailItems: items }
     },
     loadEqSpecStatusList() {
       this.$http.post(`${MM}/GetEqSpecStatusList`).then(res => {
@@ -502,7 +596,11 @@ export default {
 
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "EqMaintSpecId", Operator: "DESC" }],
+        sortConditions: [
+          { FieldName: 'EqClassName', Operator: 'ASC' },
+          { FieldName: 'EqMaintSpecCode', Operator: 'ASC' },
+          { FieldName: 'MaintCycleType', Operator: 'ASC' },
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -591,6 +689,8 @@ export default {
       this.DetailItems = []
       this.formData = {
         EqMaintSpecStatus: EQ_SPEC_STATUS.DESIGN,
+        MaintCycleType: '',
+        CycleValue: '',
         Memo: '',
       };
 
@@ -656,5 +756,13 @@ export default {
 }
 >>> .el-transfer-panel:first-child {
   margin-left: 50px !important;
+}
+.cycle-value-cell {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 </style>

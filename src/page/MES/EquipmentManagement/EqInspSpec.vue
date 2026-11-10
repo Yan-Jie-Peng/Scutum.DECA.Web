@@ -32,7 +32,19 @@
                 :class="getSpecStatusTagClass(row.EqInspSpecStatus)"
                 class="tag-status"
               >{{ getSpecStatusText(row.EqInspSpecStatus) }}</div>
-              <span v-else-if="col.cellType === 'inspCycleType'">{{ getInspCycleTypeText(row.InspCycleType) }}</span>
+              <div
+                v-else-if="col.cellType === 'inspCycleType'"
+                :class="getCycleTypeTagClass(row.InspCycleType)"
+                class="tag-status"
+              >{{ getInspCycleTypeText(row.InspCycleType) }}</div>
+              <el-tooltip
+                v-else-if="col.cellType === 'inspCycleValue'"
+                :content="formatCycleValueFull(row.CycleValue, row.InspCycleType)"
+                placement="top"
+                :disabled="!formatCycleValueFull(row.CycleValue, row.InspCycleType)"
+              >
+                <span class="cycle-value-cell">{{ formatCycleValueShort(row.CycleValue, row.InspCycleType) }}</span>
+              </el-tooltip>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
@@ -72,7 +84,7 @@
     </div>
 
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
       <div v-loading="dialogLoading">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
           <el-row>
@@ -105,14 +117,27 @@
             </el-col>
             <el-col :span="8">
               <el-form-item :label="$t('UI.作业周期')" prop="InspCycleType">
-                <el-select v-model="formData.InspCycleType" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
+                <el-select
+                  v-model="formData.InspCycleType"
+                  filterable
+                  clearable
+                  :placeholder="$t('UI.请选择')"
+                  :disabled="!canEdit"
+                  @change="onInspCycleTypeChange"
+                >
                   <el-option v-for="item in InspCycleTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
                 </el-select>
               </el-form-item>
             </el-col>
-            <el-col :span="8">
-              <el-form-item :label="$t('UI.周期')" prop="CycleValue">
-                <el-input-number v-model="formData.CycleValue" :min="0" :precision="0" :controls="false" :placeholder="$t('UI.输入数字')" :disabled="!canEdit" style="width:100%"></el-input-number>
+            <el-col :span="16">
+              <el-form-item v-if="formCycleKind !== 'none'" :label="$t('UI.周期')" prop="CycleValue">
+                <EqCycleValueEditor
+                  ref="cycleEditor"
+                  v-model="formData.CycleValue"
+                  :cycle-kind="formCycleKind"
+                  :disabled="!canEdit"
+                  @inputting="clearCycleValueValidate"
+                />
               </el-form-item>
             </el-col>
           </el-row>
@@ -133,7 +158,7 @@
                   <el-input-number v-model="scope.row.EqInspItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
                 </template>
               </el-table-column>
-              <el-table-column prop="EqInspItemName" :label="$t('UI.参数名称')" min-width="120">
+              <el-table-column prop="EqInspItemName" :label="$t('UI.参数名称')" min-width="240">
                 <template #default="scope">
                   <el-input v-model="scope.row.EqInspItemName" maxlength="50" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                 </template>
@@ -159,7 +184,7 @@
                   <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="100">
+              <el-table-column prop="NominalValue" :label="$t('UI.标准值')" min-width="90">
                 <template #default="scope">
                   <el-input-number
                     v-if="isNumericType(scope.row.ValueType)"
@@ -192,7 +217,7 @@
                   <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="LslValue" :label="$t('UI.下限LSL')" min-width="100">
+              <el-table-column prop="LslValue" :label="$t('UI.下限LSL')" min-width="90">
                 <template #default="scope">
                   <el-input-number
                     v-if="isNumericType(scope.row.ValueType)"
@@ -207,7 +232,7 @@
                   <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="UslValue" :label="$t('UI.上限USL')" min-width="100">
+              <el-table-column prop="UslValue" :label="$t('UI.上限USL')" min-width="90">
                 <template #default="scope">
                   <el-input-number
                     v-if="isNumericType(scope.row.ValueType)"
@@ -227,7 +252,7 @@
                   <el-input :disabled="!canEdit" v-model="scope.row.InspMethodDesc" maxlength="500" :placeholder="$t('UI.输入文本')"></el-input>
                 </template>
               </el-table-column>
-              <el-table-column prop="IsRequired" :label="$t('UI.必填')" width="70" align="center">
+              <el-table-column prop="IsRequired" :label="$t('UI.必填')" width="60" align="center">
                 <template #default="scope">
                   <el-checkbox :disabled="!canEdit" v-model="scope.row.IsRequired"></el-checkbox>
                 </template>
@@ -285,6 +310,7 @@
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import EqCycleValueEditor from '@/components/common/EqCycleValueEditor.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspSpec'
 import {
   mergeColumns,
@@ -296,6 +322,13 @@ import {
   formatCellValue,
 } from '@/utils/uiColumn'
 import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
+import {
+  CYCLE_KIND,
+  resolveCycleKind,
+  formatCycleValueDisplay,
+  parseCycleValue,
+  validateCycleRows,
+} from '@/utils/eqCycleValue'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -306,7 +339,7 @@ const VALUE_STRING = 3000
 
 export default {
   name: "EquipmentInspectionSpecification",
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, EqCycleValueEditor },
   data() {
     return {
       UI_TABLE_CODE,
@@ -359,13 +392,19 @@ export default {
           { required: true, message: this.$t('UI.请选择周期'), trigger: "change" }
         ],
         CycleValue: [
-          { required: true, message: this.$t('UI.输入数字'), trigger: "change" }
+          // 仅保存时校验，避免选星期/日期过程中误报
+          { validator: this.validateCycleValue, trigger: 'blur' }
         ],
       },
       editVisible: false,
       TotalCount: 0,
       formData: {}
     };
+  },
+  computed: {
+    formCycleKind() {
+      return resolveCycleKind(this.getInspCycleTypeText(this.formData && this.formData.InspCycleType))
+    },
   },
   created() { },
   async mounted() {
@@ -456,7 +495,7 @@ export default {
         EqInspSpecVersion: form.EqInspSpecVersion || '',
         EqInspSpecStatus: form.EqInspSpecStatus || EQ_SPEC_STATUS.DESIGN,
         InspCycleType: form.InspCycleType || 0,
-        CycleValue: form.CycleValue || 0,
+        CycleValue: form.CycleValue == null ? '' : String(form.CycleValue),
         Memo: form.Memo || '',
         DesignedBy: form.DesignedBy || userId || 0,
         DesignedAt: form.DesignedAt || new Date().toISOString(),
@@ -497,7 +536,8 @@ export default {
         }
         return row
       })
-      return { ...dto, DetailItems: items }
+      const cycleValue = dto.CycleValue == null || dto.CycleValue === 0 ? '' : String(dto.CycleValue)
+      return { ...dto, CycleValue: cycleValue, DetailItems: items }
     },
     loadEqSpecStatusList() {
       this.$http.post(`${MM}/GetEqSpecStatusList`).then(res => {
@@ -541,6 +581,60 @@ export default {
     getInspCycleTypeText(val) {
       const o = (this.InspCycleTypeList || []).find(a => a.EnumValue == val)
       return o ? o.DisplayName : val
+    },
+    getCycleTypeTagClass(val) {
+      const text = String(this.getInspCycleTypeText(val) || '')
+      // 按语义配色，拉开对比（避开相近的青/蓝绿）
+      if (/班/.test(text)) return 'tag-status-red'
+      if (/天|日/.test(text)) return 'tag-status-orange'
+      if (/周/.test(text)) return 'tag-status-green'
+      if (/月/.test(text)) return 'tag-status-blue'
+      if (/季/.test(text)) return 'tag-status-purple'
+      if (/年/.test(text)) return 'tag-status-mint'
+      if (/次|临时/.test(text)) return 'tag-status-gray'
+      return 'tag-status-cyan'
+    },
+    formatCycleValueFull(raw, cycleType) {
+      const kind = resolveCycleKind(this.getInspCycleTypeText(cycleType))
+      const text = formatCycleValueDisplay(raw, kind)
+      if (text) return text
+      if (raw === 0 || raw === '0') return ''
+      return raw != null && String(raw).trim() !== '' ? String(raw) : ''
+    },
+    formatCycleValueShort(raw, cycleType) {
+      const full = this.formatCycleValueFull(raw, cycleType)
+      if (!full) return ''
+      return full.length > 36 ? `${full.slice(0, 36)}…` : full
+    },
+    onInspCycleTypeChange() {
+      this.formData.CycleValue = ''
+      this.clearCycleValueValidate()
+    },
+    clearCycleValueValidate() {
+      this.$nextTick(() => {
+        this.$refs.form && this.$refs.form.clearValidate && this.$refs.form.clearValidate('CycleValue')
+      })
+    },
+    validateCycleValue(rule, value, callback) {
+      const kind = this.formCycleKind
+      if (kind === CYCLE_KIND.NONE) return callback()
+      const rows = this.$refs.cycleEditor
+        ? this.$refs.cycleEditor.getRows()
+        : parseCycleValue(value, kind)
+      const check = validateCycleRows(rows, kind)
+      if (!check.ok) {
+        if (check.reason === 'time') {
+          return callback(new Error(this.$t('UI.请选择') + (this.$t('UI.时间') !== 'UI.时间' ? this.$t('UI.时间') : '时间')))
+        }
+        if (check.reason === 'weekday') {
+          return callback(new Error(this.$t('UI.请选择') + '星期'))
+        }
+        if (check.reason === 'day' || check.reason === 'month' || check.reason === 'part') {
+          return callback(new Error(this.$t('UI.请选择') + this.$t('UI.周期')))
+        }
+        return callback(new Error(this.$t('UI.请选择') + this.$t('UI.周期')))
+      }
+      return callback()
     },
     loadValueTypeList() {
       this.$http.post(`${MM}/GetInspValueTypeList`).then(res => {
@@ -714,7 +808,11 @@ export default {
     },
     getData() {
       var sortFilter = {
-        sortConditions: [{ FieldName: "EqInspSpecId", Operator: "ASC" }],
+        sortConditions: [
+          { FieldName: 'EqClassName', Operator: 'ASC' },
+          { FieldName: 'EqInspSpecCode', Operator: 'ASC' },
+          { FieldName: 'InspCycleType', Operator: 'ASC' },
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
@@ -813,7 +911,7 @@ export default {
       this.formData = {
         EqInspSpecStatus: EQ_SPEC_STATUS.DESIGN,
         InspCycleType: '',
-        CycleValue: 0,
+        CycleValue: '',
         Memo: '',
       };
 
@@ -878,5 +976,13 @@ export default {
 }
 >>> .el-transfer-panel:first-child {
   margin-left: 50px !important;
+}
+.cycle-value-cell {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 </style>

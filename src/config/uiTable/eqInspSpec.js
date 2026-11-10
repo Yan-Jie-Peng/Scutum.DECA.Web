@@ -60,23 +60,27 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
     cellType: 'eqInspSpecStatus',
   }),
-
-  // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'EqClassCode', labelKey: 'UI.设备分类编码', ColumnSn: 6 }),
   col({
     ColumnCode: 'InspCycleType',
     labelKey: 'UI.作业周期',
-    ColumnSn: 7,
+    ColumnSn: 6,
+    ColumnWidth: 8,
+    AlignMode: 2,
+    IsVisible: true,
     cellType: 'inspCycleType',
   }),
   col({
     ColumnCode: 'CycleValue',
     labelKey: 'UI.周期',
-    ColumnSn: 8,
-    AlignMode: 3,
-    cellType: 'number',
-    formatType: 'number',
+    ColumnSn: 7,
+    ColumnWidth: 18,
+    AlignMode: 1,
+    IsVisible: true,
+    cellType: 'inspCycleValue',
   }),
+
+  // —— 默认可配置、不显示 ——
+  col({ ColumnCode: 'EqClassCode', labelKey: 'UI.设备分类编码', ColumnSn: 8 }),
   col({ ColumnCode: 'DesignedByName', labelKey: 'UI.设计人', ColumnSn: 9 }),
   col({
     ColumnCode: 'DesignedAt',

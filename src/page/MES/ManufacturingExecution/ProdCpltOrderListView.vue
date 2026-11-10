@@ -11,6 +11,7 @@
         v-loading="loading"
         row-key="ProdCpltOrderId"
         @selection-change="onSelectionChange"
+        @sort-change="onSortChange"
       >
         <el-table-column type="selection" width="45" align="center" fixed="left" />
         <el-table-column
@@ -22,6 +23,7 @@
           :align="alignToEl(col.AlignMode)"
           header-align="center"
           :fixed="freezeToEl(col.FreezeMode) || undefined"
+          :sortable="col.ColumnCode === 'ProductCode' ? 'custom' : false"
         >
           <template #default="{ row }">
             <template v-if="col.cellType === 'reviewStatus'">
@@ -63,7 +65,7 @@
         @size-change="handleSizeChange"
         @current-change="handleCurrentChange"
         :current-page="localSearch.PageIndex"
-        :page-sizes="[20, 30, 40, 50]"
+        :page-sizes="[20, 30, 40, 50, 100]"
         :page-size="localSearch.PageSize"
         layout="total, sizes, prev, pager, next, jumper"
         :total="TotalCount"
@@ -284,6 +286,7 @@ export default {
         PageIndex: 1,
         PageSize: 20,
       },
+      sortConditions: [{ FieldName: 'OrderDate', Operator: 'DESC' }],
       selectedRows: [],
       checkInVisible: false,
       checkIn_loading: false,
@@ -351,6 +354,19 @@ export default {
     onSelectionChange(rows) {
       this.selectedRows = rows || []
     },
+    onSortChange({ prop, order }) {
+      if (prop === 'ProductCode' && order) {
+        this.sortConditions = [{
+          FieldName: 'ProductCode',
+          Operator: order === 'ascending' ? 'ASC' : 'DESC',
+        }]
+      } else {
+        this.sortConditions = [{ FieldName: 'OrderDate', Operator: 'DESC' }]
+      }
+      this.localSearch.PageIndex = 1
+      this.$emit('page-change', { PageIndex: 1, PageSize: this.localSearch.PageSize })
+      this.InitData()
+    },
     getData() {
       const sd = this.searchData || {}
       if (sd.PageIndex) this.localSearch.PageIndex = sd.PageIndex
@@ -402,7 +418,9 @@ export default {
       }
 
       const sortFilter = {
-        sortConditions: [{ FieldName: 'OrderDate', Operator: 'DESC' }],
+        sortConditions: this.sortConditions && this.sortConditions.length
+          ? this.sortConditions
+          : [{ FieldName: 'OrderDate', Operator: 'DESC' }],
         pageCondition: {
           PageIndex: this.localSearch.PageIndex,
           PageSize: this.localSearch.PageSize,
@@ -977,7 +995,7 @@ export default {
           this.$t('UI.当前批量入库明细中存在不同产品，是否继续？'),
           this.$t('UI.提示'),
           { type: 'warning' }
-        ).then(doSave).catch(() => {})
+        ).then(doSave).catch(() => { })
         return
       }
       doSave()
