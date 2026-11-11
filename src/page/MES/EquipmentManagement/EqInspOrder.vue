@@ -86,9 +86,17 @@
           </el-col>
           <el-col :span="8" >
             <el-form-item :label="$t('UI.设备分类') + ':'" prop="EqClassId">
-              <el-select v-model="formData.EqClassId" :disabled="!canEditHeader || !!formData.EqInspOrderId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeEqClass">
-                <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
-              </el-select>
+              <el-cascader
+                v-model="formData.EqClassId"
+                :options="eqClassTree"
+                :props="eqClassTreeProps"
+                filterable
+                clearable
+                :placeholder="$t('UI.请选择')"
+                :disabled="!canEditHeader || !!formData.EqInspOrderId"
+                style="width:100%"
+                @change="changeEqClass"
+              />
             </el-form-item>
           </el-col>
           <el-col :span="8">
@@ -224,6 +232,7 @@ import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqById } from '@/api/equipment/eq'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspOrder'
+import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import {
   mergeColumns,
   sortForTable,
@@ -251,6 +260,8 @@ export default {
       hasDbConfig: false,
       suffix: 'EQP.EqInspOrder.',
       eqClassList: [],
+      eqClassTree: [],
+      eqClassTreeProps: EQ_CLASS_TREE_PROPS,
       EqInspSpecList: [],
       canEdit: false,
       loading: false,
@@ -430,7 +441,9 @@ export default {
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = res.data.Collection || []
+          const list = res.data.Collection || []
+          this.eqClassList = list
+          this.eqClassTree = buildEqClassTree(list)
         }
       })
     },

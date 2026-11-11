@@ -52,7 +52,7 @@
         :disabled="disabled"
         :clearable="false"
         style="width: 120px"
-        placeholder="HH:mm"
+        placeholder="时:分"
         @change="onTimeChange(row)"
       />
       <el-button

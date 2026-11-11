@@ -153,10 +153,10 @@ export function formatCycleValueDisplay(raw, kind) {
       labels.push(`${WEEKDAY_LABELS[row.weekday]} ${time}`)
     } else if (kind === CYCLE_KIND.MONTH) {
       if (!(Number(row.day) >= 1 && Number(row.day) <= 31)) return
-      labels.push(`${row.day}号 ${time}`)
+      labels.push(`${row.day}日 ${time}`)
     } else if (kind === CYCLE_KIND.QUARTER) {
       if (!QUARTER_LABELS[row.part] || !(Number(row.day) >= 1 && Number(row.day) <= 31)) return
-      labels.push(`${QUARTER_LABELS[row.part]}${row.day}号 ${time}`)
+      labels.push(`${QUARTER_LABELS[row.part]}${row.day}日 ${time}`)
     } else if (kind === CYCLE_KIND.YEAR) {
       if (!(Number(row.month) >= 1 && Number(row.month) <= 12)) return
       if (!(Number(row.day) >= 1 && Number(row.day) <= 31)) return
@@ -203,7 +203,7 @@ export function getQuarterPartOptions() {
 export function getDayOptions() {
   return Array.from({ length: 31 }, (_, i) => {
     const v = i + 1
-    return { value: v, label: `${v}号` }
+    return { value: v, label: `${v}日` }
   })
 }
 

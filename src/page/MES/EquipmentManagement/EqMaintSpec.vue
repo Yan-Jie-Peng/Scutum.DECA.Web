@@ -3,11 +3,30 @@
     <div class="container">
       <SearchToolbar :title="$t('UI.维保规格书')" :showQuick="false" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
+          <div style="margin-right:10px;display:flex;align-items:center;">
+            <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
+              <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
+              <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
+            </el-checkbox-group>
+          </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.EqMaintSpecCode" :placeholder="$t('UI.编码')" clearable />
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.EqMaintSpecName" :placeholder="$t('UI.名称')" clearable />
+          </div>
+          <div class="t-search-out1" style="width:180px">
+            <el-cascader
+              v-model="searchData.EqClassId"
+              :options="eqClassTree"
+              :props="eqClassTreeProps"
+              filterable
+              clearable
+              :placeholder="$t('UI.设备分类')"
+              style="width:100%"
+            />
           </div>
         </template>
         <template #actions>
@@ -57,10 +76,10 @@
                     {{$t('UI.编辑')}}</el-button>
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">
                     {{$t('UI.删除')}}</el-button>
-                  <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
+                  <!-- <el-button text class="main-operation-button" v-show="CheckVisiable(row)" @click="check($index, row)" :disabled="DisabledBtn(suffix+'Audit')">
                     {{$t('UI.审核')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnCheckVisiable(row)" @click="uncheck($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">
-                    {{$t('UI.撤审')}}</el-button>
+                    {{$t('UI.撤审')}}</el-button> -->
                   <el-button text class="main-operation-button" v-show="ReleaseVisiable(row)" @click="releaseSpec($index, row)" :disabled="DisabledBtn(suffix+'Release')">
                     {{$t('UI.发布')}}</el-button>
                   <el-button text class="main-operation-button" v-show="UnReleaseVisiable(row)" @click="unReleaseSpec($index, row)" :disabled="DisabledBtn(suffix+'UnRelease')">
@@ -88,34 +107,34 @@
     <el-dialog class="dialog-medium" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false" top="5vh">
       <div v-loading="dialogLoading">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm">
-          <el-row>
-
-            <el-col :span="8">
+          <el-row :gutter="16">
+            <el-col :span="12">
               <el-form-item :label="$t('UI.设备分类')" prop="EqClassId">
-                <el-select v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
-                  <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName"></el-option>
-                </el-select>
+                <el-cascader
+                  v-model="formData.EqClassId"
+                  :options="eqClassTree"
+                  :props="eqClassTreeProps"
+                  filterable
+                  clearable
+                  :placeholder="$t('UI.请选择')"
+                  :disabled="!canEdit"
+                  style="width:100%"
+                />
               </el-form-item>
-            </el-col>
-            <el-col :span="8">
               <el-form-item :label="$t('UI.编码')" prop="EqMaintSpecCode">
-                <el-input v-model="formData.EqMaintSpecCode" style="height: 30px; line-height: 30px;" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
+                <el-input v-model="formData.EqMaintSpecCode" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" />
               </el-form-item>
-            </el-col>
-            <el-col :span="8">
               <el-form-item :label="$t('UI.名称')" prop="EqMaintSpecName">
-                <el-input v-model="formData.EqMaintSpecName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
-                </el-input>
+                <el-input v-model="formData.EqMaintSpecName" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" />
               </el-form-item>
-            </el-col>
-          
-            <el-col :span="8">
               <el-form-item :label="$t('UI.版本')" prop="EqMaintSpecVersion">
-                <el-input v-model="formData.EqMaintSpecVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit">
-                </el-input>
+                <el-input v-model="formData.EqMaintSpecVersion" :placeholder="$t('UI.输入文本')" :disabled="!canEdit" />
+              </el-form-item>
+              <el-form-item :label="$t('UI.备注')">
+                <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit" />
               </el-form-item>
             </el-col>
-            <el-col :span="8">
+            <el-col :span="12">
               <el-form-item :label="$t('UI.作业周期')" prop="MaintCycleType">
                 <el-select
                   v-model="formData.MaintCycleType"
@@ -123,14 +142,13 @@
                   clearable
                   :placeholder="$t('UI.请选择')"
                   :disabled="!canEdit"
+                  style="width:100%"
                   @change="onMaintCycleTypeChange"
                 >
-                  <el-option v-for="item in InspCycleTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName"></el-option>
+                  <el-option v-for="item in InspCycleTypeList" :key="item.EnumValue" :value="item.EnumValue" :label="item.DisplayName" />
                 </el-select>
               </el-form-item>
-            </el-col>
-            <el-col :span="16">
-              <el-form-item v-if="formCycleKind !== 'none'" :label="$t('UI.周期')" prop="CycleValue">
+              <el-form-item v-if="formCycleKind !== 'none'" label="时间设定" prop="CycleValue">
                 <EqCycleValueEditor
                   ref="cycleEditor"
                   v-model="formData.CycleValue"
@@ -138,12 +156,6 @@
                   :disabled="!canEdit"
                   @inputting="clearCycleValueValidate"
                 />
-              </el-form-item>
-            </el-col>
-            <el-col :span="24">
-              <el-form-item :label="$t('UI.备注')">
-                <el-input type="textarea" autosize v-model="formData.Memo" :placeholder="$t('UI.输入备注')" :disabled="!canEdit">
-                </el-input>
               </el-form-item>
             </el-col>
           </el-row>
@@ -236,6 +248,7 @@ import {
   parseCycleValue,
   validateCycleRows,
 } from '@/utils/eqCycleValue'
+import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -252,6 +265,8 @@ export default {
       columns: [],
       hasDbConfig: false,
       eqClassList: [],
+      eqClassTree: [],
+      eqClassTreeProps: EQ_CLASS_TREE_PROPS,
       EqSpecStatusList: [],
       SpecStatusClassMap: {
         100: 'tag-status-green',
@@ -274,9 +289,11 @@ export default {
       searchData: {
         EqMaintSpecCode: "",
         EqMaintSpecName: "",
+        EqClassId: null,
         PageIndex: 1,
         PageSize: 20
       },
+      CheckListList: ['100', '200', '300'],
       tableData: [],
       ruleForm: {
         EqClassId: [
@@ -474,8 +491,10 @@ export default {
     initEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = res.data.Collection || []
-          this.EquipmentGroupList = this.eqClassList.map(c => ({
+          const list = res.data.Collection || []
+          this.eqClassList = list
+          this.eqClassTree = buildEqClassTree(list)
+          this.EquipmentGroupList = list.map(c => ({
             EqClassId: c.EqClassId,
             EqClassName: c.EqClassName,
           }))
@@ -498,7 +517,7 @@ export default {
     DeleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
-    ReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
+    ReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     UnReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
     ObsoleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
     _actionDone(res, successMsg) {
@@ -591,15 +610,18 @@ export default {
     resetSearch() {
       this.searchData.EqMaintSpecCode = "";
       this.searchData.EqMaintSpecName = "";
+      this.searchData.EqClassId = null;
+      this.CheckListList = ['100', '200', '300'];
       this.refreshSearch();
     },
 
     getData() {
       var sortFilter = {
         sortConditions: [
-          { FieldName: 'EqClassName', Operator: 'ASC' },
-          { FieldName: 'EqMaintSpecCode', Operator: 'ASC' },
+          { FieldName: 'EqClassParentId', Operator: 'ASC' },
+          { FieldName: 'EqClassId', Operator: 'ASC' },
           { FieldName: 'MaintCycleType', Operator: 'ASC' },
+          { FieldName: 'EqMaintSpecName', Operator: 'ASC' },
         ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
@@ -612,6 +634,12 @@ export default {
       }
       if (this.searchData.EqMaintSpecCode) {
         filters.push({ FieldName: "EqMaintSpecCode", FieldValues: [this.searchData.EqMaintSpecCode], Operator: "Contains" });
+      }
+      if (this.searchData.EqClassId) {
+        filters.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
+      }
+      if (this.CheckListList && this.CheckListList.length > 0) {
+        filters.push({ FieldName: 'EqMaintSpecStatus', FieldValues: this.CheckListList, Operator: 'Or' })
       }
 
       sortFilter.filterConditions = filters;
