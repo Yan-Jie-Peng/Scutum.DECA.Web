@@ -467,6 +467,7 @@ const en = {
     "二级": "L2",
     "1级": "L1",
     "编码不能包含空格": "Code no spaces",
+    "存货属性": "Inventory Attributes",
     "存货属性第": "Inventory attr #",
     "行属性值不能为空": "Row attr Value Required",
     "Gtin第": "Gtin #",

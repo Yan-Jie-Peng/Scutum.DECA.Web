@@ -93,19 +93,22 @@
                     :rowspan="grp.items.length"
                     :style="stationVSpanStyle(grp)"
                   >{{ grp.stationName }}</td>
-                  <td :colspan="printModel.checkColSpans.sn" :style="stationVRowStyle(grp)">{{ item.sn }}</td>
+                  <td :colspan="printModel.checkColSpans.sn" :style="checkContentRowStyle(item, grp)">{{ item.sn }}</td>
                   <td
-                    class="ta-l"
+                    class="ta-l pre-line"
                     :colspan="printModel.checkColSpans.item"
-                    :style="stationVRowStyle(grp)"
-                  >{{ item.itemName }}</td>
-                  <td :colspan="printModel.checkColSpans.qty" :style="stationVRowStyle(grp)">{{ item.inspQty }}</td>
-                  <td :colspan="printModel.checkColSpans.result" :style="stationVRowStyle(grp)">{{ item.resultText }}</td>
+                    :style="checkContentRowStyle(item, grp)"
+                  >
+                    <span v-if="item.itemNameHtml" v-html="item.itemNameHtml"></span>
+                    <template v-else>{{ item.itemName }}</template>
+                  </td>
+                  <td :colspan="printModel.checkColSpans.qty" :style="checkContentRowStyle(item, grp)">{{ item.inspQty }}</td>
+                  <td class="pre-line" :colspan="printModel.checkColSpans.result" :style="checkContentRowStyle(item, grp)">{{ item.resultText }}</td>
                   <td
                     v-if="printModel.showCheckMemo"
                     class="ta-l"
                     :colspan="printModel.checkColSpans.memo"
-                    :style="stationVRowStyle(grp)"
+                    :style="checkContentRowStyle(item, grp)"
                   >{{ item.memo }}</td>
                 </tr>
               </template>
@@ -616,6 +619,18 @@ body { margin: 0; padding: 0; background: #fff; }
 .is-injection-stamp .col-dim { width: calc(200% / var(--fa-half-units, 27)); }
 /* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
 .sheet-table td.ta-l { text-align: left; }
+.sheet-table td.pre-line { white-space: pre-line; line-height: 1.35; vertical-align: middle; }
+.sheet-table .fill-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 2px;
+  padding: 0 3px 1px;
+  border-bottom: 1px solid #000;
+  text-align: center;
+  line-height: 1.2;
+  vertical-align: baseline;
+  box-decoration-break: clone;
+}
 .meta-lbl { white-space: nowrap; text-align: center; }
 .meta-val { text-align: left; }
 .station-v {
@@ -1018,8 +1033,14 @@ export default {
             this.technicianDict = techDict || { options: [], nameMap: {}, indexCode: '', indexName: '' }
             this.resolveWorkOrderQty(data).then((order) => {
               this.loadPrepMaterials(order).then((rows) => {
-                this.printModel = this.mapPrintModel({ ...order, prepMaterials: rows }, mergedDetails, tpl)
-                this.loading = false
+                this.loadInventoryPropsForRail(order, tpl).then((inventoryProps) => {
+                  this.printModel = this.mapPrintModel(
+                    { ...order, prepMaterials: rows, inventoryProps },
+                    mergedDetails,
+                    tpl
+                  )
+                  this.loading = false
+                })
               })
             })
           })
@@ -1058,7 +1079,10 @@ export default {
                 : (item.MeasurementDevice || item.Gauge || ''),
               UnitSymbol: unitFromDetail || unitFromSip || '',
               IsKey: resolveDetailIsKey(d, item),
-              Memo: d.Memo || '',
+              // 单据明细无备注时回退 SIP 项目备注（如螺丝扭力测试说明）
+              Memo: (d.Memo != null && String(d.Memo).trim() !== '')
+                ? d.Memo
+                : (item.Memo || ''),
             }
           })
           finish(merged)
@@ -1176,8 +1200,13 @@ export default {
             results: [],
             memo: d.Memo || '',
           }
-        } else if (sn < (itemMap[itemKey].inspItemSn || 0)) {
-          itemMap[itemKey].inspItemSn = sn
+        } else {
+          if (sn < (itemMap[itemKey].inspItemSn || 0)) {
+            itemMap[itemKey].inspItemSn = sn
+          }
+          if (!itemMap[itemKey].memo && d.Memo) {
+            itemMap[itemKey].memo = d.Memo
+          }
         }
         itemMap[itemKey].results.push(d)
       })
@@ -1254,7 +1283,10 @@ export default {
       })
       let i = 0
       for (; i < lines.length && i < flat.length; i++) {
-        flat[i].memo = lines[i]
+        // 保留 SIP/明细已有备注，额外尺寸备注追加其后
+        flat[i].memo = flat[i].memo
+          ? `${flat[i].memo}；${lines[i]}`
+          : lines[i]
       }
       if (i >= lines.length) return groups
       if (!groups.length) {
@@ -1397,6 +1429,298 @@ export default {
       }
       return this.mapSwitchRailModel(order, details, tpl)
     },
+    /** 是否需要存货属性（轨道改写 / 开关·自动手工螺丝扭力） */
+    needsInventoryProps(tpl) {
+      if (!tpl) return false
+      return tpl.layout === 'rail-terminal' || tpl.layout === 'switch-rail'
+    },
+    /** 拉取存货属性：轨道文案 + 开关/自动手工螺丝扭力 */
+    loadInventoryPropsForRail(order, tpl) {
+      if (!this.needsInventoryProps(tpl)) return Promise.resolve([])
+      const inventoryId = order && order.InventoryId
+      if (!inventoryId) return Promise.resolve([])
+      return this.$http.get('/api/MasterData/GetInventoryById', { id: inventoryId }).then((res) => {
+        if (res.status === 200 && res.data && Array.isArray(res.data.InventoryProp)) {
+          return res.data.InventoryProp
+        }
+        return []
+      }).catch(() => [])
+    },
+    /** 螺丝扭力测试（名称包含）：原名后追加属性「扭力」值 */
+    appendScrewTorqueProp(itemName, inventoryProps) {
+      const name = itemName != null ? String(itemName).trim() : ''
+      if (name.indexOf('螺丝扭力测试') < 0) return itemName
+      const v = this.getInventoryPropValueByFuzzy(inventoryProps, '扭力')
+      return v ? `${name}${v}` : name
+    },
+    /** 按 PropCode 取存货属性值 */
+    getInventoryPropValueByCode(props, propCode) {
+      const code = propCode != null ? String(propCode) : ''
+      if (!code) return ''
+      const hit = (props || []).find((p) => String(p.PropCode || '') === code)
+      if (!hit || hit.PropValue == null) return ''
+      return String(hit.PropValue).trim()
+    },
+    /** 属性模糊匹配：优先 PropCode 全等，再 PropCode/PropName 包含关键字 */
+    getInventoryPropValueByFuzzy(props, keyword) {
+      const key = keyword != null ? String(keyword) : ''
+      if (!key) return ''
+      const exact = this.getInventoryPropValueByCode(props, key)
+      if (exact) return exact
+      const hit = (props || []).find((p) => {
+        const code = String(p.PropCode || '')
+        const name = String(p.PropName || '')
+        return code.indexOf(key) >= 0 || name.indexOf(key) >= 0
+      })
+      if (!hit || hit.PropValue == null) return ''
+      return String(hit.PropValue).trim()
+    },
+    /** 数值型检验结果：实测值(+单位)用 / 分隔 */
+    formatNumericResultSlash(results) {
+      return (results || []).map((d) => this.formatDetailValueWithUnit(d))
+        .filter((s) => s !== '').join('/')
+    },
+    railBlank(fallback) {
+      return fallback || '________'
+    },
+    /** 拉拔力填空：无值用下划线占位；有值时数值下方仍保留横线（内联样式，预览 v-html 也能生效） */
+    railFillBlankHtml(val) {
+      if (!val) return '________'
+      const style = 'display:inline-block;min-width:3.2em;margin:0 2px;padding:0 3px 1px;border-bottom:1px solid #000;text-align:center;line-height:1.2;vertical-align:baseline;'
+      return `<span class="fill-blank" style="${style}">${this.escapeHtml(val)}</span>`
+    },
+    /** 耐电压属性值匹配 1600/2200/3000（支持带 V） */
+    matchRailVoltageOption(propValue) {
+      const raw = propValue != null ? String(propValue).trim() : ''
+      if (!raw) return ''
+      const opts = ['1600', '2200', '3000']
+      const digits = raw.replace(/[^\d]/g, '')
+      for (let i = 0; i < opts.length; i++) {
+        if (raw === opts[i] || raw === `${opts[i]}V` || digits === opts[i]) return opts[i]
+      }
+      return ''
+    },
+    /**
+     * 轨道首检耐电压文案：
+     * 29 → 耐电压测试1分钟（□1600V□2200V□3000V）按属性勾选
+     * 32 → 耐电压1分钟{值}V
+     */
+    formatRailWithstandVoltageItemName(inventoryProps, tpl) {
+      const v = this.getInventoryPropValueByCode(inventoryProps, '耐电压')
+      const is29 = !!(tpl && (tpl.id === 'ipqc-fa-rail-terminal' || tpl.docNo === 'QR-0803-29'))
+      if (is29) {
+        const matched = this.matchRailVoltageOption(v)
+        const mark = (opt) => (matched === opt ? '☑' : '□')
+        return `耐电压测试1分钟（${mark('1600')}1600V${mark('2200')}2200V${mark('3000')}3000V)`
+      }
+      return `耐电压1分钟${v || '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0'}V`
+    },
+    /**
+     * 轨道首检上表检验项目改写：
+     * 推入力 / 耐电压1分钟 / 螺丝扭力测试(模糊) / 拉拔力合并行
+     */
+    formatRailTerminalCheckItemName(itemName, inventoryProps, tpl) {
+      const name = itemName != null ? String(itemName).trim() : ''
+      if (name === '推入力') {
+        const v = this.getInventoryPropValueByCode(inventoryProps, '推入力')
+        return `推入力测试（N)不可大于${v || '\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0'}N`
+      }
+      if (name === '耐电压1分钟') {
+        return this.formatRailWithstandVoltageItemName(inventoryProps, tpl)
+      }
+      if (name.indexOf('螺丝扭力测试') >= 0) {
+        return this.appendScrewTorqueProp(name, inventoryProps)
+      }
+      return itemName
+    },
+    /** propPrefix：如「末件检_」——标题仅第一行加前缀；属性 PropCode 同步加前缀 */
+    formatRailPullForceItemName(inventoryProps, propPrefix) {
+      const p = propPrefix != null ? String(propPrefix) : ''
+      const maxDia = this.getInventoryPropValueByCode(inventoryProps, `${p}最大线径`)
+      const maxForce = this.getInventoryPropValueByCode(inventoryProps, `${p}最大拉拔力`)
+      const minDia = this.getInventoryPropValueByCode(inventoryProps, `${p}最小线径`)
+      const minForce = this.getInventoryPropValueByCode(inventoryProps, `${p}最小拉拔力`)
+      const title = `${p}拉拔力测试 (N)`
+      return {
+        text: [
+          title,
+          `最大线径${this.railBlank(maxDia)}拉拔力${this.railBlank(maxForce)}`,
+          `最小线径${this.railBlank(minDia)}拉拔力${this.railBlank(minForce)}`,
+        ].join('\n'),
+        html: [
+          this.escapeHtml(title),
+          `最大线径${this.railFillBlankHtml(maxDia)}拉拔力${this.railFillBlankHtml(maxForce)}`,
+          `最小线径${this.railFillBlankHtml(minDia)}拉拔力${this.railFillBlankHtml(minForce)}`,
+        ].join('<br>'),
+      }
+    },
+    isRailForceQtyOneItem(name) {
+      const n = name != null ? String(name).trim() : ''
+      return n === '推入力'
+        || n === '接地片与导电片分离力必须大于3KG'
+        || n === '拉拔力最大线径'
+        || n === '拉拔力最小线径'
+        || n === '末件检_拉拔力最大线径'
+        || n === '末件检_拉拔力最小线径'
+        || n === '__rail_pull_force__'
+        || n === '__rail_pull_force_final__'
+    },
+    /** 轨道首检：上表行结果/数量（数值型填实测值；指定项数量固定 1） */
+    buildRailTerminalCheckRow(it, inventoryProps, emptyText, options) {
+      const opts = options || {}
+      const rawName = it.itemName != null ? String(it.itemName).trim() : ''
+      let resultText
+      if (opts.pullForceMerged) {
+        const maxLine = this.formatNumericResultSlash(opts.maxResults)
+        const minLine = this.formatNumericResultSlash(opts.minResults)
+        const hasAny = !!(maxLine || minLine)
+        if (!hasAny) {
+          const all = [].concat(opts.maxResults || [], opts.minResults || [])
+          resultText = this.fillOptionalEmpty('', all.length ? all : (it.results || []))
+        } else {
+          resultText = `${maxLine || ''}\n${minLine || ''}`
+        }
+      } else if (it.valueType === 'numeric') {
+        const vals = this.formatNumericResultSlash(it.results)
+        resultText = vals || this.fillOptionalEmpty('', it.results)
+      } else {
+        resultText = this.colResultText(it.results)
+      }
+      let inspQty = resultText === emptyText ? emptyText : ((it.results && it.results.length) || '')
+      if (opts.forceQtyOne || this.isRailForceQtyOneItem(rawName)) {
+        if (resultText !== emptyText) inspQty = 1
+      }
+      let itemName = ''
+      let itemNameHtml = ''
+      if (opts.pullForceMerged) {
+        const formatted = this.formatRailPullForceItemName(inventoryProps, opts.propPrefix || '')
+        itemName = formatted.text
+        itemNameHtml = formatted.html
+      } else {
+        itemName = this.formatRailTerminalCheckItemName(rawName, inventoryProps, opts.tpl)
+      }
+      const memo = it.valueType === 'numeric'
+        ? this.formatNumericCheckMemo(it.results)
+        : (it.memo || '')
+      return { itemName, itemNameHtml, inspQty, resultText, memo }
+    },
+    /** 轨道首检：合并一对拉拔力最大/最小线径 */
+    mergeRailPullForcePair(checkItems, inventoryProps, emptyText, pair, tpl) {
+      const maxName = pair.maxName
+      const minName = pair.minName
+      const propPrefix = pair.propPrefix || ''
+      const mergedKey = pair.mergedKey || '__rail_pull_force__'
+      let maxItem = null
+      let minItem = null
+      ;(checkItems || []).forEach((it) => {
+        const n = it.itemName != null ? String(it.itemName).trim() : ''
+        if (n === maxName) maxItem = it
+        else if (n === minName) minItem = it
+      })
+      if (!maxItem && !minItem) return null
+      const host = maxItem || minItem
+      const mergedResults = [].concat(
+        (maxItem && maxItem.results) || [],
+        (minItem && minItem.results) || []
+      )
+      const row = this.buildRailTerminalCheckRow(
+        {
+          itemName: mergedKey,
+          valueType: 'numeric',
+          results: mergedResults,
+          memo: '',
+        },
+        inventoryProps,
+        emptyText,
+        {
+          pullForceMerged: true,
+          forceQtyOne: true,
+          propPrefix,
+          tpl,
+          maxResults: (maxItem && maxItem.results) || [],
+          minResults: (minItem && minItem.results) || [],
+        }
+      )
+      return {
+        maxName,
+        minName,
+        stationName: host.stationName,
+        row,
+      }
+    },
+    /** 轨道首检：合并拉拔力 / 末件检_拉拔力两项并套用文案/数量/结果规则 */
+    buildRailTerminalBoolGroups(checkItems, inventoryProps, emptyText, tpl) {
+      const pairs = [
+        {
+          maxName: '拉拔力最大线径',
+          minName: '拉拔力最小线径',
+          propPrefix: '',
+          mergedKey: '__rail_pull_force__',
+        },
+        {
+          maxName: '末件检_拉拔力最大线径',
+          minName: '末件检_拉拔力最小线径',
+          propPrefix: '末件检_',
+          mergedKey: '__rail_pull_force_final__',
+        },
+      ]
+      const mergedByName = {}
+      pairs.forEach((pair) => {
+        const merged = this.mergeRailPullForcePair(checkItems, inventoryProps, emptyText, pair, tpl)
+        if (!merged) return
+        mergedByName[pair.maxName] = merged
+        mergedByName[pair.minName] = merged
+      })
+      const groupMap = {}
+      const groupOrder = []
+      const doneMerged = {}
+      const pushRow = (stationName, row) => {
+        const gkey = stationName || ''
+        if (!groupMap[gkey]) {
+          groupMap[gkey] = { stationName: gkey, items: [] }
+          groupOrder.push(gkey)
+        }
+        groupMap[gkey].items.push({
+          sn: groupMap[gkey].items.length + 1,
+          itemName: row.itemName,
+          itemNameHtml: row.itemNameHtml || '',
+          inspQty: row.inspQty,
+          resultText: row.resultText,
+          memo: row.memo,
+        })
+      }
+      ;(checkItems || []).forEach((it) => {
+        const n = it.itemName != null ? String(it.itemName).trim() : ''
+        const merged = mergedByName[n]
+        if (merged) {
+          const key = `${merged.maxName}|${merged.minName}`
+          if (doneMerged[key]) return
+          doneMerged[key] = true
+          pushRow(merged.stationName, merged.row)
+          return
+        }
+        pushRow(
+          it.stationName,
+          this.buildRailTerminalCheckRow(it, inventoryProps, emptyText, { tpl })
+        )
+      })
+      return groupOrder.map((k) => groupMap[k])
+    },
+    /** 检验项目/结果多行时撑开行高（勿写死过小 height，避免字压在表格横线上） */
+    checkContentRowStyle(item, grp) {
+      const nameLines = String((item && item.itemName) || '').split('\n').length
+      const htmlLines = item && item.itemNameHtml
+        ? String(item.itemNameHtml).split(/<br\s*\/?>/i).length
+        : 0
+      const resultLines = String((item && item.resultText) || '').split('\n').length
+      const lines = Math.max(nameLines, htmlLines, resultLines, 1)
+      if (lines <= 1) return this.stationVRowStyle(grp)
+      return { height: 'auto', minHeight: `${lines * 18 + 8}px` }
+    },
+    /** 换行文本转打印 HTML */
+    formatMultilineHtml(text) {
+      return this.escapeHtml(text || '').replace(/\n/g, '<br>')
+    },
     /**
      * 材质：按该单备料名称匹配 MaterialType。
      * 多个备料时显示第一个命中的材质。
@@ -1457,31 +1781,37 @@ export default {
         includeExtraNumeric: !!tpl.checkIncludeExtraNumeric,
         dimColumns,
       })
-      const groupMap = {}
-      const groupOrder = []
       const emptyText = this.getOptionalEmptyText(tpl)
-      checkItems.forEach((it) => {
-        const gkey = it.stationName || ''
-        if (!groupMap[gkey]) {
-          groupMap[gkey] = { stationName: gkey, items: [] }
-          groupOrder.push(gkey)
-        }
-        const itemCount = (it.results && it.results.length) || 0
-        const resultText = this.colResultText(it.results)
-        // 非必检未检：结果与检验数量均填 N/A；已检则数量为明细条数
-        const inspQty = resultText === emptyText ? emptyText : (itemCount || '')
-        const memo = it.valueType === 'numeric'
-          ? this.formatNumericCheckMemo(it.results)
-          : (it.memo || '')
-        groupMap[gkey].items.push({
-          sn: groupMap[gkey].items.length + 1,
-          itemName: it.itemName,
-          inspQty,
-          resultText,
-          memo,
+      const inventoryProps = (order && order.inventoryProps) || []
+      let boolGroups
+      if (tpl.layout === 'rail-terminal') {
+        boolGroups = this.buildRailTerminalBoolGroups(checkItems, inventoryProps, emptyText, tpl)
+      } else {
+        const groupMap = {}
+        const groupOrder = []
+        checkItems.forEach((it) => {
+          const gkey = it.stationName || ''
+          if (!groupMap[gkey]) {
+            groupMap[gkey] = { stationName: gkey, items: [] }
+            groupOrder.push(gkey)
+          }
+          const itemCount = (it.results && it.results.length) || 0
+          const resultText = this.colResultText(it.results)
+          // 非必检未检：结果与检验数量均填 N/A；已检则数量为明细条数
+          const inspQty = resultText === emptyText ? emptyText : (itemCount || '')
+          const memo = it.valueType === 'numeric'
+            ? this.formatNumericCheckMemo(it.results)
+            : (it.memo || '')
+          groupMap[gkey].items.push({
+            sn: groupMap[gkey].items.length + 1,
+            itemName: this.appendScrewTorqueProp(it.itemName, inventoryProps),
+            inspQty,
+            resultText,
+            memo,
+          })
         })
-      })
-      let boolGroups = groupOrder.map((k) => groupMap[k])
+        boolGroups = groupOrder.map((k) => groupMap[k])
+      }
       if (tpl.extraDimInMemo) {
         const memoLines = this.collectExtraDimMemoLines(details, dimColumns)
         boolGroups = this.applyExtraDimMemosToGroups(boolGroups, memoLines)
@@ -1886,14 +2216,24 @@ export default {
           const groupTd = ii === 0
             ? `<td class="station-v" colspan="${spans.station}" rowspan="${rows}"${needSpan ? ` style="height:${spanH}px"` : ''}>${this.escapeHtml(grp.stationName)}</td>`
             : ''
-          const rowStyle = needRow ? ` style="height:${rowH}px"` : ''
+          const contentStyle = this.checkContentRowStyle(item, grp)
+          const minH = contentStyle && contentStyle.minHeight
+            ? parseInt(String(contentStyle.minHeight), 10) || 0
+            : 0
+          const fixedH = contentStyle && contentStyle.height && contentStyle.height !== 'auto'
+            ? parseInt(String(contentStyle.height), 10) || 0
+            : 0
+          const useH = Math.max(needRow ? rowH : 0, minH, fixedH)
+          const rowStyle = useH > 22
+            ? ` style="height:auto;min-height:${useH}px"`
+            : ''
           const memoTd = showMemo
             ? `<td class="ta-l" colspan="${spans.memo}"${rowStyle}>${this.escapeHtml(item.memo)}</td>`
             : ''
           return `<tr class="check-row">${groupTd}<td colspan="${spans.sn}"${rowStyle}>${item.sn}</td>`
-            + `<td class="ta-l" colspan="${spans.item}"${rowStyle}>${this.escapeHtml(item.itemName)}</td>`
+            + `<td class="ta-l pre-line" colspan="${spans.item}"${rowStyle}>${item.itemNameHtml || this.formatMultilineHtml(item.itemName)}</td>`
             + `<td colspan="${spans.qty}"${rowStyle}>${this.escapeHtml(item.inspQty)}</td>`
-            + `<td colspan="${spans.result}"${rowStyle}>${this.escapeHtml(item.resultText)}</td>`
+            + `<td class="pre-line" colspan="${spans.result}"${rowStyle}>${this.formatMultilineHtml(item.resultText)}</td>`
             + `${memoTd}</tr>`
         }).join('')
       }).join('') || '<tr><td colspan="14"></td></tr>'
@@ -2629,6 +2969,17 @@ export default {
 .is-injection-stamp .col-dim { width: calc(200% / var(--fa-half-units, 27)); }
 /* 高于 .sheet-table td 的 text-align:center，使检验项目等左对齐生效；最终判定/说明不设 ta-l，保持居中 */
 .sheet-table td.ta-l { text-align: left; }
+.sheet-table td.pre-line { white-space: pre-line; line-height: 1.35; vertical-align: middle; }
+.sheet-table .fill-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 2px;
+  padding: 0 3px 1px;
+  border-bottom: 1px solid #000;
+  text-align: center;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
 .meta-lbl { white-space: nowrap; text-align: center; }
 .meta-val { text-align: left; }
 .station-v {
@@ -2761,6 +3112,17 @@ export default {
 </style>
 
 <style>
+/* v-html 注入的填空下划线：需非 scoped，预览才能与打印一致 */
+.sheet-table .fill-blank {
+  display: inline-block;
+  min-width: 3.2em;
+  margin: 0 2px;
+  padding: 0 3px 1px;
+  border-bottom: 1px solid #000;
+  text-align: center;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
 .ipqc-fa-print-dialog.el-dialog {
   max-width: 96vw;
   margin-top: 4vh !important;

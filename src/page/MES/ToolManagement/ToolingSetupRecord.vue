@@ -375,9 +375,14 @@ export default {
       });
     },
     async validateBeforeSave(formData) {
-      const [latestOnCenter, latestOfTool] = await Promise.all([
+      // 中心最近一条 / 模具最近一条 / 该模具在该中心最近一条
+      const [latestOnCenter, latestOfTool, latestToolOnCenter] = await Promise.all([
         this.fetchLatestSetupRecord({ workCenterId: formData.WorkCenterId }),
         this.fetchLatestSetupRecord({ toolingId: formData.ToolingId }),
+        this.fetchLatestSetupRecord({
+          toolingId: formData.ToolingId,
+          workCenterId: formData.WorkCenterId,
+        }),
       ]);
       if (latestOnCenter && !latestOnCenter.EndAt) {
         return this.$t('UI.该生产中心有未结束的记录，请先结束');
@@ -394,11 +399,12 @@ export default {
         }
       }
       if (formData.ToolingSetupType == this.teardownTypeValue) {
-        if (!latestOnCenter || latestOnCenter.ToolingSetupType != this.setupTypeValue) {
-          return this.$t('UI.该生产中心当前没有上模的模具，无法下模');
+        // 按「该模具在该中心」最近一条判断，避免被同中心其它模具后续记录挡住
+        if (!latestToolOnCenter || latestToolOnCenter.ToolingSetupType != this.setupTypeValue) {
+          return this.$t('UI.该模具未在该生产中心上模，无法下模');
         }
-        if (String(latestOnCenter.ToolingId) !== String(formData.ToolingId)) {
-          return this.$t('UI.请下模当前已上模的模具');
+        if (!latestToolOnCenter.EndAt) {
+          return this.$t('UI.该生产中心有未结束的记录，请先结束');
         }
       }
       return null;

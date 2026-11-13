@@ -447,7 +447,7 @@
                   v-for="slot in page.timeSlots"
                   :key="'dim-' + slot.key"
                   class="col-slot"
-                ></td>
+                >{{ (page.improveCells && page.improveCells[slot.key]) || '' }}</td>
               </tr>
               <tr
                 v-for="(line, i) in page.instructions"
@@ -626,7 +626,7 @@
                   v-for="slot in page.timeSlots"
                   :key="'im-' + slot.key"
                   class="col-slot"
-                ></td>
+                >{{ (page.improveCells && page.improveCells[slot.key]) || '' }}</td>
               </tr>
 
               <!-- 材料：确认与说明同宽左列，标签可换行；右侧异常记录+空格 -->
@@ -3081,6 +3081,28 @@ export default {
         }
       })
 
+      // 改善措施及处置方式：有单时段填「抽样」+抽样数量(Qty)，同列多单数量相加
+      const improveCells = {}
+      const improveQtySum = {}
+      timeSlots.forEach((s) => {
+        improveCells[s.key] = ''
+        improveQtySum[s.key] = 0
+      })
+      sorted.forEach((o) => {
+        const sk = this.findSlotKey(timeSlots, o.GeneratedAt)
+        if (!sk || improveQtySum[sk] == null) return
+        const q = Number(o.Qty)
+        if (!Number.isFinite(q) || q < 0) return
+        improveQtySum[sk] += q
+      })
+      timeSlots.forEach((s) => {
+        if (improveQtySum[s.key] > 0) {
+          improveCells[s.key] = `抽样${improveQtySum[s.key]}`
+        } else if (slotsWithOrders[s.key]) {
+          improveCells[s.key] = '抽样'
+        }
+      })
+
       const first = sorted[0] || {}
       const last = sorted[sorted.length - 1] || {}
       const code = first.InventoryCode || inventoryCode || ''
@@ -3104,6 +3126,7 @@ export default {
         defectRate,
         timeSlots,
         itemRows,
+        improveCells,
         materials: materials || [],
         reportDate,
         rawShifts: rawShifts || [],
@@ -3241,6 +3264,7 @@ export default {
           defectQty: model.defectQty,
           defectRate: model.defectRate,
           timeSlots,
+          improveCells: model.improveCells || {},
           materials: showMaterial ? (model.materials || []) : [],
           rows,
           headerRowspan,
@@ -3512,6 +3536,10 @@ export default {
         const text = row ? this.escapeHtml(row.cells[x.key] || '') : ''
         return `<td class="col-slot">${text}</td>`
       }).join('')
+      const improveSlotCells = slots.map((x) => {
+        const text = this.escapeHtml((page.improveCells && page.improveCells[x.key]) || '')
+        return `<td class="col-slot">${text}</td>`
+      }).join('')
       const bodyRows = page.rows.map((row) => {
         const stationTd = row.showStation
           ? `<td class="col-station station-v left-lbl" rowspan="${row.stationRowspan}">${this.escapeHtml(row.stationName)}</td>`
@@ -3595,7 +3623,7 @@ export default {
         headerRows,
         bodyRows,
         `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">${this.escapeHtml(labels.abnormal)}</td>${emptySlotCells}</tr>`,
-        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${improveSlotCells}</tr>`,
         materialRow,
         noteRows,
         page.signInTable
@@ -3628,6 +3656,10 @@ export default {
       ).join('')
       const slotCells = (row) => slots.map((x) => {
         const text = row ? this.escapeHtml(row.cells[x.key] || '') : ''
+        return `<td class="col-slot">${text}</td>`
+      }).join('')
+      const improveSlotCells = slots.map((x) => {
+        const text = this.escapeHtml((page.improveCells && page.improveCells[x.key]) || '')
         return `<td class="col-slot">${text}</td>`
       }).join('')
       const emptySlotCells = slotCells(null)
@@ -3695,7 +3727,7 @@ export default {
         `<tr class="th-tr">${singleHeaders}</tr>`,
         bodyRows,
         `<tr class="foot-tr foot-abnormal"><td colspan="2" class="cell-center">${this.escapeHtml(labels.abnormal)}</td>${emptySlotCells}</tr>`,
-        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${emptySlotCells}</tr>`,
+        `<tr class="foot-tr foot-improve"><td colspan="2" class="cell-center">${this.escapeHtml(labels.improve)}</td>${improveSlotCells}</tr>`,
         noteRows,
         footInstr,
         footSign,

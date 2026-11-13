@@ -12,20 +12,10 @@
       </div>
       <div style="margin-top:20px;height:calc(100% - 42px);overflow-y:auto;overflow-x:hidden">
         <el-form ref="form" :model="formData" label-width="100px" :rules="ruleForm" v-loading="loading">
-          <el-row>
-            <!-- <el-col class="upload-img" style="width:210px">
-              <div v-show="ImageUrl!=''" class="upload-delete">
-                <i class="el-icon-delete" @click="handleRemove()"> </i>
-              </div>
-              <el-upload class="avatar-uploader el-form-item__content" action="" :show-file-list="false" :on-change="onChange" :http-request="imgUploadUrl" accept=".jpg,.jpeg,.png">
-                <img v-if="ImageUrl" :src="ImageUrl" width="100" class="avatar" />
-                <i v-else class="el-icon-plus avatar-uploader-icon"></i>
-              </el-upload>
-            </el-col> -->
-
-            <el-col style="width:calc(100% )">
+          <el-row :gutter="20">
+            <el-col :span="12">
               <el-row>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.分类')+':'" prop="InventoryClassId">
                     <el-input class="input-with-select">
                       <template #prepend>
@@ -42,340 +32,139 @@
                     </el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.存货类型') + ':'" prop="InventoryTypeId">
-                    <el-select :disabled="!canEdit" v-model="formData.InventoryTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeInventoryType">
+                    <el-select :disabled="!canEdit" v-model="formData.InventoryTypeId" filterable clearable :placeholder="$t('UI.请选择')">
                       <el-option v-for="item in InventoryTypeList" :key="item.InventoryTypeId" :value="item.InventoryTypeId" :label="item.InventoryTypeName"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.编码')+':'" prop="InventoryCode">
-                    <el-input v-model="formData.InventoryCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryCode" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.名称')+':'" prop="InventoryName">
-                    <el-input v-model="formData.InventoryName" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryName" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.规格') + ':'">
-                    <el-input v-model="formData.InventoryModelNo" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryModelNo" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item class="innerCode" :label="$t('UI.External编码')+':'">
-                    <el-input v-model="formData.InventoryExtCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryExtCode" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.品牌') + ':'">
-                    <el-input v-model="formData.InventoryBrand" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryBrand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.产地') + ':'">
-                    <el-input v-model="formData.InventoryOrigin" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
+                    <el-input v-model="formData.InventoryOrigin" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.单位组')+':'" prop="UnitGroupId">
                     <el-input class="input-with-select">
                       <template #prepend>
-                        <el-select v-model="formData.UnitGroupId" filterable clearable :placeholder="$t('UI.请选择')" @change="SelectUnitGroup">
+                        <el-select v-model="formData.UnitGroupId" filterable clearable :placeholder="$t('UI.请选择')" @change="SelectUnitGroup" :disabled="!canEdit">
                           <el-option v-for="(item,index) in UnitGroupList" :value="item.UnitGroupId" :label="item.UnitGroupName" :key="index"></el-option>
                         </el-select>
                       </template>
                       <template #append>
-                        <el-button icon="el-icon-refresh" @click="InitUnitGroup"></el-button>
+                        <el-button icon="el-icon-refresh" @click="InitUnitGroup" :disabled="!canEdit"></el-button>
                       </template>
                     </el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.单位')+':'" prop="MainUnitId">
-                    <el-select v-model="formData.MainUnitId" filterable clearable :placeholder="$t('UI.请选择')">
+                    <el-select v-model="formData.MainUnitId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                       <el-option v-for="(item,index) in UnitList" :value="item.UnitId" :label="item.UnitName" :key="index"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
+                <el-col :span="12">
                   <el-form-item :label="$t('UI.库存单位') + ':'" prop="StockUnitId">
-                    <el-select v-model="formData.StockUnitId" filterable clearable :placeholder="$t('UI.请选择')">
+                    <el-select v-model="formData.StockUnitId" filterable clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
                       <el-option v-for="(item,index) in UnitList" :value="item.UnitId" :label="item.UnitName" :key="index"></el-option>
                     </el-select>
                   </el-form-item>
                 </el-col>
-                <el-col :span="6">
-                  <el-form-item :label="$t('UI.启用日期') + ':'" prop="StartDate">
-                    <el-date-picker v-model="formData.StartDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')">
-                    </el-date-picker>
-                  </el-form-item>
+                <el-col :span="12">
                 </el-col>
-                <el-col :span="6">
-                  <el-form-item :label="$t('UI.停用日期') + ':'" prop="EndDate">
-                    <el-date-picker v-model="formData.EndDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')">
+                <el-col :span="12">
+                  <el-form-item :label="$t('UI.启用日期') + ':'" prop="StartDate">
+                    <el-date-picker v-model="formData.StartDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
                     </el-date-picker>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item :label="$t('UI.备注')+':'">
-                    <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')"></el-input>
+                  <el-form-item :label="$t('UI.停用日期') + ':'" prop="EndDate">
+                    <el-date-picker v-model="formData.EndDate" value-format="YYYY-MM-DD" format="YYYY-MM-DD" type="date" :placeholder="$t('UI.输入日期')" :disabled="!canEdit">
+                    </el-date-picker>
                   </el-form-item>
                 </el-col>
-              </el-row>
-              <div>
-                <div style="max-width: 1000px">
+                <el-col :span="24">
+                  <el-form-item :label="$t('UI.备注')+':'">
+                    <el-input type="textarea" :autosize="{ minRows: 1 }" v-model="formData.Memo" autocomplete="off" :placeholder="$t('UI.输入备注')" :disabled="!canEdit"></el-input>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="24">
                   <el-form-item :label="$t('UI.业务类型')+':'" style="margin-bottom:10px;">
                     <div class="checkbox-row">
-                      <el-checkbox :label="$t('UI.自制件')" v-model="formData.IsSelf" class="bigcheck" :disabled="IsSelfDisabled" @change="changeCheckbox('IsSelf')"></el-checkbox>
-                      <!-- <el-checkbox :label="$t('UI.半成品')" v-model="formData.IsHalf" :disabled="IsHalfDisabled" @change="changeCheckbox('IsHalf')"></el-checkbox> -->
-                      <el-checkbox :label="$t('UI.采购件')" v-model="formData.IsPurchase" class="bigcheck" :disabled="IsPurchaseDisabled" @change="changeCheckbox('IsPurchase')"></el-checkbox>
-                      <el-checkbox :label="$t('UI.销售件')" v-model="formData.IsSale"></el-checkbox>
-                      <el-checkbox :label="$t('UI.委外件')" v-model="formData.IsOutsourcing"></el-checkbox>
+                      <el-checkbox :label="$t('UI.自制件')" v-model="formData.IsSelf" class="bigcheck" :disabled="!canEdit || IsSelfDisabled" @change="changeCheckbox('IsSelf')"></el-checkbox>
+                      <el-checkbox :label="$t('UI.采购件')" v-model="formData.IsPurchase" class="bigcheck" :disabled="!canEdit || IsPurchaseDisabled" @change="changeCheckbox('IsPurchase')"></el-checkbox>
+                      <el-checkbox :label="$t('UI.销售件')" v-model="formData.IsSale" :disabled="!canEdit"></el-checkbox>
+                      <el-checkbox :label="$t('UI.委外件')" v-model="formData.IsOutsourcing" :disabled="!canEdit"></el-checkbox>
                     </div>
                   </el-form-item>
-                </div>
-                <div style="max-width: 1000px">
+                </el-col>
+                <el-col :span="24">
                   <el-form-item :label="$t('UI.管理模式')+':'" style="margin-bottom:10px;">
                     <div class="checkbox-row">
-                      <el-checkbox :label="$t('UI.批次管理')" v-model="formData.HasBatch" :disabled="IsBatchDisabled" @change="changeCheckbox('HasBatch')"></el-checkbox>
-                      <!-- <el-checkbox :label="$t('UI.Gtin管理')" v-model="formData.HasGtin"></el-checkbox> -->
-                      <!-- <el-checkbox :label="$t('UI.先进先出')" v-model="formData.IsFIFO" @change="changeCheckbox('IsFIFO')" v-if="formData.HasBatch"></el-checkbox> -->
-                      <!-- <el-checkbox :label="$t('UI.有效期管理')" v-model="formData.HasExpDate"></el-checkbox> -->
-                      <!-- <el-checkbox :label="$t('UI.质量管理')" v-model="formData.IsInspection"></el-checkbox> -->
-                      <el-checkbox :label="$t('UI.保质期管理')" v-model="formData.HasShelfLife" @change="changeHasShelfLife"></el-checkbox>
-                      <el-checkbox :label="$t('UI.序列号管理')" v-model="formData.HasSN"></el-checkbox>
-                      <!-- <el-checkbox :label="$t('UI.包装管理')" v-model="formData.HasPackSpec" @change="ChangeHasPackSpec"></el-checkbox> -->
+                      <el-checkbox :label="$t('UI.批次管理')" v-model="formData.HasBatch" :disabled="!canEdit || IsBatchDisabled" @change="changeCheckbox('HasBatch')"></el-checkbox>
+                      <el-checkbox :label="$t('UI.保质期管理')" v-model="formData.HasShelfLife" :disabled="!canEdit" @change="changeHasShelfLife"></el-checkbox>
+                      <el-checkbox :label="$t('UI.序列号管理')" v-model="formData.HasSN" :disabled="!canEdit"></el-checkbox>
                     </div>
                   </el-form-item>
-                </div>
-                <el-row>
-                  <!-- <el-col :span="6" v-if="formData.HasBatch">
-                    <el-form-item :label="$t('UI.批次模式')">
-                      <el-select :placeholder="$t('UI.请选择')" v-model="formData.BatchMode" clearable>
-                        <el-option v-for="(item) in BatchModeList" :key="item.Key" :value="item.Key" :label="item.Description">
-                        </el-option>
-                      </el-select>
-                    </el-form-item>
-                  </el-col> -->
-                  <el-col :span="6" v-if="formData.HasShelfLife">
-                    <el-form-item :label="$t('UI.保质期') + '(' + $t('UI.天') + '):'">
-                      <el-input-number v-model="formData.ShelfLifeDays" :min="formData.HasShelfLife?1:0" :precision="0" :step="1" :placeholder="$t('UI.输入数字')"></el-input-number>
-                    </el-form-item>
-                  </el-col>
-                </el-row>
-              
-
-              </div>
+                </el-col>
+                <el-col :span="12" v-if="formData.HasShelfLife">
+                  <el-form-item :label="$t('UI.保质期') + '(' + $t('UI.天') + '):'">
+                    <el-input-number v-model="formData.ShelfLifeDays" :min="formData.HasShelfLife?1:0" :precision="0" :step="1" :placeholder="$t('UI.输入数字')" :disabled="!canEdit"></el-input-number>
+                  </el-form-item>
+                </el-col>
+              </el-row>
             </el-col>
-          </el-row>
-          <el-tabs v-model="activeName" style="position:relative;margin:20px" v-if="false">
-            <!-- <el-tab-pane label="仓库货位" name="position">
-              <el-table :data="formData.InventoryPosition" header-cell-class-name="table-header" :empty-text="$t('UI.没有数据')">
-                <el-table-column prop="WarehouseId" label="仓库">
+            <el-col :span="12">
+              <el-table :data="formData.InventoryProp" :max-height="$store.state.maxTableHeight - 220" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" v-loading="loadingTab1">
+                <el-table-column prop="PropName" :label="$t('UI.属性名称')" min-width="120">
                   <template #default="scope">
-                    <el-select v-model="scope.row.WarehouseId" filterable :placeholder="$t('UI.请选择')" v-on:change="SelectWarehouse(scope.row.WarehouseId,scope.$index)">
-                      <el-option v-for="(item,index) in WarehouseList" :key="index" :value="item.WarehouseId" :label="item.WarehouseName">
-                      </el-option>
-                    </el-select>
+                    <span>{{ scope.row.PropName }}</span>
                   </template>
                 </el-table-column>
-                <el-table-column prop="PositionCode" label="货位编码">
+                <el-table-column prop="PropValue" :label="$t('UI.属性值')" min-width="160">
                   <template #default="scope">
-                    <el-select v-model="scope.row.PositionCode" filterable :placeholder="$t('UI.请选择')" v-on:change="SelectPosition(scope.row.PositionCode,scope.$index)" :disabled="!scope.row.HasPosition">
-                      <el-option v-for="(item,index) in PositionList" :key="index" :value="item.PositionCode" :label="item.PositionCode">
-                        <span style="float: left">{{ item.PositionCode }}</span>
-                        <span style="float: right; color: #8492a6; font-size: 13px">{{ item.PositionName }}</span>
-                      </el-option>
-                    </el-select>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="PositionName" label="货位名称">
-                </el-table-column>
-                <el-table-column prop="Depth" :label="$t('UI.深度')">
-                </el-table-column>
-                <el-table-column prop="Width" :label="$t('UI.宽度')">
-                </el-table-column>
-                <el-table-column prop="Height" :label="$t('UI.高度')">
-                </el-table-column>
-                <el-table-column prop="Memo" :label="$t('UI.备注')">
-                </el-table-column>
-
-                <el-table-column prop="IsDefault" :label="$t('UI.默认')">
-                  <template #default="scope">
-                    <el-switch v-model="scope.row.IsDefault" @change="changeDefaultPosition(scope.row.IsDefault,scope.$index)">
-                    </el-switch>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" width="60">
-                  <template #header>
-                    <el-tooltip content="添加" placement="right">
-                      <el-button circle icon="el-icon-plus" @click="addPosition()"></el-button>
-                    </el-tooltip>
-                  </template>
-                  <template #default="scope">
-                    <el-tooltip :content="$t('UI.删除')" placement="right">
-                      <el-button circle class="itemBtn" icon="el-icon-delete" @click="DeletePosition(scope.$index, scope.row)"></el-button>
-                    </el-tooltip>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-tab-pane> -->
-            <!-- <el-tab-pane :label="$t('UI.安全库存')" name="StockLimit">
-              <el-table :data="formData.InventoryStockLimit" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
-                <el-table-column prop="WarehouseId" :label="$t('UI.仓库')">
-                  <template #default="scope">
-                    <el-select v-model="scope.row.WarehouseId" filterable clearable>
-                      <el-option v-for="(item,index) in WarehouseList" :key="index" :value="item.WarehouseId" :label="item.WarehouseName"></el-option>
-                    </el-select>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="MinQuantity" :label="$t('UI.最小数量')">
-                  <template #default="scope">
-                    <el-input-number v-model="scope.row.MinQuantity" autocomplete="off" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="MaxQuantity" :label="$t('UI.最大数量')">
-                  <template #default="scope">
-                    <el-input-number v-model="scope.row.MaxQuantity" autocomplete="off" :min="0" :controls="false" :placeholder="$t('UI.输入数字')"></el-input-number>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" width="60">
-                  <template #header>
-                    <el-tooltip content="添加" placement="right">
-                      <el-button circle icon="el-icon-plus" @click="addStockLimit()"></el-button>
-                    </el-tooltip>
-                  </template>
-                  <template #default="scope">
-                    <el-tooltip :content="$t('UI.删除')" placement="right">
-                      <el-button circle class="itemBtn" icon="el-icon-delete" @click="DeleteStockLimit(scope.$index, scope.row)"></el-button>
-                    </el-tooltip>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-tab-pane> -->
-            <!-- <el-tab-pane label="保质期管理" name="shelfLife" v-if="formData.HasShelfLife==true">
-              <el-row>
-                <el-col :span="6">
-                  <el-form-item label="预警" prop="IsWarning">
-                    <el-switch v-model="formData.IsWarning"></el-switch>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="6">
-                  <el-form-item label="预警提前天数:" prop="EarlyWarningDays">
-                    <el-input-number :min="0" v-model="formData.EarlyWarningDays" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-            </el-tab-pane> -->
-            <!-- <el-tab-pane label="排产参数设置" name="scheduling">
-              <el-row>
-                <el-col :span="6">
-                  <el-form-item label="前置天数:" prop="LeadTime">
-                    <el-input-number :min="0" v-model="formData.LeadTime" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
-                  </el-form-item>
-                </el-col>
-                <el-col :span="6">
-                  <el-form-item label="锁定天数:" prop="LockingTime">
-                    <el-input-number :min="0" v-model="formData.LockingTime" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input-number>
-                  </el-form-item>
-                </el-col>
-              </el-row>
-            </el-tab-pane> -->
-            <el-tab-pane :label="$t('UI.属性')" name="prop">
-              <el-table :data="formData.InventoryPropItem" max-height="360px" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header" :loading="loadingTab1">
-                <el-table-column prop="PropId" :label="$t('UI.属性名称')" align="center">
-                  <template #default="scope">
-                    <el-input v-model="scope.row.PropName" disabled></el-input>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="PropValue" :label="$t('UI.属性值')" align="center">
-                  <template #default="scope">
-                    <el-select :disabled="!canEdit" v-model="scope.row.PropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSrcType=='Enum'" style="width:100%">
-                      <el-option v-for="item in scope.row.PropDict" :key="item.PropDictValue" :value="item.PropDictValue" :label="item.PropDictValue"></el-option>
+                    <el-select :disabled="!canEdit" v-model="scope.row.PropValue" filterable clearable :placeholder="$t('UI.请选择')" v-if="scope.row.DataSrcType==1020" style="width:100%">
+                      <el-option v-for="item in (scope.row.PropDict || [])" :key="item.PropKey" :value="item.PropKey" :label="item.PropValue"></el-option>
                     </el-select>
                     <div v-else>
-                      <!-- 布尔类型 -->
-                      <el-checkbox :disabled="!canEdit" v-model="scope.row.PropValue" v-if="scope.row.ValueType==1210" :true-label="'1'" :false-label="'0'" />
-                      <!-- Int,Int16,UInt,Word,Dword -->
-                      <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1220||scope.row.ValueType==1221||scope.row.ValueType==1222||scope.row.ValueType==1223||scope.row.ValueType==1224" :precision="0"></el-input-number>
-                      <!-- Float,Double -->
-                      <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1230||scope.row.ValueType==1231"></el-input-number>
-                      <!-- String 1290-->
-                      <el-input v-model="scope.row.PropValue" :disabled="!canEdit" v-else></el-input>
+                      <el-checkbox :disabled="!canEdit" v-model="scope.row.PropValue" v-if="scope.row.ValueType==1210" true-label="1" false-label="0" />
+                      <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1220||scope.row.ValueType==1221||scope.row.ValueType==1222||scope.row.ValueType==1223||scope.row.ValueType==1224" :precision="0" controls-position="right" style="width:100%"></el-input-number>
+                      <el-input-number v-model="scope.row.PropValue" :disabled="!canEdit" v-else-if="scope.row.ValueType==1230||scope.row.ValueType==1231" :precision="scope.row.ValuePrecision || undefined" controls-position="right" style="width:100%"></el-input-number>
+                      <el-input v-model="scope.row.PropValue" :disabled="!canEdit" v-else :placeholder="$t('UI.输入文本')"></el-input>
                     </div>
                   </template>
                 </el-table-column>
               </el-table>
-            </el-tab-pane>
-            <el-tab-pane :label="$t('UI.包装规格')" name="PackSpecification" v-if="formData.HasPackSpec==true">
-              <el-table :data="formData.InventoryPackSpec" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
-                <el-table-column prop="PackLevel" :label="$t('UI.等级')" align="center">
-                </el-table-column>
-                <el-table-column prop="PackUnit" :label="$t('UI.单位')" align="center">
-                  <template #default="{row}">
-                    {{getPackUnit(row)}}
-                  </template>
-                </el-table-column>
-                <el-table-column prop="NetQty" :label="$t('UI.皮重')" align="right" header-align="center">
-                </el-table-column>
-                <el-table-column prop="GrossQty" :label="$t('UI.毛重')" align="right" header-align="center">
-                </el-table-column>
-                <el-table-column prop="Depth" :label="$t('UI.长度')+'(cm)'" align="right" header-align="center">
-                </el-table-column>
-                <el-table-column prop="Width" :label="$t('UI.宽度')+'(cm)'" align="right" header-align="center">
-                </el-table-column>
-                <el-table-column prop="Height" :label="$t('UI.高度')+'(cm)'" align="right" header-align="center">
-                </el-table-column>
-                <el-table-column align="center" width="100">
-                  <template #header>
-                    <el-tooltip :content="$t('UI.添加')" placement="right">
-                      <el-button circle icon="el-icon-plus" @click="AddPackSpecification()"></el-button>
-                    </el-tooltip>
-                  </template>
-                  <template #default="scope">
-                    <el-tooltip :content="$t('UI.编辑')" placement="right">
-                      <el-button circle class="itemBtn" icon="el-icon-edit-outline" @click="EditPackSpecification(scope.$index, scope.row)"></el-button>
-                    </el-tooltip>
-                    <el-tooltip :content="$t('UI.删除')" placement="right">
-                      <el-button circle class="itemBtn" icon="el-icon-delete" @click="DeletePackSpecification(scope.$index, scope.row)"></el-button>
-                    </el-tooltip>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-tab-pane>
-            <el-tab-pane label="Gtin" name="gtin" v-if="formData.HasGtin==true">
-              <el-table :data="formData.InventoryGtin" :empty-text="$t('UI.没有数据')" header-cell-class-name="table-header">
-                <el-table-column prop="GtinCode" :label="$t('UI.属性名称')" align="center">
-                  <template #default="scope">
-                    <el-input v-model="scope.row.GtinCode"></el-input>
-                  </template>
-                </el-table-column>
-                <el-table-column prop="GtinType" :label="$t('UI.属性值')" align="center">
-                  <template #default="scope">
-                    <el-select v-model="scope.row.GtinType" filterable clearable :placeholder="$t('UI.请选择')">
-                      <el-option v-for="(item) in GtinTypeList" :key="item.Key" :value="item.Key" :label="item.Description">
-                      </el-option>
-                    </el-select>
-                  </template>
-                </el-table-column>
-                <el-table-column align="center" width="100">
-                  <template #header>
-                    <el-tooltip :content="$t('UI.添加')" placement="right">
-                      <el-button circle icon="el-icon-plus" @click="AddGtin()"></el-button>
-                    </el-tooltip>
-                  </template>
-                  <template #default="scope">
-                    <el-tooltip :content="$t('UI.删除')" placement="right">
-                      <el-button circle class="itemBtn" icon="el-icon-delete" @click="DeleteGtin(scope.$index, scope.row)"></el-button>
-                    </el-tooltip>
-                  </template>
-                </el-table-column>
-              </el-table>
-            </el-tab-pane>
-          </el-tabs>
+            </el-col>
+          </el-row>
         </el-form>
       </div>
     </div>
@@ -523,7 +312,7 @@ export default {
       edit_loading: false,
       name: "",
       formData: {
-        InventoryPropItem: [],
+        InventoryProp: [],
         InventoryGtin: [],
         InventoryPackSpec: [],
         InventoryTypeId: "",
@@ -636,6 +425,7 @@ export default {
           this.formData.InventoryTypeId = this.InventoryTypeList[0].InventoryTypeId
         }
       })
+      this.loadInventoryProps()
     }
   },
   methods: {
@@ -688,25 +478,9 @@ export default {
         }
       });
     },
-    changeInventoryType() {
-      if (this.filterInventoryTypeId != this.formData.InventoryTypeId) {
-        this.formData.InventoryPropItem = []
-      }
-      let arr = this.InventoryTypeList.filter(a => { return a.InventoryTypeId == this.formData.InventoryTypeId })
-      if (arr.length > 0) {
-        let tmpl = arr[0].InventoryPropTmpl
-        if (!tmpl) {
-          return
-        }
-        tmpl.forEach(item => {
-          item.PropValue = ""
-        })
-        this.formData.InventoryPropItem = tmpl
-      }
-    },
-    //设备类型
+    //存货类型
     getInventoryTypes() {
-      return new Promise(resolve => {
+      return new Promise((resolve, reject) => {
         this.$http.post("/api/MasterData/GetInventoryTypeList", "{}").then(res => {
           if (res.status == 200) {
             let result = res.data.Collection;
@@ -720,40 +494,54 @@ export default {
         })
       })
     },
-    //设备属性
-    getInventoryPropItem(filterInventoryTypeId) {
-      return new Promise(resolve => {
-        if (!filterInventoryTypeId) {
-          resolve([])
-          return
-        }
-        var sortFilter = {
-        };
-        var filters = [];
-        filters.push({
-          FieldName: "InventoryTypeId",
-          FieldValues: [filterInventoryTypeId],
+    // 存货属性定义（PropBizType=1040）
+    loadInventoryProps(savedProps) {
+      this.loadingTab1 = true
+      var sortFilter = {
+        filterConditions: [{
+          FieldName: "PropBizType",
+          FieldValues: [1040],
           Operator: "Equals"
-        });
-        this.loadingTab1 = true
-        sortFilter.filterConditions = filters;
-        this.$http.post("/api/InventoryPropTmpl/GetInventoryProps?language=" + this.lang, JSON.stringify(sortFilter)).then(res => {
-          this.loadingTab1 = false
-          if (res.status == 200) {
-            let result = res.data.Collection;
-            result.forEach(item => {
-              item.DataSourceType = item.InventoryPropTemplate ? item.InventoryPropTemplate.DataSourceType : ""
-              item.ValueType = item.InventoryPropTemplate ? item.InventoryPropTemplate.ValueType : ""
-              item.IsKey = item.InventoryPropTemplate ? item.InventoryPropTemplate.IsKey : false
-            })
-            resolve(result)
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
+        }],
+        sortConditions: [{ FieldName: "PropId", Operator: "ASC" }]
+      }
+      this.$http.post("/api/DigitalEntity/GetPropList", JSON.stringify(sortFilter)).then(res => {
+        this.loadingTab1 = false
+        if (res.status == 200) {
+          const defs = res.data.Collection || []
+          const saved = savedProps || this.formData.InventoryProp || []
+          this.formData.InventoryProp = defs.map(def => {
+            const hit = saved.find(p => p.PropId == def.PropId)
+            return {
+              InventoryPropId: hit ? (hit.InventoryPropId || 0) : 0,
+              InventoryId: this.formData.InventoryId || 0,
+              PropId: def.PropId,
+              PropCode: def.PropCode,
+              PropName: def.PropName,
+              PropValue: hit ? (hit.PropValue != null ? hit.PropValue : "") : (def.ValueDefault != null ? def.ValueDefault : ""),
+              DataSrcType: def.DataSrcType,
+              ValueType: def.ValueType,
+              ValuePrecision: def.ValuePrecision,
+              PropDict: def.PropDict || [],
+              PropRange: def.PropRange || []
+            }
+          })
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => {
+        this.loadingTab1 = false
       })
-
+    },
+    buildInventoryPropPayload() {
+      return (this.formData.InventoryProp || []).map(item => ({
+        InventoryPropId: item.InventoryPropId || 0,
+        InventoryId: this.formData.InventoryId || 0,
+        PropId: item.PropId,
+        PropCode: item.PropCode,
+        PropName: item.PropName,
+        PropValue: item.PropValue == null ? "" : String(item.PropValue)
+      }))
     },
     changeHasShelfLife() {
       if (this.formData.HasShelfLife && this.formData.ShelfLifeDays == 0) {
@@ -765,7 +553,7 @@ export default {
     refreshPage() {
       this.$refs.form.resetFields()
       this.formData = {
-        InventoryPropItem: [],
+        InventoryProp: [],
         InventoryGtin: [],
         InventoryPackSpec: [],
         InventoryTypeId: "",
@@ -812,6 +600,7 @@ export default {
       this.ImageUrl = ""
       this.formData.InventoryImage = []
       this.activeName = "prop"
+      this.loadInventoryProps()
     },
     //分类等级
     InitInventoryClassGrade() {
@@ -891,36 +680,12 @@ export default {
       this.$http.get(url, { 'id': this.formData.InventoryId }).then(res => {
         this.loading = false
         if (res.status == 200) {
+          const savedProps = res.data.InventoryProp || []
           doc.formData = res.data;
-          // this.filterInventoryTypeId = doc.formData.InventoryTypeId
-          // let arr = this.InventoryTypeList.filter(a => { return a.InventoryTypeId == this.formData.InventoryTypeId })
-          // if (arr.length > 0) {
-          //   let tmpl = arr[0].InventoryPropTmpl
-          //   tmpl.forEach(a => {
-          //     a.PropId = parseInt(a.PropId)
-          //     let obj = tmpl.find(b => {
-          //       return a.PropId == b.PropId
-          //     })
-          //     if (obj) {
-          //       a.IsKey = obj.IsKey
-          //       a.DataSrcType = obj.DataSrcType
-          //       a.ValueType = obj.ValueType
-          //       a.PropDict = obj.PropDict
-          //     }
-          //   })
-          //   doc.formData.InventoryPropItem.forEach(a => {
-          //     a.PropId = parseInt(a.PropId)
-          //     let obj = tmpl.find(b => {
-          //       return a.PropId == b.PropId
-          //     })
-          //     if (obj) {
-          //       a.IsKey = obj.IsKey
-          //       a.DataSrcType = obj.DataSrcType
-          //       a.ValueType = obj.ValueType
-          //       a.PropDict = obj.PropDict
-          //     }
-          //   })
-          // }
+          if (!doc.formData.InventoryProp) {
+            doc.formData.InventoryProp = []
+          }
+          this.loadInventoryProps(savedProps)
           if (this.formData.IsSelf && this.formData.IsPurchase) {
             this.formData.IsHalf = true
             this.IsHalfDisabled = true
@@ -1374,12 +1139,6 @@ export default {
           // }
           // this.formData.InventoryWarehouse = arr_inventoryWarehouse
 
-          // for (let i = 0; i < this.formData.InventoryPropItem.length; i++) {
-          //   if (this.formData.InventoryPropItem[i].IsKey && this.formData.InventoryPropItem[i].InventoryPropValue == "") {
-          //     this.$message.warning(this.$t('UI.存货属性第') + (i + 1) + this.$t('UI.行属性值不能为空'))
-          //     return
-          //   }
-          // }
           if (this.formData.HasGtin) {
             for (let i = 0; i < this.formData.InventoryGtin.length; i++) {
               if (this.formData.InventoryGtin[i].GtinType && this.formData.InventoryGtin[i].GtinType == "") {
@@ -1393,13 +1152,15 @@ export default {
           if (!this.formData.HasPackSpec) {
             this.formData.InventoryPackSpec = []
           }
-          doc.formData.InventoryTypeId = 1
+          const payload = Object.assign({}, doc.formData, {
+            InventoryProp: doc.buildInventoryPropPayload()
+          })
           var url = doc.formData.InventoryId ? '/api/MasterData/UpdateInventory' : '/api/MasterData/CreateInventory';
           if (doc.edit_loading) {
             return
           }
           doc.edit_loading = true
-          doc.$http.post(url, JSON.stringify(doc.formData)).then(res => {
+          doc.$http.post(url, JSON.stringify(payload)).then(res => {
             doc.edit_loading = false
             if (res.status == 200) {
               bus.$emit('update-inventory', doc.formData.InventoryClassId)
@@ -1483,10 +1244,6 @@ export default {
   margin: auto;
   height: 25px;
 }
->>> .el-col-24 {
-  flex: none;
-}
-
 .avatar-uploader >>> .el-upload {
   border: 1px dashed #d9d9d9;
   border-radius: 6px;
@@ -1530,6 +1287,12 @@ export default {
 }
 .checkbox-row :deep(.el-checkbox) {
   margin-right: 0;
+}
+.inventory-prop-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #303133;
 }
 </style>
 
