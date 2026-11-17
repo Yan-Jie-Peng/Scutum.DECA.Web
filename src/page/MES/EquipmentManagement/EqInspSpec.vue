@@ -6,7 +6,7 @@
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
+              <!-- <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox> -->
               <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
               <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
@@ -161,10 +161,15 @@
         </el-form>
         <el-tabs v-model="activeName">
           <el-tab-pane :label="$t('UI.明细')" name="first">
-            <el-table max-height="400" :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
-              <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="80">
+            <el-table max-height="400" :data="DetailItems" border class="table detail-drag-table" ref="detailTable" header-cell-class-name="table-header" row-key="_rowKey" v-if="editVisible">
+              <el-table-column v-if="canEdit" width="40" align="center" class-name="drag-col">
+                <template #default>
+                  <i class="s-iconfont s-icon-gengduo3 drag-handle"></i>
+                </template>
+              </el-table-column>
+              <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="70" align="center">
                 <template #default="scope">
-                  <el-input-number v-model="scope.row.EqInspItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
+                  <span>{{ scope.row.EqInspItemSn }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="EqInspItemName" :label="$t('UI.参数名称')" min-width="240">
@@ -213,16 +218,6 @@
                     :placeholder="$t('UI.输入文本')"
                     :disabled="!canEdit"
                   ></el-input>
-                  <el-select
-                    v-else-if="isBooleanType(scope.row.ValueType)"
-                    v-model="scope.row.NominalValue"
-                    clearable
-                    :placeholder="$t('UI.请选择')"
-                    :disabled="!canEdit"
-                  >
-                    <el-option value="1" label="OK"></el-option>
-                    <el-option value="0" label="NG"></el-option>
-                  </el-select>
                   <el-input v-else disabled :model-value="''" placeholder=""></el-input>
                 </template>
               </el-table-column>
@@ -339,6 +334,7 @@ import {
   validateCycleRows,
 } from '@/utils/eqCycleValue'
 import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
+import Sortable from 'sortablejs'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -387,7 +383,7 @@ export default {
         PageIndex: 1,
         PageSize: 20
       },
-      CheckListList: ['100', '200', '300'],
+      CheckListList: ['100', '300'],
       tableData: [],
       ruleForm: {
         EqClassId: [
@@ -428,6 +424,18 @@ export default {
     this.loadInspCycleTypeList();
     this.loadEqSpecStatusList();
     this.loadValueTypeList();
+  },
+  beforeUnmount() {
+    this.destroyDetailSortable()
+  },
+  watch: {
+    editVisible(val) {
+      if (val) this.$nextTick(() => this.initDetailSortable())
+      else this.destroyDetailSortable()
+    },
+    canEdit() {
+      if (this.editVisible) this.$nextTick(() => this.initDetailSortable())
+    },
   },
   methods: {
     alignToEl,
@@ -485,7 +493,8 @@ export default {
         } else if (this.isStringType(vt)) {
           nominalValue = String(item.NominalValue ?? '')
         } else if (this.isBooleanType(vt)) {
-          nominalValue = item.NominalValue === '1' || item.NominalValue === '0' ? item.NominalValue : ''
+          // 布尔型不填标准值
+          nominalValue = ''
         }
         return {
           EqInspItemId: item.EqInspItemId || 0,
@@ -518,9 +527,11 @@ export default {
     },
     parseInspSpecDto(dto) {
       if (!dto) return { DetailItems: [] }
-      const items = (dto.EqInspItem || []).map(item => {
+      const rawItems = [...(dto.EqInspItem || [])].sort((a, b) => (a.EqInspItemSn || 0) - (b.EqInspItemSn || 0))
+      const items = rawItems.map((item, idx) => {
         const row = {
           ...item,
+          _rowKey: item.EqInspItemId ? `id-${item.EqInspItemId}` : `new-${idx}-${Date.now()}`,
           NominalValue: item.NominalValue ?? '',
           LslValue: item.LslValue ?? '',
           UslValue: item.UslValue ?? '',
@@ -531,11 +542,7 @@ export default {
           row.ValuePrecision = null
           row.LslValue = null
           row.UslValue = null
-          if (row.NominalValue === true || row.NominalValue === 1) row.NominalValue = '1'
-          else if (row.NominalValue === false || row.NominalValue === 0) row.NominalValue = '0'
-          else if (row.NominalValue === 'OK') row.NominalValue = '1'
-          else if (row.NominalValue === 'NG') row.NominalValue = '0'
-          else if (row.NominalValue !== '1' && row.NominalValue !== '0') row.NominalValue = ''
+          row.NominalValue = ''
         } else if (this.isNumericType(row.ValueType)) {
           if (row.NominalValue === '') row.NominalValue = null
           else if (row.NominalValue != null && row.NominalValue !== '') row.NominalValue = Number(row.NominalValue)
@@ -687,10 +694,43 @@ export default {
         row.NominalValue = ''
       }
     },
+    nextDetailRowKey() {
+      return `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    },
+    renumberDetailSn() {
+      ;(this.DetailItems || []).forEach((row, i) => {
+        row.EqInspItemSn = i + 1
+      })
+    },
+    destroyDetailSortable() {
+      if (this._detailSortable) {
+        this._detailSortable.destroy()
+        this._detailSortable = null
+      }
+    },
+    initDetailSortable() {
+      this.destroyDetailSortable()
+      if (!this.canEdit || !this.editVisible) return
+      const table = this.$refs.detailTable
+      const el = table && (table.$el || table)
+      const tbody = el && el.querySelector && el.querySelector('.el-table__body-wrapper tbody')
+      if (!tbody) return
+      this._detailSortable = Sortable.create(tbody, {
+        handle: '.drag-handle',
+        animation: 150,
+        onEnd: ({ oldIndex, newIndex }) => {
+          if (oldIndex == null || newIndex == null || oldIndex === newIndex) return
+          const list = this.DetailItems
+          const moved = list.splice(oldIndex, 1)[0]
+          list.splice(newIndex, 0, moved)
+          this.renumberDetailSn()
+        },
+      })
+    },
     EditVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     DeleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
-    CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
-    UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
+    // CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
+    // UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
     ReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     UnReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
     ObsoleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
@@ -702,24 +742,24 @@ export default {
         this.$message.error(this.resMessage(res))
       }
     },
-    review(row) {
-      const id = row.EqInspSpecId
-      const userId = this.$store.state.UserId
-      this.$confirmCheckMsg(() => {
-        this.postMaintAction('ReviewEqInspSpec', { id, userId }).then(res => {
-          this._actionDone(res, this.$t('UI.审核成功'))
-        })
-      })
-    },
-    unReview(row) {
-      const id = row.EqInspSpecId
-      const userId = this.$store.state.UserId
-      this.$confirmUnCheckMsg(() => {
-        this.postMaintAction('UnReviewEqInspSpec', { id, userId }).then(res => {
-          this._actionDone(res, this.$t('UI.撤销审核成功'))
-        })
-      })
-    },
+    // review(row) {
+    //   const id = row.EqInspSpecId
+    //   const userId = this.$store.state.UserId
+    //   this.$confirmCheckMsg(() => {
+    //     this.postMaintAction('ReviewEqInspSpec', { id, userId }).then(res => {
+    //       this._actionDone(res, this.$t('UI.审核成功'))
+    //     })
+    //   })
+    // },
+    // unReview(row) {
+    //   const id = row.EqInspSpecId
+    //   const userId = this.$store.state.UserId
+    //   this.$confirmUnCheckMsg(() => {
+    //     this.postMaintAction('UnReviewEqInspSpec', { id, userId }).then(res => {
+    //       this._actionDone(res, this.$t('UI.撤销审核成功'))
+    //     })
+    //   })
+    // },
     releaseSpec(i, row) {
       const id = row.EqInspSpecId
       const userId = this.$store.state.UserId
@@ -762,7 +802,8 @@ export default {
     addDetail() {
       this.DetailItems.push({
         EqInspItemId: 0,
-        EqInspItemSn: 0,
+        _rowKey: this.nextDetailRowKey(),
+        EqInspItemSn: this.DetailItems.length + 1,
         EqInspItemName: '',
         ValueType: '',
         ValuePrecision: 0,
@@ -773,12 +814,16 @@ export default {
         IsRequired: true,
         Memo: '',
       })
+      this.renumberDetailSn()
+      this.$nextTick(() => this.initDetailSortable())
     },
     // 删除操作
     handleDelete(index, r) {
       var doc = this;
       doc.$confirmMsg(function () {
         doc.DetailItems.splice(index, 1);
+        doc.renumberDetailSn();
+        doc.$nextTick(() => doc.initDetailSortable());
       });
     },
     refreshSearch() {
@@ -792,7 +837,7 @@ export default {
       this.searchData.EqInspSpecCode = "";
       this.searchData.EqInspSpecName = "";
       this.searchData.EqClassId = null;
-      this.CheckListList = ['100', '200', '300'];
+      this.CheckListList = ['100', '300'];
       this.refreshSearch();
     },
 
@@ -897,6 +942,7 @@ export default {
     },
 
     saveEdit() {
+      this.renumberDetailSn()
       if (!this.validateDetailItems()) return
       this.$refs['form'].validate(valid => {
         if (!valid) return
@@ -965,8 +1011,8 @@ export default {
 
     },
 
-    check(index, row) { this.review(row) },
-    uncheck(index, row) { this.unReview(row) },
+    // check(index, row) { this.review(row) },
+    // uncheck(index, row) { this.unReview(row) },
     loadById(row) {
       this.dialogLoading = true
       this.$http.get(`${MM}/GetEqInspSpecById`, { id: row.EqInspSpecId }).then(res => {
@@ -975,6 +1021,8 @@ export default {
           const mapped = this.parseInspSpecDto(res.data)
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
+          this.renumberDetailSn()
+          this.$nextTick(() => this.initDetailSortable())
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -1017,5 +1065,12 @@ export default {
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: middle;
+}
+.drag-handle {
+  cursor: move;
+  color: #666;
+}
+.detail-drag-table :deep(.drag-col .cell) {
+  padding: 0;
 }
 </style>

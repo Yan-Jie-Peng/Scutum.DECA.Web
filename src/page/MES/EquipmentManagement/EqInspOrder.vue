@@ -5,11 +5,20 @@
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.新建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.执行') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.待检') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.完成') }}</el-checkbox>
             </el-checkbox-group>
+          </div>
+          <div class="t-search-out1" style="width:180px">
+            <el-cascader
+              v-model="searchData.EqClassId"
+              :options="eqClassTree"
+              :props="eqClassTreeProps"
+              filterable
+              clearable
+              :placeholder="$t('UI.设备分类')"
+              style="width:100%"
+            />
           </div>
           <div class="t-search-out1">
             <EqSelect v-model="searchData.EqId" />
@@ -39,10 +48,8 @@
           >
             <template #default="{ row }">
               <template v-if="col.cellType === 'eqInspOrderStatus'">
-                <div v-show="String(row.EqInspOrderStatus)=='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
-                <div v-show="String(row.EqInspOrderStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.执行') }}</div>
-                <div v-show="String(row.EqInspOrderStatus)=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
-                <div v-show="String(row.EqInspOrderStatus)=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+                <div v-show="isPendingStatus(row.EqInspOrderStatus)" class="tag-status tag-status-orange">{{ $t('UI.待检') }}</div>
+                <div v-show="isDoneStatus(row.EqInspOrderStatus)" class="tag-status tag-status-blue">{{ $t('UI.完成') }}</div>
               </template>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
@@ -53,10 +60,10 @@
                 <template #content>
                   <el-button text class="main-operation-button" @click="show($index, row)"  >{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</el-button>
+                  <!-- <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="complete($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.完成') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submitFromList($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.提交') }}</el-button>
+                  <!-- <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button> -->
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" text style="font-size:16px;"></el-button>
@@ -100,19 +107,6 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
-              <EqSelect
-                v-if="canEditHeader && !formData.EqInspOrderId"
-                v-model="formData.EqId"
-                :name="formData.EqName"
-                :filters="eqSelectFilters"
-                :disabled="!formData.EqClassId"
-                @change="onEqSelectChange"
-              />
-              <el-input v-else :model-value="formData.EqName" disabled />
-            </el-form-item>
-          </el-col>
-          <el-col :span="8">
             <el-form-item :label="$t('UI.点检规格书') + ':'" prop="EqInspSpecId">
               <el-select
                 v-if="canEditHeader && !formData.EqInspOrderId"
@@ -129,6 +123,19 @@
               <el-input v-else :model-value="eqInspSpecDisplay" disabled />
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('UI.设备') + ':'" prop="EqId">
+              <EqSelect
+                v-if="canEditHeader && !formData.EqInspOrderId"
+                v-model="formData.EqId"
+                :name="formData.EqName"
+                :filters="eqSelectFilters"
+                :disabled="!formData.EqClassId"
+                @change="onEqSelectChange"
+              />
+              <el-input v-else :model-value="formData.EqName" disabled />
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('UI.备注') + ':'">
               <el-input type="textarea" :autosize="{ minRows: 2 }" v-model="formData.Memo" :disabled="!canEditHeader" />
@@ -136,8 +143,8 @@
           </el-col>
         </el-row>
       </el-form>
-      <el-tabs>
-        <el-tab-pane :label="$t('UI.点检项目')">
+      <el-tabs v-model="dialogTab">
+        <el-tab-pane :label="$t('UI.点检项目')" name="detail">
           <el-table v-loading="loadingEdit" :data="formData.EqInspDetail" class="table" ref="eqInspDetailTable" header-cell-class-name="table-header" :max-height="350" border>
             <el-table-column prop="EqInspItemSn" :label="$t('UI.序号')" width="70" />
             <el-table-column prop="EqInspItemName" :label="$t('UI.检验项目')" min-width="120" />
@@ -159,7 +166,7 @@
             </el-table-column>
             <el-table-column prop="InspMethodDesc" :label="$t('UI.检验方法描述')" min-width="140" show-overflow-tooltip />
             <!-- 新建时结果不落库，仅展示规程参数 -->
-            <el-table-column v-if="showResultColumns" prop="EqInspValue" :label="$t('UI.点检结果值')" min-width="120">
+            <el-table-column v-if="showResultColumns" prop="EqInspValue" :label="$t('UI.点检结果')" min-width="140">
               <template #default="scope">
                 <el-input-number
                   v-if="isNumericType(scope.row.ValueType)"
@@ -168,40 +175,30 @@
                   :controls="false"
                   style="width:100%"
                   :disabled="!canEditResult"
-                  @change="onNumericChange(scope.row)"
+                  @change="syncResultFromValue(scope.row)"
                 ></el-input-number>
                 <el-input
                   v-else-if="isStringType(scope.row.ValueType)"
                   v-model="scope.row.EqInspValue"
                   :disabled="!canEditResult"
+                  @input="syncResultFromValue(scope.row)"
                 />
-                <span v-else-if="isBooleanType(scope.row.ValueType)">{{ scope.row.EqInspValue || '-' }}</span>
-                <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" />
+                <el-select
+                  v-else-if="isBooleanType(scope.row.ValueType)"
+                  v-model="scope.row.EqInspValue"
+                  clearable
+                  :placeholder="$t('UI.请选择')"
+                  :disabled="!canEditResult"
+                  style="width:100%"
+                  @change="syncResultFromValue(scope.row)"
+                >
+                  <el-option value="OK" label="OK" />
+                  <el-option value="NG" label="NG" />
+                </el-select>
+                <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" @input="syncResultFromValue(scope.row)" />
               </template>
             </el-table-column>
-            <el-table-column v-if="showResultColumns" prop="EqInspResult" :label="$t('UI.点检结果')" width="170">
-              <template #default="scope">
-                <el-radio-group
-                  v-if="isBooleanType(scope.row.ValueType)"
-                  v-model="scope.row.EqInspResult"
-                  size="small"
-                  :disabled="!canEditResult"
-                >
-                  <el-radio :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">OK</span></el-radio>
-                  <el-radio :label="-1" @click.stop="toggleInspResult(scope.row, -1)"><span style="color:red">NG</span></el-radio>
-                </el-radio-group>
-                <span v-else-if="isNumericType(scope.row.ValueType)">{{ getInspResultText(scope.row.EqInspResult) }}</span>
-                <el-radio-group
-                  v-else
-                  v-model="scope.row.EqInspResult"
-                  size="small"
-                  :disabled="!canEditResult"
-                >
-                  <el-radio :label="1" @click.stop="toggleInspResult(scope.row, 1)"><span style="color:green">{{ $t('UI.合格') }}</span></el-radio>
-                  <el-radio :label="-1" @click.stop="toggleInspResult(scope.row, -1)"><span style="color:red">{{ $t('UI.不合格') }}</span></el-radio>
-                </el-radio-group>
-              </template>
-            </el-table-column>
+            <!-- 点检结果 EqInspResult 不展示，由 EqInspValue 推导后提交后台 -->
             <el-table-column v-if="showResultColumns" prop="Remark" :label="$t('UI.备注')" min-width="120">
               <template #default="scope">
                 <el-input v-model="scope.row.Remark" :disabled="!canEditResult" />
@@ -209,10 +206,17 @@
             </el-table-column>
           </el-table>
         </el-tab-pane>
+        <el-tab-pane :label="$t('UI.图样资料')" name="image">
+          <el-row>
+            <UploadCardList :disabled="!canEditImage" v-model:fileList="formData.Attachment" />
+            <el-col v-if="!(formData.Attachment && formData.Attachment.length) && !canEditImage">{{ $t('UI.暂无拍照信息') }}</el-col>
+          </el-row>
+        </el-tab-pane>
       </el-tabs>
       <template #footer>
         <span class="dialog-footer">
-          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
+          <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.暂存') }}</el-button>
+          <el-button type="primary" @click="submitEdit" :loading="edit_loading" v-if="canEdit && formData.EqInspOrderId && isPendingStatus(formData.EqInspOrderStatus)">{{ $t('UI.提交') }}</el-button>
           <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
@@ -231,6 +235,7 @@
 import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqById } from '@/api/equipment/eq'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import UploadCardList from '@/components/common/UploadCardList.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspOrder'
 import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import {
@@ -250,7 +255,7 @@ const VALUE_STRING = 3000
 
 export default {
   name: 'EqInspOrder',
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, UploadCardList },
   data() {
     return {
       UI_TABLE_CODE,
@@ -266,8 +271,10 @@ export default {
       canEdit: false,
       loading: false,
       edit_loading: false,
+      dialogTab: 'detail',
       dialogName: '',
       searchData: {
+        EqClassId: null,
         EqId: '',
         OrderNO: '',
         DataRange: null,
@@ -285,7 +292,7 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      CheckListList: ['100', '200', '300'],
+      CheckListList: ['100', '300'],
       loadingEdit: false,
     }
   },
@@ -293,13 +300,16 @@ export default {
     orderStatus() {
       return String(this.formData.EqInspOrderStatus || '100')
     },
-    /** 新增或新建态可改头信息；执行态锁定 */
+    /** 待检态可改头信息 */
     canEditHeader() {
-      return this.canEdit && this.orderStatus === '100'
+      return this.canEdit && this.isPendingStatus(this.orderStatus)
     },
-    /** Create 不落结果：仅已有单据且新建/执行态可填 */
+    /** 已有单据且待检可填结果 */
     canEditResult() {
-      return this.canEdit && !!this.formData.EqInspOrderId && (this.orderStatus === '100' || this.orderStatus === '200')
+      return this.canEdit && !!this.formData.EqInspOrderId && this.isPendingStatus(this.orderStatus)
+    },
+    canEditImage() {
+      return this.canEdit && this.isPendingStatus(this.orderStatus)
     },
     /** 新建时结果列不展示，只展示规程参数 */
     showResultColumns() {
@@ -387,30 +397,36 @@ export default {
       if (v === -1) return this.$t('UI.不合格')
       return '-'
     },
-    toggleInspResult(row, val) {
-      const cur = this.toInt(row.EqInspResult)
-      if (cur === val) {
-        setTimeout(() => {
+    /** 由 EqInspValue 推导 EqInspResult（界面不展示结果列） */
+    syncResultFromValue(row) {
+      if (this.isNumericType(row.ValueType)) {
+        const val = parseFloat(row.EqInspValue)
+        if (row.EqInspValue === '' || row.EqInspValue == null || Number.isNaN(val)) {
           row.EqInspResult = 0
-          if (this.isBooleanType(row.ValueType)) row.EqInspValue = ''
-        }, 0)
-      } else {
-        row.EqInspResult = val
-        if (this.isBooleanType(row.ValueType)) {
-          row.EqInspValue = val === 1 ? 'OK' : 'NG'
+          return
         }
-      }
-    },
-    onNumericChange(row) {
-      const val = parseFloat(row.EqInspValue)
-      if (row.EqInspValue === '' || row.EqInspValue == null || Number.isNaN(val)) {
-        row.EqInspResult = 0
+        let pass = true
+        if (row.LslValue !== '' && row.LslValue != null && val < Number(row.LslValue)) pass = false
+        if (row.UslValue !== '' && row.UslValue != null && val > Number(row.UslValue)) pass = false
+        row.EqInspResult = pass ? 1 : -1
         return
       }
-      let pass = true
-      if (row.LslValue !== '' && row.LslValue != null && val < Number(row.LslValue)) pass = false
-      if (row.UslValue !== '' && row.UslValue != null && val > Number(row.UslValue)) pass = false
-      row.EqInspResult = pass ? 1 : -1
+      if (this.isBooleanType(row.ValueType)) {
+        const v = String(row.EqInspValue || '').trim().toUpperCase()
+        if (v === 'OK' || v === '1') {
+          row.EqInspValue = 'OK'
+          row.EqInspResult = 1
+        } else if (v === 'NG' || v === '0') {
+          row.EqInspValue = 'NG'
+          row.EqInspResult = -1
+        } else {
+          row.EqInspResult = 0
+        }
+        return
+      }
+      // 字符型：有值默认合格
+      const text = row.EqInspValue == null ? '' : String(row.EqInspValue).trim()
+      row.EqInspResult = text !== '' ? 1 : 0
     },
     formatEqInspSpecOption(item) {
       return [item.EqInspSpecCode, item.EqInspSpecName, item.EqInspSpecVersion].filter(Boolean).join('-')
@@ -506,6 +522,7 @@ export default {
             LslValue: item.LslValue,
             UslValue: item.UslValue,
             InspMethodDesc: item.InspMethodDesc,
+            IsRequired: item.IsRequired !== false,
           }))
         } else {
           this.$message.error(this.resMessage(res))
@@ -525,6 +542,7 @@ export default {
         detail.LslValue = spec.LslValue
         detail.UslValue = spec.UslValue
         detail.InspMethodDesc = spec.InspMethodDesc
+        detail.IsRequired = spec.IsRequired !== false
         detail.EqInspResult = this.toInt(detail.EqInspResult)
         if (this.isNumericType(spec.ValueType)) {
           if (detail.EqInspValue === '' || detail.EqInspValue == null) {
@@ -547,22 +565,29 @@ export default {
         }
       })
     },
-    EditVisiable(row) {
-      const s = String(row.EqInspOrderStatus)
+    isPendingStatus(status) {
+      const s = String(status)
+      // 100 待检；兼容历史执行态 200
       return s === '100' || s === '200'
     },
-    StartVisiable(row) {
-      return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100
+    isDoneStatus(status) {
+      return String(status) === '300'
     },
+    EditVisiable(row) {
+      return this.isPendingStatus(row.EqInspOrderStatus)
+    },
+    // StartVisiable(row) {
+    //   return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100
+    // },
     DeleteVisiable(row) {
-      return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100
+      return this.isPendingStatus(row.EqInspOrderStatus)
     },
-    CompleteVisiable(row) {
-      return row.EqInspOrderStatus == '200' || row.EqInspOrderStatus == 200
+    SubmitVisiable(row) {
+      return this.isPendingStatus(row.EqInspOrderStatus)
     },
-    CloseVisiable(row) {
-      return row.EqInspOrderStatus == '300' || row.EqInspOrderStatus == 300
-    },
+    // CloseVisiable(row) {
+    //   return row.EqInspOrderStatus == '300' || row.EqInspOrderStatus == 300
+    // },
     changeDate() {
       this.searchData.PageIndex = 1
       this.getData()
@@ -575,10 +600,20 @@ export default {
       this.refreshSearch()
     },
     resetSearch() {
+      this.searchData.EqClassId = null
       this.searchData.EqId = ''
       this.searchData.OrderNO = ''
       this.searchData.DataRange = this.getDefaultDateRange()
+      this.CheckListList = ['100', '300']
       this.refreshSearch()
+    },
+    /** 筛选：待检含历史执行态 200 */
+    statusFilterValues() {
+      const list = this.CheckListList || []
+      const values = []
+      if (list.includes('100')) values.push('100', '200')
+      if (list.includes('300')) values.push('300')
+      return [...new Set(values)]
     },
     getData() {
       const sortFilter = {
@@ -589,6 +624,9 @@ export default {
         },
       }
       const filters = []
+      if (this.searchData.EqClassId) {
+        filters.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
+      }
       if (this.searchData.EqId) {
         filters.push({ FieldName: 'EqId', FieldValues: [this.searchData.EqId], Operator: 'Equals' })
       }
@@ -607,8 +645,9 @@ export default {
           Operator: 'IsLessThan',
         })
       }
-      if (this.CheckListList.length > 0) {
-        filters.push({ FieldName: 'EqInspOrderStatus', FieldValues: this.CheckListList, Operator: 'Or' })
+      const statusValues = this.statusFilterValues()
+      if (statusValues.length > 0) {
+        filters.push({ FieldName: 'EqInspOrderStatus', FieldValues: statusValues, Operator: 'Or' })
       }
       sortFilter.filterConditions = filters
       this.loading = true
@@ -623,14 +662,30 @@ export default {
         }
       }).catch(() => { this.loading = false })
     },
+    prepareAttachments(sourceId) {
+      return (this.formData.Attachment || [])
+        .filter(f => f && f.ServerPath)
+        .map(f => ({
+          AttachmentId: f.AttachmentId || 0,
+          SourceType: 'EqInspOrder',
+          SourceId: sourceId || 0,
+          ServerPath: f.ServerPath,
+          FileName: f.FileName || '',
+          FileType: f.FileType || '',
+          ServerFileName: f.ServerFileName || '',
+          Memo: f.Memo || '',
+        }))
+    },
     handleAdd() {
       this.canEdit = true
       this.editVisible = true
+      this.dialogTab = 'detail'
       this.dialogName = this.$t('UI.新增')
       this.$nextTick(() => {
         this.formData = {
           Memo: '',
           EqInspDetail: [],
+          Attachment: [],
           PlanDate: this.$moment().format('YYYY-MM-DD'),
           EqInspOrderStatus: '100',
           EqClassId: '',
@@ -655,6 +710,7 @@ export default {
     },
     getById(row) {
       this.editVisible = true
+      this.dialogTab = 'detail'
       this.loadingEdit = true
       this.$http.get('/api/MaintMgmt/GetEqInspOrderById', { id: row.EqInspOrderId }).then(async res => {
         this.loadingEdit = false
@@ -665,6 +721,9 @@ export default {
         this.formData = res.data
         if (!Array.isArray(this.formData.EqInspDetail)) {
           this.formData.EqInspDetail = []
+        }
+        if (!Array.isArray(this.formData.Attachment)) {
+          this.formData.Attachment = []
         }
         if (!this.formData.EqClassId && this.formData.EqId) {
           const eqRes = await getEqById(this.formData.EqId)
@@ -685,21 +744,26 @@ export default {
         this.getEqInspSpecList()
       })
     },
+    isDetailRequired(row) {
+      return row.IsRequired !== false
+    },
     normalizeDetailForSave(requireFilled) {
       const list = this.formData.EqInspDetail || []
       for (let i = 0; i < list.length; i++) {
         const row = list[i]
+        this.syncResultFromValue(row)
         const result = this.toInt(row.EqInspResult)
+        const need = requireFilled && this.isDetailRequired(row)
         if (this.isBooleanType(row.ValueType)) {
-          if (requireFilled && result !== 1 && result !== -1) {
+          if (need && result !== 1 && result !== -1) {
             this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果未填写'))
             return false
           }
           row.EqInspValue = result === 1 ? 'OK' : result === -1 ? 'NG' : ''
         } else if (this.isNumericType(row.ValueType)) {
-          if (requireFilled) {
+          if (need) {
             if (row.EqInspValue === '' || row.EqInspValue == null) {
-              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果值不能为空'))
+              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果不能为空'))
               return false
             }
             if (result !== 1 && result !== -1) {
@@ -709,13 +773,9 @@ export default {
           }
           row.EqInspValue = row.EqInspValue == null || row.EqInspValue === '' ? '' : String(row.EqInspValue)
         } else {
-          if (requireFilled) {
+          if (need) {
             if (!row.EqInspValue && row.EqInspValue !== '0') {
-              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果值不能为空'))
-              return false
-            }
-            if (result !== 1 && result !== -1) {
-              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果未填写'))
+              this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果不能为空'))
               return false
             }
           }
@@ -724,106 +784,155 @@ export default {
       }
       return true
     },
+    validateOrderDetailsRequired(details) {
+      const list = details || []
+      for (let i = 0; i < list.length; i++) {
+        const row = { ...list[i] }
+        if (!this.isDetailRequired(row)) continue
+        this.syncResultFromValue(row)
+        const result = this.toInt(row.EqInspResult)
+        if (this.isBooleanType(row.ValueType)) {
+          if (result !== 1 && result !== -1) {
+            this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果未填写'))
+            return false
+          }
+        } else if (this.isNumericType(row.ValueType)) {
+          if (row.EqInspValue === '' || row.EqInspValue == null) {
+            this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果不能为空'))
+            return false
+          }
+        } else if (!row.EqInspValue && row.EqInspValue !== '0') {
+          this.$message.warning(this.$t('UI.明细第') + (i + 1) + this.$t('UI.行，点检结果不能为空'))
+          return false
+        }
+      }
+      return true
+    },
+    doCreateOrder() {
+      this.formData.CreatedBy = this.$store.state.UserId
+      this.formData.CreatedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
+      this.formData.EqInspOrderStatus = 100
+      const payload = {
+        OrderNO: this.formData.OrderNO,
+        PlanDate: this.formData.PlanDate,
+        EqId: this.formData.EqId,
+        EqInspSpecId: this.formData.EqInspSpecId,
+        Memo: this.formData.Memo || '',
+        CreatedBy: this.formData.CreatedBy,
+        CreatedAt: this.formData.CreatedAt,
+        OperatorId: this.formData.OperatorId || 0,
+        Attachment: this.prepareAttachments(0),
+      }
+      this.edit_loading = true
+      return this.$http.post('/api/MaintMgmt/CreateEqInspOrder', JSON.stringify(payload)).then(res => {
+        this.edit_loading = false
+        if (res.status == 200) {
+          this.$message.success(this.$t('UI.暂存成功'))
+          this.editVisible = false
+          this.searchData.PageIndex = 1
+          this.getData()
+          return true
+        }
+        this.$message.error(this.resMessage(res))
+        return false
+      }).catch(() => { this.edit_loading = false; return false })
+    },
+    doUpdateOrder() {
+      const payload = {
+        ...this.formData,
+        Attachment: this.prepareAttachments(this.formData.EqInspOrderId),
+      }
+      this.edit_loading = true
+      return this.$http.post('/api/MaintMgmt/UpdateEqInspOrder', JSON.stringify(payload)).then(res => {
+        this.edit_loading = false
+        if (res.status == 200) return true
+        this.$message.error(this.resMessage(res))
+        return false
+      }).catch(() => { this.edit_loading = false; return false })
+    },
+    doCompleteOrder(id) {
+      const userId = this.$store.state.UserId
+      return this.$http.post('/api/MaintMgmt/CompleteEqInspOrder?id=' + id + '&userId=' + userId).then(res => {
+        if (res.status == 200) return true
+        this.$message.error(this.resMessage(res))
+        return false
+      }).catch(() => false)
+    },
     saveEdit() {
       this.$refs.formData.validate(valid => {
         if (!valid) return
         if (this.edit_loading) return
-        const isCreate = !this.formData.EqInspOrderId
-        if (isCreate) {
-          this.formData.CreatedBy = this.$store.state.UserId
-          this.formData.CreatedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
-          this.formData.EqInspOrderStatus = 100
-          // Create 后台按规程重建明细，不落结果；只传头信息
-          const payload = {
-            OrderNO: this.formData.OrderNO,
-            PlanDate: this.formData.PlanDate,
-            EqId: this.formData.EqId,
-            EqInspSpecId: this.formData.EqInspSpecId,
-            Memo: this.formData.Memo || '',
-            CreatedBy: this.formData.CreatedBy,
-            CreatedAt: this.formData.CreatedAt,
-            OperatorId: this.formData.OperatorId || 0,
-          }
-          this.edit_loading = true
-          this.$http.post('/api/MaintMgmt/CreateEqInspOrder', JSON.stringify(payload)).then(res => {
-            this.edit_loading = false
-            if (res.status == 200) {
-              this.$message.success(this.$t('UI.保存成功'))
-              this.editVisible = false
-              this.searchData.PageIndex = 1
-              this.getData()
-            } else {
-              this.$message.error(this.resMessage(res))
-            }
-          }).catch(() => { this.edit_loading = false })
+        if (!this.formData.EqInspOrderId) {
+          this.doCreateOrder()
           return
         }
-        // Update：执行态强制校验结果；新建态可暂存
-        if (!this.normalizeDetailForSave(this.orderStatus === '200')) return
-        this.edit_loading = true
-        this.$http.post('/api/MaintMgmt/UpdateEqInspOrder', JSON.stringify(this.formData)).then(res => {
-          this.edit_loading = false
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.保存成功'))
-            this.editVisible = false
-            this.getData()
-          } else {
-            this.$message.error(this.resMessage(res))
-          }
-        }).catch(() => { this.edit_loading = false })
+        // 暂存不校验必填结果
+        if (!this.normalizeDetailForSave(false)) return
+        this.doUpdateOrder().then(ok => {
+          if (!ok) return
+          this.$message.success(this.$t('UI.暂存成功'))
+          this.editVisible = false
+          this.getData()
+        })
       })
     },
-    start(index, row) {
-      this.$confirm(this.$t('UI.确定启动点检吗？'), this.$t('UI.提示'), {
+    submitEdit() {
+      this.$refs.formData.validate(valid => {
+        if (!valid) return
+        if (this.edit_loading) return
+        if (!this.formData.EqInspOrderId) {
+          this.$message.warning(this.$t('UI.请先暂存'))
+          return
+        }
+        if (!this.normalizeDetailForSave(true)) return
+        this.$confirm(this.$t('UI.确定提交吗？'), this.$t('UI.提示'), {
+          confirmButtonText: this.$t('UI.确定'),
+          cancelButtonText: this.$t('UI.取消'),
+          type: 'warning',
+        }).then(async () => {
+          const okUpdate = await this.doUpdateOrder()
+          if (!okUpdate) return
+          const okComplete = await this.doCompleteOrder(this.formData.EqInspOrderId)
+          if (!okComplete) return
+          this.$message.success(this.$t('UI.操作成功'))
+          this.editVisible = false
+          this.getData()
+        }).catch(() => { })
+      })
+    },
+    submitFromList(index, row) {
+      this.$confirm(this.$t('UI.确定提交吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
       }).then(() => {
-        const userId = this.$store.state.UserId
-        this.$http.post('/api/MaintMgmt/StartEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + userId).then(res => {
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.操作成功'))
-            this.getData()
-          } else {
+        this.$http.get('/api/MaintMgmt/GetEqInspOrderById', { id: row.EqInspOrderId }).then(async res => {
+          if (res.status != 200) {
             this.$message.error(this.resMessage(res))
+            return
           }
+          const data = res.data || {}
+          let details = Array.isArray(data.EqInspDetail) ? data.EqInspDetail : []
+          if (data.EqInspSpecId) {
+            const specRes = await this.$http.get('/api/MaintMgmt/GetEqInspSpecById', { id: data.EqInspSpecId })
+            if (specRes.status == 200) {
+              const items = specRes.data.EqInspItem || []
+              details = details.map(d => {
+                const spec = items.find(s => s.EqInspItemId == d.EqInspItemId)
+                return { ...d, IsRequired: spec ? spec.IsRequired !== false : d.IsRequired !== false, ValueType: d.ValueType ?? (spec && spec.ValueType) }
+              })
+            }
+          }
+          if (!this.validateOrderDetailsRequired(details)) return
+          const ok = await this.doCompleteOrder(row.EqInspOrderId)
+          if (!ok) return
+          this.$message.success(this.$t('UI.操作成功'))
+          this.getData()
         })
       }).catch(() => { })
     },
-    complete(index, row) {
-      this.$confirm(this.$t('UI.确定完成点检吗？'), this.$t('UI.提示'), {
-        confirmButtonText: this.$t('UI.确定'),
-        cancelButtonText: this.$t('UI.取消'),
-        type: 'warning',
-      }).then(() => {
-        const userId = this.$store.state.UserId
-        this.$http.post('/api/MaintMgmt/CompleteEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + userId).then(res => {
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.操作成功'))
-            this.getData()
-          } else {
-            this.$message.error(this.resMessage(res))
-          }
-        })
-      }).catch(() => { })
-    },
-    close(index, row) {
-      this.$confirm(this.$t('UI.确定关闭点检吗？'), this.$t('UI.提示'), {
-        confirmButtonText: this.$t('UI.确定'),
-        cancelButtonText: this.$t('UI.取消'),
-        type: 'warning',
-      }).then(() => {
-        const userId = this.$store.state.UserId
-        this.$http.post('/api/MaintMgmt/CloseEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + userId).then(res => {
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.操作成功'))
-            this.getData()
-          } else {
-            this.$message.error(this.resMessage(res))
-          }
-        })
-      }).catch(() => { })
-    },
+    // start(index, row) { ... 已废弃 }
+    // close(index, row) { ... 已废弃 }
     deleteRow(index, row) {
       this.$confirmMsg(() => {
         this.$http.get('/api/MaintMgmt/DeleteEqInspOrderById', { id: row.EqInspOrderId }).then(res => {

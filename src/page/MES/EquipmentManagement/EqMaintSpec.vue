@@ -6,7 +6,7 @@
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem-status checkItem-status-green">{{ $t('UI.设计') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox>
+              <!-- <el-checkbox label="200" class="checkItem-status checkItem-status-blue">{{ $t('UI.审核') }}</el-checkbox> -->
               <el-checkbox label="300" class="checkItem-status checkItem-status-purple">{{ $t('UI.发布') }}</el-checkbox>
               <el-checkbox label="500" class="checkItem-status checkItem-status-gray">{{ $t('UI.废止') }}</el-checkbox>
             </el-checkbox-group>
@@ -162,10 +162,15 @@
         </el-form>
         <el-tabs v-model="activeName">
           <el-tab-pane :label="$t('UI.明细')" name="first">
-            <el-table max-height="400" :data="DetailItems" border class="table" ref="multipleTable" header-cell-class-name="table-header" v-if="editVisible">
-              <el-table-column prop="EqMaintItemSn" :label="$t('UI.序号')">
+            <el-table max-height="400" :data="DetailItems" border class="table detail-drag-table" ref="detailTable" header-cell-class-name="table-header" row-key="_rowKey" v-if="editVisible">
+              <el-table-column v-if="canEdit" width="40" align="center" class-name="drag-col">
+                <template #default>
+                  <i class="s-iconfont s-icon-gengduo3 drag-handle"></i>
+                </template>
+              </el-table-column>
+              <el-table-column prop="EqMaintItemSn" :label="$t('UI.序号')" width="70" align="center">
                 <template #default="scope">
-                  <el-input-number v-model="scope.row.EqMaintItemSn" :placeholder="$t('UI.输入数字')" :controls="false" :min="0" :disabled="!canEdit"></el-input-number>
+                  <span>{{ scope.row.EqMaintItemSn }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="EqMaintItemName" :label="$t('UI.参数名称')">
@@ -249,6 +254,7 @@ import {
   validateCycleRows,
 } from '@/utils/eqCycleValue'
 import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
+import Sortable from 'sortablejs'
 
 const MM = '/api/MaintMgmt'
 const EQ_SPEC_STATUS = { DESIGN: 100, REVIEW: 200, RELEASE: 300, OBSOLETE: 500 }
@@ -293,7 +299,7 @@ export default {
         PageIndex: 1,
         PageSize: 20
       },
-      CheckListList: ['100', '200', '300'],
+      CheckListList: ['100', '300'],
       tableData: [],
       ruleForm: {
         EqClassId: [
@@ -333,6 +339,18 @@ export default {
     this.initEqClassList();
     this.loadEqSpecStatusList();
     this.loadInspCycleTypeList();
+  },
+  beforeUnmount() {
+    this.destroyDetailSortable()
+  },
+  watch: {
+    editVisible(val) {
+      if (val) this.$nextTick(() => this.initDetailSortable())
+      else this.destroyDetailSortable()
+    },
+    canEdit() {
+      if (this.editVisible) this.$nextTick(() => this.initDetailSortable())
+    },
   },
   methods: {
     alignToEl,
@@ -470,8 +488,10 @@ export default {
     },
     parseMaintSpecDto(dto) {
       if (!dto) return { DetailItems: [] }
-      const items = (dto.EqMaintItem || []).map(item => ({
+      const rawItems = [...(dto.EqMaintItem || [])].sort((a, b) => (a.EqMaintItemSn || 0) - (b.EqMaintItemSn || 0))
+      const items = rawItems.map((item, idx) => ({
         ...item,
+        _rowKey: item.EqMaintItemId ? `id-${item.EqMaintItemId}` : `new-${idx}-${Date.now()}`,
         EqMaintItemName: item.EqMaintItemName,
         MaintStandard: item.MaintStandard || '',
         EstHours: item.EstHours || 0,
@@ -513,10 +533,43 @@ export default {
       const key = SPEC_STATUS_LABEL[Number(status)]
       return key ? this.$t(key) : String(status)
     },
+    nextDetailRowKey() {
+      return `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+    },
+    renumberDetailSn() {
+      ;(this.DetailItems || []).forEach((row, i) => {
+        row.EqMaintItemSn = i + 1
+      })
+    },
+    destroyDetailSortable() {
+      if (this._detailSortable) {
+        this._detailSortable.destroy()
+        this._detailSortable = null
+      }
+    },
+    initDetailSortable() {
+      this.destroyDetailSortable()
+      if (!this.canEdit || !this.editVisible) return
+      const table = this.$refs.detailTable
+      const el = table && (table.$el || table)
+      const tbody = el && el.querySelector && el.querySelector('.el-table__body-wrapper tbody')
+      if (!tbody) return
+      this._detailSortable = Sortable.create(tbody, {
+        handle: '.drag-handle',
+        animation: 150,
+        onEnd: ({ oldIndex, newIndex }) => {
+          if (oldIndex == null || newIndex == null || oldIndex === newIndex) return
+          const list = this.DetailItems
+          const moved = list.splice(oldIndex, 1)[0]
+          list.splice(newIndex, 0, moved)
+          this.renumberDetailSn()
+        },
+      })
+    },
     EditVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     DeleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
-    CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
-    UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
+    // CheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
+    // UnCheckVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.REVIEW) },
     ReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.DESIGN) },
     UnReleaseVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
     ObsoleteVisiable(row) { return this.isSpecStatus(row, EQ_SPEC_STATUS.RELEASE) },
@@ -528,24 +581,24 @@ export default {
         this.$message.error(this.resMessage(res))
       }
     },
-    review(row) {
-      const id = row.EqMaintSpecId
-      const userId = this.$store.state.UserId
-      this.$confirmCheckMsg(() => {
-        this.postMaintAction('ReviewEqMaintSpec', { id, userId }).then(res => {
-          this._actionDone(res, this.$t('UI.审核成功'))
-        })
-      })
-    },
-    unReview(row) {
-      const id = row.EqMaintSpecId
-      const userId = this.$store.state.UserId
-      this.$confirmUnCheckMsg(() => {
-        this.postMaintAction('UnReviewEqMaintSpec', { id, userId }).then(res => {
-          this._actionDone(res, this.$t('UI.撤销审核成功'))
-        })
-      })
-    },
+    // review(row) {
+    //   const id = row.EqMaintSpecId
+    //   const userId = this.$store.state.UserId
+    //   this.$confirmCheckMsg(() => {
+    //     this.postMaintAction('ReviewEqMaintSpec', { id, userId }).then(res => {
+    //       this._actionDone(res, this.$t('UI.审核成功'))
+    //     })
+    //   })
+    // },
+    // unReview(row) {
+    //   const id = row.EqMaintSpecId
+    //   const userId = this.$store.state.UserId
+    //   this.$confirmUnCheckMsg(() => {
+    //     this.postMaintAction('UnReviewEqMaintSpec', { id, userId }).then(res => {
+    //       this._actionDone(res, this.$t('UI.撤销审核成功'))
+    //     })
+    //   })
+    // },
     releaseSpec(i, row) {
       const id = row.EqMaintSpecId
       const userId = this.$store.state.UserId
@@ -587,17 +640,25 @@ export default {
     },
     addDetail() {
       this.DetailItems.push({
-        EqMaintItemSn: 0,
+        EqMaintItemId: 0,
+        _rowKey: this.nextDetailRowKey(),
+        EqMaintItemSn: this.DetailItems.length + 1,
         EqMaintItemName: '',
         MaintStandard: '',
+        EstHours: 0,
+        ToolMaterialDesc: '',
         Memo: '',
       });
+      this.renumberDetailSn()
+      this.$nextTick(() => this.initDetailSortable())
     },
     // 删除操作
     handleDelete(index, r) {
       var doc = this;
       doc.$confirmMsg(function () {
         doc.DetailItems.splice(index, 1);
+        doc.renumberDetailSn();
+        doc.$nextTick(() => doc.initDetailSortable());
       });
     },
     refreshSearch() {
@@ -611,7 +672,7 @@ export default {
       this.searchData.EqMaintSpecCode = "";
       this.searchData.EqMaintSpecName = "";
       this.searchData.EqClassId = null;
-      this.CheckListList = ['100', '200', '300'];
+      this.CheckListList = ['100', '300'];
       this.refreshSearch();
     },
 
@@ -672,6 +733,7 @@ export default {
     },
 
     saveEdit() {
+      this.renumberDetailSn()
       this.$refs['form'].validate(valid => {
         if (!valid) return
         if (this.edit_loading) return
@@ -740,8 +802,8 @@ export default {
 
     },
 
-    check(index, row) { this.review(row) },
-    uncheck(index, row) { this.unReview(row) },
+    // check(index, row) { this.review(row) },
+    // uncheck(index, row) { this.unReview(row) },
     loadById(row) {
       this.dialogLoading = true
       this.$http.get(`${MM}/GetEqMaintSpecById`, { id: row.EqMaintSpecId }).then(res => {
@@ -750,6 +812,8 @@ export default {
           const mapped = this.parseMaintSpecDto(res.data)
           this.formData = mapped
           this.DetailItems = mapped.DetailItems || []
+          this.renumberDetailSn()
+          this.$nextTick(() => this.initDetailSortable())
         } else {
           this.$message.error(this.resMessage(res))
         }
@@ -792,5 +856,12 @@ export default {
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: middle;
+}
+.drag-handle {
+  cursor: move;
+  color: #666;
+}
+.detail-drag-table :deep(.drag-col .cell) {
+  padding: 0;
 }
 </style>

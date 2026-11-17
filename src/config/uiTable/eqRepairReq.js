@@ -78,17 +78,17 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
 
-  // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'EqFailureCode', labelKey: 'UI.故障编码', ColumnSn: 8 }),
-  col({ ColumnCode: 'CreatedByName', labelKey: 'UI.创建人', ColumnSn: 9 }),
-  col({ ColumnCode: 'ApprovedByName', labelKey: 'UI.审核人', ColumnSn: 10 }),
-  col({
-    ColumnCode: 'ApprovedAt',
-    labelKey: 'UI.审核时间',
-    ColumnSn: 11,
-    cellType: 'datetime',
-    formatType: 'date',
-    FormatString: 'yyyy-MM-dd HH:mm',
-  }),
-  col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 12 }),
+  // —— 默认可配置、不显示（多余字段已注释） ——
+  // col({ ColumnCode: 'EqFailureCode', labelKey: 'UI.故障编码', ColumnSn: 8 }),
+  // col({ ColumnCode: 'CreatedByName', labelKey: 'UI.创建人', ColumnSn: 9 }),
+  // col({ ColumnCode: 'ApprovedByName', labelKey: 'UI.审核人', ColumnSn: 10 }),
+  // col({
+  //   ColumnCode: 'ApprovedAt',
+  //   labelKey: 'UI.审核时间',
+  //   ColumnSn: 11,
+  //   cellType: 'datetime',
+  //   formatType: 'date',
+  //   FormatString: 'yyyy-MM-dd HH:mm',
+  // }),
+  // col({ ColumnCode: 'Memo', labelKey: 'UI.备注', ColumnSn: 12 }),
 ]

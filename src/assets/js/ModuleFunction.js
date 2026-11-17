@@ -188,6 +188,7 @@ let ModuleFunctionJson = {
   "EQP.EqRepairOrder.Complete": "EQP.EqRepairOrder.Complete",
   "EQP.EqRepairOrder.Close": "EQP.EqRepairOrder.Close",
   "EQP.EqRepairOrder.Audit": "EQP.EqRepairOrder.Audit",
+  "EQP.EqRepairOrder.UnAudit": "EQP.EqRepairOrder.UnAudit",
 
   "EQP.EqRepairReq.Add": "EQP.EqRepairReq.Add",
   "EQP.EqRepairReq.Edit": "EQP.EqRepairReq.Edit",

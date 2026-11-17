@@ -7,7 +7,8 @@
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.新建') }}</el-checkbox>
               <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.已审核') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.维修中') }}</el-checkbox>
+              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.关闭') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -38,9 +39,10 @@
           >
             <template #default="{ row }">
               <template v-if="col.cellType === 'eqRepairReqStatus'">
-                <div v-show="String(row.EqRepairReqStatus)=='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
-                <div v-show="String(row.EqRepairReqStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
-                <div v-show="String(row.EqRepairReqStatus)=='300'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+                <div v-show="resolveRepairReqStatus(row)==='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
+                <div v-show="resolveRepairReqStatus(row)==='200'" class="tag-status tag-status-purple">{{ $t('UI.已审核') }}</div>
+                <div v-show="resolveRepairReqStatus(row)==='300'" class="tag-status tag-status-blue">{{ $t('UI.维修中') }}</div>
+                <div v-show="resolveRepairReqStatus(row)==='400'" class="tag-status tag-status-gray">{{ $t('UI.关闭') }}</div>
               </template>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
@@ -199,7 +201,7 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      CheckListList: ['100', '200', '300'],
+      CheckListList: ['100', '200', '300', '400'],
       loadingEdit: false,
     }
   },
@@ -297,17 +299,34 @@ export default {
       this.formData.EqFailureName = row.EqFailureName
 
     },
+    /** 维修中/关闭不读申请单自身，由关联最新维修单状态推导 */
+    resolveRepairReqStatus(row) {
+      const orders = Array.isArray(row && row.EqRepairOrder) ? row.EqRepairOrder : []
+      if (orders.length) {
+        const latest = [...orders].sort((a, b) => (b.EqRepairOrderId || 0) - (a.EqRepairOrderId || 0))[0]
+        const os = String(latest.EqRepairOrderStatus)
+        // 维修单维修中(300) → 申请单维修中；维修单完成(400) → 申请单关闭
+        if (os === '300') return '300'
+        if (os === '400') return '400'
+        // 已有维修单但未到维修中 → 已审核
+        return '200'
+      }
+      const s = String(row && row.EqRepairReqStatus)
+      // 兼容旧库关闭=300
+      if (s === '300') return '400'
+      return s || '100'
+    },
     EditVisiable(row) {
-      return row.EqRepairReqStatus == '100' || row.EqRepairReqStatus == 100
+      return this.resolveRepairReqStatus(row) === '100'
     },
     DeleteVisiable(row) {
-      return row.EqRepairReqStatus == '100' || row.EqRepairReqStatus == 100
+      return this.resolveRepairReqStatus(row) === '100'
     },
     ApproveVisiable(row) {
-      return row.EqRepairReqStatus == '100' || row.EqRepairReqStatus == 100
+      return this.resolveRepairReqStatus(row) === '100'
     },
     UnApproveVisiable(row) {
-      return row.EqRepairReqStatus == '200' || row.EqRepairReqStatus == 200
+      return this.resolveRepairReqStatus(row) === '200'
     },
     changeDate() {
       this.searchData.PageIndex = 1
@@ -324,7 +343,7 @@ export default {
       this.searchData.EqId = ''
       this.searchData.EqRepairReqNO = ''
       this.searchData.DataRange = this.getDefaultDateRange()
-      this.CheckListList = ['100', '200', '300']
+      this.CheckListList = ['100', '200', '300', '400']
       this.refreshSearch()
     },
     getData() {
@@ -354,8 +373,16 @@ export default {
           Operator: 'IsLessThan',
         })
       }
-      if (this.CheckListList.length > 0) {
-        filters.push({ FieldName: 'EqRepairReqStatus', FieldValues: this.CheckListList, Operator: 'Or' })
+      // 库内状态仅有 100/200/300；维修中/关闭由维修单推导，查询时放宽再前端过滤
+      const wanted = this.CheckListList || []
+      if (wanted.length > 0) {
+        const dbStatuses = new Set()
+        if (wanted.includes('100')) dbStatuses.add('100')
+        if (wanted.includes('200') || wanted.includes('300') || wanted.includes('400')) {
+          dbStatuses.add('200')
+          dbStatuses.add('300')
+        }
+        filters.push({ FieldName: 'EqRepairReqStatus', FieldValues: [...dbStatuses], Operator: 'Or' })
       }
       sortFilter.filterConditions = filters
       this.loading = true
@@ -363,8 +390,12 @@ export default {
         this.loading = false
         if (res.status == 200) {
           const result = res.data
+          let list = result.Collection || []
+          if (wanted.length > 0) {
+            list = list.filter(row => wanted.includes(this.resolveRepairReqStatus(row)))
+          }
+          this.tableData = list
           this.TotalCount = result.TotalCount
-          this.tableData = result.Collection || []
         } else {
           this.$message.error(this.resMessage(res))
         }

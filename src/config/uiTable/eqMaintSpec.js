@@ -3,7 +3,7 @@ export const UI_TABLE_CODE = 'EqMaintSpec'
 
 /**
  * 前端默认列配置（不含操作列）。
- * 默认可见：当前列表列 + 设计/审核/发布；不含各类 Id / EqMaintItem。
+ * 默认可见：当前列表列 + 设计/发布；不含各类 Id / EqMaintItem。
  */
 function col(partial) {
   const merged = {
@@ -95,23 +95,23 @@ export const DEFAULT_COLUMNS = [
     formatType: 'date',
     FormatString: 'yyyy-MM-dd HH:mm',
   }),
-  col({
-    ColumnCode: 'ReviewedByName',
-    labelKey: 'UI.审核人',
-    ColumnSn: 10,
-    ColumnWidth: 8,
-    IsVisible: true,
-  }),
-  col({
-    ColumnCode: 'ReviewedAt',
-    labelKey: 'UI.审核时间',
-    ColumnSn: 11,
-    ColumnWidth: 13,
-    IsVisible: true,
-    cellType: 'datetime',
-    formatType: 'date',
-    FormatString: 'yyyy-MM-dd HH:mm',
-  }),
+  // col({
+  //   ColumnCode: 'ReviewedByName',
+  //   labelKey: 'UI.审核人',
+  //   ColumnSn: 10,
+  //   ColumnWidth: 8,
+  //   IsVisible: true,
+  // }),
+  // col({
+  //   ColumnCode: 'ReviewedAt',
+  //   labelKey: 'UI.审核时间',
+  //   ColumnSn: 11,
+  //   ColumnWidth: 13,
+  //   IsVisible: true,
+  //   cellType: 'datetime',
+  //   formatType: 'date',
+  //   FormatString: 'yyyy-MM-dd HH:mm',
+  // }),
   col({
     ColumnCode: 'ReleasedByName',
     labelKey: 'UI.发布人',

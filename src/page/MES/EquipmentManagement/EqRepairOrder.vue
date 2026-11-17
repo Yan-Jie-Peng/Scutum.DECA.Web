@@ -6,9 +6,9 @@
           <div style="margin-right:10px;display:flex;align-items:center;">
             <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
               <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.新建') }}</el-checkbox>
-              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.执行') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.已完成') }}</el-checkbox>
-              <el-checkbox label="400" class="checkItem-status checkItem-status-gray">{{ $t('UI.已关闭') }}</el-checkbox>
+              <el-checkbox label="200" class="checkItem-status checkItem-status-purple">{{ $t('UI.审核') }}</el-checkbox>
+              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.维修中') }}</el-checkbox>
+              <el-checkbox label="400" class="checkItem-status checkItem-status-green">{{ $t('UI.完成') }}</el-checkbox>
             </el-checkbox-group>
           </div>
           <div class="t-search-out1">
@@ -40,9 +40,9 @@
             <template #default="{ row }">
               <template v-if="col.cellType === 'eqRepairOrderStatus'">
                 <div v-show="String(row.EqRepairOrderStatus)=='100'" class="tag-status tag-status-orange">{{ $t('UI.新建') }}</div>
-                <div v-show="String(row.EqRepairOrderStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.执行') }}</div>
-                <div v-show="String(row.EqRepairOrderStatus)=='300'" class="tag-status tag-status-blue">{{ $t('UI.已完成') }}</div>
-                <div v-show="String(row.EqRepairOrderStatus)=='400'" class="tag-status tag-status-gray">{{ $t('UI.已关闭') }}</div>
+                <div v-show="String(row.EqRepairOrderStatus)=='200'" class="tag-status tag-status-purple">{{ $t('UI.审核') }}</div>
+                <div v-show="String(row.EqRepairOrderStatus)=='300'" class="tag-status tag-status-blue">{{ $t('UI.维修中') }}</div>
+                <div v-show="String(row.EqRepairOrderStatus)=='400'" class="tag-status tag-status-green">{{ $t('UI.完成') }}</div>
               </template>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
@@ -53,9 +53,10 @@
                 <template #content>
                   <el-button text class="main-operation-button" @click="show($index, row)"  >{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="complete($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.完成') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="closeOrder($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="ApproveVisiable(row)" @click="approve($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnApproveVisiable(row)" @click="unapprove($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.开始维修') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="CompleteVisiable(row)" @click="complete($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.结束维修') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" text style="font-size:16px;"></el-button>
@@ -120,6 +121,14 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs v-model="dialogTab">
+        <el-tab-pane :label="$t('UI.图样资料')" name="image">
+          <el-row>
+            <UploadCardList :disabled="!canEdit" v-model:fileList="formData.Attachment" />
+            <el-col v-if="!(formData.Attachment && formData.Attachment.length) && !canEdit">{{ $t('UI.暂无拍照信息') }}</el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
@@ -139,6 +148,7 @@
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import UploadCardList from '@/components/common/UploadCardList.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqRepairOrder'
 import {
   mergeColumns,
@@ -155,11 +165,12 @@ const MM = '/api/MaintMgmt'
 
 export default {
   name: 'EqRepairOrder',
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, UploadCardList },
   data() {
     return {
       UI_TABLE_CODE,
       DEFAULT_COLUMNS,
+      dialogTab: 'image',
       allColumns: [],
       columns: [],
       hasDbConfig: false,
@@ -187,7 +198,7 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      CheckListList: ['100', '200', '300'],
+      CheckListList: ['100', '200', '300', '400'],
       loadingEdit: false,
     }
   },
@@ -257,16 +268,20 @@ export default {
 
     },
     EditVisiable(row) {
-      const s = String(row.EqRepairOrderStatus)
-      return s === '100'
-    },
-    StartVisiable(row) {
       return String(row.EqRepairOrderStatus) === '100'
     },
-    CompleteVisiable(row) {
+    ApproveVisiable(row) {
+      return String(row.EqRepairOrderStatus) === '100'
+    },
+    UnApproveVisiable(row) {
       return String(row.EqRepairOrderStatus) === '200'
     },
-    CloseVisiable(row) {
+    /** 审核态：开始维修 → 维修中 */
+    StartVisiable(row) {
+      return String(row.EqRepairOrderStatus) === '200'
+    },
+    /** 维修中：结束维修 → 完成 */
+    CompleteVisiable(row) {
       return String(row.EqRepairOrderStatus) === '300'
     },
     changeDate() {
@@ -284,7 +299,7 @@ export default {
       this.searchData.EqId = ''
       this.searchData.EqRepairOrderNO = ''
       this.searchData.DataRange = this.getDefaultDateRange()
-      this.CheckListList = ['100', '200', '300']
+      this.CheckListList = ['100', '200', '300', '400']
       this.refreshSearch()
     },
     getData() {
@@ -330,15 +345,31 @@ export default {
         }
       }).catch(() => { this.loading = false })
     },
+    prepareAttachments(sourceId) {
+      return (this.formData.Attachment || [])
+        .filter(f => f && f.ServerPath)
+        .map(f => ({
+          AttachmentId: f.AttachmentId || 0,
+          SourceType: 'EqRepairOrder',
+          SourceId: sourceId || 0,
+          ServerPath: f.ServerPath,
+          FileName: f.FileName || '',
+          FileType: f.FileType || '',
+          ServerFileName: f.ServerFileName || '',
+          Memo: f.Memo || '',
+        }))
+    },
     handleAdd() {
       this.canEdit = true
       this.editVisible = true
+      this.dialogTab = 'image'
       this.dialogName = this.$t('UI.新增')
       this.$nextTick(() => {
         this.formData = {
           Memo: '',
           EqRepairOrderContent: '',
           EqRepairOrderStatus: '100',
+          Attachment: [],
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: '1054' }).then(res => {
           if (res.status == 200) {
@@ -360,6 +391,7 @@ export default {
     },
     getById(row) {
       this.editVisible = true
+      this.dialogTab = 'image'
       this.loadingEdit = true
       this.$http.get(`${MM}/GetEqRepairOrderById`, { id: row.EqRepairOrderId }).then(res => {
         this.loadingEdit = false
@@ -368,7 +400,9 @@ export default {
           return
         }
         this.formData = res.data
-
+        if (!Array.isArray(this.formData.Attachment)) {
+          this.formData.Attachment = []
+        }
       }).catch(() => { this.loadingEdit = false })
     },
     buildSavePayload() {
@@ -376,7 +410,7 @@ export default {
       const payload = JSON.parse(JSON.stringify(this.formData))
       payload.OpUserId = userId
       payload.EqId = payload.EqId || 0
-
+      payload.Attachment = this.prepareAttachments(payload.EqRepairOrderId || 0)
       return payload
     },
     saveEdit() {
@@ -421,8 +455,32 @@ export default {
         }
       })
     },
+    approve(index, row) {
+      this.$confirmCheckMsg(() => {
+        this.postMaintAction('ApproveEqRepairOrder', { id: row.EqRepairOrderId, userId: this.$store.state.UserId }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.审核成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
+    },
+    unapprove(index, row) {
+      this.$confirmUnCheckMsg(() => {
+        this.postMaintAction('UnApproveEqRepairOrder', { id: row.EqRepairOrderId, userId: this.$store.state.UserId }).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.撤销审核成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      })
+    },
     start(index, row) {
-      this.$confirm(this.$t('UI.确定启动维修吗？'), this.$t('UI.提示'), {
+      this.$confirm(this.$t('UI.确定开始维修吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
@@ -438,7 +496,7 @@ export default {
       }).catch(() => { })
     },
     complete(index, row) {
-      this.$confirm(this.$t('UI.确定完成维修吗？'), this.$t('UI.提示'), {
+      this.$confirm(this.$t('UI.确定结束维修吗？'), this.$t('UI.提示'), {
         confirmButtonText: this.$t('UI.确定'),
         cancelButtonText: this.$t('UI.取消'),
         type: 'warning',
@@ -453,18 +511,7 @@ export default {
         })
       }).catch(() => { })
     },
-    closeOrder(index, row) {
-      this.$confirmCloseMsg(() => {
-        this.postMaintAction('CloseEqRepairOrder', { id: row.EqRepairOrderId, userId: this.$store.state.UserId }).then(res => {
-          if (res.status == 200) {
-            this.$message.success(this.$t('UI.操作成功'))
-            this.getData()
-          } else {
-            this.$message.error(this.resMessage(res))
-          }
-        })
-      })
-    },
+    // closeOrder 已废弃
     handleSizeChange(val) {
       this.searchData.PageSize = val
       this.searchData.PageIndex = 1
