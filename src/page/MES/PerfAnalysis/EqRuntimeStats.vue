@@ -81,7 +81,9 @@
           </el-table-column>
           <el-table-column :label="$t('UI.操作')" fixed="right" width="80" align="center" header-align="center">
             <template #default="{ row }">
-              <el-button text class="main-operation-button" @click="handleViewStatus(row)">{{ $t('UI.查看') }}</el-button>
+              <div class="table-set-btn">
+                <el-button text  class="table-btn" @click="handleViewStatus(row)">{{ $t('UI.查看') }}</el-button>
+              </div>
             </template>
           </el-table-column>
         </el-table>
@@ -110,7 +112,7 @@
 
     <el-dialog
       v-dialogDrag
-      class="dialog-large"
+      class="dialog-small"
       :title="statusDialogTitle"
       v-model="statusDialogVisible"
       :close-on-click-modal="false"
@@ -138,8 +140,8 @@
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('UI.时长') + '(h)'" width="100" align="center">
-          <template #default="{ row }">{{ formatStatusHours(row) }}</template>
+        <el-table-column :label="$t('UI.时长')" min-width="180" align="center">
+          <template #default="{ row }">{{ formatStatusDuration(row) }}</template>
         </el-table-column>
       </el-table>
       <div v-if="!statusLoading && !statusList.length" class="status-empty">{{ $t('UI.暂无数据') }}</div>
@@ -288,12 +290,26 @@ export default {
       const m = this.$moment(val)
       return m.isValid() ? m.format('YYYY-MM-DD HH:mm:ss') : String(val)
     },
-    formatStatusHours(row) {
+    formatStatusDuration(row) {
       if (!row || !row.PeriodBeginDt || !row.PeriodEndDt) return '-'
       const begin = this.$moment(row.PeriodBeginDt)
       const end = this.$moment(row.PeriodEndDt)
-      if (!begin.isValid() || !end.isValid() || !end.isAfter(begin)) return '0.00'
-      return (end.diff(begin, 'seconds') / 3600).toFixed(2)
+      if (!begin.isValid() || !end.isValid() || !end.isAfter(begin)) {
+        return `0${this.$t('UI.秒')}`
+      }
+      let sec = end.diff(begin, 'seconds')
+      const days = Math.floor(sec / 86400)
+      sec %= 86400
+      const hours = Math.floor(sec / 3600)
+      sec %= 3600
+      const minutes = Math.floor(sec / 60)
+      const seconds = sec % 60
+      const parts = []
+      if (days > 0) parts.push(`${days}${this.$t('UI.天')}`)
+      if (days > 0 || hours > 0) parts.push(`${hours}${this.$t('UI.小时')}`)
+      if (days > 0 || hours > 0 || minutes > 0) parts.push(`${minutes}${this.$t('UI.分')}`)
+      parts.push(`${seconds}${this.$t('UI.秒')}`)
+      return parts.join('')
     },
     getEqStatusText(status) {
       const item = EQ_STATUS_MAP[Number(status)] || EQ_STATUS_MAP[String(status)]
