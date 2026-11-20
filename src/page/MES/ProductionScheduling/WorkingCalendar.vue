@@ -17,7 +17,21 @@
         </template>
       </SearchToolbar>
 
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 50 + 'px', overflow: 'auto' }">
+      <el-tabs
+        v-if="DeptList.length > 0"
+        v-model="activeDeptTab"
+        class="area-tabs"
+        @tab-change="onDeptTabChange"
+      >
+        <el-tab-pane
+          v-for="item in DeptList"
+          :key="item.DeptId"
+          :label="item.DeptName"
+          :name="String(item.DeptId)"
+        />
+      </el-tabs>
+
+      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 45 - 54 + 'px', overflow: 'auto' }">
         <div class="calendar-header">
           <div>{{ $t('UI.周日') }}</div>
           <div>{{ $t('UI.一') }}</div>
@@ -27,7 +41,7 @@
           <div>{{ $t('UI.五') }}</div>
           <div>{{ $t('UI.六') }}</div>
         </div>
-        <div :style="{ height: $store.state.maxTableHeight + 'px', overflow: 'auto' }">
+        <div :style="{ height: $store.state.maxTableHeight - 54 + 'px', overflow: 'auto' }">
           <el-calendar v-model="calendarValue" v-loading="loading">
             <template #header>
               <span></span>
@@ -91,6 +105,8 @@ export default {
       calendarSelect: '',
       calendarValue: new Date(),
       calendarDayMap: {},
+      DeptList: [],
+      activeDeptTab: '',
       workDayForm: {
         workingCalendarId: 0,
         targetDate: '',
@@ -102,9 +118,33 @@ export default {
   mounted() {
     this.calendarSelect = this.$moment().format('YYYY-MM')
     this.calendarValue = new Date(this.$moment().format('YYYY-MM-DD'))
-    this.getWorkingCalendar()
+    this.loadDeptList()
   },
   methods: {
+    loadDeptList() {
+      this.$http.post('/api/MasterData/GetDepartmentList', JSON.stringify({})).then(res => {
+        if (res.status == 200) {
+          this.DeptList = (res.data && res.data.Collection) || []
+          if (this.DeptList.length > 0) {
+            this.activeDeptTab = String(this.DeptList[0].DeptId)
+          } else {
+            this.activeDeptTab = ''
+          }
+          this.getWorkingCalendar()
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      }).catch(() => { })
+    },
+    onDeptTabChange() {
+      this.calendarDayMap = {}
+      this.refreshSearch()
+    },
+    currentDeptId() {
+      if (!this.activeDeptTab) return 0
+      const id = parseInt(this.activeDeptTab, 10)
+      return Number.isNaN(id) ? 0 : id
+    },
     pickRow(row, pascalKey, camelKey) {
       if (!row) return undefined
       if (row[pascalKey] !== undefined && row[pascalKey] !== null) {
@@ -161,8 +201,13 @@ export default {
       const doc = this
       const year = this.$moment(this.calendarSelect).year()
       const siteId = this.$store.state.defaultSiteId
+      const deptId = this.currentDeptId()
       if (!siteId) {
         this.$message.warning(this.$t('UI.请选择工厂'))
+        return
+      }
+      if (!deptId) {
+        this.$message.warning(this.$t('UI.请选择') + this.$t('UI.部门'))
         return
       }
       this.$confirm(
@@ -175,7 +220,7 @@ export default {
         }
       ).then(() => {
         doc.sync_loading = true
-        doc.$http.post('/api/Aps/SyncCalendar?year=' + year + '&siteId=' + siteId).then(res => {
+        doc.$http.post('/api/Aps/SyncCalendar?year=' + year + '&siteId=' + siteId + '&deptId=' + deptId).then(res => {
           doc.sync_loading = false
           if (res.status == 200) {
             doc.$message.success(doc.$t('UI.同步成功'))
@@ -186,13 +231,19 @@ export default {
         }).catch(() => {
           doc.sync_loading = false
         })
-      }).catch(() => {})
+      }).catch(() => { })
     },
     getWorkingCalendar() {
+      const deptId = this.currentDeptId()
+      if (!deptId) {
+        this.calendarDayMap = {}
+        return
+      }
       const startDate = this.$moment(this.calendarSelect).startOf('month').format('YYYY-MM-DD')
       const endDate = this.$moment(this.calendarSelect).endOf('month').add(1, 'day').format('YYYY-MM-DD')
       const sortFilter = {
         filterConditions: [
+          { FieldName: 'DeptId', FieldValues: [deptId], Operator: 'Equals' },
           { FieldName: 'TargetDate', FieldValues: [startDate], Operator: 'IsGreaterThanOrEqaulTo' },
           { FieldName: 'TargetDate', FieldValues: [endDate], Operator: 'IsLessThan' },
         ],
@@ -221,8 +272,13 @@ export default {
         return
       }
       const siteId = this.$store.state.defaultSiteId
+      const deptId = this.currentDeptId()
       if (!siteId) {
         this.$message.warning(this.$t('UI.请选择工厂'))
+        return
+      }
+      if (!deptId) {
+        this.$message.warning(this.$t('UI.请选择') + this.$t('UI.部门'))
         return
       }
       const info = this.getDayInfo(day)
@@ -231,6 +287,7 @@ export default {
         SiteId: parseInt(siteId, 10),
         SiteCode: this.$store.state.defaultSiteCode || '',
         SiteName: this.$store.state.defaultSiteName || '',
+        DeptId: deptId,
         TargetDate: day,
         IsLegalHoliday: !!this.workDayForm.isLegalHoliday,
         IsWorkDay: !!this.workDayForm.isWorkDay,

@@ -50,6 +50,9 @@
               <el-descriptions-item :label="$t('UI.分类') + ':'">{{
                     item.EqClassName
                   }}</el-descriptions-item>
+              <el-descriptions-item :label="$t('UI.维保部门') + ':'">{{
+                    item.DeptName
+                  }}</el-descriptions-item>
               <el-descriptions-item :label="$t('UI.编码') + ':'">{{
                     item.EqCode
                   }}</el-descriptions-item>
@@ -327,20 +330,39 @@
                   <el-form-item :label="$t('UI.分类')+':'" prop="EqClassId">
                     <el-input class="input-with-select">
                       <template #prepend>
-                        <el-select v-model="formData.EqClassId" clearable :placeholder="$t('UI.请选择')" :disabled="!canEdit">
-                          <el-option v-for="(item, index) in EqClassList" :value="item.EqClassId" :label="item.EqClassName" :key="index">
-                            <span style="float: left">{{
-                          item.EqClassCode
-                        }}</span>
-                            <span style="float: right; color: #8492a6; font-size: 13px">{{ item.EqClassName }}</span>
-                          </el-option>
-                        </el-select>
+                        <el-cascader
+                          v-model="formData.EqClassId"
+                          :options="eqClassTree"
+                          :props="eqClassTreeProps"
+                          filterable
+                          clearable
+                          :placeholder="$t('UI.请选择')"
+                          :disabled="!canEdit"
+                        />
                       </template>
                       <template #append>
                         <el-button icon="el-icon-plus" @click="setClass"></el-button>
                       </template>
                     </el-input>
-
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12" v-if="fromType!=1">
+                  <el-form-item :label="$t('UI.维保部门') + ':'">
+                    <el-select
+                      v-model="formData.DeptId"
+                      filterable
+                      clearable
+                      :placeholder="$t('UI.请选择维保部门')"
+                      :disabled="!canEdit"
+                      style="width:100%"
+                    >
+                      <el-option
+                        v-for="item in departmentList"
+                        :key="item.DeptId"
+                        :value="item.DeptId"
+                        :label="item.DeptName"
+                      />
+                    </el-select>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
@@ -428,6 +450,8 @@
 import dialogImport from "@/components/common/dialogImport.vue";
 import ParamSet from "@/page/MES/Andon/ParamSet.vue";
 import bus from '@/assets/js/bus'
+import { getEqClassList } from '@/api/equipment/eqClass'
+import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 export default {
   name: "",
   data() {
@@ -543,7 +567,11 @@ export default {
       DigitalEntityParamsByDigitalEntity: [],
       DigitalEntityParamsByType: [],
       TmplStructureList: [],
-      TagFilters: [{ FieldName: "DeviceId", FieldValues: [0], Operator: "Equals" }]
+      TagFilters: [{ FieldName: "DeviceId", FieldValues: [0], Operator: "Equals" }],
+      eqClassTree: [],
+      eqClassTreeProps: EQ_CLASS_TREE_PROPS,
+      fullEqClassList: [],
+      departmentList: [],
     };
   },
   components: { dialogImport, ParamSet },
@@ -553,6 +581,8 @@ export default {
   mounted() {
     this.getDigitalEntityTypes()
     this.InitData();
+    this.initEqClassTreeForForm()
+    this.loadDepartmentList()
     this.getDevice()
     this.getRequestTypeList()
     // this.getDeviceTagList()
@@ -560,18 +590,46 @@ export default {
   },
   watch: {
     EqClassList: {
-      handler(newv, oldv) {
-        let obj = newv.find(a => {
-          return a.EqClassId == this.formData.EqClassId
-        })
-        if (!obj && this.formData.EqClassId) {
-          this.formData.EqClassId = ""
-        }
+      handler() {
+        this.initEqClassTreeForForm()
+      },
+      deep: true
+    },
+    fullEqClassList: {
+      handler() {
+        this.ensureFormEqClassIdValid()
       },
       deep: true
     }
   },
   methods: {
+    ensureFormEqClassIdValid() {
+      if (!this.formData.EqClassId) return
+      const list = this.fullEqClassList.length ? this.fullEqClassList : (this.EqClassList || [])
+      const found = list.some(a => a.EqClassId == this.formData.EqClassId)
+      if (!found) {
+        this.formData.EqClassId = ''
+      }
+    },
+    initEqClassTreeForForm() {
+      getEqClassList({}).then(res => {
+        if (res.status == 200) {
+          const list = res.data.Collection || []
+          this.fullEqClassList = list
+          this.eqClassTree = buildEqClassTree(list)
+          this.ensureFormEqClassIdValid()
+        }
+      })
+    },
+    loadDepartmentList() {
+      this.$http.post('/api/MasterData/GetDepartmentList', JSON.stringify({})).then(res => {
+        if (res.status == 200) {
+          this.departmentList = res.data.Collection || []
+        } else {
+          this.$message.error(this.resMessage(res))
+        }
+      })
+    },
     getEqList() {
       let eqIds = this.EqAuxiliaryIDArr.concat([this.EqId])
       let sortFilter = {
@@ -961,6 +1019,7 @@ export default {
           let formData = JSON.parse(JSON.stringify(doc.formData))
           formData.DigitalEntityTypeId = doc.formData.DigitalEntityTypeId ? doc.formData.DigitalEntityTypeId : 0
           formData.AuxiliaryEqId = formData.AuxiliaryEqId ? formData.AuxiliaryEqId : 0
+          formData.DeptId = doc.formData.DeptId ? doc.formData.DeptId : 0
 
           // formData.EquipmentPropItem.forEach(item => {//////
           //   delete item.EquipmentPropDict
@@ -1370,13 +1429,16 @@ export default {
           // WorkCenterId: this.WorkCenterId,
           EquipmentPropItem: [],
         }
-        if (this.EqClassList.length == 1) {
-          this.formData.EqClassId = this.EqClassList[0].EqClassId
-        }
+        const defaultClassId = this.EqClassId
+          || (this.EqClassList.length == 1 ? this.EqClassList[0].EqClassId : '')
         if (this.DigitalEntityTypeList.length == 1) {
           this.formData.DigitalEntityTypeId = this.DigitalEntityTypeList[0].DigitalEntityTypeId
         }
         this.formData.Memo = "";
+        this.formData.DeptId = ''
+        if (defaultClassId) {
+          this.formData.EqClassId = defaultClassId
+        }
       });
 
     },
@@ -1780,8 +1842,25 @@ export default {
   width: 100%;
   display: block;
 }
->>> .el-cascader {
-  width: 100%;
+/* input-with-select 内 cascader：覆盖全局 .el-input__wrapper{z-index:-1}，否则边框被盖住 */
+>>> .input-with-select .el-cascader {
+  position: relative;
+  z-index: 0;
+  width: calc(100% + 40px);
+  margin: 0 -20px;
+  font-size: 14px;
+}
+>>> .input-with-select .el-input-group__prepend .el-cascader .el-input__wrapper {
+  z-index: 0 !important;
+  box-shadow: 0 0 0 1px var(--el-input-border-color, #dcdfe6) inset !important;
+  background-color: #fff;
+}
+>>> .input-with-select .el-input-group__prepend .el-cascader:not(.is-disabled):hover .el-input__wrapper {
+  box-shadow: 0 0 0 1px var(--el-color-primary) inset !important;
+}
+>>> .input-with-select .el-input-group__append {
+  position: relative;
+  z-index: 2;
 }
 >>> .el-tabs__content {
   max-height: 400px;

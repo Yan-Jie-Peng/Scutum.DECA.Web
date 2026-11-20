@@ -28,12 +28,12 @@
           </el-tree>
         </div>
         <div class="right-panel" v-if="!hasChildren">
-          <EqList v-if="EqClassId" :EqClassId="EqClassId" :EqClassList="DetailItems" :type="type" :ref="'Eq'+EqClassId" @handleEqVita0="handleEqVita"></EqList>
+          <EqList v-if="EqClassId" :EqClassId="EqClassId" :EqClassList="DetailItems" :type="type" :ref="'Eq'+EqClassId" @handleEqVita0="handleEqVita" @showClass="showClass"></EqList>
         </div>
       </div>
     </div>
     <!-- 编辑弹出框 -->
-    <el-dialog class="dialog-mini" :append-to-body="false" :title="$t('UI.设备分类')" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-mini" :append-to-body="true" :title="$t('UI.设备分类')" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="formData" :model="formData" label-width="100px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
@@ -387,7 +387,7 @@ export default {
     //   });
     // },
     showClass() {
-      this.editVisible = true;
+      this.addDetail()
     },
 
     InitClass() {

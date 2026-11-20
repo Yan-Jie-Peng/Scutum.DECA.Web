@@ -621,12 +621,17 @@ color: #333333 !important;
 .input-with-select .el-input-group__append .el-button {
   border-radius: 0 4px 4px 0;
 }
-.input-with-select .el-select{
+.input-with-select .el-select,
+.input-with-select .el-cascader{
   z-index: 0;
   width: calc(100% + 40px);
 }
 .input-with-select .el-input__wrapper{
   z-index: -1;
+}
+/* prepend 内的 select/cascader 边框不能被上面的 -1 压掉 */
+.input-with-select .el-input-group__prepend .el-input__wrapper{
+  z-index: 0;
 }
 .input-with-select .el-input__inner{
   display: none;

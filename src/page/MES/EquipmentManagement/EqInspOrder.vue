@@ -2,13 +2,20 @@
   <div v-dialogDrag>
     <div class="container">
       <SearchToolbar :title="$t('UI.点检单')" :showQuick="false" :popoverWidth="520" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
-        <template #filters>
-          <div style="margin-right:10px;display:flex;align-items:center;">
-            <el-checkbox-group v-model="CheckListList" style="display:inline-block;margin-left:10px;margin-right:10px" class="chart-check">
-              <el-checkbox label="100" class="checkItem-status checkItem-status-orange">{{ $t('UI.待检') }}</el-checkbox>
-              <el-checkbox label="300" class="checkItem-status checkItem-status-blue">{{ $t('UI.完成') }}</el-checkbox>
-            </el-checkbox-group>
+        <template #title>
+          <div class="view-switch" style="margin-left:12px;">
+            <div
+              v-for="item in statusFilterTabs"
+              :key="item.value"
+              :class="['view-switch__item', { 'is-active': isStatusFilterActive(item.value) }]"
+              @click="toggleStatusFilter(item.value)"
+            >
+              {{ item.label }}
+              <span v-if="getStatusTabCount(item.value) > 0" class="insp-status-tab-badge">{{ getStatusTabCount(item.value) }}</span>
+            </div>
           </div>
+        </template>
+        <template #filters>
           <div class="t-search-out1" style="width:180px">
             <el-cascader
               v-model="searchData.EqClassId"
@@ -31,11 +38,25 @@
           </div>
         </template>
         <template #actions>
+          <el-button class="add-action-btn" @click="handleExport" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-button>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
       </SearchToolbar>
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
-        <el-table :height="$store.state.maxTableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+      <el-tabs
+        v-if="DeptList.length > 0"
+        v-model="activeDeptTab"
+        class="area-tabs"
+        @tab-change="onDeptTabChange"
+      >
+        <el-tab-pane
+          v-for="item in DeptList"
+          :key="item.DeptId"
+          :label="item.DeptName"
+          :name="String(item.DeptId)"
+        />
+      </el-tabs>
+      <div class="table-main" :style="{ height: tableHeight + 'px' }">
+        <el-table :height="tableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"
@@ -48,8 +69,10 @@
           >
             <template #default="{ row }">
               <template v-if="col.cellType === 'eqInspOrderStatus'">
-                <div v-show="isPendingStatus(row.EqInspOrderStatus)" class="tag-status tag-status-orange">{{ $t('UI.待检') }}</div>
-                <div v-show="isDoneStatus(row.EqInspOrderStatus)" class="tag-status tag-status-blue">{{ $t('UI.完成') }}</div>
+                <div v-show="statusEq(row.EqInspOrderStatus, '100')" class="tag-status tag-status-orange">{{ $t('UI.等待') }}</div>
+                <div v-show="statusEq(row.EqInspOrderStatus, '200')" class="tag-status tag-status-purple">{{ $t('UI.作业中') }}</div>
+                <div v-show="statusEq(row.EqInspOrderStatus, '300')" class="tag-status tag-status-blue">{{ $t('UI.待审核') }}</div>
+                <div v-show="statusEq(row.EqInspOrderStatus, '400')" class="tag-status tag-status-green">{{ $t('UI.已审核') }}</div>
               </template>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
@@ -58,12 +81,13 @@
             <template #default="{row,$index}">
               <el-tooltip placement="left" effect="light">
                 <template #content>
-                  <el-button text class="main-operation-button" @click="show($index, row)"  >{{ $t('UI.查看') }}</el-button>
+                  <el-button text class="main-operation-button" @click="show($index, row)">{{ $t('UI.查看') }}</el-button>
                   <el-button text class="main-operation-button" v-show="EditVisiable(row)" @click="handleEdit($index, row)" :disabled="DisabledBtn(suffix+'Edit')">{{ $t('UI.编辑') }}</el-button>
-                  <!-- <el-button text class="main-operation-button" v-show="StartVisiable(row)" @click="start($index, row)" :disabled="DisabledBtn(suffix+'Start')">{{ $t('UI.启动') }}</el-button> -->
                   <el-button text class="main-operation-button" v-show="DeleteVisiable(row)" @click="deleteRow($index, row)" :disabled="DisabledBtn(suffix+'Delete')">{{ $t('UI.删除') }}</el-button>
-                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submitFromList($index, row)" :disabled="DisabledBtn(suffix+'Complete')">{{ $t('UI.提交') }}</el-button>
-                  <!-- <el-button text class="main-operation-button" v-show="CloseVisiable(row)" @click="close($index, row)" :disabled="DisabledBtn(suffix+'Close')">{{ $t('UI.关闭') }}</el-button> -->
+                  <el-button text class="main-operation-button" v-show="SubmitVisiable(row)" @click="submitFromList($index, row)" :disabled="DisabledBtn(suffix+'Submit')">{{ $t('UI.提交') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnSubmitVisiable(row)" @click="unSubmit($index, row)" :disabled="DisabledBtn(suffix+'UnSubmit')">{{ $t('UI.撤销') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="AuditVisiable(row)" @click="audit($index, row)" :disabled="DisabledBtn(suffix+'Audit')">{{ $t('UI.审核') }}</el-button>
+                  <el-button text class="main-operation-button" v-show="UnAuditVisiable(row)" @click="unAudit($index, row)" :disabled="DisabledBtn(suffix+'UnAudit')">{{ $t('UI.撤审') }}</el-button>
                 </template>
                 <div class="table-set-btn">
                   <el-button icon="el-icon-setting" text style="font-size:16px;"></el-button>
@@ -183,18 +207,16 @@
                   :disabled="!canEditResult"
                   @input="syncResultFromValue(scope.row)"
                 />
-                <el-select
+                <el-radio-group
                   v-else-if="isBooleanType(scope.row.ValueType)"
                   v-model="scope.row.EqInspValue"
-                  clearable
-                  :placeholder="$t('UI.请选择')"
+                  size="small"
                   :disabled="!canEditResult"
-                  style="width:100%"
                   @change="syncResultFromValue(scope.row)"
                 >
-                  <el-option value="OK" label="OK" />
-                  <el-option value="NG" label="NG" />
-                </el-select>
+                  <el-radio label="OK"><span style="color:green">OK</span></el-radio>
+                  <el-radio label="NG"><span style="color:red">NG</span></el-radio>
+                </el-radio-group>
                 <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" @input="syncResultFromValue(scope.row)" />
               </template>
             </el-table-column>
@@ -216,7 +238,7 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.暂存') }}</el-button>
-          <el-button type="primary" @click="submitEdit" :loading="edit_loading" v-if="canEdit && formData.EqInspOrderId && isPendingStatus(formData.EqInspOrderStatus)">{{ $t('UI.提交') }}</el-button>
+          <el-button type="primary" @click="submitEdit" :loading="edit_loading" v-if="canEdit && formData.EqInspOrderId && canSubmitStatus(formData.EqInspOrderStatus)" :disabled="DisabledBtn(suffix+'Submit')">{{ $t('UI.提交') }}</el-button>
           <el-button @click="editVisible = false" class="dialog-footer-cancel">{{ $t('UI.取消') }}</el-button>
         </span>
       </template>
@@ -228,6 +250,7 @@
       :has-db-config="hasDbConfig"
       @saved="onColumnSettingSaved"
     />
+    <EqInspMonthlyPrintDialog ref="eqInspMonthlyPrint" />
   </div>
 </template>
 
@@ -236,6 +259,7 @@ import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqById } from '@/api/equipment/eq'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import UploadCardList from '@/components/common/UploadCardList.vue'
+import EqInspMonthlyPrintDialog from '@/components/common/EqInspMonthlyPrintDialog.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqInspOrder'
 import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import {
@@ -252,10 +276,11 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 const VALUE_BOOLEAN = 1000
 const VALUE_NUMERIC = 2000
 const VALUE_STRING = 3000
+const STATUS_FILTER_ALL = 'all'
 
 export default {
   name: 'EqInspOrder',
-  components: { UiColumnSettingDialog, UploadCardList },
+  components: { UiColumnSettingDialog, UploadCardList, EqInspMonthlyPrintDialog },
   data() {
     return {
       UI_TABLE_CODE,
@@ -292,24 +317,40 @@ export default {
       editVisible: false,
       TotalCount: 0,
       formData: {},
-      CheckListList: ['100', '300'],
+      statusFilter: STATUS_FILTER_ALL,
+      statusCountMap: {},
       loadingEdit: false,
+      DeptList: [],
+      activeDeptTab: '',
     }
   },
   computed: {
+    statusFilterTabs() {
+      return [
+        { value: STATUS_FILTER_ALL, label: this.$t('UI.全部') },
+        { value: '100', label: this.$t('UI.等待') },
+        { value: '200', label: this.$t('UI.作业中') },
+        { value: '300', label: this.$t('UI.待审核') },
+        { value: '400', label: this.$t('UI.已审核') },
+      ]
+    },
     orderStatus() {
       return String(this.formData.EqInspOrderStatus || '100')
     },
-    /** 待检态可改头信息 */
-    canEditHeader() {
-      return this.canEdit && this.isPendingStatus(this.orderStatus)
+    tableHeight() {
+      const base = this.$store.state.maxTableHeight || 0
+      return this.DeptList.length > 0 ? base - 54 : base
     },
-    /** 已有单据且待检可填结果 */
+    /** 等待/作业中可改头信息 */
+    canEditHeader() {
+      return this.canEdit && this.isWorkableStatus(this.orderStatus)
+    },
+    /** 已有单据且等待/作业中可填结果 */
     canEditResult() {
-      return this.canEdit && !!this.formData.EqInspOrderId && this.isPendingStatus(this.orderStatus)
+      return this.canEdit && !!this.formData.EqInspOrderId && this.isWorkableStatus(this.orderStatus)
     },
     canEditImage() {
-      return this.canEdit && this.isPendingStatus(this.orderStatus)
+      return this.canEdit && this.isWorkableStatus(this.orderStatus)
     },
     /** 新建时结果列不展示，只展示规程参数 */
     showResultColumns() {
@@ -334,7 +375,7 @@ export default {
     await this.loadColumns()
     this.searchData.DataRange = this.getDefaultDateRange()
     this.initEqClassList()
-    this.getData()
+    this.loadDeptList()
   },
   methods: {
     alignToEl,
@@ -342,6 +383,113 @@ export default {
     widthToMinPx,
     formatCell(val, col) {
       return formatCellValue(val, col, this.$moment)
+    },
+    statusEq(status, code) {
+      return String(status) === String(code)
+    },
+    isWorkableStatus(status) {
+      const s = String(status)
+      return s === '100' || s === '200'
+    },
+    canSubmitStatus(status) {
+      return this.isWorkableStatus(status)
+    },
+    isStatusFilterActive(status) {
+      return String(this.statusFilter) === String(status)
+    },
+    getStatusTabCount(status) {
+      return Number(this.statusCountMap[String(status)]) || 0
+    },
+    toggleStatusFilter(status) {
+      const key = String(status)
+      if (String(this.statusFilter) === key) return
+      this.statusFilter = key
+      this.refreshSearch()
+    },
+    buildBaseFilters() {
+      const filters = []
+      const deptId = this.currentDeptId()
+      if (deptId) {
+        filters.push({ FieldName: 'EqDeptId', FieldValues: [deptId], Operator: 'Equals' })
+      }
+      if (this.searchData.EqClassId) {
+        filters.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
+      }
+      if (this.searchData.EqId) {
+        filters.push({ FieldName: 'EqId', FieldValues: [this.searchData.EqId], Operator: 'Equals' })
+      }
+      if (this.searchData.OrderNO) {
+        filters.push({ FieldName: 'OrderNO', FieldValues: [this.searchData.OrderNO], Operator: 'Contains' })
+      }
+      if (this.searchData.DataRange && this.searchData.DataRange.length > 0) {
+        filters.push({
+          FieldName: 'PlanDate',
+          FieldValues: [this.$moment(this.searchData.DataRange[0]).format('YYYY-MM-DD')],
+          Operator: 'IsGreaterThanOrEqaulTo',
+        })
+        filters.push({
+          FieldName: 'PlanDate',
+          FieldValues: [this.$moment(this.searchData.DataRange[1]).add(1, 'day').format('YYYY-MM-DD')],
+          Operator: 'IsLessThan',
+        })
+      }
+      return filters
+    },
+    loadStatusCounts() {
+      const sortFilter = {
+        filterConditions: this.buildBaseFilters(),
+      }
+      this.$http.post('/api/MaintMgmt/GetEqInspOrderList', JSON.stringify(sortFilter)).then(res => {
+        const map = { '100': 0, '200': 0, '300': 0, '400': 0 }
+        if (res.status == 200) {
+          const list = (res.data && res.data.Collection) || []
+          list.forEach(row => {
+            const key = String(row.EqInspOrderStatus)
+            if (Object.prototype.hasOwnProperty.call(map, key)) map[key] += 1
+          })
+        }
+        map[STATUS_FILTER_ALL] = map['100'] + map['200'] + map['300'] + map['400']
+        this.statusCountMap = map
+      }).catch(() => {
+        this.statusCountMap = { [STATUS_FILTER_ALL]: 0, '100': 0, '200': 0, '300': 0, '400': 0 }
+      })
+    },
+    currentDeptId() {
+      if (!this.activeDeptTab) return 0
+      const id = parseInt(this.activeDeptTab, 10)
+      return Number.isNaN(id) ? 0 : id
+    },
+    loadDeptList() {
+      this.$http.post('/api/MasterData/GetDepartmentList', JSON.stringify({})).then(res => {
+        if (res.status == 200) {
+          this.DeptList = (res.data && res.data.Collection) || []
+          if (this.DeptList.length > 0) {
+            this.activeDeptTab = String(this.DeptList[0].DeptId)
+          } else {
+            this.activeDeptTab = ''
+          }
+          this.getData()
+        } else {
+          this.$message.error(this.resMessage(res))
+          this.getData()
+        }
+      }).catch(() => { this.getData() })
+    },
+    onDeptTabChange() {
+      this.searchData.PageIndex = 1
+      this.getData()
+    },
+    applyStartedFields(payload) {
+      const data = { ...payload }
+      data.StartedBy = this.$store.state.UserId
+      if (!data.StartedAt) {
+        data.StartedAt = this.$moment().format('YYYY-MM-DD HH:mm:ss')
+      }
+      delete data.OperatorId
+      delete data.OperatorName
+      delete data.CompletedAt
+      delete data.ClosedAt
+      return data
     },
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
@@ -565,29 +713,24 @@ export default {
         }
       })
     },
-    isPendingStatus(status) {
-      const s = String(status)
-      // 100 待检；兼容历史执行态 200
-      return s === '100' || s === '200'
-    },
-    isDoneStatus(status) {
-      return String(status) === '300'
-    },
     EditVisiable(row) {
-      return this.isPendingStatus(row.EqInspOrderStatus)
+      return this.isWorkableStatus(row.EqInspOrderStatus)
     },
-    // StartVisiable(row) {
-    //   return row.EqInspOrderStatus == '100' || row.EqInspOrderStatus == 100
-    // },
     DeleteVisiable(row) {
-      return this.isPendingStatus(row.EqInspOrderStatus)
+      return this.isWorkableStatus(row.EqInspOrderStatus)
     },
     SubmitVisiable(row) {
-      return this.isPendingStatus(row.EqInspOrderStatus)
+      return this.canSubmitStatus(row.EqInspOrderStatus)
     },
-    // CloseVisiable(row) {
-    //   return row.EqInspOrderStatus == '300' || row.EqInspOrderStatus == 300
-    // },
+    UnSubmitVisiable(row) {
+      return this.statusEq(row.EqInspOrderStatus, '300')
+    },
+    AuditVisiable(row) {
+      return this.statusEq(row.EqInspOrderStatus, '300')
+    },
+    UnAuditVisiable(row) {
+      return this.statusEq(row.EqInspOrderStatus, '400')
+    },
     changeDate() {
       this.searchData.PageIndex = 1
       this.getData()
@@ -604,16 +747,8 @@ export default {
       this.searchData.EqId = ''
       this.searchData.OrderNO = ''
       this.searchData.DataRange = this.getDefaultDateRange()
-      this.CheckListList = ['100', '300']
+      this.statusFilter = STATUS_FILTER_ALL
       this.refreshSearch()
-    },
-    /** 筛选：待检含历史执行态 200 */
-    statusFilterValues() {
-      const list = this.CheckListList || []
-      const values = []
-      if (list.includes('100')) values.push('100', '200')
-      if (list.includes('300')) values.push('300')
-      return [...new Set(values)]
     },
     getData() {
       const sortFilter = {
@@ -623,34 +758,13 @@ export default {
           PageSize: this.searchData.PageSize,
         },
       }
-      const filters = []
-      if (this.searchData.EqClassId) {
-        filters.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
-      }
-      if (this.searchData.EqId) {
-        filters.push({ FieldName: 'EqId', FieldValues: [this.searchData.EqId], Operator: 'Equals' })
-      }
-      if (this.searchData.OrderNO) {
-        filters.push({ FieldName: 'OrderNO', FieldValues: [this.searchData.OrderNO], Operator: 'Contains' })
-      }
-      if (this.searchData.DataRange && this.searchData.DataRange.length > 0) {
-        filters.push({
-          FieldName: 'PlanDate',
-          FieldValues: [this.$moment(this.searchData.DataRange[0]).format('YYYY-MM-DD')],
-          Operator: 'IsGreaterThanOrEqaulTo',
-        })
-        filters.push({
-          FieldName: 'PlanDate',
-          FieldValues: [this.$moment(this.searchData.DataRange[1]).add(1, 'day').format('YYYY-MM-DD')],
-          Operator: 'IsLessThan',
-        })
-      }
-      const statusValues = this.statusFilterValues()
-      if (statusValues.length > 0) {
-        filters.push({ FieldName: 'EqInspOrderStatus', FieldValues: statusValues, Operator: 'Or' })
+      const filters = this.buildBaseFilters()
+      if (this.statusFilter && this.statusFilter !== STATUS_FILTER_ALL) {
+        filters.push({ FieldName: 'EqInspOrderStatus', FieldValues: [this.statusFilter], Operator: 'Equals' })
       }
       sortFilter.filterConditions = filters
       this.loading = true
+      this.loadStatusCounts()
       this.$http.post('/api/MaintMgmt/GetEqInspOrderList', JSON.stringify(sortFilter)).then(res => {
         this.loading = false
         if (res.status == 200) {
@@ -675,6 +789,16 @@ export default {
           ServerFileName: f.ServerFileName || '',
           Memo: f.Memo || '',
         }))
+    },
+    handleExport() {
+      const opts = {
+        EqClassId: this.searchData.EqClassId || null,
+        EqId: this.searchData.EqId || '',
+        yearMonth: this.$moment().format('YYYY-MM'),
+      }
+      if (this.$refs.eqInspMonthlyPrint) {
+        this.$refs.eqInspMonthlyPrint.open(opts)
+      }
     },
     handleAdd() {
       this.canEdit = true
@@ -820,7 +944,6 @@ export default {
         Memo: this.formData.Memo || '',
         CreatedBy: this.formData.CreatedBy,
         CreatedAt: this.formData.CreatedAt,
-        OperatorId: this.formData.OperatorId || 0,
         Attachment: this.prepareAttachments(0),
       }
       this.edit_loading = true
@@ -838,10 +961,10 @@ export default {
       }).catch(() => { this.edit_loading = false; return false })
     },
     doUpdateOrder() {
-      const payload = {
+      const payload = this.applyStartedFields({
         ...this.formData,
         Attachment: this.prepareAttachments(this.formData.EqInspOrderId),
-      }
+      })
       this.edit_loading = true
       return this.$http.post('/api/MaintMgmt/UpdateEqInspOrder', JSON.stringify(payload)).then(res => {
         this.edit_loading = false
@@ -850,13 +973,18 @@ export default {
         return false
       }).catch(() => { this.edit_loading = false; return false })
     },
-    doCompleteOrder(id) {
-      const userId = this.$store.state.UserId
-      return this.$http.post('/api/MaintMgmt/CompleteEqInspOrder?id=' + id + '&userId=' + userId).then(res => {
+    doSubmitOrder(entity) {
+      const payload = this.applyStartedFields({
+        ...entity,
+        Attachment: this.prepareAttachments(entity.EqInspOrderId),
+      })
+      this.edit_loading = true
+      return this.$http.post('/api/MaintMgmt/SubmitEqInspOrder', JSON.stringify(payload)).then(res => {
+        this.edit_loading = false
         if (res.status == 200) return true
         this.$message.error(this.resMessage(res))
         return false
-      }).catch(() => false)
+      }).catch(() => { this.edit_loading = false; return false })
     },
     saveEdit() {
       this.$refs.formData.validate(valid => {
@@ -884,16 +1012,18 @@ export default {
           this.$message.warning(this.$t('UI.请先暂存'))
           return
         }
+        if (!this.canSubmitStatus(this.formData.EqInspOrderStatus)) {
+          this.$message.warning(this.$t('UI.当前状态不可提交'))
+          return
+        }
         if (!this.normalizeDetailForSave(true)) return
         this.$confirm(this.$t('UI.确定提交吗？'), this.$t('UI.提示'), {
           confirmButtonText: this.$t('UI.确定'),
           cancelButtonText: this.$t('UI.取消'),
           type: 'warning',
         }).then(async () => {
-          const okUpdate = await this.doUpdateOrder()
-          if (!okUpdate) return
-          const okComplete = await this.doCompleteOrder(this.formData.EqInspOrderId)
-          if (!okComplete) return
+          const ok = await this.doSubmitOrder(this.formData)
+          if (!ok) return
           this.$message.success(this.$t('UI.操作成功'))
           this.editVisible = false
           this.getData()
@@ -924,15 +1054,61 @@ export default {
             }
           }
           if (!this.validateOrderDetailsRequired(details)) return
-          const ok = await this.doCompleteOrder(row.EqInspOrderId)
+          const ok = await this.doSubmitOrder({ ...data, EqInspDetail: details })
           if (!ok) return
           this.$message.success(this.$t('UI.操作成功'))
           this.getData()
         })
       }).catch(() => { })
     },
-    // start(index, row) { ... 已废弃 }
-    // close(index, row) { ... 已废弃 }
+    unSubmit(index, row) {
+      this.$confirm(this.$t('UI.确定撤销吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.$http.post('/api/MaintMgmt/UnSubmitEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + this.$store.state.UserId).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.操作成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
+    audit(index, row) {
+      this.$confirm(this.$t('UI.确定审核吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.$http.post('/api/MaintMgmt/ReviewEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + this.$store.state.UserId).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.操作成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
+    unAudit(index, row) {
+      this.$confirm(this.$t('UI.确定撤审吗？'), this.$t('UI.提示'), {
+        confirmButtonText: this.$t('UI.确定'),
+        cancelButtonText: this.$t('UI.取消'),
+        type: 'warning',
+      }).then(() => {
+        this.$http.post('/api/MaintMgmt/UnReviewEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + this.$store.state.UserId).then(res => {
+          if (res.status == 200) {
+            this.$message.success(this.$t('UI.操作成功'))
+            this.getData()
+          } else {
+            this.$message.error(this.resMessage(res))
+          }
+        })
+      }).catch(() => { })
+    },
     deleteRow(index, row) {
       this.$confirmMsg(() => {
         this.$http.get('/api/MaintMgmt/DeleteEqInspOrderById', { id: row.EqInspOrderId }).then(res => {
@@ -959,9 +1135,34 @@ export default {
 </script>
 
 <style scoped>
+.view-switch__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.insp-status-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #f56c6c;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+}
+.area-tabs :deep(.el-tabs__header) {
+  margin-bottom: 10px;
+}
+.area-tabs :deep(.el-tabs__nav-wrap::after) {
+  height: 1px;
+}
 .el-radio-group {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 16px;
 }
 .el-radio {
   display: flex;

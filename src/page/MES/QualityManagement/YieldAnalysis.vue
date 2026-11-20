@@ -501,30 +501,24 @@ export default {
       if (!resData) return []
       return resData.Collection || resData.Items || resData.List || []
     },
-    buildQueryString(params) {
-      return Object.keys(params)
-        .filter((k) => params[k] !== undefined && params[k] !== null && params[k] !== '')
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
-        .join('&')
-    },
-    fetchInspList(apiPath, params) {
-      const qs = this.buildQueryString(params)
-      return this.$http.post(`${apiPath}?${qs}`, '{}').then((res) => {
+    /** 首件/巡检/FQC 各一次 GetInspOrderPage */
+    fetchSectionOrders(inspType) {
+      const range = this.searchData.DataRangeList || []
+      const query = {
+        InspType: inspType,
+        OrderStatus: String(ORDER_STATUS_REVIEW),
+        StartDate: range[0],
+        EndDate: range[1],
+        PageIndex: 1,
+        PageSize: 9999,
+      }
+      if (this.searchData.AreaId) query.AreaId = Number(this.searchData.AreaId)
+      return this.$http.post('/api/QualityMgmt/GetInspOrderPage', JSON.stringify(query)).then((res) => {
         if (res.status !== 200) {
           throw new Error(this.resMessage(res) || this.$t('UI.加载失败'))
         }
         return this.parseList(res.data)
       })
-    },
-    fetchSectionOrders(apiPath) {
-      const range = this.searchData.DataRangeList || []
-      const params = {
-        startDate: range[0],
-        endDate: range[1],
-        orderStatus: ORDER_STATUS_REVIEW,
-      }
-      if (this.searchData.AreaId) params.areaId = this.searchData.AreaId
-      return this.fetchInspList(apiPath, params)
     },
     isFqcExcludedOrder(item) {
       if (this.searchData.AreaId) return false
@@ -538,10 +532,13 @@ export default {
         (areaCode && FQC_EXCLUDE_AREA_CODES.indexOf(areaCode) >= 0)
       )
     },
-    /** 首检/巡检：检验明细里不合格条数（InspResult === -1） */
+    /** 首检/巡检：有明细按不合格明细条数；GetInspOrderPage 无明细时整单非合格计 1 */
     getIpqcNgDetailCount(order) {
       const details = (order && (order.InspOrderDetail || order.inspOrderDetail)) || []
-      return details.filter((d) => Number(d.InspResult) === -1).length
+      if (details.length) {
+        return details.filter((d) => Number(d.InspResult) === -1).length
+      }
+      return Number(order && order.InspResult) === 1 ? 0 : 1
     },
     /** FQC：Qty − QualifiedQty */
     getFqcDefectQty(order) {
@@ -649,11 +646,11 @@ export default {
       this.chartDateKeys = dateKeys
 
       const [firstList, patrolList, fqcList] = await Promise.all([
-        this.fetchSectionOrders('/api/QualityMgmt/GetFirstArticleInspOrderList'),
-        this.fetchSectionOrders('/api/QualityMgmt/GetPatrolInspOrderList'),
+        this.fetchSectionOrders(1000),
+        this.fetchSectionOrders(1100),
         this.isFqcUnavailableArea
           ? Promise.resolve([])
-          : this.fetchSectionOrders('/api/QualityMgmt/GetFinalInspOrderList'),
+          : this.fetchSectionOrders(1300),
       ])
 
       this.orderLists = {
@@ -803,6 +800,34 @@ export default {
         },
       ]
     },
+    /** 合格率 Y 轴：上限不超过 100；全 100 / 贴近 100 时避免 scale 把轴拉到 160 */
+    buildRateYAxisRange(values) {
+      const nums = (values || [])
+        .filter((v) => v != null && v !== '')
+        .map((v) => Number(v))
+        .filter((n) => !Number.isNaN(n))
+      if (!nums.length) return { min: 0, max: 100 }
+      const dMin = Math.min(...nums)
+      const dMax = Math.max(...nums)
+      const span = dMax - dMin
+      let yMin
+      let yMax
+      if (span < 1e-6) {
+        // 全点相等（常见于全 100）：给下方留空间，上限封顶 100
+        yMin = Math.max(0, dMin - 10)
+        yMax = Math.min(100, Math.max(dMax, yMin + 10))
+      } else {
+        const pad = Math.max(span * 0.2, 1)
+        yMin = Math.max(0, dMin - pad)
+        // 数据未贴近天花板时不必强拉到 100；贴近或达到 100 时封顶
+        yMax = dMax >= 98 ? 100 : Math.min(100, dMax + pad)
+      }
+      if (yMax <= yMin) yMax = Math.min(100, yMin + 10)
+      return {
+        min: Number(yMin.toFixed(2)),
+        max: Number(yMax.toFixed(2)),
+      }
+    },
     renderRateChart(domId, categories, values, sectionKey) {
       const chart = this.ensureChart(domId)
       if (!chart) return
@@ -828,6 +853,7 @@ export default {
       const dense = visibleCount > RATE_LABEL_DENSE
       const lineColor = '#f5a623'
       const gap = this.buildGapSeries(values)
+      const yRange = this.buildRateYAxisRange(values)
       chart.setOption(
         {
           animation: false,
@@ -860,9 +886,8 @@ export default {
           },
           yAxis: {
             type: 'value',
-            min: 0,
-            max: 100,
-            splitNumber: 5,
+            min: yRange.min,
+            max: yRange.max,
             axisLine: { show: false },
             axisTick: { show: false },
             axisLabel: { color: '#606266', formatter: '{value}' },

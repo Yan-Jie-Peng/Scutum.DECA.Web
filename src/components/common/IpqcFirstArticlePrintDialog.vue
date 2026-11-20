@@ -1165,9 +1165,9 @@ export default {
         seen[name] = true
         names.push(name)
       }
-      ;[...(tpl.dimColumnsUpper || []), ...(tpl.dimColumnsLower || [])].forEach(add)
+        ;[...(tpl.dimColumnsUpper || []), ...(tpl.dimColumnsLower || [])].forEach(add)
       this.collectStampExtraDimColumns(details, tpl).forEach(add)
-      ;(tpl.sideColumnNames || []).forEach(add)
+        ; (tpl.sideColumnNames || []).forEach(add)
       if (tpl.sideColumnLabel) add(tpl.sideColumnLabel)
       return names
     },
@@ -1176,40 +1176,40 @@ export default {
       const opts = options || {}
       const includeExtraNumeric = !!opts.includeExtraNumeric
       const dimSet = {}
-      ;(opts.dimColumns || []).forEach((n) => {
-        if (n != null && n !== '') dimSet[String(n)] = true
-      })
+        ; (opts.dimColumns || []).forEach((n) => {
+          if (n != null && n !== '') dimSet[String(n)] = true
+        })
       const itemMap = {}
-      ;(details || []).forEach((d) => {
-        const isBool = this.isBooleanType(d.ValueType)
-        const isNum = this.isNumericType(d.ValueType)
-        if (!isBool && !(includeExtraNumeric && isNum)) return
-        const name = d.InspItemName != null ? String(d.InspItemName) : ''
-        // 与下表尺寸列同名（含布尔型 D 等）→ 只写尺寸区，上表不出现
-        if (name && dimSet[name]) return
-        const typeId = d.InspItemType
-        const itemKey = d.SipInspItemId || `${typeId}||${name}`
-        const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
-        if (!itemMap[itemKey]) {
-          itemMap[itemKey] = {
-            typeId,
-            stationName: this.typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
-            itemName: name,
-            inspItemSn: sn,
-            valueType: isNum ? 'numeric' : 'bool',
-            results: [],
-            memo: d.Memo || '',
+        ; (details || []).forEach((d) => {
+          const isBool = this.isBooleanType(d.ValueType)
+          const isNum = this.isNumericType(d.ValueType)
+          if (!isBool && !(includeExtraNumeric && isNum)) return
+          const name = d.InspItemName != null ? String(d.InspItemName) : ''
+          // 与下表尺寸列同名（含布尔型 D 等）→ 只写尺寸区，上表不出现
+          if (name && dimSet[name]) return
+          const typeId = d.InspItemType
+          const itemKey = d.SipInspItemId || `${typeId}||${name}`
+          const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
+          if (!itemMap[itemKey]) {
+            itemMap[itemKey] = {
+              typeId,
+              stationName: this.typeNameMap[typeId] || (typeId != null ? String(typeId) : ''),
+              itemName: name,
+              inspItemSn: sn,
+              valueType: isNum ? 'numeric' : 'bool',
+              results: [],
+              memo: d.Memo || '',
+            }
+          } else {
+            if (sn < (itemMap[itemKey].inspItemSn || 0)) {
+              itemMap[itemKey].inspItemSn = sn
+            }
+            if (!itemMap[itemKey].memo && d.Memo) {
+              itemMap[itemKey].memo = d.Memo
+            }
           }
-        } else {
-          if (sn < (itemMap[itemKey].inspItemSn || 0)) {
-            itemMap[itemKey].inspItemSn = sn
-          }
-          if (!itemMap[itemKey].memo && d.Memo) {
-            itemMap[itemKey].memo = d.Memo
-          }
-        }
-        itemMap[itemKey].results.push(d)
-      })
+          itemMap[itemKey].results.push(d)
+        })
       // 全量按 InspItemSn 升序；工站顺序由首次出现决定（不按工站名 localeCompare）
       return Object.values(itemMap).sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
     },
@@ -1241,23 +1241,23 @@ export default {
      */
     collectExtraDimMemoLines(details, dimColumns) {
       const dimSet = {}
-      ;(dimColumns || []).forEach((n) => {
-        if (n != null && n !== '') dimSet[String(n)] = true
-      })
+        ; (dimColumns || []).forEach((n) => {
+          if (n != null && n !== '') dimSet[String(n)] = true
+        })
       const itemMap = {}
-      ;(details || []).forEach((d) => {
-        if (!this.isNumericType(d.ValueType)) return
-        const name = d.InspItemName != null ? String(d.InspItemName) : ''
-        if (!name || dimSet[name]) return
-        const key = d.SipInspItemId || `${d.InspItemType}||${name}`
-        const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
-        if (!itemMap[key]) {
-          itemMap[key] = { itemName: name, inspItemSn: sn, results: [] }
-        } else if (sn < (itemMap[key].inspItemSn || 0)) {
-          itemMap[key].inspItemSn = sn
-        }
-        itemMap[key].results.push(d)
-      })
+        ; (details || []).forEach((d) => {
+          if (!this.isNumericType(d.ValueType)) return
+          const name = d.InspItemName != null ? String(d.InspItemName) : ''
+          if (!name || dimSet[name]) return
+          const key = d.SipInspItemId || `${d.InspItemType}||${name}`
+          const sn = d.InspItemSn != null ? Number(d.InspItemSn) : 0
+          if (!itemMap[key]) {
+            itemMap[key] = { itemName: name, inspItemSn: sn, results: [] }
+          } else if (sn < (itemMap[key].inspItemSn || 0)) {
+            itemMap[key].inspItemSn = sn
+          }
+          itemMap[key].results.push(d)
+        })
       return Object.values(itemMap)
         .sort((a, b) => (Number(a.inspItemSn) || 0) - (Number(b.inspItemSn) || 0))
         .map((it) => {
@@ -1277,7 +1277,7 @@ export default {
       const groups = (boolGroups || []).slice()
       const flat = []
       groups.forEach((g) => {
-        ;(g.items || []).forEach((it) => {
+        ; (g.items || []).forEach((it) => {
           flat.push(it)
         })
       })
@@ -1363,14 +1363,14 @@ export default {
     applyForceOkDimColumns(block, columns) {
       if (!block || !columns || !columns.length) return block
       const colSet = {}
-      ;(block.columns || []).forEach((c) => { colSet[c] = true })
+        ; (block.columns || []).forEach((c) => { colSet[c] = true })
       columns.forEach((col) => {
         if (!colSet[col]) return
         if (block.results) block.results[col] = 'OK'
-        ;(block.sampleRows || []).forEach((row) => {
-          if (!row.cells) row.cells = {}
-          row.cells[col] = 'OK'
-        })
+          ; (block.sampleRows || []).forEach((row) => {
+            if (!row.cells) row.cells = {}
+            row.cells[col] = 'OK'
+          })
       })
       return block
     },
@@ -1612,11 +1612,11 @@ export default {
       const mergedKey = pair.mergedKey || '__rail_pull_force__'
       let maxItem = null
       let minItem = null
-      ;(checkItems || []).forEach((it) => {
-        const n = it.itemName != null ? String(it.itemName).trim() : ''
-        if (n === maxName) maxItem = it
-        else if (n === minName) minItem = it
-      })
+        ; (checkItems || []).forEach((it) => {
+          const n = it.itemName != null ? String(it.itemName).trim() : ''
+          if (n === maxName) maxItem = it
+          else if (n === minName) minItem = it
+        })
       if (!maxItem && !minItem) return null
       const host = maxItem || minItem
       const mergedResults = [].concat(
@@ -1689,21 +1689,21 @@ export default {
           memo: row.memo,
         })
       }
-      ;(checkItems || []).forEach((it) => {
-        const n = it.itemName != null ? String(it.itemName).trim() : ''
-        const merged = mergedByName[n]
-        if (merged) {
-          const key = `${merged.maxName}|${merged.minName}`
-          if (doneMerged[key]) return
-          doneMerged[key] = true
-          pushRow(merged.stationName, merged.row)
-          return
-        }
-        pushRow(
-          it.stationName,
-          this.buildRailTerminalCheckRow(it, inventoryProps, emptyText, { tpl })
-        )
-      })
+        ; (checkItems || []).forEach((it) => {
+          const n = it.itemName != null ? String(it.itemName).trim() : ''
+          const merged = mergedByName[n]
+          if (merged) {
+            const key = `${merged.maxName}|${merged.minName}`
+            if (doneMerged[key]) return
+            doneMerged[key] = true
+            pushRow(merged.stationName, merged.row)
+            return
+          }
+          pushRow(
+            it.stationName,
+            this.buildRailTerminalCheckRow(it, inventoryProps, emptyText, { tpl })
+          )
+        })
       return groupOrder.map((k) => groupMap[k])
     },
     /** 检验项目/结果多行时撑开行高（勿写死过小 height，避免字压在表格横线上） */
@@ -1769,6 +1769,13 @@ export default {
       }
       return machine
     },
+    /** 自动组手工线：名称含「螺丝扭力测试」时备注写死 */
+    resolveAutoManualScrewTorqueMemo(itemName, tpl) {
+      if (!tpl || tpl.id !== 'ipqc-fa-auto-manual-line') return null
+      const name = itemName != null ? String(itemName) : ''
+      if (name.indexOf('螺丝扭力测试') < 0) return null
+      return 'MX/MWX/ME/MC/OS19001系列无螺丝'
+    },
     mapSwitchRailModel(order, details, tpl) {
       const qty = Number(order.Qty) || 0
       // 不良按明细重算合格数（含非必检规则），不直接信库 QualifiedQty
@@ -1799,9 +1806,12 @@ export default {
           const resultText = this.colResultText(it.results)
           // 非必检未检：结果与检验数量均填 N/A；已检则数量为明细条数
           const inspQty = resultText === emptyText ? emptyText : (itemCount || '')
-          const memo = it.valueType === 'numeric'
-            ? this.formatNumericCheckMemo(it.results)
-            : (it.memo || '')
+          const fixedMemo = this.resolveAutoManualScrewTorqueMemo(it.itemName, tpl)
+          const memo = fixedMemo != null
+            ? fixedMemo
+            : (it.valueType === 'numeric'
+              ? this.formatNumericCheckMemo(it.results)
+              : (it.memo || ''))
           groupMap[gkey].items.push({
             sn: groupMap[gkey].items.length + 1,
             itemName: this.appendScrewTorqueProp(it.itemName, inventoryProps),
@@ -1815,6 +1825,13 @@ export default {
       if (tpl.extraDimInMemo) {
         const memoLines = this.collectExtraDimMemoLines(details, dimColumns)
         boolGroups = this.applyExtraDimMemosToGroups(boolGroups, memoLines)
+          // 额外尺寸写入备注后，螺丝扭力行仍强制固定文案
+          ; (boolGroups || []).forEach((g) => {
+            ; (g.items || []).forEach((item) => {
+              const fixed = this.resolveAutoManualScrewTorqueMemo(item.itemName, tpl)
+              if (fixed != null) item.memo = fixed
+            })
+          })
       }
       const block = this.applyForceOkDimColumns(
         this.buildDimBlock(details, dimColumns, Number(tpl.sampleRowCount) || 10),
@@ -1881,7 +1898,7 @@ export default {
         const list = (rows || []).slice()
         while (list.length < size) {
           const cells = {}
-          ;(cols || []).forEach((c) => { cells[c] = '' })
+            ; (cols || []).forEach((c) => { cells[c] = '' })
           list.push({ cells })
         }
         return list
@@ -1927,24 +1944,24 @@ export default {
      */
     collectStampExtraDimColumns(details, tpl) {
       const fixed = {}
-      ;[
-        ...(tpl.dimColumnsUpper || []),
-        ...(tpl.dimColumnsLower || []),
-        ...(tpl.sideColumnNames || []),
-        tpl.sideColumnLabel,
-      ].forEach((n) => {
-        if (n != null && String(n).trim() !== '') fixed[String(n).trim()] = true
-      })
+        ;[
+          ...(tpl.dimColumnsUpper || []),
+          ...(tpl.dimColumnsLower || []),
+          ...(tpl.sideColumnNames || []),
+          tpl.sideColumnLabel,
+        ].forEach((n) => {
+          if (n != null && String(n).trim() !== '') fixed[String(n).trim()] = true
+        })
       const seen = {}
       const names = []
-      ;(details || []).forEach((d) => {
-        if (!this.isNumericType(d.ValueType)) return
-        const name = d.InspItemName != null ? String(d.InspItemName).trim() : ''
-        if (!name || fixed[name] || seen[name]) return
-        if (!/^[A-Za-z]+$/.test(name)) return
-        seen[name] = true
-        names.push(name)
-      })
+        ; (details || []).forEach((d) => {
+          if (!this.isNumericType(d.ValueType)) return
+          const name = d.InspItemName != null ? String(d.InspItemName).trim() : ''
+          if (!name || fixed[name] || seen[name]) return
+          if (!/^[A-Za-z]+$/.test(name)) return
+          seen[name] = true
+          names.push(name)
+        })
       return this.sortLetterDimColumns(names)
     },
     isStampPadCol(col) {
@@ -1963,15 +1980,15 @@ export default {
     buildStampDimBlocks(details, tpl, sampleCount, dimOpts) {
       const fixed = []
       const seen = {}
-      ;[
-        ...(tpl.dimColumnsUpper || []),
-        ...(tpl.dimColumnsLower || []),
-      ].forEach((n) => {
-        const name = n != null ? String(n).trim() : ''
-        if (!name || this.isStampPadCol(name) || seen[name]) return
-        seen[name] = true
-        fixed.push(name)
-      })
+        ;[
+          ...(tpl.dimColumnsUpper || []),
+          ...(tpl.dimColumnsLower || []),
+        ].forEach((n) => {
+          const name = n != null ? String(n).trim() : ''
+          if (!name || this.isStampPadCol(name) || seen[name]) return
+          seen[name] = true
+          fixed.push(name)
+        })
       const extras = this.collectStampExtraDimColumns(details, tpl)
       extras.forEach((n) => {
         if (!n || seen[n]) return

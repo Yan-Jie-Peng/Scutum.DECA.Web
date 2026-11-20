@@ -1,6 +1,41 @@
 <template>
   <div v-dialogDrag>
     <div class="container">
+      <div class="pane-layout">
+        <div class="left-panel">
+          <SearchToolbar :title="$t('UI.设备分类列表')" :show-quick="false" :show-query="false" :show-refresh="false" />
+          <el-tree
+            class="custom-tree"
+            ref="eqClassTree"
+            :indent="0"
+            :data="classItems"
+            default-expand-all
+            :expand-on-click-node="false"
+            :highlight-current="true"
+            v-loading="treeLoading"
+            :style="{ width: '250px', height: $store.state.maxTableHeight + 48 + 'px', 'box-sizing': 'border-box', overflow: 'auto', 'margin-top': '10px' }"
+            node-key="EqClassId"
+            :current-node-key="currentNodeKey"
+            @node-click="clickClassNode"
+          >
+            <template #default="{ node, data }">
+              <span class="custom-tree-node">
+                <span class="label-con">
+                  <i
+                    :class="{
+                      'tree-node-icon scutumfont scutum-unfolded-s': !node.expanded && (data.children && data.children.length > 0),
+                      'tree-node-icon scutumfont scutum-shrink-s': node.expanded && (data.children && data.children.length > 0),
+                      'tree-node-icon': true
+                    }"
+                    @click.stop="clickTreeIcon(node)"
+                  />
+                  <span>{{ node.data.EqClassName }}</span>
+                </span>
+              </span>
+            </template>
+          </el-tree>
+        </div>
+        <div class="right-panel">
       <SearchToolbar :title="$t('UI.维保规格书')" :showQuick="false" :showColumnSetting="true" @apply="handleFilterApply" @reset="resetSearch" @refresh="refreshSearch" @column-setting="openColumnSetting">
         <template #filters>
           <div style="margin-right:10px;display:flex;align-items:center;">
@@ -16,17 +51,6 @@
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.EqMaintSpecName" :placeholder="$t('UI.名称')" clearable />
-          </div>
-          <div class="t-search-out1" style="width:180px">
-            <el-cascader
-              v-model="searchData.EqClassId"
-              :options="eqClassTree"
-              :props="eqClassTreeProps"
-              filterable
-              clearable
-              :placeholder="$t('UI.设备分类')"
-              style="width:100%"
-            />
           </div>
         </template>
         <template #actions>
@@ -100,6 +124,8 @@
 
       <div class="pagination">
         <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
+      </div>
+        </div>
       </div>
     </div>
 
@@ -273,6 +299,10 @@ export default {
       eqClassList: [],
       eqClassTree: [],
       eqClassTreeProps: EQ_CLASS_TREE_PROPS,
+      classItems: [],
+      currentNodeKey: 0,
+      treeLoading: false,
+      EQ_CLASS_TREE_ALL_ID: 0,
       EqSpecStatusList: [],
       SpecStatusClassMap: {
         100: 'tag-status-green',
@@ -508,18 +538,51 @@ export default {
         }
       })
     },
+    rebuildClassTreeItems() {
+      const tree = buildEqClassTree(this.eqClassList)
+      this.classItems = [{
+        EqClassId: this.EQ_CLASS_TREE_ALL_ID,
+        EqClassName: this.$t('UI.全部'),
+        children: tree,
+        hasChildren: tree.length > 0,
+      }]
+      this.eqClassTree = tree
+    },
+    syncClassTreeCurrentKey() {
+      this.$nextTick(() => {
+        const tree = this.$refs.eqClassTree
+        if (tree && this.currentNodeKey !== '' && this.currentNodeKey != null) {
+          tree.setCurrentKey(this.currentNodeKey)
+        }
+      })
+    },
+    clickTreeIcon(node) {
+      node.expanded = !node.expanded
+    },
+    clickClassNode(data) {
+      const isAll = data.EqClassId === this.EQ_CLASS_TREE_ALL_ID || data.EqClassId === '0'
+      this.currentNodeKey = data.EqClassId
+      this.searchData.EqClassId = isAll ? null : data.EqClassId
+      this.refreshSearch()
+    },
     initEqClassList() {
+      this.treeLoading = true
       getEqClassList({}).then(res => {
+        this.treeLoading = false
         if (res.status == 200) {
           const list = res.data.Collection || []
           this.eqClassList = list
-          this.eqClassTree = buildEqClassTree(list)
+          this.rebuildClassTreeItems()
           this.EquipmentGroupList = list.map(c => ({
             EqClassId: c.EqClassId,
             EqClassName: c.EqClassName,
           }))
+          if (this.currentNodeKey === '' || this.currentNodeKey == null) {
+            this.currentNodeKey = this.EQ_CLASS_TREE_ALL_ID
+          }
+          this.syncClassTreeCurrentKey()
         }
-      })
+      }).catch(() => { this.treeLoading = false })
     },
     isSpecStatus(row, status) {
       return row.EqMaintSpecStatus == status || row.EqMaintSpecStatus == String(status)
@@ -672,6 +735,8 @@ export default {
       this.searchData.EqMaintSpecCode = "";
       this.searchData.EqMaintSpecName = "";
       this.searchData.EqClassId = null;
+      this.currentNodeKey = this.EQ_CLASS_TREE_ALL_ID;
+      this.syncClassTreeCurrentKey();
       this.CheckListList = ['100', '300'];
       this.refreshSearch();
     },
@@ -783,9 +848,15 @@ export default {
         CycleValue: '',
         Memo: '',
       };
+      if (this.searchData.EqClassId) {
+        this.formData.EqClassId = this.searchData.EqClassId
+      }
 
       this.$nextTick(function () {
         this.$refs["form"].resetFields();
+        if (this.searchData.EqClassId) {
+          this.formData.EqClassId = this.searchData.EqClassId
+        }
       });
     },
 
