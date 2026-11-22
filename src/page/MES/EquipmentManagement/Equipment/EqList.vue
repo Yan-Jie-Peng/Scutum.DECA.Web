@@ -46,12 +46,9 @@
             </div>
           </div>
           <div style="padding: 14px;width:calc(100% - 380px)">
-            <el-descriptions class="description" title="" :column="4" v-if="showDescriptions">
+            <el-descriptions class="description" title="" :column="3" v-if="showDescriptions">
               <el-descriptions-item :label="$t('UI.分类') + ':'">{{
                     item.EqClassName
-                  }}</el-descriptions-item>
-              <el-descriptions-item :label="$t('UI.维保部门') + ':'">{{
-                    item.DeptName
                   }}</el-descriptions-item>
               <el-descriptions-item :label="$t('UI.编码') + ':'">{{
                     item.EqCode
@@ -76,8 +73,11 @@
                         ? "已联网":"未联网"
                     }}</el-tag>
               </el-descriptions-item> -->
-              <el-descriptions-item :label="$t('UI.设备类型') + ':'">
-                {{item.DigitalEntityTypeName}}</el-descriptions-item>
+              <!-- <el-descriptions-item :label="$t('UI.设备类型') + ':'">
+                {{item.DigitalEntityTypeName}}</el-descriptions-item> -->
+              <el-descriptions-item :label="$t('UI.维保部门') + ':'">{{
+                    item.DeptName
+                  }}</el-descriptions-item>
             </el-descriptions>
           </div>
           <div style="display:flex;align-items:center;width:110px">
@@ -346,25 +346,6 @@
                     </el-input>
                   </el-form-item>
                 </el-col>
-                <el-col :span="12" v-if="fromType!=1">
-                  <el-form-item :label="$t('UI.维保部门') + ':'">
-                    <el-select
-                      v-model="formData.DeptId"
-                      filterable
-                      clearable
-                      :placeholder="$t('UI.请选择维保部门')"
-                      :disabled="!canEdit"
-                      style="width:100%"
-                    >
-                      <el-option
-                        v-for="item in departmentList"
-                        :key="item.DeptId"
-                        :value="item.DeptId"
-                        :label="item.DeptName"
-                      />
-                    </el-select>
-                  </el-form-item>
-                </el-col>
                 <el-col :span="12">
                   <el-form-item :label="$t('UI.品牌') + ':'" prop="EqBrand">
                     <el-input v-model="formData.EqBrand" autocomplete="off" :placeholder="$t('UI.输入文本')" :disabled="!canEdit"></el-input>
@@ -390,6 +371,25 @@
                   <el-form-item :label="$t('UI.设备类型') + ':'" prop="DigitalEntityTypeId">
                     <el-select :disabled="!canEdit||dialogName == $t('UI.编辑设备')" v-model="formData.DigitalEntityTypeId" filterable clearable :placeholder="$t('UI.请选择')" @change="changeDigitalEntityType">
                       <el-option v-for="item in DigitalEntityTypeList" :key="item.DigitalEntityTypeId" :value="item.DigitalEntityTypeId" :label="item.DigitalEntityTypeName"></el-option>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12" v-if="fromType!=1">
+                  <el-form-item :label="$t('UI.维保部门') + ':'">
+                    <el-select
+                      v-model="formData.DeptId"
+                      filterable
+                      clearable
+                      :placeholder="$t('UI.请选择维保部门')"
+                      :disabled="!canEdit"
+                      style="width:100%"
+                    >
+                      <el-option
+                        v-for="item in departmentList"
+                        :key="item.DeptId"
+                        :value="item.DeptId"
+                        :label="item.DeptName"
+                      />
                     </el-select>
                   </el-form-item>
                 </el-col>

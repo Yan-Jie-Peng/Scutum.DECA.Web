@@ -279,7 +279,7 @@ import {
   parseCycleValue,
   validateCycleRows,
 } from '@/utils/eqCycleValue'
-import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
+import { buildEqClassTree, collectEqClassIdsWithDescendants, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import Sortable from 'sortablejs'
 
 const MM = '/api/MaintMgmt'
@@ -762,7 +762,12 @@ export default {
         filters.push({ FieldName: "EqMaintSpecCode", FieldValues: [this.searchData.EqMaintSpecCode], Operator: "Contains" });
       }
       if (this.searchData.EqClassId) {
-        filters.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
+        const classIds = collectEqClassIdsWithDescendants(this.eqClassList, this.searchData.EqClassId)
+        filters.push({
+          FieldName: 'EqClassId',
+          FieldValues: classIds.length ? classIds : [this.searchData.EqClassId],
+          Operator: classIds.length > 1 ? 'Or' : 'Equals',
+        })
       }
       if (this.CheckListList && this.CheckListList.length > 0) {
         filters.push({ FieldName: 'EqMaintSpecStatus', FieldValues: this.CheckListList, Operator: 'Or' })

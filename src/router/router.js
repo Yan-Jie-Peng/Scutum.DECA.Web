@@ -288,11 +288,11 @@ const routes = [
     },{
       path: '/EqRepairReq',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqRepairReq.vue'),
-      meta: { title: 'UI.维修申请' },
+      meta: { title: 'UI.故障登记' },
     },  {
       path: '/EquipmentRepairRequisitionOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EquipmentRepairRequisitionOrder.vue'),
-      meta: { title: 'UI.维修申请' },
+      meta: { title: 'UI.故障登记' },
     }, {
       path: '/EqRepairOrder',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/EqRepairOrder.vue'),

@@ -188,7 +188,7 @@ let ModuleFunctionJson = {
   "EQP.EqRepairOrder.View": "EQP.EqRepairOrder.View",
   "EQP.EqRepairOrder.Start": "EQP.EqRepairOrder.Start",
   "EQP.EqRepairOrder.Complete": "EQP.EqRepairOrder.Complete",
-  "EQP.EqRepairOrder.Close": "EQP.EqRepairOrder.Close",
+  "EQP.EqRepairOrder.Confirm": "EQP.EqRepairOrder.Confirm",
   "EQP.EqRepairOrder.Audit": "EQP.EqRepairOrder.Audit",
   "EQP.EqRepairOrder.UnAudit": "EQP.EqRepairOrder.UnAudit",
 
@@ -198,6 +198,8 @@ let ModuleFunctionJson = {
   "EQP.EqRepairReq.View": "EQP.EqRepairReq.View",
   "EQP.EqRepairReq.Audit": "EQP.EqRepairReq.Audit",
   "EQP.EqRepairReq.UnAudit": "EQP.EqRepairReq.UnAudit",
+  "EQP.EqRepairReq.Confirm": "EQP.EqRepairReq.Confirm",
+
 
   "EQP.EqUtilizationRate.Add": "EQP.EqUtilizationRate.Add",
   "EQP.EqUtilizationRate.Edit": "EQP.EqUtilizationRate.Edit",

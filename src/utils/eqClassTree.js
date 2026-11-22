@@ -43,3 +43,24 @@ export const EQ_CLASS_TREE_PROPS = {
   emitPath: false,
   checkStrictly: false,
 }
+
+/**
+ * 收集某分类及其全部子孙分类 Id（多级）
+ * @param {Array} list 扁平分类列表
+ * @param {number|string} rootId
+ * @returns {Array<number|string>}
+ */
+export function collectEqClassIdsWithDescendants(list, rootId) {
+  if (rootId == null || rootId === '' || rootId === 0 || rootId === '0') return []
+  const data = Array.isArray(list) ? list : []
+  const result = []
+  const walk = (pid) => {
+    result.push(pid)
+    data.forEach((item) => {
+      if (item == null || item.EqClassId == null) return
+      if (normalizeParentId(item) == pid) walk(item.EqClassId)
+    })
+  }
+  walk(rootId)
+  return result
+}

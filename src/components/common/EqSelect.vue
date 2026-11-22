@@ -153,25 +153,29 @@ export default {
           Operator: 'Contains',
         })
       }
-      if (this.filters.length > 0) {
-        this.filters.forEach(item => {
-          if(item.FieldName == 'EqClassId'){
-            this.EqClassId = item.FieldValues[0];
-            this.searchData.EqClassId = this.EqClassId;
+      const forceFilters = this.filters || []
+      let hasForcedEqClass = false
+      if (forceFilters.length > 0) {
+        forceFilters.forEach(item => {
+          if (item.FieldName == 'EqClassId') {
+            this.EqClassId = item.FieldValues[0]
+            this.searchData.EqClassId = this.EqClassId
+            hasForcedEqClass = true
           }
           filter.push(item)
         })
       }
-      if (this.searchData.EqClassId) {
+      if (this.searchData.EqClassId && !hasForcedEqClass) {
         filter.push({ FieldName: 'EqClassId', FieldValues: [this.searchData.EqClassId], Operator: 'Equals' })
       }
       const sortFilter = {
+        sortConditions: [{ FieldName: 'EqCode', Operator: 'ASC' }],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize,
         },
+        filterConditions: filter,
       }
-      sortFilter.filterConditions = filter
       getEqList(sortFilter).then(res => {
         this.loading = false
         if (res.status == 200) {

@@ -10,13 +10,13 @@
       <div @click.stop @paste="onPasteTrim">
         <el-form-item>
           <div style="display: flex;justify-content:right;width: 100%;margin-bottom:10px">
-            <el-input v-if="filterItems.indexOf('EqRepairReqNO')>-1" v-model="searchData.EqRepairReqNO" :placeholder="$t('UI.申请单号')" style="width: 150px;margin-right: 10px;" clearable @click.prevent></el-input>
+            <el-input v-if="filterItems.indexOf('EqRepairReqNO')>-1" v-model="searchData.EqRepairReqNO" :placeholder="$t('UI.故障登记单号')" style="width: 150px;margin-right: 10px;" clearable @click.prevent></el-input>
             <div class="search-btn-popover" @click="refreshSearch">{{ $t('UI.查询') }}</div>
           </div>
         </el-form-item>
         <el-input v-model="searchName" style="display: none;"></el-input>
         <el-table :data="tableData" max-height="400" :style="{width:width+'px'}" v-loading="loading" @row-click="rowClick" cell-class-name="pop-cell1">
-          <el-table-column property="EqRepairReqNO" :label="$t('UI.申请单号')" min-width="120" />
+          <el-table-column property="EqRepairReqNO" :label="$t('UI.故障登记单号')" min-width="120" />
           <el-table-column property="EqCode" :label="$t('UI.设备编码')" />
           <el-table-column property="EqName" :label="$t('UI.设备名称')" />
           <el-table-column property="EqFailureName" :label="$t('UI.故障缺陷')" />
@@ -55,7 +55,8 @@ export default {
     name: {},
     width: { default: 560 },
     modelValue: { default: '' },
-    placeholder: { default: 'UI.维修申请' },
+    placeholder: { default: 'UI.故障登记' },
+
     /** 默认仅已审核 200 */
     reqStatus: { default: 200 },
     filters: {

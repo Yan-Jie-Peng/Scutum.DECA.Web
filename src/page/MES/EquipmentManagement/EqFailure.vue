@@ -11,10 +11,16 @@
         @column-setting="openColumnSetting"
       >
         <template #filters>
-          <div class="t-search-out1">
-            <el-select v-model="searchData.EqClassId" filterable clearable :placeholder="$t('UI.设备分类')" style="width:100%">
-              <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName" />
-            </el-select>
+          <div class="t-search-out1" style="width:180px">
+            <el-cascader
+              v-model="searchData.EqClassId"
+              :options="eqClassTree"
+              :props="eqClassTreeProps"
+              filterable
+              clearable
+              :placeholder="$t('UI.设备分类')"
+              style="width:100%"
+            />
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.EqFailureCode" :placeholder="$t('UI.故障编码')" clearable />
@@ -63,9 +69,15 @@
     <el-dialog class="dialog-mini" :append-to-body="false" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form ref="form" :model="formData" label-width="140px" :rules="ruleForm">
         <el-form-item :label="$t('UI.设备分类')" prop="EqClassId">
-          <el-select v-model="formData.EqClassId" filterable clearable :placeholder="$t('UI.请选择')" style="width:100%">
-            <el-option v-for="item in eqClassList" :key="item.EqClassId" :value="item.EqClassId" :label="item.EqClassName"></el-option>
-          </el-select>
+          <el-cascader
+            v-model="formData.EqClassId"
+            :options="eqClassTree"
+            :props="eqClassTreeProps"
+            filterable
+            clearable
+            :placeholder="$t('UI.请选择')"
+            style="width:100%"
+          />
         </el-form-item>
         <el-form-item :label="$t('UI.故障编码')" prop="EqFailureCode">
           <el-input v-model="formData.EqFailureCode" autocomplete="off" :placeholder="$t('UI.输入文本')"></el-input>
@@ -100,6 +112,7 @@
 </template>
 <script>
 import { getEqClassList } from '@/api/equipment/eqClass'
+import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqFailure'
 import {
@@ -127,13 +140,15 @@ export default {
       hasDbConfig: false,
       suffix: 'EQP.EqFailure.',
       eqClassList: [],
+      eqClassTree: [],
+      eqClassTreeProps: EQ_CLASS_TREE_PROPS,
       severityList: [],
       canEdit: false,
       loading: false,
       edit_loading: false,
       dialogName: this.$t('UI.故障档案'),
       searchData: {
-        EqClassId: '',
+        EqClassId: null,
         EqFailureCode: '',
         EqFailureName: '',
         PageIndex: 1,
@@ -200,7 +215,9 @@ export default {
     loadEqClassList() {
       getEqClassList({}).then(res => {
         if (res.status == 200) {
-          this.eqClassList = res.data.Collection || [];
+          const list = res.data.Collection || []
+          this.eqClassList = list
+          this.eqClassTree = buildEqClassTree(list)
         }
       });
     },
@@ -219,7 +236,7 @@ export default {
       this.refreshSearch()
     },
     resetSearch() {
-      this.searchData.EqClassId = ''
+      this.searchData.EqClassId = null
       this.searchData.EqFailureCode = ''
       this.searchData.EqFailureName = ''
       this.refreshSearch()

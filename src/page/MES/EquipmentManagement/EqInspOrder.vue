@@ -28,7 +28,7 @@
             />
           </div>
           <div class="t-search-out1">
-            <EqSelect v-model="searchData.EqId" />
+            <EqSelect v-model="searchData.EqId" :filters="searchEqSelectFilters" />
           </div>
           <div class="t-search-out1">
             <el-input v-model="searchData.OrderNO" :placeholder="$t('UI.单据号')" clearable />
@@ -38,6 +38,12 @@
           </div>
         </template>
         <template #actions>
+          <el-button
+            class="add-action-btn"
+            :loading="batchAuditLoading"
+            :disabled="DisabledBtn(suffix+'Audit')"
+            @click="batchAudit"
+          >{{ $t('UI.批量审核') }}</el-button>
           <el-button class="add-action-btn" @click="handleExport" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-button>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
         </template>
@@ -56,7 +62,22 @@
         />
       </el-tabs>
       <div class="table-main" :style="{ height: tableHeight + 'px' }">
-        <el-table :height="tableHeight" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
+        <el-table
+          :height="tableHeight"
+          :data="tableData"
+          border
+          ref="multipleTable"
+          header-cell-class-name="table-header"
+          v-loading="loading"
+          row-key="EqInspOrderId"
+          @selection-change="handleSelectionChange"
+        >
+          <el-table-column
+            type="selection"
+            width="45"
+            align="center"
+            :selectable="(row) => AuditVisiable(row)"
+          />
           <el-table-column
             v-for="col in columns"
             :key="col.ColumnCode"
@@ -322,9 +343,16 @@ export default {
       loadingEdit: false,
       DeptList: [],
       activeDeptTab: '',
+      multipleSelection: [],
+      batchAuditLoading: false,
     }
   },
   computed: {
+    searchEqSelectFilters() {
+      const deptId = this.currentDeptId()
+      if (!deptId) return []
+      return [{ FieldName: 'DeptId', FieldValues: [deptId], Operator: 'Equals' }]
+    },
     statusFilterTabs() {
       return [
         { value: STATUS_FILTER_ALL, label: this.$t('UI.全部') },
@@ -338,8 +366,9 @@ export default {
       return String(this.formData.EqInspOrderStatus || '100')
     },
     tableHeight() {
-      const base = this.$store.state.maxTableHeight || 0
-      return this.DeptList.length > 0 ? base - 54 : base
+      const base = Number(this.$store.state.maxTableHeight) || 500
+      const deptOffset = this.DeptList.length > 0 ? 54 : 0
+      return Math.max(base - deptOffset, 200)
     },
     /** 等待/作业中可改头信息 */
     canEditHeader() {
@@ -357,8 +386,15 @@ export default {
       return !!this.formData.EqInspOrderId
     },
     eqSelectFilters() {
-      if (!this.formData.EqClassId) return []
-      return [{ FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' }]
+      const filters = []
+      if (this.formData.EqClassId) {
+        filters.push({ FieldName: 'EqClassId', FieldValues: [this.formData.EqClassId], Operator: 'Equals' })
+      }
+      const deptId = this.currentDeptId()
+      if (deptId) {
+        filters.push({ FieldName: 'DeptId', FieldValues: [deptId], Operator: 'Equals' })
+      }
+      return filters
     },
     eqDisplayName() {
       return (this.formData.EqCode || '') + ' ' + (this.formData.EqName || '')
@@ -477,7 +513,61 @@ export default {
     },
     onDeptTabChange() {
       this.searchData.PageIndex = 1
+      this.searchData.EqId = ''
+      this.clearTableSelection()
       this.getData()
+    },
+    handleSelectionChange(val) {
+      this.multipleSelection = val || []
+    },
+    clearTableSelection() {
+      this.multipleSelection = []
+      if (this.$refs.multipleTable) this.$refs.multipleTable.clearSelection()
+    },
+    batchAudit() {
+      const targets = (this.multipleSelection || []).filter((r) => this.AuditVisiable(r))
+      if (!targets.length) {
+        this.$message.warning(this.$t('UI.请选择需要审核的订单'))
+        return
+      }
+      this.$confirm(
+        this.$t('UI.确定批量审核吗？'),
+        this.$t('UI.提示'),
+        {
+          confirmButtonText: this.$t('UI.继续'),
+          cancelButtonText: this.$t('UI.取消'),
+          type: 'warning',
+        }
+      ).then(async () => {
+        this.batchAuditLoading = true
+        let ok = 0
+        let fail = 0
+        try {
+          for (const row of targets) {
+            try {
+              const res = await this.$http.post(
+                '/api/MaintMgmt/ReviewEqInspOrder?id=' + row.EqInspOrderId + '&userId=' + this.$store.state.UserId
+              )
+              if (res.status == 200) ok++
+              else {
+                fail++
+                this.$message.error(this.resMessage(res))
+              }
+            } catch (_e) {
+              fail++
+            }
+          }
+          if (ok) {
+            this.$message.success(this.$t('UI.审核成功') + '：' + ok + (fail ? '，失败：' + fail : ''))
+          } else if (fail) {
+            this.$message.error(this.$t('UI.操作失败'))
+          }
+          this.clearTableSelection()
+          this.getData()
+        } finally {
+          this.batchAuditLoading = false
+        }
+      }).catch(() => { })
     },
     applyStartedFields(payload) {
       const data = { ...payload }
@@ -1154,7 +1244,7 @@ export default {
   line-height: 1;
 }
 .area-tabs :deep(.el-tabs__header) {
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 .area-tabs :deep(.el-tabs__nav-wrap::after) {
   height: 1px;
