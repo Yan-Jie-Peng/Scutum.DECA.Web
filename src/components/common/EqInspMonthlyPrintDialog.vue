@@ -428,6 +428,7 @@ export default {
               ...row,
               ...detailRes.data,
               StartedByName: detailRes.data.StartedByName || row.StartedByName || '',
+              ReviewedByName: detailRes.data.ReviewedByName || row.ReviewedByName || '',
               ReviewedAt: detailRes.data.ReviewedAt || row.ReviewedAt,
               CreatedAt: detailRes.data.CreatedAt || row.CreatedAt,
               PlanDate: detailRes.data.PlanDate || row.PlanDate,
@@ -439,11 +440,15 @@ export default {
         return full
       })
     },
-    fetchWorkingCalendar(yearMonth) {
+    /** 按设备所属部门拉取工作日历；无部门时不标休息日 */
+    fetchWorkingCalendar(yearMonth, deptId) {
+      const id = deptId != null && deptId !== '' ? Number(deptId) : 0
+      if (!id || Number.isNaN(id)) return Promise.resolve({})
       const startDate = this.$moment(`${yearMonth}-01`).startOf('month').format('YYYY-MM-DD')
       const endDate = this.$moment(`${yearMonth}-01`).endOf('month').add(1, 'day').format('YYYY-MM-DD')
       const sortFilter = {
         filterConditions: [
+          { FieldName: 'DeptId', FieldValues: [id], Operator: 'Equals' },
           { FieldName: 'TargetDate', FieldValues: [startDate], Operator: 'IsGreaterThanOrEqaulTo' },
           { FieldName: 'TargetDate', FieldValues: [endDate], Operator: 'IsLessThan' },
         ],
@@ -544,6 +549,7 @@ export default {
     },
     /**
      * 优先级：点检结果 > 休息 / > 维修 △ > 空
+     * 休息 /：仅今天及以前；未来日即使日历为休也不打 /
      */
     resolveCell(day, dayStr, daysCount, item, orderByDay, calendarMap, repairOrders) {
       if (day > daysCount) return ''
@@ -553,7 +559,8 @@ export default {
         const val = this.formatCellValue(detail, item)
         if (val != null && val !== '') return val
       }
-      if (this.isRestDay(dayStr, calendarMap)) return '/'
+      const today = this.$moment().format('YYYY-MM-DD')
+      if (dayStr <= today && this.isRestDay(dayStr, calendarMap)) return '/'
       if (this.isRepairDay(dayStr, repairOrders)) return '△'
       return ''
     },
@@ -589,14 +596,15 @@ export default {
       const operatorRow = []
       const auditorRow = []
       for (let d = 1; d <= 31; d++) {
-        auditorRow.push('')
         if (d > daysCount) {
           operatorRow.push('')
+          auditorRow.push('')
           continue
         }
         const dayStr = this.$moment(`${yearMonth}-01`).date(d).format('YYYY-MM-DD')
         const order = orderByDay[dayStr]
         operatorRow.push(order && order.StartedByName ? order.StartedByName : '')
+        auditorRow.push(order && order.ReviewedByName ? order.ReviewedByName : '')
       }
 
       return {
@@ -701,7 +709,7 @@ export default {
         const [items, orders, calendarMap, repairOrders] = await Promise.all([
           this.fetchSpecItems(eqClassId),
           this.fetchCompletedOrders(eq.EqId, yearMonth),
-          this.fetchWorkingCalendar(yearMonth),
+          this.fetchWorkingCalendar(yearMonth, eq.DeptId),
           this.fetchRepairOrders(eq.EqId),
         ])
         if (!items.length) {

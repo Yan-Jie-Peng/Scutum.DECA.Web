@@ -235,8 +235,8 @@
                   :disabled="!canEditResult"
                   @change="syncResultFromValue(scope.row)"
                 >
-                  <el-radio label="OK"><span style="color:green">OK</span></el-radio>
-                  <el-radio label="NG"><span style="color:red">NG</span></el-radio>
+                  <el-radio label="OK"><span style="color:green">✓</span></el-radio>
+                  <el-radio label="NG"><span style="color:red">✗</span></el-radio>
                 </el-radio-group>
                 <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" @input="syncResultFromValue(scope.row)" />
               </template>
