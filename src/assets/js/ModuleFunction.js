@@ -241,6 +241,7 @@ let ModuleFunctionJson = {
   "PRF.IndicatorDef.Edit": "PRF.IndicatorDef.Edit",
   "PRF.IndicatorDef.Delete": "PRF.IndicatorDef.Delete",
   "PRF.IndicatorDef.View": "PRF.IndicatorDef.View",
+  "PRF.IndicatorDef.Export": "PRF.IndicatorDef.Export",
 
   "QCM.ControlPlan.Add": "QCM.ControlPlan.Add",
   "QCM.ControlPlan.Edit": "QCM.ControlPlan.Edit",

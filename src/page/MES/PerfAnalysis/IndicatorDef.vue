@@ -27,6 +27,9 @@
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix + 'Add')">
             {{ $t("UI.添加") }}
           </el-button>
+          <el-button class="add-action-btn" @click="exportExcel" :disabled="DisabledBtn(suffix + 'Export')">
+            {{ $t("UI.导出") }}
+          </el-button>
         </template>
       </SearchToolbar>
 
@@ -475,6 +478,39 @@ export default {
         })
         .catch(() => { });
     },
+    buildListFilter() {
+      const filterConditions = [];
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+        filterConditions.push({
+          FieldName: "IndicatorCode",
+          FieldValues: [this.searchData.QuickKeyword],
+          Operator: "Contains"
+        });
+      } else {
+        if (this.searchData.IndicatorCode) {
+          filterConditions.push({
+            FieldName: "IndicatorCode",
+            FieldValues: [this.searchData.IndicatorCode],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.IndicatorName) {
+          filterConditions.push({
+            FieldName: "IndicatorName",
+            FieldValues: [this.searchData.IndicatorName],
+            Operator: "Contains"
+          });
+        }
+        if (this.searchData.IndicatorVersion) {
+          filterConditions.push({
+            FieldName: "IndicatorVersion",
+            FieldValues: [this.searchData.IndicatorVersion],
+            Operator: "Contains"
+          });
+        }
+      }
+      return filterConditions;
+    },
     getData() {
       const sortFilter = {
         sortConditions: [{ FieldName: "EffectiveFrom", Operator: "DESC" }],
@@ -482,38 +518,8 @@ export default {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize
         },
-        filterConditions: []
+        filterConditions: this.buildListFilter()
       };
-
-      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
-        sortFilter.filterConditions.push({
-          FieldName: "IndicatorCode",
-          FieldValues: [this.searchData.QuickKeyword],
-          Operator: "Contains"
-        });
-      } else {
-        if (this.searchData.IndicatorCode) {
-          sortFilter.filterConditions.push({
-            FieldName: "IndicatorCode",
-            FieldValues: [this.searchData.IndicatorCode],
-            Operator: "Contains"
-          });
-        }
-        if (this.searchData.IndicatorName) {
-          sortFilter.filterConditions.push({
-            FieldName: "IndicatorName",
-            FieldValues: [this.searchData.IndicatorName],
-            Operator: "Contains"
-          });
-        }
-        if (this.searchData.IndicatorVersion) {
-          sortFilter.filterConditions.push({
-            FieldName: "IndicatorVersion",
-            FieldValues: [this.searchData.IndicatorVersion],
-            Operator: "Contains"
-          });
-        }
-      }
 
       this.loading = true;
       this.$http
@@ -537,6 +543,65 @@ export default {
         .catch(() => {
           this.loading = false;
         });
+    },
+    exportExcel() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: "EffectiveFrom", Operator: "DESC" }],
+        filterConditions: this.buildListFilter()
+      };
+      this.$http
+        .post("/api/PerfAnalysis/GetIndicatorDefList", JSON.stringify(sortFilter))
+        .then(res => {
+          if (res.status != 200) {
+            this.$message.error(this.resMessage(res));
+            return;
+          }
+          const rows = (res.data.Collection || []).map(row => {
+            const status = this.resolveEffectiveStatus(row);
+            return { ...row, EffectiveStatus: status.text };
+          });
+          const headers = [
+            this.$t("UI.指标编码"),
+            this.$t("UI.指标名称"),
+            this.$t("UI.版本"),
+            this.$t("UI.状态"),
+            this.$t("UI.计算公式"),
+            this.$t("UI.公式定义"),
+            this.$t("UI.备注"),
+            this.$t("UI.统计口径"),
+            this.$t("UI.生效开始"),
+            this.$t("UI.生效结束"),
+            this.$t("UI.目标值"),
+            this.$t("UI.报警值"),
+            this.$t("UI.严重值"),
+            this.$t("UI.创建人"),
+            this.$t("UI.创建时间")
+          ];
+          const aoa = [headers];
+          rows.forEach(row => {
+            aoa.push([
+              row.IndicatorCode || "",
+              row.IndicatorName || "",
+              row.IndicatorVersion || "",
+              row.EffectiveStatus || "",
+              row.IndicatorExpr || "",
+              row.Description || "",
+              row.Memo || "",
+              row.IndicatorCaliber || "",
+              this.normalizeDateTime(row.EffectiveFrom) || "",
+              this.normalizeDateTime(row.EffectiveTo) || "",
+              row.TargetValue,
+              row.WarringValue,
+              row.CriticalValue,
+              row.CreatedByName || "",
+              this.normalizeDateTime(row.CreatedAt) || ""
+            ]);
+          });
+          const sheet = this.XLSX.utils.aoa_to_sheet(aoa);
+          const excelName = this.$t("UI.指标定义") + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + ".xlsx";
+          this.openDownloadDialog(this.sheet2blob(sheet), excelName);
+        })
+        .catch(() => { });
     },
     /** 按生效区间判断：未生效 / 生效中 / 已失效（[EffectiveFrom, EffectiveTo)） */
     resolveEffectiveStatus(row) {

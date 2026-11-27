@@ -235,8 +235,8 @@
                   :disabled="!canEditResult"
                   @change="syncResultFromValue(scope.row)"
                 >
-                  <el-radio label="OK"><span style="color:green">✓</span></el-radio>
-                  <el-radio label="NG"><span style="color:red">✗</span></el-radio>
+                  <el-radio label="OK" @click.stop="toggleBoolInsp(scope.row, 'OK')"><span style="color:green">✓</span></el-radio>
+                  <el-radio label="NG" @click.stop="toggleBoolInsp(scope.row, 'NG')"><span style="color:red">✗</span></el-radio>
                 </el-radio-group>
                 <el-input v-else v-model="scope.row.EqInspValue" :disabled="!canEditResult" @input="syncResultFromValue(scope.row)" />
               </template>
@@ -634,6 +634,20 @@ export default {
       if (v === 1) return this.$t('UI.合格')
       if (v === -1) return this.$t('UI.不合格')
       return '-'
+    },
+    /** 再点已选勾/叉可取消（清空），与质量页 toggle 一致 */
+    toggleBoolInsp(row, val) {
+      if (!this.canEditResult || !row) return
+      const cur = String(row.EqInspValue || '').trim().toUpperCase()
+      if (cur === val) {
+        setTimeout(() => {
+          row.EqInspValue = ''
+          row.EqInspResult = 0
+        }, 0)
+      } else {
+        row.EqInspValue = val
+        this.syncResultFromValue(row)
+      }
     },
     /** 由 EqInspValue 推导 EqInspResult（界面不展示结果列） */
     syncResultFromValue(row) {

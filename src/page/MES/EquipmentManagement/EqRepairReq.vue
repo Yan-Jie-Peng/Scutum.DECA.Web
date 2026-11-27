@@ -92,7 +92,7 @@
       </div>
     </div>
 
-    <el-dialog class="dialog-mini" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
+    <el-dialog class="dialog-small" :title="dialogName" v-model="editVisible" :close-on-click-modal="false">
       <el-form v-loading="loadingEdit" ref="formData" :model="formData" label-width="120px" :rules="ruleForm">
         <el-row :gutter="10">
           <el-col :span="24">
@@ -152,6 +152,14 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs v-model="dialogTab">
+        <el-tab-pane :label="$t('UI.图样资料')" name="image">
+          <el-row>
+            <UploadCardList :disabled="!canEditImage" v-model:fileList="formData.Attachment" />
+            <el-col v-if="!(formData.Attachment && formData.Attachment.length) && !canEditImage">{{ $t('UI.暂无拍照信息') }}</el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEdit" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
@@ -254,6 +262,7 @@
 import { getEqClassList } from '@/api/equipment/eqClass'
 import { getEqById } from '@/api/equipment/eq'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import UploadCardList from '@/components/common/UploadCardList.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqRepairReq'
 import { buildEqClassTree, EQ_CLASS_TREE_PROPS } from '@/utils/eqClassTree'
 import {
@@ -274,7 +283,7 @@ const REQ_STATUSES = ['100', '200', '210', '220', '300']
 
 export default {
   name: 'EqRepairReq',
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, UploadCardList },
   data() {
     return {
       UI_TABLE_CODE,
@@ -290,6 +299,7 @@ export default {
       loading: false,
       edit_loading: false,
       actionLoading: false,
+      dialogTab: 'image',
       dialogName: '',
       searchData: {
         EqId: '',
@@ -360,6 +370,11 @@ export default {
     },
     orderDialogTitle() {
       return this.orderMode === 'confirm' ? this.$t('UI.确认维修结果') : this.$t('UI.查看维修记录')
+    },
+    canEditImage() {
+      if (!this.canEdit) return false
+      if (!this.formData.EqRepairReqId) return true
+      return String(this.formData.EqRepairReqStatus) === '100'
     },
   },
   async mounted() {
@@ -611,9 +626,24 @@ export default {
         }
       }).catch(() => { this.loading = false })
     },
+    prepareAttachments(sourceId) {
+      return (this.formData.Attachment || [])
+        .filter(f => f && f.ServerPath)
+        .map(f => ({
+          AttachmentId: f.AttachmentId || 0,
+          SourceType: 'EqRepairReq',
+          SourceId: sourceId || 0,
+          ServerPath: f.ServerPath,
+          FileName: f.FileName || '',
+          FileType: f.FileType || '',
+          ServerFileName: f.ServerFileName || '',
+          Memo: f.Memo || '',
+        }))
+    },
     handleAdd() {
       this.canEdit = true
       this.editVisible = true
+      this.dialogTab = 'image'
       this.dialogName = this.$t('UI.新增')
       this.$nextTick(() => {
         this.formData = {
@@ -621,6 +651,7 @@ export default {
           EqFailureDesc: '',
           EqRepairReqStatus: '100',
           EqClassId: '',
+          Attachment: [],
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: '1053' }).then(res => {
           if (res.status == 200) {
@@ -642,6 +673,7 @@ export default {
     },
     getById(row) {
       this.editVisible = true
+      this.dialogTab = 'image'
       this.loadingEdit = true
       this.$http.get(`${MM}/GetEqRepairReqById`, { id: row.EqRepairReqId }).then(async res => {
         if (res.status != 200) {
@@ -650,6 +682,9 @@ export default {
           return
         }
         this.formData = res.data
+        if (!Array.isArray(this.formData.Attachment)) {
+          this.formData.Attachment = []
+        }
         if (!this.formData.EqClassId && this.formData.EqId) {
           const eqRes = await getEqById(this.formData.EqId)
           this.loadingEdit = false
@@ -679,8 +714,9 @@ export default {
     },
     buildSavePayload() {
       const userId = this.$store.state.UserId
+      const id = this.formData.EqRepairReqId || 0
       return {
-        EqRepairReqId: this.formData.EqRepairReqId || 0,
+        EqRepairReqId: id,
         EqRepairReqNO: this.formData.EqRepairReqNO || '',
         EqId: this.formData.EqId || 0,
         EqFailureId: this.formData.EqFailureId || 0,
@@ -689,6 +725,7 @@ export default {
         Memo: this.formData.Memo || '',
         OpUserId: userId,
         CreatedBy: this.formData.CreatedBy || userId,
+        Attachment: this.prepareAttachments(id),
       }
     },
     saveEdit() {

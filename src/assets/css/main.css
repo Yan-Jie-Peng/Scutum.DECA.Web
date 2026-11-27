@@ -778,12 +778,16 @@ font-size: 14px;
 .custom-tree-node {
   position: relative;
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
   font-size: 14px;
   padding-right: 8px;
   height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .custom-tree-node .el-button--small {
   padding: 2px;
@@ -793,12 +797,16 @@ font-size: 14px;
 }
 .custom-tree-node .btn-con {
   display: none;
+  flex-shrink: 0;
+  align-items: center;
+  margin-left: 2px;
 }
 .custom-tree-node:hover .btn-con {
-  display: block;
+  display: inline-flex;
 }
 .custom-tree .el-tree-node__content{
   height: 38px;
+  overflow: hidden;
 }
 .custom-tree .el-tree--highlight-current .el-tree-node.is-current>.el-tree-node__content{
   /* background-color: var(--color-theme3);
@@ -816,6 +824,16 @@ font-size: 14px;
 .label-con{
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.label-con > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .custom-tree .el-tree-node__expand-icon {
   display: none;

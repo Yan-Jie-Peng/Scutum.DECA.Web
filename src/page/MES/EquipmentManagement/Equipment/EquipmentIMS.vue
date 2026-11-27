@@ -17,7 +17,7 @@
                 'tree-node-icon scutumfont scutum-shrink-s': node.expanded && (data.children && data.children.length > 0),
                 'tree-node-icon': true
               }" @click.stop="clickIcon(node)" />
-                  <span>{{ node.data.EqClassName }}</span>
+                  <span :title="node.data.EqClassName">{{ node.data.EqClassName }}</span>
                 </span>
                 <span class="btn-con">
                   <el-button icon='el-icon-edit-outline' size="small" @click.stop="handleEdit(node)" :disabled="DisabledBtn(suffix+'Edit')"></el-button>

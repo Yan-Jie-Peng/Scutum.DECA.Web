@@ -148,6 +148,14 @@
           </el-col>
         </el-row>
       </el-form>
+      <el-tabs v-model="dialogTab">
+        <el-tab-pane :label="$t('UI.图样资料')" name="image">
+          <el-row>
+            <UploadCardList :disabled="!canEditImage" v-model:fileList="formData.Attachment" />
+            <el-col v-if="!(formData.Attachment && formData.Attachment.length) && !canEditImage">{{ $t('UI.暂无拍照信息') }}</el-col>
+          </el-row>
+        </el-tab-pane>
+      </el-tabs>
       <template #footer>
         <span class="dialog-footer">
           <el-button type="info" @click="saveEdit" :loading="edit_loading" v-if="canEditHeader" class="dialog-footer-sure">{{ $t('UI.确定') }}</el-button>
@@ -228,6 +236,7 @@
 
 <script>
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
+import UploadCardList from '@/components/common/UploadCardList.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/eqRepairOrder'
 import {
   mergeColumns,
@@ -247,7 +256,7 @@ const ORDER_STATUSES = ['100', '150', '200', '300', '400']
 
 export default {
   name: 'EqRepairOrder',
-  components: { UiColumnSettingDialog },
+  components: { UiColumnSettingDialog, UploadCardList },
   data() {
     return {
       UI_TABLE_CODE,
@@ -256,6 +265,7 @@ export default {
       columns: [],
       hasDbConfig: false,
       suffix: 'EQP.EqRepairOrder.',
+      dialogTab: 'image',
       canEdit: false,
       loading: false,
       edit_loading: false,
@@ -314,6 +324,9 @@ export default {
       if (!this.canEdit) return false
       if (!this.formData.EqRepairOrderId) return true
       return this.statusEq(this.formData.EqRepairOrderStatus, '100')
+    },
+    canEditImage() {
+      return this.canEditHeader
     },
   },
   async mounted() {
@@ -535,15 +548,31 @@ export default {
         }
       }).catch(() => { this.loading = false })
     },
+    prepareAttachments(sourceId) {
+      return (this.formData.Attachment || [])
+        .filter(f => f && f.ServerPath)
+        .map(f => ({
+          AttachmentId: f.AttachmentId || 0,
+          SourceType: 'EqRepairOrder',
+          SourceId: sourceId || 0,
+          ServerPath: f.ServerPath,
+          FileName: f.FileName || '',
+          FileType: f.FileType || '',
+          ServerFileName: f.ServerFileName || '',
+          Memo: f.Memo || '',
+        }))
+    },
     handleAdd() {
       this.canEdit = true
       this.editVisible = true
+      this.dialogTab = 'image'
       this.dialogName = this.$t('UI.新增')
       this.$nextTick(() => {
         this.formData = {
           Memo: '',
           Solution: '',
           EqRepairOrderStatus: '100',
+          Attachment: [],
         }
         this.$http.get('/api/SystemMgmt/GetOrderNo', { orderType: '1054' }).then(res => {
           if (res.status == 200) {
@@ -565,6 +594,7 @@ export default {
     },
     getById(row) {
       this.editVisible = true
+      this.dialogTab = 'image'
       this.loadingEdit = true
       this.$http.get(`${MM}/GetEqRepairOrderById`, { id: row.EqRepairOrderId }).then(res => {
         this.loadingEdit = false
@@ -573,17 +603,22 @@ export default {
           return
         }
         this.formData = res.data || {}
+        if (!Array.isArray(this.formData.Attachment)) {
+          this.formData.Attachment = []
+        }
       }).catch(() => { this.loadingEdit = false })
     },
     buildSavePayload() {
+      const id = this.formData.EqRepairOrderId || 0
       return {
-        EqRepairOrderId: this.formData.EqRepairOrderId || 0,
+        EqRepairOrderId: id,
         EqRepairOrderNO: this.formData.EqRepairOrderNO || '',
         EqRepairReqId: this.formData.EqRepairReqId || 0,
         Solution: this.formData.Solution || '',
         Memo: this.formData.Memo || '',
         CreatedBy: this.formData.CreatedBy || this.$store.state.UserId,
         EqRepairOrderStatus: this.formData.EqRepairOrderStatus || 100,
+        Attachment: this.prepareAttachments(id),
       }
     },
     saveEdit() {
