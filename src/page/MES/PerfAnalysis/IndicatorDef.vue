@@ -568,14 +568,14 @@ export default {
             this.$t("UI.计算公式"),
             this.$t("UI.公式定义"),
             this.$t("UI.备注"),
-            this.$t("UI.统计口径"),
-            this.$t("UI.生效开始"),
-            this.$t("UI.生效结束"),
+            // this.$t("UI.统计口径"),
+            // this.$t("UI.生效开始"),
+            // this.$t("UI.生效结束"),
             this.$t("UI.目标值"),
             this.$t("UI.报警值"),
             this.$t("UI.严重值"),
-            this.$t("UI.创建人"),
-            this.$t("UI.创建时间")
+            // this.$t("UI.创建人"),
+            // this.$t("UI.创建时间")
           ];
           const aoa = [headers];
           rows.forEach(row => {
@@ -587,14 +587,14 @@ export default {
               row.IndicatorExpr || "",
               row.Description || "",
               row.Memo || "",
-              row.IndicatorCaliber || "",
-              this.normalizeDateTime(row.EffectiveFrom) || "",
-              this.normalizeDateTime(row.EffectiveTo) || "",
+              // row.IndicatorCaliber || "",
+              // this.normalizeDateTime(row.EffectiveFrom) || "",
+              // this.normalizeDateTime(row.EffectiveTo) || "",
               row.TargetValue,
               row.WarringValue,
               row.CriticalValue,
-              row.CreatedByName || "",
-              this.normalizeDateTime(row.CreatedAt) || ""
+              // row.CreatedByName || "",
+              // this.normalizeDateTime(row.CreatedAt) || ""
             ]);
           });
           const sheet = this.XLSX.utils.aoa_to_sheet(aoa);
