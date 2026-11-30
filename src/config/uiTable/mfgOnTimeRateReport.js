@@ -45,9 +45,16 @@ export const DEFAULT_COLUMNS = [
     IsVisible: true,
   }),
   col({
+    ColumnCode: 'WorkCenterName',
+    labelKey: 'UI.生产中心',
+    ColumnSn: 4,
+    ColumnWidth: 12,
+    IsVisible: true,
+  }),
+  col({
     ColumnCode: 'PlanQty',
     labelKey: 'UI.计划数量',
-    ColumnSn: 4,
+    ColumnSn: 5,
     ColumnWidth: 8,
     AlignMode: 3,
     IsVisible: true,
@@ -57,7 +64,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'OnTimeQty',
     labelKey: 'UI.准时产量',
-    ColumnSn: 5,
+    ColumnSn: 6,
     ColumnWidth: 8,
     AlignMode: 3,
     IsVisible: true,
@@ -67,7 +74,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'OnTimeRate',
     labelKey: 'UI.准时率',
-    ColumnSn: 6,
+    ColumnSn: 7,
     ColumnWidth: 8,
     AlignMode: 3,
     IsVisible: true,
@@ -76,7 +83,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'PlanStartTime',
     labelKey: 'UI.工单实际开始日期',
-    ColumnSn: 7,
+    ColumnSn: 8,
     ColumnWidth: 16,
     IsVisible: true,
     cellType: 'datetime',
@@ -86,7 +93,7 @@ export const DEFAULT_COLUMNS = [
   col({
     ColumnCode: 'PlanEndTime',
     labelKey: 'UI.工单实际结束日期',
-    ColumnSn: 8,
+    ColumnSn: 9,
     ColumnWidth: 16,
     IsVisible: true,
     cellType: 'datetime',
@@ -95,13 +102,13 @@ export const DEFAULT_COLUMNS = [
   }),
 
   // —— 默认可配置、不显示 ——
-  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 9 }),
-  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 10 }),
-  col({ ColumnCode: 'ProdOrderNo', labelKey: 'UI.销售订单号', ColumnSn: 11 }),
+  col({ ColumnCode: 'AreaName', labelKey: 'UI.区域', ColumnSn: 10 }),
+  col({ ColumnCode: 'AreaCode', labelKey: 'UI.区域编码', ColumnSn: 11 }),
+  col({ ColumnCode: 'ProdOrderNo', labelKey: 'UI.销售订单号', ColumnSn: 12 }),
   col({
     ColumnCode: 'MfgOrderStatus',
     labelKey: 'UI.订单状态',
-    ColumnSn: 12,
+    ColumnSn: 13,
     AlignMode: 2,
     cellType: 'mfgOrderStatus',
   }),

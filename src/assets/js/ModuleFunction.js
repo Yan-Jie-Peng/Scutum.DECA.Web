@@ -467,6 +467,7 @@ let ModuleFunctionJson = {
   "WOM.WorkOrderMgmt.UnComplete": "WOM.WorkOrderMgmt.UnComplete",
   "WOM.WorkOrderMgmt.ApplyFirstArticle": "WOM.WorkOrderMgmt.ApplyFirstArticle",
   "WOM.WorkOrderMgmt.ExemptFirstArticle": "WOM.WorkOrderMgmt.ExemptFirstArticle",
+  "WOM.WorkOrderMgmt.EditCavity": "WOM.WorkOrderMgmt.EditCavity",
 
   "WOM.WorkCpltOrder.Add": "WOM.WorkCpltOrder.Add",
   "WOM.WorkCpltOrder.Edit": "WOM.WorkCpltOrder.Edit",

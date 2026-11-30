@@ -23,10 +23,11 @@ export function buildEqClassTree(list, parentId = 0) {
   return children.map((item) => {
     const kids = buildEqClassTree(data, item.EqClassId)
     const hasChildren = kids.length > 0
+    const name = item.EqClassName || ''
     return {
       EqClassId: item.EqClassId,
       EqClassCode: item.EqClassCode,
-      EqClassName: item.EqClassName,
+      EqClassName: hasChildren ? `${name}（${kids.length}）` : name,
       ParentId: normalizeParentId(item),
       Memo: item.Memo,
       children: hasChildren ? kids : undefined,

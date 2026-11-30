@@ -856,7 +856,10 @@ export default {
     },
     getData() {
       const sortFilter = {
-        sortConditions: [{ FieldName: 'EqInspOrderId', Operator: 'DESC' }],
+        sortConditions: [
+          { FieldName: 'PlanDate', Operator: 'DESC' },
+          { FieldName: 'EqCode', Operator: 'ASC' },
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize,

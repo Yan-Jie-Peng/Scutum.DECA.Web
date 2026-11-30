@@ -283,7 +283,6 @@ export default {
       pxPerHour: PX_PER_HOUR,
       traceLoading: false,
       InspOrderResultList: [],
-      InspOrderStatusList: [],
       detailOrderReady: false,
       detailOrderKey: '',
       detailOrderConfig: {
@@ -589,48 +588,22 @@ export default {
       this.selectedOrder = row
       this.loadTraceForOrder(row)
     },
-    fetchInspList(path, startDate, endDate, orderStatus) {
-      const params = {
-        startDate,
-        endDate,
-        orderStatus: Number(orderStatus)
+    /** 质检：改走分页接口一次取全量，不再按状态拆多次 */
+    fetchInspOrderPage(inspType, startDate, endDate, mfgOrderNo) {
+      const query = {
+        InspType: Number(inspType),
+        PageIndex: 1,
+        PageSize: 9999
       }
-      if (this.activeAreaId) params.areaId = this.activeAreaId
-      const qs = Object.keys(params)
-        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(params[k])}`)
-        .join('&')
-      return this.$http.post(`${path}?${qs}`, '{}').then((res) => this.parseCollection(res))
-    },
-    async fetchInspListAllStatuses(path, startDate, endDate) {
-      let statuses = (this.InspOrderStatusList || []).map((item) => Number(item.EnumValue))
-      if (!statuses.length) {
-        try {
-          const res = await this.$http.post('/api/QualityMgmt/GetInspOrderStatusList', JSON.stringify({}))
-          if (res.status === 200) {
-            this.InspOrderStatusList = res.data || []
-            statuses = this.InspOrderStatusList.map((item) => Number(item.EnumValue))
-          }
-        } catch (e) { /* ignore */ }
-      }
-      if (!statuses.length) statuses = [0, 100, 110, 200]
-      const groups = await Promise.all(
-        statuses.map((st) => this.settled(this.fetchInspList(path, startDate, endDate, st)))
-      )
-      const merged = []
-      const seen = new Set()
-      let anyOk = false
-      groups.forEach((g) => {
-        if (!g.ok) return
-        anyOk = true
-          ; (g.v || []).forEach((row) => {
-            const id = row && row.InspOrderId
-            if (id == null || seen.has(id)) return
-            seen.add(id)
-            merged.push(row)
-          })
+      if (startDate) query.StartDate = startDate
+      if (endDate) query.EndDate = endDate
+      if (this.activeAreaId) query.AreaId = Number(this.activeAreaId)
+      if (mfgOrderNo) query.MfgOrderNo = mfgOrderNo
+      return this.$http.post('/api/QualityMgmt/GetInspOrderPage', JSON.stringify(query)).then((res) => {
+        if (res.status !== 200) throw new Error('insp page failed')
+        const data = res.data || {}
+        return data.Collection || []
       })
-      if (!anyOk) throw new Error('insp list failed')
-      return merged
     },
     async loadTraceForOrder(order) {
       this.traceLoading = true
@@ -678,9 +651,9 @@ export default {
 
         const window = resolveOrderTimeWindow(order, workOrders, this.$moment)
         const [firstRes, patrolRes, fqcRes] = await Promise.all([
-          this.settled(this.fetchInspListAllStatuses('/api/QualityMgmt/GetFirstArticleInspOrderList', window.startDate, window.endDate)),
-          this.settled(this.fetchInspListAllStatuses('/api/QualityMgmt/GetPatrolInspOrderList', window.startDate, window.endDate)),
-          this.settled(this.fetchInspListAllStatuses('/api/QualityMgmt/GetFinalInspOrderList', window.startDate, window.endDate))
+          this.settled(this.fetchInspOrderPage(1000, window.startDate, window.endDate, mfgOrderNo)),
+          this.settled(this.fetchInspOrderPage(1100, window.startDate, window.endDate, mfgOrderNo)),
+          this.settled(this.fetchInspOrderPage(1300, window.startDate, window.endDate, mfgOrderNo))
         ])
 
         const woIds = workOrders.map((w) => w.WorkOrderId)

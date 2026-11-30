@@ -521,7 +521,10 @@ export default {
     },
     getData() {
       const sortFilter = {
-        sortConditions: [{ FieldName: 'EqRepairOrderId', Operator: 'DESC' }],
+        sortConditions: [
+          { FieldName: 'CreatedAt', Operator: 'DESC' },
+          { FieldName: 'EqCode', Operator: 'ASC' },
+        ],
         pageCondition: {
           PageIndex: this.searchData.PageIndex,
           PageSize: this.searchData.PageSize,
