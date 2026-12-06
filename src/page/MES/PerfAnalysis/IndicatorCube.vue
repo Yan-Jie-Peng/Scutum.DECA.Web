@@ -39,6 +39,7 @@
               :key="'indicator-cube-tree-' + treeRenderKey"
               :indent="0"
               :data="treeData"
+              :props="{ disabled: 'disabled' }"
               :default-expanded-keys="treeDefaultExpandedKeys"
               :expand-on-click-node="false"
               :highlight-current="true"
@@ -47,7 +48,7 @@
               @node-click="onTreeNodeClick"
             >
               <template #default="{ node, data }">
-                <span class="custom-tree-node">
+                <span class="custom-tree-node" :class="{ 'is-scope-disabled': data.disabled }">
                   <span class="label-con">
                     <i
                       :class="{
@@ -80,11 +81,12 @@
         <div class="cube-panel cube-panel-right">
           <div class="cube-time-tabs">
             <el-radio-group v-model="timeGranularity" @change="onTimeGranularityChange">
-              <el-radio-button :label="TIME_YEAR">{{ $t('UI.年') }}</el-radio-button>
-              <el-radio-button :label="TIME_MONTH">{{ $t('UI.月') }}</el-radio-button>
-              <el-radio-button :label="TIME_WEEK">{{ $t('UI.周') }}</el-radio-button>
-              <el-radio-button :label="TIME_DAY">{{ $t('UI.日') }}</el-radio-button>
-              <el-radio-button :label="TIME_WORKSHIFT">{{ $t('UI.班次') }}</el-radio-button>
+              <el-radio-button
+                v-for="item in timeGranularityTabs"
+                :key="item.value"
+                :label="item.value"
+                :disabled="!item.enabled"
+              >{{ item.label }}</el-radio-button>
             </el-radio-group>
             <el-tooltip :content="$t('UI.字段配置')" placement="top">
               <el-button class="search-toolbar-refresh-btn search-toolbar-column-btn" plain @click="openColumnSetting">
@@ -92,6 +94,7 @@
               </el-button>
             </el-tooltip>
           </div>
+          <div v-if="scopeHint" class="cube-scope-hint">{{ scopeHint }}</div>
           <div class="cube-table-wrap" v-loading="tableLoading">
             <el-table
               :data="tableData"
@@ -192,6 +195,7 @@ export default {
       indicatorKeyword: '',
       selectedIndicatorId: null,
       selectedIndicator: null,
+      rawTreeData: [],
       treeData: [],
       treeDefaultExpandedKeys: [],
       treeRenderKey: 0,
@@ -216,6 +220,32 @@ export default {
         })
       return map
     },
+    enabledTimeSet() {
+      const list = (this.selectedIndicator && this.selectedIndicator.TimeGranularities) || []
+      return new Set((Array.isArray(list) ? list : []).map((v) => Number(v)))
+    },
+    enabledAreaSet() {
+      const list = (this.selectedIndicator && this.selectedIndicator.AreaIds) || []
+      return new Set((Array.isArray(list) ? list : []).map((v) => Number(v)))
+    },
+    timeGranularityTabs() {
+      return [
+        { value: TIME_YEAR, label: this.$t('UI.年'), enabled: this.enabledTimeSet.has(TIME_YEAR) },
+        { value: TIME_MONTH, label: this.$t('UI.月'), enabled: this.enabledTimeSet.has(TIME_MONTH) },
+        { value: TIME_WEEK, label: this.$t('UI.周'), enabled: this.enabledTimeSet.has(TIME_WEEK) },
+        { value: TIME_DAY, label: this.$t('UI.日'), enabled: this.enabledTimeSet.has(TIME_DAY) },
+        { value: TIME_WORKSHIFT, label: this.$t('UI.班次'), enabled: this.enabledTimeSet.has(TIME_WORKSHIFT) }
+      ]
+    },
+    scopeHint() {
+      if (!this.selectedIndicator) return ''
+      const noTime = this.enabledTimeSet.size === 0
+      const noArea = this.enabledAreaSet.size === 0
+      if (noTime && noArea) return this.$t('UI.指标未配置时间维度和适用区域')
+      if (noTime) return this.$t('UI.指标未配置时间维度')
+      if (noArea) return this.$t('UI.指标未配置适用区域')
+      return ''
+    },
     filteredIndicators() {
       const kw = (this.indicatorKeyword || '').trim().toLowerCase()
       if (!kw) return this.indicatorList
@@ -227,7 +257,8 @@ export default {
     },
     tableHeight() {
       const base = (Number(this.$store.state.maxTableHeight) || 500) + 48
-      return Math.max(240, base - 46)
+      const hintH = this.scopeHint ? 28 : 0
+      return Math.max(240, base - 46 - hintH)
     },
     panelBodyHeight() {
       return (Number(this.$store.state.maxTableHeight) || 500) + 48
@@ -236,6 +267,7 @@ export default {
   async mounted() {
     await this.loadColumns()
     await Promise.all([this.loadIndicators(), this.loadFactoryTree(), this.loadWorkShifts()])
+    this.syncScopeForSelectedIndicator()
     this.tryQuery()
   },
   methods: {
@@ -303,6 +335,7 @@ export default {
               const first = this.indicatorList[0]
               this.selectedIndicatorId = first.IndicatorId
               this.selectedIndicator = first
+              this.ensureTimeGranularityEnabled()
             }
           } else {
             this.indicatorList = []
@@ -365,6 +398,8 @@ export default {
             areaNode.children = wcs.map((wc) => {
               const wcNode = {
                 ...wc,
+                AreaId: area.AreaId,
+                SiteId: site.SiteId,
                 id: 'WorkCenter' + wc.WorkCenterId,
                 type: 'WorkCenter',
                 children: []
@@ -372,6 +407,8 @@ export default {
               const units = (workUnits || []).filter((u) => u.WorkCenterId == wc.WorkCenterId)
               wcNode.children = units.map((u) => ({
                 ...u,
+                AreaId: area.AreaId,
+                SiteId: site.SiteId,
                 id: 'WorkUnit' + u.WorkUnitId,
                 type: 'WorkUnit'
               }))
@@ -381,21 +418,85 @@ export default {
           })
           return siteNode
         })
-        this.treeData = tree
+        this.rawTreeData = tree
+        this.applyAreaScopeToTree()
         this.treeDefaultExpandedKeys = tree.map((s) => s.id)
-        this.treeRenderKey += 1
-        if (tree.length) {
-          const first = tree[0]
-          this.currentNodeKey = first.id
-          this.selectedSpace = this.buildSpaceFromNode(first)
-          this.$nextTick(() => {
-            this.$refs.tree && this.$refs.tree.setCurrentKey(this.currentNodeKey)
-          })
-        } else {
-          this.currentNodeKey = ''
-          this.selectedSpace = null
-        }
+        this.selectFirstApplicableSpaceNode()
       })
+    },
+    isAreaEnabled(areaId) {
+      if (areaId == null || areaId === '') return false
+      return this.enabledAreaSet.has(Number(areaId))
+    },
+    applyAreaScopeToTree() {
+      const walk = (nodes) => {
+        ;(nodes || []).forEach((node) => {
+          if (node.type === 'Site') {
+            const hasEnabledChild = (node.children || []).some((a) => this.isAreaEnabled(a.AreaId))
+            node.disabled = !hasEnabledChild
+          } else if (node.type === 'Area' || node.type === 'WorkCenter' || node.type === 'WorkUnit') {
+            node.disabled = !this.isAreaEnabled(node.AreaId)
+          } else {
+            node.disabled = true
+          }
+          if (node.children && node.children.length) walk(node.children)
+        })
+      }
+      walk(this.rawTreeData || [])
+      this.treeData = this.rawTreeData || []
+      this.treeRenderKey += 1
+    },
+    findFirstApplicableNode(nodes) {
+      for (const node of nodes || []) {
+        if (!node.disabled) return node
+        const child = this.findFirstApplicableNode(node.children)
+        if (child) return child
+      }
+      return null
+    },
+    findNodeById(nodes, id) {
+      for (const node of nodes || []) {
+        if (node.id === id) return node
+        const child = this.findNodeById(node.children, id)
+        if (child) return child
+      }
+      return null
+    },
+    selectFirstApplicableSpaceNode() {
+      const node = this.findFirstApplicableNode(this.treeData)
+      if (node) {
+        this.currentNodeKey = node.id
+        this.selectedSpace = this.buildSpaceFromNode(node)
+        this.$nextTick(() => {
+          this.$refs.tree && this.$refs.tree.setCurrentKey(this.currentNodeKey)
+        })
+      } else {
+        this.currentNodeKey = ''
+        this.selectedSpace = null
+        this.$nextTick(() => {
+          this.$refs.tree && this.$refs.tree.setCurrentKey(null)
+        })
+      }
+    },
+    ensureTimeGranularityEnabled() {
+      if (this.enabledTimeSet.has(this.timeGranularity)) return
+      const first = this.timeGranularityTabs.find((t) => t.enabled)
+      this.timeGranularity = first ? first.value : TIME_WORKSHIFT
+    },
+    ensureSelectedSpaceApplicable() {
+      if (!this.currentNodeKey) {
+        this.selectFirstApplicableSpaceNode()
+        return
+      }
+      const node = this.findNodeById(this.treeData, this.currentNodeKey)
+      if (!node || node.disabled) {
+        this.selectFirstApplicableSpaceNode()
+      }
+    },
+    syncScopeForSelectedIndicator() {
+      this.ensureTimeGranularityEnabled()
+      this.applyAreaScopeToTree()
+      this.ensureSelectedSpaceApplicable()
     },
     buildSpaceFromNode(data) {
       if (!data || !data.type) return null
@@ -430,15 +531,20 @@ export default {
       this.selectedIndicatorId = item.IndicatorId
       this.selectedIndicator = item
       this.pageIndex = 1
+      this.syncScopeForSelectedIndicator()
       this.tryQuery()
     },
     onTreeNodeClick(data) {
+      if (!data || data.disabled) return
       this.currentNodeKey = data.id
       this.selectedSpace = this.buildSpaceFromNode(data)
       this.pageIndex = 1
       this.tryQuery()
     },
     onTimeGranularityChange() {
+      if (!this.enabledTimeSet.has(this.timeGranularity)) {
+        this.ensureTimeGranularityEnabled()
+      }
       this.pageIndex = 1
       this.tryQuery()
     },
@@ -479,7 +585,13 @@ export default {
       return filters
     },
     tryQuery() {
-      if (!this.selectedIndicator || !this.selectedSpace) {
+      if (
+        !this.selectedIndicator ||
+        !this.selectedSpace ||
+        this.enabledTimeSet.size === 0 ||
+        this.enabledAreaSet.size === 0 ||
+        !this.enabledTimeSet.has(this.timeGranularity)
+      ) {
         this.tableData = []
         this.totalCount = 0
         return
@@ -635,9 +747,19 @@ export default {
   justify-content: space-between;
   gap: 8px;
 }
+.cube-scope-hint {
+  margin: -4px 0 10px;
+  color: #e6a23c;
+  font-size: 12px;
+  line-height: 1.4;
+}
 .cube-table-wrap {
   flex: 1;
   min-height: 0;
+}
+.custom-tree-node.is-scope-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .custom-tree-node {
   flex: 1;

@@ -58,6 +58,14 @@
                 class="tag-status"
                 :class="getEffectiveStatusClass(row.EffectiveStatusCode)"
               >{{ row.EffectiveStatus || '-' }}</div>
+              <span
+                v-else-if="col.cellType === 'timeGranularityNames'"
+                :title="formatTimeGranularityNames(row.TimeGranularityNames)"
+              >{{ formatTimeGranularityNames(row.TimeGranularityNames) || '-' }}</span>
+              <span
+                v-else-if="col.cellType === 'areaScope'"
+                :title="row.AreaNames || ''"
+              >{{ formatAreaScope(row) }}</span>
               <span v-else>{{ formatCell(row[col.ColumnCode], col) }}</span>
             </template>
           </el-table-column>
@@ -117,6 +125,7 @@
                 clearable
                 style="width: 100%"
                 :disabled="!!formData.Id || !canEdit"
+                @change="onIndicatorChange"
               >
                 <el-option
                   v-for="item in indicatorOptions"
@@ -134,6 +143,51 @@
                 :placeholder="$t('UI.输入文本')"
                 :readonly="!canEdit"
               />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.时间维度') + ':'">
+              <div class="scope-hint">{{ $t('UI.指标级配置提示') }}</div>
+              <el-checkbox-group
+                v-model="formData.TimeGranularities"
+                :disabled="!canEdit"
+              >
+                <el-checkbox
+                  v-for="item in timeGranularityOptions"
+                  :key="item.RawValue"
+                  :label="item.RawValue"
+                >
+                  {{ timeGranularityLabel(item) }}
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row :gutter="10">
+          <el-col :span="24">
+            <el-form-item :label="$t('UI.适用区域') + ':'">
+              <el-select
+                v-model="formData.AreaIds"
+                multiple
+                filterable
+                clearable
+                collapse-tags
+                collapse-tags-tooltip
+                :placeholder="$t('UI.请选择')"
+                style="width: 100%"
+                :disabled="!canEdit"
+              >
+                <el-option
+                  v-for="item in areaOptions"
+                  :key="item.AreaId"
+                  :label="areaLabel(item)"
+                  :value="item.AreaId"
+                />
+              </el-select>
             </el-form-item>
           </el-col>
         </el-row>
@@ -350,6 +404,8 @@ export default {
       TotalCount: 0,
       tableData: [],
       indicatorOptions: [],
+      timeGranularityOptions: [],
+      areaOptions: [],
       formData: {},
       searchData: {
         QuickKeyword: "",
@@ -401,6 +457,8 @@ export default {
   },
   async mounted() {
     await this.loadColumns()
+    this.getTimeGranularityOptions();
+    this.getAreaOptions();
     this.getIndicatorOptions();
     this.getData();
   },
@@ -410,6 +468,82 @@ export default {
     widthToMinPx,
     formatCell(val, col) {
       return formatCellValue(val, col, this.$moment)
+    },
+    timeGranularityLabel(item) {
+      if (!item) return "";
+      const map = {
+        Year: this.$t("UI.年"),
+        Month: this.$t("UI.月"),
+        Week: this.$t("UI.周"),
+        Day: this.$t("UI.日"),
+        WorkShift: this.$t("UI.班次")
+      };
+      return map[item.DisplayName] || map[item.EnumValue] || item.DisplayName || String(item.RawValue);
+    },
+    formatTimeGranularityNames(names) {
+      if (!names) return "";
+      const map = {
+        Year: this.$t("UI.年"),
+        Month: this.$t("UI.月"),
+        Week: this.$t("UI.周"),
+        Day: this.$t("UI.日"),
+        WorkShift: this.$t("UI.班次")
+      };
+      return String(names)
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean)
+        .map(s => map[s] || s)
+        .join(",");
+    },
+    formatAreaScope(row) {
+      if (!row) return "-";
+      const count = row.AreaCount || (row.AreaIds && row.AreaIds.length) || 0;
+      if (!count) return "-";
+      return `${count}${this.$t("UI.个区域")}`;
+    },
+    areaLabel(item) {
+      if (!item) return "";
+      return `${item.AreaCode || ""} - ${item.AreaName || ""}`;
+    },
+    applyIndicatorScope(indicatorId) {
+      const ind = this.indicatorOptions.find(a => a.IndicatorId === indicatorId);
+      this.formData.TimeGranularities = ind && Array.isArray(ind.TimeGranularities)
+        ? [...ind.TimeGranularities]
+        : [];
+      this.formData.AreaIds = ind && Array.isArray(ind.AreaIds)
+        ? [...ind.AreaIds]
+        : [];
+    },
+    onIndicatorChange(val) {
+      if (!this.formData.Id) {
+        this.applyIndicatorScope(val);
+      }
+    },
+    getTimeGranularityOptions() {
+      this.$http
+        .get("/api/PerfAnalysis/GetTimeGranularityList")
+        .then(res => {
+          if (res.status == 200) {
+            this.timeGranularityOptions = res.data || [];
+          }
+        })
+        .catch(() => { });
+    },
+    getAreaOptions() {
+      const sortFilter = {
+        sortConditions: [{ FieldName: "SortNo", Operator: "ASC" }],
+        pageCondition: { PageIndex: 1, PageSize: 2000 },
+        filterConditions: []
+      };
+      this.$http
+        .post("/api/FactoryModel/GetAreaList", JSON.stringify(sortFilter))
+        .then(res => {
+          if (res.status == 200) {
+            this.areaOptions = (res.data && res.data.Collection) || [];
+          }
+        })
+        .catch(() => { });
     },
     applyColumnConfig(dbCols) {
       const defaults = resolveDefaultColumns(DEFAULT_COLUMNS, this.$t.bind(this))
@@ -654,7 +788,9 @@ export default {
         this.formData = {
           ...JSON.parse(JSON.stringify(row)),
           EffectiveFrom: this.normalizeDateTime(row.EffectiveFrom),
-          EffectiveTo: this.normalizeDateTime(row.EffectiveTo)
+          EffectiveTo: this.normalizeDateTime(row.EffectiveTo),
+          TimeGranularities: Array.isArray(row.TimeGranularities) ? [...row.TimeGranularities] : [],
+          AreaIds: Array.isArray(row.AreaIds) ? [...row.AreaIds] : []
         };
       });
     },
@@ -683,6 +819,8 @@ export default {
           CriticalValue: 0,
           NormalizeRule: "",
           Memo: "",
+          TimeGranularities: [],
+          AreaIds: [],
           CreatedBy: this.$store.state.UserId
         };
         if (this.$refs.formData) {
@@ -713,6 +851,10 @@ export default {
           TargetValue: this.formData.TargetValue == null ? 0 : this.formData.TargetValue,
           WarringValue: this.formData.WarringValue == null ? 0 : this.formData.WarringValue,
           CriticalValue: this.formData.CriticalValue == null ? 0 : this.formData.CriticalValue,
+          TimeGranularities: Array.isArray(this.formData.TimeGranularities)
+            ? [...this.formData.TimeGranularities]
+            : [],
+          AreaIds: Array.isArray(this.formData.AreaIds) ? [...this.formData.AreaIds] : [],
           CreatedBy: this.formData.Id
             ? this.formData.CreatedBy
             : this.$store.state.UserId
@@ -730,6 +872,7 @@ export default {
             if (!payload.Id) {
               this.searchData.PageIndex = 1;
             }
+            this.getIndicatorOptions();
             this.getData();
           } else {
             this.edit_loading = false;
@@ -769,5 +912,12 @@ export default {
 .expr-field-tag:hover {
   color: #409eff;
   border-color: #409eff;
+}
+.scope-hint {
+  width: 100%;
+  margin-bottom: 6px;
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.4;
 }
 </style>
