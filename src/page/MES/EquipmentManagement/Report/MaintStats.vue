@@ -608,9 +608,16 @@ export default {
       this.trendChart = echarts.init(el)
       const labels = (this.trendList || []).map(a => a.Label || a.label || '')
       const counts = (this.trendList || []).map(a => Number(a.Count != null ? a.Count : a.count) || 0)
-      const rates = (this.trendList || []).map(a => Number(a.PassRate != null ? a.PassRate : a.passRate) || 0)
+      // 无点检日不占点；对齐 YieldAnalysis：有值段实线，缺口两端另画虚线
+      const rates = (this.trendList || []).map((a, i) => {
+        if ((counts[i] || 0) <= 0) return null
+        const rate = Number(a.PassRate != null ? a.PassRate : a.passRate)
+        return isNaN(rate) ? null : rate
+      })
+      const gap = this.buildGapSeries(rates)
+      const lineColor = '#00b450'
       this.trendChart.setOption({
-        color: ['#5b8ff9', '#00b450'],
+        color: ['#5b8ff9', lineColor],
         tooltip: { trigger: 'axis' },
         legend: {
           right: 12,
@@ -657,22 +664,60 @@ export default {
             name: this.$t('UI.点检合格率'),
             type: 'line',
             yAxisIndex: 1,
-            smooth: true,
-            data: rates,
+            smooth: false,
+            connectNulls: false,
+            data: gap.solid,
             symbol: 'circle',
             symbolSize: 8,
             showSymbol: true,
             label: {
               show: true,
-              formatter: p => (Number(p.value) > 0 ? p.value + '%' : ''),
+              formatter: p => (p.value == null || p.value === '' ? '' : p.value + '%'),
               fontSize: 11,
-              color: '#00b450',
+              color: lineColor,
             },
-            lineStyle: { width: 2, color: '#00b450' },
-            itemStyle: { color: '#00b450' },
+            lineStyle: { width: 2, color: lineColor, type: 'solid' },
+            itemStyle: { color: lineColor },
+            z: 2,
           },
+          ...this.buildDashedSeriesList(lineColor, gap.dashedSegments),
         ],
       })
+    },
+    /** 对齐 YieldAnalysis：实线只连有值段，缺口两端另画虚线 */
+    buildGapSeries(arrY) {
+      const list = arrY || []
+      const hasVal = v => v != null && v !== ''
+      const solid = list.map(v => (hasVal(v) ? v : null))
+      const dashedSegments = []
+      let prevIdx = -1
+      for (let i = 0; i < list.length; i++) {
+        if (!hasVal(list[i])) continue
+        if (prevIdx >= 0 && i - prevIdx > 1) {
+          const seg = list.map(() => null)
+          seg[prevIdx] = list[prevIdx]
+          seg[i] = list[i]
+          dashedSegments.push(seg)
+        }
+        prevIdx = i
+      }
+      return { solid, dashedSegments }
+    },
+    buildDashedSeriesList(lineColor, dashedSegments) {
+      return (dashedSegments || []).map(data => ({
+        name: '',
+        type: 'line',
+        yAxisIndex: 1,
+        connectNulls: true,
+        smooth: false,
+        symbol: 'none',
+        itemStyle: { color: lineColor },
+        lineStyle: { color: lineColor, width: 2, type: 'dashed' },
+        data,
+        silent: true,
+        tooltip: { show: false },
+        z: 1,
+      }))
     },
   },
 }
