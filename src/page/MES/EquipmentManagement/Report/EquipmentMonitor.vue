@@ -1,1552 +1,794 @@
-<template>
-  <div class="container">
-    <div class="t-search-box" style="padding-left:5px;padding-right:5px;">
-      <div class="t-search-input-box t-search-input-box-2-btn ">
-        <div class="state-item-container">
-          <div class="state-item" :current="EqMachineRunningStatus==''?1:-1" style="background:#fff;border:1px solid #999;color:#000;line-height:27px" @click="changeState('')">{{$t('UI.全部')}} {{AllNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3010'?1:-1" style="background:#4b7bda" @click="changeState('3010')">{{$t('UI.待机')}} {{FreeNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3020'?1:-1" style="background:#00b450" @click="changeState('3020')">{{$t('UI.生产')}} {{RunningNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3030'?1:-1" style="background:#eb1e1e" @click="changeState('3030')">{{$t('UI.故障')}} {{FailNum}}</div>
-          <div class="state-item" :current="EqMachineRunningStatus=='3040'?1:-1" style="background:#414657" @click="changeState('3040')">{{$t('UI.离线')}} {{OfflineNum}}</div>
-        </div>
-        <el-row class="t-search-container">
-          <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.设备类型')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false"></newOption>
-          </div>
-          <div class="t-search-out1" style="width:140px">
-            <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false"></newOption>
-          </div>
-          <div class="t-search-out2">
-            <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-          </div>
-          <div class="t-refresh-out" @click="refreshSearch">
-            {{$t("UI.查询")}}
-          </div>
-        </el-row>
+﻿<template>
+  <div class="container monitor-page">
+    <div class="monitor-toolbar">
+      <div class="area-filter">
+        <el-select
+          v-model="activeAreaId"
+          class="area-select"
+          size="small"
+          :disabled="!AreaList.length"
+          :placeholder="AreaList.length ? $t('UI.请选择') : $t('UI.暂无数据')"
+          @change="onAreaChange"
+        >
+          <el-option
+            v-for="area in AreaList"
+            :key="area.AreaId"
+            :value="String(area.AreaId)"
+            :label="area.AreaName"
+          />
+        </el-select>
       </div>
-    </div>
-    <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px',overflow:'auto' }">
-      <div class="board-content" v-loading="loading">
-        <div class="content-item" v-for="(item,index) in DataList" :key="index" @click="showDialog(item)">
-          <div class="content-item-state-line" :state='getEqMachineRunningStatus(item)'>
-            {{item.EqMachineRunningStatus==3030?item.AlarmText:''}}
-          </div>
-          <!-- <div class="alarm-container" v-if="AlarmInfos[item.EquipmentId]">
-            <div class="alarm-item" v-for="(item1,index1) in AlarmInfos[item.EquipmentId]" :key="index+'-'+index1">{{item1}}</div>
-          </div> -->
-          <div class="text-item">
-            <el-image mode="aspectFit" :src="getImg(item)" class='imgs'>
-              <template #error>
-                <div class="image-slot" style="background:#f0f0f0;width:100%;height:100%">
-                </div>
-              </template></el-image>
-
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t('UI.生产中心')}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.WorkCenterName}}</div>
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t('UI.设备编码')}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.EqMachineCode}}</div>
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t('UI.设备名称')}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.EqMachineName}}</div>
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t('UI.运行状态')}}</div>
-            <div class="textWhite" v-if="item.EqMachineRunningStatus" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;" :state="item.EqMachineRunningStatus"> <span v-show="item.EquipmentTypeCode!='Stamping'">【{{item.workingMode?item.workingMode:"-"}}】</span>{{item.EqMachineRunningStatus}}</div>
-            <div class="textWhite" v-else style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;color:#eb7900">【{{$t('UI.未联机')}}】</div>
-          </div>
-          <!-- 注塑机 -->
-          <div class="text-item">
-            <div class="textGray">{{$t("UI.今日 / 昨日产量")}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{getOutPut(item.MonitorParam.TodayOutput)}} / {{getOutPut(item.MonitorParam.YesterdayOutput)}}</div>
-          </div>
-          <!-- <div class="text-item">
-              <div class="textGray">健康指数</div>
-              <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{(item.TodayHealthRate * 100).toFixed(0)}}% </div>
-            </div> -->
-          <div class="text-item">
-            <div class="textGray">{{$t("UI.开动率")}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.MonitorParam?getOee(item.MonitorParam.TodayOee):""}} </div>
-          </div>
-
-          <div class="text-item">
-            <div class="textGray">{{$t("UI.生产周期")}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;"> {{item.processingTimeReal}} </div>
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t("UI.生产产品")}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.ProductNames?item.ProductNames:"-"}} </div>
-          </div>
-          <div class="text-item">
-            <div class="textGray">{{$t("UI.产品规格")}}</div>
-            <div class="textWhite" style="overflow: hidden;white-space: nowrap;text-overflow: ellipsis;">{{item.CurrentWorkOrder&&item.CurrentWorkOrder.ProductSpc?item.CurrentWorkOrder.ProductSpc:"-"}} </div>
-          </div>
-
-          <div>
-
-          </div>
-          <div class="alarm-info-container" v-if="item.alarmList&&showAlarmContainer(item)"><!--  -->
-            <div class="alarm-info" :style="{background:getAlarmBack(item1.name,item)}" v-show='showAlarm1(item1.name,item)' v-for="(item1,index1) in item.alarmList" :key="index1">
-              {{getAlarmValue(item1.name,item)}}
-            </div>
-          </div>
-
-        </div>
-        <div v-show="DataList.length==0" style="font-size: 14px;color:#fff;display:flex;justify-content: center;align-items: center;width: 100%;color:#666;height:100%">
-          {{NoText}}
-        </div>
-      </div>
-    </div>
-    <div class="pagination">
-      <el-pagination @size-change="handleSizeChange" @current-change="handleCurrentChange" :current-page="searchData.PageIndex" :page-sizes="[20, 30, 40, 50]" :page-size="searchData.PageSize" layout="total, sizes, prev, pager, next, jumper" :total="TotalCount"></el-pagination>
-    </div>
-    <el-dialog class="dialog-medium dialog-medium-monitor" :append-to-body="false" :title="$t('UI.设备监控')" v-model="dialogVisible" :close-on-click-modal="false" top="30px" @close="closeDialog">
-      <el-tabs v-model="activeNameType" style="position:relative;margin-top:16px" v-loading="dialogLoading">
-        <!-- 设定参数 -->
-        <el-tab-pane :label="$t('UI.设定')" name="first" v-if="showSheding">
-          <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container data-out1">
-            <div v-for="(item,index) in filterList(DataList1)" :key='index'>
-              <div class="tagImgContainer" :style="{height:'24px'}" v-if="item">
-                <div class="tagImg" :style="{'background-image':'url('+pageUrl+item.DigitalEntityParamClassIcon+')'}"></div>
-                <div style="margin-left: 6px;">{{item.DigitalEntityParamClassName}}</div>
-              </div>
-              <div class='table-out '>
-                <table style="min-width: 100%;">
-                  <tr class="t-head">
-                    <td class="table-content"></td>
-                    <td class="table-content" v-for="(item1,index1) in item.tableTh" :key="index1" v-html="item1"></td>
-                  </tr>
-                  <tr v-for="(item1,index1) in item.tableTr" :key="index1" class="t-tr">
-                    <td class="table-content table-content-td">{{item1}}</td>
-                    <td class="table-content table-content-td" v-for="(item2,index2) in item.tableTh" :key="index2">{{getTagValueNew(item.DigitalEntityParamClassName,item1,item2)}}</td>
-                  </tr>
-                </table>
-              </div>
-            </div>
-            <div v-show="DataList1.length==0" class="no-data1">
-              {{$t('UI.暂无数据')}}
-            </div>
-          </div>
-
-        </el-tab-pane>
-        <!-- 统计参数 -->
-        <el-tab-pane :label="$t('UI.工艺')" name="second" v-if="showTongJi">
-          <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container">
-            <div class="table-out data-out1">
-              <div class="table-head">
-                <div class="table-col" style="width:27%">{{$t('UI.参数名称')}}</div>
-                <div class="table-col" style="width:25%">
-                  <i class="s-iconfont s-icon-xiala left" @click="next()" v-if="CurrentIndex<TimeList.length-1"></i>
-                  <span style="word-break: break-word;">{{getCurrentTime()}}</span>
-                  <i class="s-iconfont s-icon-xiala right" @click="prev()" v-if="CurrentIndex>0"></i>
-                </div>
-                <div class="table-col" style="width:16%">{{$t('UI.最大值')}}</div>
-                <div class="table-col" style="width:16%">{{$t('UI.最小值')}}</div>
-                <div class="table-col" style="width:16%">{{$t('UI.平均值')}}</div>
-              </div>
-              <div class="table-body" v-show="DataList2.length>0">
-                <div class="table-row" v-for="item,index in DataList2" :key="index">
-                  <div class="table-col" style="width:27%">{{item.ParamName}}</div>
-                  <div class="table-col" style="width:25%">{{getLastest(item)}}</div>
-                  <div class="table-col" style="width:16%">{{getMax(item)}}</div>
-                  <div class="table-col" style="width:16%">{{getMin(item)}}</div>
-                  <div class="table-col" style="width:16%">{{getAverage(item)}}</div>
-                </div>
-              </div>
-              <div v-show="DataList2.length==0" class="no-data1">
-                {{$t('UI.暂无数据')}}
-              </div>
-            </div>
-          </div>
-        </el-tab-pane>
-        <!-- 报警 -->
-        <el-tab-pane :label="$t('UI.报警')" name="third" v-if="showAlarm">
-          <div style="display:flex;justify-content:left">
-            <div style="width:400px;margin-right:10px">
-              <el-date-picker v-model="AlarmDataRangeList" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
-              </el-date-picker>
-            </div>
-            <div class="t-refresh-out" @click="loadDataAlarm">
-              {{$t("UI.查询")}}
-            </div>
-            <el-button style="margin-left:10px" @click="exportAlarm"> {{$t("UI.导出")}}</el-button>
-
-          </div>
-
-          <div :style="{'max-height': $store.state.maxTableHeight-100+'px',}" class="data-container">
-            <div class="table-out data-out1">
-              <div class="table-head">
-                <div class="table-col" style="width:25%">{{ $t('UI.开始时间') }}</div>
-                <div class="table-col" style="width:25%">{{ $t('UI.结束时间') }}</div>
-                <div class="table-col" style="width:50%">{{$t("UI.报警内容")}}</div>
-              </div>
-              <div class="table-body" v-show="DataList3.length>0">
-                <div class="table-row" v-for="item,index in DataList3" :key="index">
-                  <div class="table-col" style="width:25%">{{$moment(item.StartTime).format("YYYY-MM-DD HH:mm")}}</div>
-                  <div class="table-col" style="width:25%">{{$moment(item.EndTime).format("YYYY-MM-DD HH:mm")}}</div>
-                  <div class="table-col" style="width:50%">{{item.AlarmMsg}}</div>
-                </div>
-              </div>
-              <div v-show="DataList3.length==0" class="no-data1">
-                {{$t('UI.暂无数据')}}
-              </div>
-            </div>
-          </div>
-        </el-tab-pane>
-        <!-- 概览参数 -->
-        <el-tab-pane :label="$t('UI.概览')" name="four" v-if="showGaiLan">
-          <div :style="{'max-height': $store.state.maxTableHeight-60+'px',}" class="data-container">
-            <div class="table-out data-out1">
-              <div class="table-head">
-                <div class="table-col" style="width:50%">{{$t('UI.参数名称')}}</div>
-
-                <div class="table-col" style="width:50%">{{$t('UI.参数值')}}</div>
-              </div>
-              <div class="table-body" v-show="DataList4.length>0">
-                <div class="table-row" v-for="item,index in DataList4" :key="index">
-                  <div class="table-col" style="width:50%">{{item.ParamName}}</div>
-                  <div class="table-col" style="width:50%">{{allTagValueGoodObj[item.ParamId]}}</div>
-
-                </div>
-              </div>
-              <div v-show="DataList4.length==0" class="no-data1">
-                {{$t('UI.暂无数据')}}
-              </div>
-            </div>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
-      <div v-if="!showSheding&&!showTongJi&&!showAlarm&&!showGaiLan&&!dialogLoading" class="no-data" :style="{height:$store.state.maxTableHeight-300+'px'}"> {{$t('UI.暂无数据')}}</div>
-      <template #footer>
-        <span class="dialog-footer">
-          <el-button @click="dialogVisible = false;">{{
-            $t("UI.取消")
-          }}</el-button>
+      <div class="panel-head-divider"></div>
+      <div class="status-legend">
+        <span class="legend-item legend-all" :class="{ active: WorkCenterStatus === '' }" @click="changeState('')">
+          <i class="dot dot-all"></i>{{ $t('UI.全部') }} {{ AllNum }}
         </span>
-      </template>
-    </el-dialog>
+        <span class="legend-item legend-run" :class="{ active: WorkCenterStatus === 'run' }" @click="changeState('run')">
+          <i class="dot dot-run"></i>{{ $t('UI.生产') }} {{ RunningNum }}
+        </span>
+        <span class="legend-item legend-idle" :class="{ active: WorkCenterStatus === 'idle' }" @click="changeState('idle')">
+          <i class="dot dot-idle"></i>{{ $t('UI.空闲') }} {{ FreeNum }}
+        </span>
+        <span class="legend-item legend-fail" :class="{ active: WorkCenterStatus === 'fail' }" @click="changeState('fail')">
+          <i class="dot dot-fail"></i>{{ $t('UI.故障') }} {{ FailNum }}
+        </span>
+        <span class="legend-item legend-nonsched" :class="{ active: WorkCenterStatus === 'nonsched' }" @click="changeState('nonsched')">
+          <i class="dot dot-nonsched"></i>{{ $t('UI.计划外停机') }} {{ NonschedNum }}
+        </span>
+        <span class="legend-item legend-eng" :class="{ active: WorkCenterStatus === 'eng' }" @click="changeState('eng')">
+          <i class="dot dot-eng"></i>{{ $t('UI.调试') }} {{ EngNum }}
+        </span>
+        <span class="legend-item legend-sched" :class="{ active: WorkCenterStatus === 'sched' }" @click="changeState('sched')">
+          <i class="dot dot-sched"></i>{{ $t('UI.计划内停机') }} {{ SchedNum }}
+        </span>
+        <span class="legend-item legend-unlink" :class="{ active: WorkCenterStatus === 'unlink' }" @click="changeState('unlink')">
+          <i class="dot dot-unlink"></i>{{ $t('UI.未联网') }} {{ UnlinkNum }}
+        </span>
+      </div>
+    </div>
+    <div class="table-main monitor-board-wrap">
+      <div class="eq-board" v-loading="loading">
+        <div
+          class="eq-card"
+          v-for="(item, index) in DataList"
+          :key="item.WorkCenterId || index"
+          :status="String(item.WorkCenterStatus || '')"
+          @click="openEquipmentDetail(item)"
+        >
+          <div class="eq-card-main">
+            <div class="eq-card-info">
+              <div class="eq-card-head">
+                <span class="eq-status-dot" :status="String(item.WorkCenterStatus || '')"></span>
+                <span class="eq-name">
+                  {{ item.WorkCenterName }}
+                  <template v-if="item.WorkCenterSpec">【{{ item.WorkCenterSpec }}】</template>
+                </span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-label">{{ $t('UI.运行状态') }}</span>
+                <span class="eq-value">
+                  <el-tag
+                    v-if="getStatusLabel(item.WorkCenterStatus) !== '-'"
+                    size="small"
+                    effect="light"
+                    class="eq-status-tag"
+                    :style="getStatusTagStyle(item.WorkCenterStatus)"
+                  >{{ getStatusLabel(item.WorkCenterStatus) }}</el-tag>
+                  <template v-else>-</template>
+                </span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-label">{{ $t('UI.生产周期') }}(s)</span>
+                <span class="eq-value" :style="{ color: isCtOutOfRange(item) ? '#f5222d' : '' }">{{ item.Ct }}</span>
+              </div>
+              <div class="eq-row eq-row-stats eq-row-oee">
+                <span class="eq-label">{{ $t('UI.开动率') }}</span>
+                <span class="eq-value">{{ item.Oee }}%</span>
+              </div>
+              <div class="eq-row">
+                <span class="eq-label">{{ $t('UI.产品') }}</span>
+                <span class="eq-value">{{ item.ProductName || '-' }}</span>
+              </div>
+              <div class="eq-row eq-row-output">
+                <span class="eq-label">{{ $t('UI.产量') }}</span>
+                <span class="eq-value eq-output-value">
+                  <span class="eq-progress-bar">
+                    <span class="eq-progress-fill" :style="{ width: getOutputProgress(item) + '%' }"></span>
+                  </span>
+                  <span class="eq-progress-text">{{ formatOutputPercent(item) }}</span>
+                </span>
+              </div>
+            </div>
+            <div class="eq-card-media">
+              <div v-if="getAlarmBannerText(item)" class="eq-alarm-banner">
+                <span class="eq-alarm-banner-text">{{ getAlarmBannerText(item) }}</span>
+              </div>
+              <img v-if="getImg(item)" class="eq-card-img" :src="getImg(item)" alt="" />
+              <div v-else class="eq-card-media-empty">{{ $t('UI.暂无照片') }}</div>
+            </div>
+          </div>
+        </div>
+        <div v-show="!loading && DataList.length === 0" class="board-empty">
+          {{ NoText || $t('UI.暂无数据') }}
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script>
-let timerTag, analysisStatus, timerS, timerAlarm;
+import {
+  getRunningStatusLabel,
+  getRunningStatusTagStyle,
+  matchRunningStatusGroup,
+  countRunningStatus,
+} from '@/utils/equipmentRunningStatus'
+
+let analysisStatus
+
 export default {
-  name: '',
+  name: 'EquipmentMonitor',
   data() {
     return {
-      pageUrl: this.$store.state.baseFileURL + "icons/",
-      ParamItemObj: {}, //这个设备配置了的点位
-      activeNameType: 'first',
-      dialogVisible: false,
-      optionData0: [
-        {
-          label: this.$t("UI.编码"),
-          value: "EqMachineCode"
-        },
-        {
-          label: this.$t("UI.名称"),
-          value: "EqMachineName"
-        }
-      ],
-      WorkingModeValue: { //运行模式的枚举值
-        4010: this.$t("WorkingMode.4010"),
-        4020: this.$t("WorkingMode.4020"),
-        4030: this.$t("WorkingMode.4030"),
-        4040: this.$t("WorkingMode.4040"),
-        4050: this.$t("WorkingMode.4050"),
-        4060: this.$t("WorkingMode.4060"),
-        4090: this.$t("WorkingMode.4090"),
-      },
-      AllNum: "",
-      FreeNum: "",
-      RunningNum: "",
-      FailNum: "",
-      OfflineNum: "",
-      statusEquipmentList: [],
-      searchData: {
-        optionValue: "EqMachineCode",
-        PageIndex: 1,
-        PageSize: 10
-      },
-      TotalCount: 0,
-      currentPage: 1,
+      AllNum: 0,
+      FreeNum: 0,
+      RunningNum: 0,
+      FailNum: 0,
+      NonschedNum: 0,
+      EngNum: 0,
+      SchedNum: 0,
+      UnlinkNum: 0,
       DataList: [],
-      NoText: "",
-      allTagValueGoodObj: {},
+      WorkCenterListAll: [],
+      NoText: '',
       loading: false,
-      WorkCenterList: [],
       AreaList: [],
-      EqMachineRunningStatus: "",
-      lang: localStorage.lang == 'en' ? 'en' : 'zh-CN',
-      showSheding: false,
-      showTongJi: false,
-      showAlarm: false,
-      showGaiLan: false,//烫印机显示概览
-      DataList1: [],
-      DataList2: [],
-      DataList3: [],
-      DataList4: [],
-      objectTagFullName: {},
-      dialogLoading: false,
-      allTagValueGoodObj: {},
-      TimeList: [],
-      CurrentIndex: "",
-      EquipmentId: "",
-      EquipmentName: "",
-      AlarmInfos: {},
-      AlarmDataRangeList: [this.$moment().format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")],
-      DigitalEntityTypeList: [],
-      DigitalEntityTypeId: "",
-      DigitalEntityId: ""
-
+      activeAreaId: '',
+      currentAreaId: '',
+      WorkCenterStatus: '',
+      alarmTick: 0,
+      alarmTimer: null,
     }
   },
-  created() { },
-  computed: {},
   async mounted() {
     this.loading = true
-    await this.getDigitalEntityTypes()
     await this.getArea()
-    if (this.DigitalEntityTypeList.length == 0 || this.WorkCenterList.length == 0) {
+    if (this.AreaList.length == 0) {
+      this.activeAreaId = ''
+      this.currentAreaId = ''
+      this.DataList = []
+      this.WorkCenterListAll = []
+      this.updateStatusCounts([])
       this.loading = false
+      this.NoText = this.$t('UI.暂无数据')
       return
     }
-    // this.getData()
-    this.getEquipmentAnalysisByToday()
+    const firstId = this.getAreaId(this.AreaList[0])
+    this.activeAreaId = String(firstId)
+    this.currentAreaId = firstId
+    this.loadWorkCenterSummary(true)
   },
-  beforeRouteLeave(to, from, next) {
+  beforeUnmount() {
+    this.stopAlarmTimer()
     if (analysisStatus) {
       clearTimeout(analysisStatus)
+      analysisStatus = null
     }
-    if (timerAlarm) {
-      clearTimeout(timerAlarm)
+  },
+  beforeRouteLeave(to, from, next) {
+    this.stopAlarmTimer()
+    if (analysisStatus) {
+      clearTimeout(analysisStatus)
+      analysisStatus = null
     }
     next()
   },
   methods: {
-
-    getOee(itemOee) {
-      let num = parseFloat((itemOee * 100).toFixed(2)) + "%"
-      return num
+    getAreaId(area) {
+      return area.AreaId != null ? area.AreaId : area.areaId
     },
-    getOutPut(num0) {
-      let num = parseFloat(parseFloat(num0).toFixed(2))
-      return num
+    stopAlarmTimer() {
+      if (this.alarmTimer) {
+        clearInterval(this.alarmTimer)
+        this.alarmTimer = null
+      }
     },
-    //设备类型
-    getDigitalEntityTypes() {
-      return new Promise(resolve => {
-        let filter = {
-          filterConditions: [{ "FieldName": "DigitalEntityBizType", "FieldValues": [1], "Operator": "Equals" }]
-        }
-        this.$http.post("/api/DigitalEntity/GetDigitalEntityTypeList", JSON.stringify(filter)).then(res => {
-          if (res.status == 200) {
-            let result = res.data.Collection;
-            this.DigitalEntityTypeList = result;
-            if (result.length > 0) {
-              this.searchData.DigitalEntityTypeId = this.DigitalEntityTypeList[0].DigitalEntityTypeId
-            }
-            resolve()
-          } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
-          }
-        })
-      })
-
+    ensureAlarmTimer() {
+      const hasMulti = (this.DataList || []).some(
+        item => Array.isArray(item.ActiveAlarms) && item.ActiveAlarms.length > 1
+      )
+      if (!hasMulti) {
+        this.stopAlarmTimer()
+        return
+      }
+      if (this.alarmTimer) return
+      this.alarmTimer = setInterval(() => {
+        this.alarmTick += 1
+      }, 5000)
+    },
+    getAlarmBannerText(item) {
+      const list = (item && item.ActiveAlarms) || []
+      if (!list.length) return ''
+      const alarm = list[this.alarmTick % list.length] || list[0]
+      return (alarm && (alarm.ParamName || alarm.ParamCode)) || ''
     },
     getArea() {
-      let sortFilter = {
-        FilterConditions: [
-          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
-          {
-            FieldName: 'SiteId',
-            FieldValues: [this.$store.state.defaultSiteId],
-            Operator: 'equals'
-          }
-        ],
-        SortConditions: [{
-          FieldName: 'SortNo',
-          Operator: 'ASC'
-        }]
-      }
       return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/FactoryModel/GetAreaList";
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            doc.AreaList = res.data.Collection;
-            if (doc.AreaList.length > 0) {
-              this.getWorkcenter().then(res => {
-                resolve()
-              })
+        this.$http
+          .post(
+            '/api/FactoryModel/GetAreaList',
+            JSON.stringify({
+              filterConditions: [
+                { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
+              ],
+              sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+            })
+          )
+          .then(res => {
+            if (res.status == 200) {
+              this.AreaList = res.data.Collection || res.data || []
             } else {
-              resolve()
-            }
-          }
-        });
-      })
-    },
-    getWorkcenter() {
-      return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/FactoryModel/GetWorkCenterList";
-        let AreaIDs = this.AreaList.map(a => {
-          return a.AreaId
-        })
-        let sortFilter1 = {
-          FilterConditions: [{
-            FieldName: 'AreaId',
-            FieldValues: AreaIDs,
-            Operator: 'equals'
-          }]
-        }
-        this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
-          if (res.status == 200) {
-            doc.WorkCenterList = res.data.Collection;
-            if (doc.WorkCenterList.length > 0) {
-              this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
+              this.$message.error(this.resMessage(res))
             }
             resolve()
-          }
-        });
+          })
+          .catch(() => resolve())
       })
     },
-    prev() {
-      this.CurrentIndex = this.CurrentIndex - 1
+    onAreaChange() {
+      this.currentAreaId = this.activeAreaId
+      this.WorkCenterStatus = ''
+      if (!this.activeAreaId) {
+        this.DataList = []
+        this.WorkCenterListAll = []
+        this.updateStatusCounts([])
+        this.NoText = this.$t('UI.暂无数据')
+        return
+      }
+      this.loadWorkCenterSummary(true)
     },
-    next() {
-      this.CurrentIndex = this.CurrentIndex + 1
+    openEquipmentDetail() {
+      // 详情弹窗后续再接 DigitalEntity 参数页
     },
-    getCurrentTime() {
-      if (this.TimeList.length > 0) {
-        return this.$moment(this.TimeList[this.CurrentIndex]).format('YY/MM/DD HH:mm:ss')
+    parseSummaryList(res) {
+      let body = res && res.data !== undefined ? res.data : res
+      if (
+        body &&
+        typeof body === 'object' &&
+        !Array.isArray(body) &&
+        (body.status !== undefined || body.Status !== undefined)
+      ) {
+        body = body.data !== undefined ? body.data : body.Data
+      }
+      if (typeof body === 'string') {
+        try {
+          body = JSON.parse(body)
+        } catch (e) {
+          body = []
+        }
+      }
+      return Array.isArray(body) ? body : []
+    },
+    toPercent(val) {
+      const n = Number(val)
+      if (isNaN(n)) return 0
+      // IndicatorCube 多为 0~1；若已是百分数则不再乘
+      return n > 0 && n <= 1 ? n * 100 : n
+    },
+    processItemData(item) {
+      const ct = Number(item.CycleTime != null ? item.CycleTime : item.Ct)
+      const calcQty = Number(item.CpltQty != null ? item.CpltQty : item.CalcQty)
+      const qty = Number(item.Qty)
+      const stdCt = Number(item.StandardTime != null ? item.StandardTime : item.StandardCycleTime)
+      const oeePct = this.toPercent(item.Oee)
+      const activeAlarms = Array.isArray(item.ActiveAlarms) ? item.ActiveAlarms : []
+      const status = item.EqStatus != null ? item.EqStatus : item.WorkCenterStatus
+      return {
+        ...item,
+        WorkCenterStatus: status,
+        WorkCenterSpec: item.EqSpec || item.WorkCenterSpec || '',
+        ActiveAlarms: activeAlarms,
+        ProductName: item.ProductName || '',
+        WorkOrderNo: item.WorkOrderNo || '',
+        StandardCycleTime: parseFloat((isNaN(stdCt) ? 0 : stdCt).toFixed(2)),
+        Ct: parseFloat((isNaN(ct) ? 0 : ct).toFixed(2)),
+        CalcQty: parseFloat((isNaN(calcQty) ? 0 : calcQty).toFixed(2)),
+        Qty: parseFloat((isNaN(qty) ? 0 : qty).toFixed(2)),
+        Oee: parseFloat(oeePct.toFixed(2)),
+        WorkCenterImageVisible: item.WorkCenterImage
+          ? this.$getPathByServerPath(item.WorkCenterImage)
+          : '',
+      }
+    },
+    getOutputProgress(item) {
+      if (!item) return 0
+      const qty = Number(item.Qty)
+      const calcQty = Number(item.CalcQty)
+      if (!qty || isNaN(qty) || qty <= 0 || isNaN(calcQty)) return 0
+      const pct = (calcQty / qty) * 100
+      if (pct < 0) return 0
+      if (pct > 100) return 100
+      return parseFloat(pct.toFixed(2))
+    },
+    formatOutputPercent(item) {
+      const pct = Math.round(this.getOutputProgress(item) * 10) / 10
+      return (Number.isInteger(pct) ? String(pct) : pct.toFixed(1)) + '%'
+    },
+    isCtOutOfRange(item) {
+      if (!item) return false
+      const ct = Number(item.Ct)
+      const std = Number(item.StandardCycleTime)
+      if (!std || isNaN(std) || std <= 0 || isNaN(ct)) return false
+      return ct < std * 0.95 || ct > std * 1.05
+    },
+    getStatusLabel(status) {
+      return getRunningStatusLabel(status, this.$t.bind(this))
+    },
+    getStatusTagStyle(status) {
+      return getRunningStatusTagStyle(status)
+    },
+    updateStatusCounts(list) {
+      const counts = countRunningStatus(list)
+      this.AllNum = counts.all
+      this.FreeNum = counts.idle
+      this.RunningNum = counts.run
+      this.FailNum = counts.fail
+      this.NonschedNum = counts.nonsched
+      this.EngNum = counts.eng
+      this.SchedNum = counts.sched
+      this.UnlinkNum = counts.unlink
+    },
+    filterWorkCenterList() {
+      if (!this.WorkCenterStatus) {
+        this.DataList = this.WorkCenterListAll
       } else {
-        return "-"
+        this.DataList = this.WorkCenterListAll.filter(a =>
+          matchRunningStatusGroup(a.WorkCenterStatus, this.WorkCenterStatus)
+        )
       }
+      this.NoText = this.DataList.length == 0 ? this.$t('UI.暂无数据') : ''
+      this.ensureAlarmTimer()
     },
-    getLastest(item) {
-      let time = this.$moment(this.TimeList[this.CurrentIndex]).format('YYYY-MM-DD HH:mm:ss')
-      let ProcessParamTag = JSON.parse(JSON.stringify(item.ProcessParamTag))
-      let obj = ProcessParamTag.find(a => {
-        return this.$moment(a.LastUpdateTime).format('YYYY-MM-DD HH:mm:ss') == time
-      })
-      if (obj) {
-        return obj.TagValue
-      } else {
-        return '-'
+    loadWorkCenterSummary(showLoading) {
+      if (!this.currentAreaId) {
+        this.loading = false
+        return
       }
-    },
-    getMax(item) {
-      let json = item.ProcessParamTag.filter(a => {
-        return (a.TagValue != null && a.TagValue != "") || (a.TagValue == 0)
-      })
-      let arr = json.map(a => {
-        return parseFloat(a.TagValue)
-      })
-      return arr.length > 0 ? parseFloat((Math.max.apply(null, arr)).toFixed(2)) : "-"
-    },
-    getMin(item) {
-      let json = item.ProcessParamTag.filter(a => {
-        return (a.TagValue != null && a.TagValue != "") || (a.TagValue == 0)
-      })
-      let arr = json.map(a => {
-        return parseFloat(a.TagValue)
-      })
-      return arr.length > 0 ? parseFloat((Math.min.apply(null, arr)).toFixed(2)) : "-"
-    },
-    getAverage(item) {
-      let json = item.ProcessParamTag.filter(a => {
-        return (a.TagValue != null && a.TagValue != "") || (a.TagValue == 0)
-      })
-      let arr = json.map(a => {
-        return parseFloat(a.TagValue)
-      })
-      let total = arr.reduce((total, num) => total + num, 0);
-      let average = arr.length == 0 ? 0 : parseFloat((total / arr.length).toFixed(2))
-      return average
-    },
-    loadData(EquipmentId) {
-      this.$http.post("/api/EqReport/GetProcessData?eqId=" + EquipmentId).then(res => {
-        if (res.status == 200) {
-          let result = res.data
-          this.DataList2 = result ? result : []
-          // this.DataList2 = [{/////
-          //   EquipmentParamName: this.$t('UI.参数1'),
-          //   Values: [{
-          //     time: "2023-12-05 20:12",
-          //     value: 1
-          //   }, {
-          //     time: "2023-12-05 20:11",
-          //     value: 2
-          //   }, {
-          //     time: "2023-12-05 20:10",
-          //     value: 0
-          //   }]
-          // }, {
-          //   EquipmentParamName: this.$t('UI.参数2'),
-          //   Values: [{
-          //     time: "2023-12-05 20:12",
-          //     value: 4
-          //   }, {
-          //     time: "2023-12-05 20:11",
-          //     value: null
-          //   }, {
-          //     time: "2023-12-05 20:10",
-          //     value: 8
-          //   }]
-          // }, {
-          //   EquipmentParamName: this.$t('UI.参数3'),
-          //   Values: [{
-          //     time: "2023-12-05 20:12",
-          //     value: null
-          //   }, {
-          //     time: "2023-12-05 20:11",
-          //     value: 2
-          //   }, {
-          //     time: "2023-12-05 20:10",
-          //     value: 0
-          //   }]
-          // }]
-          this.DataList2.forEach(item1 => {
-            item1.ProcessParamTag.sort(function (a, b) {
-              let dateA = new Date(this.$moment(a.LastUpdateTime).format(
-                "YYYY-MM-DD HH:mm:ss"))
-              let dateB = new Date(this.$moment(b.LastUpdateTime).format(
-                "YYYY-MM-DD HH:mm:ss"))
-              return dateB - dateA
-            })
-          })
-          if (this.DataList2.length > 0) {
-            this.TimeList = this.DataList2[0].ProcessParamTag.map(a => {
-              return moment(a.LastUpdateTime).format("YYYY-MM-DD HH:mm:ss")
-            })
-            this.CurrentIndex = 0
-          }
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      })
-    },
-    loadDataAlarm() {
-      this.$http.post("/api/EqReport/getEqAlarmInfo?EqId=" + this.EquipmentId + "&startDateTime=" + this.AlarmDataRangeList[0] + "&endDateTime=" + this.AlarmDataRangeList[1]).then(res => {
-        if (res.status == 200) {
-          let result = res.data
-          this.DataList3 = result
-          // this.DataList3 = [{
-          //   StartTime: "2025-10-10 10:00:00",
-          // EndTime:"",//
-          //   AlarmMsg: this.$t('UI.报警1')
-          // }, {
-          //   StartTime: "2025-10-12 10:00:00",
-          //   AlarmMsg: this.$t('UI.报警2')
-          // }]
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-      })
-    },
-    exportAlarm() {
-
-      var result = this.DataList3;
-      var aoa = [
-        [this.$t("UI.设备名称"), this.$t('UI.开始时间'), this.$t('UI.结束时间'), this.$t("UI.报警内容")]
-      ];
-      for (var i = 0; i < result.length; i++) {
-        result[i].StartTime = this.$moment(result[i].StartTime).format("YYYY-MM-DD HH:mm")
-        result[i].EndTime = result[i].EndTime ? this.$moment(result[i].EndTime).format("YYYY-MM-DD HH:mm") : ""
-        let arr = [result[i].EqName, result[i].StartTime, result[i].EndTime, result[i].AlarmMsg]
-        aoa.push(arr)
-      }
-      var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelName = this.$t("UI.设备监控") + this.$t("UI.报警") + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
-      this.openDownloadDialog(this.sheet2blob(sheet), excelName);
-    },
-    filterList(list) {//只显示有的
-      return list.filter(a => {
-        return a.tableTr.length > 0
-      })
-    },
-
-    getTagValueNew(item, item1, item2) {
-      let name = item + "&&" + item1 + "&&" + item2
-      if (this.objectTagFullName[name]) {
-        let valuename = this.objectTagFullName[name]
-        let value = this.allTagValueGoodObj[valuename] == 0 ? 0 : this.allTagValueGoodObj[valuename] ? this.allTagValueGoodObj[valuename] : '-'
-        return value
-      } else {
-        return "-"
-      }
-      // return "aaa"
-    },
-    closeDialog() {
-      this.clearTimer()
-    },
-    async showDialog(item) {
-      this.EquipmentId = item.EqMachineId
-      this.DigitalEntityId = item.DigitalEntityId
-      this.DigitalEntityTypeId = item.DigitalEntityTypeId
-      this.EquipmentName = item.EqMachineName
-      await this.getTagInterval()
-      this.dialogLoading = true
-      this.dialogVisible = true
-      this.activeNameType = ""
-      Promise.all([this.getParamTemplateStructureByTypeId(), this.GetEqParamTmplByTypeId()]).then(([result1, result2]) => {
-        this.dialogLoading = false
-        let EquipmentParamNameObj = {}
-        let EquipmentParamCodeObj = {}
-        let EquipmentParamIdObj = {}
-        let EquipmentParams = result2
-        EquipmentParams.forEach(item => {
-          if (this.ParamItemObj[item.ParamId]) { //这个设备配置了点位的才显示
-            EquipmentParamIdObj[item.DigitalEntityParamClassId + "-" + item.DigitalEntityParamGroupId + "-" + item.DigitalEntityParamAttrId] = item.ParamId
-            EquipmentParamCodeObj[item.DigitalEntityParamClassId + "-" + item.DigitalEntityParamGroupId + "-" + item.DigitalEntityParamAttrId] = item.ParamCode
-            EquipmentParamNameObj[item.DigitalEntityParamClassId + "-" + item.DigitalEntityParamGroupId + "-" + item.DigitalEntityParamAttrId] = item.ParamName
-          }
-        })
-        // 设定
-        let objSD = result1.find(a => {
-          return a.DigitalEntityParamTypeCode == "Setting"
-        })
-        if (objSD) {
-          let objectTagFullName = {}
-          let DigitalEntityParamClass = objSD.DigitalEntityParamClass
-          this.showSheding = true
-          DigitalEntityParamClass.forEach(item0 => {
-            let tableTh = []
-            let tableTr = []
-            item0.DigitalEntityParamGroup.forEach(item1 => {
-              let bool = false //配置了点位的才显示
-              item0.DigitalEntityParamAttr.forEach(item2 => {
-                if (EquipmentParamIdObj[item0.DigitalEntityParamClassId + "-" + item1.DigitalEntityParamGroupId + "-" + item2.DigitalEntityParamAttrId]) { //配置了点位的才显示
-                  bool = true
-                  if (tableTh.indexOf(item2.DigitalEntityParamAttrName) == -1) {
-                    tableTh.push(item2.DigitalEntityParamAttrName)
-                  }
-                  objectTagFullName[item0.DigitalEntityParamClassName + "&&" + item1.DigitalEntityParamGroupName + "&&" + item2.DigitalEntityParamAttrName] = EquipmentParamIdObj[item0.DigitalEntityParamClassId + "-" + item1.DigitalEntityParamGroupId + "-" + item2.DigitalEntityParamAttrId]
-
-                }
-              })
-              if (bool) {
-                tableTr.push(item1.DigitalEntityParamGroupName)
-              }
-            })
-            item0.tableTh = tableTh
-            item0.tableTr = tableTr
-          })
-          this.objectTagFullName = objectTagFullName
-          this.DataList1 = DigitalEntityParamClass
-        } else {
-          this.showSheding = true
-        }
-        //     //统计点位(生产)
-        let objTJ = result1.find(a => {
-          return a.DigitalEntityParamTypeCode == "Statistics"
-        })
-        if (objTJ) {
-          let EquipmentParamTagTongJiArr = result2.filter(a => {
-            return a.DigitalEntityParamTypeId == objTJ.DigitalEntityParamTypeId && a.ParamId
-          })
-          if (EquipmentParamTagTongJiArr.length > 0) {
-            this.showTongJi = true
-            this.loadData(this.EquipmentId)
-          } else {
-            this.showTongJi = false
-          }
-        } else {
-          this.showTongJi = false
-        }
-
-        //报警点位
-        let objBJ = result1.find(a => {
-          return a.DigitalEntityParamTypeCode == "Alarming"
-        })
-        if (objBJ) {
-          let EquipmentParamTagBaoJing = result2.filter(a => {
-            return a.DigitalEntityParamTypeId == objBJ.DigitalEntityParamTypeId && a.ParamId
-          })
-          if (EquipmentParamTagBaoJing.length > 0) {
-            this.AlarmDataRangeList = [this.$moment().format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")]
-            this.showAlarm = true
-            this.loadDataAlarm()
-          } else {
-            this.showAlarm = false
-          }
-        } else {
-          this.showAlarm = false
-        }
-
-        //概览
-        // 关键点位(概览)
-        // let objGL = result1.find(a => {
-        //   return a.DigitalEntityParamTypeCode == "Summary"
-        // })
-        // if (objGL) {
-        //   let EquipmentParamTagGuanJianArr = result2.filter(a => {
-        //     return a.DigitalEntityParamTypeId == objGL.DigitalEntityParamTypeId && a.ParamId
-        //   })
-        //   this.DataList4 = EquipmentParamTagGuanJianArr
-        //   if (EquipmentParamTagGuanJianArr.length > 0) {
-        //     this.showGaiLan = true
-        //   } else {
-        //     this.showGaiLan = false
-        //   }
-        // } else {
-        //   this.showGaiLan = false
-        // }
-
-        if (this.showSheding) {
-          this.activeNameType = "first"
-        } else if (this.showTongJi) {
-          this.activeNameType = "second"
-        } else if (this.showAlarm) {
-          this.activeNameType = "third"
-        } else if (this.showGaiLan) {
-          this.activeNameType = "four"
-        }
-
-      }).catch((e => {
-      }))
-
-    },
-    //获取参数结构
-    getParamTemplateStructureByTypeId() {
-      return new Promise((resolve, reject) => {
-        this.$http.post("/api/digitalEntity/getDigitalEntityParamTmplStructureByType?digitalEntityTypeId=" + this.DigitalEntityTypeId).then(res => {
+      const areaId = this.currentAreaId
+      if (showLoading) this.loading = true
+      if (analysisStatus) clearTimeout(analysisStatus)
+      this.$http
+        .post('/api/DataViz/GetAreaWorkCenterOverview?areaIds=' + areaId)
+        .then(res => {
+          this.loading = false
+          if (String(this.currentAreaId) != String(areaId)) return
           if (res.status == 200) {
-            let result = res.data
-            // 设定
-            let objSD = result.find(a => {
-              return a.DigitalEntityParamTypeCode == this.$store.state.SheDingParentId
-            })
-            if (objSD) {
-              this.showSheding = true
-            } else {
-              this.showSheding = false
-            }
-            // 工艺
-            let objGY = result.find(a => {
-              return a.DigitalEntityParamTypeCode == this.$store.state.GongYiParentId
-            })
-            if (objGY) {
-              this.showGongYi = true
-            } else {
-              this.showGongYi = false
-            }
-            //报警点位
-            let objBJ = result.find(a => {
-              return a.DigitalEntityParamTypeCode == this.$store.state.BaoJingParentId
-            })
-            if (objBJ) {
-              this.showBaoJing = true
-            } else {
-              this.showBaoJing = false
-            }
-            //统计点位
-            let objTJ = result.find(a => {
-              return a.DigitalEntityParamTypeCode == this.$store.state.TongJiParentId
-            })
-            if (objTJ) {
-              this.showTongJi = true
-            } else {
-              this.showTongJi = false
-            }
-            //能耗点位
-            let objNH = result.find(a => {
-              return a.DigitalEntityParamTypeCode == this.$store.state.NengHaoParentId
-            })
-            if (objNH) {
-              this.showNengHao = true
-            } else {
-              this.showNengHao = false
-            }
-            this.showBottom = true
-            resolve(result)
+            const result = this.parseSummaryList(res)
+            result.sort((a, b) =>
+              String(a.WorkCenterName || '')
+                .toLowerCase()
+                .localeCompare(String(b.WorkCenterName || '').toLowerCase())
+            )
+            this.WorkCenterListAll = result.map(item => this.processItemData(item))
+            this.updateStatusCounts(this.WorkCenterListAll)
+            this.filterWorkCenterList()
           } else {
-            reject()
+            this.$message.error(this.resMessage(res))
+            this.WorkCenterListAll = []
+            this.DataList = []
+            this.updateStatusCounts([])
+            this.NoText = this.$t('UI.暂无数据')
+            this.ensureAlarmTimer()
           }
-        }).catch(e => {
-          reject()
+          analysisStatus = setTimeout(() => {
+            this.loadWorkCenterSummary(false)
+          }, 5000)
         })
-      })
-    },
-    //获取参数
-    GetEqParamTmplByTypeId() {
-      return new Promise((resolve, reject) => {
-        this.$http.post("/api/DigitalEntity/GeDigitalEntityParamTmplByType?digitalEntityTypeId=" + this.DigitalEntityTypeId).then(res => {
-          if (res.status == 200) {
-            let result = res.data
-            resolve(result)
-          } else {
-            reject()
-          }
-        }).catch(e => {
-          reject()
+        .catch(() => {
+          this.loading = false
+          analysisStatus = setTimeout(() => {
+            this.loadWorkCenterSummary(false)
+          }, 5000)
         })
-      })
-    },
-    clearTimer() {
-      if (timerS) {
-        clearTimeout(timerS)
-      }
-    },
-    getTagInterval() {
-      if (timerS) {
-        clearTimeout(timerS)
-      }
-      // timerS = setTimeout(() => {
-      //   this.getTagInterval()
-      // }, 10000)
-      return new Promise(resolve => {
-        this.$http.post("/api/DigitalEntity/getDigitalEntityParamItemByDigitalEntity?DigitalEntityId=" + this.DigitalEntityId).then(res => {
-          if (res.status == 200) {
-            let result = res.data ? res.data : []
-            result.forEach(item => {
-              this.allTagValueGoodObj[item.ParamId] = item.TagValue
-              this.ParamItemObj[item.ParamId] = true
-              // if (item.Status != "Bad") {
-              //   this.allTagValueGoodObj[item.TagFullName] = item.TagValue
-              // } else {
-              //   this.allTagValueGoodObj[item.TagFullName] = "-"
-              // }
-            })
-          } else {
-            this.$message.error(this.resMessage(res));
-          }
-          resolve()
-        })
-      })
-
-    },
-    toSearch(v1, v2) {
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.refreshSearch();
-    },
-    showAlarm1(tagname, item) {
-      let name = tagname
-      if (this.allTagValueGoodObj[name]) {
-        return true
-      }
-    },
-    showAlarmContainer(item) {
-      let alarmList = item.alarmList
-      let bool = false
-
-      alarmList.forEach(item1 => {
-        let name = item1.name
-        if (this.allTagValueGoodObj[name]) {
-          bool = true
-        }
-      })
-      return bool
-    },
-
-    getAlarmValue(alarm, item) {
-      let name = alarm
-      let value = item.alarmTextObj[name]
-      return value
-    },
-    getAlarmBack(alarm, item) {
-      let background;
-      // let name =alarm
-      // let value = this.allTagValueGoodObj[name]
-      // if (value) {
-      // 	let obj = item.alarmJson.find(a => {
-      // 		return a.value == value
-      // 	})
-      // 	if (obj && obj.isWarn == 1) { //提示
-      // 		background = "#fab71e"
-      // 	} else if (obj && !obj.isWarn) { //报警
-      background = "#c20d1e"
-      // 	}
-      // }
-      return background;
     },
     getImg(item) {
-      if (item.EqMachineImage && item.EqMachineImage[0]) {
-        return this.$getPathByFile(item.EqMachineImage[0])
-      } else if (item.DigitalEntityTypeIcon) {
-        return this.$store.state.baseFileURL + "DefaultImage/" + item.DigitalEntityTypeIcon
-      }
-    },
-    getAllTag() {
-      this.$http.post("/api/DeviceTag/GetNewestTags", "").then(res => {
-        if (res.status == 200) {
-          let result = res.data
-          result.forEach(item => {
-            if (item.Status == "Good") {
-              this.allTagValueGoodObj[item.TagFullName] = item.TagValue
-            }
-          })
-        } else {
-          this.$message.error(this.resMessage(res));
-        }
-        if (timerTag) {
-          clearTimeout(timerTag)
-        }
-        // timerTag = setTimeout(() => {
-        //   this.getAllTag()
-        // }, 10000)
-      })
+      if (item.WorkCenterImageVisible) return item.WorkCenterImageVisible
+      if (item.WorkCenterImage) return this.$getPathByServerPath(item.WorkCenterImage)
+      return ''
     },
     changeState(type) {
-      this.searchData.PageIndex = 1;
-      this.EqMachineRunningStatus = type
-      this.loading = true
-
-      this.getData()
-    },
-    getData() {
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.请选择设备类型"));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
-        return
-      }
-      this.AlarmInfos = {}
-      //查询条件
-      let v1 = this.searchData.optionValue;
-      let v2 = this.$refs.newOptionInput1.inputSearch;
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      var sortFilter = {
-        pageCondition: {
-          PageIndex: this.searchData.PageIndex,
-          PageSize: this.searchData.PageSize
-        }
-      };
-      var filters = []
-      filters.push({ FieldName: 'DigitalEntityTypeId', FieldValues: [this.searchData.DigitalEntityTypeId], Operator: 'Equals' })
-      if (this.searchData.EqMachineCode && this.searchData.EqMachineCode != '') {
-        filters.push({ FieldName: 'EqMachineCode', FieldValues: [this.searchData.EqMachineCode], Operator: 'Contains' })
-      }
-      if (this.searchData.EqMachineName && this.searchData.EqMachineName != '') {
-        filters.push({ FieldName: 'EqMachineName', FieldValues: [this.searchData.EqMachineName], Operator: 'Contains' })
-      }
-      if (this.searchData.WorkCenterId && this.searchData.WorkCenterId != '') {
-        filters.push({ FieldName: 'WorkCenterId', FieldValues: [this.searchData.WorkCenterId], Operator: 'Equals' })
-      }
-      if (this.EqMachineRunningStatus) {
-        filters.push({ FieldName: 'EqMachineRunningStatus', FieldValues: [this.EqMachineRunningStatus], Operator: 'Equals' })
-      }
-      sortFilter.filterConditions = filters
-      return new Promise(resolve => {
-        this.$http.post("Api/workUnit/GetMachineListWithMonitor", JSON.stringify(sortFilter)).then(res => {
-          this.loading = false
-          if (res.status == 200) {
-            let result = res.data
-            this.TotalCount = result.TotalCount
-            let result0 = result.Collection
-            result0.forEach((item, index) => {
-              if (item.EqMachineImage.length > 0) {
-                item.OriginalImage = item.EqMachineImage[0].ServerPath
-              }
-            })
-            this.DataList = result0
-            if (this.DataList.length == 0) {
-              this.NoText = this.$t('UI.暂无数据')
-            } else {
-              this.getAlarms()
-            }
-          } else {
-            this.$message.error(this.resMessage(res));
-          }
-          resolve()
-        })
-      })
-
-    },
-    getAlarms() {
-      return/////////
-      // if (timerAlarm) {
-      //   clearTimeout(timerAlarm)
-      // }
-      // timerAlarm = setTimeout(() => {
-      //   this.getAlarms()
-      // }, 5000)
-      this.DataList.forEach(item => {
-        this.$http.post("/api/Equipment/GetEquipmentAlarmInfo?equipmentId=" + item.EquipmentId + "&language=" + this.lang).then(res => {
-          if (res.status == 200) {
-            // let data1 = [this.$t('UI.故障1'), this.$t('UI.故障2'), this.$t('UI.故障3')]///
-            // res.data = JSON.stringify(data1)///
-            let result = res.data
-            if (result.length > 0) {
-              item.AlarmText = result[0]
-            } else {
-              item.AlarmText = ""
-            }
-            // this.AlarmInfos[item.EquipmentId] = result
-            // this.AlarmInfos['1'] = result
-            // this.AlarmInfos['2'] = result
-          } else {
-            // this.$message.error(this.resMessage(res));
-          }
-        })
-      })
-    },
-
-    //分析全部设备当天的运行状态等情况
-    getEquipmentAnalysisByToday() {
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.请选择设备类型"));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
-        return
-      }
-      if (analysisStatus) {
-        clearTimeout(analysisStatus)
-      }
-      // analysisStatus = setTimeout(() => {
-      //   this.getEquipmentAnalysisByToday()
-      // }, 10000)
-      this.getData().then(res => {
-        return /////////
-        var sortFilter = {
-
-        };
-        var filters = []
-        if (this.searchData.DigitalEntityTypeId && this.searchData.DigitalEntityTypeId != '') {
-          filters.push({ FieldName: 'DigitalEntityTypeId', FieldValues: [this.searchData.DigitalEntityTypeId], Operator: 'Equals' })
-        }
-        if (this.searchData.EquipmentCode && this.searchData.EquipmentCode != '') {
-          filters.push({ FieldName: 'EquipmentCode', FieldValues: [this.searchData.EquipmentCode], Operator: 'Contains' })
-        }
-        if (this.searchData.EquipmentName && this.searchData.EquipmentName != '') {
-          filters.push({ FieldName: 'EquipmentName', FieldValues: [this.searchData.EquipmentName], Operator: 'Contains' })
-        }
-        if (this.searchData.WorkCenterId && this.searchData.WorkCenterId != '') {
-          filters.push({ FieldName: 'WorkCenterId', FieldValues: [this.searchData.WorkCenterId], Operator: 'Equals' })
-        }
-
-        sortFilter.filterConditions = filters
-        this.$http.post("/api/Equipment/getEquipmentLatestStatusByCondition", JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            let result = res.data
-            this.statusEquipmentList = result
-            let Free = result.filter(a => {
-              return a.EqMachineRunningStatus == '3010'
-            })
-            let Running = result.filter(a => {
-              return a.EqMachineRunningStatus == '3020'
-            })
-            let Fail = result.filter(a => {
-              return a.EqMachineRunningStatus == '3030'
-            })
-            let Offline = result.filter(a => {
-              return a.EqMachineRunningStatus == '3040'
-            })
-            this.FreeNum = Free.length
-            this.RunningNum = Running.length
-            this.FailNum = Fail.length
-            this.OfflineNum = Offline.length
-            this.AllNum = Free.length + Running.length + Fail.length + Offline.length
-          }
-
-        })
-      })
-
-    },
-    //搜索
-    refreshSearch() {
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.请选择设备类型"));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
-        return
-      }
-      this.loading = true
-      this.searchData.PageIndex = 1;
-      this.getEquipmentAnalysisByToday();
-    },
-    handleSizeChange(val) {
-
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.请选择设备类型"));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
-        return
-      }
-      this.loading = true
-      this.searchData.PageSize = val;
-      this.searchData.PageIndex = 1;
-      this.getData();
-    },
-    // 分页导航
-    handleCurrentChange(val) {
-
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t("UI.请选择设备类型"));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t("UI.请选择") + this.$t("UI.生产中心"));
-        return
-      }
-      this.loading = true
-      this.searchData.PageIndex = val;
-      this.getData();
-    },
-    getEqMachineRunningStatus(item) {
-      // let obj = item
-      return item.EqMachineRunningStatus
-      // if (obj) {
-      //   item.status = obj.EqMachineRunningStatus
-      //   if (obj.EqMachineRunningStatus == 3010) {
-      //     item.EqMachineRunningStatus = this.$t('UI.待机')
-      //   }
-      //   if (obj.EqMachineRunningStatus == 3020) {
-      //     item.EqMachineRunningStatus = this.$t('UI.生产')
-      //   }
-      //   if (obj.EqMachineRunningStatus == 3030) {
-      //     item.EqMachineRunningStatus = this.$t('UI.故障')
-      //   }
-      //   if (obj.EqMachineRunningStatus == 3040) {
-      //     item.EqMachineRunningStatus = this.$t('UI.离线')
-      //   }
-      //   return obj.EqMachineRunningStatus
-      // }
+      this.WorkCenterStatus = type
+      this.filterWorkCenterList()
     },
   },
 }
 </script>
 
 <style scoped>
-.state-item-container {
-  position: absolute;
+.monitor-page {
   display: flex;
-  left: 0;
-  top: 0;
-}
-.state-item {
-  box-sizing: border-box;
-  margin-right: 10px;
-  font-size: 14px;
-  line-height: 29px;
-  color: #fff;
-  width: 119px;
-  height: 29px;
-  text-align: center;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.board-content {
-  position: relative;
-  width: 100%;
-  height: calc(100% - 10px);
-  margin-top: 4px;
-  padding: 5px;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
   box-sizing: border-box;
 }
-
-.content-item {
-  position: relative;
-  cursor: pointer;
-  float: left;
-  width: calc((100% - 40px) / 5);
-  height: 290px;
-  background-color: #fff;
-  margin-right: 10px;
-  margin-bottom: 10px;
-  padding: 29px 14px 14px 14px;
-  box-sizing: border-box;
-  box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-.content-item:nth-of-type(5n) {
-  margin-right: 0;
-}
-
-.content-item-state-line {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 29px;
-  line-height: 29px;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #fff;
-  font-size: 14px;
-}
-
-.content-item-state-line[state|="3020"] {
-  background-image: linear-gradient(to right, #00b450, #d8fcb9);
-}
-
-.content-item-state-line[state|="3030"] {
-  background-image: linear-gradient(to right, #eb1e1e, #ea4545);
-}
-
-.content-item-state-line[state|="3010"] {
-  background-image: linear-gradient(to right, #4b7bda, #89b4f0);
-}
-
-.content-item-state-line[state|="3040"] {
-  background-image: linear-gradient(to right, #414657, #d8d8d8);
-}
-.state-item[current|="1"] {
-  box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.3);
-}
-.textWhite[state|="3020"] {
-  color: #00b450;
-}
-
-.textWhite[state|="3030"] {
-  color: #eb1e1e;
-}
-
-.textWhite[state|="3010"] {
-  color: #4b7bda;
-}
-
-.textWhite[state|="3040"] {
-  color: #414657;
-}
-
-.content-item-state-dot {
-  position: absolute;
-  top: 42px;
-  right: 28px;
-  width: 14px;
-  height: 14px;
-  border-radius: 14px;
-}
-
-.content-item-state-dot[state|="3020"] {
-  background: #00b450;
-}
-
-.content-item-state-dot[state|="3030"] {
-  background: #eb1e1e;
-}
-
-.content-item-state-dot[state|="3010"] {
-  background: #4b7bda;
-}
-
-.content-item-state-dot[state|="3040"] {
-  background: #414657;
-}
-
-.textGray,
-.textWhite {
-  font-size: 13px;
-  line-height: 17px;
-  color: #000;
-  text-align: left;
-}
-
-.imgs {
-  margin: auto;
-  height: 70px;
-  /* background-image: url(../../common/images/img2.png);
-		 background-size: contain;
-		 background-repeat: no-repeat;
-		 background-position: center; */
-}
-
-.text-item {
-  position: relative;
+.monitor-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-top: 2px;
-}
-.alarm-info {
-  width: 100%;
-  height: 40px;
-  line-height: 40px;
-  font-size: 12px;
-  color: #000;
-  text-align: center;
-  overflow: hidden;
-  margin-bottom: 14px;
-}
-
-.alarm-info-container {
-  position: absolute;
-  width: 100%;
-  bottom: 0;
-  left: 0;
-  padding: 20px;
+  gap: 10px;
+  padding: 4px 10px 8px;
+  flex-wrap: wrap;
   box-sizing: border-box;
-  background-color: #212437;
-  height: 200px;
+  flex-shrink: 0;
 }
->>> .dialog-medium-monitor .el-dialog__body {
-  padding-top: 0 !important;
+.monitor-board-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  height: auto !important;
 }
->>> .dialog-medium-monitor .el-tabs {
-  margin-top: 0 !important;
+.area-filter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 4px 0 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #e8eaed;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-
-.no-data {
+.area-filter:hover {
+  border-color: #dcdfe6;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.area-select {
+  width: 140px;
+  min-width: 120px;
+  max-width: 200px;
+  flex-shrink: 0;
+}
+.area-select :deep(.el-select__wrapper) {
+  min-height: 26px;
+  padding: 0 8px;
+  box-shadow: none !important;
+  background: transparent;
+  border: none;
+}
+.area-select :deep(.el-select__wrapper.is-focused) {
+  box-shadow: none !important;
+}
+.area-select :deep(.el-select__placeholder),
+.area-select :deep(.el-select__selected-item) {
+  font-size: 12px;
+  color: #333;
+  font-weight: 500;
+}
+.area-select :deep(.el-select__caret) {
+  color: #999;
+  font-size: 12px;
+}
+.panel-head-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(15, 35, 70, 0.1);
+  flex-shrink: 0;
+}
+.status-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  color: #666;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+}
+.legend-item:hover {
+  background: rgba(15, 35, 70, 0.06);
+  color: #333;
+}
+.legend-all.active {
+  background: rgba(65, 70, 87, 0.1);
+  color: #414657;
+}
+.legend-run.active {
+  background: rgba(0, 180, 80, 0.14);
+  color: #00b450;
+}
+.legend-idle.active {
+  background: rgba(75, 123, 218, 0.14);
+  color: #4b7bda;
+}
+.legend-fail.active {
+  background: rgba(235, 30, 30, 0.12);
+  color: #eb1e1e;
+}
+.legend-nonsched.active {
+  background: rgba(230, 162, 60, 0.14);
+  color: #e6a23c;
+}
+.legend-eng.active {
+  background: rgba(139, 92, 246, 0.14);
+  color: #8b5cf6;
+}
+.legend-sched.active {
+  background: rgba(13, 148, 136, 0.14);
+  color: #0d9488;
+}
+.legend-unlink.active {
+  background: rgba(120, 113, 108, 0.16);
+  color: #78716c;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-all { background: #999; }
+.dot-run { background: #00b450; }
+.dot-idle { background: #4b7bda; }
+.dot-fail { background: #eb1e1e; }
+.dot-nonsched { background: #e6a23c; }
+.dot-eng { background: #8b5cf6; }
+.dot-sched { background: #0d9488; }
+.dot-unlink { background: #78716c; }
+.eq-board {
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-content: flex-start;
+  padding: 0 0 10px;
+  box-sizing: border-box;
+}
+.eq-card {
+  position: relative;
+  flex: 0 0 calc(25% - 8px);
+  width: calc(25% - 8px);
+  max-width: calc(25% - 8px);
+  background: #fff;
+  border-radius: 8px;
+  padding: 0;
+  box-sizing: border-box;
+  box-shadow: 0 6px 16px rgba(15, 35, 70, 0.1);
+  border: 1px solid rgba(15, 35, 70, 0.04);
+  border-left: 3px solid #414657;
+  overflow: hidden;
+  cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.15s;
+}
+.eq-card:hover {
+  box-shadow: 0 6px 16px rgba(15, 35, 70, 0.1);
+  transform: translateY(-1px);
+}
+.eq-card-main {
+  display: flex;
+  align-items: stretch;
+  min-height: 180px;
+}
+.eq-card-info {
+  flex: 1.4;
+  min-width: 0;
+  padding: 10px 12px;
+  background: #FDFDFD;
+  box-sizing: border-box;
+}
+.eq-card-media {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
-}
-</style>
-<style lang="less" scoped>
-.data-container {
-  // background: #f9f9f9;
-  padding: 0 10px 10px 10px;
+  padding: 10px;
+  background: #fff;
   box-sizing: border-box;
-  border-radius: 8px;
-}
-.data-container::-webkit-scrollbar {
-  /*滚动条整体样式*/
-  width: 5px; /*高宽分别对应横竖滚动条的尺寸*/
-  height: 5px;
-}
-.data-out1 {
-  background-color: #fff;
-  border-radius: 8px;
-  margin-top: 10px;
-  width: 100%;
-  position: relative;
-  overflow: auto;
-  clear: both;
-
-  .table-out-container {
-    position: relative;
-    padding-bottom: 10px;
-  }
-
-  .table-out {
-    position: relative;
-    width: 100%;
-    overflow: auto;
-    margin-top: 10px;
-    padding: 0 10px;
-    box-sizing: border-box;
-  }
-
-  .table-out-icon {
-    width: calc(100% - 30px);
-    float: right;
-  }
-
-  .tagImgContainer {
-    position: relative;
-    padding-left: 10px;
-    display: flex;
-    top: 10px;
-    left: 0;
-    align-items: center;
-    font-weight: bold;
-    font-size: 18px;
-  }
-
-  .tagImg {
-    width: 30px;
-    background-position: center;
-    background-size: contain;
-    background-repeat: no-repeat;
-    width: 30px;
-    height: 21px;
-  }
-
-  .table--border {
-    box-sizing: border-box;
-  }
-
-  .table-out th {
-    padding: 8px 5px;
-    color: #666;
-    justify-content: center;
-    /* background: #ececec; */
-  }
-
-  .table-out td {
-    padding: 8px 4px;
-    color: #333;
-    font-size: 13px;
-    justify-content: center;
-    text-align: center !important;
-  }
-
-  .table-content {
-    min-width: 26px;
-    text-align: center;
-    white-space: pre-line;
-    padding: 8px 5px;
-    font-size: 14px;
-  }
-
-  .table-content-td {
-    font-size: 12px;
-  }
-
-  .t-head {
-    position: relative;
-    color: #666;
-    font-size: 14px;
-    font-weight: bold;
-  }
-
-  .t-tr {
-    position: relative;
-  }
-
-  .t-tr:after,
-  .t-head:after {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1px;
-    content: "";
-    background-color: #f3f3f3;
-    bottom: 0;
-  }
-
-  .table-out .t-tr:nth-last-of-type(1):after {
-    display: none;
-  }
-  //统计
-
-  .container-out {
-    position: absolute;
-    top: 50px;
-    bottom: 10px;
-    width: calc(100% - 20px);
-  }
-
-  .table-out {
-    background-color: #fff;
-    border-radius: 8px;
-    margin-top: 10px;
-    width: 100%;
-    position: relative;
-    overflow: auto;
-    clear: both;
-    padding: 10px;
-    box-sizing: border-box;
-    height: calc(100% - 10px);
-  }
-
-  .no-data1 {
-    width: 100%;
-    height: 60px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #666;
-  }
-
-  .table-head {
-    position: relative;
-    color: #666;
-    font-size: 14px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-  }
-
-  .table-body {
-    height: calc(100% - 50px);
-    overflow: scroll;
-  }
-
-  .table-body::-webkit-scrollbar {
-    display: none;
-  }
-
-  .table-row {
-    position: relative;
-    display: flex;
-    flex-wrap: wrap;
-    font-size: 12px;
-    align-items: center;
-  }
-
-  .table-row:after,
-  .table-head:after {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 1px;
-    content: "";
-    background-color: #f3f3f3;
-    bottom: 0;
-  }
-
-  .table-col {
-    position: relative;
-    padding: 8px 4px;
-    color: #333;
-    font-size: 13px;
-    text-align: center;
-    box-sizing: border-box;
-    word-break: break-all;
-  }
-
-  .s-icon-xiala.left {
-    position: absolute;
-    height: 100%;
-    top: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    transform: rotate(90deg);
-    cursor: pointer;
-  }
-
-  .s-icon-xiala.right {
-    position: absolute;
-    height: 100%;
-    top: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    transform: rotate(-90deg);
-    cursor: pointer;
-  }
-}
-.alarm-container {
-  position: absolute;
-  top: 16px;
-  left: 0;
-  width: 100%;
-  z-index: 1;
-  max-height: calc(28px * 3);
+  border-left: 1px solid rgba(15, 35, 70, 0.06);
   overflow: hidden;
 }
-.alarm-item {
-  position: relative;
-  width: 100%;
-  height: 28px;
-  line-height: 28px;
-  background-color: #eb1e1e;
-  padding: 0 4px;
+.eq-alarm-banner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  height: 30px;
+  padding: 0 8px;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(235, 30, 30, 0.92);
+}
+.eq-alarm-banner-text {
   color: #fff;
   font-size: 13px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  line-height: 1.2;
   overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.eq-card-img {
+  max-width: 100%;
+  max-height: 160px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+.eq-card-media-empty {
+  font-size: 12px;
+  color: #bbb;
   text-align: center;
-  border-top: 1px solid rgba(255, 255, 255, 1);
+  padding: 8px;
+}
+.eq-card[status="20"], .eq-card[status="3020"] {
+  border-left-color: #00b450;
+}
+.eq-card[status="10"], .eq-card[status="3010"] {
+  border-left-color: #4b7bda;
+}
+.eq-card[status="30"], .eq-card[status="3030"] {
+  border-left-color: #eb1e1e;
+}
+.eq-card[status="40"], .eq-card[status="3040"] {
+  border-left-color: #e6a23c;
+}
+.eq-card[status="3050"] {
+  border-left-color: #8b5cf6;
+}
+.eq-card[status="3060"] {
+  border-left-color: #0d9488;
+}
+.eq-card[status="0"] {
+  border-left-color: #78716c;
+}
+.eq-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.eq-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #414657;
+}
+.eq-status-dot[status="20"], .eq-status-dot[status="3020"] {
+  background: #00b450;
+}
+.eq-status-dot[status="10"], .eq-status-dot[status="3010"] {
+  background: #4b7bda;
+}
+.eq-status-dot[status="30"], .eq-status-dot[status="3030"] {
+  background: #eb1e1e;
+}
+.eq-status-dot[status="40"], .eq-status-dot[status="3040"] {
+  background: #e6a23c;
+}
+.eq-status-dot[status="3050"] {
+  background: #8b5cf6;
+}
+.eq-status-dot[status="3060"] {
+  background: #0d9488;
+}
+.eq-status-dot[status="0"] {
+  background: #78716c;
+}
+.eq-status-tag {
+  border-width: 1px;
+  border-style: solid;
+  vertical-align: middle;
+}
+.eq-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.eq-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  min-width: 0;
+  color: #000;
+  padding: 2px 0;
+}
+.eq-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #909399;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.eq-value {
+  color: #222;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+}
+.eq-row-stats .eq-label,
+.eq-row-stats .eq-value {
+  overflow: visible;
+  text-overflow: unset;
+  white-space: normal;
+}
+.eq-row-output .eq-output-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: visible;
+  white-space: normal;
+  width: 70%;
+  max-width: 70%;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 8px;
+}
+.eq-progress-bar {
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  border-radius: 4px;
+  background: #ebeef5;
+  overflow: hidden;
+}
+.eq-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #00b450;
+}
+.eq-progress-text {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #222;
+}
+.board-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999;
+  font-size: 14px;
+}
+@media (max-width: 1400px) {
+  .eq-card {
+    flex: 0 0 calc(33.333% - 7px);
+    width: calc(33.333% - 7px);
+    max-width: calc(33.333% - 7px);
+  }
+}
+@media (max-width: 1100px) {
+  .eq-card {
+    flex: 0 0 calc(50% - 5px);
+    width: calc(50% - 5px);
+    max-width: calc(50% - 5px);
+  }
 }
 </style>

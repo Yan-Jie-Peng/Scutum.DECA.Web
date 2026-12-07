@@ -206,6 +206,12 @@ let ModuleFunctionJson = {
   "EQP.EqUtilizationRate.Delete": "EQP.EqUtilizationRate.Delete",
   "EQP.EqUtilizationRate.View": "EQP.EqUtilizationRate.View",
 
+  "EQP.EqRuntimeStats.View": "EQP.EqRuntimeStats.View",
+  "EQP.EquipmentMonitor.View": "EQP.EquipmentMonitor.View",
+  "EQP.EquipmentParamsChange.View": "EQP.EquipmentParamsChange.View",
+  "EQP.EquipmentAlarm.View": "EQP.EquipmentAlarm.View",
+  "EQP.OperatingRate.View": "EQP.OperatingRate.View",
+
   "EQP.Equipment.Add": "EQP.Equipment.Add",
   "EQP.Equipment.Edit": "EQP.Equipment.Edit",
   "EQP.Equipment.Delete": "EQP.Equipment.Delete",

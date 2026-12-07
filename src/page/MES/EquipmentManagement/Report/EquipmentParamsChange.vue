@@ -1,431 +1,394 @@
 <template>
   <div v-dialogDrag>
-    <div class="container">
-      <div class="t-search-box">
-        <div class="t-search-input-box t-search-input-box-3-btn ">
-          <el-button @click="exportExcel">{{ $t('UI.导出') }}</el-button>
-          <el-row class="t-search-container">
-            <!-- <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.DigitalEntityTypeId" :placeholder="$t('UI.设备类型')" :optionData="DigitalEntityTypeList" value="DigitalEntityTypeId" label="DigitalEntityTypeName" :isClear="false" @changeSelect="changeSelect"></newOption>
-            </div> -->
-            <!-- <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.WorkCenterId" :placeholder="$t('UI.生产中心')" :optionData="WorkCenterList" value="WorkCenterId" label="WorkCenterName" :isClear="false" @changeSelect="changeSelect"></newOption>
-            </div> -->
-            <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.EqId" :placeholder="$t('UI.设备')" @changeSelect="getParamItem" :optionData="filterEquipmentList" value="EqId" label="EqName"></newOption>
-            </div>
-            <div class="t-search-out1" style="width:140px">
-              <newOption v-model="searchData.ParamId" :placeholder="$t('UI.参数')" :optionData="ParamList" value="ParamId" label="ParamName"></newOption>
-            </div>
-            <div class="t-search-out2" style="width:250px">
-              <el-date-picker v-model="searchData.DataRange" type="daterange" value-format="YYYY-MM-DD" format="YYYY-MM-DD" :range-separator="$t('UI.至')" :start-placeholder="$t('UI.开始日期')" :end-placeholder="$t('UI.结束日期')" :clearable="false">
-              </el-date-picker>
-            </div>
-            <!-- <div class="t-search-out2">
-              <newOptionInput v-model="searchData.optionValue" ref="newOptionInput1" @search="toSearch" :optionData="optionData0"></newOptionInput>
-            </div> -->
+    <div class="container params-change-page">
+      <SearchToolbar
+        :title="$t('UI.参数变更记录')"
+        :showQuick="false"
+        :showQuery="false"
+        @refresh="refreshSearch"
+      >
+        <template #actions>
+          <el-date-picker
+            style="width: 260px"
+            v-model="searchData.DataRange"
+            type="daterange"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            :range-separator="$t('UI.至')"
+            :start-placeholder="$t('UI.开始日期')"
+            :end-placeholder="$t('UI.结束日期')"
+            :clearable="false"
+          />
+          <el-select
+            v-model="searchData.EqId"
+            :placeholder="$t('UI.设备')"
+            clearable
+            filterable
+            style="width: 160px"
+            @change="onEqChange"
+          >
+            <el-option
+              v-for="item in areaEquipmentList"
+              :key="getEqId(item)"
+              :value="getEqId(item)"
+              :label="getEqName(item)"
+            />
+          </el-select>
+          <el-select
+            v-model="searchData.ParamId"
+            :placeholder="$t('UI.参数')"
+            clearable
+            filterable
+            style="width: 180px"
+            :disabled="!hasSelectedEq"
+          >
+            <el-option
+              v-for="item in ParamList"
+              :key="getParamId(item)"
+              :value="getParamId(item)"
+              :label="getParamName(item)"
+            />
+          </el-select>
+          <el-button class="search-toolbar-query-btn" type="primary" plain @click="refreshSearch">
+            {{ $t('UI.查询') }}
+          </el-button>
+        </template>
+      </SearchToolbar>
 
-            <div class="t-refresh-out" @click="refreshSearch">{{ $t('UI.查询') }}</div>
-          </el-row>
-        </div>
-      </div>
+      <el-tabs
+        v-if="AreaList.length > 0"
+        v-model="activeAreaId"
+        @tab-change="onAreaTabChange"
+      >
+        <el-tab-pane
+          v-for="area in AreaList"
+          :key="getAreaId(area)"
+          :label="area.AreaName"
+          :name="String(getAreaId(area))"
+        />
+      </el-tabs>
 
-      <div class="table-main" :style="{ height: $store.state.maxTableHeight+52 + 'px' }">
-        <el-table :height="$store.state.maxTableHeight+52" :data="tableData" border ref="multipleTable" header-cell-class-name="table-header" v-loading="loading">
-
-          <!-- <el-table-column prop="WorkCenterName" label="生产中心">
-          </el-table-column> -->
-          <el-table-column prop="EqName" :label="$t('UI.设备名称')">
+      <div class="table-main" :style="{ height: tableHeight + 'px' }">
+        <el-table
+          :height="tableHeight"
+          :data="tableData"
+          border
+          header-cell-class-name="table-header"
+          v-loading="loading"
+        >
+          <el-table-column
+            prop="EqName"
+            :label="$t('UI.设备名称')"
+            min-width="120"
+            align="center"
+            header-align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="ParamName"
+            :label="$t('UI.参数名称')"
+            min-width="180"
+            align="center"
+            header-align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="TagValue"
+            :label="$t('UI.参数值')"
+            min-width="100"
+            align="center"
+            header-align="center"
+            show-overflow-tooltip
+          />
+          <el-table-column
+            prop="LastUpdateTime"
+            :label="$t('UI.变更时间')"
+            min-width="160"
+            align="center"
+            header-align="center"
+            show-overflow-tooltip
+          >
+            <template #default="{ row }">
+              {{ formatDateTime(row.LastUpdateTime || row.lastUpdateTime) }}
+            </template>
           </el-table-column>
-          <el-table-column prop="EqCode" :label="$t('UI.设备编码')">
-          </el-table-column>
-          <el-table-column prop="ParamName" :label="$t('UI.参数名称')">
-          </el-table-column>
-          <el-table-column prop="PValue" :label="$t('UI.变更前')">
-          </el-table-column>
-          <el-table-column prop="TagValue" :label="$t('UI.变更后')">
-          </el-table-column>
-          <el-table-column prop="LastUpdateTime" :label="$t('UI.变更时间')" :formatter="DateTimeFormatHM">
-          </el-table-column>
-
         </el-table>
       </div>
 
+      <div class="pagination">
+        <el-pagination
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+          :current-page="searchData.PageIndex"
+          :page-sizes="[20, 30, 40, 50]"
+          :page-size="searchData.PageSize"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="TotalCount"
+        />
+      </div>
     </div>
-
   </div>
 </template>
+
 <script>
 export default {
-  name: "Request",
+  name: 'EquipmentParamsChange',
   data() {
     return {
-      optionData0: [
-        {
-          label: this.$t('UI.设备编码'),
-          value: "EqCode"
-        },
-        {
-          label: this.$t('UI.设备名称'),
-          value: "EqName"
-        }
-      ],
-      canEdit: false, //是否可编辑
       loading: false,
-      srcList: [],
-      srcList1: [],
+      AreaList: [],
+      activeAreaId: '',
       EquipmentList: [],
-      edit_loading: false, //防止重复提交
-      dialogName: "",
-      importVisible: false, //数据导入
-      activeName: "first",
+      ParamList: [],
+      tableData: [],
+      TotalCount: 0,
       searchData: {
-        optionValue: "EqCode",
+        DataRange: [
+          this.$moment().format('YYYY-MM-DD'),
+          this.$moment().format('YYYY-MM-DD'),
+        ],
+        EqId: '',
+        ParamId: '',
         PageIndex: 1,
         PageSize: 20,
-        DataRange: []
       },
-      tableData: [],
-
-      editVisible: false,
-      TotalCount: 0,
-      formData: {},
-      WorkCenterList: [],
-      AreaList: [],
-      DigitalEntityTypeList: [],
-      ParamList: []
-    };
-  },
-  created() {
-  },
-  computed: {
-    filterEquipmentList() {
-      let arr = this.EquipmentList
-      if (this.searchData.DigitalEntityTypeId) {
-        arr = arr.filter(a => {
-          return a.DigitalEntityTypeId == this.searchData.DigitalEntityTypeId
-        })
-      }
-      if (this.searchData.WorkCenterId) {
-        arr = arr.filter(a => {
-          return a.WorkCenterId == this.searchData.WorkCenterId
-        })
-      }
-      return arr
     }
   },
-  components: {},
-  async mounted() {
-
-    // await this.getEquipmentTypes()
-    await this.getArea()
+  computed: {
+    tableHeight() {
+      const offset = this.AreaList.length > 0 ? 54 : 0
+      return this.$store.state.maxTableHeight - offset
+    },
+    hasSelectedEq() {
+      return this.isPresent(this.searchData.EqId)
+    },
+    areaEquipmentList() {
+      const areaId = this.activeAreaId
+      if (!areaId) return this.EquipmentList || []
+      return (this.EquipmentList || []).filter((eq) => {
+        const id = eq.AreaId != null ? eq.AreaId : eq.areaId
+        return String(id) === String(areaId)
+      })
+    },
+  },
+  mounted() {
     this.getEquipmentList()
-
-    this.searchData.DataRange = [this.$moment().format("YYYY-MM-DD"), this.$moment().format("YYYY-MM-DD")]
-    // if (!this.searchData.DigitalEntityTypeId) {
-    //   return
-    // }
-    // if (!this.searchData.WorkCenterId) {
-    //   return
-    // }
-    this.getData();
+    this.getAreaList()
   },
   methods: {
-    changeSelect() {
-      this.searchData.EqId = ""
+    isPresent(val) {
+      return val !== null && val !== undefined && val !== ''
     },
-    toSearch(v1, v2) {
-      if (!this.searchData.DigitalEntityTypeId) {
-        this.$message.warning(this.$t('UI.请选择设备类型'));
-        return
-      }
-      if (!this.searchData.WorkCenterId) {
-        this.$message.warning(this.$t('UI.请选择生产中心'));
-        return
-      }
-      this.optionData0.forEach(item => {
-        this.searchData[item.value] = "";
-      });
-      this.searchData[v1] = v2;
-      this.searchData.PageIndex = 1;
-      this.getData();
+    getAreaId(area) {
+      return area.AreaId != null ? area.AreaId : area.areaId
     },
-    //设备类型
-    getEquipmentTypes() {
-      return new Promise(resolve => {
-        let filter = {
-          filterConditions: [{ "FieldName": "DigitalEntityBizType", "FieldValues": [1], "Operator": "Equals" }]
-        }
-        this.$http.post("/api/DigitalEntity/GetDigitalEntityTypeList", JSON.stringify(filter)).then(res => {
+    getEqId(item) {
+      if (!item) return ''
+      return item.EqId != null ? item.EqId : item.eqId
+    },
+    getEqName(item) {
+      if (!item) return ''
+      return item.EqName || item.eqName || ''
+    },
+    getParamId(item) {
+      if (!item) return ''
+      return item.ParamId != null ? item.ParamId : item.paramId
+    },
+    getParamName(item) {
+      if (!item) return ''
+      return item.ParamName || item.paramName || ''
+    },
+    getDigitalEntityId(item) {
+      if (!item) return ''
+      return item.DigitalEntityId != null ? item.DigitalEntityId : item.digitalEntityId
+    },
+    formatDateTime(val) {
+      if (!val) return ''
+      return this.$moment(val).format('YYYY-MM-DD HH:mm:ss')
+    },
+    getAreaList() {
+      this.$http
+        .post(
+          '/api/FactoryModel/GetAreaList',
+          JSON.stringify({
+            filterConditions: [
+              { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
+            ],
+            sortConditions: [{ FieldName: 'SortNo', Operator: 'ASC' }],
+          })
+        )
+        .then((res) => {
           if (res.status == 200) {
-            let result = res.data.Collection;
-            this.DigitalEntityTypeList = result;
-            if (result.length > 0) {
-              this.searchData.DigitalEntityTypeId = this.DigitalEntityTypeList[0].DigitalEntityTypeId
+            this.AreaList = res.data.Collection || res.data || []
+            if (this.AreaList.length > 0) {
+              this.activeAreaId = String(this.getAreaId(this.AreaList[0]))
+              this.getData()
             }
-            resolve()
           } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
+            this.$message.error(this.resMessage(res))
           }
         })
-      })
-
-    },
-
-    getArea() {
-      let sortFilter = {
-        FilterConditions: [
-          { FieldName: 'HasWorkCenter', FieldValues: [true], Operator: 'Equals' },
-          {
-            FieldName: 'SiteId',
-            FieldValues: [this.$store.state.defaultSiteId],
-            Operator: 'equals'
-          }
-        ],
-        SortConditions: [{
-          FieldName: 'SortNo',
-          Operator: 'ASC'
-        }]
-      }
-      return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/FactoryModel/GetAreaList";
-        this.$http.post(url, JSON.stringify(sortFilter)).then(res => {
-          if (res.status == 200) {
-            doc.AreaList = res.data.Collection;
-            if (doc.AreaList.length > 0) {
-              this.getWorkcenter().then(res => {
-                resolve()
-              })
-            } else {
-              resolve()
-            }
-          }
-        });
-      })
-    },
-    getWorkcenter() {
-      return new Promise(resolve => {
-        var doc = this;
-        var url = "/api/FactoryModel/GetWorkCenterList";
-        let AreaIDs = this.AreaList.map(a => {
-          return a.AreaId
-        })
-        let sortFilter1 = {
-          FilterConditions: [{
-            FieldName: 'AreaId',
-            FieldValues: AreaIDs,
-            Operator: 'equals'
-          }]
-        }
-        this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
-          if (res.status == 200) {
-            doc.WorkCenterList = res.data.Collection;
-            // if (doc.WorkCenterList.length > 0) {
-            //   this.searchData.WorkCenterId = this.WorkCenterList[0].WorkCenterId
-            // }
-            resolve()
-          }
-        });
-      })
-    },
-    getParamItem() {
-      this.searchData.ParamId = ""
-      let url;
-      if (this.searchData.EqId) {
-        let obj = this.EquipmentList.find(a => {
-          return a.EqId == this.searchData.EqId
-        })
-        url = "/api/DigitalEntity/GetDigitalEntityParamItemByDigitalEntity?DigitalEntityId=" + obj.DigitalEntityId
-      } else {
-        this.ParamList = []
-        return
-      }
-      let sortFilter1 = {
-        SortConditions: [
-          {
-            FieldName: "ParamId",
-            Operator: "ASC"
-          }
-        ]
-      }
-      this.$http.post(url, JSON.stringify(sortFilter1)).then(res => {
-        if (res.status == 200) {
-          this.ParamList = res.data
-        }
-      });
     },
     getEquipmentList() {
-      let doc = this
-      var filters = {};
-      let WorkCenterIDs = this.WorkCenterList.map(a => {
-        return a.WorkCenterId
-      })
-      let sortFilter1 = {
-        // FilterConditions: [{
-        //   FieldName: 'WorkCenterId',
-        //   FieldValues: WorkCenterIDs,
-        //   Operator: 'equals'
-        // }]
-      }
-      return new Promise(resolve => {
-        doc.$http.post("/api/FactoryModel/GetEqList", JSON.stringify(sortFilter1)).then(res => {
+      return this.$http
+        .post('/api/FactoryModel/GetEqList', JSON.stringify({}))
+        .then((res) => {
           if (res.status == 200) {
-            let result = res.data.Collection
-            doc.EquipmentList = result
-            resolve(res)
+            this.EquipmentList = (res.data && (res.data.Collection || res.data.collection)) || []
           } else {
-            let str = doc.resMessage(res);
-            doc.$message.error(str);
+            this.EquipmentList = []
+            this.$message.error(this.resMessage(res))
           }
+          return this.EquipmentList
         })
-          .catch(err => { });
+        .catch(() => {
+          this.EquipmentList = []
+          return this.EquipmentList
+        })
+    },
+    findEq(eqId) {
+      return (this.EquipmentList || []).find((a) => String(this.getEqId(a)) === String(eqId)) || null
+    },
+    onAreaTabChange() {
+      this.searchData.EqId = ''
+      this.searchData.ParamId = ''
+      this.ParamList = []
+      this.searchData.PageIndex = 1
+      this.$nextTick(() => this.getData())
+    },
+    onEqChange(eqId) {
+      if (eqId === null || eqId === undefined || eqId === '') {
+        this.searchData.EqId = ''
+      } else {
+        this.searchData.EqId = eqId
+      }
+      this.searchData.ParamId = ''
+      this.ParamList = []
+      if (!this.isPresent(this.searchData.EqId)) return
+      this.loadParamList(this.searchData.EqId).then((list) => {
+        this.ParamList = list || []
       })
     },
-    //搜索
+    loadParamList(eqId) {
+      const eq = this.findEq(eqId)
+      const digitalEntityId = this.getDigitalEntityId(eq)
+      if (!digitalEntityId) return Promise.resolve([])
+      return this.$http
+        .post(
+          `/api/DigitalEntity/GetDigitalEntityParamItemByDigitalEntity?DigitalEntityId=${digitalEntityId}`,
+          JSON.stringify({
+            SortConditions: [{ FieldName: 'ParamId', Operator: 'ASC' }],
+          })
+        )
+        .then((res) => (res.status == 200 ? (res.data || []) : []))
+        .catch(() => [])
+    },
     refreshSearch() {
-      // if (!this.searchData.DigitalEntityTypeId) {
-      //   this.$message.warning(this.$t('UI.请选择设备类型'));
-      //   return
-      // }
-      // if (!this.searchData.WorkCenterId) {
-      //   this.$message.warning(this.$t('UI.请选择生产中心'));
-      //   return
-      // }
-      this.searchData.PageIndex = 1;
-      this.getData();
+      this.searchData.PageIndex = 1
+      this.getData()
+    },
+    buildFilters() {
+      const filters = []
+      const range = this.searchData.DataRange || []
+      if (range[0] && range[1]) {
+        filters.push({
+          FieldName: 'BeginDateTime',
+          FieldValues: [`${range[0]} 00:00:00`],
+          Operator: 'Equals',
+        })
+        filters.push({
+          FieldName: 'EndDateTime',
+          FieldValues: [`${range[1]} 23:59:59`],
+          Operator: 'Equals',
+        })
+      }
+      if (this.activeAreaId) {
+        filters.push({
+          FieldName: 'AreaId',
+          FieldValues: [parseInt(this.activeAreaId, 10)],
+          Operator: 'Equals',
+        })
+      }
+      if (this.isPresent(this.searchData.EqId)) {
+        filters.push({
+          FieldName: 'EqId',
+          FieldValues: [this.searchData.EqId],
+          Operator: 'Equals',
+        })
+      }
+      if (this.isPresent(this.searchData.ParamId)) {
+        filters.push({
+          FieldName: 'ParamId',
+          FieldValues: [this.searchData.ParamId],
+          Operator: 'Equals',
+        })
+      }
+      return filters
     },
     getData() {
-      // this.inputSearch = this.$refs.newOptionInput1.inputSearch;
-      // //查询条件
-      // let v1 = this.searchData.optionValue;
-      // let v2 = this.$refs.newOptionInput1.inputSearch;
-      // this.optionData0.forEach(item => {
-      //   this.searchData[item.value] = "";
-      // });
-      // this.searchData[v1] = v2;
-      let doc = this
-      let startDateTime = this.searchData.DataRange[0] + " 00:00:00"
-      let endDateTime = this.searchData.DataRange[1] + " 23:59:59"
-      let url = "/api/EqReport/getChangedData?startDateTime=" + startDateTime + "&endDateTime=" + endDateTime
+      const range = this.searchData.DataRange || []
+      if (!range[0] || !range[1]) {
+        this.$message.warning(this.$t('UI.请选择') + this.$t('UI.日期'))
+        return
+      }
+      if (!this.activeAreaId) {
+        this.tableData = []
+        this.TotalCount = 0
+        return
+      }
 
-
-      // if (this.searchData.EqId) {
-      //   url = url + "&EqId=" + this.searchData.EqId
-      // }
-      this.loading = true;
+      this.loading = true
       this.$http
-        .post(url)
-        .then(res => {
-          this.loading = false;
+        .post(
+          '/api/FactoryModel/GetEqParamChangeRecordList',
+          JSON.stringify({
+            filterConditions: this.buildFilters(),
+            pageCondition: {
+              PageIndex: this.searchData.PageIndex,
+              PageSize: this.searchData.PageSize,
+            },
+            sortConditions: [{ FieldName: 'LastUpdateTime', Operator: 'DESC' }],
+          })
+        )
+        .then((res) => {
           if (res.status == 200) {
-            let result0 = res.data;
-            if (this.searchData.EqId) {
-              result0 = result0.filter(a => {
-                return a.EqId == this.searchData.EqId
-              })
-            }
-            //去重，相同的值取最前的一条
-            result0.forEach(result => {
-              if (this.searchData.ParamId) {
-                result.ChangedEqParamItem = result.ChangedEqParamItem.filter(a => {
-                  return a.ParamId == this.searchData.ParamId
-                })
-              }
-
-              //去重，相同的值取最前的一条
-              result.ChangedEqParamItem.forEach((item, index) => {
-                item.ChangedEqParamTag = item.ChangedEqParamTag.sort(function (a, b) {
-                  return this.$moment(a.LastUpdateTime) - this.$moment(b.LastUpdateTime)
-                });
-                let arr = []
-                let json = []
-                item.ChangedEqParamTag.forEach((item0, index0) => {
-                  if (arr.length > 0 && item0.TagValue == arr[arr.length - 1]) {
-
-                  } else {
-                    arr.push(item0.TagValue)
-                    json.push(item0)
-                  }
-                })
-                item.ChangedEqParamTag = json.sort(function (a, b) {
-                  return this.$moment(b.LastUpdateTime) - this.$moment(a.LastUpdateTime)
-                });
-                item.ChangeCount = item.ChangedEqParamTag.length
-              })
-
-              // result.ChangedEqParamItem = result.ChangedEqParamItem.filter(a => { //只显示变更次数大于1次的
-              // 	return a.ChangedEqParamTag.length > 1
-              // })
-              result.ChangedEqParamItem.forEach((item, index) => {
-                item.Expanded = false
-                item.ChangedEqParamTag.forEach((item0, index0) => {
-                  if (item.ChangedEqParamTag.length > 1) {
-                    if (index0 < item.ChangedEqParamTag.length - 1) {
-                      item0.PValue = item.ChangedEqParamTag[index0 + 1].TagValue
-                    } else {
-                      item0.PValue = "-"
-                    }
-                  } else {
-                    item0.PValue = "-"
-                  }
-                })
-              })
-            })
-
-            let newArr = []
-            result0.forEach((item, index) => {
-              item.ChangedEqParamItem.forEach((item0, index0) => {
-                item0.ChangedEqParamTag.forEach((item1, index1) => {
-                  let obj = item1
-                  // obj.WorkCenterName = item0.WorkCenterName
-                  obj.ParamName = item0.ParamName
-                  obj.EqName = item.EqName
-                  obj.EqCode = item.EqCode
-                  if (obj.PValue != null) {
-                    newArr.push(obj)
-
-                  }
-                })
-
-              })
-            })
-            this.tableData = newArr;
+            const result = res.data || {}
+            this.TotalCount = result.TotalCount || 0
+            this.tableData = result.Collection || []
           } else {
-            let str = this.resMessage(res);
-            this.$message.error(str);
+            this.tableData = []
+            this.TotalCount = 0
+            this.$message.error(this.resMessage(res))
           }
         })
-        .catch(e => {
-          this.loading = false;
-        });
+        .catch(() => {
+          this.tableData = []
+          this.TotalCount = 0
+        })
+        .finally(() => {
+          this.loading = false
+        })
     },
-
-    //导出
-    exportExcel() {
-      var doc = this;
-      var result = this.tableData
-      let arr0 = ["EqName", "EqCode", "ParamName", "PValue", "TagValue"]
-      var aoa = [
-        [this.$t('UI.设备名称'), this.$t('UI.设备编码'), this.$t('UI.参数名称'), this.$t('UI.变更前'), this.$t('UI.变更后')],
-      ];
-      for (var i = 0; i < result.length; i++) {
-        let arr = []
-        for (let j = 0; j < arr0.length; j++) {
-          arr.push(result[i][arr0[j]])
-        }
-        aoa.push(arr)
-      }
-      var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
-      let excelNmae = this.$t('UI.参数变更记录') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx'
-      this.openDownloadDialog(this.sheet2blob(sheet), excelNmae);
-      this.$message.success(this.$t('UI.导出成功'))
-
+    handleSizeChange(val) {
+      this.searchData.PageSize = val
+      this.searchData.PageIndex = 1
+      this.getData()
     },
-
-  }
-};
+    handleCurrentChange(val) {
+      this.searchData.PageIndex = val
+      this.getData()
+    },
+  },
+}
 </script>
+
 <style scoped>
+.params-change-page :deep(.search-toolbar-actions) {
+  gap: 8px;
+  margin-left: 0;
+}
+.params-change-page :deep(.search-toolbar-actions .el-button),
+.params-change-page :deep(.search-toolbar-actions .search-toolbar-query-btn) {
+  margin-left: 0 !important;
+}
 </style>

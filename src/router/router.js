@@ -317,10 +317,14 @@ const routes = [
       path: '/EquipmentParamsChange',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentParamsChange.vue'),
       meta: { title: 'UI.参数变更记录' },
-    }, {
+    },     {
       path: '/EquipmentAlarm',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentAlarm.vue'),
       meta: { title: 'UI.设备报警记录' },
+    }, {
+      path: '/OperatingRate',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/OperatingRate.vue'),
+      meta: { title: 'UI.开动率统计' },
     }, {
       path: '/EquipmentProduction',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentProduction.vue'),
