@@ -99,7 +99,11 @@
             align="center"
             header-align="center"
             show-overflow-tooltip
-          />
+          >
+            <template #default="{ row }">
+              {{ formatTagValue(row) }}
+            </template>
+          </el-table-column>
           <el-table-column
             prop="LastUpdateTime"
             :label="$t('UI.变更时间')"
@@ -131,6 +135,11 @@
 </template>
 
 <script>
+import {
+  getRunningStatusLabel,
+  getRunningStatusMeta,
+} from '@/utils/equipmentRunningStatus'
+
 export default {
   name: 'EquipmentParamsChange',
   data() {
@@ -202,9 +211,28 @@ export default {
       if (!item) return ''
       return item.DigitalEntityId != null ? item.DigitalEntityId : item.digitalEntityId
     },
+    getDigitalEntityTypeId(item) {
+      if (!item) return ''
+      return item.DigitalEntityTypeId != null ? item.DigitalEntityTypeId : item.digitalEntityTypeId
+    },
     formatDateTime(val) {
       if (!val) return ''
       return this.$moment(val).format('YYYY-MM-DD HH:mm:ss')
+    },
+    isRunningStatusParam(row) {
+      if (!row) return false
+      const name = row.ParamName || row.paramName || ''
+      const code = row.ParamCode || row.paramCode || ''
+      if (name === '运行状态' || String(name).includes('运行状态')) return true
+      return /^(EqStatus|RunningStatus|WorkCenterStatus|RunStatus)$/i.test(code)
+    },
+    formatTagValue(row) {
+      const value = row && (row.TagValue != null ? row.TagValue : row.tagValue)
+      if (value === null || value === undefined || value === '') return ''
+      if (this.isRunningStatusParam(row) && getRunningStatusMeta(value)) {
+        return getRunningStatusLabel(value, this.$t.bind(this))
+      }
+      return value
     },
     getAreaList() {
       this.$http
@@ -272,15 +300,33 @@ export default {
     loadParamList(eqId) {
       const eq = this.findEq(eqId)
       const digitalEntityId = this.getDigitalEntityId(eq)
-      if (!digitalEntityId) return Promise.resolve([])
+      const digitalEntityTypeId = this.getDigitalEntityTypeId(eq)
+      if (!digitalEntityId || !digitalEntityTypeId) return Promise.resolve([])
+      // 先取该实体类型下的参数类型，再只加载设定参数
       return this.$http
         .post(
-          `/api/DigitalEntity/GetDigitalEntityParamItemByDigitalEntity?DigitalEntityId=${digitalEntityId}`,
-          JSON.stringify({
-            SortConditions: [{ FieldName: 'ParamId', Operator: 'ASC' }],
-          })
+          `/api/DigitalEntity/GetDigitalEntityParamTmplStructureByType?digitalEntityTypeId=${digitalEntityTypeId}`,
+          JSON.stringify({})
         )
-        .then((res) => (res.status == 200 ? (res.data || []) : []))
+        .then((res) => {
+          if (res.status != 200) return []
+          const types = res.data || []
+          const setting = types.find(
+            (t) => (t.DigitalEntityParamTypeCode || t.digitalEntityParamTypeCode) === 'Setting'
+          )
+          if (!setting) return []
+          const typeId =
+            setting.DigitalEntityParamTypeId != null
+              ? setting.DigitalEntityParamTypeId
+              : setting.digitalEntityParamTypeId
+          if (!typeId) return []
+          return this.$http
+            .post(
+              `/api/DigitalEntity/GetDigitalEntityParamItemByParamType?DigitalEntityId=${digitalEntityId}&digitalParamEntityTypeId=${typeId}`,
+              JSON.stringify({})
+            )
+            .then((r) => (r.status == 200 ? r.data || [] : []))
+        })
         .catch(() => [])
     },
     refreshSearch() {
@@ -347,7 +393,10 @@ export default {
               PageIndex: this.searchData.PageIndex,
               PageSize: this.searchData.PageSize,
             },
-            sortConditions: [{ FieldName: 'LastUpdateTime', Operator: 'DESC' }],
+            sortConditions: [
+              { FieldName: 'EqCode', Operator: 'ASC' },
+              { FieldName: 'LastUpdateTime', Operator: 'DESC' },
+            ],
           })
         )
         .then((res) => {

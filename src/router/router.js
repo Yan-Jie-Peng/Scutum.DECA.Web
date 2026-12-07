@@ -326,6 +326,10 @@ const routes = [
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/OperatingRate.vue'),
       meta: { title: 'UI.开动率统计' },
     }, {
+      path: '/MaintStats',
+      component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/MaintStats.vue'),
+      meta: { title: 'UI.维保统计' },
+    }, {
       path: '/EquipmentProduction',
       component: () => import(/* webpackChunkName: "EquipmentManagement" */ '../page/MES/EquipmentManagement/Report/EquipmentProduction.vue'),
       meta: { title: 'UI.设备产量统计' },
