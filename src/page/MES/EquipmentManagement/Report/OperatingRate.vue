@@ -1,5 +1,5 @@
 <template>
-  <div class="container or-page">
+  <div v-dialogDrag  class="container or-page">
     <SearchToolbar :title="$t('UI.开动率统计')" :show-quick="false" :show-query="false" :show-refresh="false">
       <template #actions>
         <div style="margin-right:8px;width:160px">
@@ -135,7 +135,7 @@
         >
           <el-table-column prop="WorkCenterName" :label="$t('UI.生产中心')" min-width="160">
             <template #default="{ row }">
-              <span class="or-machine">{{ row.WorkCenterName }}</span>
+              <span class="or-machine or-machine-link" @click="openStatusTimeline(row)">{{ row.WorkCenterName }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="prodText" :label="$t('UI.生产时长')" min-width="110" align="right" />
@@ -167,11 +167,93 @@
         </div>
       </div>
     </div>
+
+    <el-dialog
+      v-dialogDrag
+      class="dialog-large or-timeline-dialog"
+      :title="timelineDialogTitle"
+      v-model="timelineVisible"
+      :close-on-click-modal="false"
+      width="90%"
+      top="3vh"
+    >
+      <div v-loading="timelineLoading" class="or-timeline-body">
+        <div class="or-timeline-summary">
+          <span class="or-timeline-summary-item">
+            <i class="or-timeline-dot" style="background:#32ce7b"></i>
+            {{ $t('UI.生产时长') }}：{{ timelineSummary.prodText }}
+          </span>
+          <span class="or-timeline-summary-item">
+            <i class="or-timeline-dot" style="background:#f5a623"></i>
+            {{ $t('UI.待机时长') }}：{{ timelineSummary.standbyText }}
+          </span>
+          <span class="or-timeline-summary-item">
+            <i class="or-timeline-dot" style="background:#ff5a5f"></i>
+            {{ $t('UI.故障时长') }}：{{ timelineSummary.faultText }}
+          </span>
+          <span class="or-timeline-summary-item">
+            <i class="or-timeline-dot" style="background:#8b7cf6"></i>
+            {{ $t('UI.停机时长') }}：{{ timelineSummary.downText }}
+          </span>
+        </div>
+        <div class="or-timeline-axis">
+          <span v-for="h in 25" :key="'tick-' + (h - 1)" class="or-timeline-tick" :style="{ left: ((h - 1) / 24) * 100 + '%' }">
+            {{ h - 1 }}
+          </span>
+        </div>
+        <div class="or-timeline-track">
+          <el-tooltip
+            v-for="(seg, idx) in timelineSegments"
+            :key="'seg-' + idx"
+            effect="dark"
+            placement="top"
+            :content="seg.tip"
+          >
+            <div
+              class="or-timeline-seg"
+              :style="{ left: seg.leftPct + '%', width: seg.widthPct + '%', background: seg.color }"
+            />
+          </el-tooltip>
+          <div v-if="!timelineLoading && !timelineSegments.length" class="or-timeline-empty">
+            {{ $t('UI.暂无数据') }}
+          </div>
+        </div>
+        <div class="or-timeline-table-wrap">
+          <el-table
+            class="or-timeline-table"
+            :data="timelineRows"
+            border
+            height="100%"
+            header-cell-class-name="table-header"
+            :empty-text="timelineLoading ? ' ' : $t('UI.暂无数据')"
+          >
+            <el-table-column prop="beginText" :label="$t('UI.开始时间')" min-width="160" align="center" />
+            <el-table-column prop="endText" :label="$t('UI.结束时间')" min-width="160" align="center" />
+            <el-table-column :label="$t('UI.运行状态')" min-width="120" align="center">
+              <template #default="{ row }">
+                <div class="tag-status" :class="row.tagClass">{{ row.statusText }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column prop="durationText" :label="$t('UI.时长')" min-width="120" align="center" />
+          </el-table>
+        </div>
+      </div>
+      <template #footer>
+        <el-button class="dialog-footer-cancel" @click="timelineVisible = false">{{ $t('UI.取消') }}</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script>
 let echarts = require('echarts')
+
+const OR_STATUS_META = {
+  3010: { key: 'standby', color: '#f5a623', labelKey: 'UI.待机', tag: 'tag-status-orange' },
+  3020: { key: 'prod', color: '#32ce7b', labelKey: 'UI.生产', tag: 'tag-status-green' },
+  3030: { key: 'fault', color: '#ff5a5f', labelKey: 'UI.故障', tag: 'tag-status-red' },
+  3040: { key: 'down', color: '#8b7cf6', labelKey: 'UI.停机', tag: 'tag-status-purple' },
+}
 
 export default {
   name: 'OperatingRate',
@@ -207,6 +289,17 @@ export default {
       trendRates: [],
       ringChart: null,
       trendChart: null,
+      timelineVisible: false,
+      timelineLoading: false,
+      timelineRow: null,
+      timelineSegments: [],
+      timelineRows: [],
+      timelineSummary: {
+        prodText: '-',
+        standbyText: '-',
+        faultText: '-',
+        downText: '-',
+      },
     }
   },
   computed: {
@@ -217,6 +310,20 @@ export default {
         const id = item.AreaId != null ? item.AreaId : item.areaId
         return String(id) === String(areaId)
       })
+    },
+    timelineLegend() {
+      return [
+        { key: 'prod', color: '#32ce7b', label: this.$t('UI.生产') },
+        { key: 'standby', color: '#f5a623', label: this.$t('UI.待机') },
+        { key: 'fault', color: '#ff5a5f', label: this.$t('UI.故障') },
+        { key: 'down', color: '#8b7cf6', label: this.$t('UI.停机') },
+      ]
+    },
+    timelineDialogTitle() {
+      const row = this.timelineRow
+      if (!row) return this.$t('UI.开动率详情')
+      const parts = [row.WorkCenterName, this.searchData.QueryDate].filter(Boolean)
+      return parts.join(' · ')
     },
   },
   async mounted() {
@@ -242,6 +349,101 @@ export default {
     },
     rateText(rate) {
       return (Number(rate) || 0).toFixed(1) + '%'
+    },
+    openStatusTimeline(row) {
+      if (!row || !row.WorkCenterId) {
+        this.$message.warning(this.$t('UI.暂无数据'))
+        return
+      }
+      if (!this.searchData.QueryDate) {
+        this.$message.warning(this.$t('UI.请选择日期'))
+        return
+      }
+      const queryDate = this.searchData.QueryDate
+      const dayBegin = this.$moment(queryDate).startOf('day')
+      const dayEnd = dayBegin.clone().add(1, 'day')
+      this.timelineRow = row
+      this.timelineVisible = true
+      this.timelineLoading = true
+      this.timelineSegments = []
+      this.timelineRows = []
+      this.timelineSummary = {
+        prodText: row.prodText || '-',
+        standbyText: row.standbyText || '-',
+        faultText: row.faultText || '-',
+        downText: row.downText || '-',
+      }
+      this.$http
+        .get('/api/PerfAnalysis/GetOperatingRateDayStatus', {
+          workCenterId: row.WorkCenterId,
+          queryDate: queryDate,
+        })
+        .then(res => {
+          this.timelineLoading = false
+          if (res.status == 200) {
+            const data = res.data || {}
+            this.timelineSummary = {
+              prodText: this.formatHour(data.ProductionDuration),
+              standbyText: this.formatHour(data.StandbyDuration),
+              faultText: this.formatHour(data.FaultDuration),
+              downText: this.formatHour(data.DowntimeDuration),
+            }
+            const list = Array.isArray(data.Segments) ? data.Segments : []
+            const built = this.buildTimelineData(list, dayBegin, dayEnd)
+            this.timelineSegments = built.segments
+            this.timelineRows = built.rows
+          } else {
+            this.timelineSegments = []
+            this.timelineRows = []
+            this.$message.error(this.resMessage(res))
+          }
+        })
+        .catch(() => {
+          this.timelineLoading = false
+          this.timelineSegments = []
+          this.timelineRows = []
+        })
+    },
+    buildTimelineData(list, dayBegin, dayEnd) {
+      const dayMs = dayEnd.valueOf() - dayBegin.valueOf()
+      if (dayMs <= 0) return { segments: [], rows: [] }
+      const segments = []
+      const rows = []
+        ; (list || []).forEach(item => {
+          const meta = OR_STATUS_META[Number(item.EqStatus)]
+          if (!meta) return
+          const begin = this.$moment(item.PeriodBeginDt)
+          const end = this.$moment(item.PeriodEndDt)
+          if (!begin.isValid() || !end.isValid() || !end.isAfter(begin)) return
+          const durationSec = end.diff(begin, 'seconds', true)
+          if (durationSec <= 0) return
+          const leftMs = Math.max(0, begin.valueOf() - dayBegin.valueOf())
+          const rightMs = Math.min(dayMs, end.valueOf() - dayBegin.valueOf())
+          const widthMs = Math.max(0, rightMs - leftMs)
+          const leftPct = (leftMs / dayMs) * 100
+          const widthPct = Math.max((widthMs / dayMs) * 100, 0.15)
+          const durationText = this.formatHour(durationSec)
+          const statusText = this.$t(meta.labelKey)
+          const tip = [
+            statusText,
+            begin.format('HH:mm:ss') + ' - ' + end.format('HH:mm:ss'),
+            durationText,
+          ].join(' · ')
+          segments.push({
+            leftPct,
+            widthPct,
+            color: meta.color,
+            tip,
+          })
+          rows.push({
+            beginText: begin.format('YYYY-MM-DD HH:mm:ss'),
+            endText: end.format('YYYY-MM-DD HH:mm:ss'),
+            statusText,
+            durationText,
+            tagClass: meta.tag,
+          })
+        })
+      return { segments, rows }
     },
     getAreaList() {
       this.$http
@@ -525,7 +727,7 @@ export default {
       if (this.trendChart) {
         try {
           this.trendChart.resize()
-        } catch (_e) {}
+        } catch (_e) { }
       }
     },
     hexToRgba(hex, alpha) {
@@ -927,6 +1129,121 @@ export default {
   color: #333;
 }
 
+.or-machine-link {
+  color: #2f6bff;
+  cursor: pointer;
+}
+
+.or-machine-link:hover {
+  text-decoration: underline;
+}
+
+.or-timeline-body {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.or-timeline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  background: #f7f9fc;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.or-timeline-summary-item {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  color: #333;
+  font-weight: 600;
+}
+
+.or-timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.or-timeline-legend-item {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  color: #555;
+}
+
+.or-timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  display: inline-block;
+}
+
+.or-timeline-axis {
+  position: relative;
+  height: 18px;
+  margin: 0 2px 6px;
+  flex-shrink: 0;
+}
+
+.or-timeline-tick {
+  position: absolute;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #999;
+  white-space: nowrap;
+}
+
+.or-timeline-track {
+  position: relative;
+  height: 36px;
+  margin: 0 2px;
+  background: #f3f5f9;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #e8ecf3;
+  flex-shrink: 0;
+}
+
+.or-timeline-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  cursor: default;
+}
+
+.or-timeline-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: #999;
+}
+
+.or-timeline-table-wrap {
+  flex: 1;
+  min-height: 0;
+  margin-top: 14px;
+}
+
+.or-timeline-table {
+  height: 100%;
+}
+
 .or-rate-cell {
   display: flex;
   align-items: center;
@@ -961,5 +1278,35 @@ export default {
 .or-page .el-table__footer-wrapper tbody td.el-table__cell {
   background-color: #f4f7fe !important;
   font-weight: 700;
+}
+
+.or-timeline-dialog.el-dialog {
+  height: 92vh;
+  max-height: 92vh;
+  margin-top: 3vh !important;
+  margin-bottom: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.or-timeline-dialog .el-dialog__header {
+  flex-shrink: 0;
+  padding-bottom: 10px;
+}
+
+.or-timeline-dialog .el-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.or-timeline-dialog .el-dialog__footer {
+  flex-shrink: 0;
+  padding-top: 8px;
+  padding-bottom: 12px;
 }
 </style>
