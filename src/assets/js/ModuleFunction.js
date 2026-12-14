@@ -265,6 +265,8 @@ let ModuleFunctionJson = {
   "QCM.Defect.Edit": "QCM.Defect.Edit",
   "QCM.Defect.Delete": "QCM.Defect.Delete",
   "QCM.Defect.View": "QCM.Defect.View",
+  "QCM.Defect.Import": "QCM.Defect.Import",
+  "QCM.Defect.Export": "QCM.Defect.Export",
 
   "QCM.FQCOrder.Add": "QCM.FQCOrder.Add",
   "QCM.FQCOrder.Edit": "QCM.FQCOrder.Edit",

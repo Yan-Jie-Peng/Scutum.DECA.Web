@@ -286,7 +286,10 @@ export default {
         PageIndex: 1,
         PageSize: 20,
       },
-      sortConditions: [{ FieldName: 'OrderDate', Operator: 'DESC' }],
+      sortConditions: [
+        { FieldName: 'ReviewedBy', Operator: 'DESC' },
+        { FieldName: 'OrderDate', Operator: 'DESC' },
+      ],
       selectedRows: [],
       checkInVisible: false,
       checkIn_loading: false,
@@ -356,12 +359,18 @@ export default {
     },
     onSortChange({ prop, order }) {
       if (prop === 'ProductCode' && order) {
-        this.sortConditions = [{
-          FieldName: 'ProductCode',
-          Operator: order === 'ascending' ? 'ASC' : 'DESC',
-        }]
+        this.sortConditions = [
+          { FieldName: 'ReviewedBy', Operator: 'DESC' },
+          {
+            FieldName: 'ProductCode',
+            Operator: order === 'ascending' ? 'ASC' : 'DESC',
+          },
+        ]
       } else {
-        this.sortConditions = [{ FieldName: 'OrderDate', Operator: 'DESC' }]
+        this.sortConditions = [
+          { FieldName: 'ReviewedBy', Operator: 'DESC' },
+          { FieldName: 'OrderDate', Operator: 'DESC' },
+        ]
       }
       this.localSearch.PageIndex = 1
       this.$emit('page-change', { PageIndex: 1, PageSize: this.localSearch.PageSize })
@@ -420,7 +429,10 @@ export default {
       const sortFilter = {
         sortConditions: this.sortConditions && this.sortConditions.length
           ? this.sortConditions
-          : [{ FieldName: 'OrderDate', Operator: 'DESC' }],
+          : [
+            { FieldName: 'ReviewedBy', Operator: 'DESC' },
+            { FieldName: 'OrderDate', Operator: 'DESC' },
+          ],
         pageCondition: {
           PageIndex: this.localSearch.PageIndex,
           PageSize: this.localSearch.PageSize,

@@ -32,6 +32,17 @@
         </template>
         <template #actions>
           <el-button class="add-action-btn" @click="handleAdd" :disabled="DisabledBtn(suffix+'Add')">{{ $t('UI.添加') }}</el-button>
+          <el-dropdown>
+            <el-button class="add-action-btn" :disabled="DisabledBtn(suffix+'Add')">
+              Excel
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="importExcel" :disabled="DisabledBtn(suffix+'Import')">{{ $t('UI.导入') }}</el-dropdown-item>
+                <el-dropdown-item @click="exportExcel" :disabled="DisabledBtn(suffix+'Export')">{{ $t('UI.导出') }}</el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
         </template>
       </SearchToolbar>
       <div class="table-main" :style="{ height: $store.state.maxTableHeight + 'px' }">
@@ -107,6 +118,7 @@
       </template>
     </el-dialog>
 
+    <dialogImport ref="uploadExcel" v-model:visible="importVisible" @submitImport="submitImport"></dialogImport>
     <UiColumnSettingDialog
       ref="colSetting"
       :ui-table-code="UI_TABLE_CODE"
@@ -117,6 +129,7 @@
   </div>
 </template>
 <script>
+import dialogImport from '@/components/common/dialogImport.vue'
 import UiColumnSettingDialog from '@/components/common/UiColumnSettingDialog.vue'
 import { UI_TABLE_CODE, DEFAULT_COLUMNS } from '@/config/uiTable/defect'
 import {
@@ -132,7 +145,7 @@ import { getUiTableColumns, parseUiSettingResponse } from '@/api/uiSetting'
 
 export default {
   name: "InspDefect",
-  components: { UiColumnSettingDialog },
+  components: { dialogImport, UiColumnSettingDialog },
   data() {
     return {
       UI_TABLE_CODE,
@@ -144,6 +157,7 @@ export default {
       canEdit: false,
       loading: false,
       edit_loading: false,
+      importVisible: false,
       dialogName: this.$t('UI.检验缺陷'),
       searchData: {
         QuickKeyword: "",
@@ -375,6 +389,90 @@ export default {
       };
       this.$nextTick(function () {
         this.$refs["form"] && this.$refs["form"].clearValidate();
+      });
+    },
+    buildFilterConditions() {
+      var filters = [];
+      if (this.searchData.QuickKeyword && this.searchData.QuickKeyword !== "") {
+        return filters;
+      }
+      if (this.searchData.DefectCode && this.searchData.DefectCode != "") {
+        filters.push({
+          FieldName: "DefectCode",
+          FieldValues: [this.searchData.DefectCode],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.DefectName && this.searchData.DefectName != "") {
+        filters.push({
+          FieldName: "DefectName",
+          FieldValues: [this.searchData.DefectName],
+          Operator: "Contains"
+        });
+      }
+      if (this.searchData.DefectClass && this.searchData.DefectClass != "") {
+        filters.push({
+          FieldName: "DefectClass",
+          FieldValues: [this.searchData.DefectClass],
+          Operator: "Equals"
+        });
+      }
+      return filters;
+    },
+    importExcel() {
+      this.importVisible = true;
+    },
+    submitImport(excelData) {
+      var doc = this;
+      var newExcelData = [];
+      for (var i = 1; i < excelData.length; i++) {
+        newExcelData.push(excelData[i]);
+      }
+      if (newExcelData.length === 0) {
+        this.$message.warning(this.$t('UI.暂无数据'));
+        return;
+      }
+      this.$http.post("/api/QualityMgmt/CreateDefectList", JSON.stringify(newExcelData)).then(res => {
+        if (res.status == 200) {
+          doc.$message.success(doc.$t('UI.导入成功'));
+          doc.importVisible = false;
+          doc.getData();
+        } else {
+          doc.$message.error(doc.resMessage(res));
+          doc.$refs.uploadExcel.clearFiles();
+        }
+      });
+    },
+    exportExcel() {
+      var doc = this;
+      var sortFilter = {
+        sortConditions: [
+          { FieldName: "DefectClass", Operator: "ASC" },
+          { FieldName: "DefectCode", Operator: "ASC" }
+        ],
+        filterConditions: this.buildFilterConditions()
+      };
+      this.$http.post("/api/QualityMgmt/GetDefectList", JSON.stringify(sortFilter)).then(res => {
+        if (res.status == 200) {
+          var result = res.data.Collection || [];
+          var aoa = [
+            ['DefectCode', 'DefectName', 'DefectClass', 'Memo'],
+            [this.$t('UI.编码'), this.$t('UI.名称'), this.$t('UI.缺陷分类'), this.$t('UI.备注')]
+          ];
+          for (var i = 0; i < result.length; i++) {
+            aoa.push([
+              result[i].DefectCode,
+              result[i].DefectName,
+              result[i].DefectClass,
+              result[i].Memo
+            ]);
+          }
+          var sheet = this.XLSX.utils.aoa_to_sheet(aoa);
+          var excelName = this.$t('UI.缺陷档案') + this.$moment(Date.now()).format("YYYYMMDDHHmmss") + '.xlsx';
+          this.openDownloadDialog(this.sheet2blob(sheet), excelName);
+        } else {
+          doc.$message.error(doc.resMessage(res));
+        }
       });
     }
   }

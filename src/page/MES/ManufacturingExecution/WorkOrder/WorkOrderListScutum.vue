@@ -542,7 +542,10 @@ export default {
       return Math.min(100, Math.round((cplt / qty) * 100))
     },
     getCpltProgressColor(row) {
-      return this.getCpltPercent(row) >= 100 ? 'var(--color-status-red)' : 'var(--color-status-green)'
+      const percent = this.getCpltPercent(row)
+      if (percent < 80) return 'var(--color-status-red)'
+      if (percent < 92) return 'var(--color-status-yellow)'
+      return 'var(--color-status-green)'
     },
     displayCpltPercent(row) {
       return this.getCpltPercent(row) + '%'
